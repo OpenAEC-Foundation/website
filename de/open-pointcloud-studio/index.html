@@ -72,7 +72,7 @@
       "Export as LAS, LAZ, E57, PLY, XYZ, PTS or CSV and merging of scans in mixed formats",
       "Section drawing in DXF or DWG with a filled cut and straight CAD lines",
       "Sheets with a title block, exported as PDF",
-      "Terrain mesh, 3D surface and closed mesh, saved as OBJ, PLY, STL, DXF, DWG or IFC",
+      "Terrain mesh, 3D surface and closed mesh, saved as OBJ, PLY, STL, GLB, DXF, DWG or IFC",
       "Detected faces: planes with their outlines, and cylinders, exported as JSON, OBJ, DXF, DWG or IFC4",
       "3D BAG building models of the Netherlands",
       "Local command API, MCP server and command line",
@@ -375,7 +375,7 @@
           <div class="pp-hl-text">
             <p class="pp-kicker"><span class="pp-num">04</span> <span data-i18n="hl.mesh.kicker">Meshes</span></p>
             <h3 data-i18n="hl.mesh.title">Ein geschlossenes Mesh, das Ihnen sagt, wie gut es ist</h3>
-            <p data-i18n="hl.mesh.desc">Legen Sie die Box um einen Raum und erzeugen Sie eine Oberfläche ohne Überlappungen, geschlossen überall dort, wo der Scan Punkte hat, und mit offen gelassenen Tür- und Fensteröffnungen. Anschließend sehen Sie den mittleren, den 95-%- und den größten Abstand zwischen den Punkten und dem Mesh. Exportieren Sie als OBJ, PLY, STL, DXF, DWG oder IFC.</p>
+            <p data-i18n="hl.mesh.desc">Legen Sie die Box um einen Raum und erzeugen Sie eine Oberfläche ohne Überlappungen, geschlossen überall dort, wo der Scan Punkte hat, und mit offen gelassenen Tür- und Fensteröffnungen. Anschließend sehen Sie den mittleren, den 95-%- und den größten Abstand zwischen den Punkten und dem Mesh. Exportieren Sie als OBJ, PLY, STL, GLB, DXF, DWG oder IFC.</p>
             <a class="pp-more" href="/de/open-pointcloud-studio/handleiding/#meshen"><span data-i18n="features.learnMore">Mehr erfahren</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
           </div>
         </article>
@@ -560,7 +560,8 @@
         <tr><td>OBJ</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.obj">Mesh mit Farben und Normalen; Materialfarben werden gelesen, Texturbilder nicht. Wird auch mit Textur geschrieben (UV-Koordinaten, MTL und PNG) und bei erkannten Flächen mit einer Gruppe pro Fläche</td></tr>
         <tr><td data-i18n="formats.plyMeshName">PLY als Mesh</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.plyMesh">Wird als Flächen dargestellt. Geschrieben als binäres PLY mit Koordinaten in doppelter Genauigkeit sowie mit Farben und Normalen, wo das Mesh sie hat</td></tr>
         <tr><td>STL</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.stl">Wird als Flächen dargestellt. Geschrieben als binäres STL: nur Dreiecke, ohne Farben. Ein Mesh, das mehr als 2.048 m vom Nullpunkt entfernt liegt, wird relativ zu einem Ursprung auf ganzen Metern geschrieben, den der Dateikopf nennt</td></tr>
-        <tr><td>OFF</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.no">nein</td><td data-i18n="formats.off">Wird als Flächen dargestellt; kann als OBJ, PLY, STL, DXF, DWG oder IFC gespeichert werden</td></tr>
+        <tr><td>GLB</td><td data-i18n="formats.no">nein</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.glb">Exportiert ein Dreiecksnetz als binäres glTF 2.0, einschließlich Vertexfarben und Normalen, sofern sie im Netz vorhanden sind.</td></tr>
+        <tr><td>OFF</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.no">nein</td><td data-i18n="formats.off">Wird als Flächen dargestellt; kann als OBJ, PLY, STL, GLB, DXF, DWG oder IFC gespeichert werden</td></tr>
         <tr><td>DXF</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.asDrawing">ja, als Zeichnung und in 3D</td><td data-i18n="formats.dxf">Lesen: nur ASCII-DXF; POINT-Elemente werden als Punkte geöffnet, 3DFACE-Elemente als Flächen. Schreiben: die 2D-Zeichnung einer Schnittbox mit Punkten, gefüllten Flächen und Umrissen sowie in 3D erkannte Flächen und Meshes. Kein Format der Punktexporte</td></tr>
         <tr><td>DWG</td><td data-i18n="formats.no">nein</td><td data-i18n="formats.asDrawing">ja, als Zeichnung und in 3D</td><td data-i18n="formats.dwg">Wie bei DXF, in den Versionen R2004 bis R2018 (3D in R2013). DWG-Dateien werden nicht geöffnet</td></tr>
         <tr><td>IFC4 (.ifc)</td><td data-i18n="formats.no">nein</td><td data-i18n="formats.yes">ja</td><td data-i18n="formats.ifc">Erkannte Flächen und Meshes als Bauteile mit ihren Messwerten; Flächen mit ihren Öffnungen, Stützen als extrudierte Kreise</td></tr>
