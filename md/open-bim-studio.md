@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **31**
-- Commits: **1080**
+- Stars: **32**
+- Commits: **1144**
 - Forks: **5**
-- Open issues: **54**
+- Open issues: **55**
 - Releases: **3**
-- Total downloads: **636**
-- Downloads by platform: Archive (401), Other (235)
+- Total downloads: **664**
+- Downloads by platform: Archive (422), Other (242)
 
 ## Key features
 
@@ -65,7 +65,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v0.1.1/SHA256SUMS) (v0.1.1)
 - [Other · RELEASE-NOTES.txt](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v0.1.1/RELEASE-NOTES.txt) (v0.1.1)
 - [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/SHA256SUMS) (v2026.47.0)
-- [Archive · Open-BIM-Studio-2026.47.0-source.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/Open-BIM-Studio-2026.47.0-source.tar.gz) (v2026.47.0 — 7.3 MB)
+- [Other · Open-BIM-Studio-0.1-linux-x86_64.run](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v0.1/Open-BIM-Studio-0.1-linux-x86_64.run) (v0.1 — 5.6 MB)
 
 ---
 
