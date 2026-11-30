@@ -17,8 +17,8 @@
 - Forks: **2**
 - Open issues: **19**
 - Releases: **25**
-- Total downloads: **4,660**
-- Downloads by platform: Windows (2971), Linux (AppImage) (1068), macOS (277), Linux (deb) (236), Windows (MSI) (76), Linux (snap) (31), Other (1)
+- Total downloads: **4,762**
+- Downloads by platform: Windows (3041), Linux (AppImage) (1091), macOS (286), Linux (deb) (236), Windows (MSI) (76), Linux (snap) (31), Other (1)
 
 ## Key features
 

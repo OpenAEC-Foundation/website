@@ -13,12 +13,12 @@
 ## Live stats
 
 - Stars: **13**
-- Commits: **1081**
+- Commits: **1082**
 - Forks: **5**
-- Open issues: **95**
+- Open issues: **97**
 - Releases: **9**
-- Total downloads: **2,714**
-- Downloads by platform: Windows (1253), Linux (AppImage) (529), Linux (deb) (476), macOS (397), Other (49), Linux (snap) (10)
+- Total downloads: **2,739**
+- Downloads by platform: Windows (1261), Linux (AppImage) (537), Linux (deb) (484), macOS (398), Other (49), Linux (snap) (10)
 
 ## Key features
 
@@ -58,8 +58,8 @@ Local office work on your own computer, without an account or cloud service. Tes
 - [Linux (deb) · Open.Office.Studio_2026.46.2_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_amd64.deb) (v2026.46.2 — 72.7 MB)
 - [Windows · Open.Office.Studio_2026.45.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.45.4/Open.Office.Studio_2026.45.4_x64-setup.exe) (v2026.45.4 — 68.2 MB)
 - [Linux (AppImage) · Open.Office.Studio_2026.46.2_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_amd64.AppImage) (v2026.46.2 — 146.7 MB)
+- [Linux (deb) · Open.Office.Studio_2026.48.2_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_amd64.deb) (v2026.48.2 — 366.6 MB)
 - [Windows · Open.Writer.Studio_2026.46.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Writer.Studio_2026.46.2_x64-setup.exe) (v2026.46.2 — 70.2 MB)
-- [Windows · Open.Spreadsheet.Studio_2026.46.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Spreadsheet.Studio_2026.46.2_x64-setup.exe) (v2026.46.2 — 70.2 MB)
 
 ---
 

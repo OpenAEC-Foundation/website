@@ -2,11 +2,11 @@
 
 > Machine-readable Markdown mirrors of the OpenAEC product pages. Use these when feeding the OpenAEC catalog to AI assistants (Claude, Continue, Cursor, etc).
 
-Generated: 2026-11-29T06:06:01.275Z
+Generated: 2026-11-30T06:08:26.447Z
 
-**Foundation totals:** 96 public repos · 6256 stars · 38836 commits · 129 contributors.
+**Foundation totals:** 96 public repos · 6289 stars · 39013 commits · 130 contributors.
 
-**Total downloads across tools:** 324,621 (26 repos).
+**Total downloads across tools:** 329,051 (26 repos).
 
 ## Live
 
