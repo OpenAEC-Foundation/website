@@ -83,8 +83,26 @@
       toolsKop: 'Tools', opGithub: 'Bekijk op GitHub', toolsUitleg: 'Met de issues van GitHub',
       ookOpGithub: 'Dit onderwerp hoort bij een issue op GitHub. Je bericht komt daar ook te staan, met je forumnaam; een GitHub-account heb je niet nodig.',
       discussie: 'Discussie', discussies: 'Discussies', githubMirror: 'GitHub Mirror', herkomstUitleg: 'Discussies zijn gesprekken op het forum. GitHub Mirror is de ontwikkeling: de issues van deze tool op GitHub.', geenDiscussies: 'Nog geen discussies over deze tool. Begin de eerste!', soortOnderwerp: 'Wat voor onderwerp is dit?', soortDiscussie: 'Discussie', soortDiscussieUitleg: 'Een vraag, idee of gesprek. Blijft op het forum.', soortIssue: 'Melding voor de ontwikkelaars', soortIssueUitleg: 'Een bug of een concrete wens. Wordt ook een issue op GitHub, met je forumnaam; een GitHub-account heb je niet nodig.', maakIssue: 'Maak er een issue van',
-      community: 'Community',
-      ontwikkeling: 'Ontwikkeling en AI',
+      community: 'Gebruikersvragen',
+      ontwikkeling: 'Ontwikkeling',
+      zoekPlaats: 'Zoek in het forum',
+      zoekKop: 'Zoekresultaten voor',
+      zoekGeen: 'Niets gevonden. Probeer andere woorden.',
+      statistiek: 'Statistiek',
+      statLead: 'Hoe actief is het forum? Hier telt alles wat zichtbaar is, ook de berichten die van GitHub komen.',
+      statOnderwerpen: 'Onderwerpen',
+      statBerichten: 'Berichten',
+      statSchrijvers: 'Schrijvers',
+      statSchrijversUitleg: 'op het forum en op GitHub',
+      statVanGithub: 'van GitHub',
+      statPerWeek: 'Berichten per week, de laatste 26 weken',
+      statForum: 'Op het forum',
+      statGithub: 'Van GitHub',
+      statNieuw: 'nieuwe onderwerpen',
+      statMensen: 'schrijvers',
+      statDrukst: 'Drukste categorieën (30 dagen)',
+      statBijgewerkt: 'Bijgewerkt',
+      ghDiscussie: 'GitHub-discussie',
       alles: 'Alles',
       soortUitleg: 'Community: gesprekken van mensen. Ontwikkeling en AI: werk van het team op GitHub, bots en teksten met AI.',
       metAi: 'Ik heb dit met AI geschreven',
@@ -154,8 +172,26 @@
       toolsKop: 'Tools', opGithub: 'View on GitHub', toolsUitleg: 'With the issues from GitHub',
       ookOpGithub: 'This topic belongs to an issue on GitHub. Your post appears there too, with your forum name; you do not need a GitHub account.',
       discussie: 'Discussion', discussies: 'Discussions', githubMirror: 'GitHub Mirror', herkomstUitleg: 'Discussions are conversations on the forum. GitHub Mirror is the development work: this tool’s issues on GitHub.', geenDiscussies: 'No discussions about this tool yet. Start the first one!', soortOnderwerp: 'What kind of topic is this?', soortDiscussie: 'Discussion', soortDiscussieUitleg: 'A question, idea or conversation. Stays on the forum.', soortIssue: 'Report for the developers', soortIssueUitleg: 'A bug or a concrete request. Also becomes an issue on GitHub, with your forum name; you do not need a GitHub account.', maakIssue: 'Turn into an issue',
-      community: 'Community',
-      ontwikkeling: 'Development and AI',
+      community: 'User questions',
+      ontwikkeling: 'Development',
+      zoekPlaats: 'Search the forum',
+      zoekKop: 'Search results for',
+      zoekGeen: 'Nothing found. Try other words.',
+      statistiek: 'Statistics',
+      statLead: 'How active is the forum? Everything visible counts, including the posts that come from GitHub.',
+      statOnderwerpen: 'Topics',
+      statBerichten: 'Posts',
+      statSchrijvers: 'Writers',
+      statSchrijversUitleg: 'on the forum and on GitHub',
+      statVanGithub: 'from GitHub',
+      statPerWeek: 'Posts per week, the last 26 weeks',
+      statForum: 'On the forum',
+      statGithub: 'From GitHub',
+      statNieuw: 'new topics',
+      statMensen: 'writers',
+      statDrukst: 'Busiest categories (30 days)',
+      statBijgewerkt: 'Updated',
+      ghDiscussie: 'GitHub discussion',
       alles: 'All',
       soortUitleg: 'Community: conversations between people. Development and AI: work by the team on GitHub, bots and texts written with AI.',
       metAi: 'I wrote this with AI',
@@ -225,8 +261,26 @@
       toolsKop: 'Outils', opGithub: 'Voir sur GitHub', toolsUitleg: 'Avec les issues de GitHub',
       ookOpGithub: 'Ce sujet est lié à une issue sur GitHub. Votre message y apparaît aussi, avec votre nom du forum ; aucun compte GitHub n’est nécessaire.',
       discussie: 'Discussion', discussies: 'Discussions', githubMirror: 'GitHub Mirror', herkomstUitleg: 'Les discussions sont des conversations sur le forum. GitHub Mirror, c’est le développement : les issues de cet outil sur GitHub.', geenDiscussies: 'Pas encore de discussion sur cet outil. Lancez la première !', soortOnderwerp: 'De quel type de sujet s’agit-il ?', soortDiscussie: 'Discussion', soortDiscussieUitleg: 'Une question, une idée ou un échange. Reste sur le forum.', soortIssue: 'Signalement pour les développeurs', soortIssueUitleg: 'Un bug ou une demande concrète. Devient aussi une issue sur GitHub, avec votre nom du forum ; un compte GitHub n’est pas nécessaire.', maakIssue: 'Transformer en issue',
-      community: 'Communauté',
-      ontwikkeling: 'Développement et IA',
+      community: 'Questions des utilisateurs',
+      ontwikkeling: 'Développement',
+      zoekPlaats: 'Rechercher dans le forum',
+      zoekKop: 'Résultats pour',
+      zoekGeen: 'Aucun résultat. Essayez d’autres mots.',
+      statistiek: 'Statistiques',
+      statLead: 'Quelle est l’activité du forum ? Tout ce qui est visible compte, y compris les messages venant de GitHub.',
+      statOnderwerpen: 'Sujets',
+      statBerichten: 'Messages',
+      statSchrijvers: 'Auteurs',
+      statSchrijversUitleg: 'sur le forum et sur GitHub',
+      statVanGithub: 'de GitHub',
+      statPerWeek: 'Messages par semaine, les 26 dernières semaines',
+      statForum: 'Sur le forum',
+      statGithub: 'De GitHub',
+      statNieuw: 'nouveaux sujets',
+      statMensen: 'auteurs',
+      statDrukst: 'Catégories les plus actives (30 jours)',
+      statBijgewerkt: 'Mis à jour',
+      ghDiscussie: 'Discussion GitHub',
       alles: 'Tout',
       soortUitleg: 'Communauté : conversations entre personnes. Développement et IA : travail de l’équipe sur GitHub, bots et textes écrits avec l’IA.',
       metAi: 'J’ai écrit ceci avec l’IA',
@@ -296,8 +350,26 @@
       toolsKop: 'Araçlar', opGithub: 'GitHub’da görüntüle', toolsUitleg: 'GitHub kayıtlarıyla birlikte',
       ookOpGithub: 'Bu konu GitHub’daki bir kayda bağlı. Mesajınız forum adınızla orada da görünür; GitHub hesabı gerekmez.',
       discussie: 'Tartışma', discussies: 'Tartışmalar', githubMirror: 'GitHub Mirror', herkomstUitleg: 'Tartışmalar forumdaki konuşmalardır. GitHub Mirror geliştirme tarafıdır: bu aracın GitHub’daki kayıtları.', geenDiscussies: 'Bu araç hakkında henüz tartışma yok. İlkini siz başlatın!', soortOnderwerp: 'Bu nasıl bir konu?', soortDiscussie: 'Tartışma', soortDiscussieUitleg: 'Bir soru, fikir veya sohbet. Forumda kalır.', soortIssue: 'Geliştiricilere bildirim', soortIssueUitleg: 'Bir hata veya somut bir istek. Forum adınızla GitHub’da da bir kayıt olur; GitHub hesabı gerekmez.', maakIssue: 'GitHub kaydına dönüştür',
-      community: 'Topluluk',
-      ontwikkeling: 'Geliştirme ve YZ',
+      community: 'Kullanıcı soruları',
+      ontwikkeling: 'Geliştirme',
+      zoekPlaats: 'Forumda ara',
+      zoekKop: 'Arama sonuçları:',
+      zoekGeen: 'Sonuç bulunamadı. Başka kelimeler deneyin.',
+      statistiek: 'İstatistikler',
+      statLead: 'Forum ne kadar aktif? Görünen her şey sayılır, GitHub’dan gelen mesajlar dahil.',
+      statOnderwerpen: 'Konular',
+      statBerichten: 'Mesajlar',
+      statSchrijvers: 'Yazarlar',
+      statSchrijversUitleg: 'forumda ve GitHub’da',
+      statVanGithub: 'GitHub’dan',
+      statPerWeek: 'Haftalık mesajlar, son 26 hafta',
+      statForum: 'Forumda',
+      statGithub: 'GitHub’dan',
+      statNieuw: 'yeni konu',
+      statMensen: 'yazar',
+      statDrukst: 'En aktif kategoriler (30 gün)',
+      statBijgewerkt: 'Güncellendi',
+      ghDiscussie: 'GitHub tartışması',
       alles: 'Tümü',
       soortUitleg: 'Topluluk: insanlar arasındaki konuşmalar. Geliştirme ve YZ: ekibin GitHub’daki çalışmaları, botlar ve YZ ile yazılan metinler.',
       metAi: 'Bunu YZ ile yazdım',
@@ -367,8 +439,26 @@
       toolsKop: 'Herramientas', opGithub: 'Ver en GitHub', toolsUitleg: 'Con las incidencias de GitHub',
       ookOpGithub: 'Este tema pertenece a una incidencia de GitHub. Tu mensaje aparece también allí, con tu nombre del foro; no necesitas cuenta de GitHub.',
       discussie: 'Debate', discussies: 'Debates', githubMirror: 'GitHub Mirror', herkomstUitleg: 'Los debates son conversaciones en el foro. GitHub Mirror es el desarrollo: las incidencias de esta herramienta en GitHub.', geenDiscussies: 'Aún no hay debates sobre esta herramienta. ¡Empieza el primero!', soortOnderwerp: '¿Qué tipo de tema es?', soortDiscussie: 'Debate', soortDiscussieUitleg: 'Una pregunta, idea o conversación. Se queda en el foro.', soortIssue: 'Aviso para los desarrolladores', soortIssueUitleg: 'Un error o una petición concreta. También se convierte en una incidencia de GitHub, con tu nombre del foro; no necesitas una cuenta de GitHub.', maakIssue: 'Convertir en incidencia',
-      community: 'Comunidad',
-      ontwikkeling: 'Desarrollo e IA',
+      community: 'Preguntas de usuarios',
+      ontwikkeling: 'Desarrollo',
+      zoekPlaats: 'Buscar en el foro',
+      zoekKop: 'Resultados para',
+      zoekGeen: 'No se encontró nada. Prueba otras palabras.',
+      statistiek: 'Estadísticas',
+      statLead: '¿Qué tan activo es el foro? Cuenta todo lo visible, incluidos los mensajes que vienen de GitHub.',
+      statOnderwerpen: 'Temas',
+      statBerichten: 'Mensajes',
+      statSchrijvers: 'Autores',
+      statSchrijversUitleg: 'en el foro y en GitHub',
+      statVanGithub: 'de GitHub',
+      statPerWeek: 'Mensajes por semana, las últimas 26 semanas',
+      statForum: 'En el foro',
+      statGithub: 'De GitHub',
+      statNieuw: 'temas nuevos',
+      statMensen: 'autores',
+      statDrukst: 'Categorías más activas (30 días)',
+      statBijgewerkt: 'Actualizado',
+      ghDiscussie: 'Debate de GitHub',
       alles: 'Todo',
       soortUitleg: 'Comunidad: conversaciones entre personas. Desarrollo e IA: trabajo del equipo en GitHub, bots y textos escritos con IA.',
       metAi: 'He escrito esto con IA',
@@ -438,8 +528,26 @@
       toolsKop: 'Tools', opGithub: 'Auf GitHub ansehen', toolsUitleg: 'Mit den Issues von GitHub',
       ookOpGithub: 'Dieses Thema gehört zu einem Issue auf GitHub. Ihr Beitrag erscheint auch dort, mit Ihrem Forennamen; ein GitHub-Konto brauchen Sie nicht.',
       discussie: 'Diskussion', discussies: 'Diskussionen', githubMirror: 'GitHub Mirror', herkomstUitleg: 'Diskussionen sind Gespräche im Forum. GitHub Mirror ist die Entwicklung: die Issues dieses Tools auf GitHub.', geenDiscussies: 'Noch keine Diskussionen zu diesem Tool. Starten Sie die erste!', soortOnderwerp: 'Was für ein Thema ist das?', soortDiscussie: 'Diskussion', soortDiscussieUitleg: 'Eine Frage, Idee oder ein Gespräch. Bleibt im Forum.', soortIssue: 'Meldung für die Entwickler', soortIssueUitleg: 'Ein Fehler oder ein konkreter Wunsch. Wird auch ein Issue auf GitHub, mit Ihrem Forennamen; ein GitHub-Konto brauchen Sie nicht.', maakIssue: 'In ein Issue umwandeln',
-      community: 'Community',
-      ontwikkeling: 'Entwicklung und KI',
+      community: 'Benutzerfragen',
+      ontwikkeling: 'Entwicklung',
+      zoekPlaats: 'Im Forum suchen',
+      zoekKop: 'Suchergebnisse für',
+      zoekGeen: 'Nichts gefunden. Versuchen Sie andere Wörter.',
+      statistiek: 'Statistik',
+      statLead: 'Wie aktiv ist das Forum? Alles Sichtbare zählt, auch die Beiträge von GitHub.',
+      statOnderwerpen: 'Themen',
+      statBerichten: 'Beiträge',
+      statSchrijvers: 'Schreibende',
+      statSchrijversUitleg: 'im Forum und auf GitHub',
+      statVanGithub: 'von GitHub',
+      statPerWeek: 'Beiträge pro Woche, die letzten 26 Wochen',
+      statForum: 'Im Forum',
+      statGithub: 'Von GitHub',
+      statNieuw: 'neue Themen',
+      statMensen: 'Schreibende',
+      statDrukst: 'Aktivste Kategorien (30 Tage)',
+      statBijgewerkt: 'Aktualisiert',
+      ghDiscussie: 'GitHub-Diskussion',
       alles: 'Alle',
       soortUitleg: 'Community: Gespräche zwischen Menschen. Entwicklung und KI: Arbeit des Teams auf GitHub, Bots und mit KI geschriebene Texte.',
       metAi: 'Ich habe dies mit KI geschrieben',
@@ -825,10 +933,10 @@
   // Wie ingelogd is, onthoudt het forum hier (alleen de naam): de navigatie van de hele site toont dan rechtsboven het account.
   var ACCOUNT = 'openaec-forum-account';
   var FORA = [
-    { naam: 'OSArch Community', url: 'https://community.osarch.org/', sleutel: 'foraOsarch', kleur: '#16A34A' },
-    { naam: 'Speckle Community', url: 'https://speckle.community/', sleutel: 'foraSpeckle', kleur: '#2563EB' },
-    { naam: 'Frappe Forum', url: 'https://discuss.frappe.io/', sleutel: 'foraFrappe', kleur: '#0891B2' },
-    { naam: 'Blender Artists', url: 'https://blenderartists.org/', sleutel: 'foraBlender', kleur: '#EA580C' }
+    { naam: 'OSArch Community', url: 'https://community.osarch.org/', sleutel: 'foraOsarch', kleur: '#16A34A', logo: 'https://community.osarch.org/uploads/favicon-152-408dbac26a8450d8c3051e816a01dd8a.png' },
+    { naam: 'Speckle Community', url: 'https://speckle.community/', sleutel: 'foraSpeckle', kleur: '#2563EB', logo: 'https://speckle.systems/favicon.ico' },
+    { naam: 'Frappe Forum', url: 'https://discuss.frappe.io/', sleutel: 'foraFrappe', kleur: '#0891B2', logo: 'https://discuss.frappe.io/uploads/default/optimized/3X/a/5/a5e946e67fbe05a61d1c33d08894876d4d9dea7a_2_180x180.png' },
+    { naam: 'Blender Artists', url: 'https://blenderartists.org/', sleutel: 'foraBlender', kleur: '#EA580C', logo: 'https://blenderartists.org/uploads/default/optimized/4X/4/1/1/4118e510bdd20a6de9184915747bbb92df70e5e1_2_180x180.png' }
   ];
 
   function bewaarAccount(a) {
@@ -986,7 +1094,9 @@
   function herkomstMerk(o) {
     return herkomstVan(o) === 'github'
       ? '<span class="fo-herkomst fo-herkomst-gh">' + ICOON_GH + esc(t('githubMirror')) + (o.github ? ' #' + o.github.nummer : '') + '</span>'
-      : '<span class="fo-herkomst fo-herkomst-dis">' + ICOON_DIS + esc(t('discussie')) + '</span>';
+      : o.github
+        ? '<span class="fo-herkomst fo-herkomst-dis">' + ICOON_GH + esc(t('ghDiscussie')) + ' #' + o.github.nummer + '</span>'
+        : '<span class="fo-herkomst fo-herkomst-dis">' + ICOON_DIS + esc(t('discussie')) + '</span>';
   }
   function herkomst() {
     var h = 'alles';
@@ -1021,7 +1131,9 @@
       return '<a class="fo-tab" href="' + href + '"' + (actief === id ? ' aria-current="page"' : '') + '>' + esc(label) + '</a>';
     }
     return '<div class="fo-tabs"><nav class="fo-tabrij" aria-label="' + esc(t('titel')) + '">' +
-      tab('cats', '#/', t('categorieen')) + tab('recent', '#/recent', t('recent')) + tab('elders', '#/elders', t('elders')) + '</nav>' +
+      tab('cats', '#/', t('categorieen')) + tab('recent', '#/recent', t('recent')) + tab('elders', '#/elders', t('elders')) + tab('stat', '#/statistiek', t('statistiek')) + '</nav>' +
+      '<form class="fo-zoek" role="search" data-zoek><input type="search" name="q" maxlength="100" value="' + esc(zoekWoorden) +
+      '" placeholder="' + esc(t('zoekPlaats')) + '" aria-label="' + esc(t('zoekPlaats')) + '"></form>' +
       '<a class="btn btn-primary fo-knop fo-nieuw" href="#/nieuw' + (slug ? '/' + encodeURIComponent(slug) : '') + '">+ ' + esc(t('nieuw')) + '</a></div>';
   }
 
@@ -1043,7 +1155,8 @@
   // Onder de startpagina: andere fora, de badges van de Academy en meer met je account.
   function onderblokken() {
     var fora = FORA.map(function (f) {
-      return '<li><a href="' + f.url + '" target="_blank" rel="noopener"><span class="fo-forum-merk" style="background:' + f.kleur + '" aria-hidden="true">' + esc(f.naam.charAt(0)) + '</span>' +
+      return '<li><a href="' + f.url + '" target="_blank" rel="noopener"><span class="fo-forum-merk" style="background:' + f.kleur + '" aria-hidden="true">' + esc(f.naam.charAt(0)) +
+        (f.logo ? '<img src="' + esc(f.logo) + '" alt="" width="34" height="34" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>' +
         '<span class="fo-forum-tekst"><strong>' + esc(f.naam) + '</strong><span>' + esc(t(f.sleutel)) + '</span></span><span class="fo-uit" aria-hidden="true">↗</span></a></li>';
     }).join('');
     return '<div class="fo-onder' + (TOON_SUPERCLOUD ? '' : ' fo-onder-twee') + '">' +
@@ -1060,7 +1173,8 @@
   }
 
   function startScherm() {
-    var cats = catLijst(categorieen.filter(function (c) { return !c.land; }), t('toolsKop'), t('toolsUitleg'));
+    // Tools staan altijd bij de tools, ook als ze vooral in één land van pas komen; gewone categorieën van een land niet.
+    var cats = catLijst(categorieen.filter(function (c) { return !c.land || c.github_repo; }), t('toolsKop'), t('toolsUitleg'));
     var landen = [];
     categorieen.forEach(function (c) { if (c.land && landen.indexOf(c.land) < 0) landen.push(c.land); });
     if (landen.length) {
@@ -1108,6 +1222,85 @@
     var gekozen = beroepKeuze ? van.filter(function (c) { return (c.beroepen || []).indexOf(beroepKeuze) >= 0; }) : van;
     app.innerHTML += tweeKolommen(catLijst(gekozen, t('landTools'), t('toolsUitleg')), '');
     vulRecent({ land: code });
+  }
+
+  var zoekWoorden = '';
+
+  // Zoeken: onderwerpen waarvan de titel of een bericht de woorden bevat.
+  function zoekScherm(q) {
+    zoekWoorden = q;
+    document.title = t('zoekKop') + ' ' + q + ' — ' + t('titel') + ' — OpenAEC';
+    app.innerHTML = tabs('') +
+      '<div class="fo-catkop"><h2>' + esc(t('zoekKop')) + ' “' + esc(q) + '”</h2></div>' +
+      '<section class="fo-paneel"><div class="fo-paneel-kop"><span>' + esc(t('onderwerpKop')) + '</span>' + soortKnoppen() + '</div>' +
+      '<ul class="fo-rijen" id="fo-lijst"><li class="fo-leeg">' + esc(t('laden')) + '</li></ul></section>' +
+      '<p class="fo-meer"><button type="button" class="btn btn-secondary" id="fo-meer" hidden>' + esc(t('meer')) + '</button></p>';
+    var lijst = document.getElementById('fo-lijst');
+    var meer = document.getElementById('fo-meer');
+    var start = 0;
+    function velden(vanaf) { return soortVelden({ start: vanaf, zoek: q }); }
+    toonMet('onderwerpen', velden(0), function (data) {
+      lijst.innerHTML = data.onderwerpen.map(function (o) { return onderwerpRij(o); }).join('') || '<li class="fo-leeg">' + esc(t('zoekGeen')) + '</li>';
+      start = data.onderwerpen.length;
+      meer.hidden = !data.meer;
+    }, function (e) { lijst.innerHTML = '<li class="fo-leeg">' + esc(e.message || t('fout')) + '</li>'; });
+    meer.addEventListener('click', async function () {
+      meer.disabled = true;
+      try {
+        var data = await haal('onderwerpen', velden(start));
+        lijst.insertAdjacentHTML('beforeend', data.onderwerpen.map(function (o) { return onderwerpRij(o); }).join(''));
+        start += data.onderwerpen.length;
+        meer.hidden = !data.meer;
+      } catch (e) { melding(e.message || t('fout')); }
+      meer.disabled = false;
+    });
+  }
+
+  // De activiteit op het forum: totalen, berichten per week (forum en GitHub) en de drukste categorieën.
+  function statScherm() {
+    document.title = t('statistiek') + ' — ' + t('titel') + ' — OpenAEC';
+    app.innerHTML = tabs('stat') + '<div class="fo-catkop"><h2>' + esc(t('statistiek')) + '</h2><p>' + esc(t('statLead')) + '</p></div>' +
+      '<div id="fo-stat"><p class="fo-leeg">' + esc(t('laden')) + '</p></div>';
+    var doel = document.getElementById('fo-stat');
+    toonMet('statistiek', {}, function (d) {
+      var tal = function (n) { return Number(n || 0).toLocaleString(taal() === 'nl' ? 'nl-NL' : taal()); };
+      var tegels = '<div class="fo-stattegels">' +
+        tegel(t('statOnderwerpen'), tal(d.totaal.onderwerpen), '') +
+        tegel(t('statBerichten'), tal(d.totaal.berichten), tal(d.totaal.berichten_github) + ' ' + t('statVanGithub')) +
+        tegel(t('statSchrijvers'), tal(d.totaal.schrijvers_forum + d.totaal.schrijvers_github), t('statSchrijversUitleg')) + '</div>';
+      var weken = d.weken || [];
+      var max = Math.max(1, Math.max.apply(null, weken.map(function (w) { return w.forum + w.github; })));
+      var B = 640, H = 220, L = 34, onder = 24, br = (B - L) / Math.max(1, weken.length);
+      var lijnen = [0, 0.5, 1].map(function (f) {
+        var y = H - onder - f * (H - onder - 10);
+        return '<line x1="' + L + '" x2="' + B + '" y1="' + y + '" y2="' + y + '" class="fo-statraster"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" class="fo-statas" text-anchor="end">' + Math.round(f * max) + '</text>';
+      }).join('');
+      var staven = weken.map(function (w, i) {
+        var x = L + i * br + 2, bw = Math.max(2, br - 4), schaal = (H - onder - 10) / max;
+        var hf = w.forum * schaal, hg = w.github * schaal, y0 = H - onder;
+        var datum = new Date(w.week + 'T00:00:00').toLocaleDateString(taal() === 'nl' ? 'nl-NL' : taal(), { day: 'numeric', month: 'short' });
+        var titel = datum + ': ' + w.forum + ' ' + t('statForum').toLowerCase() + ', ' + w.github + ' ' + t('statGithub').toLowerCase() + ', ' + w.onderwerpen + ' ' + t('statNieuw') + ', ' + w.mensen + ' ' + t('statMensen');
+        return '<g class="fo-statstaaf"><title>' + esc(titel) + '</title>' +
+          (hg ? '<rect x="' + x + '" y="' + (y0 - hg) + '" width="' + bw + '" height="' + hg + '" class="fo-statgh"/>' : '') +
+          (hf ? '<rect x="' + x + '" y="' + (y0 - hg - hf - (hg ? 2 : 0)) + '" width="' + bw + '" height="' + hf + '" rx="2" class="fo-statforum"/>' : '') +
+          '<rect x="' + (x - 2) + '" y="0" width="' + br + '" height="' + H + '" fill="transparent"/>' +
+          (i % 4 === 0 ? '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" class="fo-statas" text-anchor="middle">' + esc(datum) + '</text>' : '') + '</g>';
+      }).join('');
+      var grafiek = '<section class="fo-paneel fo-statpaneel"><div class="fo-paneel-kop"><span>' + esc(t('statPerWeek')) + '</span>' +
+        '<span class="fo-statlegenda"><i class="fo-statforum"></i>' + esc(t('statForum')) + ' <i class="fo-statgh"></i>' + esc(t('statGithub')) + '</span></div>' +
+        '<svg class="fo-statsvg" viewBox="0 0 ' + B + ' ' + H + '" role="img" aria-label="' + esc(t('statPerWeek')) + '">' + lijnen + staven + '</svg></section>';
+      var drukst = (d.drukst || []).length ? '<section class="fo-paneel"><div class="fo-paneel-kop"><span>' + esc(t('statDrukst')) + '</span><span>' + esc(t('statBerichten')) + '</span></div>' +
+        d.drukst.map(function (c) {
+          var cat = zoekCat(c.slug);
+          return '<a class="fo-catrij" href="#/c/' + encodeURIComponent(c.slug) + '" style="--kleur:' + catKleur(c.slug) + '"><span class="fo-catrij-tekst"><strong>' +
+            esc(cat ? catTitel(cat) : (taal() === 'nl' ? c.titel : c.titel_en)) + '</strong></span><span class="fo-catrij-tal">' + tal(c.berichten) + '</span></a>';
+        }).join('') + '</section>' : '';
+      doel.innerHTML = tegels + grafiek + drukst +
+        '<p class="fo-klein">' + esc(t('statBijgewerkt')) + ': ' + esc(new Date(d.bijgewerkt).toLocaleString(taal() === 'nl' ? 'nl-NL' : taal())) + '</p>';
+    }, function (e) { doel.innerHTML = '<p class="fo-leeg">' + esc(e.message || t('fout')) + '</p>'; });
+    function tegel(label, waarde, onder) {
+      return '<div class="fo-stattegel"><span>' + esc(label) + '</span><strong>' + esc(waarde) + '</strong>' + (onder ? '<em>' + esc(onder) + '</em>' : '') + '</div>';
+    }
   }
 
   function lijstScherm(cat) {
@@ -1576,6 +1769,9 @@
       return cat ? lijstScherm(cat) : lijstScherm(null);
     }
     if (route[0] === 'land' && route[1]) return landScherm(route[1]);
+    if (route[0] !== 'zoek') zoekWoorden = '';
+    if (route[0] === 'zoek' && route[1]) return zoekScherm(route.slice(1).join('/'));
+    if (route[0] === 'statistiek') return statScherm();
     if (route[0] === 'recent') return lijstScherm(null);
     if (route[0] === 'elders') return eldersScherm();
     if (route[0] === 'nieuw') return nieuwScherm(route[1] || null);
@@ -1601,6 +1797,12 @@
   async function start() {
     app = document.getElementById('fo-app');
     balk = document.getElementById('fo-balk');
+    document.addEventListener('submit', function (ev) {
+      if (!ev.target.matches || !ev.target.matches('[data-zoek]')) return;
+      ev.preventDefault();
+      var q = ' '.concat(ev.target.q.value).trim().replace(/\s+/g, ' ');
+      if (q.length >= 2) location.hash = '#/zoek/' + encodeURIComponent(q);
+    });
     document.addEventListener('click', function (ev) {
       var el = ev.target.closest && ev.target.closest('[data-actie]');
       if (!el) return;

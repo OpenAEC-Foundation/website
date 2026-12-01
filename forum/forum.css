@@ -321,3 +321,30 @@ button.fo-beroep[aria-pressed="true"] { background: #1D4ED8; border-color: #1D4E
   .fo-elders .fo-paneel-kop { flex-direction: column; align-items: flex-start; gap: 2px; }
   .fo-elders .fo-paneel-kop .fo-klein { text-align: left; max-width: none; }
 }
+
+/* Zoeken, statistiek en de logo's van de andere fora */
+.fo-zoek { flex: 1 1 220px; max-width: 360px; margin: 0 auto 0 var(--sp-2); }
+.fo-zoek input { width: 100%; padding: 9px 12px 9px 34px; border-radius: var(--radius-md); border: 1px solid rgba(42,42,50,0.15); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center / 16px; font: inherit; font-size: 0.92rem; color: var(--deep-forge); }
+.fo-zoek input:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,0.15); }
+.fo-forum-merk { position: relative; overflow: hidden; }
+.fo-forum-merk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; }
+.fo-stattegels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.fo-stattegel { background: #fff; border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-md); padding: var(--sp-4); display: grid; gap: 2px; }
+.fo-stattegel span { font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #71717A; }
+.fo-stattegel strong { font-family: var(--font-heading); font-size: 1.9rem; color: var(--deep-forge); line-height: 1.1; }
+.fo-stattegel em { font-style: normal; font-size: 0.82rem; color: #71717A; }
+.fo-statpaneel { margin-bottom: var(--sp-4); }
+.fo-statsvg { display: block; width: 100%; height: auto; padding: var(--sp-2) var(--sp-3) var(--sp-3); }
+.fo-statraster { stroke: rgba(42,42,50,0.08); stroke-width: 1; }
+.fo-statas { font-family: var(--font-code); font-size: 10px; fill: #71717A; }
+rect.fo-statforum { fill: #D97706; }
+rect.fo-statgh { fill: #52525B; }
+.fo-statstaaf:hover rect.fo-statforum, .fo-statstaaf:hover rect.fo-statgh { opacity: 0.8; }
+.fo-statlegenda { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; }
+.fo-statlegenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 6px; }
+.fo-statlegenda i.fo-statforum { background: #D97706; }
+.fo-statlegenda i.fo-statgh { background: #52525B; }
+@media (max-width: 768px) {
+  .fo-zoek { order: 3; flex-basis: 100%; max-width: none; margin: 0; }
+  .fo-stattegels { grid-template-columns: minmax(0, 1fr); }
+}
