@@ -11,6 +11,7 @@
 
 
 
+
   <!-- lang-boot:start -->
   <style>html.lang-pending body{visibility:hidden}</style>
   <script>(function(){try{var l=localStorage.getItem("openaec-lang");l=l||"en";if(l!=="nl"){var d=document.documentElement;d.classList.add("lang-pending");setTimeout(function(){d.classList.remove("lang-pending")},3000)}}catch(e){}})()</script>
@@ -29,6 +30,7 @@
   <link rel="alternate" hreflang="de" href="https://open-aec.com/de/">
   <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/">
   <!-- hreflang:end -->
+
 
 
 
@@ -475,6 +477,7 @@
     .tool-cat-word { width: auto; padding: 0 7px; font-size: 0.68rem; letter-spacing: 0.04em; background: var(--concrete); color: var(--text-muted); }
     .tool-card.is-soon { position: relative; }
     .tool-ribbon { position: absolute; top: 22px; right: -44px; z-index: 2; width: 170px; padding: 5px 0; transform: rotate(45deg); text-align: center; background: var(--amber); color: #fff; font-family: var(--font-code); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: var(--shadow-md); pointer-events: none; }
+    .tool-card img.tool-thumb.tool-thumb-art { object-position: center; background: #2B2B33; }
     .tool-card img.tool-thumb.tool-thumb-logo { object-fit: contain; object-position: center; padding: 28px; background: var(--deep-forge); }
     .tool-card > div:has(> .tool-icon) { display: grid; grid-template-columns: minmax(0, 1fr) 60px; column-gap: 14px; align-items: center; }
     .tool-card > div:has(> .tool-icon) > * { grid-column: 1 / -1; }
@@ -550,6 +553,23 @@
       gap: 4px;
     }
     .tool-stat svg { flex-shrink: 0; }
+    /* Apps in een platform-tegel (SuperCloud) */
+    .tool-apps {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      list-style: none; padding: 0;
+      margin: var(--sp-3) 0 0;
+    }
+    .tool-app {
+      font-family: var(--font-code);
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--concrete);
+      color: var(--deep-forge);
+      border: 1px solid rgba(42,42,50,0.08);
+      white-space: nowrap;
+    }
+    .tool-app-more { background: transparent; color: var(--amber); border-color: rgba(217,119,6,0.35); }
     .tool-card p {
       font-size: 0.875rem;
       color: var(--text-muted);
@@ -889,7 +909,7 @@
           "@id": "https://open-aec.com/#website"
         },
         "inLanguage": "nl",
-        "dateModified": "2026-11-20",
+        "dateModified": "2026-12-01",
         "breadcrumb": {
           "@id": "https://open-aec.com/#breadcrumb"
         }
@@ -1513,12 +1533,12 @@
         </article>
         <article class="tool-card is-soon" data-categories="A,E,C,I">
           <span class="tool-ribbon" data-i18n="tools.tags.soon">Binnenkort</span>
-          <img class="tool-thumb tool-thumb-logo" src="/shared/assets/app-icons/docs.svg" alt="OpenAEC Docs">
+          <img class="tool-thumb tool-thumb-art" src="/shared/assets/screenshots/openaec-docs-supercloud.svg" alt="Illustratie van OpenAEC Docs: projectmappen, IFC-, DWG- en PDF-bestanden, versies, een slot en een deellink" loading="lazy">
           <div>
             <img class="tool-icon" src="/shared/assets/app-icons/docs.svg" alt="" width="52" height="52" loading="lazy">
             <div class="tool-cats"><span class="tool-cat tool-cat-a">A</span><span class="tool-cat tool-cat-e">E</span><span class="tool-cat tool-cat-c">C</span><span class="tool-cat tool-cat-i">I</span></div>
             <h3 data-i18n="tools.items.openDocs.title">OpenAEC Docs</h3>
-            <p data-i18n="tools.items.openDocs.desc">Documentbeheer voor BIM-projecten in de SuperCloud: vaste projectmappen, projectmanifesten en inloggen met je OpenAEC-account.</p>
+            <p data-i18n="tools.items.openDocs.desc">Documentbeheer voor bouwprojecten in de SuperCloud, gebouwd op OpenAEC Storage: vaste projectmappen, versies en vergrendeling, delen met partners en opslag in de EU met je eigen sleutel.</p>
           </div>
           <div class="tool-links">
             <a href="/openaec-docs/" class="tool-link" data-i18n="tools.productPageLink">Productpagina &rarr;</a>
@@ -1577,7 +1597,18 @@
             <img class="tool-icon" src="/shared/assets/app-icons/superCloud.svg" alt="" width="52" height="52" loading="lazy">
             <div class="tool-cats"><span class="tool-cat tool-cat-a">A</span><span class="tool-cat tool-cat-e">E</span><span class="tool-cat tool-cat-c">C</span><span class="tool-cat tool-cat-i">I</span></div>
             <div style="display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2);flex-wrap:wrap;"><h3 data-i18n="tools.items.superCloud.title" style="margin-bottom:0;">OpenAEC SuperCloud</h3></div>
-            <p data-i18n="tools.items.superCloud.desc">Eigen cloud, account en inlog voor het hele OpenAEC-ecosysteem. Zelf gehost en open.</p>
+            <p data-i18n="tools.items.superCloud.desc">Office, ERP, BIM, calculaties, tekeningen, AI, bestandsdeling, chat en e-mail in één Europese werkplek in de browser, met één account. Open source, in de cloud of op je eigen servers, en je neemt alleen af wat je nodig hebt.</p>
+            <ul class="tool-apps">
+              <li class="tool-app">Open Office Studio</li>
+              <li class="tool-app">ERP</li>
+              <li class="tool-app">Open CAD Studio</li>
+              <li class="tool-app">Open Calc Studio</li>
+              <li class="tool-app">Open Planner Studio</li>
+              <li class="tool-app">Open PDF Studio</li>
+              <li class="tool-app">Open FEM Studio</li>
+              <li class="tool-app">OpenAEC Storage</li>
+              <li class="tool-app tool-app-more" data-i18n="tools.items.superCloud.more">+ meer apps</li>
+            </ul>
           </div>
           <div class="tool-links">
             <a href="/openaec-cloud/" class="tool-link" data-i18n="tools.productPageLink">Productpagina &rarr;</a>
@@ -2185,10 +2216,10 @@
             openSpeech: { title: "Open Speech Studio", desc: "Lokale spraak-naar-tekst en notulen voor bouwoverleg, zonder cloud.", link: "Bekijk project \u2192" },
             openPaint: { title: "Open Paint Studio", desc: "Eenvoudige beeldbewerker: schetsen en markeren, met bewerkbare vectorobjecten en MCP voor AI." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "Centraal cloudplatform voor het OpenAEC-ecosysteem. Projectbeheer, gebruikersbeheer, SSO en synchronisatie tussen alle tools.", link: "Bekijk project \u2192" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Eigen cloud, account en inlog voor het hele OpenAEC-ecosysteem. Zelf gehost en open.", link: "Bekijk project \u2192" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Office, ERP, BIM, calculaties, tekeningen, AI, bestandsdeling, chat en e-mail in één Europese werkplek in de browser, met één account. Open source, in de cloud of op je eigen servers, en je neemt alleen af wat je nodig hebt.", more: "+ meer apps", link: "Bekijk project \u2192" },
             browser: { title: "OpenAEC Browser", desc: "Browser op basis van Chromium voor Windows, Linux en de OpenAEC SuperCloud, met een rustige startpagina en advertentieblokkering." },
             bimPlatform: { title: "Open BIM Platform", desc: "Modellen beheren in de SuperCloud: 3D-modellen bekijken, samenvoegen en bespreken, met BCF-issues, botsingscontrole en versies." },
-            openDocs: { title: "OpenAEC Docs", desc: "Documentbeheer voor BIM-projecten in de SuperCloud: vaste projectmappen, projectmanifesten en inloggen met je OpenAEC-account." },
+            openDocs: { title: "OpenAEC Docs", desc: "Documentbeheer voor bouwprojecten in de SuperCloud, gebouwd op OpenAEC Storage: vaste projectmappen, versies en vergrendeling, delen met partners en opslag in de EU met je eigen sleutel." },
             openRequirements: { title: "Open Requirements Studio", desc: "Toetsingen, berekeningen en plannen voor gebouwen in één modulair programma, gebouwd op de werkomgeving van Open CalcSheet Studio." },
             openFm: { title: "Open FM Studio", desc: "Gebouwbeheer op het BIM-model: ruimtes en installaties opzoeken, met onderhoud, meldingen en documenten per onderdeel, gekoppeld aan het ERP." },
             openHeatloss: { title: "Open Heatloss Studio", desc: "Warmteverliesberekening per ruimte volgens NEN 12831: transmissie en ventilatie.", link: "Probeer het nu \u2192" },
@@ -2429,10 +2460,10 @@
             openSpeech: { title: "Open Speech Studio", desc: "Local speech-to-text and meeting notes for project meetings, without the cloud.", link: "View project \u2192" },
             openPaint: { title: "Open Paint Studio", desc: "Simple image editor: sketch and mark up, with editable vector objects and MCP for AI." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "Central cloud platform for the OpenAEC ecosystem. Project management, user management, SSO and synchronisation between all tools.", link: "View project \u2192" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Own cloud, account and sign-in for the whole OpenAEC ecosystem. Self-hosted and open.", link: "View project \u2192" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Office, ERP, BIM, estimates, drawings, AI, file sharing, chat and email in one European workspace in the browser, with one account. Open source, in the cloud or on your own servers, and you only take what you need.", more: "+ more apps", link: "View project \u2192" },
             browser: { title: "OpenAEC Browser", desc: "Chromium-based browser for Windows, Linux and the OpenAEC SuperCloud, with a calm start page and ad blocking." },
             bimPlatform: { title: "Open BIM Platform", desc: "Model management in the SuperCloud: view, combine and discuss 3D models, with BCF issues, clash detection and versions." },
-            openDocs: { title: "OpenAEC Docs", desc: "Document management for BIM projects in the SuperCloud: fixed project folders, project manifests and sign-in with your OpenAEC account." },
+            openDocs: { title: "OpenAEC Docs", desc: "Document management for construction projects in the SuperCloud, built on OpenAEC Storage: fixed project folders, versions and locking, sharing with partners and storage in the EU with your own key." },
             openRequirements: { title: "Open Requirements Studio", desc: "Building assessments, calculations and plans in one modular program, built on the Open CalcSheet Studio workspace." },
             openFm: { title: "Open FM Studio", desc: "Facility management on the BIM model: find spaces and installations, with maintenance, issues and documents per component, linked to the ERP." },
             openHeatloss: { title: "Open Heatloss Studio", desc: "Heat loss calculation per room to NEN 12831: transmission and ventilation.", link: "Try it now \u2192" },
@@ -2700,10 +2731,10 @@
             openSpeech: { title: "Open Speech Studio", desc: "Reconnaissance vocale locale et comptes rendus pour les réunions de chantier, sans cloud.", link: "Voir le projet \u2192" },
             openPaint: { title: "Open Paint Studio", desc: "Éditeur d'images simple : esquisser et annoter, avec objets vectoriels modifiables et MCP pour l'IA." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "Plateforme cloud centrale pour l'\u00e9cosyst\u00e8me OpenAEC. Gestion de projets, gestion des utilisateurs, SSO et synchronisation entre tous les outils.", link: "Voir le projet \u2192" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Cloud, compte et connexion propres pour tout l'écosystème OpenAEC. Auto-hébergé et ouvert.", link: "Voir le projet \u2192" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Bureautique, ERP, BIM, métrés, plans, IA, partage de fichiers, chat et e-mail dans un seul espace de travail européen dans le navigateur, avec un seul compte. Open source, dans le cloud ou sur vos propres serveurs, et vous ne prenez que ce dont vous avez besoin.", more: "+ d’autres apps", link: "Voir le projet \u2192" },
             browser: { title: "OpenAEC Browser", desc: "Navigateur basé sur Chromium pour Windows, Linux et l’OpenAEC SuperCloud, avec une page d’accueil sobre et un bloqueur de publicités." },
             bimPlatform: { title: "Open BIM Platform", desc: "Gestion des maquettes dans le SuperCloud : visualiser, assembler et commenter des modèles 3D, avec issues BCF, détection de conflits et versions." },
-            openDocs: { title: "OpenAEC Docs", desc: "Gestion documentaire pour les projets BIM dans le SuperCloud : dossiers de projet fixes, manifestes de projet et connexion avec votre compte OpenAEC." },
+            openDocs: { title: "OpenAEC Docs", desc: "Gestion documentaire des projets de construction dans le SuperCloud, bâtie sur OpenAEC Storage : dossiers de projet fixes, versions et verrouillage, partage avec les partenaires et stockage dans l’UE avec votre propre clé." },
             openRequirements: { title: "Open Requirements Studio", desc: "Vérifications, calculs et plans pour les bâtiments dans un seul programme modulaire, construit sur l’environnement d’Open CalcSheet Studio." },
             openFm: { title: "Open FM Studio", desc: "Gestion de patrimoine sur la maquette BIM : retrouver espaces et installations, avec maintenance, signalements et documents par composant, relié à l’ERP." },
             openHeatloss: { title: "Open Heatloss Studio", desc: "Calcul des déperditions thermiques par pièce selon la NEN 12831 : transmission et ventilation.", link: "Essayez maintenant \u2192" },
@@ -2963,10 +2994,10 @@
             openSpeech: { title: "Open Speech Studio", desc: "Proje toplantıları için yerel konuşmadan metne ve toplantı notları, bulutsuz.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
             openPaint: { title: "Open Paint Studio", desc: "Basit görüntü düzenleyici: çizin ve işaretleyin; düzenlenebilir vektör nesneleri ve yapay zekâ için MCP ile." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "OpenAEC ekosistemi i\u00e7in merkezi bulut platformu. Proje y\u00f6netimi, kullan\u0131c\u0131 y\u00f6netimi, SSO ve t\u00fcm ara\u00e7lar aras\u0131nda senkronizasyon.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Tüm OpenAEC ekosistemi için kendi bulutu, hesabı ve oturum açması. Kendi sunucunda ve açık.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Ofis, ERP, BIM, maliyet hesapları, çizimler, yapay zekâ, dosya paylaşımı, sohbet ve e-posta tek hesapla, tarayıcıda tek bir Avrupa çalışma alanında. Açık kaynak, bulutta ya da kendi sunucularınızda; yalnızca ihtiyacınız olanı alırsınız.", more: "+ daha fazla uygulama", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
             browser: { title: "OpenAEC Browser", desc: "Windows, Linux ve OpenAEC SuperCloud için Chromium tabanlı tarayıcı; sade bir başlangıç sayfası ve reklam engelleme ile." },
             bimPlatform: { title: "Open BIM Platform", desc: "SuperCloud’da model yönetimi: 3B modelleri görüntüleyin, birleştirin ve tartışın; BCF kayıtları, çakışma kontrolü ve sürümlerle." },
-            openDocs: { title: "OpenAEC Docs", desc: "SuperCloud’da BIM projeleri için belge yönetimi: sabit proje klasörleri, proje bildirimleri ve OpenAEC hesabınızla giriş." },
+            openDocs: { title: "OpenAEC Docs", desc: "SuperCloud’da, OpenAEC Storage üzerine kurulu inşaat projeleri için doküman yönetimi: sabit proje klasörleri, sürümler ve kilitleme, iş ortaklarıyla paylaşım ve kendi anahtarınızla AB’de depolama." },
             openRequirements: { title: "Open Requirements Studio", desc: "Binalar için değerlendirmeler, hesaplar ve planlar tek bir modüler programda; Open CalcSheet Studio çalışma alanı üzerine kurulu." },
             openFm: { title: "Open FM Studio", desc: "BIM modeli üzerinde tesis yönetimi: mekânları ve tesisatları bulun; bileşen bazında bakım, arıza bildirimleri ve belgeler, ERP ile bağlantılı." },
             openHeatloss: { title: "Open Heatloss Studio", desc: "NEN 12831'e göre oda bazında ısı kaybı hesabı: iletim ve havalandırma.", link: "\u015eimdi deneyin \u2192" },
@@ -3203,10 +3234,10 @@
             openSpeech: { title: "Open Speech Studio", desc: "Voz a texto local y actas para reuniones de obra, sin la nube.", link: "Ver proyecto →" },
             openPaint: { title: "Open Paint Studio", desc: "Editor de imágenes sencillo: esbozar y marcar, con objetos vectoriales editables y MCP para IA." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "Plataforma cloud central del ecosistema OpenAEC. Gestión de proyectos, gestión de usuarios, SSO y sincronización entre todas las herramientas.", link: "Ver proyecto →" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Nube, cuenta e inicio de sesión propios para todo el ecosistema OpenAEC. Autoalojado y abierto.", link: "Ver proyecto →" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Ofimática, ERP, BIM, presupuestos, planos, IA, intercambio de archivos, chat y correo en un único espacio de trabajo europeo en el navegador, con una sola cuenta. Código abierto, en la nube o en sus propios servidores, y solo contrata lo que necesita.", more: "+ más apps", link: "Ver proyecto →" },
             browser: { title: "OpenAEC Browser", desc: "Navegador basado en Chromium para Windows, Linux y el OpenAEC SuperCloud, con una página de inicio tranquila y bloqueo de anuncios." },
             bimPlatform: { title: "Open BIM Platform", desc: "Gestión de modelos en el SuperCloud: ver, combinar y comentar modelos 3D, con incidencias BCF, detección de colisiones y versiones." },
-            openDocs: { title: "OpenAEC Docs", desc: "Gestión documental para proyectos BIM en el SuperCloud: carpetas de proyecto fijas, manifiestos de proyecto e inicio de sesión con tu cuenta de OpenAEC." },
+            openDocs: { title: "OpenAEC Docs", desc: "Gestión documental para proyectos de construcción en SuperCloud, basada en OpenAEC Storage: carpetas de proyecto fijas, versiones y bloqueo, compartir con colaboradores y almacenamiento en la UE con su propia clave." },
             openRequirements: { title: "Open Requirements Studio", desc: "Comprobaciones, cálculos y planes para edificios en un solo programa modular, basado en el entorno de Open CalcSheet Studio." },
             openFm: { title: "Open FM Studio", desc: "Gestión de instalaciones sobre el modelo BIM: localiza espacios e instalaciones, con mantenimiento, incidencias y documentos por componente, vinculado al ERP." },
             openHeatloss: { title: "Open Heatloss Studio", desc: "Cálculo de pérdidas de calor por estancia según la NEN 12831: transmisión y ventilación.", link: "Pruébalo ahora →" },
@@ -3596,7 +3627,8 @@
             },
             superCloud: {
               title: "OpenAEC SuperCloud",
-              desc: "Eigene Cloud, eigenes Konto und eigene Anmeldung für das gesamte OpenAEC-Ökosystem. Selbst gehostet und offen.",
+              desc: "Office, ERP, BIM, Kalkulationen, Zeichnungen, KI, Dateiaustausch, Chat und E-Mail in einem europäischen Arbeitsplatz im Browser, mit einem Konto. Open Source, in der Cloud oder auf Ihren eigenen Servern, und Sie nehmen nur, was Sie brauchen.",
+              more: "+ weitere Apps",
               link: "Projekt ansehen →"
             },
             browser: {
@@ -3609,7 +3641,7 @@
             },
             openDocs: {
               title: "OpenAEC Docs",
-              desc: "Dokumentenmanagement für BIM-Projekte in der SuperCloud: feste Projektordner, Projektmanifeste und Anmeldung mit Ihrem OpenAEC-Konto."
+              desc: "Dokumentenmanagement für Bauprojekte in der SuperCloud, aufgebaut auf OpenAEC Storage: feste Projektordner, Versionen und Sperren, Teilen mit Partnern und Speicherung in der EU mit Ihrem eigenen Schlüssel."
             },
             openRequirements: {
               title: "Open Requirements Studio",
