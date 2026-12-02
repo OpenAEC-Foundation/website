@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **1410**
-- Commits: **2544**
+- Stars: **1415**
+- Commits: **2562**
 - Forks: **141**
-- Open issues: **78**
+- Open issues: **74**
 - Releases: **101**
-- Total downloads: **59,660**
-- Downloads by platform: Windows (34529), Android (7970), Linux (deb) (4259), macOS (4218), Linux (AppImage) (4195), Archive (2898), Other (1017), Linux (snap) (454), Linux (rpm) (74), Windows (MSI) (46)
+- Total downloads: **60,362**
+- Downloads by platform: Windows (35013), Android (8028), Linux (deb) (4280), macOS (4260), Linux (AppImage) (4220), Archive (2959), Other (1028), Linux (snap) (454), Linux (rpm) (74), Windows (MSI) (46)
 
 ## Key features
 
@@ -74,7 +74,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.PDF.Studio_2026.45.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.45.0/Open.PDF.Studio_2026.45.0_x64-setup.exe) (v2026.45.0 — 41.1 MB)
 - [Windows · Open.PDF.Studio_1.47.13_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v1.47.13/Open.PDF.Studio_1.47.13_x64-setup.exe) (v1.47.13 — 13.7 MB)
 - [Windows · Open.PDF.Studio_2026.43.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.43.4/Open.PDF.Studio_2026.43.4_x64-setup.exe) (v2026.43.4 — 38.3 MB)
-- [Windows · Open.PDF.Studio_2026.47.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.47.1/Open.PDF.Studio_2026.47.1_x64-setup.exe) (v2026.47.1 — 41.9 MB)
+- [Windows · Open.PDF.Studio_2026.48.30_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.48.30/Open.PDF.Studio_2026.48.30_x64-setup.exe) (v2026.48.30 — 41.3 MB)
 
 ---
 

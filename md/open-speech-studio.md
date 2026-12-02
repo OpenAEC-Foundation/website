@@ -17,8 +17,8 @@
 - Forks: **4**
 - Open issues: **33**
 - Releases: **8**
-- Total downloads: **1,216**
-- Downloads by platform: Windows (843), Linux (AppImage) (122), Linux (deb) (104), Windows (MSI) (83), macOS (43), Linux (rpm) (15), Linux (snap) (5), Other (1)
+- Total downloads: **1,243**
+- Downloads by platform: Windows (863), Linux (AppImage) (124), Linux (deb) (105), Windows (MSI) (83), macOS (45), Linux (rpm) (16), Linux (snap) (6), Other (1)
 
 ## Key features
 
@@ -59,7 +59,7 @@ Hands-free site notes, dictation for inspection reports, confidential dictation 
 - [Linux (deb) · Open.Speech.Studio_0.10.3_amd64.deb](https://github.com/OpenAEC-Foundation/open-speech-studio/releases/download/v0.10.3/Open.Speech.Studio_0.10.3_amd64.deb) (v0.10.3 — 851.1 MB)
 - [Linux (AppImage) · Open.Speech.Studio_0.12.2_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-speech-studio/releases/download/v0.12.2/Open.Speech.Studio_0.12.2_amd64.AppImage) (v0.12.2 — 505.2 MB)
 - [Windows (MSI) · Open.Speech.Studio_0.10.3_x64_en-US.msi](https://github.com/OpenAEC-Foundation/open-speech-studio/releases/download/v0.10.3/Open.Speech.Studio_0.10.3_x64_en-US.msi) (v0.10.3 — 846.3 MB)
-- [Windows (MSI) · Open.Speech.Studio_0.12.3_x64_en-US.msi](https://github.com/OpenAEC-Foundation/open-speech-studio/releases/download/v0.12.3/Open.Speech.Studio_0.12.3_x64_en-US.msi) (v0.12.3 — 846.5 MB)
+- [Linux (deb) · Open.Speech.Studio_0.12.3_amd64.deb](https://github.com/OpenAEC-Foundation/open-speech-studio/releases/download/v0.12.3/Open.Speech.Studio_0.12.3_amd64.deb) (v0.12.3 — 432.1 MB)
 
 ---
 
