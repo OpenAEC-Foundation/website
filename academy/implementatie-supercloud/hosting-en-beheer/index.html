@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onderdeel 4: Hosting en beheer — Profiel Implementatie SuperCloud</title>
+  <meta name="description" content="Hostingvarianten, datalocatie, versleuteling, supporttoegang, AVG, serviceniveaus en vertrek: wat een implementatieconsultant moet kunnen uitleggen en regelen.">
+  <link rel="canonical" href="https://open-aec.com/academy/implementatie-supercloud/hosting-en-beheer/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Onderdeel 4: Hosting en beheer — Profiel Implementatie SuperCloud">
+  <meta property="og:description" content="Hostingvarianten, datalocatie, versleuteling, supporttoegang, AVG, serviceniveaus en vertrek: wat een implementatieconsultant moet kunnen uitleggen en regelen.">
+  <meta property="og:url" content="https://open-aec.com/academy/implementatie-supercloud/hosting-en-beheer/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Onderdeel 4: Hosting en beheer — Profiel Implementatie SuperCloud">
+  <meta name="twitter:description" content="Hostingvarianten, datalocatie, versleuteling, supporttoegang, AVG, serviceniveaus en vertrek: wat een implementatieconsultant moet kunnen uitleggen en regelen.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/academy/implementatie-supercloud/profiel.css?v=20261202">
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/academy/implementatie-supercloud/hosting-en-beheer/#webpage",
+        "url": "https://open-aec.com/academy/implementatie-supercloud/hosting-en-beheer/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-02",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/academy/implementatie-supercloud/hosting-en-beheer/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/academy/implementatie-supercloud/hosting-en-beheer/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Academy",
+            "item": "https://open-aec.com/academy"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Implementatie Supercloud",
+            "item": "https://open-aec.com/academy/implementatie-supercloud"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Hosting En Beheer",
+            "item": "https://open-aec.com/academy/implementatie-supercloud/hosting-en-beheer/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+  <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="nl">NL</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/academy/implementatie-supercloud/" style="color: inherit; text-decoration: none;">Profiel Implementatie SuperCloud</a> · onderdeel 4 van 4</p>
+      <h1>Hosting en <span class="accent">beheer</span></h1>
+      <p class="lead">Waar de gegevens van de klant staan, hoe ze beschermd zijn, wie erbij kan, wat er in de AVG en de serviceniveaus is geregeld en hoe een klant weer vertrekt. Vragen die elke directeur en elke IT-partner stelt.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="cu-wrap">
+      <div class="cu-intro">
+        <div><strong>Tijd</strong>Ongeveer een uur, inclusief opdracht en toets.</div>
+        <div><strong>Je leert</strong>Hostingvarianten, datalocatie, versleuteling, supporttoegang, AVG, serviceniveaus, vertrek en beheer na de livegang.</div>
+        <div><strong>Opdracht</strong>Een hostingadvies voor twee verschillende klanten.</div>
+      </div>
+
+      <article class="cu-lesson" id="les">
+        <h2><span class="cu-num">Les</span> Hosting en beheer</h2>
+        <p class="cu-time">Ongeveer 35 minuten lezen</p>
+
+        <h3>1. Drie hostingvarianten</h3>
+        <div class="table-scroll"><table class="cu-table">
+          <thead><tr><th>Variant</th><th>Wat het is</th><th>Past bij</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Gedeelde infrastructuur</strong></td><td>De SuperCloud in Frankfurt, met per klant een eigen database, eigen bestandsopslag en eigen sleutel</td><td>Het mkb; zelf aanmelden en direct beginnen</td></tr>
+            <tr><td><strong>Eigen servers en netwerk</strong></td><td>Een eigen applicatiestack, eigen database-instantie en eigen netwerksegment, zonder andere klanten; een eigen cloudaccount kan ook</td><td>Grotere bedrijven met eisen aan scheiding en koppelingen</td></tr>
+            <tr><td><strong>On-premise</strong></td><td>Dezelfde software in de eigen serverruimte of bij de eigen hostingpartij, met dezelfde beheeromgeving; de gegevens verlaten het eigen netwerk niet</td><td>Klanten die alles in eigen huis willen houden</td></tr>
+          </tbody>
+        </table></div>
+        <p>De apps zijn in alle drie gelijk, en een klant kan later overstappen, met een volledige export. OpenAEC Studio BV kan bij on-premise de installatie, updates en ondersteuning verzorgen, alleen of samen met de eigen IT-afdeling.</p>
+
+        <h3>2. Waar de gegevens staan</h3>
+        <ul class="cu-rules">
+          <li><strong>Frankfurt.</strong> Alle klantdata wordt verwerkt en opgeslagen in de AWS-regio eu-central-1. Het contract loopt via de Europese vestiging van AWS in Luxemburg.</li>
+          <li><strong>Back-ups</strong> staan versleuteld in een tweede EU-regio, met een extra kopie in langetermijnopslag. Ze worden periodiek automatisch teruggezet om te controleren of ze bruikbaar zijn.</li>
+          <li><strong>Buiten de EU</strong> gaat alleen iets als de klant zelf een AI-model buiten de EU aanzet.</li>
+          <li><strong>Het datacentrum</strong> is gecertificeerd volgens onder meer ISO 27001, SOC 2 en de Duitse cloudnorm C5. Die certificeringen zijn van AWS en gelden voor de infrastructuur, niet voor het platform erbovenop. Zeg dat er eerlijk bij.</li>
+        </ul>
+
+        <h3>3. Versleuteling en scheiding</h3>
+        <ul class="cu-rules">
+          <li><strong>Een sleutel per klant.</strong> Opgeslagen data is versleuteld met AES-256, met een eigen sleutel per klant in een sleutelbeheerdienst.</li>
+          <li><strong>Crypto-shredding.</strong> Vertrekt de klant, dan wordt na de bewaartermijn de sleutel vernietigd. Daarmee worden ook alle back-ups en oude versies onleesbaar.</li>
+          <li><strong>Onderweg</strong> loopt al het verkeer via TLS 1.2 of hoger. Databases en opslag zijn niet rechtstreeks vanaf internet bereikbaar; bestanden gaan via kortlevende, ondertekende links.</li>
+          <li><strong>Infrastructuur als code.</strong> De hele infrastructuur is in code beschreven en wordt automatisch uitgerold; er is geen handmatig beheer in de console.</li>
+        </ul>
+
+        <h3>4. Wie er bij de gegevens kan</h3>
+        <p>Medewerkers van OpenAEC Studio BV hebben standaard <strong>geen</strong> toegang tot klantdata. Toegang voor support gaat in vier stappen:</p>
+        <ol class="cu-rules">
+          <li>Support vraagt toegang aan.</li>
+          <li>De beheerder van de klant geeft toestemming, voor 24 uur of 7 dagen.</li>
+          <li>Elke handeling wordt vastgelegd in een logboek dat de klant kan inzien.</li>
+          <li>De toegang verloopt vanzelf.</li>
+        </ol>
+        <p>Alleen bij een storing of incident is er noodtoegang (break-glass), met opgave van reden en een directe melding aan de klant. Ook jij als consultant werkt via deze route zodra de klant live is.</p>
+
+        <h3>5. Wie waarvoor verantwoordelijk is</h3>
+        <div class="table-scroll"><table class="cu-table">
+          <thead><tr><th>AWS</th><th>OpenAEC Studio BV</th><th>De klant</th></tr></thead>
+          <tbody>
+            <tr><td>Fysieke beveiliging van de datacentra; hardware, netwerk en stroom; beschikbaarheid van de clouddiensten</td><td>Scheiding tussen klanten en een sleutel per klant; updates, back-ups, bewaking en incidenten; inloggen, AI-gateway en supporttoegang</td><td>Wie toegang heeft en met welke rechten; tweestapsverificatie verplicht stellen; wat er gedeeld wordt, met wie en hoe lang</td></tr>
+          </tbody>
+        </table></div>
+        <p>Die laatste kolom is waarom de inrichting uit onderdeel 2 ertoe doet: de beste infrastructuur helpt niet als iedereen alles mag zien.</p>
+
+        <h3>6. AVG</h3>
+        <ul class="cu-rules">
+          <li><strong>De klant</strong> is verwerkingsverantwoordelijke; <strong>OpenAEC Studio BV</strong> is verwerker. Bij elk abonnement hoort een verwerkersovereenkomst met de lijst van subverwerkers, waaronder AWS in de EU.</li>
+          <li><strong>Bij een datalek</strong> met persoonsgegevens informeert Studio BV de klant zonder onnodige vertraging, zodat de klant zelf binnen de AVG-termijn (72 uur) kan melden bij de Autoriteit Persoonsgegevens.</li>
+          <li><strong>AI:</strong> klantdata wordt niet gebruikt om modellen te trainen, en de AI zoekt alleen binnen wat de gebruiker mag openen.</li>
+          <li><strong>Open source:</strong> de klant kan de software zelf laten controleren, zonder op verklaringen te hoeven vertrouwen.</li>
+        </ul>
+
+        <h3>7. Serviceniveaus</h3>
+        <p>Elke omgeving heeft één serviceniveau. Dat bepaalt hoe snel er wordt gereageerd, welke beschikbaarheid wordt toegezegd en wat de klant terugkrijgt als die niet wordt gehaald. De klant kan altijd overstappen naar een ander niveau.</p>
+        <div class="table-scroll"><table class="cu-table">
+          <thead><tr><th></th><th>Basis</th><th>Zakelijk</th><th>Premium</th></tr></thead>
+          <tbody>
+            <tr><td>Voor</td><td>Kleine teams</td><td>Bureaus die er dagelijks mee werken</td><td>Bedrijfskritisch gebruik</td></tr>
+            <tr><td>Beschikbaarheid per maand</td><td>99,5 % als doel</td><td>99,9 % toegezegd</td><td>99,95 % toegezegd</td></tr>
+            <tr><td>Eerste reactie bij kritiek (P1)</td><td>3 werkdagen</td><td>1 werkdag</td><td>1 werkuur</td></tr>
+            <tr><td>Supportkanalen</td><td>Portaal</td><td>Portaal, e-mail en telefoon</td><td>Portaal, e-mail en telefoon, vaste contactpersoon</td></tr>
+          </tbody>
+        </table></div>
+        <ul class="cu-rules">
+          <li><strong>P1 kritiek:</strong> de omgeving of een kernfunctie is voor iedereen onbruikbaar. <strong>P2 hoog:</strong> een belangrijke functie werkt niet, er is een omweg of het treft een deel van de gebruikers. <strong>P3 normaal:</strong> vragen, wensen en kleine fouten.</li>
+          <li><strong>Servicecredit</strong> is een korting op het maandbedrag als een toezegging niet wordt gehaald. Gepland onderhoud dat minstens 5 werkdagen vooraf is aangekondigd, telt niet mee.</li>
+          <li>De serviceniveaus Zakelijk en Premium en de bedragen zijn nog voorlopig. Kijk voor een offerte altijd naar de actuele voorwaarden.</li>
+        </ul>
+
+        <h3>8. Vertrekken</h3>
+        <p>Geen lock-in betekent: een klant kan altijd weg. Leg dat uit voordat de klant erom vraagt; het maakt de beslissing om te beginnen makkelijker.</p>
+        <ol class="cu-rules">
+          <li>Opzeggen per het einde van de maand.</li>
+          <li>30 dagen alleen-lezen, om alles te exporteren: bestanden met mappenstructuur, gegevens als CSV en een volledige databasedump.</li>
+          <li>30 dagen bevroren, voor het geval de klant terug wil.</li>
+          <li>Daarna wordt de sleutel vernietigd en krijgt de klant een verklaring van verwijdering.</li>
+        </ol>
+
+        <h3>9. Beheer na de livegang</h3>
+        <p>Spreek met de key-user een vast ritme af, bijvoorbeeld elk kwartaal:</p>
+        <ul class="cu-rules">
+          <li>Gebruikers en rollen nalopen: wie is uit dienst, wie heeft te veel rechten?</li>
+          <li>Openstaande deellinks en gasten controleren en wat niet meer nodig is intrekken.</li>
+          <li>Het AI-verbruik en de budgetten bekijken.</li>
+          <li>Het logboek van supporttoegang doornemen.</li>
+          <li>Controleren of het serviceniveau nog past bij hoe afhankelijk het bedrijf van de omgeving is geworden.</li>
+        </ul>
+      </article>
+
+      <article class="cu-lesson" id="opdracht">
+        <h2><span class="cu-num">Opdracht</span> Twee klanten, twee adviezen</h2>
+        <p class="cu-time">Ongeveer 15 minuten</p>
+        <div class="cu-case">
+          <p><strong>Klant A: Bouwbedrijf Rijnmond</strong>, 24 medewerkers, geen eigen IT. Werkt na de livegang elke dag in de omgeving; administratie en planning lopen er volledig doorheen.</p>
+          <p><strong>Klant B: een ingenieursbureau</strong> met 180 medewerkers en een eigen IT-afdeling. Werkt voor overheden die eisen dat projectgegevens het eigen netwerk niet verlaten. Wil de SuperCloud koppelen aan een bestaand documentsysteem.</p>
+        </div>
+        <p><strong>Schrijf voor elke klant een kort advies:</strong> welke hostingvariant, welk serviceniveau, wat je over beveiliging en AVG vertelt, en welke afspraken je in het beheer maakt.</p>
+        <details class="cu-answer"><summary>Voorbeelduitwerking</summary><div>
+          <p><strong>Klant A:</strong> gedeelde infrastructuur, met eigen database en sleutel. Omdat administratie en planning er volledig doorheen lopen, minstens serviceniveau Zakelijk (toegezegde beschikbaarheid, reactie binnen een werkdag, ook per telefoon). Vertel: gegevens in Frankfurt, back-ups in een tweede EU-regio, eigen sleutel, geen toegang voor support zonder toestemming. Verwerkersovereenkomst bij het abonnement. Beheer: de key-user loopt elk kwartaal rechten, deellinks en AI-verbruik na; overweeg de kopie van alle data op kantoor.</p>
+          <p><strong>Klant B:</strong> on-premise, omdat de gegevens het eigen netwerk niet mogen verlaten. Dezelfde apps en beheeromgeving; installatie en updates door Studio BV samen met de eigen IT-afdeling. Koppeling met het documentsysteem via de API's en IFCX. Leg vast wie wat doet: bij on-premise ligt de fysieke beveiliging en de infrastructuur bij de klant zelf, niet bij AWS. Premium past bij bedrijfskritisch gebruik met een vaste contactpersoon. AI-beleid: alleen EU-modellen afdwingen, of AI uit voor projecten van opdrachtgevers die dat eisen.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="toets">
+        <h2><span class="cu-num">Toets</span> Hosting en beheer</h2>
+        <form class="pq" data-quiz="hosting-en-beheer" data-pass="0.75">
+          <p>8 vragen. Je haalt de toets met 6 goed. Je kunt hem zo vaak maken als je wilt; je voortgang blijft in deze browser bewaard.</p>
+          <fieldset class="pq-q" data-answer="c">
+            <legend>1. Waar wordt klantdata van de SuperCloud opgeslagen?</legend>
+            <label><input type="radio" name="hosting-en-beheer-1" value="a"><span>Op de servers van de OpenAEC Foundation</span></label>
+            <label><input type="radio" name="hosting-en-beheer-1" value="b"><span>Bij de klant op kantoor</span></label>
+            <label><input type="radio" name="hosting-en-beheer-1" value="c"><span>In de AWS-regio Frankfurt (eu-central-1), met back-ups in een tweede EU-regio</span></label>
+            <label><input type="radio" name="hosting-en-beheer-1" value="d"><span>In de VS, met een kopie in de EU</span></label>
+            <p class="pq-why">Het contract met AWS loopt via de Europese vestiging in Luxemburg. Buiten de EU gaat alleen iets als de klant zelf een AI-model buiten de EU aanzet.</p>
+          </fieldset>
+          <fieldset class="pq-q" data-answer="c">
+            <legend>2. Wat is crypto-shredding?</legend>
+            <label><input type="radio" name="hosting-en-beheer-2" value="a"><span>Het verwijderen van oude deellinks</span></label>
+            <label><input type="radio" name="hosting-en-beheer-2" value="b"><span>Het versleutelen van e-mail</span></label>
+            <label><input type="radio" name="hosting-en-beheer-2" value="c"><span>Het vernietigen van de sleutel van de klant, waardoor ook back-ups en oude versies onleesbaar worden</span></label>
+            <label><input type="radio" name="hosting-en-beheer-2" value="d"><span>Een manier om bestanden te comprimeren</span></label>
+            <p class="pq-why">Elke klant heeft een eigen sleutel. Wordt die na vertrek vernietigd, dan is alles wat ermee is versleuteld onleesbaar.</p>
+          </fieldset>
+          <fieldset class="pq-q" data-answer="b">
+            <legend>3. Mag support van OpenAEC Studio BV zomaar in de omgeving van een klant kijken?</legend>
+            <label><input type="radio" name="hosting-en-beheer-3" value="a"><span>Ja, tijdens kantooruren</span></label>
+            <label><input type="radio" name="hosting-en-beheer-3" value="b"><span>Alleen na toestemming van de klantbeheerder, voor 24 uur of 7 dagen, met een logboek</span></label>
+            <label><input type="radio" name="hosting-en-beheer-3" value="c"><span>Nooit, ook niet bij een storing</span></label>
+            <label><input type="radio" name="hosting-en-beheer-3" value="d"><span>Ja, altijd</span></label>
+            <p class="pq-why">Toegang is just-in-time. Alleen bij een storing of incident is er noodtoegang, met opgave van reden en een directe melding.</p>
+          </fieldset>
+          <fieldset class="pq-q" data-answer="d">
+            <legend>4. Wie is verantwoordelijk voor het verplicht stellen van tweestapsverificatie?</legend>
+            <label><input type="radio" name="hosting-en-beheer-4" value="a"><span>De OpenAEC Foundation</span></label>
+            <label><input type="radio" name="hosting-en-beheer-4" value="b"><span>AWS</span></label>
+            <label><input type="radio" name="hosting-en-beheer-4" value="c"><span>OpenAEC Studio BV</span></label>
+            <label><input type="radio" name="hosting-en-beheer-4" value="d"><span>De klant</span></label>
+            <p class="pq-why">De klant bepaalt wie toegang heeft, met welke rechten, en stelt tweestapsverificatie verplicht.</p>
+          </fieldset>
+          <fieldset class="pq-q" data-answer="d">
+            <legend>5. Wat is de rol van OpenAEC Studio BV in de AVG?</legend>
+            <label><input type="radio" name="hosting-en-beheer-5" value="a"><span>Verwerkingsverantwoordelijke</span></label>
+            <label><input type="radio" name="hosting-en-beheer-5" value="b"><span>Geen rol</span></label>
+            <label><input type="radio" name="hosting-en-beheer-5" value="c"><span>Toezichthouder</span></label>
+            <label><input type="radio" name="hosting-en-beheer-5" value="d"><span>Verwerker, met een verwerkersovereenkomst bij elk abonnement</span></label>
+            <p class="pq-why">De klant is verwerkingsverantwoordelijke; Studio BV is verwerker, met AWS als subverwerker.</p>
+          </fieldset>
+          <fieldset class="pq-q" data-answer="c">
+            <legend>6. Welk serviceniveau zegt 99,95 % beschikbaarheid per maand toe?</legend>
+            <label><input type="radio" name="hosting-en-beheer-6" value="a"><span>Basis</span></label>
+            <label><input type="radio" name="hosting-en-beheer-6" value="b"><span>Zakelijk</span></label>
+            <label><input type="radio" name="hosting-en-beheer-6" value="c"><span>Premium</span></label>
+            <label><input type="radio" name="hosting-en-beheer-6" value="d"><span>Geen enkel</span></label>
+            <p class="pq-why">Basis heeft 99,5 % als doel, Zakelijk zegt 99,9 % toe en Premium 99,95 %.</p>
+          </fieldset>
+          <fieldset class="pq-q" data-answer="d">
+            <legend>7. Een klant zegt op. Wat gebeurt er daarna?</legend>
+            <label><input type="radio" name="hosting-en-beheer-7" value="a"><span>De klant moet betalen voor een export</span></label>
+            <label><input type="radio" name="hosting-en-beheer-7" value="b"><span>Alles wordt direct verwijderd</span></label>
+            <label><input type="radio" name="hosting-en-beheer-7" value="c"><span>De gegevens blijven voor altijd bewaard</span></label>
+            <label><input type="radio" name="hosting-en-beheer-7" value="d"><span>30 dagen alleen-lezen voor export, 30 dagen bevroren, daarna wordt de sleutel vernietigd en volgt een verklaring van verwijdering</span></label>
+            <p class="pq-why">Export kan in open formaten: bestanden met mappenstructuur, gegevens als CSV en een volledige databasedump.</p>
+          </fieldset>
+          <fieldset class="pq-q" data-answer="d">
+            <legend>8. Een klant eist dat projectgegevens het eigen netwerk niet verlaten. Welke variant adviseer je?</legend>
+            <label><input type="radio" name="hosting-en-beheer-8" value="a"><span>Dat kan niet met de SuperCloud</span></label>
+            <label><input type="radio" name="hosting-en-beheer-8" value="b"><span>Eigen servers in Frankfurt</span></label>
+            <label><input type="radio" name="hosting-en-beheer-8" value="c"><span>Gedeelde infrastructuur</span></label>
+            <label><input type="radio" name="hosting-en-beheer-8" value="d"><span>On-premise, met dezelfde apps en beheeromgeving</span></label>
+            <p class="pq-why">Alle apps zijn open source en draaien ook on-premise of bij de eigen hostingpartij.</p>
+          </fieldset>
+          <div class="pq-actions">
+            <button type="submit" class="btn btn-primary">Controleer mijn antwoorden</button>
+            <button type="reset" class="btn btn-ghost">Opnieuw</button>
+            <p class="pq-result" aria-live="polite"></p>
+          </div>
+        </form>
+      </article>
+
+      <div class="cu-next">
+        <a class="btn btn-ghost" href="/academy/implementatie-supercloud/erp-inrichten/">&larr; Onderdeel 3: ERP inrichten</a>
+        <a class="btn btn-primary" href="/academy/implementatie-supercloud/eindtoets/">Naar de eindtoets &rarr;</a>
+      </div>
+    </div>
+  </div></section>
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation i.f." data-i18n-fr="Fondation en cours de constitution" data-i18n-tr="Kuruluş aşamasında vakıf" data-i18n-es="Fundación en constitución" data-i18n-de="Stiftung i. G.">Stichting i.o.</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation i.f. — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation, en cours de constitution — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation (kuruluş aşamasında) — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation i.f. — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation i. G. — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation i.o. — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/academy/implementatie-supercloud/profiel.js?v=20261202"></script>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

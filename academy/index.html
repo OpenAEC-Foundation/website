@@ -40,13 +40,20 @@
     .ac-tag.live { color: #B45309; background: rgba(217,119,6,0.1); border-color: rgba(217,119,6,0.3); }
     .ac-course.soon { opacity: 0.75; }
     .ac-course .ac-go { margin-top: var(--sp-3); font-weight: 600; color: #B45309; }
+    .ac-profile { grid-column: 1 / -1; border-top: 4px solid var(--amber); }
+    .ac-parts { list-style: none; counter-reset: part; padding: 0; margin: var(--sp-2) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+    .ac-parts li { counter-increment: part; border-top: 1px solid rgba(42,42,50,0.12); padding-top: var(--sp-2); font-size: 0.88rem; line-height: 1.45; color: var(--text-on-light); }
+    .ac-parts li::before { content: counter(part, decimal-leading-zero); display: block; font-family: var(--font-code); font-size: 0.75rem; color: #B45309; }
+    .ac-parts strong { display: block; color: var(--deep-forge); }
     .ac-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); margin: var(--sp-5) 0 var(--sp-12); }
     .ac-how div { border-top: 3px solid var(--amber); padding-top: var(--sp-3); }
     .ac-how strong { display: block; font-family: var(--font-heading); color: var(--deep-forge); margin-bottom: 4px; }
     .ac-how span { color: var(--text-on-light); font-size: 0.95rem; line-height: 1.55; }
     .ac-wrap a:not(.card-lift):not(.btn) { color: #B45309; font-weight: 600; }
-    @media (max-width: 768px) { .ac-courses, .ac-how { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 768px) { .ac-courses, .ac-how, .ac-parts { grid-template-columns: minmax(0, 1fr); } }
   </style>
+
+
   <!-- schema:start -->
   <script type="application/ld+json">
   {
@@ -82,7 +89,7 @@
           "@id": "https://open-aec.com/#website"
         },
         "inLanguage": "nl",
-        "dateModified": "2026-11-11",
+        "dateModified": "2026-12-01",
         "breadcrumb": {
           "@id": "https://open-aec.com/academy/#breadcrumb"
         }
@@ -156,6 +163,23 @@
 
   <section class="section"><div class="container">
     <div class="ac-wrap">
+      <h2>Profielen</h2>
+      <p>Een profiel is een leerroute voor een rol: een vaste reeks onderdelen, elk met een opdracht en een toets, afgesloten met een eindtoets en een certificaat.</p>
+      <div class="ac-courses">
+        <a class="card-lift ac-course ac-profile" href="/academy/implementatie-supercloud/">
+          <div class="ac-meta"><span class="ac-tag live">Nieuw</span><span class="ac-tag">4 onderdelen + eindtoets</span><span class="ac-tag">certificaat</span><span class="ac-tag">implementatieconsultants</span></div>
+          <h3>Implementatie SuperCloud</h3>
+          <p>Leer de OpenAEC SuperCloud invoeren bij bouw- en ingenieursbedrijven: van het intakegesprek tot een ingerichte omgeving, een overgezette administratie en de antwoorden op de vragen van de IT-adviseur. Je werkt de hele route aan één klant.</p>
+          <ol class="ac-parts">
+            <li><strong>Basis SuperCloud</strong> apps, IFCX, plannen en het intakegesprek</li>
+            <li><strong>Omgeving inrichten</strong> accounts, rollen, Storage, bestanden overzetten en AI</li>
+            <li><strong>ERP inrichten</strong> ERP-bundel, Z-Next en Y-Next, administratie overzetten</li>
+            <li><strong>Hosting en beheer</strong> beveiliging, serviceniveaus, AVG en vertrek</li>
+          </ol>
+          <span class="ac-go">Naar het profiel →</span>
+        </a>
+      </div>
+
       <h2>Cursussen</h2>
       <p>Drie cursussen staan klaar, de rest is in voorbereiding. Elke cursus bestaat uit korte lessen: lees een stuk uit de wiki, doe een opdracht en controleer je eigen werk.</p>
       <div class="ac-courses">
