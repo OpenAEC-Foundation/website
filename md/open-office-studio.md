@@ -13,12 +13,12 @@
 ## Live stats
 
 - Stars: **14**
-- Commits: **1082**
+- Commits: **1193**
 - Forks: **5**
-- Open issues: **106**
+- Open issues: **47**
 - Releases: **9**
-- Total downloads: **2,827**
-- Downloads by platform: Windows (1318), Linux (AppImage) (559), Linux (deb) (492), macOS (398), Other (50), Linux (snap) (10)
+- Total downloads: **2,866**
+- Downloads by platform: Windows (1351), Linux (AppImage) (563), Linux (deb) (494), macOS (398), Other (50), Linux (snap) (10)
 
 ## Key features
 
@@ -55,8 +55,8 @@ Local office work on your own computer, without an account or cloud service. Tes
 - [Windows · Open.Office.Studio_2026.48.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_x64-setup.exe) (v2026.48.2 — 367.3 MB)
 - [Windows · Open.Office.Studio_2026.46.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_x64-setup.exe) (v2026.46.2 — 70.2 MB)
 - [Windows · Open.Office.Studio_2026.44.8_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.44.8/Open.Office.Studio_2026.44.8_x64-setup.exe) (v2026.44.8 — 63.6 MB)
-- [Windows · Open.Office.Studio_2026.45.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.45.4/Open.Office.Studio_2026.45.4_x64-setup.exe) (v2026.45.4 — 68.2 MB)
 - [Linux (AppImage) · Open.Office.Studio_2026.48.2_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_amd64.AppImage) (v2026.48.2 — 410.5 MB)
+- [Windows · Open.Office.Studio_2026.45.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.45.4/Open.Office.Studio_2026.45.4_x64-setup.exe) (v2026.45.4 — 68.2 MB)
 - [Linux (deb) · Open.Office.Studio_2026.46.2_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_amd64.deb) (v2026.46.2 — 72.7 MB)
 - [Linux (AppImage) · Open.Office.Studio_2026.46.2_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_amd64.AppImage) (v2026.46.2 — 146.7 MB)
 - [Linux (deb) · Open.Office.Studio_2026.48.2_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_amd64.deb) (v2026.48.2 — 366.6 MB)
