@@ -92,6 +92,13 @@ jobs:
       - name: Build /api/tools.json machine-readable catalog
         run: node scripts/build-tools-api.js
 
+      # Het cijferblok in llms.txt (stats.json, downloads.json, api/tools.json).
+      # Stond niet in deze workflow, waardoor llms.txt en md/about.md vanaf
+      # begin november op oude cijfers bleven staan. Vóór de markdown-mirrors:
+      # die nemen llms.txt over in md/about.md.
+      - name: Refresh the generated key facts in llms.txt
+        run: node scripts/build-llms-txt.js
+
       # Leest api/tools.json, dus na de vorige stap. Stond niet in deze
       # workflow, waardoor /md/ alleen bijwerkte als iemand de pijplijn
       # lokaal draaide.
