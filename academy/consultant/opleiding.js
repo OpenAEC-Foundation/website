@@ -18,6 +18,8 @@
     alles: 'All ticked.', stappen: function (a, b) { return a + ' of the ' + b + ' steps ticked.'; },
     ingeleverd: function (d, s, t) { return 'Handed in on ' + d + ': ' + s + ' of the ' + t + ' multiple-choice questions right.'; },
     wacht: ' An assessor is now marking your open answers.',
+    wachtVerklaring: ' Your invigilator still has to declare that you did the exam without aids; then an assessor marks it.',
+    codeNodig: 'Enter the code your invigilator gave you.', codeBezig: 'Checking the code…',
     gehaald: function (a) { return ' Passed' + (a ? ', marked by ' + a : '') + '.'; },
     nietGehaald: ' Not passed yet.',
     inloggen: 'Sign in with your OpenAEC account',
@@ -41,6 +43,8 @@
     alles: 'Alles afgevinkt.', stappen: function (a, b) { return a + ' van de ' + b + ' stappen afgevinkt.'; },
     ingeleverd: function (d, s, t) { return 'Ingeleverd op ' + d + ': ' + s + ' van de ' + t + ' meerkeuzevragen goed.'; },
     wacht: ' Een assessor kijkt nu je open antwoorden na.',
+    wachtVerklaring: ' Je toezichthouder moet nog verklaren dat je het examen zonder hulpmiddelen maakte; daarna kijkt een assessor het na.',
+    codeNodig: 'Vul de code in die je van je toezichthouder kreeg.', codeBezig: 'De code wordt gecontroleerd…',
     gehaald: function (a) { return ' Gehaald' + (a ? ', beoordeeld door ' + a : '') + '.'; },
     nietGehaald: ' Nog niet gehaald.',
     inloggen: 'Inloggen met je OpenAEC-account',
@@ -182,7 +186,7 @@
     var l = d && d.laatste;
     if (!l) return '';
     var basis = L.ingeleverd(A.datum(l.ingeleverd), l.score, l.totaal);
-    if (l.status === 'Wacht op assessor') return basis + L.wacht;
+    if (l.status === 'Wacht op assessor') return basis + (d.toezicht && !l.verklaring ? L.wachtVerklaring : L.wacht);
     if (l.status === 'Voldoende') return basis + L.gehaald(l.assessor);
     return basis + L.nietGehaald;
   }
@@ -208,6 +212,9 @@
     var feedback = done && done.querySelector('[data-feedback]');
     var retry = ex.querySelector('[data-retry]');
     var incidents = 0, running = false, gestart = null;
+    // Examens onder toezicht: eerst aanmelden met de code van de toezichthouder (meld_aan), dan pas starten.
+    var toezicht = ex.querySelector('[data-toezicht]');
+    var toezichtCode = '';
 
     ex.querySelectorAll('.pq-q').forEach(shuffle);
     ex.querySelectorAll('textarea').forEach(function (ta) {
@@ -270,13 +277,24 @@
     document.addEventListener('visibilitychange', onLeave);
 
     var startBtn = start && start.querySelector('button');
-    if (startBtn) startBtn.addEventListener('click', function () {
+    function begin() {
       running = true; incidents = 0; gestart = new Date().toISOString();
       toonAlleen(form);
       form.reset();
       if (warn) warn.textContent = '';
       if (ex.requestFullscreen) ex.requestFullscreen().catch(function () {});
       ex.scrollTop = 0;
+    }
+    if (startBtn) startBtn.addEventListener('click', function () {
+      if (!toezicht) { begin(); return; }
+      var veld = toezicht.querySelector('input'), melding = toezicht.querySelector('[data-toezicht-melding]');
+      var code = veld.value.replace(/[\s-]/g, '').toUpperCase();
+      if (code.length !== 6) { melding.textContent = L.codeNodig; veld.focus(); return; }
+      startBtn.disabled = true; melding.textContent = L.codeBezig;
+      A.api('meld_aan', { opleiding: OPLEIDING, dag: id, code: code }, true).then(function () {
+        toezichtCode = code; melding.textContent = '';
+        begin();
+      }).catch(function (e) { melding.textContent = e.message; }).finally(function () { startBtn.disabled = false; });
     });
 
     if (form) form.addEventListener('submit', function (ev) {
@@ -292,7 +310,7 @@
       if (warn) warn.textContent = L.bezig;
       A.api('lever_in', {
         opleiding: OPLEIDING, dag: id, meerkeuze: JSON.stringify(keuzes), open: JSON.stringify(open),
-        incidenten: incidents, gestart: gestart
+        incidenten: incidents, gestart: gestart, toezicht: toezichtCode
       }, true).then(function () {
         running = false;
         if (warn) warn.textContent = '';

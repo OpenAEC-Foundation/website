@@ -28,7 +28,15 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SRC = path.join(__dirname, 'consultant');
-const V = '20261204a';
+const V = '20261205a';
+// De certificaten en welke examens onder toezicht gaan: de dagen van een certificaat en het eindexamen. De rest maak je
+// zelfstandig, zodat de opleiding vaart houdt. De cloud leest dezelfde lijst uit het opleidingsbestand.
+const CERTIFICATEN = [
+  { id: 'erpnext', naam: 'ERPNext-consultant', naam_en: 'ERPNext consultant', dagen: ['erp-en-erpnext', 'erpnext-inrichten', 'eindexamen'] },
+  { id: 'supercloud', naam: 'SuperCloud-consultant', naam_en: 'SuperCloud consultant', dagen: ['openaec-apps-en-supercloud', 'supercloud-inrichten', 'eindexamen'] }
+];
+const PROEVE = 'eindexamen';
+const TOEZICHT = new Set([...CERTIFICATEN.flatMap(c => c.dagen), PROEVE]);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const lees = p => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
@@ -74,7 +82,10 @@ const T = {
     naarVorig: n => `Naar het examen van dag ${n}`,
     regels: 'Je hebt 75% van de meerkeuzevragen goed nodig. De open vragen kijkt een assessor van OpenAEC na; pas na een voldoende van de assessor is de dag gehaald. Het examen van de volgende dag gaat al open zodra je dit examen hebt ingeleverd.',
     regel1: 'Het examen opent op <strong>volledig scherm</strong>. Verlaat je het scherm of wissel je van venster, dan wordt dat genoteerd en ziet de assessor het.',
-    regel2: 'Je doet het examen <strong>onder toezicht</strong> van je begeleider, zonder andere hulpmiddelen: geen AI, geen zoekmachine, geen aantekeningen.',
+    regel2: 'Je maakt het examen <strong>zelfstandig</strong>, zonder hulpmiddelen: geen AI, geen zoekmachine, geen aantekeningen.',
+    regel2Toezicht: 'Dit examen maak je <strong>onder toezicht</strong> van een toezichthouder van OpenAEC, ter plekke of op afstand met beeld. Geen AI, geen zoekmachine, geen aantekeningen. Na afloop verklaart de toezichthouder dat je het examen zelf hebt gemaakt; pas dan kan een assessor een voldoende geven.',
+    toezichtCode: 'Toezichtcode',
+    toezichtUitleg: 'Je toezichthouder geeft je de code als het examen begint.',
     regel3: 'Open vragen <strong>typ je zelf</strong>. Plakken kan niet.',
     start: 'Start het examen', inleveren: 'Examen inleveren', feedback: 'Feedback van de assessor',
     naarMijn: 'Naar Mijn opleiding', opnieuwExamen: 'Examen opnieuw doen',
@@ -109,7 +120,10 @@ const T = {
     naarVorig: n => `Go to the exam of day ${n}`,
     regels: 'You need 75% of the multiple-choice questions right. An OpenAEC assessor marks the open questions; the day only counts as passed after a pass from the assessor. The exam of the next day opens as soon as you have handed in this one.',
     regel1: 'The exam opens in <strong>full screen</strong>. If you leave the screen or switch windows, that is recorded and the assessor sees it.',
-    regel2: 'You take the exam <strong>under supervision</strong> of your supervisor, without other aids: no AI, no search engine, no notes.',
+    regel2: 'You take the exam <strong>on your own</strong>, without aids: no AI, no search engine, no notes.',
+    regel2Toezicht: 'You take this exam <strong>under supervision</strong> of an OpenAEC invigilator, in person or remotely on camera. No AI, no search engine, no notes. Afterwards the invigilator declares that you did the exam yourself; only then can an assessor give a pass.',
+    toezichtCode: 'Supervision code',
+    toezichtUitleg: 'Your invigilator gives you the code when the exam starts.',
     regel3: 'You <strong>type</strong> open answers yourself. Pasting is not possible.',
     start: 'Start the exam', inleveren: 'Hand in the exam', feedback: 'Feedback from the assessor',
     naarMijn: 'Go to My training', opnieuwExamen: 'Take the exam again',
@@ -385,10 +399,15 @@ ${DELEN[lang].footer}
             <p>${t.regels}</p>
             <ul class="ex-rules">
               <li>${t.regel1}</li>
-              <li>${t.regel2}</li>
+              <li>${TOEZICHT.has(slug) ? t.regel2Toezicht : t.regel2}</li>
               <li>${t.regel3}</li>
             </ul>
-            <button type="button" class="btn btn-primary">${t.start}</button>
+${TOEZICHT.has(slug) ? `            <div class="ex-toezicht" data-toezicht>
+              <label><span>${t.toezichtCode}</span><input name="toezichtcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC234"></label>
+              <p class="ex-klein">${t.toezichtUitleg}</p>
+              <p class="ex-warn" data-toezicht-melding aria-live="polite"></p>
+            </div>
+` : ''}            <button type="button" class="btn btn-primary">${t.start}</button>
           </div>
           <form class="ex-form pq" hidden>
             <h2 style="margin-top:0">${t.examen}: ${esc(meta.title)}</h2>
@@ -465,8 +484,10 @@ ${items}
     punten: `        <li><strong>Leskaart en check.</strong> Bovenaan elk deel staan de leerdoelen; onderaan een check van een paar vragen, die meteen wordt nagekeken. De check telt niet mee, maar je ziet je voortgang op Mijn opleiding.</li>
         <li><strong>Niveaus.</strong> Elke les heeft een basis (de examenstof), verdieping en expertblokken. Kies bovenaan de les hoeveel je wilt zien.</li>
         <li><strong>Voorlezen.</strong> Met de knop Lees voor leest de browser de les hardop voor.</li>
-        <li><strong>Examens.</strong> Aan het eind van elke lesdag, op volledig scherm, onder toezicht en zonder hulpmiddelen. Meerkeuzevragen worden direct nagekeken; open vragen typ je zelf en kijkt een assessor van OpenAEC na. Het examen staat op een eigen pagina, zonder de les erbij.</li>
-        <li><strong>Badges.</strong> Heb je alle dagen van een week gehaald, dan krijg je de badge van die week. Met de certificaten komen er schilden bij. Je badges staan bij je naam op het <a href="/forum/">forum</a>.</li>
+        <li><strong>Examens.</strong> Aan het eind van elke lesdag, op volledig scherm en zonder hulpmiddelen. Meerkeuzevragen worden direct nagekeken; open vragen typ je zelf en kijkt een assessor van OpenAEC na. Het examen staat op een eigen pagina, zonder de les erbij.</li>
+        <li><strong>Onder toezicht.</strong> De examens van de certificaatdagen en het eindexamen maak je onder toezicht van een toezichthouder van OpenAEC, ter plekke of op afstand met beeld. De toezichthouder verklaart dat je geen AI of andere hulpmiddelen gebruikte. De andere dagexamens maak je zelfstandig, zodat je in je eigen tempo doorloopt.</li>
+        <li><strong>Lesproeve.</strong> Een OpenAEC Consultant kan mensen opleiden en enthousiast maken. Daarom geef je aan het eind een les aan een groep van minstens drie mensen. Een assessor of gecertificeerde consultant beoordeelt je uitleg, hoe je de groep meeneemt, je enthousiasme en of de deelnemers het daarna zelf kunnen.</li>
+        <li><strong>Badges en certificaten.</strong> Heb je alle dagen van een week gehaald, dan krijg je de badge van die week. Met de certificaten komen er schilden bij; met de lesproeve erbij het gouden schild OpenAEC Consultant. Elk certificaat heeft een code waarmee iedereen het kan <a href="/academy/certificaat/">controleren</a>. Je badges staan bij je naam op het <a href="/forum/">forum</a>.</li>
         <li><strong>Voortgang.</strong> Met je OpenAEC-account, dat iedereen kan aanmaken. Op <a href="/academy/mijn/">Mijn opleiding</a> zie je hoe ver je bent, welke examens bij een assessor liggen en welke opdrachten je nog moet inleveren.</li>`,
     route: 'De route',
     telling: `0 van de ${live} examens gehaald.`,
@@ -486,8 +507,10 @@ ${items}
     punten: `        <li><strong>Lesson card and check.</strong> At the top of each part are the learning goals; at the bottom a check of a few questions, marked straight away. The check does not count, but you see your progress on My training.</li>
         <li><strong>Levels.</strong> Each lesson has a basic level (the exam material), in-depth blocks and expert blocks. Choose at the top of the lesson how much you want to see.</li>
         <li><strong>Reading aloud.</strong> With the Read aloud button the browser reads the lesson out loud.</li>
-        <li><strong>Exams.</strong> At the end of each lesson day, in full screen, under supervision and without aids. Multiple-choice questions are marked straight away; you type open answers yourself and an OpenAEC assessor marks them. The exam is on a page of its own, without the lesson.</li>
-        <li><strong>Badges.</strong> Pass all days of a week and you get the badge for that week. The certificates add shields. Your badges appear next to your name on the <a href="/forum/">forum</a>.</li>
+        <li><strong>Exams.</strong> At the end of each lesson day, in full screen and without aids. Multiple-choice questions are marked straight away; you type open answers yourself and an OpenAEC assessor marks them. The exam is on a page of its own, without the lesson.</li>
+        <li><strong>Under supervision.</strong> You take the exams of the certificate days and the final exam under supervision of an OpenAEC invigilator, in person or remotely on camera. The invigilator declares that you used no AI or other aids. You take the other day exams on your own, so you can keep your own pace.</li>
+        <li><strong>Teaching test.</strong> An OpenAEC Consultant can train people and get them enthusiastic. So at the end you teach a lesson to a group of at least three people. An assessor or certified consultant assesses your explanation, how you take the group along, your enthusiasm and whether the participants can do it themselves afterwards.</li>
+        <li><strong>Badges and certificates.</strong> Pass all days of a week and you get the badge for that week. The certificates add shields; with the teaching test you get the gold OpenAEC Consultant shield. Every certificate has a code anyone can use to <a href="/academy/certificaat/">check it</a>. Your badges appear next to your name on the <a href="/forum/">forum</a>.</li>
         <li><strong>Progress.</strong> With your OpenAEC account, which anyone can create. On <a href="/en/academy/mijn/">My training</a> you see how far you are, which exams are with an assessor and which assignments you still need to hand in.</li>`,
     route: 'The route',
     telling: `0 of the ${live} exams passed.`,
@@ -661,12 +684,10 @@ if (sleutelBestand) {
     titel: 'Opleiding OpenAEC Consultant',
     titel_en: 'OpenAEC Consultant training',
     voldoende: 0.75,
-    proeve: 'eindexamen',
+    proeve: PROEVE,
     weken: PLAN.weeks.map(w => ({ week: w.nr, titel: w.title, titel_en: w.title_en || w.title })),
-    certificaten: [
-      { id: 'erpnext', naam: 'ERPNext-consultant', naam_en: 'ERPNext consultant', dagen: ['erp-en-erpnext', 'erpnext-inrichten', 'eindexamen'] },
-      { id: 'supercloud', naam: 'SuperCloud-consultant', naam_en: 'SuperCloud consultant', dagen: ['openaec-apps-en-supercloud', 'supercloud-inrichten', 'eindexamen'] }
-    ],
+    certificaten: CERTIFICATEN,
+    toezicht: dagen.map(d => d.slug).filter(x => TOEZICHT.has(x)),
     dagen
   };
   fs.writeFileSync(sleutelBestand, JSON.stringify(data, null, '\t') + '\n');

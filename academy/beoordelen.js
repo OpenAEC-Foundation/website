@@ -49,7 +49,9 @@
       var ex = d.examens.map(function (e) {
         return '<li><a class="ac-rij" href="#/examen/' + esc(e.naam) + '"><span class="ac-dagnr">' + e.dagnummer + '</span>' +
           '<span><strong>' + esc(e.cursist) + '</strong><br>' + esc(e.titel) + '</span>' +
-          '<span class="ac-klein">' + e.score + '/' + e.totaal + (e.incidenten ? ' · ' + e.incidenten + '× scherm verlaten' : '') + '<br>' + esc(A.datum(e.ingeleverd)) + '</span></a></li>';
+          '<span class="ac-klein">' + e.score + '/' + e.totaal + (e.incidenten ? ' · ' + e.incidenten + '× scherm verlaten' : '') +
+          (e.toezicht ? '<br>' + (e.verklaring ? 'toezicht: ' + esc(e.verklaring.toLowerCase()) : 'wacht op verklaring toezicht') : '') +
+          '<br>' + esc(A.datum(e.ingeleverd)) + '</span></a></li>';
       }).join('');
       var op = d.opdrachten.map(function (o) {
         return '<li><a class="ac-rij" href="#/opdracht/' + esc(o.naam) + '"><span class="ac-dagnr">' + o.dagnummer + '</span>' +
@@ -57,6 +59,7 @@
           '<span class="ac-klein">' + esc(A.datum(o.ingeleverd)) + '</span></a></li>';
       }).join('');
       zet(tabs('rij') +
+        '<p class="ac-assessor">Toezicht houden of lesproeven beoordelen? <a class="btn btn-secondary" href="/academy/toezicht/">Naar Toezicht</a></p>' +
         '<h2>Examens (' + d.examens.length + ')</h2>' + (ex ? '<ul class="ac-rijen">' + ex + '</ul>' : '<p class="ac-leeg">Geen examens die wachten.</p>') +
         '<h2>Opdrachten (' + d.opdrachten.length + ')</h2>' + (op ? '<ul class="ac-rijen">' + op + '</ul>' : '<p class="ac-leeg">Geen opdrachten die wachten.</p>'));
       koppel();
@@ -101,7 +104,10 @@
       var inhoud;
       if (soort === 'examen') {
         inhoud = '<div class="ac-kaarten"><div class="ac-kaart"><h3>Meerkeuze</h3><p><strong>' + s.score + ' van de ' + s.totaal + ' goed.</strong></p>' +
-          '<p>' + (s.incidenten ? 'Het volledige scherm is ' + s.incidenten + ' keer verlaten.' : 'Het volledige scherm is niet verlaten.') + '</p></div>' +
+          '<p>' + (s.incidenten ? 'Het volledige scherm is ' + s.incidenten + ' keer verlaten.' : 'Het volledige scherm is niet verlaten.') + '</p>' +
+          (s.toezicht ? '<p><strong>Onder toezicht</strong> van ' + esc(s.toezichthouder) + (s.toezicht_vorm ? ' (' + esc(s.toezicht_vorm.toLowerCase()) + ')' : '') + '. ' +
+            (s.verklaring ? 'Verklaring: <strong>' + esc(s.verklaring) + '</strong>' + (s.toezicht_opmerking ? ': ' + esc(s.toezicht_opmerking) : '') + '.'
+              : 'De verklaring van de toezichthouder ontbreekt nog; een voldoende kan pas daarna.') + '</p>' : '') + '</div>' +
           '<div class="ac-kaart"><h3>Fout beantwoord</h3>' + (s.fout.length ? '<ul class="ac-lijst">' + s.fout.map(function (f) {
             return '<li>' + esc(f.vraag) + '<br><span class="ac-klein">Gekozen: ' + esc(f.gekozen || 'geen antwoord') + ' · Juist: ' + esc(f.juist) + '</span></li>';
           }).join('') + '</ul>' : '<p>Alles goed.</p>') + '</div></div>' +

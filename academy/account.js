@@ -181,6 +181,20 @@
     return data.message;
   }
 
+  // Zonder inloggen (alleen voor openbare methodes, zoals een certificaat controleren).
+  async function publiek(methode, velden) {
+    var url = API + methode + (velden ? '?' + new URLSearchParams(velden).toString() : '');
+    var antwoord;
+    try { antwoord = await fetch(url, { headers: { Accept: 'application/json' } }); } catch (e) {
+      var net = new Error(EN ? 'The cloud cannot be reached. Check your connection and try again.' : 'De cloud is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.');
+      net.status = 0; throw net;
+    }
+    var data = {};
+    try { data = await antwoord.json(); } catch (e) {}
+    if (!antwoord.ok) { var fout = new Error(foutmelding(data)); fout.status = antwoord.status; throw fout; }
+    return data.message;
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -200,6 +214,7 @@
     aanmeldFormulier: aanmeldFormulier,
     verwerkTerugkeer: verwerkTerugkeer,
     api: api,
+    publiek: publiek,
     esc: esc,
     datum: datum
   };

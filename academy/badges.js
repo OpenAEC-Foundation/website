@@ -1,13 +1,14 @@
 /*
  * Academy-badges: de schilden die een cursist verdient (openaec_cloud.academy.badges_van).
  * Een weekbadge (amber, met het weeknummer) als alle dagen van die week gehaald zijn, een certificaatschild
- * (donker, met de eerste letter) en het gouden schild voor de hele opleiding. Gebruikt door Mijn opleiding
+ * (donker, met de eerste letter), het gouden schild voor de hele opleiding en Trainer (wit met een amber rand en een
+ * bord) voor wie zelf toezicht hield of een lesproeve beoordeelde. Gebruikt door Mijn opleiding
  * en het forum; tekent alleen, haalt zelf niets op.
  */
 (function () {
   'use strict';
   var volgnummer = 0;
-  var VOLGORDE = { opleiding: 0, certificaat: 1, week: 2 };
+  var VOLGORDE = { opleiding: 0, trainer: 1, certificaat: 2, week: 3 };
   var SCHILD = 'M12 1.2 21.5 4.6V11c0 5.8-4 10.2-9.5 11.8C6.5 21.2 2.5 16.8 2.5 11V4.6Z';
 
   function esc(tekst) {
@@ -24,6 +25,12 @@
       return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#EA580C"/></linearGradient></defs>' +
         '<path d="' + SCHILD + '" fill="url(#' + id + ')" stroke="#B45309" stroke-width="1"/>' +
         '<path d="M12 6.2l1.7 3.5 3.8.5-2.8 2.6.7 3.8L12 14.8l-3.4 1.8.7-3.8-2.8-2.6 3.8-.5z" fill="#fff"/>';
+    }
+    if (b.soort === 'trainer') {
+      return '<path d="' + SCHILD + '" fill="#fff" stroke="#D97706" stroke-width="1.6"/>' +
+        '<rect x="7" y="7.2" width="10" height="6.6" rx="0.8" fill="none" stroke="#36363E" stroke-width="1.3"/>' +
+        '<path d="M9 11.6l2-2 1.6 1.4 2.4-2.6" fill="none" stroke="#D97706" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M12 13.8v2.4M9.6 17.6 12 16.2l2.4 1.4" fill="none" stroke="#36363E" stroke-width="1.3" stroke-linecap="round"/>';
     }
     if (b.soort === 'certificaat') {
       var letter = String(b.id || '').split('-').pop().charAt(0).toUpperCase() || '★';
@@ -70,6 +77,7 @@
     '.acb-kast{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}' +
     '.acb-kast li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid rgba(42,42,50,.12);border-radius:999px;background:#fff;font-size:.88rem;font-weight:600}' +
     '.acb-kast li.acb-opleiding{border-color:#F59E0B;background:#FFFBEB}' +
+    '.acb-kast li.acb-trainer{border-color:#D97706}' +
     '.acb-kast .acb-schild{width:32px;height:32px}';
   document.head.appendChild(stijl);
 
