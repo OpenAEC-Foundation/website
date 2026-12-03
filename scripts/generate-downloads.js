@@ -24,6 +24,7 @@ const TOOL_REPOS = [
   'open-speech-studio',
   'Open-Field-Studio',
   'open-frame-studio',
+  'open-stair-studio',
   'open-geotechniek-studio',
   'pile-plan-studio',
   'Open-Infra-Studio',

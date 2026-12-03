@@ -14,6 +14,11 @@ const VERVANG = [
   [/\bAutoCAD\p{L}*/gu, 'CAD'],
   [/\bRevit\p{L}*|\bArchi[Cc][Aa][Dd]\p{L}*/gu, 'BIM-software'],
   [/\bIBIS[- ]TRAD\b|\bIbis[- ]Trad\b|\bIBIS\b/gu, 'extern calculatieformaat'],
+  // Trappenfabrikanten uit de referentieprojecten van Open Stair Studio: een neutrale omschrijving.
+  [/\bDe Vries en AA[- ]Trappen\b/gu, 'twee trappenfabrikanten'],
+  [/\bDe Vries-(?=\p{L})/gu, 'fabrikant'],
+  [/\bDe Vries\b|\bAA[- ]Trappen\b/gu, 'een trappenfabrikant'],
+  [/\bStairplan\b|\bStaircon\b/gu, 'fabrikant'],
 ];
 
 function neutralText(text) {

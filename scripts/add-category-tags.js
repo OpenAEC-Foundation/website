@@ -10,7 +10,7 @@ const file = path.join(__dirname, '..', 'index.html');
 let html = fs.readFileSync(file, 'utf8');
 
 // Category mapping per data-repo key (lowercased).
-// A=Architecture, E=Engineering, C=Construction, I=Infra & GWW
+// A=Architecture, E=Engineering, C=Construction, I=Infra & GWW, F=Fabrication, NL=Dutch standards
 const CATS = {
   'ifccad': ['A','E','C','I'],
   // IFCX card has no data-repo — handled separately below
@@ -39,7 +39,8 @@ const CATS = {
   'openaec-installer':          ['A','E','C','I'],
   'open-paint-studio':          ['A','E','C','I'],
   'open-office-studio':          ['A','E','C','I'],
-  'open-frame-studio':          ['A','C'],
+  'open-frame-studio':          ['A','C','F'],
+  'open-stair-studio':          ['A','C','F'],
 };
 
 function chipsHtml(cats) {

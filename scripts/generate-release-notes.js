@@ -27,6 +27,7 @@ const TOOL_REPOS = [
   'open-speech-studio',
   'open-field-studio',
   'open-frame-studio',
+  'open-stair-studio',
   'openaec-installer',
   'open-paint-studio',
   'open-office-studio',
