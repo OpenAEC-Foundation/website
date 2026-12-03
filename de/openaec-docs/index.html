@@ -2,10 +2,11 @@
 <html lang="de">
 <head>
 
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OpenAEC Docs — OpenAEC Foundation</title>
-  <meta name="description" content="OpenAEC Docs: Prototyp eines Dokumentenmanagementsystems für BIM-Projekte auf Nextcloud, mit fester Projektordnerstruktur, Projektmanifesten und Anmeldung…">
+  <meta name="description" content="OpenAEC Docs: Dokumentenmanagement für Bauprojekte in der OpenAEC SuperCloud, aufgebaut auf OpenAEC Storage. Feste Projektordner, Versionen, Sperren…">
   <link rel="canonical" href="https://open-aec.com/de/openaec-docs/">
   <!-- hreflang:start -->
   <link rel="alternate" hreflang="nl" href="https://open-aec.com/openaec-docs/">
@@ -20,12 +21,13 @@
 
 
 
+
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenAEC Foundation">
   <meta property="og:title" content="OpenAEC Docs — OpenAEC Foundation">
-  <meta property="og:description" content="OpenAEC Docs: Prototyp eines Dokumentenmanagementsystems für BIM-Projekte auf Nextcloud, mit fester Projektordnerstruktur, Projektmanifesten und Anmeldung…">
-  <meta property="og:image" content="https://open-aec.com/shared/assets/screenshots/openaec-docs-projecten.jpg">
+  <meta property="og:description" content="OpenAEC Docs: Dokumentenmanagement für Bauprojekte in der OpenAEC SuperCloud, aufgebaut auf OpenAEC Storage. Feste Projektordner, Versionen, Sperren…">
+  <meta property="og:image" content="https://open-aec.com/shared/assets/screenshots/openaec-docs-supercloud.png">
   <meta property="og:url" content="https://open-aec.com/de/openaec-docs/">
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
@@ -33,8 +35,8 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="OpenAEC Docs">
-  <meta name="twitter:description" content="OpenAEC Docs: Prototyp eines Dokumentenmanagementsystems für BIM-Projekte auf Nextcloud, mit fester Projektordnerstruktur, Projektmanifesten und Anmeldung…">
-  <meta name="twitter:image" content="https://open-aec.com/shared/assets/screenshots/openaec-docs-projecten.jpg">
+  <meta name="twitter:description" content="OpenAEC Docs: Dokumentenmanagement für Bauprojekte in der OpenAEC SuperCloud, aufgebaut auf OpenAEC Storage. Feste Projektordner, Versionen, Sperren…">
+  <meta name="twitter:image" content="https://open-aec.com/shared/assets/screenshots/openaec-docs-supercloud.png">
   <!-- AI / LLM discoverability -->
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
@@ -53,20 +55,18 @@
   "name": "OpenAEC Docs",
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "Document management",
-  "operatingSystem": "Web (self-hosted with Docker)",
+  "operatingSystem": "Web (OpenAEC SuperCloud)",
   "url": "https://open-aec.com/openaec-docs/",
-  "screenshot": "https://open-aec.com/shared/assets/screenshots/openaec-docs-projecten.jpg",
-  "description": "OpenAEC Docs: a prototype document management system for BIM projects on Nextcloud, with fixed project folders, project manifests, OIDC sign-in and several organisations per installation. Development has been on hold since April 2026; there are no releases.",
+  "image": "https://open-aec.com/shared/assets/screenshots/openaec-docs-supercloud.png",
+  "description": "OpenAEC Docs: document management for construction projects in the OpenAEC SuperCloud, built on OpenAEC Storage. Fixed project folders, versions, locking, sharing with partners and sync, in the EU and encrypted with your own key.",
   "featureList": [
-    "Project files in Nextcloud over WebDAV",
-    "Fixed project folders with allowed file types",
-    "Several project manifests per project",
-    "OIDC sign-in and several organisations per installation",
-    "Integrations with the OpenAEC BIM Validator and BCF platform",
-    "REST API"
-  ],
-  "sameAs": [
-    "https://github.com/OpenAEC-Foundation/openaec-docs"
+    "Fixed project folders",
+    "Version control and file locking",
+    "Share links with expiry date and password",
+    "Guest accounts for partners",
+    "Desktop sync",
+    "Storage in the EU, encrypted with a customer-managed key",
+    "Single sign-on with the OpenAEC account"
   ],
   "publisher": {
     "@type": "Organization",
@@ -82,50 +82,50 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Wordt er nog aan OpenAEC Docs gewerkt?",
+      "name": "Wanneer komt OpenAEC Docs?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nee, niet op dit moment. De laatste wijziging is van april 2026 en de app staat niet meer in het overzicht op de homepage. Voor projectbestanden in de cloud werkt OpenAEC nu aan de SuperCloud."
+        "text": "Docs komt als onderdeel van de SuperCloud. Er is nog geen datum; volg het nieuws of maak alvast een gratis account aan in de SuperCloud."
       }
     },
     {
       "@type": "Question",
-      "name": "Kan ik het uitproberen?",
+      "name": "Wat is het verschil tussen Docs en OpenAEC Storage?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Er is geen gehoste versie en geen release. Wie het wil proberen, kan de broncode van GitHub zelf bouwen en draaien met Docker Compose; je hebt dan ook een Nextcloud, een PostgreSQL-database en een OIDC-aanbieder nodig."
+        "text": "OpenAEC Storage is de opslag van de SuperCloud: bestanden, versies, vergrendeling, delen en synchroniseren. Docs is de werkwijze voor projecten daarbovenop: vaste projectmappen en afspraken over wat waar hoort."
       }
     },
     {
       "@type": "Question",
-      "name": "Wat is een documentbeheersysteem voor BIM-projecten?",
+      "name": "Waar staan mijn bestanden?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Eén plek waar alle documenten van een project staan, van modellen en tekeningen tot berekeningen en rapporten, met een vaste mapindeling en afspraken over wat waar hoort. OpenAEC Docs voegt daar een manifest aan toe, zodat ook andere tools weten welke modellen en issuesets bij een project horen."
+        "text": "In een datacentrum in de EU (Frankfurt), in een afgeschermde omgeving per klant, versleuteld met een eigen sleutel. Back-ups staan in een tweede EU-regio."
       }
     },
     {
       "@type": "Question",
-      "name": "Waarom Nextcloud?",
+      "name": "Kan ik bestanden delen met partners zonder account?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nextcloud is open source en kun je zelf hosten, dus de bestanden blijven op een server die je zelf kiest. OpenAEC Docs bewaart de bestanden zelf in Nextcloud en alleen de administratie in een eigen database."
+        "text": "Ja. Een deellink werkt zonder account en heeft een vervaldatum en eventueel een wachtwoord. Wil een partner meewerken in een map, dan krijgt hij een gratis gastaccount."
       }
     },
     {
       "@type": "Question",
-      "name": "Hoe verhoudt het zich tot de SuperCloud?",
+      "name": "Wat kost het?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Het zijn aparte projecten. OpenAEC Docs bouwde op Nextcloud en de bibliotheek openaec-cloud; de SuperCloud heeft een eigen opslagserver met ruimtes, versies en een desktop-app om te synchroniseren."
+        "text": "Docs zit in het gratis OpenAEC-account, met 500 MB opslag. Voor meer opslag zijn er opslagpakketten per gebruiker; de prijzen staan op de SuperCloud-site."
       }
     },
     {
       "@type": "Question",
-      "name": "Onder welke licentie valt de code?",
+      "name": "Kan ik mijn bestanden weer meenemen?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "De broncode staat openbaar op GitHub, maar er staat nog geen licentie bij. Wil je er iets mee doen, neem dan contact op via info@open-aec.com."
+        "text": "Ja. Je kunt op elk moment alles exporteren, met de mappenstructuur. De software is open source, dus er is geen lock-in."
       }
     }
   ]
@@ -168,7 +168,7 @@
           "@id": "https://open-aec.com/#website"
         },
         "inLanguage": "de",
-        "dateModified": "2026-11-12",
+        "dateModified": "2026-12-01",
         "breadcrumb": {
           "@id": "https://open-aec.com/de/openaec-docs/#breadcrumb"
         }
@@ -209,7 +209,7 @@
         <li><a href="/de/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ökosystem</a></li>
         <li><a href="/de/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
         <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
-        <li><a href="/de/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
         <li><a href="/de/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Neuigkeiten</a></li>
         <li><a href="/de/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Unterstützer</a></li>
         <li><a href="/de/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Struktur</a></li>
@@ -234,28 +234,30 @@
 
   <header class="product-head surface-spot" id="top">
     <div class="product-head-inner">
-      <p class="pill-label" data-i18n="header.label">Dokumentenmanagement · Prototyp</p>
+      <p class="pill-label" data-i18n="header.label">Dokumentenmanagement · in der SuperCloud</p>
       <h1 data-i18n="header.title">OpenAEC <span class="accent">Docs</span></h1>
-      <p class="pp-tagline" data-i18n="header.tagline">Die Dokumente von BIM-Projekten an einem Ort</p>
-      <p class="lead" data-i18n="header.desc">Prototyp eines Dokumentenmanagementsystems für BIM-Projekte: ein Rust-Server und eine React-Weboberfläche auf Basis von Nextcloud. Feste Ordner je Projekt, ein Manifest der zugehörigen Modelle und Issue-Sets sowie Anmeldung über OIDC. Die Entwicklung ruht seit April 2026.</p>
+      <p class="pp-tagline" data-i18n="header.tagline">Alle Projektdokumente an einem Ort, in der SuperCloud</p>
+      <p class="lead" data-i18n="header.desc">Dokumentenmanagement für Bauprojekte, aufgebaut auf OpenAEC Storage in der SuperCloud. Feste Ordner je Projekt, Versionen und Sperren, Teilen mit Partnern per Link und Synchronisation mit Ihrem Desktop. Ihre Dateien bleiben in der EU, verschlüsselt mit Ihrem eigenen Schlüssel, und Sie melden sich mit Ihrem OpenAEC-Konto an.</p>
       <div class="btn-group">
-        <a href="https://github.com/OpenAEC-Foundation/openaec-docs" target="_blank" rel="noopener" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="header.sourceBtn">Quellcode</span></a>
-        <a href="https://github.com/OpenAEC-Foundation/openaec-docs/blob/master/docker-compose.yml" target="_blank" rel="noopener" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-document"/></svg><span data-i18n="header.composeBtn">Docker Compose</span></a>
-        <a href="/de/openaec-cloud/" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg><span data-i18n="header.cloudBtn">Zur SuperCloud</span></a>
+        <a href="/de/openaec-cloud/" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg><span data-i18n="header.cloudBtn">Zur SuperCloud</span></a>
+        <a href="/supercloud/apps/openaec-storage/" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg><span data-i18n="header.storageBtn">Über OpenAEC Storage</span></a>
+        <a href="/supercloud/aanmelden/" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg><span data-i18n="header.signupBtn">Kostenloses Konto anlegen</span></a>
       </div>
       <ul class="chip-row pp-proof">
-        <li class="chip"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-warning"/></svg><span data-i18n="header.proofStatus">Prototyp · ruht</span></li>
-        <li class="chip"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg><span>Nextcloud · PostgreSQL</span></li>
-        <li class="chip"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg><span data-i18n="header.proofSelfhost">Selbst hosten mit Docker</span></li>
-        <li class="chip"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="header.proofSource">Öffentlicher Quellcode</span></li>
+        <li class="chip"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-clock"/></svg><span data-i18n="header.proofStatus">Bald in der SuperCloud</span></li>
+        <li class="chip"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg><span data-i18n="header.proofEU">Speicherung in der EU</span></li>
+        <li class="chip"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-lock"/></svg><span data-i18n="header.proofKey">Eigener Schlüssel</span></li>
+        <li class="chip"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg><span data-i18n="header.proofAccount">Ein OpenAEC-Konto</span></li>
       </ul>
     </div>
     <div class="media-slider shot-overlap" data-pp-slider>
       <div class="slider-container">
         <div class="slider-track">
-          <div class="slider-slide"><img src="/shared/assets/screenshots/openaec-docs-projecten.jpg" width="1920" height="1080" alt="Die Projektübersicht von OpenAEC Docs mit drei Beispielprojekten und einem Menüband mit Neu, Aktualisieren, Hochladen, Neuer Ordner und Suchen" data-i18n="alt.list" data-i18n-attr="alt"></div>
-          <div class="slider-slide"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/openaec-docs.png" width="1955" height="1277" alt="OpenAEC Docs ohne Projekte, mit der Aufforderung, ein Projekt anzulegen oder einen Nextcloud-Projektordner zu verknüpfen" data-i18n="alt.empty" data-i18n-attr="alt"></div>
-          <div class="slider-slide"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/openaec-docs-projecten.jpg" width="1920" height="1080" alt="Das Menüband von OpenAEC Docs mit den Registerkarten Datei, Start, Dokumente und Ansicht über der Projektliste" data-i18n="alt.ribbon" data-i18n-attr="alt"></div>
+          <div class="slider-slide"><img src="/shared/assets/screenshots/openaec-docs-supercloud.svg" width="1200" height="630" alt="Illustration von OpenAEC Docs: ein Projektordner mit nummerierten festen Unterordnern, IFC-, DWG- und PDF-Dateien, eine Versionslinie bis Version 12, ein Schloss und ein Freigabelink zu einem Empfänger" data-i18n="alt.hero" data-i18n-attr="alt"></div>
+          <div class="slider-slide"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/openaec-docs-mappen.svg" width="1200" height="750" alt="Illustration eines Projektordners mit den festen Unterordnern 00 bis 90, Ordner 20 geöffnet mit IFC- und XLSX-Dateien" data-i18n="alt.folders" data-i18n-attr="alt"></div>
+          <div class="slider-slide"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/openaec-docs-versies.svg" width="1200" height="750" alt="Illustration einer DWG-Datei mit einer Versionslinie von Version 8 bis 12, einem Benutzer und einem Schloss" data-i18n="alt.versions" data-i18n-attr="alt"></div>
+          <div class="slider-slide"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/openaec-docs-delen.svg" width="1200" height="750" alt="Illustration eines Freigabelinks mit 14 Tagen Gültigkeit und Passwort, an zwei Empfänger mit einer PDF- und einer IFC-Datei" data-i18n="alt.share" data-i18n-attr="alt"></div>
+          <div class="slider-slide"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/openaec-docs-beveiliging.svg" width="1200" height="750" alt="Illustration eines Schildes mit Schlüssel in einem Kreis aus Europasternen, per Synchronisation mit einem Laptop verbunden" data-i18n="alt.secure" data-i18n-attr="alt"></div>
         </div>
         <button type="button" class="slider-btn slider-prev" aria-label="Vorige afbeelding">&lsaquo;</button>
         <button type="button" class="slider-btn slider-next" aria-label="Volgende afbeelding">&rsaquo;</button>
@@ -265,74 +267,75 @@
   </header>
 
   <div class="after-overlap pp-notice-wrap">
-    <p class="pp-notice"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-warning"/></svg><span data-i18n="notice.text"><strong>Prototyp, Entwicklung ruht.</strong> Seit April 2026 wird an OpenAEC Docs nicht mehr gearbeitet. Es gibt keine Releases, keine gehostete Version und keine Installationsanleitung; der Quellcode ist auf GitHub öffentlich, bislang ohne Lizenz.</span></p>
+    <p class="pp-notice"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-clock"/></svg><span data-i18n="notice.text"><strong>Bald verfügbar.</strong> OpenAEC Docs kommt als Teil der SuperCloud, auf dem Speicher von OpenAEC Storage, und wird auch im kostenlosen Konto enthalten sein. Diese Seite beschreibt, was wir bauen; ein Release gibt es noch nicht.</span></p>
   </div>
 
   <nav class="pp-subnav" aria-label="Auf dieser Seite" data-i18n="subnav.label" data-i18n-attr="aria-label">
     <div class="pp-subnav-inner">
       <a href="#features" data-i18n="subnav.features">Funktionen</a>
-      <a href="#whats-new" data-i18n="subnav.whatsnew">Letzter Stand</a>
-      <a href="#faq" data-i18n="subnav.faq">FAQ</a>
-      <a href="#technology" data-i18n="subnav.technology">Technik</a>
+      <a href="#whats-new" data-i18n="subnav.whatsnew">Was kommt</a>
+      <a href="#faq" data-i18n="subnav.faq">Fragen</a>
+      <a href="#technology" data-i18n="subnav.technology">Technologie</a>
     </div>
   </nav>
 
   <section class="section pp-anchor" id="features"><div class="container">
-    <div class="section-head"><p class="pill-label" data-i18n="features.label">Funktionen</p><h2 data-i18n="features.heading">Was der Prototyp kann</h2><p data-i18n="features.sub">Beginnen Sie mit den Highlights oder wählen Sie ein Thema.</p></div>
+    <div class="section-head"><p class="pill-label" data-i18n="features.label">Funktionen</p><h2 data-i18n="features.heading">Was Docs für Ihre Projekte tut</h2><p data-i18n="features.sub">Beginnen Sie mit den Highlights oder wählen Sie ein Thema.</p></div>
     <div class="pp-tabs" role="tablist" aria-label="Funktionen nach Thema" data-i18n="features.tabsLabel" data-i18n-attr="aria-label" hidden>
       <button type="button" class="pp-tab" role="tab" id="pp-tab-highlights" data-tab="highlights" aria-controls="pp-feature-panel" aria-selected="true" tabindex="0"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-star"/></svg><span data-i18n="tabs.highlights">Highlights</span> <span class="pp-tab-count" data-count="highlights"></span></button>
       <button type="button" class="pp-tab" role="tab" id="pp-tab-files" data-tab="files" aria-controls="pp-feature-panel" aria-selected="false" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg><span data-i18n="tabs.files">Dateien</span> <span class="pp-tab-count" data-count="files"></span></button>
-      <button type="button" class="pp-tab" role="tab" id="pp-tab-projects" data-tab="projects" aria-controls="pp-feature-panel" aria-selected="false" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-clipboard"/></svg><span data-i18n="tabs.projects">Projekte</span> <span class="pp-tab-count" data-count="projects"></span></button>
-      <button type="button" class="pp-tab" role="tab" id="pp-tab-connect" data-tab="connect" aria-controls="pp-feature-panel" aria-selected="false" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-link"/></svg><span data-i18n="tabs.connect">Integrationen</span> <span class="pp-tab-count" data-count="connect"></span></button>
+      <button type="button" class="pp-tab" role="tab" id="pp-tab-projects" data-tab="projects" aria-controls="pp-feature-panel" aria-selected="false" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-link"/></svg><span data-i18n="tabs.projects">Teilen</span> <span class="pp-tab-count" data-count="projects"></span></button>
+      <button type="button" class="pp-tab" role="tab" id="pp-tab-connect" data-tab="connect" aria-controls="pp-feature-panel" aria-selected="false" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-lock"/></svg><span data-i18n="tabs.connect">Sicherheit</span> <span class="pp-tab-count" data-count="connect"></span></button>
       <button type="button" class="pp-tab" role="tab" id="pp-tab-all" data-tab="all" aria-controls="pp-feature-panel" aria-selected="false" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-grid"/></svg><span data-i18n="tabs.all">Alle Funktionen</span> <span class="pp-tab-count" data-count="all"></span></button>
     </div>
     <div id="pp-feature-panel" role="tabpanel" aria-labelledby="pp-tab-highlights">
       <div class="pp-hl" data-panel="highlights">
         <article class="pp-hl-row">
-          <figure class="pp-shot"><img src="/shared/assets/screenshots/openaec-docs-projecten.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Die Projektübersicht von OpenAEC Docs mit drei Beispielprojekten und einem Menüband mit Neu, Aktualisieren, Hochladen, Neuer Ordner und Suchen" data-i18n="alt.list" data-i18n-attr="alt"></figure>
+          <figure class="pp-shot"><img src="/shared/assets/screenshots/openaec-docs-mappen.svg" width="1200" height="750" loading="lazy" decoding="async" alt="Illustration eines Projektordners mit den festen Unterordnern 00 bis 90, Ordner 20 geöffnet mit IFC- und XLSX-Dateien" data-i18n="alt.folders" data-i18n-attr="alt"></figure>
           <div class="pp-hl-text">
-            <p class="pp-kicker"><span class="pp-num">01</span> <span data-i18n="hl.files.kicker">Dateien</span></p>
-            <h3 data-i18n="hl.files.title">Projektdateien direkt in Nextcloud</h3>
-            <p data-i18n="hl.files.desc">Dateien hochladen, öffnen und löschen sowie Ordner anlegen, je Projekt. Die Dateien liegen in einem Projektordner auf Nextcloud; der Server spricht ihn über WebDAV an und hält die Metadaten in PostgreSQL.</p>
-          </div>
-        </article>
-        <article class="pp-hl-row">
-          <figure class="pp-shot"><img src="/shared/assets/screenshots/openaec-docs.png" width="1955" height="1277" loading="lazy" decoding="async" alt="OpenAEC Docs ohne Projekte, mit der Aufforderung, ein Projekt anzulegen oder einen Nextcloud-Projektordner zu verknüpfen" data-i18n="alt.empty" data-i18n-attr="alt"></figure>
-          <div class="pp-hl-text">
-            <p class="pp-kicker"><span class="pp-num">02</span> <span data-i18n="hl.folders.kicker">Projekte</span></p>
+            <p class="pp-kicker"><span class="pp-num">01</span> <span data-i18n="hl.folders.kicker">Projekte</span></p>
             <h3 data-i18n="hl.folders.title">Feste Projektordner</h3>
-            <p data-i18n="hl.folders.desc">Eine feste Struktur je Projekt, etwa Modelle, Zeichnungen, Berechnungen und Berichte, mit den zulässigen Dateitypen je Ordner. Statt einen neuen Ordner anzulegen, können Sie auch einen bestehenden Nextcloud-Projektordner verknüpfen.</p>
+            <p data-i18n="hl.folders.desc">Jedes Projekt erhält dieselbe Struktur, von Projektinformationen und Zeichnungen bis zu Berechnungen, Kalkulation, Planung und Baustelle. Alle finden sich in jedem Projekt zurecht, und neue Projekte starten richtig.</p>
           </div>
         </article>
         <article class="pp-hl-row">
-          <figure class="pp-shot"><img src="/shared/assets/screenshots/openaec-docs-projecten.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Das Menüband von OpenAEC Docs mit den Registerkarten Datei, Start, Dokumente und Ansicht über der Projektliste" data-i18n="alt.ribbon" data-i18n-attr="alt"></figure>
+          <figure class="pp-shot"><img src="/shared/assets/screenshots/openaec-docs-versies.svg" width="1200" height="750" loading="lazy" decoding="async" alt="Illustration einer DWG-Datei mit einer Versionslinie von Version 8 bis 12, einem Benutzer und einem Schloss" data-i18n="alt.versions" data-i18n-attr="alt"></figure>
           <div class="pp-hl-text">
-            <p class="pp-kicker"><span class="pp-num">03</span> <span data-i18n="hl.manifest.kicker">Manifest</span></p>
-            <h3 data-i18n="hl.manifest.title">Was zu einem Projekt gehört</h3>
-            <p data-i18n="hl.manifest.desc">Ein Projekt kann mehrere Manifeste haben, die festhalten, welche IFC-Modelle, Issue-Sets und Berichte dazugehören, damit andere OpenAEC-Werkzeuge sie finden. Die Projektansicht zeigt sie in einer Seitenleiste.</p>
+            <p class="pp-kicker"><span class="pp-num">02</span> <span data-i18n="hl.versions.kicker">Dateien</span></p>
+            <h3 data-i18n="hl.versions.title">Versionen und Sperren</h3>
+            <p data-i18n="hl.versions.desc">Jede Änderung speichert eine neue Version, sodass Sie jederzeit zu einem früheren Stand zurückkehren können. Sperren Sie eine Datei, während Sie daran arbeiten, dann ändert sie niemand gleichzeitig.</p>
           </div>
         </article>
         <article class="pp-hl-row">
-          <figure class="pp-shot"><img src="/shared/assets/screenshots/openaec-docs.png" width="1955" height="1277" loading="lazy" decoding="async" alt="OpenAEC Docs ohne Projekte, mit der Aufforderung, ein Projekt anzulegen oder einen Nextcloud-Projektordner zu verknüpfen" data-i18n="alt.empty" data-i18n-attr="alt"></figure>
+          <figure class="pp-shot"><img src="/shared/assets/screenshots/openaec-docs-delen.svg" width="1200" height="750" loading="lazy" decoding="async" alt="Illustration eines Freigabelinks mit 14 Tagen Gültigkeit und Passwort, an zwei Empfänger mit einer PDF- und einer IFC-Datei" data-i18n="alt.share" data-i18n-attr="alt"></figure>
           <div class="pp-hl-text">
-            <p class="pp-kicker"><span class="pp-num">04</span> <span data-i18n="hl.connect.kicker">Integrationen</span></p>
-            <h3 data-i18n="hl.connect.title">Anmeldung, Organisationen und Integrationen</h3>
-            <p data-i18n="hl.connect.desc">Anmeldung über Single Sign-on (OIDC), mit mehreren Organisationen auf einer Installation, jede mit eigener Nextcloud. Integrationen mit dem OpenAEC BIM Validator und der BCF-Plattform, und alles über eine REST-API.</p>
+            <p class="pp-kicker"><span class="pp-num">03</span> <span data-i18n="hl.share.kicker">Teilen</span></p>
+            <h3 data-i18n="hl.share.title">Teilen mit Partnern</h3>
+            <p data-i18n="hl.share.desc">Senden Sie Zeichnungen und Modelle per Link, mit Ablaufdatum und optionalem Passwort. Empfänger brauchen kein Konto. Soll ein Partner mitarbeiten, erhält er ein kostenloses Gastkonto und sieht nur, was mit ihm geteilt wurde.</p>
+          </div>
+        </article>
+        <article class="pp-hl-row">
+          <figure class="pp-shot"><img src="/shared/assets/screenshots/openaec-docs-beveiliging.svg" width="1200" height="750" loading="lazy" decoding="async" alt="Illustration eines Schildes mit Schlüssel in einem Kreis aus Europasternen, per Synchronisation mit einem Laptop verbunden" data-i18n="alt.secure" data-i18n-attr="alt"></figure>
+          <div class="pp-hl-text">
+            <p class="pp-kicker"><span class="pp-num">04</span> <span data-i18n="hl.secure.kicker">Sicherheit</span></p>
+            <h3 data-i18n="hl.secure.title">In der EU, mit Ihrem eigenen Schlüssel</h3>
+            <p data-i18n="hl.secure.desc">Ihre Dateien liegen in einem Rechenzentrum in der EU, verschlüsselt mit einem Schlüssel, der nur zu Ihrer Umgebung gehört. Die Desktop-App synchronisiert Projektordner mit Ihrem Rechner, sodass Sie wie gewohnt in Ihren eigenen Programmen mit den Dateien arbeiten.</p>
           </div>
         </article>
       </div>
       <ul class="pp-tiles">
-        <li class="pp-tile" data-cats="files"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg></div><div><h3 data-i18n="f.files.title">Projektdateien</h3><p data-i18n="f.files.desc">Hochladen, öffnen, löschen und Ordner anlegen, je Projekt.</p></div></div></li>
-        <li class="pp-tile" data-cats="files"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-link"/></svg></div><div><h3 data-i18n="f.webdav.title">Nextcloud über WebDAV</h3><p data-i18n="f.webdav.desc">Die Dateien bleiben in Nextcloud; der Server liest und schreibt sie über WebDAV.</p></div></div></li>
-        <li class="pp-tile" data-cats="files"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-grid"/></svg></div><div><h3 data-i18n="f.ribbon.title">Menüband</h3><p data-i18n="f.ribbon.desc">Ein Menüband mit Datei, Start, Dokumente und Ansicht, wie in den anderen OpenAEC-Apps.</p></div></div></li>
-        <li class="pp-tile" data-cats="projects"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div><div><h3 data-i18n="f.folders.title">Feste Projektordner</h3><p data-i18n="f.folders.desc">Eine feste Ordnerstruktur je Projekt, mit zulässigen Dateitypen je Ordner.</p></div></div></li>
-        <li class="pp-tile" data-cats="projects"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-document"/></svg></div><div><h3 data-i18n="f.manifests.title">Projektmanifeste</h3><p data-i18n="f.manifests.desc">Mehrere Manifeste je Projekt mit den zugehörigen Modellen, Issue-Sets und Berichten.</p></div></div></li>
-        <li class="pp-tile" data-cats="projects"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg></div><div><h3 data-i18n="f.members.title">Projektmitglieder und Aktivität</h3><p data-i18n="f.members.desc">Mitglieder je Projekt und ein Protokoll der Aktivitäten.</p></div></div></li>
-        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-lock"/></svg></div><div><h3 data-i18n="f.oidc.title">Single Sign-on</h3><p data-i18n="f.oidc.desc">Anmeldung über OIDC, mit Tokens, die der Server prüft.</p></div></div></li>
-        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg></div><div><h3 data-i18n="f.tenants.title">Mehrere Organisationen</h3><p data-i18n="f.tenants.desc">Eine Installation für mehrere Organisationen, jede mit eigener Nextcloud.</p></div></div></li>
-        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-check"/></svg></div><div><h3 data-i18n="f.bim.title">BIM Validator und BCF</h3><p data-i18n="f.bim.desc">Integrationen mit dem OpenAEC BIM Validator und der BCF-Plattform.</p></div></div></li>
-        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chip"/></svg></div><div><h3 data-i18n="f.api.title">REST-API</h3><p data-i18n="f.api.desc">Projekte, Ordner, Dateien und Manifeste über eine REST-API.</p></div></div></li>
-        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-cube"/></svg></div><div><h3 data-i18n="f.docker.title">Docker</h3><p data-i18n="f.docker.desc">Ein Dockerfile und Compose-Dateien für den eigenen Betrieb.</p></div></div></li>
+        <li class="pp-tile" data-cats="files"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg></div><div><h3 data-i18n="f.folders.title">Projektordner</h3><p data-i18n="f.folders.desc">Dateien je Projekt, in Ordnern, die Sie mit Ihrem Team teilen.</p></div></div></li>
+        <li class="pp-tile" data-cats="files"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div><div><h3 data-i18n="f.structure.title">Feste Struktur</h3><p data-i18n="f.structure.desc">Dieselbe Ordnerstruktur in jedem Projekt, damit sich alle zurechtfinden.</p></div></div></li>
+        <li class="pp-tile" data-cats="files"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-history"/></svg></div><div><h3 data-i18n="f.versions.title">Versionsverwaltung</h3><p data-i18n="f.versions.desc">Frühere Versionen bleiben erhalten und lassen sich wiederherstellen.</p></div></div></li>
+        <li class="pp-tile" data-cats="files"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-lock"/></svg></div><div><h3 data-i18n="f.lock.title">Sperren</h3><p data-i18n="f.lock.desc">Eine Datei sperren, während Sie daran arbeiten.</p></div></div></li>
+        <li class="pp-tile" data-cats="files"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-viewport"/></svg></div><div><h3 data-i18n="f.sync.title">Synchronisation</h3><p data-i18n="f.sync.desc">Projektordner auf Ihrem Desktop über die Desktop-App.</p></div></div></li>
+        <li class="pp-tile" data-cats="projects"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-link"/></svg></div><div><h3 data-i18n="f.links.title">Freigabelinks</h3><p data-i18n="f.links.desc">Große Dateien per Link versenden, mit Ablaufdatum und Passwort.</p></div></div></li>
+        <li class="pp-tile" data-cats="projects"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg></div><div><h3 data-i18n="f.noaccount.title">Empfangen ohne Konto</h3><p data-i18n="f.noaccount.desc">Empfänger laden ohne eigenes Konto herunter. Ein Link lässt sich jederzeit widerrufen.</p></div></div></li>
+        <li class="pp-tile" data-cats="projects"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg></div><div><h3 data-i18n="f.guests.title">Gastkonten</h3><p data-i18n="f.guests.desc">Partner arbeiten mit einem kostenlosen Gastkonto mit und sehen nur, was geteilt ist.</p></div></div></li>
+        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-check"/></svg></div><div><h3 data-i18n="f.account.title">Ein Konto</h3><p data-i18n="f.account.desc">Anmeldung mit Ihrem OpenAEC-Konto, mit Zwei-Faktor-Authentifizierung oder Passkey.</p></div></div></li>
+        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-clipboard"/></svg></div><div><h3 data-i18n="f.roles.title">Rollen und Rechte</h3><p data-i18n="f.roles.desc">Je Umgebung festlegen, wer was sehen und ändern darf.</p></div></div></li>
+        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg></div><div><h3 data-i18n="f.eu.title">Speicherung in der EU</h3><p data-i18n="f.eu.desc">In einem Rechenzentrum in der EU, verschlüsselt mit Ihrem eigenen Schlüssel, Backups in einer zweiten EU-Region.</p></div></div></li>
+        <li class="pp-tile" data-cats="connect"><div class="pp-tile-body"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-document"/></svg></div><div><h3 data-i18n="f.export.title">Alles exportieren</h3><p data-i18n="f.export.desc">Ihre Dateien samt Ordnerstruktur mitnehmen, wann immer Sie wollen.</p></div></div></li>
       </ul>
     </div>
   </div></section>
@@ -340,70 +343,67 @@
   <section class="section surface-dark panel pp-anchor" id="whats-new">
     <div class="panel-split">
       <div class="panel-split-text">
-        <p class="pill-label" data-i18n="whatsnew.label">Letzte Änderung · April 2026</p>
-        <h2 data-i18n="whatsnew.title">Projektmanifeste in <span>der Projektansicht</span></h2>
-        <p data-i18n="whatsnew.desc">Von OpenAEC Docs gibt es kein Release. Das brachte die letzte inhaltliche Änderung vom 6. April 2026.</p>
+        <p class="pill-label" data-i18n="whatsnew.label">Was kommt</p>
+        <h2 data-i18n="whatsnew.title">Docs in der <span>SuperCloud</span></h2>
+        <p data-i18n="whatsnew.desc">OpenAEC Docs wird die Dokumentenebene der SuperCloud. So ist die erste Version angelegt.</p>
         <div class="btn-group">
-          <a href="https://github.com/OpenAEC-Foundation/openaec-docs/commits/master" target="_blank" rel="noopener" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-history"/></svg><span data-i18n="whatsnew.ctaCommits">Änderungen ansehen</span></a>
+          <a href="/supercloud/apps/openaec-storage/" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg><span data-i18n="whatsnew.cta">OpenAEC Storage ansehen</span></a>
         </div>
       </div>
       <ul class="split-cards split-cards-2">
-        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div><div><h4 data-i18n="whatsnew.items.multi.title">Mehrere Manifeste</h4><p data-i18n="whatsnew.items.multi.desc">Ein Projekt kann jetzt mehr als ein Manifest haben.</p></div></li>
-        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-link"/></svg></div><div><h4 data-i18n="whatsnew.items.api.title">Manifeste über die API</h4><p data-i18n="whatsnew.items.api.desc">Die Manifeste eines Projekts über die REST-API auflisten, lesen und speichern.</p></div></li>
-        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-viewport"/></svg></div><div><h4 data-i18n="whatsnew.items.view.title">Seitenleiste für Manifeste</h4><p data-i18n="whatsnew.items.view.desc">Die Projektansicht zeigt die Manifeste in einer Seitenleiste, mit einer Ansicht je Manifest.</p></div></li>
-        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-document"/></svg></div><div><h4 data-i18n="whatsnew.items.shared.title">Gemeinsame Manifesttypen</h4><p data-i18n="whatsnew.items.shared.desc">Die Manifesttypen stammen aus der gemeinsamen Speicherbibliothek openaec-cloud, sodass andere Werkzeuge dasselbe Format nutzen.</p></div></li>
+        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg></div><div><h4 data-i18n="whatsnew.items.storage.title">Auf OpenAEC Storage</h4><p data-i18n="whatsnew.items.storage.desc">Docs nutzt den Speicher der SuperCloud: Versionen, Sperren, Freigabelinks und Synchronisation sind bereits vorhanden.</p></div></li>
+        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-star"/></svg></div><div><h4 data-i18n="whatsnew.items.free.title">Im kostenlosen Konto</h4><p data-i18n="whatsnew.items.free.desc">Docs ist Teil des kostenlosen OpenAEC-Kontos mit 500 MB Speicher. Mehr Speicher buchen Sie, wenn Sie ihn brauchen.</p></div></li>
+        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg></div><div><h4 data-i18n="whatsnew.items.account.title">Ein Konto für alles</h4><p data-i18n="whatsnew.items.account.desc">Dieselbe Anmeldung wie für die anderen OpenAEC-Apps, etwa Open PDF Studio und Open CAD Studio.</p></div></li>
+        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-viewport"/></svg></div><div><h4 data-i18n="whatsnew.items.desktop.title">Desktop und Browser</h4><p data-i18n="whatsnew.items.desktop.desc">Arbeiten im Browser oder mit synchronisierten Ordnern auf Ihrem eigenen Rechner.</p></div></li>
       </ul>
     </div>
   </section>
 
   <section class="section pp-anchor" id="faq"><div class="container">
-    <h2 data-i18n="faq.heading">Häufig gestellte Fragen</h2>
+    <h2 data-i18n="faq.heading">Häufige Fragen</h2>
     <div class="pp-faq-list">
       <details class="pp-faq-item">
-        <summary><span data-i18n="faq.status.q">Wird OpenAEC Docs noch weiterentwickelt?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="pp-faq-a"><p data-i18n="faq.status.a">Nein, derzeit nicht. Die letzte Änderung stammt vom April 2026, und die App steht nicht mehr auf der Startseite. Für Projektdateien in der Cloud arbeitet OpenAEC jetzt an der SuperCloud.</p></div>
+        <summary><span data-i18n="faq.when.q">Wann kommt OpenAEC Docs?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="pp-faq-a"><p data-i18n="faq.when.a">Docs kommt als Teil der SuperCloud. Ein Datum gibt es noch nicht; verfolgen Sie die <a href="/de/nieuws/">Neuigkeiten</a> oder legen Sie schon jetzt ein kostenloses SuperCloud-Konto an.</p></div>
       </details>
       <details class="pp-faq-item">
-        <summary><span data-i18n="faq.try.q">Kann ich es ausprobieren?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="pp-faq-a"><p data-i18n="faq.try.a">Es gibt keine gehostete Version und kein Release. Wenn Sie es ausprobieren möchten, können Sie den Quellcode von GitHub selbst bauen und mit Docker Compose betreiben; dazu brauchen Sie außerdem eine Nextcloud, eine PostgreSQL-Datenbank und einen OIDC-Provider.</p></div>
+        <summary><span data-i18n="faq.diff.q">Was ist der Unterschied zwischen Docs und OpenAEC Storage?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="pp-faq-a"><p data-i18n="faq.diff.a">OpenAEC Storage ist der Speicher der SuperCloud: Dateien, Versionen, Sperren, Teilen und Synchronisation. Docs ist die Arbeitsweise für Projekte darauf: feste Projektordner und Absprachen, was wohin gehört.</p></div>
       </details>
       <details class="pp-faq-item">
-        <summary><span data-i18n="faq.what.q">Was ist ein Dokumentenmanagementsystem für BIM-Projekte?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="pp-faq-a"><p data-i18n="faq.what.a">Ein Ort für alle Dokumente eines Projekts, von Modellen und Zeichnungen bis zu Berechnungen und Berichten, mit fester Ordnerstruktur und Vereinbarungen darüber, was wohin gehört. OpenAEC Docs ergänzt das um ein Manifest, damit auch andere Werkzeuge wissen, welche Modelle und Issue-Sets zu einem Projekt gehören.</p></div>
+        <summary><span data-i18n="faq.where.q">Wo liegen meine Dateien?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="pp-faq-a"><p data-i18n="faq.where.a">In einem Rechenzentrum in der EU (Frankfurt), in einer getrennten Umgebung je Kunde, verschlüsselt mit einem eigenen Schlüssel. Backups liegen in einer zweiten EU-Region.</p></div>
       </details>
       <details class="pp-faq-item">
-        <summary><span data-i18n="faq.nextcloud.q">Warum Nextcloud?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="pp-faq-a"><p data-i18n="faq.nextcloud.a">Nextcloud ist Open Source und lässt sich selbst hosten, sodass die Dateien auf einem Server bleiben, den Sie selbst wählen. OpenAEC Docs hält die Dateien selbst in Nextcloud und nur die Verwaltungsdaten in einer eigenen Datenbank.</p></div>
+        <summary><span data-i18n="faq.share.q">Kann ich Dateien mit Partnern ohne Konto teilen?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="pp-faq-a"><p data-i18n="faq.share.a">Ja. Ein Freigabelink funktioniert ohne Konto und hat ein Ablaufdatum und ein optionales Passwort. Soll ein Partner in einem Ordner mitarbeiten, erhält er ein kostenloses Gastkonto.</p></div>
       </details>
       <details class="pp-faq-item">
-        <summary><span data-i18n="faq.relation.q">Wie verhält es sich zur SuperCloud?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="pp-faq-a"><p data-i18n="faq.relation.a">Es sind getrennte Projekte. OpenAEC Docs baute auf Nextcloud und der Bibliothek openaec-cloud auf; die SuperCloud hat einen eigenen Speicherserver mit Bereichen, Versionen und einer Desktop-App für die Synchronisierung.</p></div>
+        <summary><span data-i18n="faq.cost.q">Was kostet es?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="pp-faq-a"><p data-i18n="faq.cost.a">Docs ist Teil des kostenlosen OpenAEC-Kontos mit 500 MB Speicher. Für mehr Speicher gibt es Speicherpakete je Benutzer; die Preise stehen auf der SuperCloud-Website.</p></div>
       </details>
       <details class="pp-faq-item">
-        <summary><span data-i18n="faq.licence.q">Unter welcher Lizenz steht der Code?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="pp-faq-a"><p data-i18n="faq.licence.a">Der Quellcode ist auf GitHub öffentlich, hat aber noch keine Lizenz. Wenn Sie ihn verwenden möchten, wenden Sie sich an info@open-aec.com.</p></div>
+        <summary><span data-i18n="faq.leave.q">Kann ich meine Dateien wieder mitnehmen?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="pp-faq-a"><p data-i18n="faq.leave.a">Ja. Sie können jederzeit alles samt Ordnerstruktur exportieren. Die Software ist Open Source, es gibt also keinen Lock-in.</p></div>
       </details>
     </div>
   </div></section>
 
   <section class="section pp-anchor" id="technology"><div class="container">
-    <div class="section-head"><h2 data-i18n="tech.heading">Technik</h2><p data-i18n="tech.sub">Für alle, die wissen möchten, wie es gebaut ist.</p></div>
+    <div class="section-head"><h2 data-i18n="tech.heading">Technologie</h2><p data-i18n="tech.sub">Worauf Docs läuft.</p></div>
     <div class="features features-compact">
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chip"/></svg></div><div><h4 data-i18n="tech.rust.title">Rust und Axum</h4><p data-i18n="tech.rust.desc">Der Server mit der REST-API.</p></div></div>
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div><div><h4 data-i18n="tech.react.title">React und TypeScript</h4><p data-i18n="tech.react.desc">Die Weboberfläche mit dem OpenAEC-Menüband.</p></div></div>
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg></div><div><h4 data-i18n="tech.nextcloud.title">Nextcloud und WebDAV</h4><p data-i18n="tech.nextcloud.desc">Die Ablage der Dateien, je Organisation.</p></div></div>
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-grid"/></svg></div><div><h4 data-i18n="tech.postgres.title">PostgreSQL</h4><p data-i18n="tech.postgres.desc">Projekte, Mitglieder, Ordnerstrukturen und Aktivitäten.</p></div></div>
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-lock"/></svg></div><div><h4 data-i18n="tech.oidc.title">OIDC und JWT</h4><p data-i18n="tech.oidc.desc">Anmeldung über einen externen Identity-Provider.</p></div></div>
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-cube"/></svg></div><div><h4 data-i18n="tech.docker.title">Docker</h4><p data-i18n="tech.docker.desc">Ein Image und Compose-Dateien für Entwicklung und Produktion.</p></div></div>
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg></div><div><h4 data-i18n="tech.storage.title">OpenAEC Storage</h4><p data-i18n="tech.storage.desc">Der Speicher der SuperCloud, mit Versionen, Sperren und Freigabelinks.</p></div></div>
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-lock"/></svg></div><div><h4 data-i18n="tech.identity.title">Ein Identitätsanbieter</h4><p data-i18n="tech.identity.desc">Anmeldung über OpenID Connect, mit Zwei-Faktor-Authentifizierung oder Passkeys.</p></div></div>
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg></div><div><h4 data-i18n="tech.hosting.title">In der EU gehostet</h4><p data-i18n="tech.hosting.desc">Frankfurt, mit eigenem Schlüssel je Kunde und verschlüsseltem Datenverkehr.</p></div></div>
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-viewport"/></svg></div><div><h4 data-i18n="tech.desktop.title">Desktop-App</h4><p data-i18n="tech.desktop.desc">Synchronisiert Projektordner mit Ihrem Rechner.</p></div></div>
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg></div><div><h4 data-i18n="tech.open.title">Open Source</h4><p data-i18n="tech.open.desc">Überprüfbar und ohne Lock-in.</p></div></div>
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-cube"/></svg></div><div><h4 data-i18n="tech.onprem.title">Auch auf eigenen Servern</h4><p data-i18n="tech.onprem.desc">Dieselbe SuperCloud kann On-Premises laufen, für alle, die alles im eigenen Haus behalten wollen.</p></div></div>
     </div>
   </div></section>
 
   <!-- Release Notes (shared component): er zijn nog geen releases; het blok verbergt zich dan zelf. -->
   <section id="releases" class="pp-releases">
   <div data-release-notes="openaec-docs"></div>
-  <p class="pp-rel-more">
-    <a href="https://github.com/OpenAEC-Foundation/openaec-docs/commits/master" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="releases.github">Alle Änderungen auf GitHub</span></a>
-  </p>
   </section>
   <script src="/shared/release-notes.js?v=20261112"></script>
   <script src="/shared/productpagina.js?v=20261112"></script>
@@ -412,10 +412,10 @@
     <div class="panel-center">
       <h2 data-i18n="header.title">OpenAEC <span class="accent">Docs</span></h2>
       <div class="btn-group">
-        <a href="https://github.com/OpenAEC-Foundation/openaec-docs" target="_blank" rel="noopener" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="header.sourceBtn">Quellcode</span></a>
-        <a href="/de/openaec-cloud/" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg><span data-i18n="header.cloudBtn">Zur SuperCloud</span></a>
+        <a href="/de/openaec-cloud/" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg><span data-i18n="header.cloudBtn">Zur SuperCloud</span></a>
+        <a href="/supercloud/apps/openaec-storage/" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg><span data-i18n="header.storageBtn">Über OpenAEC Storage</span></a>
       </div>
-      <p data-i18n="cta.status">Ein Prototyp, dessen Entwicklung ruht. Interesse, ihn wieder aufzugreifen? Schreiben Sie an info@open-aec.com.</p>
+      <p data-i18n="cta.status">Bald in der SuperCloud. Fragen oder Ideen? Schreiben Sie an info@open-aec.com.</p>
     </div>
   </section>
 

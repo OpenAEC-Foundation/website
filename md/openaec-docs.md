@@ -1,10 +1,10 @@
 # OpenAEC Docs
 
-> BIM document management on top of Nextcloud: project files and folders, project manifests and links with the BIM Validator and BCF platform.
+> Document management for construction projects in the OpenAEC SuperCloud, built on OpenAEC Storage. Coming soon, also in the free OpenAEC account.
 
-**Status:** retired
+**Status:** in development
 **License:** LGPL-3.0
-**Platforms:** Web, Self-hosted
+**Platforms:** Web, Windows (desktop sync), Self-hosted
 **Category:** Document Management
 **Current version:** n/a
 **Tool ID:** `openaec-docs`
@@ -21,20 +21,21 @@
 
 ## Key features
 
-- Project files and folders straight in Nextcloud
-- Fixed project folders with allowed file types
-- Project manifest of models, issue sets and reports
-- Links with the OpenAEC BIM Validator and BCF platform
-- OIDC single sign-on, several organisations per installation
-- REST API
+- Fixed project folders, the same layout on every project
+- Version control and file locking
+- Share links with expiry date and password; recipients need no account
+- Free guest accounts for partners who work along
+- Desktop sync of project folders
+- Storage in the EU (Frankfurt), encrypted with a customer-managed key
+- Sign-in with the OpenAEC account, two-step verification or passkey
 
 ## Tech stack
 
-`Nextcloud` · `Rust` · `React` · `TypeScript` · `PostgreSQL`
+`OpenAEC Storage` · `OpenAEC SuperCloud` · `OpenID Connect`
 
 ## When to use this
 
-Self-hosted common data environment (CDE) for construction projects.
+Project document storage and sharing for construction teams that want their files in the EU, inside the OpenAEC SuperCloud.
 
 ## Alternative to
 

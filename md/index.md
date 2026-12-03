@@ -41,13 +41,13 @@ Generated: 2026-12-03T06:07:54.745Z
 ## In development
 
 - [IFCCAD](./ifccad.md) — Experimental open CAD drawing profile using IFCX, with a native source alpha, nine dimension kinds, polyline widths and extrusion thickness. The Explorer opens IFCX in Open CAD Studio and exchanges supported DWG/DXF content. (`v2026.48.0`)
+- [OpenAEC Docs](./openaec-docs.md) — Document management for construction projects in the OpenAEC SuperCloud, built on OpenAEC Storage. Coming soon, also in the free OpenAEC account. (`n/a`)
 - [OpenAEC SuperCloud](./openaec-cloud.md) — Own cloud, account and SSO platform on your own Nextcloud: desktop sync client, shared cloud storage for the tools, one account for every app. (`n/a`)
 
 ## Retired
 
 - [Open 2D Studio](./open-2d-studio.md) — 2D CAD application with drawing tools, DXF import/export, layers and dimensions. (`v0.35.0`)
 - [Open Frame Studio](./open-frame-studio.md) — Design window and door frames (kozijnen) in 2D and 3D, with frame schedules, workshop drawings, cutting lists and IFC export. (`v2026.48.6`)
-- [OpenAEC Docs](./openaec-docs.md) — BIM document management on top of Nextcloud: project files and folders, project manifests and links with the BIM Validator and BCF platform. (`n/a`)
 
 ## Schema
 

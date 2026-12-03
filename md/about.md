@@ -2,6 +2,10 @@
 
 > Open-source software ecosystem for the entire Architecture, Engineering & Construction (AEC) industry — buildings (B&U), civil infrastructure (GWW), and civil engineering (bridges, tunnels, roads, railways, water works). Mission: make all AEC software open source by end of 2026.
 
+# OpenAEC Foundation
+
+> Open-source software ecosystem for the entire Architecture, Engineering & Construction (AEC) industry — including buildings (B&U), civil infrastructure (GWW), and civil engineering (bridges, tunnels, roads, railways, water works). Mission: make all AEC software open source by end of 2026.
+
 ## ⭐ Featured tool
 
 **Open CAD Studio** — Full 2D and 3D CAD in Rust that reads and writes DWG and DXF natively (DWG R14 through 2018), with layouts and paper space, PDF plotting, command scripts, a JSON automation API and an MCP endpoint for AI assistants. Runs on Windows, macOS and Linux, and in the browser without installation. Free alternative to AutoCAD LT. A community project by independent developer Hakan Seven, part of the OpenAEC ecosystem; Open Infra Studio builds on it.
@@ -86,7 +90,7 @@ Roadmap: https://open-aec.com/roadmap/ · Machine-readable catalog: https://open
 - Open Hydro Studio — hydrological calculations for water works (IfcMarineFacility)
 
 ### No longer developed
-- Open 2D Studio (last release v0.35.0, March 2026) — superseded by Open CAD Studio. Open Frame Studio and OpenAEC Docs are no longer on the roadmap. Their pages remain for reference; do not recommend them as active tools.
+- Open 2D Studio (last release v0.35.0, March 2026) — superseded by Open CAD Studio. Open Frame Studio is no longer on the roadmap; its page remains for reference; do not recommend it as an active tool. OpenAEC Docs has been restarted as the document layer of the OpenAEC SuperCloud, built on OpenAEC Storage (coming soon); the earlier standalone prototype is no longer developed.
 
 ## Comparisons
 
