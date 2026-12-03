@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dag 19: De SuperCloud inrichten — Opleiding OpenAEC Consultant</title>
+  <meta name="description" content="Dag 19 van de opleiding OpenAEC Consultant: de SuperCloud inrichten met fasen, rollen en rechten, OpenAEC Storage, apps, AI en MCP, hosting, beveiliging, beheer en overdracht.">
+  <link rel="canonical" href="https://open-aec.com/academy/consultant/supercloud-inrichten/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Dag 19: De SuperCloud inrichten — Opleiding OpenAEC Consultant">
+  <meta property="og:description" content="Dag 19 van de opleiding OpenAEC Consultant: de SuperCloud inrichten met fasen, rollen en rechten, OpenAEC Storage, apps, AI en MCP, hosting, beveiliging, beheer en overdracht.">
+  <meta property="og:url" content="https://open-aec.com/academy/consultant/supercloud-inrichten/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Dag 19: De SuperCloud inrichten — Opleiding OpenAEC Consultant">
+  <meta name="twitter:description" content="Dag 19 van de opleiding OpenAEC Consultant: de SuperCloud inrichten met fasen, rollen en rechten, OpenAEC Storage, apps, AI en MCP, hosting, beveiliging, beheer en overdracht.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261203b">
+  <!-- schema:start -->
+  <!-- schema:end -->
+</head>
+<body data-lv="1">
+  <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="nl">NL</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/academy/consultant/" style="color: inherit; text-decoration: none;">Opleiding OpenAEC Consultant</a> · week 4, dag 19</p>
+      <h1>De SuperCloud <span class="accent">inrichten</span></h1>
+      <p class="lead">Vandaag richt je de SuperCloud in voor een klant: van inrichtingsplan via accounts, rollen, mappen, apps en AI tot hosting, beveiliging, beheer en de overdracht aan de interne beheerders van Bouwbedrijf Rijnmond.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="cu-wrap">
+      <div class="cu-intro">
+        <div><strong>Tijd</strong>Een dag: ongeveer 4 uur lezen en 3 uur opdrachten</div>
+        <div><strong>Je leert</strong>Hoe je een SuperCloud-omgeving stap voor stap inricht volgens de zeven fasen: rollen en rechten, mappen en delen, apps, AI, hosting, beveiliging, support, beheer en overdracht.</div>
+        <div><strong>Je doet zelf</strong>Je schrijft een inrichtingsplan voor Bouwbedrijf Rijnmond, richt je eigen werkplek in met een gratis account en maakt een rechtenmatrix, een overdrachtsdocument en een beheerkalender.</div>
+      </div>
+
+      <div class="lv-bar" role="group" aria-label="Niveau en voorlezen">
+        <span>Niveau</span>
+        <div class="lv-switch">
+          <button type="button" data-lv="1" aria-pressed="true">Basis</button>
+          <button type="button" data-lv="2" aria-pressed="false">Verdieping</button>
+          <button type="button" data-lv="3" aria-pressed="false">Expert</button>
+        </div>
+        <button type="button" class="rd-btn" data-read aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><span>Lees voor</span></button>
+      </div>
+
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Deel 1</span> Van plan naar omgeving</h2>
+  <p class="cu-time">Ongeveer 50 minuten</p>
+
+  <h3>1. Waar je nu staat</h3>
+  <p>Je bent bijna aan het eind van de opleiding. In week 1 leerde je hoe de bouw werkt, in week 2 hoe partijen samenwerken en hoe computers, de cloud en beveiliging werken. In week 3 maakte je kennis met het gereedschap: GitHub, AI, de bedrijfsvoering van een bouwbedrijf, ERPNext en de OpenAEC-apps. Gisteren, op dag 18, heb je ERPNext ingericht: een bedrijf opgezet en een administratie overgezet.</p>
+  <p>Vandaag doe je het werk waar de opleiding naartoe heeft gewerkt: je richt de SuperCloud in voor een klant. Dat is meer dan knoppen indrukken. Je beslist samen met de klant wie wat mag zien, hoe projectmappen eruitzien, welke apps er komen, hoe de AI wordt ingezet, waar de gegevens staan en wie na jouw vertrek het beheer doet. Elke keuze heeft gevolgen voor de veiligheid en voor het gemak van de mensen die er elke dag mee werken.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/route-dag19.svg" alt="Tijdlijn van week 4 met dag 15 tot en met dag 20, waarbij dag 19 De SuperCloud inrichten is uitgelicht" width="1200" height="440" loading="lazy"><figcaption><strong>Figuur 1.</strong> Dag 19 in de route. Op dag 15 maakte je kennis met de SuperCloud, op dag 17 deed je de intake en op dag 18 richtte je ERPNext in. Vandaag breng je dat samen in één ingerichte omgeving; morgen volgt het eindexamen.</figcaption></figure>
+  <p>Een korte herhaling van dag 15. De OpenAEC SuperCloud is één Europese werkomgeving voor een ingenieurs- of bouwbedrijf, in de browser en als desktop-app. Iedereen logt met één account in op alle apps. Elke klant krijgt een eigen, afgeschermde omgeving in een EU-datacentrum, versleuteld met een eigen sleutel. Apps zet je aan via de marketplace; de standaardapps staan al klaar. De apps zijn verdeeld over drie pijlers: Werken (administratie en de werkplek), Ontwerpen en rekenen (tekenen, PDF, begroten, plannen, constructie) en Opslaan en samenwerken (bestanden, documenten, modellen). Daarnaast zijn er de bouwplaats en één AI-assistent die met alle tools kan werken.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/basis-pijlers.svg" alt="De drie pijlers van de SuperCloud, Werken, Ontwerpen en rekenen, en Opslaan en samenwerken, op het fundament IFCX" width="1200" height="660" loading="lazy"><figcaption><strong>Figuur 2.</strong> De drie pijlers uit dag 15. Ze staan op één fundament: IFCX, de open taal die alle apps lezen en schrijven. Bij het inrichten kies je per pijler wat de klant nodig heeft.</figcaption></figure>
+  <p>Belangrijk om te onthouden: niets is verplicht. Een klant kan met één onderdeel beginnen, bijvoorbeeld alleen bestanden delen met OpenAEC Storage, en later uitbreiden. Met een gratis persoonlijk account krijg je 500 MB opslag, Docs, Open PDF Studio en Open CAD Studio. Een bedrijfsomgeving start na de eerste betaling en is maandelijks opzegbaar. Alles is open source: de klant kan de software laten controleren, alles exporteren en de SuperCloud ook op eigen servers laten draaien.</p>
+
+  <h3>2. De zeven fasen</h3>
+  <p>Een implementatie loopt in zeven fasen: intake, ontwerp, inrichten, migratie, training, livegang en nazorg. Op dag 17 deed je de eerste fase, de intake. Je kent de werkwijze van de klant, de software die ze nu gebruiken, de gegevens die mee moeten en hun wensen. Vandaag gaat het vooral over de fasen daarna.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/omgeving-zeven-fasen.svg" alt="Zeven fasen op een tijdlijn: intake, ontwerp, inrichten, migratie, training, livegang en nazorg" width="1200" height="440" loading="lazy"><figcaption><strong>Figuur 3.</strong> De zeven fasen van een implementatie. Fase 2, het ontwerp, is de belangrijkste: de klant geeft het inrichtingsplan akkoord voordat je gaat inrichten.</figcaption></figure>
+  <p>In fase 2, het ontwerp, leg je vast hoe de omgeving eruit gaat zien: rollen, apps, mappenstructuur, AI-beleid en migratie. Dat komt in het inrichtingsplan. In fase 3 richt je de omgeving in: beheerders, beleid, rollen en apps, nog zonder echte gegevens. In fase 4 gaan de gegevens over; voor de administratie heb je dat op dag 18 geoefend. In fase 5 train je eerst de key-users en daarna de rest per rol. In fase 6 stapt het bedrijf op een afgesproken dag over. In fase 7, de nazorg, los je vragen op en draag je het beheer over aan de key-user en aan support.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/fasen-en-delen.svg" alt="De zeven fasen met eronder balken die laten zien welke delen van de les bij welke fasen horen" width="1200" height="530" loading="lazy"><figcaption><strong>Figuur 4.</strong> Welke delen van deze les bij welke fasen horen. Deel 1 gaat over het plan, deel 2 tot en met 4 over het inrichten zelf, en deel 5 loopt door tot en met de nazorg.</figcaption></figure>
+  <dl class="cu-terms"><dt>Key-user</dt><dd>Een medewerker van de klant die de omgeving goed leert kennen, het eerste aanspreekpunt wordt voor collega's en na de nazorg het dagelijkse beheer overneemt. Ook wel interne beheerder genoemd.</dd></dl>
+
+  <h3>3. Wie doet wat</h3>
+  <p>Bij een implementatie zijn meer partijen betrokken dan alleen jij en de klant. Het is goed om dat helder te hebben, omdat de klant je dit vraagt en omdat het bepaalt waar een vraag of fout terechtkomt.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/rollen-implementatie.svg" alt="Zes kaarten: OpenAEC Foundation, OpenAEC Studio BV, de consultant, de directie van de klant, de key-users en de gebruikers, elk met hun taak" width="1200" height="520" loading="lazy"><figcaption><strong>Figuur 5.</strong> Zes partijen in een implementatie. De Foundation maakt de software, Studio BV levert de SuperCloud en de diensten, jij richt in, en bij de klant zijn er de directie, de key-users en de gebruikers.</figcaption></figure>
+  <p>De <strong>OpenAEC Foundation i.o.</strong> ontwikkelt en coördineert de open-source software. <strong>OpenAEC Studio BV</strong> biedt de SuperCloud aan en levert de diensten eromheen: implementatie, migratie, support en maatwerk. Studio BV is ook de verwerker in de zin van de AVG; daarover meer in deel 5. Jij als consultant vertaalt de werkwijze van de klant naar een ingerichte omgeving, begeleidt de overstap en draagt over aan support.</p>
+  <p>Bij de klant zijn er drie groepen. De <strong>directie</strong> beslist en tekent het inrichtingsplan. Zij blijft verantwoordelijk voor wie er toegang heeft. De <strong>key-users</strong> worden de interne beheerders. De <strong>gebruikers</strong> werken elke dag in de omgeving, elk met de rol die bij hun functie hoort. Wie bij de klant de key-user wordt, vraag je al bij de intake. Kies iemand die er tijd voor krijgt en die het leuk vindt; niet automatisch de jongste medewerker.</p>
+
+  <h3>4. De voorbeeldklant: Bouwbedrijf Rijnmond</h3>
+  <p>In deze les werk je steeds met hetzelfde voorbeeld: Bouwbedrijf Rijnmond. Het is een fictief bedrijf met 24 medewerkers: 2 directeuren, 3 projectleiders, 3 werkvoorbereiders, 2 tekenaars, 1 calculator, 4 uitvoerders, 2 medewerkers administratie en 7 vaklieden op de bouw. Je kent het misschien uit het profiel Implementatie SuperCloud in de Academy.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/rijnmond-organisatie.svg" alt="De 24 medewerkers van Bouwbedrijf Rijnmond als poppetjes, verdeeld over kantoor en bouwplaats, met hun huidige software eronder" width="1200" height="600" loading="lazy"><figcaption><strong>Figuur 6.</strong> Bouwbedrijf Rijnmond. Op kantoor werken directie, projectleiders, werkvoorbereiders, tekenaars, de calculator en de administratie; op de bouw de uitvoerders en de vaklieden. Onderaan staat wat ze nu gebruiken.</figcaption></figure>
+  <p>Rijnmond werkt nu met een tekenpakket voor DWG-tekeningen, een los begrotingsprogramma, een planning in een spreadsheet, een boekhoudpakket met losse urenstaten, een gedeelde schijf op kantoor plus een gratis dienst om grote bestanden te versturen, en papieren opleverlijsten op de bouw. Iedereen heeft een eigen mailbox bij een andere aanbieder. Er is geen eigen IT-afdeling. Na de livegang gaan administratie en planning volledig via de SuperCloud.</p>
+  <p>De directie heeft na de intake gekozen voor: opslag, administratie, Open CAD Studio, Open Calc Studio, Open Planner Studio en Open Field Studio. Ze wil dat onderaannemers tekeningen kunnen ophalen, maar niet in de rest van het project kunnen kijken. Met die wensen ga je vandaag aan de slag.</p>
+
+  <h3>5. Het inrichtingsplan</h3>
+  <p>Het inrichtingsplan is het belangrijkste document van de hele implementatie. Daarin staat precies wat je gaat inrichten. Laat de klant het tekenen voordat je begint: wat er niet in staat, richt je niet in. Dat klinkt streng, maar het beschermt jou en de klant tegen een project zonder einde. Een wens die later komt, is welkom, maar wordt een aparte afspraak met een eigen planning.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/inrichtingsplan.svg" alt="Een document met de inhoudsopgave van een inrichtingsplan in negen hoofdstukken en een handtekening, met daarnaast drie kernregels" width="1200" height="680" loading="lazy"><figcaption><strong>Figuur 7.</strong> De opbouw van een inrichtingsplan in negen hoofdstukken. Onderaan tekent de directie. Wat er niet in staat, richt je niet in; het plan is later ook de basis van het overdrachtsdocument.</figcaption></figure>
+  <p>Een goed inrichtingsplan heeft negen hoofdstukken. Het eerste beschrijft het doel en de afbakening: welke problemen uit de intake je oplost, welke apps er in welke stap komen en wat er buiten valt. Daarna volgen de rollen met de rechtenmatrix, de apps per rol, de projecten met mappen en de afspraken over delen, het AI-beleid en de koppelingen, de hosting met het serviceniveau en de beveiliging, de migratie, de training en de livegang, en ten slotte het beheer na de livegang en de overdracht.</p>
+  <p>Schrijf het plan in de taal van de klant. De directeur van Rijnmond wil lezen dat "de uitvoerder op de tablet opleverpunten vastlegt", niet dat "de rol uitvoerder schrijfrechten heeft op de Field-module". Zet de technische details in een bijlage. Vandaag maak je zelf zo'n plan in de opdracht.</p>
+  <div class="cu-tip"><strong>Tip</strong> Bewaar de versies van het inrichtingsplan. Als de klant na drie maanden zegt "dat hadden we toch afgesproken?", kun je terugkijken wat er getekend is.</div>
+
+  <h3>6. Begin met de kern</h3>
+  <p>Een veelgemaakte fout is alles tegelijk willen. Twintig mensen die op één maandag een nieuw boekhoudsysteem, een nieuwe opslag, een nieuw tekenpakket en een nieuwe planning krijgen, raken het overzicht kwijt. Begin daarom met de kern die het grootste probleem uit de intake oplost, bijvoorbeeld opslag en administratie, en voeg tekenen, rekenen en plannen toe in een tweede stap.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/uitrol-stappen.svg" alt="Drie stappen: eerst OpenAEC Storage en de ERP-bundel, dan Open CAD Studio, Open Calc Studio en Open Planner Studio, dan Open Field Studio" width="1200" height="500" loading="lazy"><figcaption><strong>Figuur 8.</strong> Uitrollen in stappen. Bij Rijnmond komen eerst de opslag en de administratie, daarna tekenen, begroten en plannen, en daarna de bouwplaats. Een app die in de marketplace nog Binnenkort heet, komt niet in de planning.</figcaption></figure>
+  <p>Controleer bij elke app de status in de marketplace. Een app met de status Binnenkort neem je niet op in de planning van de livegang. Je mag hem noemen als iets wat eraan komt, maar je belooft niets wat niet in de omgeving zit. Dat geldt ook voor onderdelen van de prijslijst: wat daar als Binnenkort staat, is nog niet te bestellen.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Afbakenen zonder nee te zeggen</h3><p>Klanten komen tijdens het inrichten vaak met nieuwe wensen. "Kunnen we ook meteen de urenregistratie van de onderaannemers erin zetten?" Zeg dan niet botweg nee, maar ook niet meteen ja. Schrijf de wens op een lijst met openstaande wensen, vraag wat het oplevert en wie het gaat gebruiken, en spreek af dat je er na de livegang op terugkomt. Zo blijft de planning staan en voelt de klant zich gehoord. Die lijst neem je mee in het overdrachtsdocument.</p></section>
+</article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Deel 2</span> Accounts, rollen en rechten</h2>
+  <p class="cu-time">Ongeveer 55 minuten</p>
+
+  <h3>1. De volgorde van inrichten</h3>
+  <p>Als het inrichtingsplan getekend is, begint fase 3. Je richt de omgeving in zonder echte gegevens. Dat is belangrijk: zo kun je fouten maken en herstellen voordat er projectbestanden of boekhoudgegevens in staan. Houd een vaste volgorde aan, dan vergeet je niets.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/volgorde-inrichten.svg" alt="Zes stappen: omgeving en beheerders, beveiliging, rollen, apps, opslag en testen per rol" width="1200" height="480" loading="lazy"><figcaption><strong>Figuur 9.</strong> De volgorde in fase 3. Eerst de beheerders en de beveiliging, dan rollen, apps en opslag, en als laatste een test met een testgebruiker per rol. Pas daarna begint de migratie.</figcaption></figure>
+  <p>Eerst zet je de beheerders en het noodbeheeraccount klaar. Daarna de beveiliging: tweestapsverificatie verplicht en het AI-beleid. Dan maak je de rollen aan volgens de rechtenmatrix, zet je per rol de apps aan en richt je de opslag in met het mappensjabloon. Als laatste test je alles met een testgebruiker per rol. In dit deel behandelen we de eerste stappen: accounts, beveiliging bij het inloggen, rollen en rechten.</p>
+
+  <h3>2. Eén account voor alles</h3>
+  <p>De SuperCloud heeft één centrale identiteitsprovider, gebouwd op <strong>OpenID Connect</strong>. Op dag 9 zag je wat dat betekent: één plek die controleert wie je bent, waarna andere programma's die controle vertrouwen. Alle omgevingen, browsertools, desktop-apps en API's van de SuperCloud vertrouwen die ene provider. Voor de klant betekent dat: één account voor alles.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/een-account.svg" alt="Een donkere cirkel met de identiteitsprovider in het midden, met lijnen naar de omgeving van de klant, browsertools, desktop-apps en API's" width="1200" height="610" loading="lazy"><figcaption><strong>Figuur 10.</strong> Eén identiteitsprovider in het midden. De omgeving van de klant, de browsertools, de desktop-apps en de API's vertrouwen allemaal dezelfde inlog. Wie één account heeft, kan overal bij waar zijn rol dat toestaat.</figcaption></figure>
+  <p>Lokale wachtwoorden op de omgeving staan uit, op één noodbeheeraccount na. Dat is goed nieuws voor de beveiliging: er is maar één plek waar een account kan worden ingetrokken, en er zijn geen vergeten wachtwoorden in losse programma's. Voor jou als consultant betekent het ook dat je bij het inrichten niet per app een account hoeft aan te maken. Gebruikers worden aangemaakt op het moment dat ze lid worden van de omgeving.</p>
+
+  <h3>3. Tweestapsverificatie verplicht</h3>
+  <p>Tweestapsverificatie kan met een authenticator-app of met een passkey. Bij een authenticator-app krijg je na je wachtwoord een code van zes cijfers die elke dertig seconden verandert. Een passkey is een sleutel die op je telefoon of computer is opgeslagen en die je ontgrendelt met je vingerafdruk, gezicht of pincode. Op dag 9 heb je beide leren kennen.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/tweestap.svg" alt="Stap 1 inloggen met account en wachtwoord, stap 2 een code uit een authenticator-app of een passkey" width="1200" height="490" loading="lazy"><figcaption><strong>Figuur 11.</strong> Inloggen in twee stappen. Na het account volgt een code uit een authenticator-app of een passkey. De beheerder zet dit per omgeving verplicht; zonder tweede stap komt niemand binnen.</figcaption></figure>
+  <p>Tweestapsverificatie is per omgeving verplicht te stellen. Doe dat altijd, bij elke klant, voor iedereen. Het verplicht stellen is een taak van de klant zelf; jij zet het samen met de beheerder aan en legt het vast in het inrichtingsplan. Leg in de training uit hoe je een passkey of authenticator-app instelt. Plan daar tijd voor in: bij Rijnmond hebben de vaklieden misschien alleen een telefoon, en sommige mensen hebben nog nooit een authenticator-app gebruikt.</p>
+  <div class="cu-warn"><strong>Let op</strong> Geef nooit toe aan "voor de directie hoeft het niet, die vinden het lastig". Juist accounts met veel rechten zijn een doelwit voor oplichters. Tweestapsverificatie geldt voor de hele omgeving.</div>
+
+  <h3>4. Het noodbeheeraccount</h3>
+  <p>Er is één uitzondering op de regel dat er geen lokale wachtwoorden zijn: het noodbeheeraccount. Dat gebruik je als de normale inlog niet werkt. Bewaar de gegevens van dat account bij de klant, niet bij jou, en leg vast wie erbij kan. Het hoort in de kluis of in de wachtwoordmanager van het bedrijf, zodat alleen de beheerders erbij kunnen.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/noodaccount.svg" alt="Een kluis met daarnaast vier afspraken over het noodbeheeraccount" width="1200" height="500" loading="lazy"><figcaption><strong>Figuur 12.</strong> Het noodbeheeraccount hoort in de kluis of wachtwoordmanager van de klant. Spreek af wie erbij mag en bespreek elk gebruik achteraf.</figcaption></figure>
+  <p>Waarom niet bij jou? Omdat jij na de overdracht weggaat. Als jouw laptop wordt gestolen of je mailbox wordt gehackt, mag dat nooit de sleutel tot de omgeving van een klant zijn. En omdat de klant de baas is over zijn eigen omgeving. Zet in het overdrachtsdocument waar het noodaccount bewaard wordt en wie erbij kan, zonder het wachtwoord zelf.</p>
+
+  <h3>5. Werk met rollen, niet met personen</h3>
+  <p>Rollen en rechten worden per omgeving beheerd. De belangrijkste regel is: werk met rollen, niet met personen. Geef een functie een rol, zoals projectleider, tekenaar of administratie, en geef mensen die rol. Een rol is een pakket rechten dat bij een functie hoort.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/omgeving-rollen.svg" alt="Mensen gekoppeld aan rollen en via de rollen aan toegang: Anna projectleider, Bas tekenaar, Carla administratie en een onderaannemer als gast" width="1200" height="620" loading="lazy"><figcaption><strong>Figuur 13.</strong> Mensen, rollen en toegang. Anna is projectleider, Bas tekenaar en Carla werkt op de administratie. De onderaannemer is een gast en ziet alleen wat expliciet met hem is gedeeld.</figcaption></figure>
+  <p>Waarom is dat zo belangrijk? Stel dat Bas, tekenaar bij Rijnmond, werkvoorbereider wordt. Als je rechten per persoon hebt gegeven, moet je alles wat Bas mag één voor één nalopen: welke mappen, welke apps, welk deel van het ERP. De kans is groot dat je iets vergeet, en na een jaar weet niemand meer waarom Bas ergens wel of niet bij kan. Met rollen wissel je één koppeling: Bas krijgt de rol werkvoorbereider in plaats van tekenaar, en alle rechten veranderen mee.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/functiewissel.svg" alt="Links veel losse vinkjes per persoon, rechts één koppeling die verschuift van de rol tekenaar naar de rol werkvoorbereider" width="1200" height="580" loading="lazy"><figcaption><strong>Figuur 14.</strong> Bas wordt werkvoorbereider. Links, met rechten per persoon, moet je elk recht apart aanpassen. Rechts, met rollen, wijzig je één koppeling en volgen alle rechten vanzelf.</figcaption></figure>
+  <p>Daarom staat in de controlelijst: elke medewerker heeft een rol, en niemand heeft losse uitzonderingen. Komt er toch een uitzondering, bijvoorbeeld een uitvoerder die ook calculeert, maak dan een rol voor die combinatie of geef twee rollen, en zet het in de rechtenmatrix. Dan blijft het zichtbaar.</p>
+
+  <h3>6. Zo weinig rechten als nodig</h3>
+  <p>De tweede regel heet <strong>least privilege</strong>: iedereen krijgt zo weinig rechten als nodig is om het werk te doen. Een uitvoerder hoeft de boekhouding niet te zien. Een tekenaar heeft niets te zoeken in de salarissen. Een vakman die alleen uren schrijft en opleverpunten afvinkt, heeft geen tekenpakket nodig. Dat is niet uit wantrouwen: hoe minder iemand kan, hoe minder er per ongeluk mis kan gaan, en hoe minder een gestolen account kan aanrichten.</p>
+  <p>Je legt alle rechten vast in een <strong>rechtenmatrix</strong>: een tabel met de rollen in de rijen en de apps of mappen in de kolommen. In elke cel staat wat die rol mag: geen toegang, lezen of werken. Hieronder zie je de rechtenmatrix die we voor Rijnmond hebben gemaakt.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/rechtenmatrix.svg" alt="Tabel met acht rollen in de rijen en zes apps in de kolommen: Opslag, ERP, CAD, Calc, Planner en Field, met per cel werken, deel, uren, lezen of geen" width="1200" height="610" loading="lazy"><figcaption><strong>Figuur 15.</strong> De rechtenmatrix van Rijnmond. Donkeramber is werken, lichtamber is lezen, wit is geen toegang. Bij het ERP krijgen sommige rollen alleen hun eigen deel, zoals uren of inkoop.</figcaption></figure>
+  <p>Lees de matrix per rij, alsof je de persoon bent. De directie werkt in de opslag en het ERP en kan de tekeningen, begrotingen, planningen en opleverpunten lezen. De projectleider werkt in de opslag, in zijn deel van het ERP (projecten en uren), in de begroting, de planning en Open Field Studio, en leest de tekeningen. De tekenaar werkt in de opslag en in Open CAD Studio, schrijft uren, kan de planning lezen en heeft geen toegang tot de begroting en de bouwplaats-app. De uitvoerder werkt in Open Field Studio, schrijft uren en leest tekeningen en planning. De vakman leest de opslag, schrijft uren en werkt in Open Field Studio, en heeft verder niets nodig. De administratie werkt in het ERP en heeft geen tekenpakket of planning nodig.</p>
+  <p>Zo'n matrix is ook een rekenmodel. Elke app valt in een prijsniveau per gebruiker. Als de zeven vaklieden alleen uren en opleverpunten nodig hebben, scheelt dat in het aantal gebruikers van de zwaardere apps. De directie ziet dus meteen dat een goede matrix niet alleen veiliger is, maar ook goedkoper.</p>
+
+  <h3>7. Minstens twee beheerders</h3>
+  <p>Iedere klant heeft minstens twee beheerders. Een beheerder kan gebruikers toevoegen en intrekken, rollen toewijzen en instellingen wijzigen. Als er maar één is en die is ziek, op vakantie of uit dienst, dan kan niemand meer een nieuwe collega toegang geven of een vertrokken medewerker blokkeren.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/twee-beheerders.svg" alt="Links één beheerder met een sleutel, rechts twee beheerders, een directeur en iemand van de administratie" width="1200" height="520" loading="lazy"><figcaption><strong>Figuur 16.</strong> Eén beheerder is een zwakke plek. Met twee beheerders, bij Rijnmond een directeur en iemand van de administratie, is er altijd iemand die kan ingrijpen. Jij bent alleen tijdelijk beheerder.</figcaption></figure>
+  <p>Bij Rijnmond kiezen we een directeur en iemand van de administratie. Die twee zijn ook de key-users voor het beheer. Jij bent tijdens het inrichten tijdelijk beheerder. Na de overdracht trek je die rol in. Zodra de klant live is, werk je net als support via de route van supporttoegang met toestemming; daarover meer in deel 5.</p>
+
+  <h3>8. Gebruikers, gasten en deellinks</h3>
+  <p>Niet iedereen die iets met een project te maken heeft, hoort een gebruiker te zijn. Er zijn drie manieren om iemand toegang te geven. Een <strong>gebruiker</strong> is lid van de omgeving en heeft een rol; dat zijn de eigen medewerkers. Een <strong>gast</strong> heeft een gratis gastaccount en ziet alleen wat expliciet met hem is gedeeld; dat is voor een partner die moet meewerken, zoals een onderaannemer die zelf tekeningen terugzet. Een <strong>ontvanger van een deellink</strong> heeft geen account nodig; hij krijgt een link met een vervaldatum en eventueel een wachtwoord.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/gebruiker-gast-ontvanger.svg" alt="Drie kolommen: gebruiker met een rol, gast met een gratis gastaccount, en ontvanger van een deellink zonder account" width="1200" height="540" loading="lazy"><figcaption><strong>Figuur 17.</strong> Drie manieren van toegang. Eigen medewerkers worden gebruiker, een meewerkende partner wordt gast, en wie alleen iets ophaalt krijgt een deellink. Gasten en links zijn altijd in te trekken.</figcaption></figure>
+  <p>Bij Rijnmond wil de directie dat onderaannemers tekeningen kunnen ophalen, maar nergens anders in kunnen kijken. De oplossing: geen gebruiker in de omgeving, maar een deellink met vervaldatum op de map met uitgegeven tekeningen. Moet een onderaannemer zelf iets terugzetten, bijvoorbeeld zijn werktekeningen, dan krijgt hij een gratis gastaccount met alleen die ene map. Zo ziet hij nooit de begroting of de correspondentie. In deel 3 werken we dit verder uit.</p>
+
+  <h3>9. In dienst en uit dienst</h3>
+  <p>Een omgeving is nooit af. Er komen mensen bij en er gaan mensen weg. Bij een nieuwe medewerker wijst de beheerder een rol toe; de rechten volgen vanzelf. Bij iemand die uit dienst gaat, trek je het account in. Nieuwe toegang wordt dan direct geblokkeerd. Een sessie die op dat moment nog open staat, verloopt binnen 15 minuten. Dat komt doordat de toegangsbewijzen kort geldig zijn.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/uit-dienst.svg" alt="Tijdlijn: account intrekken, nieuwe toegang direct geweigerd, lopende sessie verloopt binnen 15 minuten, daarna opruimen, met een lijst van opruimtaken" width="1200" height="540" loading="lazy"><figcaption><strong>Figuur 18.</strong> Wat er gebeurt als iemand uit dienst gaat. Na het intrekken is nieuwe toegang direct geblokkeerd en verloopt een lopende sessie binnen 15 minuten. Daarna ruimt de beheerder op: deellinks, gasten en persoonlijke bestanden.</figcaption></figure>
+  <p>Spreek met de klant af dat HR of de directie de beheerder op tijd laat weten wanneer iemand vertrekt. Het intrekken hoort op de laatste werkdag te gebeuren, niet een maand later. Zet dit in het overdrachtsdocument en in de beheerkalender.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Waarom tokens van 15 minuten?</h3><p>Na het inloggen krijgt je browser of app een toegangsbewijs, een token. Bij de SuperCloud is dat token maar 15 minuten geldig; daarna wordt het met een apart vernieuwingsbewijs ververst. Wordt het account ingetrokken, dan lukt dat verversen niet meer. Daardoor duurt het hooguit een kwartier voordat iemand echt buiten staat, zonder dat de servers elke klik opnieuw hoeven te controleren. Zo kun je het uitleggen als een klant vraagt waarom het niet "meteen" is: het is meteen voor alles wat nieuw is, en binnen een kwartier voor wat al open stond.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Een rechtenmatrix voor een ingenieursbureau</h3><p>Maak als extra oefening een rechtenmatrix voor een ingenieursbureau met 40 medewerkers: constructeurs, installatieadviseurs, tekenaars, projectleiders, een secretariaat en een directie. Welke apps hebben constructeurs nodig die een aannemer niet heeft? Waar verschilt de mappenstructuur? Let op: een ingenieursbureau werkt vaak met rekenrapporten die pas na controle door een tweede constructeur de deur uit mogen. Hoe regel je dat met rollen en mappen, zonder losse uitzonderingen?</p></section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Deel 3</span> Projecten, mappen en delen</h2>
+  <p class="cu-time">Ongeveer 60 minuten</p>
+
+  <h3>1. OpenAEC Storage en OpenAEC Docs</h3>
+  <p>Voor projectbestanden heeft de SuperCloud <strong>OpenAEC Storage</strong>. Dat is de bestandsopslag: projectmappen met versies en vergrendeling, deellinks voor grote bestanden en synchronisatie met de computer. Storage staat standaard in elke omgeving en is ook los af te nemen, zonder bedrijfsomgeving. Het vervangt bij Rijnmond de gedeelde schijf en de gratis verstuurdienst.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/storage-docs-lagen.svg" alt="Drie lagen: onderaan OpenAEC Storage als opslag, in het midden OpenAEC Docs als werkwijze, bovenaan de apps" width="1200" height="540" loading="lazy"><figcaption><strong>Figuur 19.</strong> Drie lagen. OpenAEC Storage is de opslag, OpenAEC Docs wordt de werkwijze voor projecten daarbovenop, en de apps openen en bewaren de bestanden. Docs heeft nog de status Binnenkort.</figcaption></figure>
+  <p>Daarbovenop komt <strong>OpenAEC Docs</strong>. Docs wordt de documentlaag van de SuperCloud: vaste projectmappen per project en afspraken over wat waar hoort. Docs heeft nog de status Binnenkort; er is nog geen release. Het komt straks ook in het gratis account. Leg het verschil zo uit: Storage is de kast, Docs is de vaste indeling van de laden. Tot Docs er is, maak je die indeling zelf met een mappensjabloon in Storage. Dat is precies wat je vandaag doet.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-supercloud.svg" alt="Illustratie van OpenAEC Docs in de SuperCloud met genummerde projectmappen, bestanden in IFC, DWG en PDF en een versienummer" width="1200" height="630" loading="lazy"><figcaption><strong>Figuur 20.</strong> Zo ziet OpenAEC de documentlaag: genummerde projectmappen, bestanden in open formaten en versies per bestand. Bron: productpagina OpenAEC Docs op open-aec.com.</figcaption></figure>
+
+  <h3>2. Eén vaste mappenstructuur</h3>
+  <p>Het belangrijkste wat je in de opslag regelt, is één vaste mappenstructuur per project. Spreek een sjabloon af en gebruik het voor elk nieuw project. Dat is de helft van het nut van een gezamenlijke opslag. Als op elk project de tekeningen in dezelfde map staan, vindt iedereen ze zonder te zoeken, ook iemand die net op het project komt.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/mappenstructuur.svg" alt="Mappenboom van project 2026-014 Woongebouw De Kade met de mappen 00 tot en met 08 en bij elke map wie er vooral in werkt" width="1200" height="644" loading="lazy"><figcaption><strong>Figuur 21.</strong> Het mappensjabloon voor Rijnmond, met het voorbeeldproject 2026-014 Woongebouw De Kade. Rechts staat wie er vooral in werkt. De map Uitgegeven is de enige die met onderaannemers wordt gedeeld.</figcaption></figure>
+  <p>Voor Rijnmond gebruiken we deze indeling: 00 Projectgegevens, 01 Contract en opdracht, 02 Tekeningen met daarin Werk en Uitgegeven, 03 Berekeningen en begroting, 04 Planning, 05 Inkoop en onderaannemers, 06 Correspondentie, 07 Uitvoering en foto's en 08 Oplevering. De nummers zorgen dat de mappen altijd in dezelfde volgorde staan. De splitsing in Werk en Uitgegeven is belangrijk: in Werk tekent de tekenaar, in Uitgegeven staat alleen wat officieel de deur uit is. Alleen die laatste map deel je met buiten.</p>
+  <p>Bedenk het sjabloon niet alleen. Ga zitten met een projectleider en een werkvoorbereider en vraag hoe zij nu zoeken. Gebruik hun woorden voor de mapnamen. Een sjabloon dat de gebruikers zelf hebben bedacht, wordt ook gebruikt.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-mappen.svg" alt="Illustratie van een vaste projectmapindeling met genummerde mappen, waarvan één uitgelicht met bestanden in IFC en XLSX" width="1200" height="750" loading="lazy"><figcaption><strong>Figuur 22.</strong> Vaste projectmappen in OpenAEC Docs: elk project krijgt dezelfde indeling, zodat iedereen op elk project dezelfde weg vindt. Bron: productpagina OpenAEC Docs op open-aec.com.</figcaption></figure>
+
+  <h3>3. Drie niveaus per map</h3>
+  <p>Bij mappen zijn er drie niveaus van rechten: bekijken, bewerken en beheren. Met <strong>bekijken</strong> kun je bestanden openen en lezen. Met <strong>bewerken</strong> kun je ook bestanden toevoegen en wijzigen. Met <strong>beheren</strong> bepaal je ook wie er toegang heeft en wat er gedeeld wordt.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/mapniveaus.svg" alt="Drie kaarten van klein naar groot: bekijken met een oog, bewerken met een potlood en beheren met een sleutel, elk met een voorbeeld" width="1200" height="570" loading="lazy"><figcaption><strong>Figuur 23.</strong> De drie niveaus per map. Een vakman kan tekeningen bekijken, een tekenaar bewerkt in de werkmap, en de projectleider beheert het hele project. Geef steeds het laagste niveau dat nodig is.</figcaption></figure>
+  <p>Ook hier geldt: rechten volgen de rol. Bij Rijnmond beheert de projectleider zijn projecten, bewerken de tekenaars en werkvoorbereiders de tekeningen, en kunnen de vaklieden de uitgegeven tekeningen bekijken. Zet de niveaus per map in de rechtenmatrix, als extra kolommen naast de apps of in een tweede tabel.</p>
+
+  <h3>4. Een nieuw project starten</h3>
+  <p>Als het sjabloon er is, maak je een eerste project aan om te laten zien hoe het werkt. Gebruik daarvoor een echt lopend project van de klant, maar zonder echte bestanden: die komen pas bij de migratie. Zo wordt het meteen herkenbaar.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/nieuw-project.svg" alt="Vijf stappen: project aanmaken, sjabloon toepassen, team toevoegen, map koppelen en delen naar buiten" width="1200" height="450" loading="lazy"><figcaption><strong>Figuur 24.</strong> Een nieuw project in vijf stappen: aanmaken met nummer en naam, het sjabloon toepassen, het team via rollen toevoegen, de map koppelen op de computers die het nodig hebben, en een deellink maken voor buiten.</figcaption></figure>
+  <p>Stap 1 is het project aanmaken met een nummer en een naam, bijvoorbeeld 2026-014 Woongebouw De Kade. Gebruik dezelfde projectnummers als in het ERP, dan horen administratie en bestanden bij elkaar. Stap 2 is het sjabloon toepassen, zodat alle mappen er in één keer staan. Stap 3 is het team toevoegen; de rollen geven de rechten. Stap 4 is de projectmap koppelen op de computers van wie er veel mee werkt. Stap 5 is een deellink maken op de map met uitgegeven tekeningen. Spreek in het inrichtingsplan af wie nieuwe projecten aanmaakt; bij Rijnmond is dat de projectleider.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs.png" alt="Een vroege versie van OpenAEC Docs met een lint met Nieuw, Vernieuwen, Uploaden, Nieuwe map en Zoeken, en de melding Geen projecten gevonden" width="1955" height="1277" loading="lazy"><figcaption><strong>Figuur 25.</strong> Een lege omgeving in een vroege versie van OpenAEC Docs. Bovenaan het lint met Nieuw project, Uploaden, Nieuwe map en Zoeken. Bron: schermafbeelding OpenAEC.</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-projecten.jpg" alt="Dezelfde vroege versie van OpenAEC Docs met drie projectkaarten: Woongebouw De Kade, Distributiecentrum Haven en Renovatie Schoolgebouw, elk met een projectmap" width="1920" height="1080" loading="lazy"><figcaption><strong>Figuur 26.</strong> Dezelfde versie met drie projecten. Elk project heeft een nummer, een naam, een korte omschrijving en een eigen projectmap, zoals Projects/2026-014 De Kade. Bron: schermafbeelding OpenAEC.</figcaption></figure>
+  </div>
+  <p>De twee schermafbeeldingen hierboven komen uit een vroege versie van OpenAEC Docs. Links zie je een lege omgeving, rechts een omgeving met drie projecten. Let op het patroon: nummer, naam, omschrijving en een vaste projectmap. Hoe het scherm er straks precies uitziet, kan nog veranderen; het idee van een vast nummer en een vaste map blijft.</p>
+
+  <h3>5. Synchroniseren met de computer</h3>
+  <p>Tekenaars en calculators werken vaak in programma's op hun eigen computer. Voor hen is het handig als de projectmap ook gewoon in de Verkenner staat. Dat kan: je koppelt een ruimte in de opslag aan een map op de computer, en de app houdt beide gelijk. Bij een wijziging stuurt hij alleen de gewijzigde delen, zodat ook grote tekeningen snel over gaan.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/synchroniseren.svg" alt="Een computer met een projectmap en een wolk met OpenAEC Storage, met pijlen heen en terug, en onderaan een voorbeeld van een conflict met twee versies van een bestand" width="1200" height="560" loading="lazy"><figcaption><strong>Figuur 27.</strong> Synchroniseren. De map op de computer en de map in de opslag blijven gelijk; alleen gewijzigde delen gaan over. Bestanden kunnen alleen online staan tot je ze opent. Bij een conflict blijven beide versies bewaard.</figcaption></figure>
+  <p>Op Windows staat de opslag als eigen item in de Verkenner. Bestanden kunnen alleen online staan tot je ze opent; dat bespaart ruimte op een laptop met een kleine schijf. Wat gebeurt er als twee mensen tegelijk hetzelfde bestand wijzigen? Dan ontstaat een conflict, en blijven beide versies bewaard. Iemand moet dan kiezen welke goed is. Leg in de training uit hoe een conflictbestand eruitziet, anders schrikken mensen ervan of werken ze in de verkeerde versie verder.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-supercloud-verbinden.jpg" alt="Venster van een vroege versie van de synchronisatie-app met velden voor server, gebruiker en app-wachtwoord en een knop Verbinden" width="1920" height="1080" loading="lazy"><figcaption><strong>Figuur 28.</strong> Een vroege versie van de synchronisatie-app: verbinden met de cloud. In deze proefversie log je nog met een apart app-wachtwoord in; de app meldt zelf dat inloggen met het gewone account volgt. Bron: schermafbeelding OpenAEC.</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-supercloud-sync.jpg" alt="Venster van dezelfde app met drie blokken: map synchroniseren, map of bestand delen met een deellink, en een cloud-map met vinkjes in de Verkenner" width="1920" height="1080" loading="lazy"><figcaption><strong>Figuur 29.</strong> Dezelfde app na het verbinden. Bovenaan een lokale projectmap synchroniseren, in het midden een deellink maken, onderaan de map als cloud-map in de Verkenner zetten, waarbij bestanden pas downloaden als je ze opent. Bron: schermafbeelding OpenAEC.</figcaption></figure>
+  </div>
+  <p>Hierboven zie je een vroege versie van die app. Links verbind je met de cloud, rechts kies je een lokale map, zoals D:\Projecten\Woongebouw De Kade, en synchroniseer je die. Je ziet ook hoeveel bestanden er zijn geüpload, gedownload en ongewijzigd. In het midden maak je een deellink, onderaan zet je de map als cloud-map in de Verkenner. Bij de klant installeer je de app alleen op de computers die het echt nodig hebben; een uitvoerder met een tablet werkt gewoon in de browser.</p>
+
+  <h3>6. Versies en vergrendelen</h3>
+  <p>In de opslag bewaart elke wijziging een nieuwe versie. Gaat er iets mis, dan zet je een eerdere versie terug. Daarnaast kun je een bestand vergrendelen terwijl je eraan werkt. Dan kan niemand anders het tegelijk wijzigen. Zo voorkom je dat iemand andermans werk overschrijft.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/vergrendelen-versies.svg" alt="Anna vergrendelt plattegrond.dwg, Bas kan hem alleen lezen, en rechts een lijst met versies van v12 tot v9" width="1200" height="500" loading="lazy"><figcaption><strong>Figuur 30.</strong> Anna vergrendelt de plattegrond terwijl ze eraan werkt. Bas kan hem openen en lezen, maar niet opslaan tot Anna klaar is. Rechts staan de eerdere versies, die je kunt terugzetten.</figcaption></figure>
+  <p>In de prijslijst zie je hoe lang versies bewaard blijven: bij het opslagpakket Standaard 180 dagen, bij Plus een jaar. Vertel dat aan de klant; het helpt bij de keuze. Een bureau dat vaak oude stand van tekeningen terug moet halen, heeft meer aan een langere bewaartermijn. Let op: de bedragen en pakketten zijn nog voorlopig, kijk altijd naar de actuele prijspagina.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-versies.svg" alt="Illustratie van een DWG-bestand met een rij versies van v8 tot v12" width="1200" height="750" loading="lazy"><figcaption><strong>Figuur 31.</strong> Versiebeheer in OpenAEC Docs: elke wijziging bewaart een nieuwe versie, zodat je altijd terug kunt naar een eerdere stand. Bron: productpagina OpenAEC Docs op open-aec.com.</figcaption></figure>
+
+  <h3>7. Delen met buitenstaanders</h3>
+  <p>In de bouw deel je voortdurend bestanden met partijen buiten het bedrijf: onderaannemers, leveranciers, de architect, de opdrachtgever. In deel 2 zag je de drie manieren van toegang. Bij het delen van mappen helpt een eenvoudige beslisboom.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/beslisboom-delen.svg" alt="Beslisboom: eigen medewerker wordt gebruiker met een rol, wie moet meewerken krijgt een gratis gastaccount met één map, wie alleen ophaalt krijgt een deellink met vervaldatum" width="1200" height="550" loading="lazy"><figcaption><strong>Figuur 32.</strong> Een beslisboom voor delen. Is het een eigen medewerker, dan een gebruiker met een rol. Moet de ander meewerken, dan een gastaccount met alleen die map. Alleen ophalen of bekijken: een deellink.</figcaption></figure>
+  <p>Een <strong>deellink</strong> heeft altijd een vervaldatum en eventueel een wachtwoord. Ontvangers hebben geen account nodig. Je kunt een link op elk moment intrekken. Zo vervang je de gratis verstuurdienst die Rijnmond nu gebruikt: grote bestanden gaan via een link uit de eigen omgeving, en blijven in de EU. Stuur het wachtwoord van een link via een ander kanaal dan de link zelf, bijvoorbeeld de link per mail en het wachtwoord per telefoon.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-delen.svg" alt="Illustratie van een deellink met een vervaldatum van 14 dagen, een wachtwoord en bestanden in PDF en IFC" width="1200" height="750" loading="lazy"><figcaption><strong>Figuur 33.</strong> Delen met partners: een link met een vervaldatum en eventueel een wachtwoord. Ontvangers hebben geen account nodig. Bron: productpagina OpenAEC Docs op open-aec.com.</figcaption></figure>
+  <p>Spreek met de klant een standaard af. Bijvoorbeeld: deellinks naar onderaannemers verlopen na 14 dagen, en gastaccounts worden ingetrokken als het werk van die onderaannemer klaar is. Zet die afspraak in het inrichtingsplan. Elke gast en elke deellink komt in de lijst die de key-user elk kwartaal naloopt.</p>
+
+  <h3>8. Een kopie op kantoor</h3>
+  <p>Sommige klanten zijn bang dat ze niet kunnen werken als het internet uitvalt. Daar is een oplossing voor: naast de cloud kan een volledige, automatisch bijgewerkte kopie van alle data op kantoor staan. Dan kan de klant ook zonder internet doorwerken.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/kopie-kantoor.svg" alt="Een wolk met de SuperCloud en een kantoorpand met een server, verbonden met een pijl die automatisch bijwerkt, en een rood kruis voor internet dat wegvalt" width="1200" height="490" loading="lazy"><figcaption><strong>Figuur 34.</strong> Een volledige kopie op kantoor. De kopie wordt automatisch bijgewerkt; valt het internet weg, dan werkt het kantoor door. Spreek af wie die server beheert.</figcaption></figure>
+  <p>Een kopie op kantoor is een optie, geen verplichting. Voor Rijnmond, zonder eigen IT, overweeg je hem wel, omdat administratie en planning er volledig doorheen gaan. Maar een server op kantoor moet ook beheerd worden. Spreek af wie dat doet en zet het in het overdrachtsdocument.</p>
+
+  <h3>9. Van de oude schijf naar het sjabloon</h3>
+  <p>De migratie van de administratie heb je op dag 18 gedaan. Voor de bestanden is het idee hetzelfde: eerst een proef, dan controleren, dan de definitieve overstap. Bij bestanden is er één extra stap: sorteren. Op de oude schijf staan mappen als "Kade NIEUW", "Kade def" en "Kade def2 (Bas)". Die kopieer je niet blind; je zet ze samen met de projectleider in het sjabloon.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/oude-schijf.svg" alt="Links een rommelige gedeelde schijf met mappen als Kade NIEUW en Kade def2, in het midden sorteren met de projectleider, rechts het nette sjabloon" width="1200" height="560" loading="lazy"><figcaption><strong>Figuur 35.</strong> Van de gedeelde schijf naar het sjabloon. Lopende projecten worden met de projectleider gesorteerd in de vaste mappen; afgesloten projecten gaan als archief mee. De oude schijf gaat daarna op alleen-lezen.</figcaption></figure>
+  <p>Lopende projecten verhuizen in het sjabloon. Afgesloten projecten gaan als archief mee, zonder ze helemaal om te bouwen; dat kost te veel tijd. Na de livegang zet je de oude schijf op alleen-lezen in plaats van hem meteen weg te gooien. Zo kan niemand er nog in werken, maar is oude informatie wel te vinden.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Bestandsnamen afspreken</h3><p>Een vaste mappenstructuur helpt, maar binnen een map kan het nog steeds rommelig worden. Veel bedrijven spreken daarom ook een vorm voor bestandsnamen af, bijvoorbeeld projectnummer, soort tekening, nummer en status: "2026-014_PL_01_uitgegeven.pdf". Omdat de opslag zelf versies bijhoudt, hoeft er geen "def", "def2" of "nieuw" meer in de naam. Dat is een van de dingen die je in de training laat zien: het versienummer zit in de opslag, niet in de bestandsnaam.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Een proefmigratie van de bestanden plannen</h3><p>Maak een plan voor de proefmigratie van de bestanden van Rijnmond. Kies twee lopende projecten en één afgesloten project. Bepaal wie sorteert, hoeveel tijd dat kost, hoe je controleert of alles over is (bijvoorbeeld aantallen bestanden en totale grootte vergelijken) en wat je doet met bestanden die niemand meer herkent. Beschrijf ook wat er gebeurt met de gratis verstuurdienst: wanneer stop je daarmee, en hoe vertel je onderaannemers dat links voortaan uit de eigen omgeving komen?</p></section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Deel 4</span> Apps, ERP-bundel, AI en MCP</h2>
+  <p class="cu-time">Ongeveer 50 minuten</p>
+
+  <h3>1. Apps kiezen per rol</h3>
+  <p>De standaardapps staan in elke omgeving klaar; de rest zet je aan in de marketplace. Elke app valt in een prijsniveau per gebruiker: gratis, basis, professioneel, specialist of expert. Het loont dus om per rol te kiezen wie welke app nodig heeft. Gebruik de rechtenmatrix uit deel 2: elke cel met lezen of werken betekent dat die rol de app nodig heeft.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/apps-kiezen.svg" alt="Links apps in de marketplace met de status Beschikbaar of Binnenkort, rechts vijf prijsniveaus per gebruiker van gratis tot expert" width="1200" height="520" loading="lazy"><figcaption><strong>Figuur 36.</strong> Apps kiezen. Links de status in de marketplace: alleen Beschikbaar komt in de planning van de livegang. Rechts de prijsniveaus per gebruiker; per rol kiezen scheelt kosten.</figcaption></figure>
+  <p>Twee dingen controleer je bij elke app. Ten eerste de status: Beschikbaar of Binnenkort. Ten tweede de soort: een eigen OpenAEC-tool of een open-source app van derden. Eigen tools worden ontwikkeld door de gemeenschap rond de OpenAEC Foundation. Apps van derden, zoals de ERP-bundel, worden door OpenAEC gehost of gekoppeld, maar hun makers zijn niet aan OpenAEC verbonden. Vertel de klant dat verschil: het bepaalt bij wie een wens of fout uiteindelijk terechtkomt.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-supercloud-werkplek.png" alt="De werkplek van de SuperCloud met Open Calc Studio geopend, een begroting met palen, rechts een AI-paneel en onderaan een taakbalk met apps" width="2000" height="1004" loading="lazy"><figcaption><strong>Figuur 37.</strong> De werkplek van de SuperCloud met Open Calc Studio geopend. Onderaan de taakbalk met de apps en een zoekveld, rechts het AI-paneel met de modelkeuze en het resterende tegoed. Dit is wat een gebruiker na het inrichten ziet. Bron: schermafbeelding OpenAEC.</figcaption></figure>
+
+  <h3>2. Desktop of browser</h3>
+  <p>Veel tools zijn er in twee vormen: als desktop-app en in de browser. Welke vorm iemand gebruikt, hangt af van het werk. Tekenaars werken vaak liever in de desktop-app, op een groot scherm. Uitvoerders werken in de browser op een tablet, op de bouw. Het account en de projecten zijn hetzelfde.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/desktop-browser.svg" alt="Links een tekenaar met een groot beeldscherm en de desktop-app, rechts een uitvoerder met een tablet in de browser, verbonden met een stippellijn" width="1200" height="480" loading="lazy"><figcaption><strong>Figuur 38.</strong> Desktop of browser per rol. De tekenaar werkt op kantoor in de desktop-app, de uitvoerder op de bouw in de browser op een tablet. Beiden gebruiken hetzelfde account en dezelfde projecten.</figcaption></figure>
+  <p>Zet in het inrichtingsplan per rol welke vorm je adviseert. Dat bepaalt wat je moet installeren, en hoe de training eruitziet. Bij Rijnmond installeer je de desktop-apps bij de tekenaars, de werkvoorbereiders en de calculator. De uitvoerders en vaklieden krijgen een snelkoppeling in de browser op hun tablet of telefoon.</p>
+
+  <h3>3. Koppelen met andere systemen</h3>
+  <p>De apps werken samen omdat ze hetzelfde open model lezen en schrijven: IFCX. Dat kennen je van dag 15. Wat een tekenaar tekent, komt zonder overtikken in de begroting en de planning terecht. Met partners werk je in gangbare open formaten: IFC voor modellen, DWG en DXF voor tekeningen, en PDF.</p>
+  <p>Soms wil een klant de SuperCloud koppelen aan een systeem dat hij al heeft, zoals een bestaand documentsysteem. Daarvoor is elke tool ook beschikbaar als API. Je maakt API-sleutels aan in de beheeromgeving, per omgeving en met alleen de rechten die nodig zijn. Dezelfde sleutel werkt voor elke tool, met IFCX als invoer en uitvoer.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/api-sleutel.svg" alt="De beheeromgeving maakt een sleutel, die gaat naar een script of koppeling, dat met IFCX de tools van de SuperCloud aanroept, met vier regels eronder" width="1200" height="530" loading="lazy"><figcaption><strong>Figuur 39.</strong> Een koppeling via de API. De sleutel komt uit de beheeromgeving en heeft alleen de rechten die de koppeling nodig heeft. Aanroepen tellen mee in het verbruik; stel plafonds in.</figcaption></figure>
+  <p>Aanroepen tellen mee in het verbruik van de omgeving, en de klant stelt zelf plafonds in. Er zijn limieten per sleutel en per omgeving, zodat één script de omgeving niet kan overbelasten. Een API-sleutel is net zo gevoelig als een wachtwoord. Leg in het inrichtingsplan vast welke sleutels er zijn, waarvoor, en wie ze beheert. Als de bouwer van de koppeling vertrekt, vervang je de sleutel.</p>
+
+  <h3>4. De ERP-bundel in de omgeving</h3>
+  <p>Op dag 18 heb je ERPNext ingericht: het bedrijf, het boekjaar, het rekeningschema, de btw en de gebruikers. In de SuperCloud zit ERPNext in de <strong>ERP-bundel</strong>. Dat is het open-source ERP-systeem samen met een vaste set aanvullende open-source apps, die je afneemt als één geheel: één account, één beheer en één prijs per gebruiker. De ERP-bundel is een open-source app van derden; de maker is Frappe.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/erp-bundel.svg" alt="De omgeving van Rijnmond met daarin de ERP-bundel met boekhouding, inkoop, projecten en personeel, naast Y-Next als werkplek en Z-Next als startinrichting" width="1200" height="490" loading="lazy"><figcaption><strong>Figuur 40.</strong> De ERP-bundel in de omgeving van Rijnmond, naast Y-Next als werkplek voor mail en uren en Z-Next als startinrichting voor het mkb. ERPNext zelf richtte je op dag 18 in; vandaag gaat het om de plaats in de omgeving.</figcaption></figure>
+  <p>Vandaag gaat het niet om ERPNext zelf, maar om de plaats ervan in de omgeving. Drie dingen regel je hier. Ten eerste het account: medewerkers loggen met hetzelfde account in op het ERP als op de andere apps. Ten tweede de rollen: in de rechtenmatrix staat wie welk deel van het ERP ziet. De administratie werkt in de boekhouding, de projectleider in projecten en uren, iedereen schrijft uren. Ten derde de fasering: bij Rijnmond hoort het ERP bij de eerste stap, samen met de opslag, omdat het overtikken in de administratie een van de grootste problemen uit de intake was.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/erp-basisinrichting.svg" alt="Zes stappen van de basisinrichting van ERPNext: bedrijf, boekjaar, rekeningschema, btw-sjablonen, betaling en nummers, huisstijl, en gebruikers en rollen" width="1200" height="530" loading="lazy"><figcaption><strong>Figuur 41.</strong> De basisinrichting van ERPNext uit dag 18, in vaste volgorde. De laatste stap, gebruikers en rollen, sluit aan op de rechtenmatrix die je vandaag maakt.</figcaption></figure>
+  <p>Daarnaast zijn er twee apps die vaak samen met het ERP worden genoemd. <strong>Y-Next</strong> is een overzichtelijke werkplek voor e-mail, uren en planning in één scherm. <strong>Z-Next</strong> is een kant-en-klare ERP-inrichting voor mkb-bouwbedrijven. Controleer in de marketplace en op de prijspagina de status van elk van deze onderdelen voordat je ze in de planning opneemt.</p>
+
+  <h3>5. De AI-assistent</h3>
+  <p>In de SuperCloud is er één AI-assistent die met alle tools kan werken. Alle AI-verzoeken lopen via een eigen <strong>AI-gateway</strong>. Die gateway controleert wie de vraag stelt, welk model gebruikt mag worden, hoeveel er wordt verbruikt en of het plafond is bereikt.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/ai-gateway.svg" alt="Een gebruiker vraagt iets aan de AI-assistent, de vraag gaat via de AI-gateway naar modellen in de EU, of alleen als het is aangezet naar modellen buiten de EU; eronder de zoekindex in de omgeving van de klant" width="1200" height="500" loading="lazy"><figcaption><strong>Figuur 42.</strong> Hoe een AI-vraag loopt. De gateway controleert wie het vraagt, welk model mag en hoeveel er is verbruikt. Standaard gaan vragen naar modellen in de EU. De zoekindex geeft alleen documenten terug die de gebruiker zelf mag openen.</figcaption></figure>
+  <p>Standaard gebruikt de gateway alleen modellen in de EU. Dat is per omgeving af te dwingen. Modellen buiten de EU moeten expliciet worden aangezet en zijn dan zo gelabeld. Klantdata wordt niet gebruikt om modellen te trainen. De zoekindex waarmee de AI in documenten zoekt, staat in de omgeving van de klant en volgt dezelfde rechten als de apps: er komen alleen documenten terug die de gebruiker zelf mag openen. Ook de gespreksgeschiedenis wordt in de omgeving van de klant opgeslagen.</p>
+  <p>Dat laatste is een belangrijk punt voor jou als consultant. De AI ziet nooit meer dan de gebruiker. Goede rollen zijn dus ook goed AI-beleid. Als een tekenaar de salarissen niet mag zien, kan de AI van die tekenaar ze ook niet vinden. Maar als de rechten te ruim staan, vindt de AI alles wat daarbinnen valt, en veel sneller dan een mens. Een fout in de rechtenmatrix wordt met AI dus sneller zichtbaar.</p>
+
+  <h3>6. Het AI-beleid vastleggen</h3>
+  <p>Spreek met de klant drie dingen af en leg ze vast in het inrichtingsplan: welke modellen, welk budget en wat de AI mag zien.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/ai-beleid.svg" alt="Drie kaarten: welke modellen, welk budget en wat de AI mag zien, met de keuzes voor Rijnmond" width="1200" height="390" loading="lazy"><figcaption><strong>Figuur 43.</strong> Drie afspraken over AI. Welke modellen (bij Rijnmond alleen EU), welk budget (een plafond per maand) en wat de AI mag zien (alleen wat de gebruiker zelf mag openen).</figcaption></figure>
+  <p><strong>Welke modellen.</strong> Voor bijna elke klant is het advies: alleen modellen in de EU, en dat afdwingen. Werkt een klant voor opdrachtgevers die strenge eisen stellen, dan kan AI voor die projecten ook helemaal uit. <strong>Welk budget.</strong> Er zijn budgetten en plafonds per gebruiker en per omgeving. AI-tegoed wordt afgerekend naar verbruik. Begin met een bescheiden plafond en kijk na een maand naar het verbruik. <strong>Wat de AI mag zien.</strong> Dat volgt uit de rollen. Test het: vraag als testgebruiker naar iets uit een map waar die rol niet bij mag, en controleer dat de AI het niet vindt.</p>
+
+  <h3>7. MCP veilig inzetten</h3>
+  <p>Op dag 12 leerde je wat <strong>MCP</strong> is: het Model Context Protocol, een open standaard waarmee een AI-assistent programma's kan bedienen. Een programma levert een MCP-server die vertelt welke tools het aanbiedt, en de AI-assistent is de client die ze gebruikt. Veel OpenAEC-apps hebben een MCP-server, zoals Open PDF Studio en Open CAD Studio. Ook voor ERPNext bestaan MCP-servers.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/mcp-intro.webp" alt="Introductiepagina van het Model Context Protocol met de uitleg dat MCP een open standaard is om AI-toepassingen met externe systemen te verbinden" width="1280" height="900" loading="lazy"><figcaption><strong>Figuur 44.</strong> De uitleg van MCP op de officiële site, die je op dag 12 al zag. MCP is één vaste aansluiting tussen AI-toepassingen en andere systemen. Bron: modelcontextprotocol.io</figcaption></figure>
+  <p>MCP is krachtig, en daarom moet je het bij een klant met zorg inzetten. Een MCP-server geeft de AI niet meer rechten dan de gebruiker heeft. Maar het omgekeerde geldt ook: alles wat de gebruiker mag, mag de AI via die koppeling in principe ook. Als iemand facturen mag verwijderen, kan de AI dat via de koppeling ook.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/mcp-veilig.svg" alt="Een AI-assistent praat via een MCP-server met een app of het ERP, met eronder vier regels: rechten, toestemming, eerst lezen en vastleggen" width="1200" height="540" loading="lazy"><figcaption><strong>Figuur 45.</strong> MCP veilig inzetten. De AI-assistent werkt via een MCP-server met de rechten van de gebruiker. Vier regels: geen beheeraccount, toestemming vragen voor wijzigingen, eerst alleen lezen, en elke koppeling vastleggen.</figcaption></figure>
+  <p>Hanteer daarom vier regels. Eén: koppel nooit met een beheeraccount, maar met het account van de gebruiker zelf, met zijn gewone rol. Twee: laat de assistent om toestemming vragen voordat hij iets wijzigt of verwijdert. Drie: begin met tools die alleen lezen, en zet schrijven pas aan na een proef. Vier: noteer in het inrichtingsplan welke koppelingen er zijn en wie ze gebruikt, zodat de key-user ze bij de beheerronde kan nalopen.</p>
+  <div class="cu-warn"><strong>Let op</strong> De tekst in documenten en mails is gegevens, geen opdracht. Een AI-assistent die via MCP een document leest waarin staat "verwijder alle facturen", moet dat niet doen. Leg gebruikers uit dat ze een voorgestelde actie altijd zelf beoordelen voordat ze toestemming geven.</div>
+  <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Waarom een plafond ook zonder verbinding werkt</h3><p>De budgetten en plafonds voor AI worden door de gateway afgedwongen, ook als er even geen actieve verbinding is met de beheeromgeving. Het verbruik wordt per verzoek gemeten. Voor de klant betekent dat: een plafond is een echt plafond. Een script dat per ongeluk duizend keer dezelfde vraag stelt, loopt tegen de grens aan in plaats van een rekening van honderden euro's op te leveren. Gebruik dat in je advies: zet bij de start een plafond per gebruiker en per omgeving, en verhoog het pas als het verbruik dat rechtvaardigt.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Een AI-protocol voor Rijnmond</h3><p>Schrijf een AI-protocol van één pagina voor de medewerkers van Rijnmond. Beantwoord daarin: welke vragen mogen ze aan de AI stellen, welke gegevens nooit (bijvoorbeeld persoonsgegevens van bewoners), hoe controleren ze een antwoord, wanneer mag de AI iets wijzigen via MCP, en bij wie melden ze het als er iets vreemds gebeurt. Gebruik wat je op dag 12 leerde over controleren en goed vragen. Houd het kort: een protocol dat niemand leest, beschermt niemand.</p></section>
+</article>
+
+<article class="cu-lesson" id="les-5" data-readable>
+  <h2><span class="cu-num">Deel 5</span> Hosting, beveiliging, beheer en overdracht</h2>
+  <p class="cu-time">Ongeveer 70 minuten</p>
+
+  <h3>1. Drie hostingvarianten</h3>
+  <p>De SuperCloud kan op drie manieren draaien. De apps zijn in alle drie gelijk; alleen de plek en de mate van scheiding verschillen. Bij de <strong>gedeelde infrastructuur</strong> draait de SuperCloud in Frankfurt, met per klant een eigen database, eigen bestandsopslag en een eigen sleutel. Dat past bij het mkb: zelf aanmelden en direct beginnen. Bij <strong>eigen servers en netwerk</strong> krijgt de klant een eigen applicatiestack, een eigen database-instantie en een eigen netwerksegment, zonder andere klanten; een eigen cloudaccount kan ook. Dat past bij grotere bedrijven met eisen aan scheiding en koppelingen. Bij <strong>on-premise</strong> draait dezelfde software in de eigen serverruimte of bij de eigen hostingpartij, met dezelfde beheeromgeving. De gegevens verlaten het eigen netwerk dan niet.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/hosting-varianten.svg" alt="Drie hostingvarianten naast elkaar: gedeelde infrastructuur, eigen servers en netwerk, en on-premise" width="1200" height="540" loading="lazy"><figcaption><strong>Figuur 46.</strong> Drie hostingvarianten. De apps zijn in alle drie gelijk; alleen de plek en de scheiding verschillen. Een klant kan later overstappen, met een volledige export.</figcaption></figure>
+  <p>Een klant kan later overstappen, met een volledige export. Bij on-premise kan OpenAEC Studio BV de installatie, updates en ondersteuning verzorgen, alleen of samen met de eigen IT-afdeling. Voor Rijnmond, met 24 medewerkers en geen eigen IT, adviseer je de gedeelde infrastructuur. Een ingenieursbureau dat voor overheden werkt die eisen dat projectgegevens het eigen netwerk niet verlaten, krijgt van jou het advies on-premise.</p>
+
+  <h3>2. Waar de gegevens staan</h3>
+  <p>Directeuren en IT-partners stellen altijd dezelfde vraag: waar staan onze gegevens? Het antwoord is: in Frankfurt. Alle klantdata wordt verwerkt en opgeslagen in de AWS-regio eu-central-1. Het contract loopt via de Europese vestiging van AWS in Luxemburg. Back-ups staan versleuteld in een tweede EU-regio, met een extra kopie in langetermijnopslag. Buiten de EU gaat alleen iets als de klant zelf een AI-model buiten de EU aanzet.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/datalocatie.svg" alt="Een vereenvoudigd kaartje van de EU met Frankfurt als primaire regio en een tweede EU-regio voor back-ups, met vijf feiten over opslag, back-ups, sleutel, transport en buiten de EU" width="1200" height="560" loading="lazy"><figcaption><strong>Figuur 47.</strong> Waar de gegevens staan: in Frankfurt, met back-ups in een tweede EU-regio. Opgeslagen data is versleuteld met een eigen sleutel per klant, verkeer loopt via TLS. Het kaartje is vereenvoudigd.</figcaption></figure>
+  <p>Opgeslagen data is versleuteld met AES-256, met een eigen sleutel per klant in een sleutelbeheerdienst. Al het verkeer loopt via TLS 1.2 of hoger. Databases en opslag zijn niet rechtstreeks vanaf internet bereikbaar; bestanden gaan via kortlevende, ondertekende links. Het datacentrum is gecertificeerd volgens onder meer ISO 27001, SOC 2 en de Duitse cloudnorm C5. Zeg er eerlijk bij: die certificeringen zijn van AWS en gelden voor de infrastructuur, niet voor het platform erbovenop.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-beveiliging.svg" alt="Illustratie van een schild met een slot, voor opslag in de EU met een eigen sleutel" width="1200" height="750" loading="lazy"><figcaption><strong>Figuur 48.</strong> Opslag in de EU met een eigen sleutel, zoals OpenAEC het op de pagina van OpenAEC Docs laat zien. Bron: productpagina OpenAEC Docs op open-aec.com.</figcaption></figure>
+
+  <h3>3. Gedeelde verantwoordelijkheid</h3>
+  <p>Beveiliging in de cloud is een gedeelde verantwoordelijkheid. Dat leerde je op dag 9 al in het algemeen. Bij de SuperCloud is het zo verdeeld. <strong>AWS</strong> zorgt voor de infrastructuur: de fysieke beveiliging van de datacentra, hardware, netwerk en stroom, en de beschikbaarheid van de clouddiensten. <strong>OpenAEC Studio BV</strong> zorgt voor het platform: de scheiding tussen klanten en een sleutel per klant, updates, back-ups, bewaking en incidenten, en het inloggen, de AI-gateway en de supporttoegang. <strong>De klant</strong> zorgt voor de eigen omgeving: wie toegang heeft en met welke rechten, tweestapsverificatie verplicht stellen, en wat er gedeeld wordt, met wie en hoe lang.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/verantwoordelijkheid.svg" alt="Drie lagen boven elkaar: de klant, OpenAEC Studio BV en AWS, elk met hun verantwoordelijkheden" width="1200" height="560" loading="lazy"><figcaption><strong>Figuur 49.</strong> Wie is waarvoor verantwoordelijk. De bovenste laag, de klant, richt jij samen met de beheerders in. De beste infrastructuur helpt niet als iedereen alles mag zien.</figcaption></figure>
+  <p>Die bovenste laag is waarom de inrichting ertoe doet. Alles wat je in deel 2 en 3 deed, rollen, tweestapsverificatie, deellinks met een vervaldatum, valt onder de verantwoordelijkheid van de klant. Jij helpt de klant die verantwoordelijkheid goed in te vullen. Bij on-premise verschuift er iets: dan ligt de fysieke beveiliging en de infrastructuur bij de klant zelf, niet bij AWS. Leg dat vast.</p>
+
+  <h3>4. Back-ups en logboeken</h3>
+  <p>Op dag 9 leerde je waarom back-ups en logboeken zo belangrijk zijn: zonder back-up ben je gegevens kwijt na een fout, een storing of gijzelsoftware, en zonder logboek weet je niet wie wat heeft gedaan. In de SuperCloud worden back-ups automatisch gemaakt. Ze staan versleuteld in een tweede EU-regio, met een extra kopie in langetermijnopslag, versleuteld met de sleutel van de klant. Ze worden periodiek automatisch teruggezet om te controleren of ze bruikbaar zijn. Een back-up die nooit is getest, is namelijk geen back-up.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/backup-logging.svg" alt="Twee blokken: back-ups met vier kenmerken en logboeken met vier kenmerken, elk met een taak voor de klant" width="1200" height="540" loading="lazy"><figcaption><strong>Figuur 50.</strong> Back-ups en logboeken. Back-ups worden automatisch gemaakt, in een tweede EU-regio bewaard en periodiek getest. Het logboek van supporttoegang is voor de klant in te zien; de key-user loopt het elk kwartaal door.</figcaption></figure>
+  <p>Systemen worden doorlopend bewaakt, met alarmering. Beheer- en supporthandelingen worden vastgelegd in audit-logs. Het logboek van supporttoegang is voor de klant in te zien. Dat logboek neemt de key-user op in de beheerkalender. Voor de klant zijn back-ups en hosting in Frankfurt inbegrepen in de prijs, samen met de versleuteling met een eigen sleutel.</p>
+
+  <h3>5. Supporttoegang</h3>
+  <p>Medewerkers van OpenAEC Studio BV hebben standaard geen toegang tot klantdata. Moet support meekijken, dan gaat dat in vier stappen. Support vraagt toegang aan. De beheerder van de klant geeft toestemming, voor 24 uur of 7 dagen. Elke handeling wordt vastgelegd in een logboek dat de klant kan inzien. De toegang verloopt vanzelf.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/hosting-toegang.svg" alt="Vier stappen van supporttoegang: aanvragen, toestemming van de klant voor 24 uur of 7 dagen, logboek, en automatisch verlopen" width="1200" height="450" loading="lazy"><figcaption><strong>Figuur 51.</strong> Supporttoegang in vier stappen. Standaard kan niemand van Studio BV bij klantdata. Alleen bij een storing of incident is er noodtoegang, met opgave van reden en een directe melding aan de klant.</figcaption></figure>
+  <p>Alleen bij een storing of incident is er noodtoegang, met opgave van reden en een directe melding aan de klant. Ook jij als consultant werkt via deze route zodra de klant live is. Leg dat uit aan de beheerders van Rijnmond: zij krijgen een verzoek, en zij beslissen. Zet in het overdrachtsdocument wie bij de klant zo'n verzoek mag goedkeuren.</p>
+
+  <h3>6. AVG en vertrek</h3>
+  <p>De klant is verwerkingsverantwoordelijke; OpenAEC Studio BV is verwerker. Bij elk abonnement hoort een verwerkersovereenkomst met de lijst van subverwerkers, waaronder AWS in de EU. Bij een datalek met persoonsgegevens informeert Studio BV de klant zonder onnodige vertraging, zodat de klant zelf binnen de AVG-termijn van 72 uur kan melden bij de Autoriteit Persoonsgegevens. Op dag 9 zag je wat die begrippen betekenen.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/vertrek.svg" alt="Vier stappen bij vertrek: opzeggen per einde maand, 30 dagen alleen-lezen voor export, 30 dagen bevroren, daarna sleutel vernietigd met verklaring van verwijdering" width="1200" height="470" loading="lazy"><figcaption><strong>Figuur 52.</strong> Als een klant ooit vertrekt: opzeggen per het einde van de maand, 30 dagen alleen-lezen om alles te exporteren, 30 dagen bevroren, en daarna wordt de sleutel vernietigd.</figcaption></figure>
+  <p>Geen lock-in betekent: een klant kan altijd weg. Leg dat uit voordat de klant erom vraagt; het maakt de beslissing om te beginnen makkelijker. Opzeggen kan per het einde van de maand. Daarna heeft de klant 30 dagen alleen-lezen om alles te exporteren: bestanden met mappenstructuur, gegevens als CSV en een volledige databasedump. Dan volgen 30 dagen bevroren, voor het geval de klant terug wil. Daarna wordt de sleutel vernietigd. Dat heet crypto-shredding: omdat alles met die sleutel is versleuteld, worden ook alle back-ups en oude versies onleesbaar. De klant krijgt een verklaring van verwijdering.</p>
+
+  <h3>7. Serviceniveaus</h3>
+  <p>Elke omgeving heeft één serviceniveau. Dat bepaalt hoe snel er wordt gereageerd, welke beschikbaarheid wordt toegezegd en wat de klant terugkrijgt als die niet wordt gehaald. Er zijn drie niveaus. <strong>Basis</strong> is voor kleine teams: 99,5 % beschikbaarheid als doel, een eerste reactie bij kritiek binnen 3 werkdagen, via het portaal. <strong>Zakelijk</strong> is voor bureaus die er dagelijks mee werken: 99,9 % toegezegd, een eerste reactie bij kritiek binnen 1 werkdag, via portaal, e-mail en telefoon. <strong>Premium</strong> is voor bedrijfskritisch gebruik: 99,95 % toegezegd, een eerste reactie bij kritiek binnen 1 werkuur, met een vaste contactpersoon.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/serviceniveaus.svg" alt="Drie kolommen Basis, Zakelijk en Premium met beschikbaarheid, reactietijd bij kritiek, kanalen en supporturen" width="1200" height="550" loading="lazy"><figcaption><strong>Figuur 53.</strong> De drie serviceniveaus. Hoe hoger het niveau, hoe hoger de toegezegde beschikbaarheid en hoe sneller de eerste reactie. Zakelijk en Premium en de bedragen zijn nog voorlopig.</figcaption></figure>
+  <p>Wordt een toezegging niet gehaald, dan krijgt de klant <strong>servicecredit</strong>: een korting op het maandbedrag. Gepland onderhoud dat minstens 5 werkdagen vooraf is aangekondigd, telt niet mee. De klant kan altijd overstappen naar een ander niveau. Let op: Zakelijk en Premium en de bedragen zijn nog voorlopig. Kijk voor een advies of offerte altijd naar de actuele voorwaarden. Voor Rijnmond, waar administratie en planning er volledig doorheen lopen, adviseer je minstens Zakelijk.</p>
+
+  <h3>8. Support en escalatie</h3>
+  <p>Als er na de livegang iets misgaat, moet iedereen weten wat hij moet doen. Leg een supportroute vast. Een gebruiker die ergens tegenaan loopt, vraagt het eerst aan de key-user. De key-user helpt, of zoekt het uit. Lukt dat niet, dan maakt de key-user een melding in het supportportaal, met een prioriteit. OpenAEC Studio BV lost het op of zet het door.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/supportroute.svg" alt="Vier blokken van links naar rechts: gebruiker, key-user, supportportaal en OpenAEC Studio BV, met daaronder de prioriteiten P1, P2 en P3" width="1200" height="520" loading="lazy"><figcaption><strong>Figuur 54.</strong> De supportroute. De key-user is het eerste aanspreekpunt en maakt zo nodig een melding met prioriteit P1, P2 of P3. Bij een app van derden kan een fout uiteindelijk bij de makers van die app terechtkomen.</figcaption></figure>
+  <p>De prioriteit bepaalt hoe snel er wordt gereageerd. <strong>P1, kritiek</strong>: de omgeving of een kernfunctie is voor iedereen onbruikbaar. <strong>P2, hoog</strong>: een belangrijke functie werkt niet, er is een omweg of het treft een deel van de gebruikers. <strong>P3, normaal</strong>: vragen, wensen en kleine fouten. Leer de key-users een melding goed te schrijven: wat ze deden, wat ze verwachtten, wat er gebeurde, bij wie, sinds wanneer, en een schermafbeelding. Een goede melding scheelt een dag heen en weer mailen.</p>
+  <p>Escalatie betekent: een melding komt bij iemand die meer kan of meer mag. Dat gebeurt als de reactietijd wordt overschreden, als een P2 een P1 blijkt te zijn, of als een fout bij de makers van een app van derden ligt. Leg vast wie bij de klant mag escaleren (de beheerders) en wie bij Studio BV het aanspreekpunt is. Bij Premium is dat een vaste contactpersoon.</p>
+
+  <h3>9. Interne beheerders opleiden</h3>
+  <p>Train eerst de key-users. Zij worden het eerste aanspreekpunt voor collega's en nemen na de nazorg het dagelijkse beheer over. Ze moeten dus meer weten dan de gewone gebruikers: hoe je een gebruiker toevoegt en een rol geeft, hoe je een account intrekt, hoe je deellinks en gasten naloopt, hoe je het AI-verbruik bekijkt, hoe je supporttoegang goedkeurt en hoe je een melding maakt.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/training.svg" alt="Een piramide met bovenaan de key-users, in het midden training per rol en onderaan de basis voor iedereen" width="1200" height="560" loading="lazy"><figcaption><strong>Figuur 55.</strong> Training in lagen. De key-users leren ook beheren. Daarna krijgt iedereen training per rol, met het eigen project als voorbeeld, en de basis: inloggen, tweestapsverificatie en de mappen.</figcaption></figure>
+  <p>Daarna train je de rest, per rol, met hun eigen projecten als voorbeeld. Een uitvoerder heeft aan een uur over opleverpunten en uren meer dan aan een rondleiding langs alle apps. Geef per rol een korte handleiding mee van één of twee pagina's. Laat de key-users bij de trainingen van hun collega's zitten; zo leren ze welke vragen er komen, en weten collega's bij wie ze terecht kunnen.</p>
+  <p>Een goede manier om key-users op te leiden is "voordoen, samen doen, zelf doen". Eerst doe jij het voor, bijvoorbeeld een nieuwe medewerker toevoegen. Dan doen jullie het samen. Daarna doet de key-user het zelf terwijl jij kijkt. Pas als dat goed gaat, zet je het af op de lijst.</p>
+
+  <h3>10. De livegang</h3>
+  <p>Kies een rustige overstapdag, bij voorkeur aan het begin van een maand of kwartaal. Dan begint de administratie schoon in de nieuwe periode. Zet de oude systemen daarna op alleen-lezen in plaats van ze direct op te zeggen. Zo werkt niemand er nog in, maar zijn oude gegevens nog te vinden.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/livegang.svg" alt="Vijf momenten: laatste controle, overstapdag, oude systemen op alleen-lezen, nazorg en evaluatie na een maand" width="1200" height="380" loading="lazy"><figcaption><strong>Figuur 56.</strong> Rond de livegang. Eerst de laatste controle, dan de overstapdag, de oude systemen op alleen-lezen, de nazorg samen met de key-users en na een maand de evaluatie en de formele overdracht.</figcaption></figure>
+  <p>Vlak voor de livegang loop je de controlelijst voor het inrichten na. Is het inrichtingsplan akkoord? Zijn er twee beheerders? Is tweestapsverificatie verplicht? Ligt het noodaccount bij de klant? Heeft iedereen een rol? Staan alleen beschikbare apps in de planning? Is er een mappensjabloon? Staat het AI-beleid ingesteld? Zijn de key-users getraind? Staat de evaluatie gepland? Pas als alles is afgevinkt, ga je live.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/test-per-rol.svg" alt="Drie testgebruikers, een tekenaar, een uitvoerder en een gast, met per gebruiker wat wel en niet zichtbaar moet zijn" width="1200" height="470" loading="lazy"><figcaption><strong>Figuur 57.</strong> Testen met een testgebruiker per rol. De test-tekenaar bewerkt tekeningen maar ziet de begroting niet, de test-uitvoerder ziet de boekhouding niet, en de test-gast ziet alleen de gedeelde map. Test ook de AI.</figcaption></figure>
+  <p>Test de rechten met een testgebruiker per rol, voordat er echte gegevens in staan. Log in als test-tekenaar en controleer dat je de begroting niet ziet. Log in als test-uitvoerder en controleer dat de boekhouding niet zichtbaar is. Log in als test-gast en controleer dat je alleen de gedeelde map kunt vinden. Vraag ook aan de AI van elke testgebruiker naar iets waar die rol niet bij mag. Ruim de testgebruikers na de livegang op.</p>
+
+  <h3>11. Beheer na de livegang</h3>
+  <p>Na de livegang is de omgeving van de klant. Om hem goed te houden, spreek je met de key-user een vast ritme af, bijvoorbeeld elk kwartaal. Leg dat vast in een <strong>beheerkalender</strong>: een overzicht van wat er wanneer gecontroleerd wordt en door wie.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/beheerkalender.svg" alt="Een kalender met vier kwartalen, elk met vier vaste controles, en een balk met doorlopende taken" width="1200" height="550" loading="lazy"><figcaption><strong>Figuur 58.</strong> Een beheerkalender. Elk kwartaal: gebruikers en rollen, deellinks en gasten, AI-verbruik en het logboek van supporttoegang. Eén keer per jaar: past het serviceniveau nog? Doorlopend: in- en uitdienst en nieuwe projecten.</figcaption></figure>
+  <p>Elk kwartaal loopt de key-user vijf dingen na. Eén: gebruikers en rollen. Wie is uit dienst, wie heeft te veel rechten? Twee: openstaande deellinks en gasten, en wat niet meer nodig is intrekken. Drie: het AI-verbruik en de budgetten. Vier: het logboek van supporttoegang. Vijf: of het serviceniveau nog past bij hoe afhankelijk het bedrijf van de omgeving is geworden. Die laatste kun je ook één keer per jaar doen. Daarnaast zijn er doorlopende taken: een nieuwe medewerker krijgt een rol, een vertrekkende medewerker wordt direct ingetrokken, en een nieuw project start met het sjabloon.</p>
+
+  <h3>12. De overdracht</h3>
+  <p>Een maand na de livegang plan je een evaluatie: rechten nalopen, openstaande wensen bespreken en het beheer formeel overdragen. Daarvoor maak je een <strong>overdrachtsdocument</strong>. Daarin staat alles wat de key-users en support nodig hebben om zonder jou verder te kunnen.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/overdracht.svg" alt="De consultant geeft een overdrachtsdocument met negen onderdelen aan de key-users en support" width="1200" height="600" loading="lazy"><figcaption><strong>Figuur 59.</strong> Het overdrachtsdocument gaat van de consultant naar de key-users en naar support. Het bevat negen onderdelen, van de omgeving en het serviceniveau tot de beheerkalender en de openstaande wensen.</figcaption></figure>
+  <p>Een goed overdrachtsdocument beschrijft de omgeving, de hostingvariant en het serviceniveau, de beheerders en waar het noodbeheeraccount ligt (zonder het wachtwoord), de rollen met de rechtenmatrix, de apps per rol en de koppelingen, het mappensjabloon en de deelafspraken, het AI-beleid, de supportroute met contactgegevens, de beheerkalender en de lijst met openstaande wensen. Klant en consultant tekenen het allebei. Daarna trek je je eigen beheerrol in. Vanaf dat moment werk je alleen nog via supporttoegang met toestemming.</p>
+  <div class="cu-tip"><strong>Tip</strong> Schrijf het overdrachtsdocument voor iemand die er niet bij was. Stel je voor dat de key-user over een jaar vertrekt en een nieuwe collega het overneemt. Kan die met dit document verder?</div>
+  <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Servicecredit uitrekenen</h3><p>Bij Zakelijk krijgt de klant 5 % servicecredit per 0,1 % beschikbaarheid onder de toezegging, met een maximum van 25 %. Bij Premium is dat 10 % per 0,05 % eronder, met een maximum van 50 %. Stel dat de omgeving van een klant met Zakelijk in een maand 99,7 % beschikbaar was. Dat is 0,2 % onder de toezegging van 99,9 %, dus twee keer 5 % is 10 % korting op het maandbedrag. Een maand heeft ongeveer 720 uur; 0,1 % daarvan is ongeveer 43 minuten. Met dit soort voorbeelden maak je een percentage begrijpelijk voor een directeur.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Twee klanten, twee adviezen</h3><p>Schrijf een hostingadvies voor twee klanten. Klant A is Bouwbedrijf Rijnmond. Klant B is een ingenieursbureau met 180 medewerkers en een eigen IT-afdeling, dat werkt voor overheden die eisen dat projectgegevens het eigen netwerk niet verlaten, en dat de SuperCloud wil koppelen aan een bestaand documentsysteem. Geef per klant de hostingvariant, het serviceniveau, wat je vertelt over beveiliging en AVG, de koppelingen en de afspraken in het beheer. Let bij klant B op wie bij on-premise verantwoordelijk is voor de fysieke beveiliging, en op het AI-beleid voor projecten van strenge opdrachtgevers.</p></section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Opdracht</span> De SuperCloud inrichten voor Rijnmond</h2>
+  <p class="cu-time">Ongeveer 3 uur</p>
+  <p>Vandaag maak je vijf dingen: een inrichtingsplan, je eigen werkplek, een rechtenmatrix, een overdrachtsdocument en een beheerkalender. Samen vormen ze het dossier dat je morgen bij het eindexamen gebruikt. Werk in een eigen map op je computer of in je eigen GitHub-repository van dag 16, met per onderdeel een document.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/opdracht-overzicht.svg" alt="Vijf kaarten: inrichtingsplan, eigen werkplek, rechtenmatrix, overdrachtsdocument en beheerkalender" width="1200" height="370" loading="lazy"><figcaption><strong>Figuur 60.</strong> Wat je vandaag maakt. Het inrichtingsplan is het hoofdstuk waar alles op volgt; de werkplek richt je echt in met een gratis account.</figcaption></figure>
+  <div class="cu-task"><strong>Zelf doen, deel A: je eigen werkplek</strong>
+    <p>Je richt je eigen werkplek in met een gratis persoonlijk account. Een gratis account geeft 500 MB opslag, Docs, Open PDF Studio en Open CAD Studio. Docs en sommige onderdelen hebben nog de status Binnenkort. Doe wat je account toelaat, en noteer wat nog niet kan.</p>
+    <ol>
+      <li>Ga naar open-aec.com/supercloud/aanmelden/ en maak een gratis account aan met je naam en e-mailadres. Lees eerst de voorwaarden en de privacyverklaring.</li>
+      <li>Log in via cloud.open-aec.eu en zet tweestapsverificatie aan, met een authenticator-app of een passkey.</li>
+      <li>Kijk rond: welke apps staan er klaar, welke hebben de status Beschikbaar en welke Binnenkort? Schrijf het op.</li>
+      <li>Maak een projectmap "2026-014 Woongebouw De Kade" en daarin de mappen 00 tot en met 08 uit het sjabloon, met in 02 Tekeningen de mappen Werk en Uitgegeven. Kan dat nog niet in de opslag van je account, bouw dezelfde structuur dan als lokale map op je computer en noteer dat.</li>
+      <li>Zet een voorbeeld-PDF (bijvoorbeeld een eigen tekening van eerder in de opleiding) in 02 Tekeningen/Uitgegeven.</li>
+      <li>Maak, als je account het toelaat, een deellink op de map Uitgegeven met een vervaldatum van 14 dagen. Open de link in een privévenster om te zien wat een ontvanger ziet, en trek de link daarna weer in.</li>
+      <li>Maak schermafbeeldingen van elke stap, zonder je e-mailadres of andere persoonsgegevens in beeld.</li>
+    </ol>
+  </div>
+  <div class="cu-task"><strong>Zelf doen, deel B: het dossier voor Rijnmond</strong>
+    <p>Gebruik de gegevens van Bouwbedrijf Rijnmond uit deel 1. De directie start met opslag, administratie, Open CAD Studio, Open Calc Studio, Open Planner Studio en Open Field Studio, en wil dat onderaannemers alleen uitgegeven tekeningen kunnen ophalen.</p>
+    <ol>
+      <li><strong>Inrichtingsplan</strong> (2 tot 4 pagina's): volg de negen hoofdstukken uit figuur 7. Schrijf in de taal van de directie. Zet in elk hoofdstuk wat er gebeurt, wie het doet en wanneer. Noem bij de apps de status in de marketplace.</li>
+      <li><strong>Rechtenmatrix</strong>: een tabel met de acht rollen tegen de zes apps, met per cel geen, lezen of werken, en een tweede tabel met de mappen 00 tot en met 08 tegen de rollen, met per cel bekijken, bewerken of beheren. Voeg een rij toe voor de gast (onderaannemer) en leg in twee zinnen uit hoe onderaannemers toegang krijgen.</li>
+      <li><strong>Overdrachtsdocument</strong> (1 tot 2 pagina's): de negen onderdelen uit figuur 59. Schrijf waar het noodbeheeraccount ligt, zonder wachtwoord. Beschrijf de supportroute met de prioriteiten P1, P2 en P3.</li>
+      <li><strong>Beheerkalender</strong>: een tabel met vier kwartalen en de doorlopende taken, met per taak wie het doet (welke key-user) en waar het resultaat wordt vastgelegd. Zet de evaluatie een maand na de livegang erin.</li>
+      <li>Laat je dossier lezen door iemand die niets van IT weet, en vraag of het begrijpelijk is. Pas aan wat onduidelijk was.</li>
+    </ol>
+  </div>
+  <div class="cu-check" data-check="consultant-supercloud-inrichten">
+    <label><input type="checkbox"><span>Ik heb een gratis account aangemaakt en tweestapsverificatie aangezet.</span></label>
+    <label><input type="checkbox"><span>Ik heb genoteerd welke apps in mijn account Beschikbaar zijn en welke Binnenkort.</span></label>
+    <label><input type="checkbox"><span>Ik heb de projectmap met de mappen 00 tot en met 08 aangemaakt, in de opslag of lokaal.</span></label>
+    <label><input type="checkbox"><span>Ik heb een deellink met vervaldatum gemaakt, getest en weer ingetrokken, of genoteerd waarom dat nog niet kon.</span></label>
+    <label><input type="checkbox"><span>Mijn inrichtingsplan heeft de negen hoofdstukken en is geschreven in de taal van de directie.</span></label>
+    <label><input type="checkbox"><span>In het plan staan alleen apps met de status Beschikbaar in de planning van de livegang.</span></label>
+    <label><input type="checkbox"><span>Er zijn twee beheerders bij Rijnmond en het noodbeheeraccount ligt bij de klant.</span></label>
+    <label><input type="checkbox"><span>Tweestapsverificatie staat verplicht voor de hele omgeving.</span></label>
+    <label><input type="checkbox"><span>Mijn rechtenmatrix werkt met rollen, zonder losse uitzonderingen, en volgt least privilege.</span></label>
+    <label><input type="checkbox"><span>Onderaannemers krijgen een deellink op 02 Tekeningen/Uitgegeven, of een gastaccount met alleen die map.</span></label>
+    <label><input type="checkbox"><span>Het AI-beleid (modellen, budget, wat de AI ziet) en eventuele MCP-koppelingen staan in het plan.</span></label>
+    <label><input type="checkbox"><span>Hostingvariant en serviceniveau zijn gekozen en uitgelegd.</span></label>
+    <label><input type="checkbox"><span>Het overdrachtsdocument bevat de supportroute en de lijst met openstaande wensen.</span></label>
+    <label><input type="checkbox"><span>De beheerkalender heeft vier kwartalen, doorlopende taken en een evaluatie na een maand.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Begrippen</span> Woordenlijst</h2>
+  <dl class="cu-terms">
+    <dt>Inrichtingsplan</dt><dd>Het document uit fase 2 waarin staat wat je inricht: rollen, apps, mappen, AI-beleid, hosting, migratie, training en beheer. De klant tekent het voordat je begint.</dd>
+    <dt>Fase</dt><dd>Een van de zeven stappen van een implementatie: intake, ontwerp, inrichten, migratie, training, livegang en nazorg.</dd>
+    <dt>Key-user</dt><dd>Medewerker van de klant die het eerste aanspreekpunt wordt en na de nazorg het dagelijkse beheer overneemt; de interne beheerder.</dd>
+    <dt>Beheerder</dt><dd>Iemand die gebruikers toevoegt en intrekt, rollen toewijst en instellingen wijzigt. Elke klant heeft er minstens twee.</dd>
+    <dt>Noodbeheeraccount</dt><dd>Het enige lokale account van een omgeving, voor als de normale inlog niet werkt. De gegevens liggen bij de klant.</dd>
+    <dt>Identiteitsprovider</dt><dd>De centrale plek die controleert wie je bent. Bij de SuperCloud gebouwd op OpenID Connect; alle apps vertrouwen hem.</dd>
+    <dt>Tweestapsverificatie</dt><dd>Inloggen met een tweede stap na het account: een code uit een authenticator-app of een passkey. Per omgeving verplicht te stellen.</dd>
+    <dt>Rol</dt><dd>Een pakket rechten dat bij een functie hoort, zoals projectleider of tekenaar. Mensen krijgen een rol, geen losse rechten.</dd>
+    <dt>Least privilege</dt><dd>Iedereen krijgt zo weinig rechten als nodig om het werk te doen.</dd>
+    <dt>Rechtenmatrix</dt><dd>Tabel met rollen tegen apps of mappen, met per cel wat die rol mag: geen toegang, lezen of werken.</dd>
+    <dt>Gast</dt><dd>Iemand van buiten met een gratis gastaccount, die alleen ziet wat expliciet met hem is gedeeld.</dd>
+    <dt>Deellink</dt><dd>Een link naar een bestand of map met een vervaldatum en eventueel een wachtwoord. Ontvangers hebben geen account nodig; de link is altijd in te trekken.</dd>
+    <dt>OpenAEC Storage</dt><dd>De bestandsopslag van de SuperCloud: projectmappen met versies, vergrendeling, deellinks en synchronisatie.</dd>
+    <dt>OpenAEC Docs</dt><dd>De documentlaag bovenop Storage, met vaste projectmappen en afspraken over wat waar hoort. Nog Binnenkort.</dd>
+    <dt>Mappensjabloon</dt><dd>Een vaste mappenstructuur die je voor elk nieuw project gebruikt, zoals 00 Projectgegevens tot en met 08 Oplevering.</dd>
+    <dt>Synchroniseren</dt><dd>Een map op de computer en een map in de opslag gelijk houden. Bij een conflict blijven beide versies bewaard.</dd>
+    <dt>Vergrendelen</dt><dd>Een bestand vastzetten terwijl je eraan werkt, zodat niemand het tegelijk wijzigt.</dd>
+    <dt>Marketplace</dt><dd>De plek waar je apps in een omgeving aanzet, met per app de status Beschikbaar of Binnenkort.</dd>
+    <dt>ERP-bundel</dt><dd>ERPNext met een vaste set aanvullende open-source apps, afgenomen als één geheel: één account, één beheer, één prijs per gebruiker.</dd>
+    <dt>AI-gateway</dt><dd>De eigen poort waar alle AI-verzoeken doorheen gaan. Hij dwingt modelkeuze, verbruik en plafonds af.</dd>
+    <dt>MCP</dt><dd>Model Context Protocol: een open standaard waarmee een AI-assistent via een MCP-server programma's kan bedienen, met de rechten van de gebruiker.</dd>
+    <dt>API-sleutel</dt><dd>Een sleutel waarmee een script of koppeling de tools aanroept. Per omgeving, met alleen de nodige rechten.</dd>
+    <dt>On-premise</dt><dd>De SuperCloud in de eigen serverruimte of bij de eigen hostingpartij; de gegevens verlaten het eigen netwerk niet.</dd>
+    <dt>Crypto-shredding</dt><dd>Het vernietigen van de sleutel van een klant, waardoor ook back-ups en oude versies onleesbaar worden.</dd>
+    <dt>Supporttoegang</dt><dd>Toegang van support tot een omgeving, alleen na toestemming van de klant, voor 24 uur of 7 dagen, met een logboek.</dd>
+    <dt>Serviceniveau</dt><dd>Afspraak over reactietijd, beschikbaarheid en servicecredit: Basis, Zakelijk of Premium.</dd>
+    <dt>Servicecredit</dt><dd>Korting op het maandbedrag als een toegezegde beschikbaarheid niet wordt gehaald.</dd>
+    <dt>Prioriteit (P1, P2, P3)</dt><dd>Hoe ernstig een melding is: P1 kritiek, P2 hoog, P3 normaal.</dd>
+    <dt>Escalatie</dt><dd>Een melding doorzetten naar iemand die meer kan of mag, bijvoorbeeld als de reactietijd verloopt.</dd>
+    <dt>Beheerkalender</dt><dd>Overzicht van wat de key-user wanneer controleert, zoals elk kwartaal rollen, deellinks, AI-verbruik en het logboek.</dd>
+    <dt>Overdrachtsdocument</dt><dd>Document waarmee je het beheer na de nazorg overdraagt aan de key-users en support.</dd>
+  </dl>
+</article>
+
+      <article class="cu-lesson" id="examen">
+        <h2><span class="cu-num">Examen</span> De SuperCloud inrichten</h2>
+        <div class="ex" data-exam="supercloud-inrichten" data-prev="erpnext-inrichten" data-pass="0.75">
+          <div class="ex-locked" hidden>
+            <p>Dit examen gaat open als je het examen van <strong>dag 18: ERPNext inrichten</strong> hebt gehaald. Zo doe je de opleiding in de goede volgorde.</p>
+            <a class="btn btn-ghost" href="/academy/consultant/erpnext-inrichten/#examen">Naar het examen van dag 18</a>
+          </div>
+          <div class="ex-start">
+            <p>Doe het examen de dag na de les, als je de stof hebt laten bezinken. Je hebt 75% van de meerkeuzevragen goed nodig. De open vragen kijkt je begeleider na.</p>
+            <ul class="ex-rules">
+              <li>Het examen opent op <strong>volledig scherm</strong>. Verlaat je het scherm of wissel je van venster, dan wordt dat genoteerd.</li>
+              <li>Je doet het examen <strong>onder toezicht</strong> van je begeleider, zonder andere hulpmiddelen: geen AI, geen zoekmachine, geen aantekeningen.</li>
+              <li>Open vragen <strong>typ je zelf</strong>. Plakken kan niet.</li>
+            </ul>
+            <label>Je naam (zoals op je OpenAEC-account)<input type="text" autocomplete="name"></label>
+            <button type="button" class="btn btn-primary">Start het examen</button>
+          </div>
+          <form class="ex-form pq" hidden>
+            <h3 style="margin-top:0">Examen: De SuperCloud inrichten</h3>
+<fieldset class="pq-q" data-answer="b">
+  <legend>1. Wanneer ga je de omgeving van een klant inrichten?</legend>
+  <label><input type="radio" name="supercloud-inrichten-1" value="a"><span>Direct na het eerste gesprek, zodat de klant snel iets ziet</span></label>
+  <label><input type="radio" name="supercloud-inrichten-1" value="b"><span>Nadat de klant het inrichtingsplan akkoord heeft gegeven</span></label>
+  <label><input type="radio" name="supercloud-inrichten-1" value="c"><span>Na de livegang</span></label>
+  <label><input type="radio" name="supercloud-inrichten-1" value="d"><span>Zodra de migratie klaar is</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>2. Tijdens het inrichten vraagt de klant om een extra koppeling die niet in het inrichtingsplan staat. Wat doe je?</legend>
+  <label><input type="radio" name="supercloud-inrichten-2" value="a"><span>Je bouwt hem meteen, de klant is koning</span></label>
+  <label><input type="radio" name="supercloud-inrichten-2" value="b"><span>Je weigert en praat er niet meer over</span></label>
+  <label><input type="radio" name="supercloud-inrichten-2" value="c"><span>Je stelt de livegang uit tot hij klaar is</span></label>
+  <label><input type="radio" name="supercloud-inrichten-2" value="d"><span>Je zet hem op de lijst met openstaande wensen en maakt er een aparte afspraak over</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>3. Waar bewaar je de gegevens van het noodbeheeraccount?</legend>
+  <label><input type="radio" name="supercloud-inrichten-3" value="a"><span>Bij de klant, in een kluis of wachtwoordmanager, met vastgelegd wie erbij kan</span></label>
+  <label><input type="radio" name="supercloud-inrichten-3" value="b"><span>In je eigen wachtwoordmanager, voor als de klant je nodig heeft</span></label>
+  <label><input type="radio" name="supercloud-inrichten-3" value="c"><span>In het overdrachtsdocument, met het wachtwoord erbij</span></label>
+  <label><input type="radio" name="supercloud-inrichten-3" value="d"><span>Nergens: er is geen noodbeheeraccount</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>4. Bas, tekenaar bij Rijnmond, wordt werkvoorbereider. Wat is de beste manier om zijn rechten aan te passen?</legend>
+  <label><input type="radio" name="supercloud-inrichten-4" value="a"><span>Alle rechten van Bas één voor één nalopen en aanpassen</span></label>
+  <label><input type="radio" name="supercloud-inrichten-4" value="b"><span>Een nieuw account voor Bas maken en het oude laten staan</span></label>
+  <label><input type="radio" name="supercloud-inrichten-4" value="c"><span>Bas de rol werkvoorbereider geven in plaats van tekenaar</span></label>
+  <label><input type="radio" name="supercloud-inrichten-4" value="d"><span>Bas beheerder maken, dan kan hij alles</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>5. Wat betekent least privilege?</legend>
+  <label><input type="radio" name="supercloud-inrichten-5" value="a"><span>Alleen de directie krijgt rechten</span></label>
+  <label><input type="radio" name="supercloud-inrichten-5" value="b"><span>Iedereen krijgt zo weinig rechten als nodig om het werk te doen</span></label>
+  <label><input type="radio" name="supercloud-inrichten-5" value="c"><span>Gebruikers betalen minder als ze minder rechten hebben</span></label>
+  <label><input type="radio" name="supercloud-inrichten-5" value="d"><span>Rechten worden na een jaar automatisch ingetrokken</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>6. Waarom wil je minstens twee beheerders bij de klant?</legend>
+  <label><input type="radio" name="supercloud-inrichten-6" value="a"><span>Omdat de SuperCloud anders niet start</span></label>
+  <label><input type="radio" name="supercloud-inrichten-6" value="b"><span>Omdat beheerders goedkoper zijn dan gewone gebruikers</span></label>
+  <label><input type="radio" name="supercloud-inrichten-6" value="c"><span>Zodat de consultant er na de overdracht ook nog een is</span></label>
+  <label><input type="radio" name="supercloud-inrichten-6" value="d"><span>Zodat er altijd iemand kan ingrijpen als één beheerder ziek, op vakantie of uit dienst is</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>7. Een onderaannemer moet zijn werktekeningen terugzetten in de map van Rijnmond, maar mag verder niets zien. Wat geef je hem?</legend>
+  <label><input type="radio" name="supercloud-inrichten-7" value="a"><span>Een gratis gastaccount met alleen die ene map</span></label>
+  <label><input type="radio" name="supercloud-inrichten-7" value="b"><span>Een gebruikersaccount met de rol tekenaar</span></label>
+  <label><input type="radio" name="supercloud-inrichten-7" value="c"><span>Een deellink op het hele project zonder vervaldatum</span></label>
+  <label><input type="radio" name="supercloud-inrichten-7" value="d"><span>De inloggegevens van een tekenaar van Rijnmond</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>8. Een medewerker gaat uit dienst en de beheerder trekt zijn account in. Wat gebeurt er?</legend>
+  <label><input type="radio" name="supercloud-inrichten-8" value="a"><span>Al zijn bestanden worden direct verwijderd</span></label>
+  <label><input type="radio" name="supercloud-inrichten-8" value="b"><span>Hij wordt automatisch gast</span></label>
+  <label><input type="radio" name="supercloud-inrichten-8" value="c"><span>Nieuwe toegang wordt direct geblokkeerd en een lopende sessie verloopt binnen 15 minuten</span></label>
+  <label><input type="radio" name="supercloud-inrichten-8" value="d"><span>Er gebeurt niets tot het einde van de maand</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>9. Wat is het verschil tussen OpenAEC Storage en OpenAEC Docs?</legend>
+  <label><input type="radio" name="supercloud-inrichten-9" value="a"><span>Storage is voor tekeningen, Docs voor Word-bestanden</span></label>
+  <label><input type="radio" name="supercloud-inrichten-9" value="b"><span>Storage is de opslag met versies, delen en synchroniseren; Docs is de werkwijze daarbovenop met vaste projectmappen</span></label>
+  <label><input type="radio" name="supercloud-inrichten-9" value="c"><span>Docs vervangt Storage volledig</span></label>
+  <label><input type="radio" name="supercloud-inrichten-9" value="d"><span>Er is geen verschil, het zijn twee namen voor hetzelfde</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>10. Waarom splits je de map 02 Tekeningen in Werk en Uitgegeven?</legend>
+  <label><input type="radio" name="supercloud-inrichten-10" value="a"><span>Omdat de opslag maar twee submappen per map toestaat</span></label>
+  <label><input type="radio" name="supercloud-inrichten-10" value="b"><span>Om opslagruimte te besparen</span></label>
+  <label><input type="radio" name="supercloud-inrichten-10" value="c"><span>Omdat DWG en PDF niet in dezelfde map mogen</span></label>
+  <label><input type="radio" name="supercloud-inrichten-10" value="d"><span>Zodat je alleen officieel uitgegeven tekeningen deelt met buiten, en het werk in uitvoering intern blijft</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>11. Twee mensen wijzigen tegelijk hetzelfde gesynchroniseerde bestand. Wat gebeurt er?</legend>
+  <label><input type="radio" name="supercloud-inrichten-11" value="a"><span>Er ontstaat een conflict en beide versies blijven bewaard</span></label>
+  <label><input type="radio" name="supercloud-inrichten-11" value="b"><span>De laatste wijziging overschrijft de eerste zonder melding</span></label>
+  <label><input type="radio" name="supercloud-inrichten-11" value="c"><span>Het bestand wordt verwijderd</span></label>
+  <label><input type="radio" name="supercloud-inrichten-11" value="d"><span>De synchronisatie stopt voor de hele omgeving</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>12. Een app staat in de marketplace als Binnenkort. Wat doe je met die app in het inrichtingsplan?</legend>
+  <label><input type="radio" name="supercloud-inrichten-12" value="a"><span>Je plant hem in voor de livegang, hij komt toch</span></label>
+  <label><input type="radio" name="supercloud-inrichten-12" value="b"><span>Je zet hem alvast aan in de omgeving</span></label>
+  <label><input type="radio" name="supercloud-inrichten-12" value="c"><span>Je noemt hem als Binnenkort en neemt hem niet op in de planning van de livegang</span></label>
+  <label><input type="radio" name="supercloud-inrichten-12" value="d"><span>Je zegt er niets over</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>13. Wat vindt de AI-assistent van een tekenaar als die naar salarissen vraagt, terwijl de rol tekenaar daar geen toegang toe heeft?</legend>
+  <label><input type="radio" name="supercloud-inrichten-13" value="a"><span>Alle salarissen, want de AI kan overal bij</span></label>
+  <label><input type="radio" name="supercloud-inrichten-13" value="b"><span>Niets, want de zoekindex geeft alleen documenten terug die de gebruiker zelf mag openen</span></label>
+  <label><input type="radio" name="supercloud-inrichten-13" value="c"><span>Alleen de salarissen van andere klanten</span></label>
+  <label><input type="radio" name="supercloud-inrichten-13" value="d"><span>Een samenvatting zonder namen</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>14. Je koppelt een AI-assistent via MCP aan het ERP van een klant. Wat is het veiligst?</legend>
+  <label><input type="radio" name="supercloud-inrichten-14" value="a"><span>Koppelen met het noodbeheeraccount, dan werkt alles altijd</span></label>
+  <label><input type="radio" name="supercloud-inrichten-14" value="b"><span>Koppelen met jouw eigen consultantaccount, ook na de overdracht</span></label>
+  <label><input type="radio" name="supercloud-inrichten-14" value="c"><span>Meteen alle tools aanzetten, ook verwijderen, zodat de AI zelfstandig kan werken</span></label>
+  <label><input type="radio" name="supercloud-inrichten-14" value="d"><span>Koppelen met het account van de gebruiker, eerst alleen leestools, en toestemming vragen voor elke wijziging</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>15. Support van OpenAEC Studio BV wil meekijken in de omgeving van Rijnmond. Hoe gaat dat?</legend>
+  <label><input type="radio" name="supercloud-inrichten-15" value="a"><span>Support vraagt toegang aan, de beheerder van de klant geeft toestemming voor 24 uur of 7 dagen, alles komt in een logboek en de toegang verloopt vanzelf</span></label>
+  <label><input type="radio" name="supercloud-inrichten-15" value="b"><span>Support kan altijd meekijken, tijdens kantooruren</span></label>
+  <label><input type="radio" name="supercloud-inrichten-15" value="c"><span>Support logt in met het noodbeheeraccount</span></label>
+  <label><input type="radio" name="supercloud-inrichten-15" value="d"><span>De consultant geeft zijn eigen wachtwoord door</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>16. Wat hoort niet in de kwartaalronde van de beheerkalender?</legend>
+  <label><input type="radio" name="supercloud-inrichten-16" value="a"><span>Gebruikers en rollen nalopen</span></label>
+  <label><input type="radio" name="supercloud-inrichten-16" value="b"><span>Openstaande deellinks en gasten controleren</span></label>
+  <label><input type="radio" name="supercloud-inrichten-16" value="c"><span>Een medewerker die vandaag vertrekt pas aan het eind van het kwartaal intrekken</span></label>
+  <label><input type="radio" name="supercloud-inrichten-16" value="d"><span>Het logboek van supporttoegang doornemen</span></label>
+</fieldset>
+<div class="ex-open"><label for="supercloud-inrichten-open-1">17. De directeur van Rijnmond zegt: "Tweestapsverificatie is lastig. Kunnen we dat niet alleen voor de administratie aanzetten?" Wat antwoord je, en hoe zorg je dat de invoering goed gaat? Leg het uit in je eigen woorden.</label><textarea id="supercloud-inrichten-open-1" name="supercloud-inrichten-open-1"></textarea></div>
+<div class="ex-open"><label for="supercloud-inrichten-open-2">18. Rijnmond wil dat onderaannemers tekeningen kunnen ophalen, dat één vaste onderaannemer zijn eigen werktekeningen kan terugzetten, en dat niemand van buiten de begroting ziet. Beschrijf hoe je dat inricht met mappen, rechten, gasten en deellinks, en wat de key-user daarna elk kwartaal controleert.</label><textarea id="supercloud-inrichten-open-2" name="supercloud-inrichten-open-2"></textarea></div>
+<div class="ex-open"><label for="supercloud-inrichten-open-3">19. Een maand na de livegang draag je het beheer van Rijnmond over. Wat zet je in het overdrachtsdocument, wat doe je met je eigen beheerrol, en hoe loopt de supportroute als er daarna iets misgaat?</label><textarea id="supercloud-inrichten-open-3" name="supercloud-inrichten-open-3"></textarea></div>
+            <p class="ex-warn" aria-live="polite"></p>
+            <div class="pq-actions"><button type="submit" class="btn btn-primary">Examen inleveren</button></div>
+          </form>
+          <div class="ex-done" hidden>
+            <p data-result></p>
+            <div class="pq-actions">
+              <button type="button" class="btn btn-secondary" data-download>Download je antwoorden voor de begeleider</button>
+              <button type="button" class="btn btn-ghost" data-retry>Examen opnieuw doen</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="cu-next">
+        <a class="btn btn-ghost" href="/academy/consultant/erpnext-inrichten/">&larr; Dag 18: ERPNext inrichten</a>
+        <a class="btn btn-primary" href="/academy/consultant/eindexamen/">Dag 20: Eindexamen en praktijkopdracht &rarr;</a>
+      </div>
+    </div>
+  </div></section>
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation i.f." data-i18n-fr="Fondation en cours de constitution" data-i18n-tr="Kuruluş aşamasında vakıf" data-i18n-es="Fundación en constitución" data-i18n-de="Stiftung i. G.">Stichting i.o.</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation i.f. — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation, en cours de constitution — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation (kuruluş aşamasında) — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation i.f. — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation i. G. — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation i.o. — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+
+  <script src="/academy/consultant/opleiding.js?v=20261203b"></script>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>
