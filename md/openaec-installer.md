@@ -14,11 +14,11 @@
 
 - Stars: **4**
 - Commits: **97**
-- Forks: **2**
-- Open issues: **20**
+- Forks: **3**
+- Open issues: **21**
 - Releases: **25**
-- Total downloads: **5,166**
-- Downloads by platform: Windows (3381), Linux (AppImage) (1130), macOS (305), Linux (deb) (240), Windows (MSI) (78), Linux (snap) (31), Other (1)
+- Total downloads: **5,226**
+- Downloads by platform: Windows (3430), Linux (AppImage) (1135), macOS (308), Linux (deb) (243), Windows (MSI) (78), Linux (snap) (31), Other (1)
 
 ## Key features
 
