@@ -1,0 +1,691 @@
+<!--meta {
+  "slug": "software-in-de-bouw",
+  "title": "Software in construction",
+  "h1": "Software in <span class=\"accent\">construction</span>",
+  "lead": "Which kinds of software each party in construction uses, why those programs understand each other so poorly, and how open standards and OpenAEC take a different path.",
+  "description": "Day 10 of the OpenAEC Consultant training: software per party, licences and subscriptions, closed formats, lock-in, retyping and open standards.",
+  "time": "One day: about 4 hours of reading and 2 hours of assignments",
+  "learn": "Which kinds of software each party in construction uses, where those programs clash, what lock-in is and how open standards and OpenAEC approach this differently.",
+  "task": "You make a software map for an engineering firm and a contractor, compare three Studio apps with the kind of software they replace and explain lock-in to a managing director.",
+  "next": "wat-is-github"
+} -->
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Part 1</span> Who uses which software</h2>
+  <p class="cu-time">About 75 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain why you think in kinds of software and not in brands",
+      "name for each party in construction which kinds of software it mainly uses",
+      "explain why the transitions between phases are the dangerous places"
+    ],
+    "weten": [
+      "software category",
+      "specialist software",
+      "drawing (CAD)",
+      "BIM modelling",
+      "viewer",
+      "layer",
+      "calculation software",
+      "estimating program",
+      "site app",
+      "facility management system"
+    ],
+    "opdracht": "steps 1 and 2: the software maps of Merwede and Linge",
+    "check": [
+      {
+        "vraag": "What is a viewer?",
+        "keuzes": {
+          "a": "A program for making 3D models",
+          "b": "A program for looking at models, not for making them",
+          "c": "A program for printing drawings",
+          "d": "A management system for buildings"
+        },
+        "juist": "b",
+        "uitleg": "With a viewer the client can look at a model without owning a BIM package. He cannot change the model."
+      },
+      {
+        "vraag": "A structural engineer calculates that a beam must be 96 by 271 millimetres. Where does it often go wrong?",
+        "keuzes": {
+          "a": "The size has to be copied by hand to the model, the drawing and the order list when the programs do not understand each other",
+          "b": "The calculation software cannot calculate timber beams",
+          "c": "The client has to approve the size first",
+          "d": "The size is always placed in all programs automatically"
+        },
+        "juist": "a",
+        "uitleg": "The result has to go back into the model, onto the drawing and into the order list. Without a link it is copied by hand, and every copy has to change along with it."
+      },
+      {
+        "vraag": "Who mainly uses an estimating program?",
+        "keuzes": {
+          "a": "The site manager",
+          "b": "The building physicist",
+          "c": "The facility manager",
+          "d": "The estimator"
+        },
+        "juist": "d",
+        "uitleg": "The estimator works out the price. He divides the work into items, each with a quantity, a unit and a price."
+      },
+      {
+        "vraag": "Why are the transitions between phases the dangerous places?",
+        "keuzes": {
+          "a": "Because the licences expire then",
+          "b": "Because the client picks a new architect then",
+          "c": "Because at every transition the software changes, and so does the format of the data",
+          "d": "Because email is no longer used then"
+        },
+        "juist": "c",
+        "uitleg": "When the design goes to the contractor, or the finished building to the facility manager, the software changes. That is where data is most easily lost."
+      }
+    ]
+  } -->
+
+  <h3>1. Why you need to know this</h3>
+  <p>This is the last day of week 2. You now know the parties in construction. On day 4 you saw the design side: the client, the architect, the structural engineer, the building services consultant and the other consultants. On day 5 you saw the construction side: the contractor, the subcontractors, the suppliers and the building site. On day 6 you learned how those parties work together, and on day 7 which drawings, models and documents they pass to each other. On days 8 and 9 you got the basics of IT: computers, files, the internet, the cloud and security.</p>
+  <p>Today all of that comes together. You learn which kinds of software each party uses, and where that software clashes. That is exactly the ground on which you will work as a consultant. A client does not call you because he wants software. He calls because his estimator spends too long retyping, because nobody can find the latest drawing, or because the licence bill has gone up again. If you know how the software landscape of a construction company fits together, you recognise those problems straight away and you can ask the right questions.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/week2-samen.svg" alt="Six earlier lesson days, from the design side to cloud and security, come together in day 10: software in construction" width="1200" height="430" loading="lazy"><figcaption><strong>Figure 1.</strong> Today everything comes together. The parties of days 4 and 5, the collaboration of day 6, the drawings and models of day 7 and the IT of days 8 and 9 all lead to one question: which software does everyone use, and where does it clash?</figcaption></figure>
+  <p>The lesson has four parts. In this first part you go past all the parties and look at which software they use. In part 2 you look at the basics everyone uses: office software, email, file sharing and accounting. In part 3 you see what the landscape looks like now, with expensive licences, closed formats, lock-in and islands of data. In part 4 you see the alternative: open standards, open source and the OpenAEC approach. You do not set anything up today. That only comes in week 4.</p>
+
+  <h3>2. Think in kinds, not in brands</h3>
+  <p>In this lesson we do not name any commercial construction software. That is a fixed agreement within OpenAEC. You speak of "a commercial drawing package", "a closed BIM package" or "the calculation program the client uses now". That has two advantages. Your documents and presentations stay tidy and neutral. And you learn to think in <strong>categories</strong>: kinds of software that do the same kind of work. Brands come and go, but the categories stay. A client with another brand of drawing package has exactly the same need as a client with the well-known brand.</p>
+  <p>A <strong>software category</strong> is therefore a group of programs with the same task. In construction you can distinguish about twelve categories. Nine of them are <strong>specialist software</strong>: software for the work of one or a few disciplines, such as drawing, calculating or estimating. Three are the <strong>basics</strong> everyone uses: storage and sharing, office and email, and ERP and accounting. Figure 2 lists them.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/categorieen.svg" alt="Twelve cards: drawing, BIM modelling, structural calculation, building services calculation, estimating, planning, PDF and drawings, checking models, site apps, storage and sharing, office and email, ERP and accounting, each with who uses it" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 2.</strong> The twelve kinds of software in construction. Under each kind is who mainly uses it. The nine amber cards are specialist software for one or a few disciplines. The three dark cards at the bottom are the basics everyone in the company uses. You will meet this division all day.</figcaption></figure>
+  <p>A few categories need explaining. <strong>Drawing</strong>, also called CAD (<em>computer-aided design</em>), is making drawings in 2D, and sometimes in 3D, with lines, dimensions and text. <strong>BIM modelling</strong> goes a step further: you build a 3D model of the building in which every element knows what it is. A wall knows that it is a wall, how thick it is and what material it is made of. You saw that on day 7. <strong>Checking models</strong> is viewing and testing those models: do pipes clash with beams, and is all the required information in them? <strong>PDF and drawings</strong> is software to read drawings as PDF, measure them, add comments and compare them. That sounds simple, but in practice it is one of the most used kinds of software in the whole of construction.</p>
+
+  <h3>3. The client</h3>
+  <p>Start with the party that pays for the project: the client. That can be a private person, a property developer, a housing association, a municipality or a large organisation such as a hospital. The client does not design and does not build. His software is therefore mainly software to <em>look</em> and to <em>decide</em>.</p>
+  <p>At the start of a project he works with spreadsheets: a first budget, a list of wishes, a calculation model for the returns. During the design he receives drawings and reports as PDF, and sometimes a link to a 3D viewer in which he can look at the model without owning a BIM package. A <strong>viewer</strong> is a program for looking at models, not for making them. During construction he receives progress reports and invoices by email. Large clients, such as housing associations and municipalities, also have a <strong>facility management system</strong>: software in which they keep track of all their buildings, with maintenance plans and fault reports.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/software-in-de-bouw/sc-viewer.webp" alt="Monty IFC Viewer on a tablet with a 3D model of a timber building; one roof element is highlighted in blue and on the right is a panel with properties; at the bottom a bar to play back the construction sequence" width="1600" height="1004" loading="lazy"><figcaption><strong>Figure 3.</strong> A viewer, here Monty IFC Viewer on a tablet. You see a 3D model of a building; one roof element has been tapped and is highlighted in blue, and its properties are on the right. At the bottom you can play back the construction sequence. You can look, but you cannot change the model. Exactly what a client needs. Source: open-aec.com</figcaption></figure>
+  <p>A professional client increasingly sets requirements for the software of the others. He writes in the contract that he wants to receive the model in IFC, that drawings are made to a fixed standard, or that all documents go into a shared environment. That matters to you: the software of a firm or contractor is often partly decided by what the client asks for.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/opdrachtgever.svg" alt="The client per phase: spreadsheets, PDF and viewer, progress by email and a facility management system, with requirements for the others such as IFC and a shared environment" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 4.</strong> The client's software per phase. At the top what he uses himself: mainly to look and to decide. At the bottom the requirements he sets for the software of the others, such as a model in IFC or a shared environment.</figcaption></figure>
+
+  <h3>4. The architect</h3>
+  <p>The architect is the party with the most drawing work in the design phase. His main tool is a <strong>BIM package</strong> or a <strong>drawing package</strong>, often both. At the start he sketches by hand or in a simple 3D program. Then he builds up the model: walls, floors, roofs, window frames and rooms. From the model he takes floor plans, elevations and sections. Smaller practices still work a lot in 2D: they draw every floor plan and elevation separately.</p>
+  <p>Besides drawing, the architect uses software for images, such as a program to make photo-realistic pictures for the client, and PDF software to share drawings and process comments from others. He receives models back from the structural engineer and the building services consultant and lays them over his own model. Comments on the model, for example "this pipe runs through the beam", increasingly reach him as a BCF issue, the open format for comments you met on day 7.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-cad-studio-workspace.png" alt="Open CAD Studio with a dark background and a detailed drawing of a road junction with coloured lanes; on the left the properties panel of a selected polyline, at the top a ribbon with drawing tools" width="1920" height="940" loading="lazy"><figcaption><strong>Figure 5.</strong> This is what a drawing program looks like, here Open CAD Studio. In the middle a large drawing of a road junction, with each kind of line in its own colour. At the top the ribbon with tools such as line, circle, text and dimensions. On the left are the properties of the line that has been clicked: the layer, the length and the area. At the bottom is the command line in which you type commands. Every drawing package has roughly this layout. Source: open-aec.com</figcaption></figure>
+  <p>Look at figure 5 and note the word <em>layer</em> in the panel on the left. In a drawing package each kind of line sits on its own layer: walls on one layer, dimensions on another and text on a third. That way you can switch layers on and off. In the Netherlands there is a fixed agreement for this in building and infrastructure, so that everyone uses the same layers and colours. Agreements like this later decide whether drawings from different parties fit together well.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/lagen-tekening.svg" alt="Three transparent layers above each other with walls, dimensions and text, and on the right a switch for each layer; the text layer is switched off" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 6.</strong> Layers in a drawing. Each kind of line lies on its own transparent layer, like sheets of tracing paper on top of each other. With the switches on the right you turn a layer on or off; here the text is switched off.</figcaption></figure>
+
+  <h3>5. The structural engineer</h3>
+  <p>The structural engineer makes sure the building stays up. He calculates how heavy beams, columns, floors and foundations need to be. His most important software is <strong>calculation software</strong>. There are many kinds. There is software that calculates a whole building as a frame of members and plates, with a method called finite elements. There is software for one element, such as a timber beam, a steel connection or a concrete floor. And there is software for the ground and the foundation: how strong is the soil, and how many piles are needed?</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-fem-studio-staalhal.png" alt="A 3D frame of a steel hall with blue columns and rafters, thin bracing, orange foundation blocks and grid lines 1 to 7" width="1200" height="548" loading="lazy"><figcaption><strong>Figure 7.</strong> A whole building as a frame of members, here a steel hall in Open FEM Studio. The blue lines are columns, rafters and purlins, the thin lines are bracing. Under each column is a foundation, and the numbers 1 to 7 and the letters A and B are the grid lines. The structural engineer calculates a frame like this with finite elements. Source: open-aec.com</figcaption></figure>
+  <p>A structural engineer therefore often has five or more calculation programs, each from a different supplier and each with its own licence. He also works with a BIM or drawing package for his own drawings, such as the reinforcement drawings for concrete and the drawings of steel structures. And he uses a lot of spreadsheets: small calculation sheets he made himself, which have often been passed around the office for years.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-calcsheet-studio-hero.png" alt="Open CalcSheet Studio with on the left a list of calculation sheets such as timber floor and roof edge beam, in the middle a parametric view of a timber joist floor with cross-section and loads, and on the right the worked calculation as a report" width="1440" height="900" loading="lazy"><figcaption><strong>Figure 8.</strong> Calculation software for the structural engineer, here Open CalcSheet Studio. On the left are the calculation sheets of a project: a timber floor, a roof edge beam, a pile cap and a column, each with a number showing how heavily the element is loaded. In the middle you choose the dimensions of the beam and see the cross-section and the loads. On the right is the worked calculation as a report, with the formulas and numbers. At the top it says the check passes. Source: open-aec.com</figcaption></figure>
+  <p>What to remember about a structural engineer: the results of his calculations must go back into the drawings and the model. For example, he calculates that a beam must be 96 by 271 millimetres. That size has to end up in the architect's model, on the contractor's drawing and in the order list of the joinery factory. If the calculation software and the drawing package do not understand each other, that size is copied by hand. That is one of the places where things go wrong, as you will see in part 3.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/maat-overzetten.svg" alt="A calculation program with the result 96 by 271 millimetres, which is copied by hand to the model, the drawing and the order list" width="1200" height="460" loading="lazy"><figcaption><strong>Figure 9.</strong> One result from the structural engineer, three places where it has to end up. The dotted lines mean: copied by hand. If the structural engineer later changes the beam, all three copies have to change too.</figcaption></figure>
+
+  <h3>6. The building services consultant and the building physicist</h3>
+  <p>The <strong>building services consultant</strong> designs the installations: heating, cooling, ventilation, water, drainage, electrics and data. He uses calculation software for things like the heat loss per room, the sizes of pipes and ducts, and the lighting. He also works in a BIM package in which he draws pipes and ducts in 3D in the building. That is important, because installations take up a lot of space and easily clash with the structure. He therefore often checks his model together with the models of the architect and the structural engineer, and sends comments back and forth.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/software-in-de-bouw/sc-warmteverlies.webp" alt="Open Heatloss Studio with input fields for the building, the climate and the ventilation, and at the bottom a list of eight rooms with their floor area" width="1600" height="1040" loading="lazy"><figcaption><strong>Figure 10.</strong> Calculation software for the building services consultant, here a heat loss calculation in Open Heatloss Studio. At the top the building data, such as the building type and the usable floor area. Below that the climate and the ventilation. At the bottom the eight rooms with their floor area, from living room to toilet. Those rooms are already in the architect's model. Source: open-aec.com</figcaption></figure>
+  <p>The <strong>building physicist</strong> advises on energy, sound, light, moisture and fire safety. He uses calculation software to work out the energy performance of a building. In the Netherlands every new building has to meet requirements for nearly zero-energy building, the BENG requirements, and those are determined with a fixed calculation method. He also calculates sound between homes, daylight and overheating in summer. His work usually ends in a report, which goes as a PDF to the client and the municipality.</p>
+  <p>Both consultants have the same problem as the structural engineer. They need the building data, such as the rooms, the walls, the windows and the floor areas. Those are in the architect's model. If they cannot read that model properly, they enter everything again in their own calculation program. A building physicist who enters all the windows and walls of an apartment building by hand spends days on it.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/model-hergebruik.svg" alt="Three panels: the architect's model, read in properly into the calculation program, or everything entered again by hand" width="1200" height="420" loading="lazy"><figcaption><strong>Figure 11.</strong> Reusing the architect's model. If the consultant can read it in properly, rooms, walls and windows come across in one go. If that fails, he enters everything again, and for a large building that takes days.</figcaption></figure>
+
+  <h3>7. The contractor: one company, six kinds of work</h3>
+  <p>The contractor has the largest software landscape. On day 5 you learned that different people work within the contractor: the estimator, the work planner, the buyer, the site manager, the project manager and the administration. Each of those people has their own kind of software. Figure 12 shows how the work passes from department to department.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/aannemer.svg" alt="Six departments of a contractor with arrows between them: estimating, work preparation, purchasing, construction, project administration and accounting, with five numbered handover points" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 12.</strong> The work inside a contractor. At the top from left to right: estimating, work preparation and purchasing. At the bottom from right to left: construction, project administration and accounting. Each box shows who does the work and which kind of software he uses. At the five numbered arrows data passes from one department to the next. If the software is not linked, it is retyped there.</figcaption></figure>
+  <p><strong>Estimating.</strong> The estimator works out the price. He uses an <strong>estimating program</strong>: software in which you divide the work into items, each with a quantity, a unit, a price and often a number of hours. He takes the quantities from the drawings. He does that by measuring on a PDF drawing, or by taking quantities from a model if the model is good enough. In the Netherlands there are fixed layouts for estimates, so that everyone uses the same chapters.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-calc-studio-begroting.png" alt="Open Calc Studio with an estimate for a residential building: chapters for site preparation and piling, with a quantity, a unit, a price and hours on each line, the total in the top right and on the right a panel saying the quantity was entered manually" width="1440" height="876" loading="lazy"><figcaption><strong>Figure 13.</strong> An estimating program, here Open Calc Studio. In the middle the estimate for a residential building, divided into chapters such as earthworks and piling. Each line has a quantity, a unit (m², m³, hour, pieces), a price and sometimes hours. The total is in the top right. Look at the box in the bottom right: it says the quantity was entered by hand and is not linked to a source. You discuss exactly that kind of manual input in part 3. Source: open-aec.com</figcaption></figure>
+  <p><strong>Work preparation.</strong> Once the contract has been awarded, the work planner gets the work ready for construction. He makes the <strong>schedule</strong> in a planning program, usually as a bar chart: each task is a bar in time, and arrows show which task waits for which. He looks at all the drawings, makes order lists and requests shop drawings from subcontractors and suppliers. On day 5 you already saw what the work planner does. He sits at a crossroads: he uses almost every kind of software.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-planner-studio-gantt.png" alt="Open Planner Studio with a bar chart schedule for six terraced houses: on the left the list of tasks per house, on the right the bars in time from March to August, with critical tasks in red and the status bar at the bottom" width="1920" height="1048" loading="lazy"><figcaption><strong>Figure 14.</strong> A planning program, here Open Planner Studio with the schedule of six terraced houses. On the left the tasks per house: ground floor brickwork, upper floor, upper floor brickwork and roof. On the right the bars in time. The thin lines between the bars are the dependencies. Red bars are on the critical path: if they run late, the handover date moves. At the bottom the program reports that one person or crew has been given too much work. Source: open-aec.com</figcaption></figure>
+  <p><strong>Purchasing.</strong> The buyer requests quotes from subcontractors and suppliers, compares them and places the orders. In smaller companies the work planner does this himself. The software is often a mix of email, spreadsheets and the purchasing module of the administration system.</p>
+  <p><strong>Construction.</strong> The site manager runs the work on the building site. He works with a tablet or phone and uses a <strong>site app</strong>: an app to take photos, keep a daily report, record snagging items and tick off inspections. More and more of these apps also work without internet, because reception on a building site can be poor. He looks at drawings and sometimes the model on his tablet.</p>
+  <p><strong>Project administration and accounting.</strong> The project manager watches the money and the time of the project. He keeps track of hours, costs, the budget and the variations: everything that is added or removed during construction. The administration makes the invoices, pays the bills and does the accounts. That happens in an accounting package or in an <strong>ERP</strong>, a system that brings all business processes together in one database. On days 13 and 14 you will learn much more about this.</p>
+
+  <h3>8. Subcontractors, suppliers and the building site</h3>
+  <p>Under the contractor work the <strong>subcontractors</strong>: the installer, the roofer, the painter, the steel fabricator, the piling contractor, the plasterer. Large subcontractors, such as an installation company or a steel fabricator, have their own drawing department with their own drawing software, their own estimating and their own planning. They make the <strong>shop drawings</strong>: drawings so precise that the factory or the fitter can work from them. Small subcontractors, such as a self-employed tradesperson, often have no more than a phone, an email address and a simple accounting program.</p>
+  <p><strong>Suppliers</strong> have software for their production and logistics, and more and more often a web shop or a portal where the contractor can track orders. The building site itself is the place where all that software comes together, but also the place where people work least digitally. Many snagging lists are still made on paper and retyped at the office later.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-field-studio.jpeg" alt="Open Field Studio with the Export project screen: an overview with numbers of floor plans, tickets, photos, inspections and handovers, and below it the choice of report type and buttons to export" width="1042" height="905" loading="lazy"><figcaption><strong>Figure 15.</strong> A site app, here Open Field Studio. At the top the parts of the app: floor plans, survey, inspection, handover and dashboard. The screen shows a project being exported. You see how many floor plans, issues (tickets), photos, inspections and handovers have been recorded. Below that you choose the kind of report, such as a list of open issues or an official handover report. Source: open-aec.com</figcaption></figure>
+
+  <h3>9. The facility manager</h3>
+  <p>After handover the longest phase begins: use and management. A building lasts fifty years or more. The facility manager, for example the property department of a housing association or a municipality, wants to know what is in the building: which installations, which materials, when the roof needs replacing. He uses a <strong>facility management system</strong> or a maintenance module in an ERP. It holds the buildings, the components, the maintenance schedule and the reports from tenants.</p>
+  <p>The facility manager's problem is that he has to get the data from all the parties that made the building. That data sits in drawing packages, BIM packages, calculation programs and site apps, each with its own format. At handover he often receives a pile of PDFs and a few models, and has to retype the important data into his management system himself. In twenty years' time he still wants to be able to open those files. In part 3 you will see why that often does not work.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/beheer-levensduur.svg" alt="Timeline from handover to year 50 with moments when the facility manager needs data: making it more sustainable, replacing the roof and renewing installations" width="1200" height="430" loading="lazy"><figcaption><strong>Figure 16.</strong> A building lasts fifty years or more. On the timeline you see moments when the facility manager looks up his data again, such as when making the building more sustainable or fitting a new roof. Each time the question is whether he can still open the handover files.</figcaption></figure>
+
+  <h3>10. The overview: parties, phases and software</h3>
+  <p>You have now seen all the parties. Figure 17 puts it in a matrix: which party uses which kind of software, and how often.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-bouw/software-per-partij.svg" alt="Matrix of seven parties against seven kinds of software: drawing and BIM, calculating, estimating, planning, PDF and documents, ERP and building site, with filled dots for daily use and light dots for sometimes" width="1200" height="564" loading="lazy"><figcaption><strong>Figure 17.</strong> Which party uses which kind of software. A filled dot means daily work, a light dot means sometimes or only viewing. PDF and documents come back for everyone. The structural engineer and the building services consultant calculate a lot. The work planner uses almost everything. This is a typical picture; every company is different.</figcaption></figure>
+  <p>Figure 17 says nothing about time yet. Software changes per phase. On day 3 you learned the phases of the building process. Broadly these are initiative, design, preparation, construction and management. In the initiative almost everyone still works with spreadsheets and sketches. In the design the drawing, BIM and calculation packages are busiest. In preparation, estimating, planning and purchasing are added. In construction the work shifts to the building site and the administration. And in management a facility management system remains. Figure 18 shows this as a map.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/landkaart.svg" alt="Table with eight parties in the rows and five phases in the columns; in each cell the kind of software that party uses in that phase, with the busiest cells in amber; at the bottom a bar with the basics everyone uses" width="1200" height="680" loading="lazy"><figcaption><strong>Figure 18.</strong> A software map per party and per phase. On the left the parties, at the top the phases. Each cell shows which kind of software that party mainly uses in that phase. The amber cells are the busiest: that is where the most drawing, calculating, estimating and planning happens. Empty cells mean the party does little in that phase. At the bottom the basics everyone uses in every phase. You make a map like this yourself in the assignment.</figcaption></figure>
+  <p>What do you learn from such a map? That the transitions between phases are the dangerous places. When the design is finished, everything goes to the contractor. When construction is finished, everything goes to the facility manager. At every transition the software changes, and therefore the format of the data. On day 6 you saw that a lot also goes wrong in the collaboration at those handovers. Software can make that worse or actually help.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Infrastructure has its own software</h3>
+    <p>Everything above was mainly about buildings. In infrastructure, or GWW (the Dutch term for civil engineering: earthworks, roads and hydraulic engineering), there are extra kinds of software. A road designer works with <strong>GIS</strong>: software for maps and geographic data. He uses national maps, such as the large-scale base map of the Netherlands, and data about cables and pipes in the ground. He designs an <em>alignment</em>, the line of the road, and a <em>longitudinal profile</em>, the height of the road along that line.</p>
+    <p>On top of that, <strong>point clouds</strong> are common: millions of measuring points made with a laser scanner of an existing building, a bridge or a tunnel. That needs separate software, because the files are so large. And for the ground itself there is geotechnical software, which reads and processes measurements in the soil. In infrastructure too, each kind of software has its own suppliers and its own formats. That is why OpenAEC has apps for infrastructure, such as Open Infra Studio, which according to the website puts maps such as the BGT (the Dutch large-scale base map) and the KLIC data (the Dutch cable and pipe information) into a drawing, and Open Pointcloud Studio for point clouds.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-infra-studio-bgt.png" alt="Open Infra Studio with a map of the centre of Dordrecht on which BGT objects have been loaded in colour, and below it settings for the drawing standard and checkboxes for kinds of objects" width="1280" height="1000" loading="lazy"><figcaption><strong>Figure 19.</strong> GIS software for infrastructure, here Open Infra Studio. For an area around the Grote Kerk in Dordrecht the national map data has been loaded: road sections, water, buildings and civil structures. Each object goes onto its own layer according to the Dutch drawing agreement. At the bottom you tick which kinds of objects you want. Source: open-aec.com</figcaption></figure>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Part 2</span> The basics under everything</h2>
+  <p class="cu-time">About 45 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "name the four layers of software in a construction company",
+      "explain why spreadsheets, email and separate storage places cause problems",
+      "explain what an ERP is and why the basic layer is often the best place to start"
+    ],
+    "weten": [
+      "layers",
+      "office software",
+      "spreadsheet",
+      "email",
+      "shared drive",
+      "cloud file service",
+      "file transfer service",
+      "business operations",
+      "accounting package",
+      "ERP"
+    ],
+    "check": [
+      {
+        "vraag": "Which layer of software is used by the fewest people, but with the most expensive licence per seat?",
+        "keuzes": {
+          "a": "The foundation: computers, network and accounts",
+          "b": "The basics: email and documents",
+          "c": "Business operations",
+          "d": "Specialist software"
+        },
+        "juist": "d",
+        "uitleg": "The higher the layer, the fewer people work with it, but the more expensive the licence per seat. Specialist software is at the top."
+      },
+      {
+        "vraag": "Why is a mailbox a bad place for agreements in a project?",
+        "keuzes": {
+          "a": "Because email is personal: what is in the project manager's mailbox, the work planner cannot see",
+          "b": "Because email is not suitable for attachments",
+          "c": "Because email is deleted automatically after a year",
+          "d": "Because the client is not allowed to read email"
+        },
+        "juist": "a",
+        "uitleg": "A mailbox belongs to one person. Important decisions get lost, especially when someone is ill or leaves."
+      },
+      {
+        "vraag": "What is the big advantage of an ERP?",
+        "keuzes": {
+          "a": "It replaces the drawing package",
+          "b": "It is always free",
+          "c": "You enter data only once, because all business processes are in one database",
+          "d": "It works without internet on the building site"
+        },
+        "juist": "c",
+        "uitleg": "In an ERP, quotes, hours, purchasing, invoices and accounting come together. A recorded hour counts straight away in the cost review and the invoice."
+      },
+      {
+        "vraag": "Why is the basic layer often the best place to start with a client?",
+        "keuzes": {
+          "a": "Because the basic layer is the most expensive",
+          "b": "Because an improvement there is often simpler and everyone notices it straight away",
+          "c": "Because draughtspeople like switching packages",
+          "d": "Because the basic layer has no licence"
+        },
+        "juist": "b",
+        "uitleg": "Switching away from a specialist package is hard. Files in one place, or hours in the same system as the projects, are things everyone notices every day."
+      }
+    ]
+  } -->
+
+  <h3>1. Four layers of software</h3>
+  <p>Part 1 was mainly about specialist software: drawing, calculating, estimating and planning. But a construction company has much more software, and a large part of it is used by everyone. It helps to see software in <strong>layers</strong>. Figure 20 shows four.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/basislaag.svg" alt="Four layers above each other: at the bottom the foundation of computers, network and accounts, on top of that the basics of email and documents, on top of that business operations with ERP, and at the top specialist software; on the right who uses each layer" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 20.</strong> The four layers of software in a construction company. At the bottom the foundation: computers, network, accounts and the cloud, which you met on days 8 and 9. On top of that the basics of email, calendar, documents and file sharing, which everyone uses every day. On top of that business operations: projects, hours, purchasing, invoices and accounting. At the top specialist software. The higher the layer, the fewer people work with it, but the more expensive the licence per seat.</figcaption></figure>
+  <p>Why does this matter? Because consultants and clients often look only at the top layer. The expensive drawing package and the calculation program stand out. But most of the frustration and most of the waste is often in the layers below. A company where the files are in three places and the hours are written on paper suffers more from that than from the brand of its drawing package.</p>
+
+  <h3>2. Office software and email</h3>
+  <p><strong>Office software</strong> is software for documents, spreadsheets and presentations. Almost every company uses an office suite from a large IT company, such as Microsoft 365 or Google Workspace, with email, calendar and storage included. These are subscriptions per user per month.</p>
+  <p>In construction, office software is used intensively, and often in a way it was not meant for. The <strong>spreadsheet</strong> is the most used piece of construction software there is. There are companies that keep their whole schedule, their timesheets, their material lists and even their estimate in spreadsheets. That works fine as long as one person manages it. It gets difficult when five people work in five copies, when nobody knows any more what each formula does, or when the colleague who once made it leaves.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/spreadsheet-kopieen.svg" alt="Five people each with their own copy of the schedule with confusing file names, and a mailbox in which an agreement is hidden" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 21.</strong> Five people, five copies of the same schedule. Which one is right? On the right the second problem of the basics: the agreement itself is in one person's mailbox.</figcaption></figure>
+  <p><strong>Email</strong> is the second big basic. Most communication in a construction project goes by email: drawings as attachments, agreements, questions and answers. The problem is that email is personal. What is in the project manager's mailbox, the work planner cannot see. Important decisions get lost as a result, especially when someone is ill or leaves. On day 6 you learned that agreements need to be recorded. A mailbox is a bad place for that.</p>
+
+  <h3>3. Storing and sharing files</h3>
+  <p>On day 8 you saw how files and folders work, and on day 9 what the cloud is. In construction there are usually three places where files are kept. The first is a <strong>shared drive</strong>: a server in the office or in the cloud with a folder structure per project. The second is a <strong>cloud file service</strong>, often the storage part of the office suite. The third is a <strong>file transfer service</strong>: a website that lets you send large files with a link, because they are too big for email.</p>
+  <p>On top of that, each specialist package often has its own storage. The BIM package keeps models in its own cloud, the site app keeps photos in its own environment, and the client wants everything to go into his own document portal. A project manager at a contractor quickly ends up working with five different places for files, each with its own login. The question "where is the latest version of the drawing?" is therefore one of the most asked questions in construction.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/vijf-plekken.svg" alt="A project manager in the middle with five storage places around him, each with its own lock for its own login" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 22.</strong> Five places for files, each with its own login. That is why "where is the latest version?" is asked so often.</figcaption></figure>
+
+  <h3>4. Accounting, hours and ERP</h3>
+  <p>The <strong>business operations</strong> layer is the software with which the company runs as a business. In a small company that is an <strong>accounting package</strong>: software for invoices, payments, VAT returns and the annual accounts. There is often also a separate solution for hours, such as an app, a spreadsheet or still paper timesheets.</p>
+  <p>Larger companies add an <strong>ERP</strong>. ERP stands for <em>enterprise resource planning</em>. It is one system in which all business processes come together: quotes, projects, hours, purchasing, stock, invoices, staff and accounting, all in one database. The advantage is that you enter data only once. An hour that a fitter records counts straight away in the project's cost review, and is invoiced straight away if it is time-and-materials work.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/uur-door-het-bedrijf.svg" alt="Two panels: an hour on a paper slip is retyped three times, an hour in the ERP is entered once and used everywhere" width="1200" height="420" loading="lazy"><figcaption><strong>Figure 23.</strong> One hour worked, two routes. On a paper timesheet the hour is retyped three times. In an ERP you enter it once, and it counts straight away in the cost review and the invoice.</figcaption></figure>
+  <p>For now it is enough to know that the ERP is the backbone of a company. How a construction company works from quote to invoice, you learn on day 13. What an ERP is exactly and how ERPNext works, the open-source ERP OpenAEC works with, you learn on day 14. And on day 18 you learn to set it up.</p>
+  <div class="cu-tip"><strong>Tip</strong> Ask every client: "Where do you record hours?" The answer tells you a lot. Paper slips mean a lot of retyping. A separate hours app without a link means someone copies the hours over every week. Hours in the ERP mean the basics are already good.</div>
+
+  <h3>5. Why the basics are often the best place to start</h3>
+  <p>It is tempting to start straight away about the expensive specialist package with a client. But switching away from a drawing package is hard. Draughtspeople have been used to it for years, partners send files in that format, and a lot of knowledge depends on it. A switch in the basic layer is often much simpler and pays off sooner. When all project files are in one place, with versions and a clear folder structure, everyone in the company notices straight away. When the hours are in the same system as the projects, that saves the administration hours of work every week.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/basis-eerst.svg" alt="Two panels: switching away from the specialist package is hard, an improvement in the basic layer is noticed by everyone" width="1200" height="450" loading="lazy"><figcaption><strong>Figure 24.</strong> Where do you start with a client? A switch of the specialist package affects a few people and is hard. An improvement in the basic layer is often simpler and everyone notices it straight away.</figcaption></figure>
+  <p>So remember: the basics are not boring. They are the layer everyone works with every day, and therefore the layer where an improvement is felt the most.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Shadow IT: the software nobody chose</h3>
+    <p>In almost every company employees use software the management did not choose. A site manager uses a free app to share photos with his crew. A draughtsperson sends large files through a free transfer service. A project manager keeps his schedule in a free online tool. This is called <strong>shadow IT</strong>: IT used out of the company's sight.</p>
+    <p>Shadow IT almost always arises because the official software does not do something well. So it is a signal, not a fault. But it brings risks. Company data sits in places nobody backs up. When the employee leaves, the data is gone. And on day 9 you learned that personal data, such as photos with people in them, falls under the AVG (the Dutch name for the GDPR). A good consultant therefore asks not only about the official software, but also: "Which apps do you use yourselves, because otherwise it does not work?" The answers show exactly where the real need is.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/schaduw-it.svg" alt="Six cards: three examples of shadow IT and three risks" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 25.</strong> Shadow IT. At the top three examples from construction, at the bottom in orange the three risks. At the very bottom the question you ask every client.</figcaption></figure>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Part 3</span> The landscape now: separate packages and their problems</h2>
+  <p class="cu-time">About 75 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain the difference between a perpetual licence and a subscription",
+      "explain what a closed format is and what can be lost in an export",
+      "name the four locks of vendor lock-in, with the key to each lock",
+      "explain what islands of data are and why retyping is expensive"
+    ],
+    "weten": [
+      "licence",
+      "perpetual licence",
+      "subscription",
+      "seat",
+      "network licence",
+      "module",
+      "total cost of ownership",
+      "closed format",
+      "exporting",
+      "vendor lock-in"
+    ],
+    "opdracht": "steps 3, 4 and 7: drawing the islands, making a licence estimate and explaining lock-in",
+    "check": [
+      {
+        "vraag": "What happens with a subscription when you stop paying?",
+        "keuzes": {
+          "a": "You may keep the latest version forever",
+          "b": "You only pay for maintenance from then on",
+          "c": "You automatically get a network licence",
+          "d": "The program stops"
+        },
+        "juist": "d",
+        "uitleg": "With a subscription you may use the program as long as you pay. With a perpetual licence you may keep using that version."
+      },
+      {
+        "vraag": "What falls under the total cost of ownership, besides the licences?",
+        "keuzes": {
+          "a": "Only the VAT on the licences",
+          "b": "Licence management, heavy computers, training and the hours lost to retyping",
+          "c": "The costs of the building site",
+          "d": "Only the costs of the first installation"
+        },
+        "juist": "b",
+        "uitleg": "The licence is only the tip of the iceberg. Below the water are the costs nobody invoices, and the biggest of these is often retyping."
+      },
+      {
+        "vraag": "Which lock of lock-in does not open by itself with an open standard or open source?",
+        "keuzes": {
+          "a": "The people lock: that needs training and time",
+          "b": "The data lock",
+          "c": "The contract lock",
+          "d": "The partners lock"
+        },
+        "juist": "a",
+        "uitleg": "Employees know their program inside out. Another program needs training and good guidance, step by step."
+      },
+      {
+        "vraag": "The architect sends a new drawing. What is the problem with the quantities the estimator retyped earlier?",
+        "keuzes": {
+          "a": "They are updated automatically",
+          "b": "They are deleted by the BIM package",
+          "c": "They are no longer right, and nobody sees that automatically",
+          "d": "They are counted twice"
+        },
+        "juist": "c",
+        "uitleg": "Retyping makes a copy that does not change along with the original. As a result the figures quietly stop being right."
+      }
+    ]
+  } -->
+
+  <h3>1. One package per discipline</h3>
+  <p>How did the software landscape in construction end up like this? It started in the 1980s and 1990s, when the first drawing programs replaced the drawing board. After that each discipline got its own software. Specialised companies made a calculation program for structural engineers, a program for estimates, a program for energy calculations. They grew big in their own niche: a small part of the market in which they were the best.</p>
+  <p>That had advantages. The programs became very good at their own task. But they were never made to work together. Each program got its own file format, its own controls, its own way of saving and later its own cloud and its own account. A medium-sized engineering firm or construction company now easily works with ten to twenty different programs as a result. On day 1 you already saw four big problems that follow from this: expensive licences, closed formats, vendor lock-in and data that does not work together. Today we go into them more deeply.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/geschiedenis-pakketten.svg" alt="Timeline from the drawing board via one package per discipline and its own cloud per package to ten to twenty programs now" width="1200" height="430" loading="lazy"><figcaption><strong>Figure 26.</strong> How the software landscape got this way, in four steps. Each program became good at its own task, but nobody made them to work together.</figcaption></figure>
+
+  <h3>2. Licences and subscriptions</h3>
+  <p>A <strong>licence</strong> is the permission to use software. With commercial software you pay for that permission. There are two main forms. With a <strong>perpetual licence</strong> you buy the program once, and you may use that version forever. Often you pay a yearly amount for maintenance on top, for updates and support. With a <strong>subscription</strong> you pay per month or per year. As long as you pay, you may use the program. If you stop paying, the program stops.</p>
+  <p>In recent years almost all large suppliers of construction software have moved from perpetual licences to subscriptions. For the supplier that is attractive: he gets guaranteed money every year. For the client it means the costs never stop, and that the supplier can raise the price every year. Anyone who bought a licence five years ago now pays again every year.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/licentievormen.svg" alt="Line chart with fictitious amounts: a perpetual licence with maintenance rises slowly, a subscription keeps rising; on the right three ways of counting: seat, network licence and modules" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 27.</strong> Perpetual licence or subscription, with fictitious amounts. The perpetual licence starts high, but then rises slowly through maintenance. The subscription starts low, but never stops and gets more expensive every year. On the right the three ways of counting from the next paragraph.</figcaption></figure>
+  <p>Licences are counted in different ways. A <strong>seat</strong> is usually one user: every draughtsperson needs their own licence. With a <strong>network licence</strong> a group of people shares a number of licences: if there are three licences, three people can work at the same time. Many packages are also divided into <strong>modules</strong>: a base package with separate extensions, each costing extra. A structural engineer who wants to calculate concrete, steel and timber then buys three modules.</p>
+  <p>How much money is involved? Figure 28 gives an example for an engineering firm of 20 people. Note: the amounts are fictitious. They show the order of magnitude, not the price of a particular product.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/licentiekosten.svg" alt="Bar chart with fictitious licence costs per year for an engineering firm of 20 people: BIM and drawing package 24,000 euros, calculation software 12,000, PDF software 5,000, office software 5,000, energy and building services calculation 4,500, accounting 3,000, file sharing 2,500, planning 1,800; total 57,800 euros" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 28.</strong> Example of the licence costs of an engineering firm of 20 people, with fictitious amounts. The biggest items are the BIM and drawing package and the calculation software, because they are expensive per seat. The other items are cheaper per seat, but everyone uses them. In total in this example it is about 57,800 euros a year, almost 2,900 euros per employee. With a price rise of 5 percent a year that is over 319,000 euros in five years.</figcaption></figure>
+  <p>Go through the example. The firm has eight draughtspeople and modellers with a BIM or drawing package. If one seat costs 3,000 euros a year, that is 24,000 euros. Four structural engineers have calculation software with a few modules, together 12,000 euros. Everyone needs PDF software and office software, at 250 euros per person per year: twice 5,000 euros. Three building services consultants and building physicists have calculation software for energy and installations. On top of that come accounting, file sharing and a planning program for two project managers. Together 57,800 euros a year.</p>
+  <p>That amount is not everything yet. There are costs that are not on the supplier's invoice. Someone has to manage the licences: who has which seat, and who has left? There are costs for the computers that heavy programs need. There are training costs with every new version. And there are the hours employees lose retyping between all those programs. All those costs together are called the <strong>total cost of ownership</strong>. The licence is only part of it.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/tco-ijsberg.svg" alt="An iceberg: above the water the licences, below the water licence management, heavy computers, training and hours of retyping" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 29.</strong> The total cost of ownership as an iceberg. Above the water you see the licences on the invoice. Below the water are the costs nobody invoices, and the biggest item is often the hours lost to retyping.</figcaption></figure>
+  <div class="cu-warn"><strong>Note</strong> Never mention amounts to a client that you cannot back up. Use examples like figure 28 only to open the conversation, and then ask the client about his own invoices. The client's real figures are always more convincing than an example.</div>
+
+  <h3>3. Closed formats</h3>
+  <p>On day 8 you learned that every file has a <strong>format</strong>: the way the data is written down in the file. Some formats are open, such as PDF and IFC. That means the description of the format is public. Anyone can make software that reads and writes it. Other formats are <strong>closed</strong>: only the supplier knows exactly how the file is put together. Only his own program can read it fully.</p>
+  <p>Many specialist packages in construction store their data in a closed format. That seems no problem as long as everyone has the same program. But in construction not everyone has the same program, and data has to last a very long time. Figure 30 shows what happens to a file over time.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/gesloten-open.svg" alt="Timeline from 2026 to 2046 in two rows: in the top row a file in a closed format with a lock, which gets harder and harder to open until it is no longer possible in 2046; in the bottom row an IFC file that is still readable in 2046" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 30.</strong> A closed format against an open standard, over twenty years. At the top the file in a closed format gets harder and harder: a new version of the package needs a conversion, after the subscription stops you can no longer edit, and when the supplier disappears you can no longer open the file. At the bottom the IFC file stays readable, because the description of the format is public and any program can read it.</figcaption></figure>
+  <p>An example from practice. A housing association has a hundred homes built in 2026. The architect delivers the model in the format of his closed BIM package. In 2040 the association wants to make the homes more sustainable and looks up the model. The package still exists, but the 2026 version cannot be opened any more without conversion, and the association has no subscription. So it has the homes surveyed and drawn again. That costs tens of thousands of euros for something it already had.</p>
+  <p>Closed formats have another drawback. If you want to move data to another program, you have to <strong>export</strong>: the program writes the data out in another format. Something is almost always lost in an export. A model is exported as loose shapes, for example, without the information about what each element is. Or the properties come along, but with different names. The receiver then has to work out what has come across and what has not.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/export-verlies.svg" alt="On the left a wall with type, thickness, material and storey; after the export a loose shape with question marks and a different name remains on the right" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 31.</strong> What can be lost in an export. On the left the package itself knows that the element is a wall, with thickness and material. On the right only a shape reaches the receiver, with an unclear name and without properties.</figcaption></figure>
+
+  <h3>4. Vendor lock-in</h3>
+  <p>You already know the term from day 1. A <em>vendor</em> is a supplier, and <em>lock-in</em> means being locked in. <strong>Vendor lock-in</strong> is the situation in which a company can no longer leave a supplier, because switching is too expensive or too risky. It is good to understand that lock-in does not consist of one lock, but of several. Figure 32 shows four, with the key that opens each lock.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/lockin.svg" alt="On the left four locks: data, people, partners and contract, each with a short explanation; on the right four keys: open standard, training and time, common formats and free terms" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 32.</strong> The four locks of lock-in and their keys. Data: years of work are in the format of one supplier; the key is an open standard. People: everyone knows only this program; the key is training and time, step by step. Partners: partners expect this format; the key is software that keeps reading and writing the common formats. Contract: a multi-year subscription with a long notice period; the key is free terms, such as cancelling monthly and always being able to export everything.</figcaption></figure>
+  <p>The first lock is <strong>data</strong>. The longer a company works with a program, the more projects are in the closed format. Switching means old projects are harder to open. The second lock is <strong>people</strong>. Employees know the program inside out, with all its shortcuts and tricks. Another program means they work more slowly for a while. The third lock is <strong>partners</strong>. If all the architects in the region use the same package, everyone expects you to be able to read and send files in that format. The fourth lock is the <strong>contract</strong>. A multi-year subscription with a long notice period, and discounts that disappear if you take fewer seats.</p>
+  <p>The supplier knows those locks are there. That lets him raise prices and change terms without clients leaving. He can also decide to stop a product, or offer a feature only in a more expensive package. The client then has little choice. That is the core of lock-in: the supplier does not only set today's price, he also sets tomorrow's choices.</p>
+  <p>Lock-in is not always visible either. A company only notices it when it wants something else. A new managing director wants to change supplier, and discovers that it will take three years and a few hundred thousand euros. Or a client demands IFC, and the company discovers its export is not good enough.</p>
+
+  <h3>5. Islands of data and retyping</h3>
+  <p>The fourth problem is perhaps the most expensive. Because each program has its own format and its own storage, each program lives on its own <strong>island of data</strong>. The data on one island cannot simply go to another island. That needs a bridge: a <strong>link</strong> between the programs, or an open format both programs understand. If that bridge is not there, the data is copied over by hand. That is called <strong>retyping</strong>.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/eilanden.svg" alt="Six islands with a lock: drawing package, calculation program, estimate, schedule, site app and accounting, connected by six numbered dotted lines; on the right a legend with what is retyped at each number" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 33.</strong> Islands of data. Each program has its own format, shown by the lock. The orange dotted lines are the places where data is copied by hand. On the right each number shows what is retyped: dimensions to the calculation model, quantities to the estimate, items to the schedule, tasks to the building site, hours to accounting and the budget to project administration.</figcaption></figure>
+  <p>Go through the six numbers from figure 33. At number 1 the structural engineer copies the dimensions from the architect's drawing into his calculation program. At number 2 the estimator measures the quantities on the drawing and puts them in the estimate. You also saw that in figure 13: there an item said that the quantity was entered by hand, without a linked source. At number 3 the work planner copies the items from the estimate as tasks into the schedule. At number 4 tasks from the schedule end up on the site manager's lists. At number 5 hours and receipts go from the building site to accounting. And at number 6 the budget from the estimate goes to project administration, so that the project manager can track whether he stays within budget.</p>
+  <p>Each of those transfers takes time. Each transfer is a chance of a typing error: a decimal point in the wrong place, a line skipped. And each transfer makes a copy, which no longer changes along when the original changes. If the architect sends a new drawing a week later, the quantities in the estimate are no longer right. Nobody sees that automatically.</p>
+  <p>How much time goes into this? On day 1 you saw the outcome of a study into data and communication in construction: employees lose over 14 hours a week searching for project information, coordinating and fixing mistakes. That is about 35 percent of working time. Not all of that time is caused by software, but a large part comes from data that sits on the wrong island.</p>
+
+  <h3>6. A day in the life of a work planner</h3>
+  <p>To make it concrete: follow Sanne, a work planner at a fictitious contractor, on an ordinary Tuesday. At eight o'clock she opens her email. The architect has sent a new version of the floor plans, as PDF. She saves the PDF in the project folder on the shared drive, but sees that her colleague put the previous version in a different folder. She spends ten minutes finding out which version is the latest.</p>
+  <p>At nine o'clock she compares the new drawing with the old one. A window has moved and an internal wall has gone. She passes that on to the estimator, who has to adjust the quantities in the estimate. The estimator measures the wall again in his PDF program and adjusts the estimate. At eleven o'clock Sanne adjusts the schedule: the internal wall is gone, so the plasterer finishes a day earlier. She emails the new schedule as a PDF to the site manager and the subcontractors.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/dag-van-sanne.svg" alt="Timeline of the Tuesday of work planner Sanne from eight to four o'clock with six tasks and six programs; four tasks are searching, copying or checking" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 34.</strong> Sanne's Tuesday on a timeline. On the right the program she uses at that moment. The orange tasks are searching, copying or checking: work that has nothing to do with her actual profession.</figcaption></figure>
+  <p>After lunch the site manager calls. He is still working with last week's schedule, because he had not seen the email. He also has five snagging items on paper, which he will bring to the office later. Sanne types them into the site app, so that the subcontractors receive them. At four o'clock the project manager asks how many hours the carpentry crew has worked this month. Those are on timesheets that have not been entered yet.</p>
+  <p>That day Sanne worked with six programs: email, the shared drive, the PDF software, the planning program, the site app and the accounting package. A large part of her day went on searching, copying and checking. None of those tasks is her actual profession: preparing the work well. This is the kind of story you hear from clients again and again.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Links: a bridge between two islands</h3>
+    <p>One solution for islands of data is a <strong>link</strong>: a connection between two programs, so that data goes automatically from one to the other. Many programs have an <strong>API</strong> for this: a counter through which other software can request and send data. A link between the hours app and accounting, for example, means hours are no longer retyped.</p>
+    <p>Links also have drawbacks. Every link has to be built and maintained. If one of the two programs gets a new version, the link can break. A company with ten programs in theory needs dozens of links to connect everything with everything. And a link between two closed programs often makes the lock-in bigger, not smaller: you are now tied to two suppliers at once. That is why OpenAEC chooses a different route: not linking every app to every app, but letting all apps speak the same open language. Part 4 is about that.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/koppelingen-of-een-taal.svg" alt="On the left ten programs that are all linked to each other, 45 lines; on the right ten programs that are each connected to one shared language in the middle" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 35.</strong> Two ways to connect ten programs. On the left everything with everything: 45 links that each have to be built and maintained. On the right each program speaks one open language: ten connections. That is the OpenAEC route from part 4.</figcaption></figure>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Calculating the total cost of ownership</h3>
+    <p>Calculate the total cost of ownership over five years for the example firm from figure 28. Use these assumptions. The licences are 57,800 euros in the first year and rise by 5 percent a year. One employee spends two hours a week on licence management, installations and updates, at 75 euros an hour and 45 working weeks a year. Each employee loses on average three hours a week to retyping and searching for the right version, also at 75 euros an hour and 45 working weeks.</p>
+    <p>Put the three items per year in a table and add them up. You will see that the licences are far from the biggest item. Then write in five sentences what this means for the conversation with a client: why is "the software is free" only a small part of the story, and what is the bigger part?</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Part 4</span> The alternative: open standards, open source and OpenAEC</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain what IFC, BCF and IFCX are and what role they play",
+      "explain the difference between an open standard and open source",
+      "describe how OpenAEC tackles the landscape with Studio apps and the SuperCloud",
+      "explain why a good switch happens step by step"
+    ],
+    "weten": [
+      "open standard",
+      "IFC",
+      "BCF",
+      "IFCX",
+      "DWG and DXF",
+      "open source",
+      "Studio apps",
+      "roadmap",
+      "SuperCloud",
+      "three pillars"
+    ],
+    "opdracht": "steps 5 and 6: opening three Studio apps and comparing them with their category",
+    "check": [
+      {
+        "vraag": "What does BCF describe?",
+        "keuzes": {
+          "a": "The whole 3D model with all its elements",
+          "b": "The estimate of a project",
+          "c": "The licence terms of a package",
+          "d": "A comment on a model, with the location, the camera position and the elements involved"
+        },
+        "juist": "d",
+        "uitleg": "BCF is the open format for comments. The comment is tied to the exact place in the model, and any program that knows BCF can open it."
+      },
+      {
+        "vraag": "A commercial package can export IFC. Does that make it open source?",
+        "keuzes": {
+          "a": "Yes, because IFC is an open standard",
+          "b": "No, an open standard is about the file and open source is about the software itself",
+          "c": "Yes, if the export is free",
+          "d": "No, because IFC is a closed format"
+        },
+        "juist": "b",
+        "uitleg": "One can exist without the other. Closed software can export an open standard, but its source code stays secret."
+      },
+      {
+        "vraag": "How does OpenAEC want to make all software for construction open source?",
+        "keuzes": {
+          "a": "With a series of apps that each do one kind of work well, and that increasingly speak the same language",
+          "b": "With one big program that can do everything",
+          "c": "By building links between all commercial packages",
+          "d": "By buying the source code of commercial packages"
+        },
+        "juist": "a",
+        "uitleg": "Each kind of software gets an open Studio app. They increasingly speak IFCX and come together in the SuperCloud."
+      },
+      {
+        "vraag": "What is almost never good advice to a client?",
+        "keuzes": {
+          "a": "Starting where the gain is quickly visible",
+          "b": "First mapping the client's landscape",
+          "c": "Throwing everything away and starting again in one go",
+          "d": "Being honest about how far each app has got"
+        },
+        "juist": "c",
+        "uitleg": "A good switch happens step by step. You start where the gain is quickly visible and the locks are weakest."
+      }
+    ]
+  } -->
+
+  <h3>1. Open standards</h3>
+  <p>An <strong>open standard</strong> is an agreement about a file format that is publicly described, so that anyone can make software that reads and writes it. An open standard does not belong to one supplier. On day 7 you met the two most important ones for construction: IFC and BCF. Today you see what role they play in the software landscape, and what OpenAEC adds to that with IFCX.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/open-standaarden.svg" alt="At the top three cards: IFC for the model, BCF for the comment and IFCX for everything together; at the bottom a bar about open source: the source code of the program is public" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 36.</strong> Open standards and open source. At the top three open standards. IFC describes the model: the elements with their type, shape and properties. BCF describes a comment on the model: the text, the camera position, the elements involved and the status. IFCX builds on IFC 4.3 and adds 2D drawings, map data, calculations and annotations. At the bottom open source: there it is not the file but the software itself that is public.</figcaption></figure>
+  <p><strong>IFC</strong> (Industry Foundation Classes) is the open format for exchanging building models. An architect with one BIM package can share his model as IFC with a structural engineer who uses another package. IFC works with the meaning of elements: a wall is a wall, with a thickness, a material and a place in the building. The latest version, IFC 4.3, also describes infrastructure, such as roads, rail, bridges and tunnels. In the software landscape IFC is the most important bridge between the designers' islands.</p>
+  <p><strong>BCF</strong> (BIM Collaboration Format) is the open format for comments on a model. Without BCF, comments go by email, with screenshots and descriptions like "the pipe near the stairs". With BCF the comment is tied to the exact place and the elements in the model, and any program that knows BCF can open it. That makes BCF the bridge for the collaboration between the islands.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/bcf-manager-studio-issue.jpg" alt="An issue in BCF Manager Studio with at the top a 3D view of a building with a roof element highlighted in blue, below it the title Dakelement 713 mist NL-SfB-code, the status, a description, replies and on the right the details of the issue" width="1920" height="1080" loading="lazy"><figcaption><strong>Figure 37.</strong> A BCF issue, here in BCF Manager Studio. At the top the camera position in the model, with the roof element in question highlighted in blue. Below it the title (in Dutch: roof element 713 is missing its NL-SfB code, a Dutch classification), the status open and the priority, the description and the replies of the people involved. On the right who the issue is assigned to and when it has to be done. Source: open-aec.com</figcaption></figure>
+  <p><strong>IFCX</strong> is the open data format of the OpenAEC ecosystem. According to the website it is the next generation of IFC: open, extensible and based on IFC 4.3. The difference with ordinary IFC is that IFCX can record more than just the 3D model: also 2D drawings, map data (GIS), calculations and annotations. More and more OpenAEC apps read and write IFCX. This lets data move between calculating, checking, drawing, 3D viewers and planning without conversion and without anything being lost. That is exactly the answer to the islands from figure 33: not a bridge per island, but one shared language.</p>
+  <p>Besides these construction standards there are the common formats for documents and drawings: PDF for documents and drawings, and DWG and DXF for drawings. DXF is publicly described. DWG is the format of one large drawing package, but so widespread that almost every drawing program reads it. OpenAEC apps also read and write these formats, so that you can keep working with partners who use other software.</p>
+
+  <h3>2. Open source as an alternative</h3>
+  <p>An open standard is about the <em>file</em>. <strong>Open source</strong> is about the <em>software</em> itself. On day 1 you learned that with open source the source code of the program is public, with a licence that allows use, changes and sharing. Most OpenAEC apps have the LGPL-3.0 licence. The difference matters, because one can exist without the other. A commercial package can export IFC perfectly well, but remains closed software. And open-source software could in theory have its own awkward format.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/standaard-en-opensource.svg" alt="A two-by-two table: closed or open-source software against closed format or open standard; bottom right data and tools both free" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 38.</strong> Open standard and open source in a two-by-two table. Top left, everything is with the supplier. Bottom left, closed software can export an open standard. Bottom right, the combination, data and tools are both free.</figcaption></figure>
+  <p>The real strength is in the combination. With an open standard your data is free: any program can read it. With open source your tools are free: nobody can take the program away, raise the price unilaterally or stop development without someone else being able to take it over. Look again at the four locks in figure 32. An open standard opens the data lock. Open source with free terms opens the contract lock. Software that keeps reading and writing common formats opens the partners lock. Only the people lock does not open by itself: that needs training and good guidance. And that is exactly the work of a consultant.</p>
+
+  <h3>3. How OpenAEC tackles this: Studio apps per kind</h3>
+  <p>OpenAEC wants to make all software for construction open source. It does not do that with one big program that can do everything, but with a series of apps that each do one kind of work well: the <strong>Studio apps</strong>. As a result each category from figure 2 has one or more OpenAEC apps. Figure 39 shows this.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/categorieen-openaec.svg" alt="Twelve cards with the OpenAEC apps for each kind of software, such as Open CAD Studio for drawing, Open FEM Studio and Open CalcSheet Studio for structural calculation, Open Calc Studio for estimating, Open Planner Studio for planning, Open PDF Studio for PDF, Open Field Studio for the building site, OpenAEC Storage for storage and the ERP bundle for ERP; at the bottom the SuperCloud with IFCX" width="1200" height="830" loading="lazy"><figcaption><strong>Figure 39.</strong> The same twelve kinds of software as in figure 2, now with the OpenAEC apps added. For drawing Open CAD Studio and for infrastructure Open Infra Studio. For structural calculation Open FEM Studio and Open CalcSheet Studio, among others. For estimating Open Calc Studio, for planning Open Planner Studio, for PDF Open PDF Studio. For the building site Open Field Studio. At the bottom the three kinds of basics: OpenAEC Storage for storage, Open Office Studio for office work and the ERP bundle with ERPNext and Y-Next for business operations. Everything comes together in the SuperCloud, with IFCX as the shared language.</figcaption></figure>
+  <p>Look at figure 40. There you see Open PDF Studio, the app for PDF and drawings. It is a good example of how a Studio app replaces a whole category of software. The app can open drawings, place comments, measure to scale, compare two versions of a drawing and manage pages. That is exactly what the estimator and the work planner do all day.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-pdf-studio-feat-meten.png" alt="Open PDF Studio with a floor plan of a house; two rooms have been measured as areas of 21.08 and 5.43 square metres, and a red line measures a distance; at the top the ribbon with the Measure group with distance, area, perimeter and angle" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 40.</strong> Measuring on a PDF drawing in Open PDF Studio. On the floor plan of an example house the living room (21.08 m²) and a small room (5.43 m²) have been measured as areas, and a red line measures a distance. At the top in the ribbon you see the Measure group with distance, area, perimeter and angle, and the Quantities button for a list of all measurements. On the left are the pages of the document as small thumbnails. Source: open-aec.com</figcaption></figure>
+  <p>Be honest with clients about how far each app has got. OpenAEC started in January 2026, and not every app is equally far along. On the roadmap on the website each app has a status: live, beta, alpha or in development. Some apps, such as Open PDF Studio, Open Planner Studio and Open Calc Studio, already get new versions regularly. Others, such as Open BIM Studio, are still at an early stage, and Open Office Studio is still in development. On day 15 you learn per app what it does and how far it has got. For today it is important that you see the pattern: every kind of software gets an open variant.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/software-in-de-bouw/sc-roadmap.webp" alt="The roadmap on the OpenAEC website in English, with the title Roadmap 2026, three milestones and the first group of apps with the status Live" width="1280" height="1110" loading="lazy"><figcaption><strong>Figure 41.</strong> The roadmap on the OpenAEC website, here in the English version. At the top the goal: on 31 December 2026 every tool is open source. Below that the milestones, and at the bottom the first group of apps with the status live. Further down the page follow the groups beta, alpha and in development. Source: open-aec.com</figcaption></figure>
+  <p>Two things make the Studio apps different from the separate packages in part 3. First, they are open source: there are no licence costs for the software itself, and nobody can lock the client in. Second, they increasingly speak the same language, IFCX, and are made to work together. What is drawn in Open CAD Studio can be measured in Open PDF Studio, estimated in Open Calc Studio and scheduled in Open Planner Studio. The apps also read the common formats of other software, so that a company can keep working with partners who still use something else.</p>
+
+  <h3>4. The SuperCloud: one workplace</h3>
+  <p>The second half of the approach is the <strong>OpenAEC SuperCloud</strong>: one online working environment in which all apps come together. You briefly met it on day 1. Instead of ten programs with ten logins, a company works in one environment, with one account. Figure 42 puts the two situations side by side.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/basis-een-werkplek.svg" alt="On the left separate programs each with their own login and dotted lines for retyping; on the right one workplace with one account and tiles for ERP, drawing, PDF, calculating, planning, storage, office, building site and AI, with IFCX underneath" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 42.</strong> From separate programs to one workplace. On the left the situation you saw in part 3: each program its own login, and retyping and searching for the latest version. On the right the SuperCloud: all apps behind one account, with IFCX underneath so that data is entered once. Compare this picture with the islands in figure 33.</figcaption></figure>
+  <p>The SuperCloud is built on three pillars, see figure 43. <strong>Working</strong> is business operations: the ERP bundle for administration, hours, purchasing, sales and accounting, with Y-Next as a clear workplace for email, hours and planning. <strong>Designing and calculating</strong> are the Studio apps for drawing, BIM, PDF, structures, energy, geotechnics and estimating. <strong>Storing and collaborating</strong> is the layer for files and documents: OpenAEC Storage for project folders with versions, and Open Office Studio for documents and spreadsheets. Under all three lies IFCX as the shared language.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/basis-pijlers.svg" alt="A roof with the name OpenAEC SuperCloud on three pillars: Working, Designing and calculating, and Storing and collaborating, with apps under each pillar; at the bottom the foundation IFCX" width="1200" height="660" loading="lazy"><figcaption><strong>Figure 43.</strong> The three pillars of the SuperCloud. Working with the ERP bundle, Y-Next and Z-Next. Designing and calculating with Open CAD Studio, Open PDF Studio, Open Calc Studio, Open Planner Studio and Open FEM Studio, among others. Storing and collaborating with OpenAEC Storage and Open Office Studio. The foundation is IFCX, one open language for all apps. Put this picture next to the four layers from figure 20: the pillars cover the basics, business operations and specialist software at the same time.</figcaption></figure>
+  <p>A few features of the SuperCloud follow directly from the problems in part 3. The data is in a data centre in the EU, encrypted with a separate key per client. According to the website a client can cancel monthly and export everything at any moment. Because all apps are open source, the client can also run the whole environment on his own servers. And a client does not have to take everything at once: he can start with one app and expand when he wants. There is a free account with 500 MB of storage and a few free tools, including Open PDF Studio and Open CAD Studio. You will learn more about prices and packages later; the amounts on the website are indicative until the launch.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-supercloud-werkplek.png" alt="The SuperCloud workplace with Open Calc Studio in a light theme: on the left a small estimate for piles, on the right the window of the AI assistant, and at the bottom a taskbar with a start button, a search field and the icons of other apps" width="2000" height="1004" loading="lazy"><figcaption><strong>Figure 44.</strong> This is what the SuperCloud workplace looks like. Open Calc Studio is open with an estimate for piling work. On the right is the window of the AI assistant, in which the user has asked to set up an estimate. At the bottom you see the taskbar, as on an ordinary computer: a start button, a search field for apps, projects and files, and the icons of the other apps. Everything works with the same account. Source: open-aec.com</figcaption></figure>
+
+  <h3>5. What this means for you as a consultant</h3>
+  <p>Today you have seen the software landscape of construction, with all its problems, and the direction OpenAEC is taking. What does that mean for your work? With a client you will first look at the landscape as it is now. Which kinds of software are there, who uses them, where are the islands and where is retyping happening? Which locks of lock-in are there, and how strong are they? Only when you have that picture can you give good advice.</p>
+  <p>That advice is almost never "throw everything away and start again". A good switch happens step by step, and starts where the gain is quickly visible and the locks are weakest. Often that is the basic layer from part 2: files in one place, or hours and projects in one system. Then the next step follows. How to get to know a client and make a plan of approach, you learn on day 17. How to set up the apps and the SuperCloud, you learn on days 18 and 19. Today was about being able to read the landscape.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/consultant-aanpak.svg" alt="Five steps: kinds of software, islands, locks, a first step with a quick win and then the next step" width="1200" height="430" loading="lazy"><figcaption><strong>Figure 45.</strong> This is how you read a client's landscape, in five steps. First look, only then advise. The orange step is the first change: where the gain is quickly visible and the locks are weakest.</figcaption></figure>
+  <div class="cu-warn"><strong>Note</strong> Never speak badly about the software a client uses now, and do not name brands of other suppliers in your documents. People have worked with their programs for years and are often happy with them. Your story is about the islands, the locks and the costs, not about a bad product. Speak of "the current drawing package" or "the estimating program you use now".</div>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>A mixed landscape is normal</h3>
+    <p>In practice almost no company works only with open-source software. A contractor switches to Open Planner Studio, for example, but his client keeps sending schedules from a commercial planning program. An engineering firm moves to OpenAEC Storage, but the architect it works with keeps making models in a closed BIM package. That is no problem, as long as the data is exchanged in open or common formats.</p>
+    <p>According to the website Open Planner Studio, for example, opens the files of common planning programs directly, and saves the schedule itself in IFC 4.3. Open CAD Studio reads and writes DWG and DXF. Where needed, OpenAEC builds its own readers for closed formats, following the clean-room principle: without using the supplier's code, only by studying the format itself. In the EU that is allowed to make programs work together. As a consultant you therefore always ask a client: which partners do you exchange files with, and in which format? That decides which apps are a good first step.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>A fair comparison per category</h3>
+    <p>A client wants to know whether a Studio app is good enough to replace his current program. A fair answer needs a comparison per category, without brand names. Choose one category, for example PDF and drawings. First write down which tasks an estimator and a work planner do in that category every week: opening, measuring, placing comments, comparing versions, adding stamps, merging pages. Then look up on the product page of the Studio app which of those tasks the app supports according to the website, and what its status is on the roadmap.</p>
+    <p>Make a table with three columns: the task, whether the app can do it, and what you still need to test. Finish with advice in three sentences: for which group in the company is the app already a good choice now, and for which group not yet? This way you learn what a consultant needs most: being honest about what is already there and what is not.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/vergelijkingstabel.svg" alt="An empty table with three columns, task, can the app do it and still to test yourself, and six tasks from the PDF and drawings category" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 46.</strong> An empty comparison table for the PDF and drawings category. You fill in the second column with what the product page says, and the third with what you still need to try out yourself.</figcaption></figure>
+  </section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Assignment</span> Make a software map and compare three Studio apps</h2>
+  <p class="cu-time">About 2 hours</p>
+  <div class="cu-task"><strong>Do it yourself</strong>
+    <p>Today you make two software maps, the way you will later do for a real client. You try out three Studio apps and compare them with the kind of software they replace. And you practise the most important conversation of this day: explaining what lock-in is. Work in your own document, for example in Open Office Studio or a word processor, and save it. Your mentor wants to see it, and you will use it again on day 17.</p>
+    <p>Use these two fictitious clients. <strong>Ingenieursbureau Merwede</strong> (an engineering firm) has 20 employees: six structural engineers, four draughtspeople and modellers, three building services consultants, two building physicists, two project managers, a secretary, an administrative assistant and the managing director. They work with a commercial BIM package, three different calculation programs, a program for energy calculations, PDF software, an office suite with email, a shared drive, an accounting package and a spreadsheet for hours. <strong>Bouwbedrijf Linge</strong> (a construction company) has 35 employees: a managing director, two project managers, two work planners, an estimator, three site managers, two administrative assistants and 24 tradespeople. They work with an estimating program, a planning program, PDF software, an office suite with email, an accounting package, paper timesheets for hours, a free file transfer service and paper snagging lists.</p>
+    <ol>
+      <li><strong>Make the software map of Merwede.</strong> Make a table with five columns: the kind of software (use the categories from figure 2), who in the firm uses it, how many people that is, in which format the data is stored (open, closed or unknown), and with which other software data is exchanged.</li>
+      <li><strong>Make the software map of Linge.</strong> Do the same for the construction company. Pay attention to the tradespeople: which software do they use, or which paper? Use figure 12 to help.</li>
+      <li><strong>Draw the islands.</strong> Choose one of the two companies. Draw the programs as islands, as in figure 33, on paper or in a drawing program. Draw a dotted line between two islands where data is copied over, and number those lines. At each number write what is retyped, who does it and how often. Find at least five. Take a photo or screenshot of your drawing.</li>
+      <li><strong>Make a licence estimate.</strong> Make an overview of the licence costs per year for Merwede, as in figure 28. Make up the numbers of seats yourself and use round, fictitious amounts. Put clearly above it: "Example, fictitious amounts". Work out the total, the amount per employee, and the total over five years with a price rise of 5 percent a year.</li>
+      <li><strong>Open three Studio apps in the browser.</strong> Choose three from: Open PDF Studio (open-pdf-studio.open-aec.com), Open Planner Studio (open-planner-studio.open-aec.com), Open Calc Studio (open-calc-studio.open-aec.com), Open Field Studio (open-field-studio.open-aec.com) or Open CAD Studio (opencadstudio.com). Try at least one real action in each app, such as a measurement on a drawing, a task in a schedule or an item in an estimate.</li>
+      <li><strong>Compare each app with its category.</strong> Write down for each app: which category from figure 2 it replaces, which role at Merwede or Linge would work with it, what you see on the screen (three things), in which format the app saves or exports, and which retyping point from step 3 this app could make smaller. Look up the status of the app on the roadmap (open-aec.com/roadmap/) and add it.</li>
+      <li><strong>Explain lock-in in five sentences.</strong> The managing director of Linge asks: "What is this lock-in, and why should I care about it?" Write an answer of exactly five sentences, without jargon or with jargon you explain straight away. Use an example from his own company. Do not name brands.</li>
+      <li><strong>Read it back and hand it in.</strong> Check that you have not used brand names of commercial construction software anywhere. Keep everything in one document and hand it in to your mentor.</li>
+    </ol>
+  </div>
+  <div class="cu-check" data-check="consultant-software-in-de-bouw">
+    <label><input type="checkbox"><span>I have made a software map of Ingenieursbureau Merwede with five columns.</span></label>
+    <label><input type="checkbox"><span>I have made a software map of Bouwbedrijf Linge, including the tradespeople.</span></label>
+    <label><input type="checkbox"><span>I have drawn the islands with at least five numbered retyping points and an explanation for each number.</span></label>
+    <label><input type="checkbox"><span>I have made a licence estimate, with total, amount per employee and five years, labelled as an example.</span></label>
+    <label><input type="checkbox"><span>I have opened three Studio apps in the browser and done a real action in each app.</span></label>
+    <label><input type="checkbox"><span>I have compared each app with its category, with role, screen description, format, retyping point and status.</span></label>
+    <label><input type="checkbox"><span>I have explained in five sentences what lock-in is, with an example from the company.</span></label>
+    <label><input type="checkbox"><span>I have checked that there are no brand names of commercial construction software in my document.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Extra: a three-step plan</h3>
+    <p>Make a three-step plan for Bouwbedrijf Linge to make the islands smaller. Start with the step where the gain is quickly visible and the locks are weakest. For each step write down which category of software it concerns, which Studio app or which part of the SuperCloud fits, which retyping points from your drawing disappear, and which people in the company will work with it first. Explain in two sentences why you choose this order. You do not need to set anything up yet: this is a first sketch you will work out further on day 17.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Terms</span> Glossary</h2>
+  <dl class="cu-terms">
+    <dt>Software category</dt><dd>A group of programs that do the same kind of work, such as drawing, calculating or estimating. You speak in categories, not in brands.</dd>
+    <dt>Specialist software</dt><dd>Software for the work of one or a few disciplines, such as a calculation program for the structural engineer or an estimating program for the estimator.</dd>
+    <dt>Drawing package (CAD)</dt><dd>Software for making drawings in 2D and sometimes 3D, with lines, dimensions, text and layers.</dd>
+    <dt>BIM package</dt><dd>Software for designing a building as a 3D model in which every element knows what it is and which properties it has.</dd>
+    <dt>Viewer</dt><dd>A program for looking at models or drawings, not for making them.</dd>
+    <dt>Estimating program</dt><dd>Software in which the estimator divides the work into items with a quantity, a unit and a price.</dd>
+    <dt>Site app</dt><dd>An app on a tablet or phone for photos, daily reports, snagging items and inspections on the building site.</dd>
+    <dt>Facility management system</dt><dd>Software in which an owner keeps track of his buildings, components, maintenance schedule and reports.</dd>
+    <dt>ERP</dt><dd>Enterprise resource planning: one system in which all business processes come together, from quote and hours to purchasing, invoices and accounting.</dd>
+    <dt>Shadow IT</dt><dd>Software employees use themselves out of the company's sight, usually because the official software does not do something well.</dd>
+    <dt>Licence</dt><dd>The permission to use software, with the terms that come with it.</dd>
+    <dt>Perpetual licence</dt><dd>A licence you buy once and with which you may use that version forever, often with a yearly amount for maintenance.</dd>
+    <dt>Subscription</dt><dd>Paying per month or per year to use software. If you stop paying, the program stops.</dd>
+    <dt>Seat</dt><dd>One licence for one user. Every user of the program needs their own seat.</dd>
+    <dt>Module</dt><dd>A separate extension of a software package that has to be bought separately.</dd>
+    <dt>Total cost of ownership</dt><dd>All the costs of software together: licences, management, computers, training and the hours lost to retyping and searching.</dd>
+    <dt>Closed format</dt><dd>A file format of which only the supplier knows exactly how it is put together, so that only his program can read it fully.</dd>
+    <dt>Exporting</dt><dd>Writing data out of a program in another format. Information is often lost in the process.</dd>
+    <dt>Vendor lock-in</dt><dd>The situation in which a company can no longer leave a supplier, because switching is too expensive or too risky.</dd>
+    <dt>Island of data</dt><dd>A program with its own storage and its own format, from which data does not flow to other programs by itself.</dd>
+    <dt>Retyping</dt><dd>Copying data by hand from one program to another, with a chance of errors and outdated copies.</dd>
+    <dt>Link</dt><dd>A connection between two programs, often through an API, so that data goes automatically from one to the other.</dd>
+    <dt>Open standard</dt><dd>A file format that is publicly described, so that anyone can make software that reads and writes it.</dd>
+    <dt>IFC</dt><dd>Industry Foundation Classes: the open standard for exchanging building models, with the meaning and properties of each element.</dd>
+    <dt>BCF</dt><dd>BIM Collaboration Format: the open standard for comments on a model, with location, camera position and the elements involved.</dd>
+    <dt>IFCX</dt><dd>The open data format of OpenAEC, based on IFC 4.3, which can also hold 2D drawings, map data, calculations and annotations.</dd>
+    <dt>Open source</dt><dd>Software whose source code is public, with a licence that allows use, changes and sharing.</dd>
+    <dt>Studio app</dt><dd>An open-source OpenAEC app for one kind of work, such as Open PDF Studio for drawings or Open Planner Studio for schedules.</dd>
+    <dt>SuperCloud</dt><dd>The OpenAEC online working environment in which all apps come together, with one account and IFCX as the shared language.</dd>
+  </dl>
+</article>
+<!--examen-->
+<fieldset class="pq-q" data-answer="b">
+  <legend>1. Why do you, as an OpenAEC consultant, speak about kinds of software instead of product names?</legend>
+  <label><input type="radio" name="software-in-de-bouw-1" value="a"><span>Because product names in construction keep changing and nobody knows them.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-1" value="b"><span>Because it is a fixed agreement, it keeps your documents neutral and a client's need does not depend on the brand.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-1" value="c"><span>Because it is illegal to mention brand names in advice.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-1" value="d"><span>Because clients themselves do not know which programs they use.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>2. Which party mainly uses software to calculate how heavy beams, columns and foundations need to be?</legend>
+  <label><input type="radio" name="software-in-de-bouw-2" value="a"><span>The building physicist.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-2" value="b"><span>The estimator.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-2" value="c"><span>The architect.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-2" value="d"><span>The structural engineer.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>3. What does a contractor's estimator do with his software?</legend>
+  <label><input type="radio" name="software-in-de-bouw-3" value="a"><span>He makes an estimate with items, quantities and prices, and often measures the quantities on the drawings.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-3" value="b"><span>He makes the bar chart schedule of the project.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-3" value="c"><span>He records snagging items on the building site.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-3" value="d"><span>He pays the suppliers' bills.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>4. Which layer of software does almost everyone in a construction company use every day?</legend>
+  <label><input type="radio" name="software-in-de-bouw-4" value="a"><span>Specialist software, such as the BIM package.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-4" value="b"><span>The calculation software for energy and installations.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-4" value="c"><span>The basics: email, calendar, documents, spreadsheets and file sharing.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-4" value="d"><span>The planning program.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>5. What is the difference between a perpetual licence and a subscription?</legend>
+  <label><input type="radio" name="software-in-de-bouw-5" value="a"><span>A perpetual licence is free, a subscription is not.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-5" value="b"><span>You buy a perpetual licence once for a version; with a subscription you keep paying and the program stops when you stop paying.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-5" value="c"><span>A subscription applies to the whole company, a perpetual licence to one person.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-5" value="d"><span>There is no difference; they are two words for the same thing.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>6. In the example of the engineering firm of 20 people: which item costs the most per year?</legend>
+  <label><input type="radio" name="software-in-de-bouw-6" value="a"><span>The BIM and drawing package, because each seat is expensive.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-6" value="b"><span>The office software, because everyone uses it.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-6" value="c"><span>The planning program.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-6" value="d"><span>Sharing and sending files.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>7. What is a closed format?</legend>
+  <label><input type="radio" name="software-in-de-bouw-7" value="a"><span>A file protected with a password.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-7" value="b"><span>A file that can no longer be changed, such as a final PDF.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-7" value="c"><span>A format that only works on Windows.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-7" value="d"><span>A format of which only the supplier knows exactly how it is put together, so that only his program can read it fully.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>8. What is vendor lock-in?</legend>
+  <label><input type="radio" name="software-in-de-bouw-8" value="a"><span>A security measure that stops unauthorised people from using the program.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-8" value="b"><span>A discount you get if you stay with a supplier for several years.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-8" value="c"><span>The situation in which a company can no longer leave a supplier, because switching is too expensive or too risky.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-8" value="d"><span>Locking a file so that two people cannot edit it at the same time.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>9. In the lesson you saw four locks of lock-in. Which of these is not a lock, but actually a key?</legend>
+  <label><input type="radio" name="software-in-de-bouw-9" value="a"><span>An open standard for the data.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-9" value="b"><span>Years of work in the format of one supplier.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-9" value="c"><span>Employees who only know this one program.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-9" value="d"><span>A multi-year subscription with a long notice period.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>10. What do we mean by islands of data?</legend>
+  <label><input type="radio" name="software-in-de-bouw-10" value="a"><span>Servers in different places in Europe.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-10" value="b"><span>Programs with their own storage and their own format, from which data does not flow to other programs by itself.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-10" value="c"><span>Backups kept on a separate drive.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-10" value="d"><span>Project folders only the project manager can access.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>11. Why is retyping between programs a problem?</legend>
+  <label><input type="radio" name="software-in-de-bouw-11" value="a"><span>Because it breaks the AVG (the Dutch name for the GDPR).</span></label>
+  <label><input type="radio" name="software-in-de-bouw-11" value="b"><span>Because the licence of most programs forbids it.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-11" value="c"><span>Because it takes time, causes typing errors and makes copies that do not change along when the original changes.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-11" value="d"><span>Because it makes the computer slower.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>12. What do you use BCF for?</legend>
+  <label><input type="radio" name="software-in-de-bouw-12" value="a"><span>To exchange an estimate between the estimator and the client.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-12" value="b"><span>To share a schedule with subcontractors.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-12" value="c"><span>To send drawings as PDF.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-12" value="d"><span>To exchange comments on a model, with the location, the camera position and the elements involved.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>13. What is the difference between an open standard and open source?</legend>
+  <label><input type="radio" name="software-in-de-bouw-13" value="a"><span>There is no difference; both mean that software is free.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-13" value="b"><span>An open standard is about the file format being publicly described; open source is about the source code of the software being public.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-13" value="c"><span>An open standard is for infrastructure, open source for buildings.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-13" value="d"><span>Open source is about files, an open standard about the software.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>14. What does IFCX add to ordinary IFC?</legend>
+  <label><input type="radio" name="software-in-de-bouw-14" value="a"><span>Besides the 3D model also 2D drawings, map data, calculations and annotations, so that apps speak one shared language.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-14" value="b"><span>A lock, so that only OpenAEC apps can open the files.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-14" value="c"><span>A way to count licences.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-14" value="d"><span>Nothing; IFCX is just a new name for IFC.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>15. How does OpenAEC tackle the fragmented software landscape?</legend>
+  <label><input type="radio" name="software-in-de-bouw-15" value="a"><span>With one big program that does all the tasks of all parties in one screen.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-15" value="b"><span>By building links between all existing commercial packages.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-15" value="c"><span>By selling cheaper licences for existing programs.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-15" value="d"><span>With open-source Studio apps per kind of software, open formats with IFCX as the shared language, and one workplace with one account in the SuperCloud.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>16. A contractor starts working with OpenAEC apps, but his architect keeps using a closed BIM package. What is true?</legend>
+  <label><input type="radio" name="software-in-de-bouw-16" value="a"><span>Working together is then no longer possible; the architect has to switch too.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-16" value="b"><span>The contractor has to have all the architect's drawings redrawn.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-16" value="c"><span>They can keep working together by exchanging data in open or common formats, such as IFC, DWG or DXF and PDF.</span></label>
+  <label><input type="radio" name="software-in-de-bouw-16" value="d"><span>The contractor has to buy a licence for the architect's BIM package.</span></label>
+</fieldset>
+<div class="ex-open"><label for="software-in-de-bouw-open-1">17. An engineering firm draws in a BIM package, calculates in three separate calculation programs and keeps track of hours in a spreadsheet. Describe two places where data is retyped. For each place explain who does it and what can go wrong when a new version of the drawing arrives.</label><textarea id="software-in-de-bouw-open-1" name="software-in-de-bouw-open-1"></textarea></div>
+<div class="ex-open"><label for="software-in-de-bouw-open-2">18. The managing director of a construction company asks you: "What is lock-in, and why should I care about it?" Explain it in your own words, with at least two of the four locks from the lesson and an example from his company. Also tell him how open standards and open source help.</label><textarea id="software-in-de-bouw-open-2" name="software-in-de-bouw-open-2"></textarea></div>
+<div class="ex-open"><label for="software-in-de-bouw-open-3">19. A client says: "We already have a good program for every job. Why would we move to one workplace?" Explain the difference between separate programs and one workplace with a shared open language. Where would you start with this client, and why there?</label><textarea id="software-in-de-bouw-open-3" name="software-in-de-bouw-open-3"></textarea></div>

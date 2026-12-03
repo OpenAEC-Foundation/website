@@ -72,7 +72,7 @@
       foraFrappe: 'ERPNext en Frappe Framework',
       foraBlender: 'De grote community van Blender-gebruikers',
       badgesKop: 'Badges via de Academy',
-      badgesUitleg: 'Rond je een cursus van de OpenAEC Academy af met een examen, dan krijg je een badge op je profiel. Met een verzameling badges word je allround kennisgoeroe.',
+      badgesUitleg: 'Rond je een week van een Academy-opleiding af en keurt een assessor je examens goed, dan krijg je een badge. Een certificaat geeft een schild, de hele opleiding een gouden schild. Ze staan bij je naam op het forum.',
       binnenkort: 'Binnenkort',
       naarAcademy: 'Naar de Academy',
       verlopen: 'Je bent uitgelogd. Log opnieuw in.',
@@ -161,7 +161,7 @@
       foraFrappe: 'ERPNext and Frappe Framework',
       foraBlender: 'The large community of Blender users',
       badgesKop: 'Badges through the Academy',
-      badgesUitleg: 'Finish a course of the OpenAEC Academy with an exam and you get a badge on your profile. Collect enough badges and you become an all-round expert.',
+      badgesUitleg: 'Finish a week of an Academy course and have your exams approved by an assessor, and you get a badge. A certificate earns a shield, the whole course a gold one. They show next to your name on the forum.',
       binnenkort: 'Coming soon',
       naarAcademy: 'Go to the Academy',
       verlopen: 'You have been logged out. Please log in again.',
@@ -250,7 +250,7 @@
       foraFrappe: 'ERPNext et Frappe Framework',
       foraBlender: 'La grande communauté des utilisateurs de Blender',
       badgesKop: 'Des badges via l’Academy',
-      badgesUitleg: 'Terminez un cours de l’OpenAEC Academy par un examen et vous obtenez un badge sur votre profil. Avec assez de badges, vous devenez un expert polyvalent.',
+      badgesUitleg: 'Terminez une semaine d’une formation de l’Academy et faites valider vos examens par un évaluateur : vous recevez un badge. Un certificat donne un écusson, la formation complète un écusson doré. Ils apparaissent à côté de votre nom sur le forum.',
       binnenkort: 'Bientôt',
       naarAcademy: 'Vers l’Academy',
       verlopen: 'Vous avez été déconnecté. Reconnectez-vous.',
@@ -339,7 +339,7 @@
       foraFrappe: 'ERPNext ve Frappe Framework',
       foraBlender: 'Blender kullanıcılarının büyük topluluğu',
       badgesKop: 'Academy ile rozetler',
-      badgesUitleg: 'OpenAEC Academy\'de bir kursu sınavla bitirin, profilinize bir rozet eklensin. Yeterince rozet toplayan çok yönlü bir uzman olur.',
+      badgesUitleg: 'Bir Academy eğitiminin bir haftasını bitirip sınavlarınızı bir değerlendiriciye onaylatın, bir rozet kazanın. Bir sertifika bir kalkan, eğitimin tamamı altın bir kalkan getirir. Forumda adınızın yanında görünürler.',
       binnenkort: 'Yakında',
       naarAcademy: 'Academy\'ye git',
       verlopen: 'Oturumunuz kapandı. Lütfen tekrar giriş yapın.',
@@ -428,7 +428,7 @@
       foraFrappe: 'ERPNext y Frappe Framework',
       foraBlender: 'La gran comunidad de usuarios de Blender',
       badgesKop: 'Insignias a través de la Academy',
-      badgesUitleg: 'Termina un curso de la OpenAEC Academy con un examen y obtienes una insignia en tu perfil. Con suficientes insignias te conviertes en un experto integral.',
+      badgesUitleg: 'Termina una semana de una formación de la Academy y consigue que un evaluador apruebe tus exámenes: obtienes una insignia. Un certificado da un escudo y la formación completa un escudo dorado. Aparecen junto a tu nombre en el foro.',
       binnenkort: 'Próximamente',
       naarAcademy: 'Ir a la Academy',
       verlopen: 'Se ha cerrado tu sesión. Vuelve a iniciarla.',
@@ -517,7 +517,7 @@
       foraFrappe: 'ERPNext und Frappe Framework',
       foraBlender: 'Die große Community der Blender-Nutzer',
       badgesKop: 'Badges über die Academy',
-      badgesUitleg: 'Schließen Sie einen Kurs der OpenAEC Academy mit einer Prüfung ab, erhalten Sie ein Badge in Ihrem Profil. Mit genügend Badges werden Sie zum Allround-Experten.',
+      badgesUitleg: 'Schließen Sie eine Woche einer Academy-Ausbildung ab und lassen Sie Ihre Prüfungen von einem Prüfer bestätigen, dann erhalten Sie ein Badge. Ein Zertifikat bringt ein Schild, die ganze Ausbildung ein goldenes. Sie stehen im Forum neben Ihrem Namen.',
       binnenkort: 'Demnächst',
       naarAcademy: 'Zur Academy',
       verlopen: 'Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.',
@@ -692,7 +692,14 @@
     var naam = /^[a-z0-9]{6,20}$/.test(a.id || '') ? '<a class="fo-auteur-link" href="#/lid/' + a.id + '">' + esc(a.naam) + '</a>' : esc(a.naam);
     return '<span class="fo-auteur">' + naam + (a.team ? ' <span class="fo-team">' + esc(t('team')) + '</span>' : '') +
       beroepenVan(a).map(function (b) { return ' <i class="fo-beroep fo-beroep-lid">' + esc(beroepNaam(b)) + '</i>'; }).join('') +
-      (a.github ? ' <span class="fo-gh">GitHub</span>' : '') + '</span>';
+      (a.github ? ' <span class="fo-gh">GitHub</span>' : '') + badgeRij(a.badges) + '</span>';
+  }
+
+  // De badges van de Academy (academy/badges.js): klein achter een naam, groot op een profiel.
+  function badgeRij(badges) { return window.AcademyBadges && (badges || []).length ? window.AcademyBadges.rij(badges, taal(), 3) : ''; }
+  function badgeKast(badges) {
+    return window.AcademyBadges && (badges || []).length
+      ? '<div class="fo-profiel-badges"><h3>' + esc(t('badgesKop')) + '</h3>' + window.AcademyBadges.kast(badges, taal()) + '</div>' : '';
   }
 
   // ── Sessie (OAuth met PKCE) ─────────────────────────────────────────────
@@ -1161,8 +1168,8 @@
     }).join('');
     return '<div class="fo-onder' + (TOON_SUPERCLOUD ? '' : ' fo-onder-twee') + '">' +
       '<section class="fo-kaart"><h3>' + esc(t('foraKop')) + '</h3><p>' + esc(t('foraUitleg')) + '</p><ul class="fo-fora">' + fora + '</ul></section>' +
-      '<section class="fo-kaart fo-badges"><h3>' + esc(t('badgesKop')) + ' <span class="fo-label">' + esc(t('binnenkort')) + '</span></h3><p>' + esc(t('badgesUitleg')) + '</p>' +
-      '<div class="fo-badgerij" aria-hidden="true"><span class="fo-badge">IFC</span><span class="fo-badge">PDF</span><span class="fo-badge">CAD</span><span class="fo-badge fo-badge-goud">★</span></div>' +
+      '<section class="fo-kaart fo-badges"><h3>' + esc(t('badgesKop')) + '</h3><p>' + esc(t('badgesUitleg')) + '</p>' +
+      (window.AcademyBadges ? '<div class="fo-badgerij" aria-hidden="true">' + [{ soort: 'week', week: 1 }, { soort: 'week', week: 2 }, { soort: 'certificaat', id: 'consultant-erpnext' }, { soort: 'opleiding' }].map(function (b) { return window.AcademyBadges.svg(b, 34); }).join('') + '</div>' : '') +
       '<a class="fo-meer-link" href="/academy/">' + esc(t('naarAcademy')) + ' →</a>' +
       '<p class="fo-klein fo-regels-link"><a href="#/regels">' + esc(t('regelsKop')) + '</a></p></section>' +
       (!TOON_SUPERCLOUD ? '' : '<section class="fo-kaart fo-upsell"><h3>' + esc(t('upsellKop')) + '</h3><p>' + esc(t('upsell')) + '</p>' +
@@ -1641,7 +1648,7 @@
       '<button type="button" class="btn btn-secondary fo-knop" id="fo-foto-kies">' + esc(t('fotoKiezen')) + '</button>' +
       '<input type="file" id="fo-foto" accept="image/png,image/jpeg,image/gif,image/webp" hidden>' +
       (p.foto ? '<button type="button" class="btn btn-ghost fo-knop" id="fo-foto-weg">' + esc(t('fotoWeg')) + '</button>' : '') +
-      knop(t('uitloggen'), 'uitloggen', 'btn-ghost') + '</p></section>' +
+      knop(t('uitloggen'), 'uitloggen', 'btn-ghost') + '</p>' + badgeKast(p.badges) + '</section>' +
       profielFormulier(p) +
       '<section class="fo-paneel fo-profiel-lijst"><div class="fo-paneel-kop"><span>' + esc(t('mijnOnderwerpen')) + '</span></div>' +
       '<ul class="fo-rijen">' + (rijen || '<li class="fo-leeg">' + esc(t('geenEigen')) + '</li>') + '</ul></section>' +
@@ -1727,7 +1734,7 @@
       (links ? '<p class="fo-lid-links">' + links + '</p>' : '') +
       '<dl class="fo-cijfers"><div><dt>' + esc(t('lidSinds')) + '</dt><dd>' + esc(isNaN(sinds) ? '' : sinds.toLocaleDateString(taal(), { year: 'numeric', month: 'long', day: 'numeric' })) + '</dd></div>' +
       '<div><dt>' + esc(t('onderwerpenKop')) + '</dt><dd>' + p.onderwerpen + '</dd></div>' +
-      '<div><dt>' + esc(t('reactiesKop')) + '</dt><dd>' + p.reacties + '</dd></div></dl></section>' +
+      '<div><dt>' + esc(t('reactiesKop')) + '</dt><dd>' + p.reacties + '</dd></div></dl>' + badgeKast(p.badges) + '</section>' +
       '<section class="fo-paneel fo-profiel-lijst"><div class="fo-paneel-kop"><span>' + esc(t('onderwerpenKop')) + '</span></div>' +
       '<ul class="fo-rijen">' + (rijen || '<li class="fo-leeg">' + esc(t('geenOnderwerpenLid')) + '</li>') + '</ul></section>' +
       '<section class="fo-paneel fo-profiel-lijst"><div class="fo-paneel-kop"><span>' + esc(t('reactiesKop')) + '</span></div>' +

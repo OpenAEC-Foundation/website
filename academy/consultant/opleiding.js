@@ -2,20 +2,64 @@
  * Academy: opleiding OpenAEC Consultant.
  * - Niveaus (basis, verdieping, expert) per les, onthouden in deze browser.
  * - Voorlezen van de les met de spraak van de browser.
- * - Examen: pas open als het vorige examen gehaald is, op volledig scherm,
- *   meerkeuzevragen worden nagekeken, open antwoorden zijn met de hand getypt
- *   (plakken staat uit) en gaan naar de begeleider.
- * De voortgang staat voorlopig alleen in deze browser (localStorage); later
- * komt die bij het OpenAEC-account.
+ * - Examen (eigen pagina): met het OpenAEC-account, op volledig scherm. Open
+ *   antwoorden zijn met de hand getypt (plakken staat uit). De cloud kijkt de
+ *   meerkeuzevragen na; een assessor beoordeelt de open antwoorden.
+ * - Check onderaan elk deel: meteen nagekeken; met een account komt de uitslag op de cloud (voortgang, geen cijfer).
+ * De stand van de cursist staat op de cloud (academy/account.js). Teksten in het Nederlands of Engels, naar <html lang>.
  */
 (function () {
   'use strict';
-  var KEY = 'academy-consultant';
   var LV_KEY = 'academy-consultant-niveau';
-
-  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-  function today() { return new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  var EN = (document.documentElement.lang || '').slice(0, 2) === 'en';
+  var BASE = EN ? '/en' : '';
+  var L = EN ? {
+    lees: 'Read aloud', stopLees: 'Stop reading',
+    alles: 'All ticked.', stappen: function (a, b) { return a + ' of the ' + b + ' steps ticked.'; },
+    ingeleverd: function (d, s, t) { return 'Handed in on ' + d + ': ' + s + ' of the ' + t + ' multiple-choice questions right.'; },
+    wacht: ' An assessor is now marking your open answers.',
+    gehaald: function (a) { return ' Passed' + (a ? ', marked by ' + a : '') + '.'; },
+    nietGehaald: ' Not passed yet.',
+    inloggen: 'Sign in with your OpenAEC account',
+    plakken: 'Pasting is not possible in the exam: type your answer yourself.',
+    verlaten: function (n) { return 'You left the exam screen (' + n + 'x). The assessor sees this.'; },
+    openKort: 'Answer every open question in a few sentences.',
+    bezig: 'Handing in…',
+    mislukt: function (m) { return 'Handing in failed: ' + m + ' Your answers are still here; please try again.'; },
+    logInExamen: 'Sign in with your OpenAEC account to take the exam.',
+    gaatOpen: 'Opens once you have handed in the exam of the previous day.',
+    nogNiet: 'Not done yet.', geenStand: 'Your progress could not be loaded.',
+    logInVoortgang: '<a href="/en/academy/mijn/">Sign in</a> to see your progress.',
+    status: { gehaald: 'Passed', wacht: 'With the assessor', opnieuw: 'Redo', nog: 'Not done yet' },
+    telling: function (g, t) { return g + ' of the ' + t + ' days passed. <a href="/en/academy/mijn/">Go to My training</a>'; },
+    kiesAlles: 'Answer every question first.',
+    ckUitslag: function (g, t) { return g + ' of the ' + t + ' right.' + (g === t ? ' Well done: this part is complete.' : ' Read the explanation, look back at the lesson and try again.'); },
+    ckBewaard: ' Saved in My training.', ckLogin: ' Sign in to keep your progress.',
+    ckGedaan: function (g, t) { return 'Check done: ' + g + ' of ' + t + ' right'; }
+  } : {
+    lees: 'Lees voor', stopLees: 'Stop met voorlezen',
+    alles: 'Alles afgevinkt.', stappen: function (a, b) { return a + ' van de ' + b + ' stappen afgevinkt.'; },
+    ingeleverd: function (d, s, t) { return 'Ingeleverd op ' + d + ': ' + s + ' van de ' + t + ' meerkeuzevragen goed.'; },
+    wacht: ' Een assessor kijkt nu je open antwoorden na.',
+    gehaald: function (a) { return ' Gehaald' + (a ? ', beoordeeld door ' + a : '') + '.'; },
+    nietGehaald: ' Nog niet gehaald.',
+    inloggen: 'Inloggen met je OpenAEC-account',
+    plakken: 'Plakken kan niet in het examen: typ je antwoord zelf.',
+    verlaten: function (n) { return 'Je hebt het examenscherm verlaten (' + n + 'x). Dit ziet de assessor.'; },
+    openKort: 'Beantwoord elke open vraag in een paar zinnen.',
+    bezig: 'Bezig met inleveren…',
+    mislukt: function (m) { return 'Inleveren lukte niet: ' + m + ' Je antwoorden staan er nog; probeer het opnieuw.'; },
+    logInExamen: 'Log in met je OpenAEC-account om het examen te maken.',
+    gaatOpen: 'Gaat open als je het examen van de vorige dag hebt ingeleverd.',
+    nogNiet: 'Nog niet gedaan.', geenStand: 'Je stand kon niet worden opgehaald.',
+    logInVoortgang: '<a href="/academy/mijn/">Log in</a> om je voortgang te zien.',
+    status: { gehaald: 'Gehaald', wacht: 'Bij de assessor', opnieuw: 'Opnieuw doen', nog: 'Nog niet gedaan' },
+    telling: function (g, t) { return g + ' van de ' + t + ' dagen gehaald. <a href="/academy/mijn/">Naar Mijn opleiding</a>'; },
+    kiesAlles: 'Beantwoord eerst elke vraag.',
+    ckUitslag: function (g, t) { return g + ' van de ' + t + ' goed.' + (g === t ? ' Mooi: dit deel is af.' : ' Lees de uitleg, kijk terug in de les en probeer het opnieuw.'); },
+    ckBewaard: ' Bewaard in Mijn opleiding.', ckLogin: ' Log in om je voortgang te bewaren.',
+    ckGedaan: function (g, t) { return 'Check gedaan: ' + g + ' van de ' + t + ' goed'; }
+  };
 
   /* ---------- Niveaus ---------- */
   var bar = document.querySelector('.lv-bar');
@@ -43,7 +87,7 @@
     var queue = [], idx = 0, reading = false, voice = null;
     function pickVoice() {
       var vs = synth.getVoices();
-      voice = vs.filter(function (v) { return /^nl(-|_)/i.test(v.lang); })[0] || null;
+      voice = vs.filter(function (v) { return (EN ? /^en(-|_)/i : /^nl(-|_)/i).test(v.lang); })[0] || null;
     }
     pickVoice();
     if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = pickVoice;
@@ -55,7 +99,7 @@
       });
     }
     // Uitspraak: afkortingen zo schrijven dat de Nederlandse stem ze goed zegt.
-    var SAY = [
+    var SAY = EN ? [] : [
       [/OpenAEC/g, 'Open A EE Cee'],
       [/\bAEC\b/g, 'A EE Cee'],
       [/\bIT\b/g, 'Itee']
@@ -69,7 +113,7 @@
     function stop() {
       reading = false; synth.cancel(); clearMark();
       readBtn.setAttribute('aria-pressed', 'false');
-      readBtn.querySelector('span').textContent = 'Lees voor';
+      readBtn.querySelector('span').textContent = L.lees;
     }
     function next() {
       if (!reading || idx >= queue.length) { stop(); return; }
@@ -79,7 +123,7 @@
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       var u = new SpeechSynthesisUtterance(speakable(el.textContent));
-      u.lang = 'nl-NL'; if (voice) u.voice = voice; u.rate = 1;
+      u.lang = EN ? 'en-GB' : 'nl-NL'; if (voice) u.voice = voice; u.rate = 1;
       u.onend = next; u.onerror = next;
       synth.speak(u);
     }
@@ -87,7 +131,7 @@
       if (reading) { stop(); return; }
       queue = collect(); idx = 0; reading = true;
       readBtn.setAttribute('aria-pressed', 'true');
-      readBtn.querySelector('span').textContent = 'Stop met voorlezen';
+      readBtn.querySelector('span').textContent = L.stopLees;
       next();
     });
     window.addEventListener('beforeunload', function () { synth.cancel(); });
@@ -104,7 +148,7 @@
     function update() {
       var on = inputs.map(function (inp, i) { return inp.checked ? i : -1; }).filter(function (i) { return i >= 0; });
       try { localStorage.setItem(key, JSON.stringify(on)); } catch (e) {}
-      if (score) score.textContent = on.length === inputs.length ? 'Alles afgevinkt.' : on.length + ' van de ' + inputs.length + ' stappen afgevinkt.';
+      if (score) score.textContent = on.length === inputs.length ? L.alles : L.stappen(on.length, inputs.length);
     }
     inputs.forEach(function (inp) { inp.addEventListener('change', update); });
     update();
@@ -119,48 +163,107 @@
     labels.forEach(function (l) { fs.insertBefore(l, anchor); });
   }
 
+  /* ---------- Stand van de cursist (op de cloud, via het OpenAEC-account) ---------- */
+  var OPLEIDING = 'consultant';
+  var A = window.Academy;
+  var standBelofte = null;
+  function haalStand() {
+    if (!A || !A.ingelogd()) return Promise.resolve(null);
+    standBelofte = standBelofte || A.api('stand', { opleiding: OPLEIDING }).catch(function (e) {
+      if (e.status === 401) return null;
+      throw e;
+    });
+    return standBelofte;
+  }
+  function dagUit(stand, slug) {
+    return stand ? stand.dagen.filter(function (d) { return d.slug === slug; })[0] || null : null;
+  }
+  function uitslag(d) {
+    var l = d && d.laatste;
+    if (!l) return '';
+    var basis = L.ingeleverd(A.datum(l.ingeleverd), l.score, l.totaal);
+    if (l.status === 'Wacht op assessor') return basis + L.wacht;
+    if (l.status === 'Voldoende') return basis + L.gehaald(l.assessor);
+    return basis + L.nietGehaald;
+  }
+  function knopInloggen(tekst) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-primary';
+    b.textContent = tekst || L.inloggen;
+    b.addEventListener('click', function () { A.login(location.pathname); });
+    return b;
+  }
+
   /* ---------- Examen ---------- */
   document.querySelectorAll('.ex[data-exam]').forEach(function (ex) {
     var id = ex.dataset.exam;
-    var prev = ex.dataset.prev || '';
-    var pass = parseFloat(ex.dataset.pass || '0.75');
+    var login = ex.querySelector('.ex-login');
     var lock = ex.querySelector('.ex-locked');
     var start = ex.querySelector('.ex-start');
     var form = ex.querySelector('form.ex-form');
     var done = ex.querySelector('.ex-done');
     var warn = ex.querySelector('.ex-warn');
-    var nameIn = ex.querySelector('.ex-start input');
-    var incidents = 0, running = false;
+    var result = done && done.querySelector('[data-result]');
+    var feedback = done && done.querySelector('[data-feedback]');
+    var retry = ex.querySelector('[data-retry]');
+    var incidents = 0, running = false, gestart = null;
 
     ex.querySelectorAll('.pq-q').forEach(shuffle);
     ex.querySelectorAll('textarea').forEach(function (ta) {
       ta.setAttribute('autocomplete', 'off'); ta.setAttribute('spellcheck', 'false');
       ['paste', 'drop'].forEach(function (evName) {
-        ta.addEventListener(evName, function (e) { e.preventDefault(); if (warn) warn.textContent = 'Plakken kan niet in het examen: typ je antwoord zelf.'; });
+        ta.addEventListener(evName, function (e) { e.preventDefault(); if (warn) warn.textContent = L.plakken; });
       });
     });
 
-    function render() {
-      var s = load();
-      var open = !prev || (s[prev] && s[prev].passed);
-      if (lock) {
-        lock.hidden = !!open;
+    function toonAlleen(el) {
+      [login, lock, start, form, done].forEach(function (x) { if (x) x.hidden = x !== el; });
+    }
+
+    function render(stand) {
+      if (!A || !A.ingelogd() || !stand) { toonAlleen(login); return; }
+      var d = dagUit(stand, id);
+      if (!d) { toonAlleen(lock); return; }
+      if (d.gehaald || d.wacht || (d.laatste && !d.examen_open)) {
+        toonAlleen(done);
+        result.textContent = uitslag(d);
+        feedback.hidden = !(d.laatste && d.laatste.feedback);
+        if (d.laatste && d.laatste.feedback) feedback.querySelector('p').textContent = d.laatste.feedback;
+        if (retry) retry.hidden = !d.examen_open;
+        return;
       }
-      if (start) start.hidden = !open || running;
-      if (nameIn && s.naam && !nameIn.value) nameIn.value = s.naam;
-      if (done && s[id] && !running) {
-        done.hidden = false;
-        done.querySelector('[data-result]').textContent = 'Gemaakt op ' + s[id].date + ': ' + s[id].score + ' van de ' + s[id].total + ' meerkeuzevragen goed. ' +
-          (s[id].passed ? 'Gehaald.' : 'Nog niet gehaald: lees de les nog eens en doe het examen opnieuw.') +
-          (s[id].incidents ? ' Tijdens het examen is ' + s[id].incidents + ' keer het volledige scherm verlaten.' : '');
+      if (!d.examen_open) { toonAlleen(lock); return; }
+      if (d.laatste) {
+        toonAlleen(done);
+        result.textContent = uitslag(d);
+        feedback.hidden = !d.laatste.feedback;
+        if (d.laatste.feedback) feedback.querySelector('p').textContent = d.laatste.feedback;
+        if (retry) retry.hidden = false;
+        return;
       }
+      toonAlleen(start);
+    }
+
+    function laad() {
+      standBelofte = null;
+      haalStand().then(render).catch(function (e) {
+        toonAlleen(login);
+        var m = login && login.querySelector('[data-melding]');
+        if (m) m.textContent = e.message;
+      });
+    }
+
+    if (login) {
+      var plek = login.querySelector('[data-login]');
+      if (plek && A) plek.appendChild(knopInloggen());
     }
 
     function onLeave() {
       if (!running) return;
       if (!document.fullscreenElement || document.hidden) {
         incidents++;
-        if (warn) warn.textContent = 'Je hebt het examenscherm verlaten (' + incidents + 'x). Dit wordt gemeld aan de begeleider.';
+        if (warn) warn.textContent = L.verlaten(incidents);
       }
     }
     document.addEventListener('fullscreenchange', onLeave);
@@ -168,12 +271,9 @@
 
     var startBtn = start && start.querySelector('button');
     if (startBtn) startBtn.addEventListener('click', function () {
-      var name = nameIn ? nameIn.value.trim() : '';
-      if (!name) { nameIn.focus(); return; }
-      var s = load(); s.naam = name; save(s);
-      running = true; incidents = 0;
-      start.hidden = true; if (done) done.hidden = true;
-      form.hidden = false; form.reset();
+      running = true; incidents = 0; gestart = new Date().toISOString();
+      toonAlleen(form);
+      form.reset();
       if (warn) warn.textContent = '';
       if (ex.requestFullscreen) ex.requestFullscreen().catch(function () {});
       ex.scrollTop = 0;
@@ -181,72 +281,131 @@
 
     if (form) form.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var qs = Array.prototype.slice.call(form.querySelectorAll('.pq-q'));
       var empty = Array.prototype.slice.call(form.querySelectorAll('.ex-open textarea')).filter(function (t) { return t.value.trim().length < 20; });
-      if (empty.length) { empty[0].focus(); if (warn) warn.textContent = 'Beantwoord elke open vraag in een paar zinnen.'; return; }
-      var good = 0;
-      qs.forEach(function (q) { var p = q.querySelector('input:checked'); if (p && p.value === q.dataset.answer) good++; });
-      var passed = good / qs.length >= pass;
-      var open = Array.prototype.slice.call(form.querySelectorAll('.ex-open')).map(function (o) {
-        return { vraag: o.querySelector('label').textContent.trim(), antwoord: o.querySelector('textarea').value.trim() };
+      if (empty.length) { empty[0].focus(); if (warn) warn.textContent = L.openKort; return; }
+      var keuzes = Array.prototype.map.call(form.querySelectorAll('.pq-q'), function (q) {
+        var p = q.querySelector('input:checked'); return p ? p.value : '';
       });
-      var s = load();
-      var keep = s[id] && s[id].passed;
-      s[id] = { score: good, total: qs.length, passed: passed || !!keep, date: today(), incidents: incidents, open: open };
-      save(s);
-      running = false;
-      form.hidden = true;
-      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
-      render();
-      document.dispatchEvent(new CustomEvent('opleiding:update'));
-      if (done) done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var open = Array.prototype.map.call(form.querySelectorAll('.ex-open textarea'), function (t) { return t.value.trim(); });
+      var knop = form.querySelector('button[type=submit]');
+      knop.disabled = true;
+      if (warn) warn.textContent = L.bezig;
+      A.api('lever_in', {
+        opleiding: OPLEIDING, dag: id, meerkeuze: JSON.stringify(keuzes), open: JSON.stringify(open),
+        incidenten: incidents, gestart: gestart
+      }, true).then(function () {
+        running = false;
+        if (warn) warn.textContent = '';
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        laad();
+        if (done) done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }).catch(function (e) {
+        // Inleveren mislukt: het examen blijft staan, zodat niets verloren gaat.
+        if (warn) warn.textContent = L.mislukt(e.message);
+      }).finally(function () { knop.disabled = false; });
     });
 
-    var dl = ex.querySelector('[data-download]');
-    if (dl) dl.addEventListener('click', function () {
-      var s = load(), r = s[id]; if (!r) return;
-      var txt = 'Examen ' + (document.title.split(' — ')[0]) + '\nNaam: ' + (s.naam || '') + '\nDatum: ' + r.date + '\nMeerkeuze: ' + r.score + ' van ' + r.total + '\nScherm verlaten: ' + (r.incidents || 0) + 'x\n\n';
-      (r.open || []).forEach(function (o, i) { txt += (i + 1) + '. ' + o.vraag + '\n' + o.antwoord + '\n\n'; });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
-      a.download = 'examen-' + id + '-' + (s.naam || 'cursist').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.txt';
-      a.click();
-    });
-
-    var retry = ex.querySelector('[data-retry]');
     if (retry) retry.addEventListener('click', function () {
-      if (done) done.hidden = true;
-      if (start) { start.hidden = false; start.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      toonAlleen(start);
+      start.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
-    if (form) form.hidden = true;
-    render();
-    if (done && !done.hidden && start) start.hidden = true;
+    laad();
+  });
+
+  /* ---------- Check onderaan elk deel ---------- */
+  // Meteen nagekeken in de browser: de check is om te oefenen, niet om te beoordelen. Met een account gaat de uitslag
+  // naar de cloud (check_af), zodat Mijn opleiding laat zien welke delen af zijn.
+  var checks = document.querySelectorAll('.ck[data-check]');
+  function zetCheckStatus(deel, tekst) {
+    var li = document.querySelector('.lk-toets [data-ck-status="' + deel + '"]');
+    if (li) { li.textContent = tekst; li.classList.add('is-goed'); }
+  }
+  checks.forEach(function (ck) {
+    var vragen = Array.prototype.slice.call(ck.querySelectorAll('.ck-q'));
+    var kijk = ck.querySelector('[data-ck-kijk]'), opnieuw = ck.querySelector('[data-ck-opnieuw]');
+    var uit = ck.querySelector('[data-ck-uitslag]');
+    vragen.forEach(shuffle);
+    function wis() {
+      vragen.forEach(function (q) {
+        q.classList.remove('is-right', 'is-wrong');
+        q.querySelectorAll('label').forEach(function (l) { l.classList.remove('is-answer'); });
+        q.querySelectorAll('input').forEach(function (i) { i.checked = false; i.disabled = false; });
+        var u = q.querySelector('.ck-uitleg'); if (u) u.hidden = true;
+      });
+      uit.textContent = ''; uit.classList.remove('is-pass');
+      kijk.hidden = false; opnieuw.hidden = true;
+    }
+    kijk.addEventListener('click', function () {
+      var leeg = vragen.filter(function (q) { return !q.querySelector('input:checked'); });
+      if (leeg.length) { uit.textContent = L.kiesAlles; leeg[0].querySelector('input').focus(); return; }
+      var goed = 0;
+      vragen.forEach(function (q) {
+        var keuze = q.querySelector('input:checked').value, juist = q.dataset.answer;
+        var ok = keuze === juist; if (ok) goed++;
+        q.classList.add(ok ? 'is-right' : 'is-wrong');
+        q.querySelectorAll('input').forEach(function (i) {
+          i.disabled = true;
+          if (i.value === juist) i.closest('label').classList.add('is-answer');
+        });
+        var u = q.querySelector('.ck-uitleg'); if (u) u.hidden = false;
+      });
+      uit.textContent = L.ckUitslag(goed, vragen.length);
+      uit.classList.toggle('is-pass', goed === vragen.length);
+      kijk.hidden = true; opnieuw.hidden = false;
+      zetCheckStatus(ck.dataset.deel, L.ckGedaan(goed, vragen.length));
+      if (A && A.ingelogd()) {
+        A.api('check_af', { opleiding: OPLEIDING, dag: ck.dataset.check, deel: ck.dataset.deel, score: goed, totaal: vragen.length }, true)
+          .then(function () { uit.textContent += L.ckBewaard; })
+          .catch(function () {});
+      } else {
+        uit.textContent += L.ckLogin;
+      }
+    });
+    opnieuw.addEventListener('click', wis);
+  });
+  // Eerder gedane checks: de leskaart laat zien dat de check van dat deel al gedaan is.
+  if (checks.length) {
+    haalStand().then(function (stand) {
+      var d = dagUit(stand, checks[0].dataset.check);
+      if (!d || !d.checks) return;
+      Object.keys(d.checks).forEach(function (deel) {
+        var c = d.checks[deel];
+        zetCheckStatus(deel, L.ckGedaan(c.score, c.totaal));
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- Lespagina: stand van het examen ---------- */
+  document.querySelectorAll('[data-exam-card]').forEach(function (card) {
+    var st = card.querySelector('[data-exam-status]');
+    if (!st) return;
+    if (!A || !A.ingelogd()) { st.textContent = L.logInExamen; return; }
+    haalStand().then(function (stand) {
+      var d = dagUit(stand, card.dataset.examCard);
+      if (!d) { st.textContent = L.logInExamen; return; }
+      card.classList.toggle('is-done', d.gehaald);
+      if (d.laatste) st.textContent = uitslag(d);
+      else if (!d.examen_open) st.textContent = L.gaatOpen;
+      else st.textContent = L.nogNiet;
+    }).catch(function () { st.textContent = L.geenStand; });
   });
 
   /* ---------- Opleidingspagina: status per dag ---------- */
-  function renderRoute() {
-    var s = load();
-    document.querySelectorAll('.pr-step[data-step]').forEach(function (el) {
-      var st = s[el.dataset.step], lab = el.querySelector('.pr-status');
-      el.classList.toggle('is-done', !!(st && st.passed));
-      if (!lab || el.classList.contains('is-soon')) return;
-      lab.textContent = st ? (st.passed ? 'Gehaald · ' + st.score + '/' + st.total : 'Examen: ' + st.score + '/' + st.total) : 'Nog niet gedaan';
-    });
-    var count = document.querySelector('[data-route-count]');
-    if (count) {
-      var ids = Array.prototype.map.call(document.querySelectorAll('.pr-step[data-step]'), function (el) { return el.dataset.step; });
-      var n = ids.filter(function (x) { return s[x] && s[x].passed; }).length;
-      count.textContent = n + ' van de ' + ids.length + ' examens gehaald.';
-    }
+  var count = document.querySelector('[data-route-count]');
+  if (document.querySelector('.pr-step[data-step]')) {
+    haalStand().then(function (stand) {
+      if (!stand) {
+        if (count) count.innerHTML = L.logInVoortgang;
+        return;
+      }
+      document.querySelectorAll('.pr-step[data-step]').forEach(function (el) {
+        var d = dagUit(stand, el.dataset.step), lab = el.querySelector('.pr-status');
+        el.classList.toggle('is-done', !!(d && d.gehaald));
+        if (!lab || el.classList.contains('is-soon') || !d) return;
+        lab.textContent = d.gehaald ? L.status.gehaald : d.wacht ? L.status.wacht : d.laatste ? L.status.opnieuw : L.status.nog;
+      });
+      if (count) count.innerHTML = L.telling(stand.gehaald, stand.totaal);
+    }).catch(function () {});
   }
-  renderRoute();
-  document.addEventListener('opleiding:update', renderRoute);
-
-  var reset = document.querySelector('[data-route-reset]');
-  if (reset) reset.addEventListener('click', function () {
-    if (!window.confirm('Je voortgang in deze opleiding wissen? Dit kan niet ongedaan worden gemaakt.')) return;
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    renderRoute();
-  });
 })();

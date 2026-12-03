@@ -1,0 +1,812 @@
+<!--meta {
+  "slug": "hoe-een-bouwbedrijf-draait",
+  "title": "How a construction company runs",
+  "h1": "How a <span class=\"accent\">construction company</span> runs",
+  "lead": "How a contractor and an engineering firm run their business, from enquiry to payment: what information is created where, who needs it, and where things go wrong when systems are separate.",
+  "description": "Day 13 of the OpenAEC Consultant training: quotation, cost estimate, project number, hours, purchasing, invoices, bookkeeping, VAT, cost review and management information.",
+  "time": "One day: about 4 hours of reading and 2 hours of assignments",
+  "learn": "How a construction company and an engineering firm organise their work, goods and money, which documents are created along the way, and where information is entered twice or gets lost.",
+  "task": "You draw the flow of documents of one job from quotation to payment, make a simple cost review in a spreadsheet and map out which data is entered more than once.",
+  "next": "erp-en-erpnext"
+} -->
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Part 1</span> A company as a flow of information</h2>
+  <p class="cu-time">About 40 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain what business operations are and why a consultant needs to understand them",
+      "describe the three flows of work, goods and money and point out where they meet",
+      "name the documents of one job in the right order",
+      "apply the three questions to an item of data: where is it created, who needs it and where does it go wrong"
+    ],
+    "weten": [
+      "business operations",
+      "work",
+      "goods",
+      "money",
+      "document",
+      "record",
+      "chain of documents"
+    ],
+    "opdracht": "steps 1 and 2: draw the flow of documents and mark the handovers",
+    "check": [
+      {
+        "vraag": "What do we mean by business operations in this lesson?",
+        "keuzes": {
+          "a": "The work on the building site itself",
+          "b": "Making drawings and calculations",
+          "c": "How a company runs: getting work, knowing what something costs, paying people, ordering material and keeping an eye on profit",
+          "d": "The software a company uses"
+        },
+        "juist": "c",
+        "uitleg": "Business operations are everything a company does to keep running alongside the actual work. An ERP system is software for exactly those topics."
+      },
+      {
+        "vraag": "Which of the three flows is almost empty at Ingenieursbureau De Ligger?",
+        "keuzes": {
+          "a": "The work",
+          "b": "The goods",
+          "c": "The money",
+          "d": "None, all three are the same size"
+        },
+        "juist": "b",
+        "uitleg": "De Ligger buys no material for projects. There the work and the money are everything: the hours are both the work and the basis for the invoice."
+      },
+      {
+        "vraag": "What is a record?",
+        "keuzes": {
+          "a": "One recorded item in a database, such as one invoice or one time entry",
+          "b": "A binder with all the paper invoices of a year",
+          "c": "The highest amount ever booked on a project",
+          "d": "A recording of a site meeting"
+        },
+        "juist": "a",
+        "uitleg": "A record is one recorded item in a database. One invoice, one project or one time entry is each a record."
+      },
+      {
+        "vraag": "According to this lesson, which three questions do you ask about every piece of information?",
+        "keuzes": {
+          "a": "What does it cost, who pays for it and when is it finished?",
+          "b": "Which system is it in, which licence does it have and who supplies it?",
+          "c": "Who is the client, what is the project and what is the price?",
+          "d": "Where is it created, who needs it and where does it go wrong?"
+        },
+        "juist": "d",
+        "uitleg": "These three questions show you that information is usually created in one place but needed in three or four places. That is where good software pays off."
+      }
+    ]
+  } -->
+
+  <h3>1. Why a consultant needs to know this</h3>
+  <p>In week 1 you got to know construction: the parties, the phases and the work on the building site. On day 4 you looked inside an engineering firm, and on day 5 inside a contractor. At that point you mainly saw what those companies <em>make</em>: drawings, calculations, buildings. Today you look at something else: how such a company <em>runs</em>. How does it get work? How does it know what something costs? How are people paid, how is material ordered, and how does the managing director know whether the company is making a profit? We call this <strong>business operations</strong>.</p>
+  <p>For a consultant, this is the most important day of week 3. Tomorrow, on day 14, you learn what an ERP system is and you meet ERPNext. An ERP system is software for exactly today's topics: quotations, projects, hours, purchasing, invoices and bookkeeping. If you do not understand business operations, all you see in an ERP system is screens and buttons. If you do understand them, you see which screen belongs to which step in the company, and you can explain to a client why.</p>
+  <p>So today you do not learn to operate any software yet. Here and there you will see a screenshot, so you know what a quotation, a timesheet or a general ledger looks like in a system. But the question is always: what information is created where, who needs it, and where does it go wrong? Figures 1 and 2 show the two organisation charts you already know from day 4 and day 5.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-uitvoeringskant/organogram-aannemer.svg" alt="Organisation chart of a medium-sized contractor with management, estimating, purchasing, projects, administration and quality, health, safety and environment, and on the building site the site manager with foremen, tradespeople and subcontractors" width="1200" height="730" loading="lazy"><figcaption><strong>Figure 1.</strong> The organisation chart of a contractor, from day 5. Today you look at the boxes in the office: estimating, purchasing, projects and administration. That is where business operations happen.</figcaption></figure>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-ontwerpkant/organogram-ingenieursbureau.svg" alt="Organisation chart of a structural engineering firm with twenty people: management, project leaders, structural engineers, drafters and administration, and at the bottom three project teams with a project number" width="1200" height="710" loading="lazy"><figcaption><strong>Figure 2.</strong> The organisation chart of an engineering firm, from day 4. Here too there is management, there are project leaders and an administration, but no building site and hardly any purchasing.</figcaption></figure>
+  </div>
+
+  <h3>2. Two example companies</h3>
+  <p>Today we use two companies you already know. The first is <strong>Bouwbedrijf Rijnmond</strong>, the contractor. Rijnmond employs about 45 people: a managing director, an estimator, a buyer, project leaders, work planners such as Mehmet, site managers such as Kees, an administration team and a group of carpenters and bricklayers. Rijnmond is building the eight semi-detached houses in Ridderkerk. On day 6 you saw the first block of two houses, with a contract sum of 480,000 euros. Today we follow that block from enquiry to payment.</p>
+  <p>The second company is <strong>Ingenieursbureau De Ligger</strong>, the structural engineering firm with twenty people from day 4. De Ligger does the structural design of the same houses in Ridderkerk. Sanne, the structural engineer you followed for a day on day 4, works there. Where things work differently for De Ligger than for Rijnmond, we say so.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/twee-bedrijven.svg" alt="Bouwbedrijf Rijnmond and engineering firm De Ligger side by side: what they sell, their largest costs, how the money comes in, where the risk lies and their most important question" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 3.</strong> The two example companies side by side. Rijnmond sells a building and buys in a lot. De Ligger sells hours and knowledge, and its largest costs are salaries. But management asks the same questions: what does it cost, what does it earn and how are we doing?</figcaption></figure>
+  <p>The biggest difference is in what they sell. Rijnmond sells a building for a fixed price. Two thirds or more of that money goes on purchasing: bricks, concrete, window frames and subcontractors. De Ligger sells time and knowledge. Almost all its costs are salaries. That makes purchasing the most important process for Rijnmond, and recording and monitoring hours the most important one for De Ligger. But you will see that in other ways they are very alike: both make quotations, work in projects with a number, send invoices and want to know whether a project makes a profit.</p>
+
+  <h3>3. Three flows: work, goods and money</h3>
+  <p>A useful way to look at a company is as three flows that run through it. The first flow is the <strong>work</strong>: an enquiry becomes a quotation, the quotation becomes an order, the order is carried out and handed over. The second flow is the <strong>goods</strong>: material is ordered, delivered, received and used. The third flow is the <strong>money</strong>: invoices go out and come in, payments are made and received, and everything is booked. Look at figure 4.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/drie-stromen.svg" alt="Three flows in a construction company: work from enquiry to handover, goods from ordering to leftovers, money from purchase invoice to booking, with dotted lines where the flows meet" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 4.</strong> The three flows in a construction company. At the top the work, in the middle the goods, at the bottom the money. The grey dotted lines are the moments when one flow sets another in motion: an order means something has to be ordered from a supplier, a delivery means an invoice will come, and a finished piece of work means an instalment may be invoiced.</figcaption></figure>
+  <p>The flows are linked. When Rijnmond wins the order for Ridderkerk, Mehmet has to order window frames. When the frames have been delivered, a purchase invoice arrives. When the foundations are finished, the administration may invoice the first instalment. At each of those moments, one department needs to know something from another. And that is exactly where things go wrong in many companies: the administration hears too late that the foundations are finished, or the buyer does not know that extra work has been added.</p>
+  <p>At De Ligger the flow of goods is almost empty. The firm buys some software and office supplies, but no material for projects. There, the flow of work and the flow of money are everything. The hours Sanne records are both the work and the basis for the money.</p>
+
+  <h3>4. Documents: the traces of the work</h3>
+  <p>Every step in those flows leaves a trace: a <strong>document</strong>. Here, a document is anything in which an agreement or an event is recorded: a quotation, a purchase order, a delivery note, an invoice, a timesheet. In the past that was paper in a binder. Today it is often a PDF, a row in a spreadsheet or a record in a system. A <strong>record</strong> is one recorded item in a database, such as one invoice or one time entry. Figure 5 shows all the documents of one job, in the order in which they are created.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/documentenketen.svg" alt="Thirteen documents of one job in order: enquiry, cost estimate, quotation, order, project, schedule, purchase order, delivery note, purchase invoice, timesheet, instalment invoice, payment and cost review, with who makes them" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 5.</strong> The chain of documents of one job, from enquiry to cost review. Read the top row from left to right and the bottom row from right to left. Under each document is who usually makes it. Each document builds on an earlier one: the quotation on the cost estimate, the purchase invoice on the purchase order.</figcaption></figure>
+  <p>The most important thing you see in figure 5 is that every document leans on an earlier document. The quotation uses the amounts from the cost estimate. The purchase invoice must match the purchase order and the delivery note. The instalment invoice follows from the payment schedule in the contract. And the cost review puts everything next to the cost estimate from the start. If those documents are in one system, the next document can take over the data from the previous one. If they are in separate systems, someone retypes it.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/quotation-order-to-cash-quotation.webp" alt="Diagram in the ERPNext documentation: at the top CRM with lead, opportunity, quotation and customer, at the bottom sales with sales order, delivery note, sales invoice and payment, with arrows between the steps" width="1600" height="760" loading="lazy"><figcaption><strong>Figure 6.</strong> This is how the ERPNext documentation draws the same chain on the sales side: a contact (lead) becomes an opportunity, then a quotation and a customer. After that come a sales order, a delivery note, a sales invoice and the payment. You recognise the steps from figure 5. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+
+  <h3>5. Three questions for every piece of information</h3>
+  <p>Today you will come across many documents and data. To keep an overview, you ask the same three questions about every item. One: <strong>where is it created?</strong> Who records it first, and at what moment? Two: <strong>who needs it?</strong> Which departments or people use it later? Three: <strong>where does it go wrong?</strong> Where is it retyped, where does it arrive too late, where does it get lost? Figure 7 shows how this works with one example.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/drie-vragen.svg" alt="Three questions for every item of data, with as an example the hours of a carpenter: where is it created, who needs it and where does it go wrong" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 7.</strong> The three questions, applied to the hours of carpenter Joost. The hours are created on the building site. They are needed for the salary, the project costs, the schedule and sometimes an invoice. And they go wrong when they are retyped or come in too late.</figcaption></figure>
+  <p>These three questions are your most important tool as a consultant. Later you will ask them in the intake meeting with a client, on day 17. If you ask them about every topic today, you will see a pattern by yourself: almost all information is created in one place, but is needed in three or four other places. That is where good software pays off.</p>
+  <div class="cu-tip"><strong>Tip</strong> While you read this lesson, make your own list with three columns: the item of data, where it is created, and who needs it. You will need it for the assignment at the end of the day.</div>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Primary and supporting processes</h3>
+    <p>Business experts often divide a company's work into two kinds of processes. The <em>primary processes</em> are the work the client pays for: at Rijnmond the building, at De Ligger the calculating and drawing. The <em>supporting processes</em> make sure the primary work can happen: purchasing, HR, administration, IT and quality. An ERP system mainly supports the supporting processes and the transitions to the primary work. The building itself and the calculations for a structure happen in other software: a drawing program, a calculation program, a scheduling program.</p>
+    <p>For a consultant this distinction is handy. When a client says that "everything has to change", you first ask: is this about the primary work or about the support? In the primary work, a company often has strong habits and expertise of its own. In the supporting processes, companies are more alike, and that is often where you can start with a standard approach.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Part 2</span> From enquiry to order</h2>
+  <p class="cu-time">About 50 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain what happens to an enquiry, from go/no-go to quotation",
+      "explain the difference between a cost estimate and a quotation",
+      "explain why the project number is the backbone of business operations",
+      "describe how the cost estimate becomes the budget after the order"
+    ],
+    "weten": [
+      "enquiry",
+      "go/no-go",
+      "pipeline",
+      "CRM",
+      "cost estimate",
+      "cost type",
+      "quotation",
+      "project number",
+      "budget",
+      "purchasing result"
+    ],
+    "check": [
+      {
+        "vraag": "A bricklayer from Rijnmond is working on the façade. Which cost type do his hours fall under?",
+        "keuzes": {
+          "a": "Labour",
+          "b": "Plant",
+          "c": "Subcontracting",
+          "d": "Material"
+        },
+        "juist": "a",
+        "uitleg": "Labour is the hours of the company's own people. Subcontracting is work done by another company, and plant is machines, scaffolding and the crane."
+      },
+      {
+        "vraag": "Why does the client not get to see the cost estimate?",
+        "keuzes": {
+          "a": "Because the cost estimate is only finished after handover",
+          "b": "Because the cost estimate only exists on paper",
+          "c": "Because the law forbids it",
+          "d": "Because it contains the company's norms, purchase prices and mark-ups"
+        },
+        "juist": "d",
+        "uitleg": "The cost estimate is an internal document. The client gets the quotation: one price with the conditions."
+      },
+      {
+        "vraag": "One employee writes Ridderkerk, another 24-17, and a supplier puts no number on it. What is the result?",
+        "keuzes": {
+          "a": "The system finds the right project by itself",
+          "b": "Someone has to work out by hand later what belongs to which project",
+          "c": "The client gets a higher invoice",
+          "d": "Nothing, because the project name is enough"
+        },
+        "juist": "b",
+        "uitleg": "Only if the project number is the same everywhere can you find everything about one project together. That is why in an ERP system you choose it from a list instead of typing it."
+      },
+      {
+        "vraag": "What is the purchasing result?",
+        "keuzes": {
+          "a": "The total of all purchase invoices of a project",
+          "b": "The discount the client gets on the contract sum",
+          "c": "The difference between what the cost estimate allowed for purchasing and what was really agreed",
+          "d": "The profit left at the end of the project"
+        },
+        "juist": "c",
+        "uitleg": "If Mehmet buys more cheaply than the estimator allowed, there is a gain. If it is more expensive, there is already a shortfall before construction starts."
+      }
+    ]
+  } -->
+
+  <h3>1. The enquiry</h3>
+  <p>Everything starts with an <strong>enquiry</strong>: a client asks whether a company is willing to do something for him, and for what price. On day 5 you saw the four ways a contractor gets work, from public tender to regular client. For Ridderkerk it was a private enquiry: the developer asked four contractors for a price. The enquiry reached Rijnmond as an email with a link to the drawings and the specification, and a date by which the price had to be in.</p>
+  <p>What happens next? The managing director looks at the enquiry and decides whether Rijnmond takes part. This is called the <strong>go/no-go</strong> decision: do we go for it or not? He looks at the type of work, the size, the client, the schedule and the chance of winning. If he says "go", the enquiry goes to the estimator. Figure 8 shows how you can keep track of a company's enquiries as a board with columns.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/aanvragen-bord.svg" alt="A board with enquiries in five columns: new, reviewing, being estimated, quotation sent and decided, with the eight houses in Ridderkerk being estimated" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 8.</strong> Rijnmond's enquiries as a board with five columns. Each card is an enquiry that moves from left to right. The houses in Ridderkerk are with the estimator. On the right are the enquiries that have been decided: won or lost, with the reason.</figcaption></figure>
+  <p>At many companies, enquiries only live in the managing director's mailbox. Then nobody else knows which enquiries are running, when the price is due and why a quotation was lost. Yet that information is valuable. If you keep track of why you lose, after a year you may see, for example, that you are always too expensive for schools, or that you almost always win with one developer. In sales, such an overview of possible orders is called a <strong>pipeline</strong>, and the software for it a <strong>CRM</strong>: customer relationship management. On day 14 you will see that an ERP system often has a CRM part.</p>
+
+  <h3>2. Estimating and the cost estimate</h3>
+  <p>The estimator makes the <strong>cost estimate</strong>. On day 5 you learnt how: take the quantities from the drawings, work out the hours and the material for each element, ask subcontractors and suppliers for prices, and add the mark-ups. Today we look closely at one <strong>cost estimate line</strong>, because those lines come back throughout the company later on. Look at figure 9.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/begrotingsregel.svg" alt="On the left a cost estimate with chapters, on the right one line enlarged: 310 square metres of brickwork, labour 341 hours times 52 euros is 17,732 euros, material 11,780 euros, together 29,512 euros" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 9.</strong> One cost estimate line enlarged. The brickwork of the façades is 310 square metres. With a norm of 1.1 hours per square metre, that is 341 hours. At 52 euros per hour, the labour costs 17,732 euros and the material 11,780 euros. Together the line costs 29,512 euros.</figcaption></figure>
+  <p>So each line has a quantity, a unit and an amount per <strong>cost type</strong>. The cost types in construction are almost always the same: <strong>labour</strong> (the hours of the company's own people), <strong>material</strong>, <strong>plant</strong> (machines, scaffolding, the crane) and <strong>subcontracting</strong> (work done by another company). This division matters. Later the project leader wants to know for each cost type whether he is staying within the estimate, and then the hours, the purchases and the subcontractors' invoices must end up in the same boxes.</p>
+  <p>A cost estimate has hundreds of lines, grouped in chapters such as groundwork, foundations, façades and roofs. Many companies use a fixed coding for this, so that the chapters have the same number in every project. That makes it easy to compare projects. A cost estimate is made in an estimating program or a large spreadsheet. Figure 10 shows what such an estimate looks like in the OpenAEC estimating app.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-calc-studio-begroting.png" alt="Open Calc Studio with a cost estimate for a residential building: chapters for site preparation and groundwork and for piles, with quantity, unit, price and hours on each line" width="1440" height="876" loading="lazy"><figcaption><strong>Figure 10.</strong> A cost estimate in Open Calc Studio. You see chapters with lines beneath them, and for each line the quantity, the unit, the price and the hours. This is the estimator's work, and the start of all the figures that come back later in the project. Source: open-aec.com</figcaption></figure>
+  <div class="cu-warn"><strong>Note</strong> At many contractors, the cost estimate is an island. It is made in a separate program, and once the order is in, someone retypes the totals per chapter into the administration's system. Often with less detail than the estimate has. Then you can no longer compare later, line by line, what something cost.</div>
+
+  <h3>3. From cost estimate to quotation</h3>
+  <p>The cost estimate is an internal document. The client does not get to see it, because it contains the company's norms, purchase prices and mark-ups. What the client does get is the <strong>quotation</strong>: a proposal with a price and the conditions. Figure 11 shows the difference.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/begroting-naar-offerte.svg" alt="On the left the internal cost estimate with direct costs, site costs, general costs and profit and risk, together 480,000 euros; on the right the quotation for the client with contract sum, instalments, provisional sum, exclusions, validity and construction time" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 11.</strong> From cost estimate to quotation. On the left the cost estimate as management sees it: 384,000 euros of direct costs, 43,000 euros of site costs, 34,000 euros of general costs and 19,000 euros for profit and risk. On the right what the client gets: one contract sum of 480,000 euros, with the conditions.</figcaption></figure>
+  <p>A good quotation contains more than an amount. It states exactly which work is included, usually by referring to the specification and the drawings. It states what is <em>not</em> included: the exclusions. It contains provisional sums, such as the kitchen you saw on day 6. It contains a payment schedule, a construction time and a date until which the price is valid. And management signs it, because a quotation is a promise. Everything in the quotation comes back later: the contract sum in the invoices, the provisional sums in the final account, the exclusions in the discussion about extra work.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/quotation-quotation-details.webp" alt="A quotation in ERPNext with draft status: at the top the customer, the date, valid until and the company, below that three lines with item code, quantity, rate and amount, and a total" width="1440" height="900" loading="lazy"><figcaption><strong>Figure 12.</strong> A quotation in ERPNext, with demo data from a trading company. At the top the customer, the date and until when the quotation is valid. Below that the lines with quantity, rate and amount. A quotation for a building usually has fewer lines and more text, but the idea is the same. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>Once the quotation has been sent, the waiting begins. Sometimes the client asks for a meeting, sometimes for a lower price. Every new version of the quotation must be kept, with a version number and a date. For Ridderkerk, Rijnmond sent three versions: the first price, a version with a cheaper roof tile, and the final version. If someone later asks which roof tile was agreed, you want to find the right version without searching.</p>
+
+  <h3>4. The quotation at an engineering firm</h3>
+  <p>At De Ligger a quotation looks different. An engineering firm does not sell a building but hours. On day 4 you learnt the business models: an hourly rate, a percentage of the construction cost or a fixed price per phase. Even with a fixed price, the project leader starts with an estimate of the hours per phase. Figure 13 shows De Ligger's quotation for the structural design of the eight houses in Ridderkerk.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/offerte-ingenieursbureau.svg" alt="Quotation from De Ligger per phase SO, VO, DO, TO and construction, with hours for structural engineer and drafter, together 120 and 212 hours and 27,300 euros" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 13.</strong> De Ligger's quotation, with the rates from day 4: 95 euros per hour for the structural engineer and 75 euros for the drafter. For each phase the number of hours is given. The technical design (TO) is the largest phase, because that is when all the drawings are made. In total it is 120 hours of structural engineer, 212 hours of drafter and 27,300 euros.</figcaption></figure>
+  <p>The nice thing about this quotation is that it is immediately a <strong>budget</strong>. If De Ligger gets the order, the project leader knows there are 24 hours of structural engineer and 16 hours of drafter for the VO (preliminary design). If Sanne and the drafter have already recorded 50 hours on the VO together, the budget is used up. On day 4 you saw how a project leader monitors this per phase. The condition is that the hours in the quotation and the hours in the time registration use the same phases. If the quotation is in a word processor and the hours in a separate program, someone has to copy the budgets over by hand.</p>
+
+  <h3>5. Order and project number</h3>
+  <p>When the client says yes, the quotation becomes an <strong>order</strong>. That happens with a signed quotation, an order confirmation or a contract. For Ridderkerk, the developer signed a building contract, with the quotation and the specification as appendices. From that moment it is no longer an opportunity but a <strong>project</strong>, and a project gets a <strong>project number</strong>. At Rijnmond that is 24.017: the year and a sequence number.</p>
+  <p>The project number is the backbone of business operations. On day 4 you already saw that it comes back everywhere at an engineering firm. At a contractor it is just the same. Look at figure 14.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/projectnummer.svg" alt="The project number 24.017 in the middle, with ten places where it comes back: project folder, drawings, schedule, timesheet, purchase order, purchase invoice, sales invoice, general ledger, email and photos" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 14.</strong> The project number 24.017 and ten places where it comes back: from the project folder and the drawings to the timesheet, the purchase invoice and the general ledger. Only if the number is the same everywhere can you find everything about one project together.</figcaption></figure>
+  <p>Why does that matter so much? Because with the project number you can find everything about one project together. All the hours recorded on 24.017, all purchase invoices with 24.017, all instalments of 24.017. Together they tell you what the project has cost and earned so far. If one employee writes "Ridderkerk", another "24-17" and a supplier mentions no number at all, someone has to sort it out by hand later. In an ERP system, the project is a fixed record. You choose it from a list instead of typing it. Figure 15 shows such a project record.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-imagebf5e91.webp" alt="A project in ERPNext with a customer and a linked sales order, a list of users and a note about the project" width="1024" height="630" loading="lazy"><figcaption><strong>Figure 15.</strong> A project in ERPNext, with demo data. The project is linked to a customer and to the sales order it came from. On the right is the project number the system assigned itself. Everything booked on this project later refers to this record. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <div class="cu-tip"><strong>Tip</strong> Always ask a client: who creates a new project number, and when? At some companies that happens at the enquiry, at others only at the order. If nobody knows, everyone makes up their own number.</div>
+
+  <h3>6. The cost estimate becomes the budget</h3>
+  <p>With the order, the cost estimate changes role. First it was a calculation to arrive at a price. Now it becomes the yardstick for the project: the <strong>budget</strong>. The budget says how much the project may cost per cost type. Look at figure 16.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/budget.svg" alt="The budget of project 24.017 as five bars: labour 96,000, material 134,000, subcontracting 140,000, plant 14,000 and site 43,000 euros, together 427,000 euros" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 16.</strong> The budget of project 24.017 per cost type. Together it is 427,000 euros: the direct costs plus the site costs. The general costs and the profit do not belong to the project but to the company. They are what is left if the project stays within budget.</figcaption></figure>
+  <p>Often the work planner or the project leader first turns the cost estimate into a <strong>working budget</strong>. In it, the amounts are redistributed according to how the work is really organised. An estimator, for example, works with an average price for a subcontractor. Once Mehmet has bought in the installer, he knows the real price. If it is lower, there is a gain; if it is higher, there is already a shortfall before construction starts. That difference is called the <strong>purchasing result</strong>. A good contractor knows his purchasing result in the first weeks of the project.</p>
+  <p>For the rest of the lesson, the budget is the line against which everything is measured. Every time entry, every purchase invoice and every subcontractor's invoice falls into one of the boxes in figure 16. In part 5 you will see what comes out at the end.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Cost codes: the cost estimate as a framework</h3>
+    <p>To get hours and invoices into the right box, many contractors give each chapter of the cost estimate a <strong>cost code</strong>. The brickwork of the façades is code 21, for example, and the roofing code 41. A carpenter then records his hours not only on project 24.017, but also on code 21. A purchase invoice from the brick supplier also gets code 21. That way you can compare, for each part of the building, what it cost and what was budgeted.</p>
+    <p>In the Netherlands there are standards for such a classification, which many companies use as a basis. Too many codes is not good either: a site manager who has to choose from two hundred codes will choose at random. A good consultant works with the client to find the right level of detail: as fine as needed to learn, as coarse as possible to keep it workable. You will come back to this on day 18 when you set up ERPNext.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Check the mark-ups</h3>
+    <p>Take the figures from figure 11. Work out what percentage the site costs, the general costs and the profit and risk are, calculated on the direct costs of 384,000 euros. That is how an estimator calculates: he puts the mark-ups as a percentage on the direct costs. Now suppose the client asks for a discount of 20,000 euros. Where does the managing director find that money? What is left of profit and risk? Write down in a few sentences why a contractor faced with a discount first looks at whether he can buy in more cheaply, and does not immediately lower his profit.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Part 3</span> People, hours, purchasing and material</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain what capacity planning and utilisation are",
+      "describe what a good time entry contains and who needs it",
+      "explain why an hour costs a company more than the gross wage",
+      "describe the steps of the purchasing process and the three-way match"
+    ],
+    "weten": [
+      "capacity planning",
+      "utilisation",
+      "weekly time sheet",
+      "time entry",
+      "hourly cost rate",
+      "billing rate",
+      "material request",
+      "purchase order",
+      "delivery note",
+      "three-way match"
+    ],
+    "check": [
+      {
+        "vraag": "A drafter at De Ligger is only scheduled for 60 per cent over the coming weeks. What does that mean?",
+        "keuzes": {
+          "a": "He is working too much and has to do overtime",
+          "b": "He has hours to spare, and that costs the firm money",
+          "c": "The project he works on is 60 per cent finished",
+          "d": "He may work from home 40 per cent of his time"
+        },
+        "juist": "b",
+        "uitleg": "Utilisation is the share of the available hours that is already scheduled. At an engineering firm the people are the product, so hours without work cost salary without earning anything."
+      },
+      {
+        "vraag": "What is the type of hour in a time entry, such as a normal hour, an overtime hour or travel time, mainly important for?",
+        "keuzes": {
+          "a": "For the salary, because overtime is paid differently",
+          "b": "For the VAT return",
+          "c": "For scheduling the crane",
+          "d": "For the quotation to the client"
+        },
+        "juist": "a",
+        "uitleg": "The type of hour determines how it is paid. The element matters for the cost review and the date for the schedule."
+      },
+      {
+        "vraag": "Joost works six hours in Ridderkerk. The hourly cost rate is 52 euros. How much is added to the labour costs?",
+        "keuzes": {
+          "a": "150 euros, six times his gross wage of 25 euros",
+          "b": "52 euros",
+          "c": "624 euros",
+          "d": "312 euros"
+        },
+        "juist": "d",
+        "uitleg": "Every recorded hour goes on the project at the hourly cost rate: six times 52 euros is 312 euros. With the gross wage you would calculate the costs far too low."
+      },
+      {
+        "vraag": "The purchase order and the invoice say 310 square metres of facing brick, but the delivery note says 290. What does the administration do?",
+        "keuzes": {
+          "a": "It pays the invoice straight away, because the purchase order is correct",
+          "b": "It changes the purchase order to 290 square metres",
+          "c": "It only pays when the rest has arrived, or asks for a credit note",
+          "d": "It sends all the bricks back to the supplier"
+        },
+        "juist": "c",
+        "uitleg": "The invoice asks for money for bricks that are not there yet. So the administration waits for the rest or asks for a credit note that corrects the invoice."
+      }
+    ]
+  } -->
+
+  <h3>1. Scheduling and capacity</h3>
+  <p>A company never has just one project at a time. Rijnmond is building the houses in Ridderkerk, but also the apartment building where Kees worked on day 5, and a school renovation. Those projects share the same people, the same crane and the same work planner. So the question is not only "when does what happen in this project", but also "who works where, and when". That second question is called <strong>capacity planning</strong>. Look at figure 17.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/capaciteit.svg" alt="Capacity planning over twelve weeks: site manager, work planner, two carpenter crews, bricklayers and the crane spread over three projects, with hatched weeks where someone is double-booked" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 17.</strong> Rijnmond's capacity planning over twelve weeks. Each row is a person, a crew or a machine; the colours are the projects. Where it is hatched in orange, someone is on two projects at once. Carpenter crew 2 has to finish the school and start in Ridderkerk at the same time in weeks 16 and 17.</figcaption></figure>
+  <p>Capacity is about <strong>utilisation</strong>: how much of a person's or a crew's available hours are already scheduled. One hundred per cent means full. More than one hundred per cent means something has to move or extra people have to be hired. Less than seventy per cent means people risk sitting without work, and they still cost salary. For a contractor that is an expensive situation. That is why management also looks at capacity with every enquiry: if we win this, do we have the people?</p>
+  <p>At De Ligger capacity is even more important, because there the people are the product. Every week a drafter is only half busy, the firm loses money. A project leader at a firm therefore looks at two lists every week: which projects need hours, and who has hours to spare? Figure 18 shows how a scheduling program shows the utilisation per group of people.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-planner-studio-histogram.png" alt="Open Planner Studio with a bar chart schedule for six terraced houses and below it a histogram with blue bars per week for all resources, with one red bar where too many people are needed; on the left a list with bricklaying crew, carpenters, installers and other groups" width="1920" height="1048" loading="lazy"><figcaption><strong>Figure 18.</strong> A schedule in Open Planner Studio with a histogram at the bottom: for each week a bar for how many people are needed. On the left you choose the group, such as bricklayers or carpenters. The red bar and the message at the top show that in one week more people are needed than there are. Source: open-aec.com</figcaption></figure>
+  <p>Capacity planning uses information from all sorts of places: the project schedule from the work planner, the leave from the HR administration, the sick reports and the expected new orders from the pipeline. At many companies, that plan is on a big whiteboard or in a spreadsheet that only the operations manager keeps up to date. That works as long as he is there.</p>
+
+  <h3>2. Recording hours</h3>
+  <p>On day 4 you learnt that everyone at an engineering firm records their hours. At a contractor that happens too, but in a different way. The people on the building site do not sit at a computer. In the past, and still at many companies, they filled in a <strong>weekly time sheet</strong> on paper. That went to the site manager on Friday, who took it to the office, where someone retyped it. More and more often they use a time app on their phone. Figure 19 puts the two side by side.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/uren-schrijven.svg" alt="On the left a carpenter's paper weekly time sheet with an illegible project on Thursday, on the right a digital time entry with employee, date, project, element, hours and type of hour" width="1200" height="575" loading="lazy"><figcaption><strong>Figure 19.</strong> On the left the weekly time sheet of carpenter Joost, handed in three weeks late, with three question marks on Thursday. On the right the same hours as a time entry in an app. You choose the project and the element from a list, so an unknown project is not possible.</figcaption></figure>
+  <p>A good time entry contains more than a number of hours. It states who did the work, on which day, on which project, on which part of the cost estimate and what type of hour it was: a normal hour, an overtime hour, travel time or an hour in the workshop. The type of hour matters for the salary, because overtime is paid differently. The element matters for the cost review. And the date matters for the schedule.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/timesheets-screenshot-202026-01-09-20at-2012-53-27-e2-80-afp.webp" alt="A timesheet in ERPNext with company, customer, project, employee and a line with activity planning, start time, four hours and project" width="918" height="768" loading="lazy"><figcaption><strong>Figure 20.</strong> A timesheet in ERPNext, with demo data. At the top are the customer, the project and the employee. At the bottom is a line with the type of activity, the start, the number of hours and the project. At the top you also see two references: to a sales invoice and to a salary slip. So the same hours can be used for both. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>The biggest problem with hours is not the technology, but discipline. People record their hours late, forget a day or put everything on the project where they worked most. A time app helps, but only if filling it in is faster than the paper sheet. A consultant who introduces time registration therefore always looks first at the people who have to use it: a carpenter wearing gloves on a scaffold, or a structural engineer behind two screens.</p>
+
+  <h3>3. Where hours go, and what an hour costs</h3>
+  <p>Ask the three questions from part 1 about one time entry. Where is it created? On the building site, by Joost. Who needs it? Look at figure 21.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/urenregel-gebruik.svg" alt="One time entry in the middle with four arrows: to the payroll administration, the project costs, the schedule and capacity, and the invoice to the client" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 21.</strong> One time entry and four places that need it. The payroll administration for the salary, the project leader for the project costs, the planner for the utilisation, and for work on a cost-plus basis or at an engineering firm the administration for the invoice to the client.</figcaption></figure>
+  <p>One figure, four users. If those four work in separate systems, the time entry is copied or exported four times. Each time something can go wrong: an hour too many, a wrong project, a week too late. And the four places each end up with a slightly different number. Then the hours in the salary no longer match the hours on the projects, and nobody knows which are right.</p>
+  <p>To put hours on a project as costs, you need to know what an hour costs. That is the <strong>hourly cost rate</strong>. Many people think an hour of a carpenter costs his hourly wage. That is not true. Look at figure 22.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/uurkostprijs.svg" alt="Build-up of the cost of one hour: gross wage 25 euros, holiday pay and days off 6, contributions and pension 11, van, tools and training 4, non-productive hours 6, together 52 euros" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 22.</strong> The build-up of the cost of one hour, with example figures. On top of the gross wage of 25 euros come holiday pay and days off, contributions and pension, the van and the tools, and the hours in which someone is not working on a project. Together, one productive hour costs 52 euros: more than twice the gross wage.</figcaption></figure>
+  <p>Those 52 euros are the figure the estimator used in figure 9. It is also the figure with which every recorded hour is put on the project. If Joost works six hours in Ridderkerk, six times 52 euros, so 312 euros, is added to the labour costs. Besides the cost rate, an engineering firm also has a <strong>billing rate</strong>: the amount the client pays per hour. The difference is the margin per hour. Figure 23 shows how a system keeps track of those two amounts per type of activity and per employee.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-costing-screenshot-202026-01-09-20at-2011-59-23-e2-8.webp" alt="ERPNext screen Activity Cost for an employee with activity planning, a billing rate of 100 per hour and a costing rate of 50 per hour" width="1024" height="300" loading="lazy"><figcaption><strong>Figure 23.</strong> The cost and the rate of an hour in ERPNext. For this employee and the activity planning, the billing rate is 100 per hour and the costing rate 50 per hour. That way every recorded hour automatically gets two amounts: what it costs and what it earns. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+
+  <h3>4. Purchasing and orders</h3>
+  <p>At a contractor, purchasing is the largest money process. In the Ridderkerk budget, material plus subcontracting is 274,000 euros, almost two thirds of all costs. Buying a few per cent better earns more than the entire profit mark-up. That is why purchasing has a fixed route, with documents that follow each other. Look at figure 24.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/inkoopproces.svg" alt="The purchasing process in six steps: need, requesting prices, purchase order, delivery with delivery note, purchase invoice and payment, with who does each step" width="1200" height="510" loading="lazy"><figcaption><strong>Figure 24.</strong> The purchasing process in six steps. Mehmet establishes what is needed and requests prices. Purchasing places a purchase order. Kees signs the delivery note when the material arrives. The administration checks the invoice and pays on the due date. At the bottom an example of why the timing matters.</figcaption></figure>
+  <p>It starts with a <strong>need</strong>. Mehmet sees in the schedule that the window frames must be installed in week 15. He knows the delivery time is eight weeks. So the order must go out by week 7 at the latest, preferably earlier. In a system, such a need is often called a <strong>material request</strong>: an internal request to buy something. Then he asks two or three suppliers for a price. That is called a <strong>request for quotation</strong>. The lowest price is not always the best: delivery time, quality and experience count too.</p>
+  <p>Then comes the <strong>purchase order</strong>: the order to the supplier. It states exactly what is being ordered, how much, for what price, when and where it must be delivered, and for which project. A purchase order is an agreement. The supplier may not charge more later than what it says, and the contractor already knows what amount of costs is coming. That is valuable: the money has not been spent yet, but it is already <em>committed</em>. Figures 25 and 26 show a material request and a purchase order.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/material-request-buying-material-request-overview.webp" alt="A material request in ERPNext with purpose purchase, the date by which it is needed, the warehouse and a line with item and quantity" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 25.</strong> A material request in ERPNext: what is needed, how much and by when. This is the internal request, not yet an order. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/purchase-order-buying-purchase-order-overview.webp" alt="A purchase order in ERPNext with supplier, required delivery date, warehouse and a line with item, quantity, rate and amount" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 26.</strong> A purchase order in ERPNext: the same line, now with a supplier, a price and a total amount. This document goes to the supplier. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>At many contractors, this route only exists in the work planner's head. He calls a supplier, agrees a price and confirms it by email. There is no purchase order in a system. Then the administration only knows what has been ordered when the invoice comes in, and the project leader only knows what the project costs once that invoice has been booked. Sometimes that is weeks after the delivery.</p>
+
+  <h3>5. Receiving and checking: the three-way match</h3>
+  <p>When the material arrives, the site manager signs the <strong>delivery note</strong>: the supplier's paper that states what has been delivered. On day 5 you saw Kees check a lorry with bricks at half past seven. That signature is more than a formality. It is proof that the material is there. A few days later the <strong>purchase invoice</strong> arrives. The administration then puts three documents side by side: what was ordered, what was delivered and what was invoiced. This is called the <strong>three-way match</strong>. Look at figure 27.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/drieweg-controle.svg" alt="Three-way match: the purchase order and the invoice say 310 square metres of facing brick, the delivery note says 290 delivered; the invoice is put on hold" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 27.</strong> The three-way match. The purchase order and the invoice are for 310 square metres of facing brick, but the delivery note says 290 have been delivered. So the invoice asks for money for bricks that are not there yet. The administration only pays when the rest has arrived, or asks for a credit note: an invoice with a negative amount that corrects the first invoice.</figcaption></figure>
+  <p>The three-way match only works if the three documents come together. That is where the problem lies. The purchase order is with Mehmet, the delivery note is in the site hut with Kees, and the invoice arrives at the administration. If the delivery note stays in a folder in the site hut, the administration cannot check. Then the invoice is paid without a check, or it sits for weeks and the supplier starts calling. That is why more and more companies have the site manager sign off the delivery straight away on a tablet, with a photo of the delivery note.</p>
+
+  <h3>6. Material and stock</h3>
+  <p>Unlike a shop or a factory, a contractor usually has little <strong>stock</strong>. Most material goes directly from the supplier to the building site and is used there. Still, there is almost always a company <strong>yard</strong> or warehouse: a site with a shed where tools, scaffolding, small materials and leftover lots are kept. Look at figure 28.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/materiaal-voorraad.svg" alt="Three routes for material: directly from the supplier to the building site, via the company yard into stock, and leftover material back from the building site to the yard" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 28.</strong> Three routes for material. Most of it goes directly to the building site and becomes a cost of the project straight away. Small materials go via the company yard, where they are kept in stock until a project needs them. And what is left over goes back to the yard, where it is used for a next project.</figcaption></figure>
+  <p>For the administration, the route matters. Material that goes directly to the building site is immediately a cost item of the project. Material in the yard is first an <strong>asset</strong> of the company. Only when it goes to a project does it become a cost item of that project. And when a leftover lot of bricks from Ridderkerk goes back to the yard, Ridderkerk should really get a bit of money back. In practice that almost never happens properly. The yard then becomes a place where material disappears from the books, and projects get costs that are not theirs.</p>
+  <p>For an installer or a company with its own joinery workshop, stock is much more important. An installer has vans full of fittings, cables and switches, and every van is a small warehouse. There you do want to know what is in stock, or things get bought twice. On day 14 you will see that an ERP system can keep track of stock per warehouse, even if that warehouse is a van.</p>
+
+  <h3>7. Subcontractors</h3>
+  <p>The other large purchasing flow is the <strong>subcontractors</strong>. On day 5 you saw who they are and how the chain works. For business operations, three things are special. First, subcontractors usually work under their own contract with a fixed price, paid in instalments, just like the main contractor. Second, construction-specific tax rules apply: the reverse-charge scheme for VAT and the G-rekening (a blocked bank account for the subcontractor's payroll taxes and VAT). On day 6 you already read about this in an expert block. Third, the main contractor wants all sorts of papers for each subcontractor. Look at figure 29.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/onderaannemer.svg" alt="The administration of a subcontractor: contract of 62,000 euros in four instalments, an instalment invoice with reverse-charge VAT, a check, and payment in two parts to the G-rekening and the normal account, with a list of what the administration keeps track of" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 29.</strong> What the administration does with a subcontractor. The installer has a contract of 62,000 euros in four instalments. His instalment invoice of 15,500 euros has no VAT, because it is reverse-charged. After a check by the site manager, part goes to his G-rekening and the rest to his normal account. At the bottom are the papers the administration keeps for each subcontractor.</figcaption></figure>
+  <p>You do not need to know the tax rules in detail. What you must remember is this: an invoice from a subcontractor is not just any purchase invoice. Behind it is a contract with instalments, it needs a check that the work is really finished, the VAT is treated differently, and the payment sometimes goes to two accounts. A simple bookkeeping package often cannot handle that. Then the administration keeps track of it in a spreadsheet next to the bookkeeping package. That is one of the reasons why construction companies often need different software from an ordinary shop.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Hiring out your own plant internally</h3>
+    <p>Rijnmond has its own crane, its own site huts and a few vans. Who pays for them? When the crane is in Ridderkerk, you want Ridderkerk to bear costs for it, just as if the crane had been hired. Many contractors do this with <em>internal hire</em>: the yard or the plant department "hires out" the crane to the project for a fixed amount per week. That amount goes on the project's plant budget, and as income for the plant department.</p>
+    <p>That way you can see two things. Whether the project keeps its plant within budget, and whether the company's own plant pays for itself. If the company's crane stands idle half the year, hiring may be cheaper than owning. This internal hire needs no real invoices, but it does need bookings. In an ERP system you can have such internal bookings made automatically.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Follow one order through all departments</h3>
+    <p>Take the facing bricks from figure 27. In a table, write down every step, from the cost estimate line in figure 9 to the payment to the supplier. For each step, note who does it, which document is created, which data comes from the previous document and which is new. Then count how often the quantity of 310 square metres is typed in if everything is in separate systems, and how often if it is in one system. Finally, think about what happens if the architect changes the brick halfway through: which documents then have to be changed?</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Part 4</span> The money: invoices, bookkeeping, VAT and salary</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain why invoicing quickly is so important for a contractor",
+      "explain the difference between debtors and creditors",
+      "explain the principle of double-entry bookkeeping and the difference between the balance sheet and the profit and loss account",
+      "explain in broad outline how VAT and salary work in construction"
+    ],
+    "weten": [
+      "instalment invoice",
+      "extra work register",
+      "debtors",
+      "creditors",
+      "double-entry bookkeeping",
+      "general ledger",
+      "balance sheet",
+      "profit and loss account",
+      "input tax",
+      "cao"
+    ],
+    "check": [
+      {
+        "vraag": "Kees sees that the foundations are finished, but forgets to tell the office. What is the result?",
+        "keuzes": {
+          "a": "The client still pays the instalment on time",
+          "b": "The instalment invoice goes out later, and Rijnmond advances money for longer",
+          "c": "The VAT on the instalment goes up",
+          "d": "The instalment lapses and is no longer paid"
+        },
+        "juist": "b",
+        "uitleg": "An instalment invoice does not appear by itself. Every day between instalment reached and invoice sent, the company pays the wages and the material itself."
+      },
+      {
+        "vraag": "Why is line MW03 in the extra work register of Ridderkerk dangerous?",
+        "keuzes": {
+          "a": "It is reduced work with a negative amount",
+          "b": "The price is much too high",
+          "c": "The work has not been carried out yet",
+          "d": "The work has been done, but was only agreed verbally and has not been invoiced yet"
+        },
+        "juist": "d",
+        "uitleg": "Forgotten extra work is one of the biggest leaks in construction. The leak is between the work planner's list and the administration's invoices."
+      },
+      {
+        "vraag": "Which part of the chart of accounts shows the bank, the debtors and the loan?",
+        "keuzes": {
+          "a": "The balance sheet",
+          "b": "The profit and loss account",
+          "c": "The extra work register",
+          "d": "The salary slip"
+        },
+        "juist": "a",
+        "uitleg": "The balance sheet shows what the company owns and what it owes. The profit and loss account shows the income and costs, such as revenue, purchases and wages."
+      },
+      {
+        "vraag": "Why do many contractors outsource their payroll to a payroll bureau?",
+        "keuzes": {
+          "a": "Because the law requires it",
+          "b": "Because the hours are then no longer needed",
+          "c": "Because the cao, with allowances, travel time and rules for frost and rain, makes it complicated",
+          "d": "Because the tax authority does not accept wage tax from a contractor"
+        },
+        "juist": "c",
+        "uitleg": "Most tradespeople in construction fall under a cao with many rules. That makes their payroll more complicated than an office's."
+      }
+    ]
+  } -->
+
+  <h3>1. Instalment invoices and advancing money</h3>
+  <p>On day 6 you saw the <strong>payment schedule</strong> of Ridderkerk: the contract sum of 480,000 euros in eight instalments, from foundations finished to handover. Figure 30 shows it once more. Today you look at it from the administration's point of view: when does the invoice go out, and when does the money come in?</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/samenwerken-in-een-project/termijnschema.svg" alt="Payment schedule for a contract sum of 480,000 euros in eight instalments, from foundations finished to handover, with above it the four steps from milestone to payment" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 30.</strong> The payment schedule of Ridderkerk, from day 6. Each instalment may only be invoiced when the milestone has been reached and the client's supervisor has confirmed it. Only then does the administration send the instalment invoice.</figcaption></figure>
+  <p>So an <strong>instalment invoice</strong> does not appear by itself. Kees sees on the building site that the foundations are finished. The client's supervisor confirms it. Then the administration has to hear about it, take the right instalment and make the invoice. If Kees forgets to pass it on, the invoice goes out a week or two later. And then the client still has a payment term of, say, thirty days. Meanwhile Rijnmond has already paid the wages, the concrete and the piles. Look at figure 31.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/kosten-en-termijnen.svg" alt="Line graph over ten months: the costs rise steadily, the invoiced amount rises in steps, the money received lags a month behind; the hatched area is the money the contractor advances" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 31.</strong> Costs and income of the Ridderkerk project, added up per month. The black line is the costs: they rise every month. The orange staircase is what has been invoiced, the green dotted line what has really come in. The hatched part is money Rijnmond advances. The later the invoice, the larger that part.</figcaption></figure>
+  <p>That is why invoicing quickly is so important for a contractor. Every day between "instalment reached" and "invoice sent" is a day the company has to pay the money itself. With ten projects at once, that adds up to hundreds of thousands of euros. That is exactly the liquidity problem you read about on day 5.</p>
+  <p>At De Ligger it works the same way, with smaller amounts. An engineering firm invoices per phase or per month. When the VO is finished, the invoice for the VO goes out. With an hourly rate, the administration makes an invoice every month based on the recorded hours. Here too: if the hours are recorded late, the invoice goes out late.</p>
+
+  <h3>2. Invoicing extra work</h3>
+  <p>On day 6 you saw the route of a change, from wish to settlement. For the administration, the most important document is the <strong>extra work register</strong>: one list of all the changes in a project, with a number, a price, whether the client has agreed and whether it has already been invoiced. Look at figure 32.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/meerwerkregister.svg" alt="An extra work register with five lines: number, description, price, client approval and whether it has been invoiced; one line has only been agreed verbally and has not been invoiced" width="1200" height="545" loading="lazy"><figcaption><strong>Figure 32.</strong> The extra work register of Ridderkerk. Each change has a number, a price, an approval and a status. The outside tap from day 6 is MW01. The roof window that is dropped is reduced work, with a negative amount. MW03 is dangerous: the work has been done, but was only agreed verbally and has not been invoiced yet.</figcaption></figure>
+  <p>Who keeps this register? Usually the work planner or the project leader, because they make the price quotes. But the administration makes the invoices, and the site manager sees whether the work has been done. Three people, one list. If that list is a spreadsheet on Mehmet's computer, the administration does not see when there is something to invoice. Then extra work is only invoiced at the end, or not at all. On day 6 you already read that forgotten extra work is one of the biggest leaks in construction. Here you see where that leak is: between the work planner's list and the administration's invoices.</p>
+
+  <h3>3. Debtors and creditors</h3>
+  <p>Two words you hear in every administration are debtors and creditors. <strong>Debtors</strong> are the clients who still have to pay the company: the invoices sent that have not yet been paid. <strong>Creditors</strong> are the suppliers and subcontractors the company itself still has to pay: the invoices received that are still open. A handy memory aid: a debtor is someone who is "in debit", who owes you something. Figure 33 puts them side by side.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/debiteuren-crediteuren.svg" alt="On the left the debtors by age: 0 to 30 days 132,000 euros, 31 to 60 days 58,000, 61 to 90 days 12,000, more than 90 days 6,500; on the right the creditors by due date; in the middle the bank" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 33.</strong> Rijnmond's debtors and creditors on one day. On the left the invoices clients still have to pay, grouped by how long they have been open. On the right the invoices Rijnmond has to pay, grouped by when they are due. In the middle the bank. The red bars on the left are invoices that have been open a long time: someone needs to chase them.</figcaption></figure>
+  <p>Keeping track of debtors is called <strong>credit control</strong>. Every week, someone in the administration looks at which invoices are past the payment term, and sends a reminder or calls. The longer an invoice is open, the smaller the chance it will be paid. In construction there is often a reason for late payment: the client does not agree with an instalment, or is waiting for a snag to be fixed. Then the administration needs to know what is going on at the building site, and often it does not.</p>
+  <p>On the creditors' side it is about paying on time, but not too early. A contractor who pays his suppliers late gets worse prices and less priority. A contractor who pays too early has less money in the bank. Figures 34 and 35 show how a system shows open invoices.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-01-sales-invoice-list.webp" alt="List of sales invoices in ERPNext with for each invoice the customer, a status such as paid, unpaid or overdue, the date, the due date and the total amount" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 34.</strong> Sales invoices in ERPNext. For each invoice you see the customer, the due date and a status: paid, unpaid or overdue. These are the debtors. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/purchase-invoice-purchase-payables-01-purchase-invoice-list.webp" alt="List of purchase invoices in ERPNext with for each invoice the supplier, a status, the posting date, the due date and the total amount" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 35.</strong> Purchase invoices in ERPNext, with the same layout: supplier, due date and status. These are the creditors. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+
+  <h3>4. Bookkeeping and the general ledger</h3>
+  <p>Everything you have seen so far ends up in the <strong>bookkeeping</strong>. The bookkeeping records every movement of the company's money, according to fixed rules. It has to: the law requires companies to keep records and to keep them for seven years, and the Belastingdienst (the Dutch tax authority) and the accountant must be able to check them.</p>
+  <p>The basis is <strong>double-entry bookkeeping</strong>. That sounds complicated, but the idea is simple: every entry has two sides of the same size. If money is added somewhere, it is taken away somewhere else. The two sides are called <strong>debit</strong> and <strong>credit</strong>. You do not need to learn to do bookkeeping, but you must understand the principle. Look at figure 36.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/dubbel-boekhouden.svg" alt="Double-entry bookkeeping with T-accounts: an instalment invoice of 48,000 euros plus 10,080 euros VAT gives 58,080 euros on debtors; when the client pays, 58,080 euros goes from debtors to the bank" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 36.</strong> Two entries for the first instalment of Ridderkerk, drawn as T-accounts. When the invoice is sent, 58,080 euros is added to debtors, 48,000 euros to revenue and 10,080 euros to the VAT Rijnmond has to pay over. When the client pays, the amount goes from debtors to the bank. Debtors is then back at zero.</figcaption></figure>
+  <p>All the accounts that entries are made on are in the <strong>chart of accounts</strong>. The overview of all entries on all those accounts is called the <strong>general ledger</strong>. The chart of accounts has two parts. The <strong>balance sheet</strong> shows what the company owns and what it owes: the bank, the debtors, the stock, the creditors and the loan. The <strong>profit and loss account</strong> shows what the company earns and spends: the revenue, the purchases, the wages, the rent. Look at figure 37.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/rekeningschema.svg" alt="The chart of accounts in two parts: the balance sheet with assets and liabilities and the profit and loss account with income and costs, with examples of accounts for a construction company" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 37.</strong> The chart of accounts of a construction company in broad outline. On the left the balance sheet with assets and liabilities, on the right the profit and loss account with income and costs. At the bottom the most important thing for construction: every cost entry also gets a project number, so you can see the costs per project.</figcaption></figure>
+  <p>That last point is important for a construction company. The bookkeeping of an ordinary company looks at the company as a whole: how much revenue, how much cost, how much profit. A contractor also wants to know how things are going per project. That is why every entry on a cost account gets a second attribute: the project. Then you can view the general ledger per project. Figures 38 and 39 show a chart of accounts and a general ledger in a system.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/chart-of-accounts-chart-of-accounts-tree773763.webp" alt="The chart of accounts in ERPNext as a tree with five main groups: assets, liabilities, equity, income and expenses, each with a balance" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 38.</strong> The chart of accounts in ERPNext as a tree. At the top are the main groups: assets, liabilities, equity, income and expenses. You can expand each group down to the individual accounts. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/general-ledger-nova-industries-general-ledger-voucher-postin.webp" alt="The general ledger in ERPNext as a table with for each line the date, the account, debit, credit, balance, the document type and the document number" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 39.</strong> The general ledger in ERPNext. Each line is an entry, with a date, an account, a debit or credit amount and the document the entry comes from, such as a sales invoice. At the bottom, debit and credit add up to the same amount. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>Take another look at the last columns of figure 39. Each entry shows which document it comes from. That is the big advantage of a system where everything comes together: the administration does not have to book a sales invoice itself, the system does that when it is sent. And anyone who wants to know where an amount in the general ledger comes from clicks through to the invoice. With separate systems, the administration types every invoice in again in the bookkeeping package, and searches a binder when there is a question.</p>
+
+  <h3>5. VAT</h3>
+  <p>Almost every company in the Netherlands deals with btw, the Dutch VAT (value added tax). The idea is that a company charges VAT on its invoices, collects it from the client and pays it over to the Belastingdienst. The VAT it pays itself on purchases may be deducted from that. That paid VAT is called <strong>input tax</strong>. So the company only pays over the difference. The standard rate is 21 per cent; for some work on existing homes a lower rate of 9 per cent applies. Look at figure 40.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/btw.svg" alt="The VAT flow: the client pays 10,080 euros VAT to Rijnmond, Rijnmond pays 6,300 euros VAT to a supplier, the subcontractor charges no VAT because of the reverse charge, and Rijnmond pays the difference of 3,780 euros to the Belastingdienst" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 40.</strong> Rijnmond's VAT in one quarter, simplified. The client pays 10,080 euros of VAT on the first instalment. Rijnmond itself pays 6,300 euros of VAT to a supplier. Rijnmond pays over the difference, 3,780 euros. The subcontractor charges no VAT, because it is reverse-charged: Rijnmond declares that VAT itself and deducts it again at the same time.</figcaption></figure>
+  <p>A company files a <strong>VAT return</strong> every quarter or every month. For that, the administration must have booked all sales and purchase invoices for that period. You can see straight away why that is tricky in construction: subcontractors' invoices with reverse-charge VAT must be declared separately, invoices for homes may have a different rate, and a purchase invoice that has been lying in the site hut for weeks counts in the wrong period. A system that records the VAT correctly on every invoice straight away saves the administration days of work every quarter. Figure 41 shows how an invoice records the VAT.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-06-taxes-and-totals.webp" alt="The taxes section of a sales invoice in ERPNext: a line with a tax account, a percentage, the amount on which the tax is calculated and the tax amount, and at the bottom the grand total" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 41.</strong> The tax section of a sales invoice in ERPNext, with demo data. There is one line: a percentage of the net amount, booked to a separate account for tax to be paid over. Below it the grand total. This is how the VAT of every invoice ends up in the right place in the general ledger by itself. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+
+  <h3>6. Salary</h3>
+  <p>The last big money flow is <strong>salary</strong>. Every month or every four weeks, all employees get their wages. That requires a <strong>payroll administration</strong>. It works out how much someone earns gross, what is deducted for tax and contributions, and what is left net. Look at figure 42.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/salaris.svg" alt="Payroll processing: hours and leave and fixed data go to the payroll administration, which produces a salary slip, wage tax, pension contribution and a journal entry for the general ledger" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 42.</strong> How salary is processed. On the left the input: the hours and leave for the period, and the fixed data such as the contract and the wage. In the middle the payroll administration. On the right what comes out: a salary slip, the wage tax for the Belastingdienst, the contribution for the pension fund and an entry for the general ledger.</figcaption></figure>
+  <p>In construction, most tradespeople fall under a <strong>cao</strong>: a collective labour agreement with arrangements on wages, overtime, allowances, travel expenses and pension for the whole sector. That makes a contractor's payroll more complicated than an office's. There are allowances for overtime, payments for travel time and rules for frost and rain. Many contractors and engineering firms therefore outsource their payroll to a <strong>payroll bureau</strong>. That is fine, but it does mean the hours have to go from the company to the payroll bureau, and the wage costs back to the bookkeeping.</p>
+  <p>Here you see today's pattern again. The hours are created on the building site. They go to the payroll bureau for the wages and to the project for the costs. If those are two different lists, they will not match at the end of the month. And the wage costs that come back are the company total, not per project. So anyone who wants to know what the labour cost per project calculates with the hourly cost rate from figure 22, not with the salary slip.</p>
+  <div class="cu-warn"><strong>Note</strong> Salary data is personal data, and often sensitive. On day 9 you read about the AVG, the Dutch name for the GDPR. At a client, not everyone may see all the salaries. A project leader needs to see the costs of his project, but not the wage of every carpenter. That is one of the reasons to work with an hourly cost rate instead of real wages per person.</div>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Cost centres: a second way of dividing up</h3>
+    <p>Besides projects, companies often use <em>cost centres</em>: departments or parts of the company to which you assign costs. Rijnmond might have cost centres for housing, renovation, the yard and the office, for example. Every entry then gets an account, a project and a cost centre. That way management can see whether the renovation department is profitable, separately from the individual projects.</p>
+    <p>Cost centres are arranged in a tree, just like the chart of accounts. Figure 43 shows what that looks like. For a consultant, the question at every client is: which division does management really need? Every extra division means someone has to make a choice with every entry.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/cost-center-cost-center-tree.webp" alt="The tree of cost centres in ERPNext: a company as the main group with one cost centre below it" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 43.</strong> Cost centres in ERPNext, as a tree under the company. In this demo company there is only one cost centre; a contractor would make one per department, for example. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Book a subcontractor's instalment yourself</h3>
+    <p>On paper, draw four T-accounts as in figure 36: Subcontracting, Creditors, VAT to be settled and Bank. Book the installer's instalment invoice from figure 29 in them: 15,500 euros, VAT reverse-charged. Remember that Rijnmond has to declare the reverse-charged VAT of 21 per cent itself and may deduct it. Then book the payment, in two parts to the G-rekening and the normal account. Is it right that Creditors is at zero after the payment? Explain in three sentences why an ordinary bookkeeping package for a shop falls short here.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-5" data-readable>
+  <h2><span class="cu-num">Part 5</span> Knowing where you stand</h2>
+  <p class="cu-time">About 50 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "read a cost review and explain why an interim cost review is needed",
+      "explain what work in progress and a cash flow forecast are",
+      "point out for every figure on a dashboard where it comes from",
+      "name the four ways a company loses out between separate systems"
+    ],
+    "weten": [
+      "cost review",
+      "interim cost review",
+      "work in progress (WIP)",
+      "cash flow forecast",
+      "management information",
+      "dashboard",
+      "gross margin",
+      "duplicate entry",
+      "integration",
+      "ERP system"
+    ],
+    "opdracht": "steps 3 to 6: the cost review, the chart, the overview of duplicate entry and the conclusion",
+    "check": [
+      {
+        "vraag": "Why is a cost review only at the end of a project too late?",
+        "keuzes": {
+          "a": "Because the accountant no longer accepts it then",
+          "b": "Because the money has gone by then and you can no longer steer",
+          "c": "Because the client has already seen it by then",
+          "d": "Because the cost estimate has already been thrown away by then"
+        },
+        "juist": "b",
+        "uitleg": "With an interim cost review, every month for example, the project leader sees halfway through that something is overrunning. Then he can still steer."
+      },
+      {
+        "vraag": "What is a cash flow forecast?",
+        "keuzes": {
+          "a": "A look ahead at the bank balance for the coming weeks",
+          "b": "An overview of the profit per project",
+          "c": "The cost estimate for next year",
+          "d": "A list of all quotations still running"
+        },
+        "juist": "a",
+        "uitleg": "Profit is not the same as money in the bank. The forecast shows whether there will be enough money in the coming weeks, so that you can act in time."
+      },
+      {
+        "vraag": "Which source does the utilisation on management's dashboard come from?",
+        "keuzes": {
+          "a": "The sales invoices",
+          "b": "The cash flow forecast",
+          "c": "The general ledger",
+          "d": "The capacity planning"
+        },
+        "juist": "d",
+        "uitleg": "Every figure on the dashboard has its own source. The utilisation comes from the capacity planning, the revenue from the sales invoices and the bank balance from the cash flow forecast."
+      },
+      {
+        "vraag": "What is the difference between building integrations and an ERP system?",
+        "keuzes": {
+          "a": "Integrations are always cheaper and never break",
+          "b": "An ERP system is a separate time app next to the bookkeeping",
+          "c": "Integrations connect separate systems and have to be maintained; an ERP system records everything in one system with one database",
+          "d": "There is no difference, they are two words for the same thing"
+        },
+        "juist": "c",
+        "uitleg": "An integration breaks when one of the programs changes. In an ERP system every item of data is recorded once and every department looks at it."
+      }
+    ]
+  } -->
+
+  <h3>1. Cost review: budgeted against actual</h3>
+  <p>Now everything comes together. The cost estimate became the budget. The hours, the purchase invoices and the subcontractors' invoices came in with a project number and a cost type. If you add them up and put them next to the budget, you have the <strong>cost review</strong>. On day 5 you learnt what that is. Today you see what it looks like. Look at figure 44.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/nacalculatie.svg" alt="Cost review per cost type with budgeted and actual: labour 12,000 euros more, material 3,000 less, subcontracting 3,500 more, plant and site each 3,000 more; total 18,500 euros more than budgeted" width="1200" height="630" loading="lazy"><figcaption><strong>Figure 44.</strong> The cost review of project 24.017 per cost type. The light bar is the budget, the dark bar what it really cost. On the right the difference. Labour overran by 12,000 euros, material came in 3,000 euros lower. In total the project cost 445,500 euros, 18,500 euros more than budgeted.</figcaption></figure>
+  <p>What does this mean for Rijnmond? The budget was 427,000 euros. On top of that budget there was 53,000 euros for general costs and profit. Now the project cost 445,500 euros. Of the 480,000 euro contract sum, 34,500 euros is then left instead of 53,000 euros. That is enough for the general costs, but the profit has almost gone. We leave the extra work and the provisional sums aside here; they have their own income and costs.</p>
+  <p>The real value of the cost review is in the question why. Why did labour overrun by twelve thousand euros? Was the norm of 1.1 hours per square metre of brickwork too tight? Did the carpenters have to wait for the window frames? Was there repair work because of the wrong revision Kees used on day 5? You can only answer that if the hours were recorded per element. Then the estimator can adjust his norms, and the next cost estimate gets better. A system can also show such an overview per project straight away, as in figure 45.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-costing-screenshot-202026-01-09-20at-2012-49-27-e2-8.webp" alt="The costing and billing section of a project in ERPNext with estimated costs, costs from timesheets, expense claims, purchase invoices and material, and on the other side sales amounts and billed amounts" width="1024" height="592" loading="lazy"><figcaption><strong>Figure 45.</strong> Costing and billing of a project in ERPNext. On the left the estimated costs and what the project really cost, separately for hours, expense claims, purchase invoices and material. On the right what has been sold and invoiced. Below it, the margin expands. The system adds this up itself from all documents with this project. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>A cost review only at the end is too late. By then the money has gone. That is why good companies also make an <strong>interim cost review</strong>, every month for example. The project leader then looks per cost type at how much has already been spent, how much is still to come and how much the budget still allows. That way he sees halfway through that labour is overrunning, and he can still steer. But that only works if the hours and invoices are in on time. A cost review based on hours from three weeks ago and invoices that are still in the site hut does not tell you where you stand now.</p>
+
+  <h3>2. Work in progress</h3>
+  <p>Suppose the accountant asks at the end of the quarter how much profit Rijnmond has made. In construction that is a tricky question, because projects run past the end of a quarter or year. On 31 March, Ridderkerk is half finished. Costs of 225,000 euros have been incurred, but 192,000 euros has been invoiced. So what is the position? For this there is the concept of <strong>work in progress</strong>, often abbreviated to WIP (in Dutch OHW, onderhanden werk). Look at figure 46.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/onderhanden-werk.svg" alt="Work in progress on two projects: in Ridderkerk costs of 225,000 euros have been incurred and 192,000 invoiced, so 33,000 euros still to invoice; for the apartments 45,000 euros more has been invoiced than built" width="1200" height="660" loading="lazy"><figcaption><strong>Figure 46.</strong> Work in progress on 31 March on two projects. In Ridderkerk more work has been done than invoiced: 33,000 euros is still to come in. For the apartments it is the other way round: 45,000 euros more has been invoiced than work has been done. That is not profit, because that work still has to be done.</figcaption></figure>
+  <p>Work in progress is the work that has been done but not yet invoiced, or the other way round. If more has been done than invoiced, the difference is an asset: money that is still to come. If more has been invoiced than done, it is a liability: work the client has already paid for but not yet received. Without this correction, a company that invoices quickly looks richer than it is, and a company that invoices slowly looks poorer. For a contractor, WIP is often one of the largest amounts on the balance sheet.</p>
+  <p>To calculate WIP, you need two figures per project: the costs to date and the amount invoiced to date. Accountants often also add part of the expected profit, in proportion to how far the project is finished. The rules for that are complicated, and you do not need to know them. What you do need to know: if costs and invoices are booked correctly per project, WIP is a push of a button. If they are scattered, it is a week of calculating every quarter for the administration and the project leaders.</p>
+
+  <h3>3. Liquidity: will there be enough money?</h3>
+  <p>Profit is not the same as money in the bank. On day 5 you saw that many construction companies go bankrupt while making a profit on paper, because the money comes in too late. That is why a good administration makes a <strong>cash flow forecast</strong>: a look ahead at the bank balance for the coming weeks. Look at figure 47.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/liquiditeit.svg" alt="Cash flow forecast over eight weeks with expected income in green, spending in red and the bank balance as a line, which dips just below zero in week 20 because of wages and VAT" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 47.</strong> A cash flow forecast for eight weeks. Green is what is expected to come in, red what goes out, and the orange line is the bank balance. In week 20 the wages and the VAT payment fall together, and the balance dips just below zero. If you see that now, you can invoice an instalment earlier, schedule a payment a little later or call the bank.</figcaption></figure>
+  <p>Where do the figures in such a forecast come from? From everywhere. The expected income comes from the payment schedules of all projects and the open debtors. The spending comes from the open creditors, the purchase orders that are still to be invoiced, the wages and the VAT return. You see: without purchase orders you do not know what is still to come, and without an up-to-date payment schedule you do not know when money will come in. At many smaller contractors, the managing director makes this forecast in the evening in a spreadsheet, with figures he has asked four people for.</p>
+
+  <h3>4. Management information: how are we doing?</h3>
+  <p>Everything you saw today comes together in one question from management: how are we doing? Together the answers are called <strong>management information</strong>. They are a few figures that show whether the company is healthy and where action is needed. They are often on a <strong>dashboard</strong>: one screen with the most important figures. Look at figure 48.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/dashboard.svg" alt="A dashboard for management with revenue, gross margin, work in progress and expected bank balance, a chart of the margin per project in which the school is negative, and the utilisation for the coming eight weeks" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 48.</strong> A dashboard for Rijnmond's management. At the top four figures: the revenue to date, the gross margin, the work in progress and the expected bank balance in six weeks. Bottom left the margin per project: the school is making a loss. Bottom right the utilisation: in a few weeks there will be too little work for the company's own people.</figcaption></figure>
+  <p>Look at the figures on the dashboard and ask about each one: where does it come from? The <strong>revenue</strong> comes from the sales invoices. The <strong>gross margin</strong> is the revenue minus the direct project costs, as a percentage of revenue: it comes from the invoices, the hours and the purchasing together. The <strong>work in progress</strong> comes from the costs and the invoices per project. The <strong>bank balance</strong> from the cash flow forecast. The <strong>margin per project</strong> from the cost reviews. And the <strong>utilisation</strong> from the capacity planning. One screen, six sources.</p>
+  <p>A dashboard is only as good as the data underneath it. If the hours are three weeks behind, the margin is three weeks old. If the purchase invoices are not booked per project, the margin per project is wrong. And if the dashboard is put together by hand every month from five spreadsheets, management is looking at last month's figures. Many managing directors in construction therefore say the same thing when you ask how things are going: "I won't know until the accountant has been." That is the moment for a consultant to listen carefully.</p>
+
+  <h3>5. Where it goes wrong when systems are separate</h3>
+  <p>Today you have asked the same three questions again and again. Now you put all the answers side by side. At Rijnmond, the software looks like figure 49. On day 10 you saw this in general terms. Now you recognise each island as a step in business operations.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/eilanden.svg" alt="Eight separate systems at Bouwbedrijf Rijnmond as islands, with orange dotted arrows where data is retyped, emailed, exported or copied" width="1200" height="670" loading="lazy"><figcaption><strong>Figure 49.</strong> Rijnmond's software as islands. An estimating program, a scheduling program, a time app, spreadsheets for purchasing, a bookkeeping package, an external payroll bureau, email and folders, and management's spreadsheet. Between the islands, people move data across: retyping, emailing, exporting and copying.</figcaption></figure>
+  <p>Each island works fine on its own. The estimating program is good at estimating, the bookkeeping package good at bookkeeping. The problem is between the islands. There the company loses out in four ways. One: <strong>time</strong>, because people retype data that is already somewhere else. Two: <strong>errors</strong>, because every retyping is a chance of a wrong figure or a wrong project number. Three: <strong>delay</strong>, because data is not transferred straight away but once a week or once a month. Four: <strong>differences</strong>, because two systems give a different answer to the same question, and nobody knows which is right. Figure 50 shows how often each item of data is entered by hand at Rijnmond.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/dubbele-invoer.svg" alt="A table with seven kinds of data and seven systems; dots show where each item of data is entered by hand; the project number is entered six times" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 50.</strong> Duplicate entry at Rijnmond. Each row is an item of data, each column a system. A large dot means the item is entered there by hand. On the right is how often. The project number is typed in six times, the hours four times. Every number above one is double work and a chance of errors.</figcaption></figure>
+  <p>Such a table is one of the most powerful things you can make as a consultant. It is simple, everyone in the company recognises it, and without a word about software it shows where time and money are leaking away. You will make one yourself in today's assignment.</p>
+  <div class="cu-tip"><strong>Tip</strong> A client rarely tells you of his own accord that he enters things twice. For him it is just "the work". So do not ask "do you enter things twice?", but "what do you do when an invoice from a supplier comes in?" and let someone show you. Afterwards, count for yourself how often the same figure is typed in.</div>
+
+  <h3>6. The bridge to day 14</h3>
+  <p>How do you solve this? There are two ways. The first is to build <strong>integrations</strong> between the islands: a piece of software that automatically sends the hours from the time app to the bookkeeping package, for example. That helps, but every integration has to be maintained, and if one of the programs changes, the integration breaks. The second way is to merge the islands into one system with one database, in which every item of data is recorded once and every department looks at it. That is the idea of an <strong>ERP system</strong>. Look at figure 51.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/brug-naar-erp.svg" alt="On the left six separate systems for sales, projects, purchasing, stock, hours and bookkeeping; on the right the same six parts around one shared database, as a preview of day 14" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 51.</strong> On the left today's separate systems. On the right the same parts around one shared database. The quotation then becomes a project, the project gets hours and purchase orders, and everything ends up in the bookkeeping by itself. Tomorrow, on day 14, you learn how that works.</figcaption></figure>
+  <p>An ERP system is not a magic wand. It solves the problem of the islands, but only if the company really organises its processes that way: if the time app is used, if Mehmet records his orders as purchase orders, if the project number is created at the order. A large part of a consultant's work is exactly that: going through today's processes with the client and setting them up so that information is created once and can be seen everywhere. On day 17 you learn how to get to know the client, and on day 18 how to set up ERPNext for him. But first, tomorrow: what is an ERP system, and what does ERPNext look like?</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Key figures that construction management follows</h3>
+    <p>Besides revenue and margin, management in construction often looks at a few fixed key figures. The <em>order book</em>: how much work has already been contracted but not yet carried out, expressed in months of work. The <em>hit rate</em>: what share of quotations is won. The <em>billability</em> at an engineering firm: what share of the hours is charged to clients. The <em>debtor days</em>: how many days on average it takes before a client pays. And the <em>failure costs</em> you saw on day 5, although these are rarely really measured.</p>
+    <p>Every key figure has a source in today's processes. The order book comes from the orders and the schedule, the hit rate from the enquiry board, billability from the hours, debtor days from the invoices and payments. So at a client you ask not only which figures management wants to see, but also where those figures come from now and how old they are when they land on the table.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Calculate the work in progress and the margin</h3>
+    <p>Take the figures from figures 44 and 46. Suppose that on 31 March Rijnmond expects Ridderkerk to cost 445,500 euros in total and to earn 480,000 euros. The project is finished for 225,000 of the 445,500 euros. What percentage is that? If the accountant includes the expected profit in proportion, how much profit belongs to Ridderkerk on 31 March? And how large is the work in progress then, if you add that profit to the costs and subtract the invoiced amount? Then write down which data you needed, and which department each item came from.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Assignment</span> Draw the flow, check the figures and find the duplicate entry</h2>
+  <div class="cu-task"><strong>Do it yourself</strong>
+    <p>Today you make three things that you will also make later for a real client: a drawing of the flow of documents of one job, a simple cost review in a spreadsheet, and an overview of data that is entered more than once. You choose whether to take Bouwbedrijf Rijnmond or Ingenieursbureau De Ligger, or a company you know. Do not use real names of people or clients. Keep everything in one folder; you will use it again on day 17.</p>
+    <ol>
+      <li><strong>Draw the flow of documents.</strong> Choose one job: for example an extension to a house for a private client by Rijnmond, or the structural calculation for a shed by De Ligger. On a large sheet or in a drawing program, draw all the documents from quotation to payment, as in figure 5. For each document, note who makes it, which project number is on it and which earlier document the data comes from. Draw the arrows between the documents.</li>
+      <li><strong>Mark the handovers.</strong> Use a colour to show where a document goes from one person or department to another. Put an exclamation mark at each handover where you think things often go wrong, with one sentence saying what.</li>
+      <li><strong>Make a cost review in a spreadsheet.</strong> Open a spreadsheet program, for example the spreadsheet in Open Office Studio or another program you have. Make five columns as in figure 52: cost type, budgeted, actual, difference and difference in per cent. Copy the figures from figure 44. Let formulas calculate the difference and the percentage, and add a total row at the bottom with a formula.</li>
+      <li><strong>Add a chart.</strong> In the spreadsheet, make a bar chart with budgeted and actual per cost type. Below the table, write three sentences: which cost type overran most, which questions would you ask the project leader, and which data do you need to answer those questions.</li>
+      <li><strong>Make an overview of duplicate entry.</strong> Make a table like figure 50. In the rows, put at least six items of data from your flow of documents, such as client, project number, hours, order and invoice amount. In the columns, put the systems or lists in which you think they are entered at an average construction company. Put a cross where an item is entered by hand and count per row.</li>
+      <li><strong>Write a short conclusion.</strong> Write half a page for the company's managing director, without software jargon. Name the three places where you think most time or money is lost, and why. End with one question you would ask him.</li>
+    </ol>
+  </div>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/spreadsheet-nacalculatie.svg" alt="Example of a cost review in a spreadsheet with columns cost type, budgeted, actual, difference and difference in per cent, with formulas such as C2 minus B2 and SUM" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 52.</strong> An example of the cost review in a spreadsheet. The orange cells are formulas: the difference is actual minus budgeted, the percentage is the difference divided by budgeted, and the total is a sum. In the material row you see the result. Fill in the rest yourself.</figcaption></figure>
+  <div class="cu-check" data-check="consultant-hoe-een-bouwbedrijf-draait">
+    <label><input type="checkbox"><span>I have chosen one job and drawn the flow of documents from quotation to payment.</span></label>
+    <label><input type="checkbox"><span>Each document shows who makes it and which earlier document the data comes from.</span></label>
+    <label><input type="checkbox"><span>I have marked the handovers and described for at least three handovers what can go wrong.</span></label>
+    <label><input type="checkbox"><span>I have made a cost review in a spreadsheet with five columns.</span></label>
+    <label><input type="checkbox"><span>The difference, the percentage and the total are calculated with formulas.</span></label>
+    <label><input type="checkbox"><span>I have made a bar chart and written three sentences about the result.</span></label>
+    <label><input type="checkbox"><span>I have made an overview of duplicate entry with at least six items of data and counted how often each is entered.</span></label>
+    <label><input type="checkbox"><span>I have written a conclusion of half a page for the managing director, without software jargon.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Extra: ask an administration</h3>
+    <p>Do you know someone who works in the administration of a construction company, an installer or an engineering firm? Ask whether you may watch for half an hour or ask a few questions. Ask how a purchase invoice comes in and what happens to it until it is paid. Ask how the hours reach the administration. Ask which spreadsheets exist next to the bookkeeping package, and who keeps them. Compare the answers with your overview of duplicate entry. What had you guessed correctly, and what surprised you? Do not write down names of people or companies.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Terms</span> Glossary</h2>
+  <dl class="cu-terms">
+    <dt>Business operations</dt><dd>Everything a company does to keep running alongside the actual work: quotations, projects, hours, purchasing, invoices, bookkeeping and staff.</dd>
+    <dt>Document</dt><dd>A recorded agreement or event, such as a quotation, purchase order, delivery note or invoice; on paper, as a PDF or as a record in a system.</dd>
+    <dt>Record</dt><dd>One recorded item in a database, such as one invoice, one project or one time entry.</dd>
+    <dt>Go/no-go</dt><dd>The decision whether a company responds to an enquiry and prepares a price for it.</dd>
+    <dt>Pipeline</dt><dd>The overview of all enquiries and quotations still running, with their status.</dd>
+    <dt>CRM</dt><dd>Customer relationship management: software to keep track of contacts, enquiries and sales opportunities.</dd>
+    <dt>Cost estimate</dt><dd>The internal calculation of what a project costs, line by line, with the mark-ups on top; the basis for the price.</dd>
+    <dt>Cost type</dt><dd>The kind of cost in a cost estimate or cost review: labour, material, plant, subcontracting or site costs.</dd>
+    <dt>Quotation</dt><dd>The proposal to the client with a price, a description of the work and the conditions.</dd>
+    <dt>Order</dt><dd>The client's acceptance of the quotation; from then on it is a project.</dd>
+    <dt>Project number</dt><dd>The fixed number of a project, which comes back on drawings, hours, orders, invoices and entries.</dd>
+    <dt>Budget</dt><dd>The amount a project may cost per cost type; usually derived from the cost estimate.</dd>
+    <dt>Working budget</dt><dd>The cost estimate as adjusted after the order to how the work is really bought in and organised.</dd>
+    <dt>Purchasing result</dt><dd>The difference between what the cost estimate allowed for purchasing and what was really agreed.</dd>
+    <dt>Capacity planning</dt><dd>The planning of which people, crews and machines work on which project, and when.</dd>
+    <dt>Utilisation</dt><dd>The share of a person's or crew's available hours that is already scheduled, as a percentage.</dd>
+    <dt>Time entry</dt><dd>One recorded amount of work: who, which day, which project, which element, how many hours and what type of hour.</dd>
+    <dt>Hourly cost rate</dt><dd>What an hour of an employee really costs the company, including contributions, days off, tools and non-productive hours.</dd>
+    <dt>Billing rate</dt><dd>The amount per hour a client pays, for example at an engineering firm or for work on a cost-plus basis.</dd>
+    <dt>Material request</dt><dd>An internal request to buy something, stating what, how much and when it is needed.</dd>
+    <dt>Purchase order</dt><dd>The order to a supplier stating what, how much, at what price, when, where and for which project.</dd>
+    <dt>Delivery note</dt><dd>The supplier's paper with a delivery, stating what has been delivered; the site manager signs it.</dd>
+    <dt>Three-way match</dt><dd>Comparing the purchase order, delivery note and purchase invoice before an invoice is paid.</dd>
+    <dt>Credit note</dt><dd>An invoice with a negative amount that corrects an earlier invoice in full or in part.</dd>
+    <dt>Yard</dt><dd>A contractor's own site or warehouse for plant, tools, small materials and leftover lots.</dd>
+    <dt>Instalment invoice</dt><dd>An invoice for part of the contract sum, sent when a milestone from the payment schedule has been reached.</dd>
+    <dt>Extra work register</dt><dd>The list of all changes in a project with number, price, client approval and invoice status.</dd>
+    <dt>Debtors</dt><dd>Clients who still have to pay the company; the invoices sent that are still open.</dd>
+    <dt>Creditors</dt><dd>Suppliers and subcontractors the company still has to pay; the invoices received that are still open.</dd>
+    <dt>Double-entry bookkeeping</dt><dd>The way of bookkeeping in which every entry has two sides, debit and credit, of the same size.</dd>
+    <dt>Chart of accounts</dt><dd>The list of all accounts a company books on, divided between the balance sheet and the profit and loss account.</dd>
+    <dt>General ledger</dt><dd>The overview of all entries on all accounts in the chart of accounts.</dd>
+    <dt>Balance sheet</dt><dd>The overview of what a company owns and what it owes, at one moment.</dd>
+    <dt>Profit and loss account</dt><dd>The overview of a company's income and costs over a period.</dd>
+    <dt>Input tax</dt><dd>The VAT a company pays itself on purchases and may deduct from the VAT it has to pay over.</dd>
+    <dt>Reverse-charge VAT</dt><dd>A scheme in which not the subcontractor but the main contractor declares the VAT; the invoice then shows no VAT.</dd>
+    <dt>Payroll administration</dt><dd>Calculating and paying the salaries, with wage tax, contributions and salary slips.</dd>
+    <dt>Cao</dt><dd>Collective labour agreement: arrangements on wages, allowances and pension for a whole sector.</dd>
+    <dt>Cost centre</dt><dd>A department or part of a company to which costs are assigned, alongside the project.</dd>
+    <dt>Interim cost review</dt><dd>A cost review during the project, every month for example, to steer in time.</dd>
+    <dt>Work in progress (WIP)</dt><dd>The difference between the work already done and the amount already invoiced, per project; an asset or a liability.</dd>
+    <dt>Cash flow forecast</dt><dd>A look ahead at the bank balance, based on expected income and spending.</dd>
+    <dt>Gross margin</dt><dd>The revenue minus the direct project costs, often as a percentage of revenue.</dd>
+    <dt>Management information</dt><dd>The figures management uses to see how the company is doing and where action is needed.</dd>
+    <dt>Dashboard</dt><dd>One screen with the most important figures and charts, updated from the underlying data.</dd>
+    <dt>Duplicate entry</dt><dd>The same item of data entered by hand in more than one place.</dd>
+    <dt>ERP system</dt><dd>Software that brings a company's processes, such as sales, purchasing, projects and bookkeeping, together in one system with one database.</dd>
+  </dl>
+</article>
+<!--examen-->
+<fieldset class="pq-q" data-answer="b">
+  <legend>1. According to this lesson, which three flows run through a construction company?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-1" value="a"><span>Design, construction and maintenance.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-1" value="b"><span>Work, goods and money.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-1" value="c"><span>Clients, suppliers and staff.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-1" value="d"><span>Drawings, models and documents.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>2. What is the difference between a cost estimate and a quotation?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-2" value="a"><span>There is no difference; they are two words for the same document.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-2" value="b"><span>The cost estimate goes to the client, the quotation stays inside the company.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-2" value="c"><span>The cost estimate is made after handover, the quotation before.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-2" value="d"><span>The cost estimate is the internal calculation with norms, prices and mark-ups; the quotation is the proposal with price and conditions for the client.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>3. Why is the project number so important in business operations?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-3" value="a"><span>Because it lets you find all the hours, orders, invoices and entries of one project together.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-3" value="b"><span>Because the municipality needs it for the permit.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-3" value="c"><span>Because it determines the order in which projects are built.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-3" value="d"><span>Because the client may not pay without a project number.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>4. Which four cost types do you find in almost every construction cost estimate?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-4" value="a"><span>Rent, interest, insurance and VAT.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-4" value="b"><span>Design, permit, construction and maintenance.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-4" value="c"><span>Labour, material, plant and subcontracting.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-4" value="d"><span>Debtors, creditors, bank and cash.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>5. A carpenter earns 25 euros gross per hour. Why does the contractor calculate with about 52 euros per hour?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-5" value="a"><span>Because the contractor puts his profit on top of it.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-5" value="b"><span>Because the carpenter gets that amount net.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-5" value="c"><span>Because holiday pay, days off, contributions, pension, tools and non-productive hours are added.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-5" value="d"><span>Because the VAT is already included in that amount.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>6. What is a purchase order?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-6" value="a"><span>The order to a supplier stating what, how much, at what price, when and for which project.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-6" value="b"><span>The invoice a supplier sends after the delivery.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-6" value="c"><span>The paper the site manager signs at the delivery.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-6" value="d"><span>An overview of all the materials in the yard.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>7. Which three documents are compared with each other in the three-way match?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-7" value="a"><span>Quotation, order and instalment invoice.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-7" value="b"><span>Cost estimate, budget and cost review.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-7" value="c"><span>Timesheet, salary slip and general ledger.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-7" value="d"><span>Purchase order, delivery note and purchase invoice.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>8. Why does a contractor often have to advance money on a project?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-8" value="a"><span>Because the client only pays anything after handover.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-8" value="b"><span>Because wages, material and subcontractors have to be paid before the client's instalments come in.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-8" value="c"><span>Because the bank requires him to set aside part of the contract sum.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-8" value="d"><span>Because the tax authority collects the VAT in advance.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>9. What are debtors?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-9" value="a"><span>Clients who still have to pay the company.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-9" value="b"><span>Suppliers the company still has to pay.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-9" value="c"><span>Employees who are still owed salary.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-9" value="d"><span>Banks where the company has a loan.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>10. What is the principle of double-entry bookkeeping?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-10" value="a"><span>Every invoice is checked by two people.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-10" value="b"><span>The bookkeeping is kept in two systems to be safe.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-10" value="c"><span>Every entry has two sides, debit and credit, of the same size.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-10" value="d"><span>Every entry is made twice: once at the invoice and once at the payment.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>11. In one quarter Rijnmond received 10,080 euros of VAT from clients and paid 6,300 euros of VAT to suppliers. How much VAT does Rijnmond pay over?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-11" value="a"><span>10,080 euros.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-11" value="b"><span>3,780 euros.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-11" value="c"><span>16,380 euros.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-11" value="d"><span>6,300 euros.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>12. What does "VAT reverse-charged" mean on a subcontractor's invoice?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-12" value="a"><span>That the subcontractor does not have to pay VAT because he is small.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-12" value="b"><span>That the VAT is only paid after handover.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-12" value="c"><span>That the client pays the VAT directly to the subcontractor.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-12" value="d"><span>That there is no VAT on the invoice, but the main contractor declares the VAT himself.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>13. What is a cost review mainly for?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-13" value="a"><span>To be able to send the client a higher final account.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-13" value="b"><span>To be able to file the VAT return.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-13" value="c"><span>To calculate the employees' salaries.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-13" value="d"><span>To see where the project differed from the cost estimate and why, so that the next cost estimate gets better.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>14. On 31 March, costs of 225,000 euros have been incurred on a project and 192,000 euros has been invoiced. What does the work in progress tell you?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-14" value="a"><span>More work has been done than invoiced; about 33,000 euros is still to come in.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-14" value="b"><span>The project is making a loss of 33,000 euros.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-14" value="c"><span>The client has paid 33,000 euros too much.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-14" value="d"><span>The project is 33 per cent finished.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>15. A managing director says: "I won't know how we are doing until the accountant has been." What is usually the cause?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-15" value="a"><span>The accountant may not share the figures earlier.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-15" value="b"><span>A construction company does not need figures while the work is running.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-15" value="c"><span>The data on hours, purchasing and invoices is in separate systems and comes together too late and by hand.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-15" value="d"><span>The bookkeeping package cannot calculate profit.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>16. According to this lesson, which four kinds of loss arise between separate systems?</legend>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-16" value="a"><span>Licences, storage, electricity and internet.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-16" value="b"><span>Time, errors, delay and differences between systems.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-16" value="c"><span>Theft, fire, illness and weather.</span></label>
+  <label><input type="radio" name="hoe-een-bouwbedrijf-draait-16" value="d"><span>Extra work, reduced work, provisional sums and instalments.</span></label>
+</fieldset>
+<div class="ex-open"><label for="hoe-een-bouwbedrijf-draait-open-1">17. Choose one item of data from this lesson, for example a time entry, an order or an agreement on extra work. Answer the three questions from part 1: where is it created, who needs it, and where does it go wrong when systems are separate? Give a concrete example for each question.</label><textarea id="hoe-een-bouwbedrijf-draait-open-1" name="hoe-een-bouwbedrijf-draait-open-1"></textarea></div>
+<div class="ex-open"><label for="hoe-een-bouwbedrijf-draait-open-2">18. A contractor's project leader says: "I only see at the end of the project whether we have made a profit." Explain in your own words why that can be so, and which data he needs on time to be able to steer halfway through.</label><textarea id="hoe-een-bouwbedrijf-draait-open-2" name="hoe-een-bouwbedrijf-draait-open-2"></textarea></div>
+<div class="ex-open"><label for="hoe-een-bouwbedrijf-draait-open-3">19. An engineering firm and a contractor are alike and also different. Name two similarities and two differences in how they run their business, and explain what that means for what you, as a consultant, would look at first at each of them.</label><textarea id="hoe-een-bouwbedrijf-draait-open-3" name="hoe-een-bouwbedrijf-draait-open-3"></textarea></div>

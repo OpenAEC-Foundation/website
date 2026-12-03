@@ -6,6 +6,9 @@
   <title>Dag 18: ERPNext inrichten — Opleiding OpenAEC Consultant</title>
   <meta name="description" content="Dag 18 van de opleiding OpenAEC Consultant: ERPNext stap voor stap inrichten voor een bouwbedrijf en een oude administratie overzetten met Data Import.">
   <link rel="canonical" href="https://open-aec.com/academy/consultant/erpnext-inrichten/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/consultant/erpnext-inrichten/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/consultant/erpnext-inrichten/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/consultant/erpnext-inrichten/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="article">
@@ -27,7 +30,8 @@
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261203b">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261204a">
+  <script>try{if((localStorage.getItem('openaec-lang')||'en')!=='nl')location.replace("/en/academy/consultant/erpnext-inrichten/"+location.search+location.hash)}catch(e){}</script>
   <!-- schema:start -->
   <!-- schema:end -->
 </head>
@@ -51,12 +55,8 @@
       </ul>
       <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
       <div class="lang-switcher">
-        <button class="lang-btn active" data-lang="nl">NL</button>
-        <button class="lang-btn" data-lang="en">EN</button>
-        <button class="lang-btn" data-lang="fr">FR</button>
-        <button class="lang-btn" data-lang="tr">TR</button>
-        <button class="lang-btn" data-lang="es">ES</button>
-        <button class="lang-btn" data-lang="de">DE</button>
+        <a class="lang-btn active" data-lang="nl" href="/academy/consultant/erpnext-inrichten/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/academy/consultant/erpnext-inrichten/" hreflang="en">EN</a>
       </div>
     </div>
   </div>
@@ -82,6 +82,7 @@
         <div><strong>Tijd</strong>Een dag: ongeveer 4,5 uur lezen en 3 uur opdrachten</div>
         <div><strong>Je leert</strong>Hoe je ERPNext in de goede volgorde inricht voor een bouwbedrijf, de verkoopketen test en een oude administratie veilig overzet.</div>
         <div><strong>Je doet zelf</strong>Je richt in een eigen proefomgeving een fictief bouwbedrijf in: bedrijf, drie gebruikers, tien klanten via Data Import, vijf artikelen, een project met uren, een volledige verkoopketen en een factuur met eigen logo.</div>
+        <div><strong>Toetsing</strong>Na elk deel een korte check met meteen de uitslag. Aan het eind van de dag het examen: meerkeuzevragen en een paar open vragen, die een assessor nakijkt. En de opdracht van de dag.</div>
       </div>
 
       <div class="lv-bar" role="group" aria-label="Niveau en voorlezen">
@@ -97,6 +98,11 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Je omgeving: een proefsite en de setupwizard</h2>
   <p class="cu-time">Ongeveer 50 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 1">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen waarom je ERPNext in een vaste volgorde inricht</li><li>een proefomgeving kiezen: een proefsite bij Frappe Cloud of lokaal met Docker</li><li>de setupwizard doorlopen met de goede regio, afkorting en boekjaar</li><li>de status van een document uitleggen: concept, ingediend, geannuleerd en gewijzigd</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>inrichtingsvolgorde</li><li>inrichtingslogboek</li><li>proefomgeving</li><li>site</li><li>Frappe Cloud</li><li>Docker</li><li>setupwizard</li><li>Desk</li><li>werkruimte</li><li>indienen (Submit)</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="1">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 1: omgeving en wizard</li></ul></div>
+  </aside>
 
   <h3>1. Waar je vandaag staat</h3>
   <p>Op dag 14 leerde je wat een ERP-systeem is en maakte je een rondleiding door ERPNext. Je leerde de begrippen: een <strong>doctype</strong> is een soort document of record (zoals Klant of Verkoopfactuur), een <strong>stamgegeven</strong> is een lijst waar alles naar verwijst (klanten, artikelen), en een <strong>transactie</strong> is iets wat gebeurt (een offerte, een factuur, een betaling). Je keek toen alleen rond. Vandaag ga je zelf aan de knoppen zitten.</p>
@@ -162,11 +168,55 @@
   <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Proef, test en productie: drie omgevingen</h3>
     <p>Bij een echte klant werk je meestal met meer dan één omgeving. De <strong>proefomgeving</strong> is jouw speeltuin: daar probeer je instellingen uit. De <strong>testomgeving</strong> is een kopie van hoe het straks wordt: daar doen key-users van de klant hun tests en daar doe je de proefmigratie. De <strong>productieomgeving</strong> is de echte: daar werkt de klant na de livegang. In de bouw zou je zeggen: de proefomgeving is de maquette, de testomgeving is de proefopstelling op de bouwplaats, en de productieomgeving is het gebouw. Je verbouwt nooit in het gebouw zonder het eerst in de proefopstelling te hebben gedaan.</p>
   </section>
+
+  <section class="ck" data-check="erpnext-inrichten" data-deel="1" aria-labelledby="ck-1">
+    <h3 id="ck-1">Check: deel 1</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>1. Waarom richt je eerst een proefomgeving in en niet meteen de echte omgeving van de klant?</legend>
+      <label><input type="radio" name="ck-1-1" value="a"><span>Omdat ERPNext anders niet wil starten</span></label>
+      <label><input type="radio" name="ck-1-1" value="b"><span>Omdat een proefomgeving sneller is dan de echte</span></label>
+      <label><input type="radio" name="ck-1-1" value="c"><span>Omdat je daar mag proberen, fouten maken en opnieuw beginnen</span></label>
+      <label><input type="radio" name="ck-1-1" value="d"><span>Omdat de klant de echte omgeving pas na een jaar krijgt</span></label>
+      <p class="ck-uitleg" hidden>Pas als alles werkt in de proefomgeving, zet je de inrichting over naar de echte omgeving. Zo maak je je fouten niet bij de klant.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. Wat schrijf je in een inrichtingslogboek?</legend>
+      <label><input type="radio" name="ck-1-2" value="a"><span>Per instelling wat je hebt ingesteld, waarom, en wie het heeft goedgekeurd</span></label>
+      <label><input type="radio" name="ck-1-2" value="b"><span>De wachtwoorden van alle gebruikers</span></label>
+      <label><input type="radio" name="ck-1-2" value="c"><span>Hoeveel uur je per dag aan de inrichting werkte</span></label>
+      <label><input type="radio" name="ck-1-2" value="d"><span>De vragen die de klant in het intakegesprek stelde</span></label>
+      <p class="ck-uitleg" hidden>Het logboek legt elke keuze vast. Komen er later vragen, of neemt een collega het werk over, dan staat alles op papier.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. Je wilt een ingediende factuur veranderen. Wat doe je?</legend>
+      <label><input type="radio" name="ck-1-3" value="a"><span>Je past het bedrag direct aan in de factuur</span></label>
+      <label><input type="radio" name="ck-1-3" value="b"><span>Je verwijdert de factuur en maakt een nieuwe met hetzelfde nummer</span></label>
+      <label><input type="radio" name="ck-1-3" value="c"><span>Je zet de factuur terug naar concept</span></label>
+      <label><input type="radio" name="ck-1-3" value="d"><span>Je annuleert hem en maakt een gewijzigde versie, die een nummer met -1 erachter krijgt</span></label>
+      <p class="ck-uitleg" hidden>Een ingediend document ligt vast. Met annuleren en wijzigen verdwijnt er nooit iets zonder spoor.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>4. Wat is het verschil tussen het dashboard van Frappe Cloud en je site?</legend>
+      <label><input type="radio" name="ck-1-4" value="a"><span>Er is geen verschil, het zijn twee namen voor hetzelfde scherm</span></label>
+      <label><input type="radio" name="ck-1-4" value="b"><span>In het dashboard beheer je de site, in de site zelf richt je ERPNext in</span></label>
+      <label><input type="radio" name="ck-1-4" value="c"><span>Het dashboard is voor de klant, de site is alleen voor de consultant</span></label>
+      <label><input type="radio" name="ck-1-4" value="d"><span>Het dashboard is de lokale versie die met Docker draait</span></label>
+      <p class="ck-uitleg" hidden>Het dashboard is het beheerscherm rond je site, met het abonnement en de back-ups. ERPNext zelf open je in de site.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Het bedrijf en de boekhouding</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 2">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>het bedrijf aanvullen met afkorting, btw-nummer, adres en KvK-nummer</li><li>het boekjaar controleren en het volgende boekjaar aanmaken</li><li>uitleggen wie het rekeningschema bepaalt en waarom de soort rekening telt</li><li>kostenplaatsen, btw-sjablonen, betalingsvoorwaarden en nummerreeksen inrichten</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>bedrijf (Company)</li><li>afkorting</li><li>boekjaar (Fiscal Year)</li><li>rekeningschema (Chart of Accounts)</li><li>soort rekening (Account Type)</li><li>kostenplaats (Cost Center)</li><li>btw-sjabloon</li><li>btw verlegd</li><li>betalingsvoorwaarden</li><li>nummerreeks (Naming Series)</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="2">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 2: bedrijf en boekhouding</li></ul></div>
+  </aside>
 
   <h3>8. Het bedrijf aanmaken</h3>
   <p>Alles in ERPNext hangt aan een <strong>bedrijf</strong> (Company). Elke factuur, elke rekening en elke kostenplaats hoort bij precies één bedrijf. De setupwizard heeft het eerste bedrijf al aangemaakt. Nu loop je het na en vul je aan wat ontbreekt. Je vindt het via de zoekbalk: typ "Company" en open Bouwbedrijf Rijnmond B.V.</p>
@@ -229,11 +279,55 @@
   <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Waarom eerst de boekhouding, en dan pas de rest?</h3>
     <p>Je kunt je afvragen waarom een consultant voor een bouwbedrijf zo lang bij de boekhouding stilstaat, terwijl de medewerkers vooral met projecten en uren werken. Het antwoord: in een ERP-systeem is de boekhouding geen apart onderdeel, maar de bodem onder alles. Elke urenstaat wordt kosten, elke factuur wordt omzet en een debiteur, elke inkoop wordt een crediteur. Staat de bodem scheef, dan staat alles erboven ook scheef. Een fout in een btw-sjabloon zie je pas bij de btw-aangifte, drie maanden later, en dan moet je honderden facturen nalopen. Daarom laat je de basis aftekenen door de accountant voordat de eerste echte factuur de deur uitgaat.</p>
   </section>
+
+  <section class="ck" data-check="erpnext-inrichten" data-deel="2" aria-labelledby="ck-2">
+    <h3 id="ck-2">Check: deel 2</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Waarom moet een debiteurenrekening de soort Receivable hebben?</legend>
+      <label><input type="radio" name="ck-2-1" value="a"><span>Anders krijgt de rekening geen nummer</span></label>
+      <label><input type="radio" name="ck-2-1" value="b"><span>ERPNext gebruikt de soort om te weten waar een factuur of betaling op moet</span></label>
+      <label><input type="radio" name="ck-2-1" value="c"><span>Anders telt de rekening niet mee in de balans</span></label>
+      <label><input type="radio" name="ck-2-1" value="d"><span>Alleen dan mag de accountant de rekening zien</span></label>
+      <p class="ck-uitleg" hidden>De soort vertelt ERPNext waar een factuur of betaling op moet. Een debiteurenrekening zonder soort Receivable werkt niet in een verkoopfactuur.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>2. Rijnmond gaat op 1 april met ERPNext werken. Waarom is dat een goede startdatum?</legend>
+      <label><input type="radio" name="ck-2-2" value="a"><span>Omdat het rekeningschema dan klaar is</span></label>
+      <label><input type="radio" name="ck-2-2" value="b"><span>Omdat het boekjaar van Rijnmond dan begint</span></label>
+      <label><input type="radio" name="ck-2-2" value="c"><span>Omdat het dan rustig is in de bouw</span></label>
+      <label><input type="radio" name="ck-2-2" value="d"><span>Omdat het het begin van een kwartaal is, zodat de btw-aangifte netjes aansluit</span></label>
+      <p class="ck-uitleg" hidden>Het eerste kwartaal en de btw-aangifte daarover blijven in het oude pakket. Het nieuwe kwartaal doe je helemaal uit ERPNext.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Wat betekent het stukje .YYYY. in een nummerreeks zoals VF-.YYYY.-?</legend>
+      <label><input type="radio" name="ck-2-3" value="a"><span>Daar komt automatisch het jaartal</span></label>
+      <label><input type="radio" name="ck-2-3" value="b"><span>Daar komt de afkorting van het bedrijf</span></label>
+      <label><input type="radio" name="ck-2-3" value="c"><span>Daar komt het nummer van de klant</span></label>
+      <label><input type="radio" name="ck-2-3" value="d"><span>Daar komt het btw-tarief van de factuur</span></label>
+      <p class="ck-uitleg" hidden>ERPNext vervangt .YYYY. door het jaartal. Dat maakt zoeken in het archief makkelijk.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Waarom maak je zo weinig mogelijk kostenplaatsen?</legend>
+      <label><input type="radio" name="ck-2-4" value="a"><span>Omdat elke kostenplaats extra licentiegeld kost</span></label>
+      <label><input type="radio" name="ck-2-4" value="b"><span>Omdat ERPNext er maximaal vier toestaat</span></label>
+      <label><input type="radio" name="ck-2-4" value="c"><span>Omdat je er bij elke boeking een moet kiezen, en elke extra keuze een kans op fouten is</span></label>
+      <label><input type="radio" name="ck-2-4" value="d"><span>Omdat je projecten dan niet meer kunt volgen</span></label>
+      <p class="ck-uitleg" hidden>Vraag de klant welke vragen hij met de cijfers wil beantwoorden. Maak alleen de kostenplaatsen die daarvoor nodig zijn.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Gebruikers, rollen en stamgegevens</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 3">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>gebruikers aanmaken en een medewerker die uit dienst gaat afsluiten</li><li>rolprofielen maken en uitleggen waarom je die gebruikt</li><li>het verschil uitleggen tussen rolrechten en gebruikersrechten</li><li>klanten, leveranciers, artikelen, prijslijsten en activiteitstypen in de goede volgorde aanmaken</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>gebruiker (User)</li><li>rol (Role)</li><li>rolprofiel (Role Profile)</li><li>gebruikersrecht (User Permission)</li><li>stamgegevens</li><li>klantgroep</li><li>artikel (Item)</li><li>Maintain Stock</li><li>prijslijst (Price List)</li><li>activiteitstype (Activity Type)</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="3">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 3 en 5: drie gebruikers met rollen en vijf artikelen</li></ul></div>
+  </aside>
 
   <h3>14. Gebruikers aanmaken</h3>
   <p>De basis staat. Nu komen de mensen. Elke medewerker die met ERPNext werkt, krijgt een eigen <strong>gebruiker</strong> (User). Deel nooit één account met meerdere mensen. Dan weet je niet meer wie wat heeft gedaan, en dat is precies wat een ERP-systeem wel moet weten. Op dag 9 leerde je waarom: elk account is een sleutel, en elke sleutel hoort bij één persoon.</p>
@@ -314,11 +408,55 @@
   <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Medewerkers en gebruikers zijn twee dingen</h3>
     <p>Beginners verwarren vaak een gebruiker en een medewerker. Een <strong>gebruiker</strong> (User) is een account om in te loggen. Een <strong>medewerker</strong> (Employee) is een persoon in dienst, met een functie, een afdeling en tarieven. Niet elke medewerker is een gebruiker: een timmerman die nooit inlogt, kan toch uren hebben die de uitvoerder voor hem invoert. En niet elke gebruiker is een medewerker: de externe accountant kan een gebruiker zijn zonder in dienst te zijn. Koppel ze aan elkaar waar het kan, via het veld <em>User ID</em> op de medewerker. Dan kan een medewerker zijn eigen uren schrijven.</p>
   </section>
+
+  <section class="ck" data-check="erpnext-inrichten" data-deel="3" aria-labelledby="ck-3">
+    <h3 id="ck-3">Check: deel 3</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>1. Waarom deel je nooit één account met meerdere mensen?</legend>
+      <label><input type="radio" name="ck-3-1" value="a"><span>Omdat de zoekbalk dan niet meer werkt</span></label>
+      <label><input type="radio" name="ck-3-1" value="b"><span>Omdat ERPNext dat technisch niet toestaat</span></label>
+      <label><input type="radio" name="ck-3-1" value="c"><span>Omdat de klant dan meer moet betalen</span></label>
+      <label><input type="radio" name="ck-3-1" value="d"><span>Omdat je dan niet meer weet wie wat heeft gedaan</span></label>
+      <p class="ck-uitleg" hidden>Een ERP-systeem moet weten wie wat heeft gedaan. Elk account is een sleutel, en elke sleutel hoort bij één persoon.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>2. Wat is een rolprofiel?</legend>
+      <label><input type="radio" name="ck-3-2" value="a"><span>Eén recht op één soort document</span></label>
+      <label><input type="radio" name="ck-3-2" value="b"><span>Een vaste set rollen met een naam, die je in één keer aan een gebruiker geeft</span></label>
+      <label><input type="radio" name="ck-3-2" value="c"><span>Een lijst met modules die iemand in de zijbalk ziet</span></label>
+      <label><input type="radio" name="ck-3-2" value="d"><span>Het profiel van de klant uit het intakegesprek</span></label>
+      <p class="ck-uitleg" hidden>Met een rolprofiel hoef je rollen niet los per persoon aan te vinken. Komt er een nieuwe projectleider bij, dan kies je het profiel en ben je klaar.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>3. Waarom maak je de klantgroep ‘Opdrachtgever’ voordat je de klanten aanmaakt?</legend>
+      <label><input type="radio" name="ck-3-3" value="a"><span>Omdat ERPNext klanten op datum sorteert</span></label>
+      <label><input type="radio" name="ck-3-3" value="b"><span>Omdat je groepen later niet meer kunt toevoegen</span></label>
+      <label><input type="radio" name="ck-3-3" value="c"><span>Omdat een klant naar een groep verwijst, dus die groep moet eerst bestaan</span></label>
+      <label><input type="radio" name="ck-3-3" value="d"><span>Omdat de klantgroep het btw-tarief bepaalt</span></label>
+      <p class="ck-uitleg" hidden>Volg de volgorde van de verwijzingen: eerst de groepen, dan de records die in die groepen vallen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>4. Waarom heeft een bouwbedrijf ook een artikel ‘Termijn’ nodig?</legend>
+      <label><input type="radio" name="ck-3-4" value="a"><span>Omdat elke regel op een offerte of factuur naar een artikel verwijst</span></label>
+      <label><input type="radio" name="ck-3-4" value="b"><span>Omdat een termijn voorraad bijhoudt</span></label>
+      <label><input type="radio" name="ck-3-4" value="c"><span>Omdat de Belastingdienst een apart artikel per termijn eist</span></label>
+      <label><input type="radio" name="ck-3-4" value="d"><span>Omdat je anders geen betalingsvoorwaarden kunt maken</span></label>
+      <p class="ck-uitleg" hidden>Bij een bouwbedrijf zijn ook uren, onderaanneming, termijnen en meerwerk artikelen. Zonder artikel kun je geen regel op een factuur zetten.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> Processen inrichten en testen</h2>
   <p class="cu-time">Ongeveer 75 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 4">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>een project met taken aanmaken en de voortgang laten berekenen</li><li>uitleggen hoe één urenstaat zowel kosten als te factureren omzet oplevert</li><li>de verkoopketen van offerte tot betaling inrichten en stap voor stap testen</li><li>een briefhoofd en een eigen printformaat maken, en een werkruimte per rol</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>project</li><li>taak (Task)</li><li>urenstaat (Timesheet)</li><li>Costing and Billing</li><li>verkoopketen</li><li>verkoopinstellingen (Selling Settings)</li><li>betalingsschema</li><li>inkoopketen</li><li>briefhoofd (Letter Head)</li><li>printformaat (Print Format)</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="4">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 6, 7 en 8: een project met taken en een urenstaat, één volledige verkoopketen en een printformaat met logo</li></ul></div>
+  </aside>
 
   <h3>22. Projecten</h3>
   <p>Voor een bouwbedrijf is het <strong>project</strong> (Project) het hart van alles. Op dag 13 zag je waarom: een bouwbedrijf verdient zijn geld per project, en wil per project weten wat er is verkocht, wat het kost en wat er al is gefactureerd. In ERPNext komen al die gegevens samen op het projectformulier. Uren, inkoop, onkosten en facturen verwijzen naar het project, en het project telt ze op.</p>
@@ -423,11 +561,55 @@
     <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/general-ledger-nova-industries-general-ledger-filters.webp" alt="Het rapport General Ledger met bovenaan omkaderd het filter op bedrijf en daarnaast filters voor periode, rekening en documentnummer" width="1600" height="1000" loading="lazy"><figcaption><strong>Figuur 79.</strong> Een rapport met filters bovenaan: bedrijf, periode, rekening en document. Met <em>Actions</em> rechtsboven exporteer je het naar Excel of zet je het in een werkruimte. Bron: documentatie van ERPNext (docs.frappe.io)</figcaption></figure>
     <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-order-sales-order-list-statuses-full.webp" alt="De lijst van verkooporders met de status per order, zoals To Deliver and Bill, Draft en Completed, en balkjes voor het percentage geleverd en gefactureerd" width="1393" height="780" loading="lazy"><figcaption><strong>Figuur 80.</strong> Ook een lijst is een rapport. Hier zie je per verkooporder de status en hoeveel al is geleverd en gefactureerd. Filters die je vaak gebruikt, sla je op met <em>Saved Filters</em>. Bron: documentatie van ERPNext (docs.frappe.io)</figcaption></figure>
   </div>
+
+  <section class="ck" data-check="erpnext-inrichten" data-deel="4" aria-labelledby="ck-4">
+    <h3 id="ck-4">Check: deel 4</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>1. Waar zie je op een project de kosten uit uren, onkosten en inkoop, en wat er al is gefactureerd?</legend>
+      <label><input type="radio" name="ck-4-1" value="a"><span>In het blok Costing and Billing van het project</span></label>
+      <label><input type="radio" name="ck-4-1" value="b"><span>In de verkoopinstellingen</span></label>
+      <label><input type="radio" name="ck-4-1" value="c"><span>In het briefhoofd</span></label>
+      <label><input type="radio" name="ck-4-1" value="d"><span>In de nummerreeks van het project</span></label>
+      <p class="ck-uitleg" hidden>Dat blok vul je niet zelf in; het vult zich terwijl er gewerkt wordt. Het is de nacalculatie van het project.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>2. Wat bepaalt het vinkje Is Billable op een urenregel?</legend>
+      <label><input type="radio" name="ck-4-2" value="a"><span>Of het uur meetelt in de nacalculatie</span></label>
+      <label><input type="radio" name="ck-4-2" value="b"><span>Of de medewerker het uur uitbetaald krijgt</span></label>
+      <label><input type="radio" name="ck-4-2" value="c"><span>Of het uur aan de klant gefactureerd kan worden</span></label>
+      <label><input type="radio" name="ck-4-2" value="d"><span>Of de urenstaat ingediend mag worden</span></label>
+      <p class="ck-uitleg" hidden>Werk je in regie, dan laat je het aan staan. Bij een aanneemsom zet je het uit, want dan factureer je termijnen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>3. Wat is het verschil tussen een briefhoofd en een printformaat?</legend>
+      <label><input type="radio" name="ck-4-3" value="a"><span>Er is geen verschil, het zijn twee namen voor hetzelfde</span></label>
+      <label><input type="radio" name="ck-4-3" value="b"><span>Het briefhoofd is de kop met logo en adres; het printformaat bepaalt welke velden waar op de pagina staan</span></label>
+      <label><input type="radio" name="ck-4-3" value="c"><span>Het briefhoofd gebruik je alleen op offertes, het printformaat alleen op facturen</span></label>
+      <label><input type="radio" name="ck-4-3" value="d"><span>Het printformaat is de pdf, het briefhoofd is de versie op het scherm</span></label>
+      <p class="ck-uitleg" hidden>Het briefhoofd maak je één keer. Het printformaat bepaalt de rest van de inhoud.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>4. Waarom maak je in de Print Format Builder een nieuw formaat in plaats van het standaardformaat te bewerken?</legend>
+      <label><input type="radio" name="ck-4-4" value="a"><span>Omdat je het standaardformaat niet kunt printen</span></label>
+      <label><input type="radio" name="ck-4-4" value="b"><span>Omdat een nieuw formaat sneller laadt</span></label>
+      <label><input type="radio" name="ck-4-4" value="c"><span>Omdat alleen een nieuw formaat een logo kan tonen</span></label>
+      <label><input type="radio" name="ck-4-4" value="d"><span>Omdat het origineel dan intact blijft bij updates</span></label>
+      <p class="ck-uitleg" hidden>Een nieuw formaat stel je daarna in als standaard voor dat document. Het standaardformaat van ERPNext blijft zo onaangeroerd.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> De oude administratie overzetten en live gaan</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 5">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>bepalen welke gegevens je bij een migratie overzet en wat naar het archief gaat</li><li>records importeren met Data Import en een sjabloon</li><li>openstaande posten en de beginbalans overzetten en in lagen controleren</li><li>een livegang plannen met een draaiboek en nazorg</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>migratie</li><li>Data Import</li><li>sjabloon</li><li>proefimport</li><li>openstaande post</li><li>Opening Invoice Creation Tool</li><li>openingsjournaalpost</li><li>tijdelijke openingsrekening</li><li>draaiboek</li><li>bevriezen</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="5">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 4: tien klanten via Data Import</li></ul></div>
+  </aside>
 
   <h3>30. Wat je overzet, en wat niet</h3>
   <p>ERPNext staat klaar. Nu moet de administratie van Rijnmond erin. Dat heet een <strong>migratie</strong>: het overzetten van gegevens uit het oude systeem naar het nieuwe. De grootste fout die beginners maken, is alles willen meenemen. Twintig jaar facturen, alle offertes die nooit iets werden, elke journaalpost. Dat kost weken, levert fouten op en niemand heeft er iets aan. Een goede migratie zet een <strong>schone startpositie</strong> neer en bewaart de geschiedenis apart.</p>
@@ -484,6 +666,45 @@
   <p>Na de livegang begint de <strong>nazorg</strong>. Het oude pakket blijft op alleen-lezen staan. Je bent de eerste weken goed bereikbaar voor vragen, je loopt de eerste btw-aangifte samen met de administratie door, en na een maand houd je een evaluatie: wat ging goed, wat kan beter, wat moet nog worden ingericht. Zet ook de vaste klussen op een lijst, zoals elk najaar het nieuwe boekjaar aanmaken. Morgen, op dag 19, zie je hoe dit allemaal samenkomt in de SuperCloud, met de opslag, de hosting en het beheer eromheen.</p>
   <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Van proefomgeving naar productie</h3>
     <p>Hoe komt de inrichting van de testomgeving in de productieomgeving? Er zijn twee manieren. De eerste: je maakt een kopie van de testomgeving (een back-up terugzetten op een nieuwe site) en verwijdert daarna alle testtransacties. ERPNext heeft daarvoor op het bedrijfsformulier een functie om de transacties van een bedrijf te verwijderen, terwijl de stamgegevens en instellingen blijven staan. De tweede: je richt de productieomgeving opnieuw in, stap voor stap volgens je inrichtingslogboek, en importeert de stamgegevens opnieuw. De eerste is sneller, de tweede is schoner. Kies samen met de klant, en test hoe dan ook nog één keer de verkoopketen in de productieomgeving voordat de laatste import begint. Verwijder testdocumenten nooit in een productieomgeving waar al echte boekingen in staan.</p>
+  </section>
+
+  <section class="ck" data-check="erpnext-inrichten" data-deel="5" aria-labelledby="ck-5">
+    <h3 id="ck-5">Check: deel 5</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>1. Waarom zet je openstaande facturen per factuur over en niet als één bedrag per klant?</legend>
+      <label><input type="radio" name="ck-5-1" value="a"><span>Omdat ERPNext geen totalen kan opslaan</span></label>
+      <label><input type="radio" name="ck-5-1" value="b"><span>Omdat dat sneller gaat</span></label>
+      <label><input type="radio" name="ck-5-1" value="c"><span>Omdat de klant per factuur betaalt, en je moet kunnen zien welke factuur te laat is</span></label>
+      <label><input type="radio" name="ck-5-1" value="d"><span>Omdat de accountant geen totalen wil zien</span></label>
+      <p class="ck-uitleg" hidden>Met één totaalbedrag weet niemand welke factuur te laat is en bij welke factuur een betaling hoort.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. In je klantensjabloon staat bij het soort klant de waarde ‘BV’. Wat gebeurt er?</legend>
+      <label><input type="radio" name="ck-5-2" value="a"><span>ERPNext weigert de waarde, want alleen Company of Individual is toegestaan</span></label>
+      <label><input type="radio" name="ck-5-2" value="b"><span>ERPNext maakt er zelf Company van</span></label>
+      <label><input type="radio" name="ck-5-2" value="c"><span>ERPNext slaat het veld over en importeert de rest</span></label>
+      <label><input type="radio" name="ck-5-2" value="d"><span>ERPNext maakt een nieuwe keuze BV aan</span></label>
+      <p class="ck-uitleg" hidden>ERPNext is streng: een waarde moet precies passen bij wat het veld verwacht. Zulke fouten herstel je bij het opschonen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. Waarom controleer je de openstaande posten per relatie voordat je naar de proefbalans kijkt?</legend>
+      <label><input type="radio" name="ck-5-3" value="a"><span>Omdat de proefbalans pas na de livegang bestaat</span></label>
+      <label><input type="radio" name="ck-5-3" value="b"><span>Omdat de openstaande posten sneller te controleren zijn</span></label>
+      <label><input type="radio" name="ck-5-3" value="c"><span>Omdat de accountant dat zo wil</span></label>
+      <label><input type="radio" name="ck-5-3" value="d"><span>Omdat een kloppende proefbalans fouten per klant kan verbergen die elkaar opheffen</span></label>
+      <p class="ck-uitleg" hidden>Twee klanten met elk een fout bedrag kunnen samen precies goed uitkomen. Per relatie zie je die fouten wel.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>4. Wat betekent het bevriezen van het oude pakket?</legend>
+      <label><input type="radio" name="ck-5-4" value="a"><span>Het oude pakket wordt meteen verwijderd</span></label>
+      <label><input type="radio" name="ck-5-4" value="b"><span>Vanaf dat moment boekt niemand meer iets met een datum vóór de startdatum</span></label>
+      <label><input type="radio" name="ck-5-4" value="c"><span>Alle gegevens worden op een USB-stick gezet</span></label>
+      <label><input type="radio" name="ck-5-4" value="d"><span>Alle gebruikers krijgen een nieuw wachtwoord</span></label>
+      <p class="ck-uitleg" hidden>Daarna exporteer je de definitieve stand. Het oude pakket blijft nog een tijd op alleen-lezen staan.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
   </section>
 </article>
 
@@ -569,148 +790,10 @@
 
       <article class="cu-lesson" id="examen">
         <h2><span class="cu-num">Examen</span> ERPNext inrichten</h2>
-        <div class="ex" data-exam="erpnext-inrichten" data-prev="de-klant-leren-kennen" data-pass="0.75">
-          <div class="ex-locked" hidden>
-            <p>Dit examen gaat open als je het examen van <strong>dag 17: De klant leren kennen</strong> hebt gehaald. Zo doe je de opleiding in de goede volgorde.</p>
-            <a class="btn btn-ghost" href="/academy/consultant/de-klant-leren-kennen/#examen">Naar het examen van dag 17</a>
-          </div>
-          <div class="ex-start">
-            <p>Doe het examen de dag na de les, als je de stof hebt laten bezinken. Je hebt 75% van de meerkeuzevragen goed nodig. De open vragen kijkt je begeleider na.</p>
-            <ul class="ex-rules">
-              <li>Het examen opent op <strong>volledig scherm</strong>. Verlaat je het scherm of wissel je van venster, dan wordt dat genoteerd.</li>
-              <li>Je doet het examen <strong>onder toezicht</strong> van je begeleider, zonder andere hulpmiddelen: geen AI, geen zoekmachine, geen aantekeningen.</li>
-              <li>Open vragen <strong>typ je zelf</strong>. Plakken kan niet.</li>
-            </ul>
-            <label>Je naam (zoals op je OpenAEC-account)<input type="text" autocomplete="name"></label>
-            <button type="button" class="btn btn-primary">Start het examen</button>
-          </div>
-          <form class="ex-form pq" hidden>
-            <h3 style="margin-top:0">Examen: ERPNext inrichten</h3>
-<fieldset class="pq-q" data-answer="b">
-  <legend>1. Waarom richt je ERPNext in een vaste volgorde in, met het bedrijf en het rekeningschema eerst?</legend>
-  <label><input type="radio" name="erpnext-inrichten-1" value="a"><span>Omdat de setupwizard anders niet start</span></label>
-  <label><input type="radio" name="erpnext-inrichten-1" value="b"><span>Omdat veel instellingen naar eerdere instellingen verwijzen, zoals een klant naar een debiteurenrekening</span></label>
-  <label><input type="radio" name="erpnext-inrichten-1" value="c"><span>Omdat de klant dat in het intakegesprek zo heeft gevraagd</span></label>
-  <label><input type="radio" name="erpnext-inrichten-1" value="d"><span>Omdat stamgegevens pas na de livegang mogen worden ingevoerd</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>2. Wat is het grootste nadeel van een gratis proefsite bij Frappe Cloud vergeleken met een lokale installatie?</legend>
-  <label><input type="radio" name="erpnext-inrichten-2" value="a"><span>Je moet Docker installeren</span></label>
-  <label><input type="radio" name="erpnext-inrichten-2" value="b"><span>Er zit geen setupwizard in</span></label>
-  <label><input type="radio" name="erpnext-inrichten-2" value="c"><span>Je kunt geen gebruikers aanmaken</span></label>
-  <label><input type="radio" name="erpnext-inrichten-2" value="d"><span>De proefperiode loopt na een tijd af</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>3. Waarvoor gebruikt ERPNext de afkorting van het bedrijf, zoals BR?</legend>
-  <label><input type="radio" name="erpnext-inrichten-3" value="a"><span>Hij wordt het wachtwoord van de beheerder</span></label>
-  <label><input type="radio" name="erpnext-inrichten-3" value="b"><span>Hij bepaalt de valuta van het bedrijf</span></label>
-  <label><input type="radio" name="erpnext-inrichten-3" value="c"><span>Hij komt achter de naam van rekeningen, kostenplaatsen en magazijnen</span></label>
-  <label><input type="radio" name="erpnext-inrichten-3" value="d"><span>Hij is het btw-nummer in verkorte vorm</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>4. Een klant gaat op 1 april live. Waarom maak je in het najaar ook al het volgende boekjaar aan?</legend>
-  <label><input type="radio" name="erpnext-inrichten-4" value="a"><span>Omdat je anders geen document kunt boeken met een datum in het nieuwe jaar</span></label>
-  <label><input type="radio" name="erpnext-inrichten-4" value="b"><span>Omdat de Belastingdienst dat vraagt</span></label>
-  <label><input type="radio" name="erpnext-inrichten-4" value="c"><span>Omdat de btw-sjablonen anders verdwijnen</span></label>
-  <label><input type="radio" name="erpnext-inrichten-4" value="d"><span>Omdat het rekeningschema elk jaar opnieuw moet worden geïmporteerd</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>5. Wie beslist welke rekeningnummers in het rekeningschema van de klant komen?</legend>
-  <label><input type="radio" name="erpnext-inrichten-5" value="a"><span>De consultant, want die kent ERPNext het best</span></label>
-  <label><input type="radio" name="erpnext-inrichten-5" value="b"><span>De accountant van de klant, samen met de administratie</span></label>
-  <label><input type="radio" name="erpnext-inrichten-5" value="c"><span>De projectleiders, want zij boeken de meeste uren</span></label>
-  <label><input type="radio" name="erpnext-inrichten-5" value="d"><span>Niemand: ERPNext kiest altijd zelf het schema</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>6. Rijnmond wil weten of het meer verdient aan renovatie of aan nieuwbouw. Wat richt je daarvoor in?</legend>
-  <label><input type="radio" name="erpnext-inrichten-6" value="a"><span>Een apart bedrijf voor elke tak</span></label>
-  <label><input type="radio" name="erpnext-inrichten-6" value="b"><span>Een eigen nummerreeks per tak</span></label>
-  <label><input type="radio" name="erpnext-inrichten-6" value="c"><span>Een kostenplaats per project</span></label>
-  <label><input type="radio" name="erpnext-inrichten-6" value="d"><span>Een kostenplaats per tak, zoals Nieuwbouw en Renovatie</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>7. Rijnmond huurt een voegbedrijf in als onderaannemer. Wat staat er op de factuur van het voegbedrijf aan Rijnmond?</legend>
-  <label><input type="radio" name="erpnext-inrichten-7" value="a"><span>Geen btw-bedrag, wel de tekst "btw verlegd" en het btw-nummer van Rijnmond</span></label>
-  <label><input type="radio" name="erpnext-inrichten-7" value="b"><span>21% btw, zoals op elke factuur</span></label>
-  <label><input type="radio" name="erpnext-inrichten-7" value="c"><span>9% btw, omdat het arbeid is</span></label>
-  <label><input type="radio" name="erpnext-inrichten-7" value="d"><span>Geen factuur: onderaannemers factureren aan de opdrachtgever</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>8. Een medewerker gaat uit dienst. Wat doe je met zijn gebruiker in ERPNext?</legend>
-  <label><input type="radio" name="erpnext-inrichten-8" value="a"><span>Verwijderen, zodat hij niet meer kan inloggen</span></label>
-  <label><input type="radio" name="erpnext-inrichten-8" value="b"><span>Het wachtwoord delen met zijn opvolger</span></label>
-  <label><input type="radio" name="erpnext-inrichten-8" value="c"><span>Het vinkje Enabled uitzetten, zodat zichtbaar blijft wat hij heeft gedaan</span></label>
-  <label><input type="radio" name="erpnext-inrichten-8" value="d"><span>Niets, gebruikers verlopen vanzelf</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>9. Wat is het verschil tussen een rolrecht en een gebruikersrecht (User Permission)?</legend>
-  <label><input type="radio" name="erpnext-inrichten-9" value="a"><span>Er is geen verschil, het zijn twee namen voor hetzelfde</span></label>
-  <label><input type="radio" name="erpnext-inrichten-9" value="b"><span>Een rolrecht zegt wat een rol met een soort document mag; een gebruikersrecht beperkt één persoon tot bepaalde records</span></label>
-  <label><input type="radio" name="erpnext-inrichten-9" value="c"><span>Een rolrecht geldt alleen voor beheerders; een gebruikersrecht voor alle anderen</span></label>
-  <label><input type="radio" name="erpnext-inrichten-9" value="d"><span>Een gebruikersrecht bepaalt welke modules in de zijbalk staan</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>10. Welke instelling zet je uit bij een artikel voor uren of onderaanneming?</legend>
-  <label><input type="radio" name="erpnext-inrichten-10" value="a"><span>Allow Sales</span></label>
-  <label><input type="radio" name="erpnext-inrichten-10" value="b"><span>Item Group</span></label>
-  <label><input type="radio" name="erpnext-inrichten-10" value="c"><span>Default Unit of Measure</span></label>
-  <label><input type="radio" name="erpnext-inrichten-10" value="d"><span>Maintain Stock (voorraad bijhouden)</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>11. Een activiteitstype heeft een costing rate van € 48 en een billing rate van € 65. Wat betekent dat?</legend>
-  <label><input type="radio" name="erpnext-inrichten-11" value="a"><span>Een uur kost de klant € 48, en de medewerker krijgt € 65</span></label>
-  <label><input type="radio" name="erpnext-inrichten-11" value="b"><span>Het uurtarief stijgt van € 48 naar € 65 in het nieuwe boekjaar</span></label>
-  <label><input type="radio" name="erpnext-inrichten-11" value="c"><span>Een uur kost het bedrijf € 48 en wordt in regie aan de klant gefactureerd voor € 65</span></label>
-  <label><input type="radio" name="erpnext-inrichten-11" value="d"><span>€ 48 is het tarief zonder btw, € 65 met btw</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>12. Je test de verkoopketen. Welke boekingen verwacht je in het grootboek na een ingediende factuur van € 10.000 plus 21% btw?</legend>
-  <label><input type="radio" name="erpnext-inrichten-12" value="a"><span>€ 12.100 op debiteuren, € 10.000 omzet en € 2.100 te betalen btw</span></label>
-  <label><input type="radio" name="erpnext-inrichten-12" value="b"><span>Alleen € 10.000 op de bank</span></label>
-  <label><input type="radio" name="erpnext-inrichten-12" value="c"><span>€ 12.100 omzet en € 2.100 bank</span></label>
-  <label><input type="radio" name="erpnext-inrichten-12" value="d"><span>Nog niets: boekingen ontstaan pas bij de betaling</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>13. Waarom stel je bij een bouwbedrijf meestal in dat een leverbon (Delivery Note) niet verplicht is?</legend>
-  <label><input type="radio" name="erpnext-inrichten-13" value="a"><span>Omdat leverbonnen niet in ERPNext zitten</span></label>
-  <label><input type="radio" name="erpnext-inrichten-13" value="b"><span>Omdat leverbonnen de btw verkeerd berekenen</span></label>
-  <label><input type="radio" name="erpnext-inrichten-13" value="c"><span>Omdat je anders geen offerte kunt maken</span></label>
-  <label><input type="radio" name="erpnext-inrichten-13" value="d"><span>Omdat een bouwbedrijf op locatie bouwt en geen goederen uit een magazijn aflevert</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>14. Wat ga je bij een migratie wél overzetten naar ERPNext?</legend>
-  <label><input type="radio" name="erpnext-inrichten-14" value="a"><span>Alle betaalde facturen van de afgelopen zeven jaar</span></label>
-  <label><input type="radio" name="erpnext-inrichten-14" value="b"><span>Actieve stamgegevens, openstaande posten per factuur, de beginbalans en lopende projecten</span></label>
-  <label><input type="radio" name="erpnext-inrichten-14" value="c"><span>Alle offertes, ook die nooit opdracht werden</span></label>
-  <label><input type="radio" name="erpnext-inrichten-14" value="d"><span>Alle relaties, ook die al jaren niet actief zijn</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>15. Je uploadt een klantensjabloon en ERPNext toont waarschuwingen. Wat doe je?</legend>
-  <label><input type="radio" name="erpnext-inrichten-15" value="a"><span>De fouten herstellen in het bestand (en waar nodig in de bron) en opnieuw uploaden voordat je de import start</span></label>
-  <label><input type="radio" name="erpnext-inrichten-15" value="b"><span>Toch op Start Import klikken; de fouten herstel je later in ERPNext</span></label>
-  <label><input type="radio" name="erpnext-inrichten-15" value="c"><span>De kolomnamen in de eerste rij vertalen naar het Nederlands</span></label>
-  <label><input type="radio" name="erpnext-inrichten-15" value="d"><span>De klanten alsnog met de hand invoeren</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>16. Na het boeken van alle openingsboekingen staat er nog € 3.400 op de tijdelijke openingsrekening. Wat betekent dat?</legend>
-  <label><input type="radio" name="erpnext-inrichten-16" value="a"><span>Dat is normaal; die rekening heeft altijd een saldo</span></label>
-  <label><input type="radio" name="erpnext-inrichten-16" value="b"><span>Dat is de winst van het eerste kwartaal</span></label>
-  <label><input type="radio" name="erpnext-inrichten-16" value="c"><span>Er mist een openingsboeking of er is iets dubbel geboekt; de livegang wacht tot het verschil is verklaard</span></label>
-  <label><input type="radio" name="erpnext-inrichten-16" value="d"><span>Je boekt het bedrag weg naar het eigen vermogen en gaat live</span></label>
-</fieldset>
-<div class="ex-open"><label for="erpnext-inrichten-open-1">17. Een directeur van een klein bouwbedrijf zegt: "Zet gewoon alles over uit het oude pakket, dan zijn we nergens iets kwijt." Leg in eigen woorden uit wat je hem adviseert, wat er wel en niet meegaat, en waarom.</label><textarea id="erpnext-inrichten-open-1" name="erpnext-inrichten-open-1"></textarea></div>
-<div class="ex-open"><label for="erpnext-inrichten-open-2">18. Beschrijf hoe je de verkoopketen van offerte tot betaling test in een proefomgeving. Noem per stap wat je controleert, en hoe je in het grootboek ziet dat de inrichting klopt.</label><textarea id="erpnext-inrichten-open-2" name="erpnext-inrichten-open-2"></textarea></div>
-<div class="ex-open"><label for="erpnext-inrichten-open-3">19. Bij de controle op de livegangsdag blijkt het debiteurenoverzicht in ERPNext € 2.150 hoger dan in het oude pakket, terwijl de proefbalans wel klopt. Hoe kan dat, wat doe je, en wat zeg je tegen de klant over de livegang?</label><textarea id="erpnext-inrichten-open-3" name="erpnext-inrichten-open-3"></textarea></div>
-            <p class="ex-warn" aria-live="polite"></p>
-            <div class="pq-actions"><button type="submit" class="btn btn-primary">Examen inleveren</button></div>
-          </form>
-          <div class="ex-done" hidden>
-            <p data-result></p>
-            <div class="pq-actions">
-              <button type="button" class="btn btn-secondary" data-download>Download je antwoorden voor de begeleider</button>
-              <button type="button" class="btn btn-ghost" data-retry>Examen opnieuw doen</button>
-            </div>
-          </div>
+        <div class="ex-card" data-exam-card="erpnext-inrichten" data-prev="de-klant-leren-kennen">
+          <p>Maak het examen aan het eind van de dag, als je alle delen en de checks hebt gedaan. Het examen staat op een eigen pagina, zonder de les erbij. Je hebt 75% van de meerkeuzevragen goed nodig; de open vragen kijkt een assessor na.</p>
+          <p class="ex-card-status" data-exam-status>Nog niet gedaan.</p>
+          <a class="btn btn-primary" href="/academy/consultant/erpnext-inrichten/examen/">Naar het examen</a>
         </div>
       </article>
 
@@ -767,7 +850,8 @@
 </footer>
 <!-- footer:end --></div>
 
-  <script src="/academy/consultant/opleiding.js?v=20261203b"></script>
+  <script src="/academy/account.js?v=20261204a"></script>
+  <script src="/academy/consultant/opleiding.js?v=20261204a"></script>
   <script src="/shared/i18n.js?v=20261105"></script>
 </body>
 </html>

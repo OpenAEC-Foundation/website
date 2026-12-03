@@ -1,0 +1,883 @@
+<!--meta {
+  "slug": "de-klant-leren-kennen",
+  "title": "Getting to know the client",
+  "h1": "Getting to know <span class=\"accent\">the client</span>",
+  "lead": "Today, for the first time, you really do a consultant's work. You prepare a client visit, hold an intake interview, map the current situation and write advice and a plan of approach.",
+  "description": "Day 17 of the OpenAEC Consultant training: preparing for the client, the intake interview, mapping the current situation, resistance, advice and a plan of approach.",
+  "time": "One day: about 4 hours of reading and 3 hours of assignments",
+  "learn": "How a consultant prepares for and interviews a client, records the current way of working and the bottlenecks, deals with resistance and turns all that into advice and a plan of approach.",
+  "task": "You hold a role-play intake with a fictitious installation company or contractor and deliver a report, a process map, a list of bottlenecks with priorities and a two-page plan of approach.",
+  "next": "erpnext-inrichten"
+} -->
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Part 1</span> The consultant's role and the preparation</h2>
+  <p class="cu-time">About 50 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain what a consultant at an implementation partner does, in two directions",
+      "explain the difference between an adviser and a salesperson",
+      "prepare a client visit using public sources and the trade register",
+      "make a one-page client profile, with facts and assumptions kept apart"
+    ],
+    "weten": [
+      "implementation partner",
+      "consultant",
+      "client journey",
+      "plan of approach",
+      "configuration plan",
+      "adviser",
+      "vendor lock-in",
+      "trade register",
+      "SBI code",
+      "client profile"
+    ],
+    "opdracht": "step 1: prepare",
+    "check": [
+      {
+        "vraag": "A consultant also brings something from the client back to the makers of the software. What?",
+        "keuzes": {
+          "a": "The client's passwords",
+          "b": "Wishes and bugs he comes across at the client",
+          "c": "The client's invoices",
+          "d": "The client's customer list"
+        },
+        "juist": "b",
+        "uitleg": "With open source you can report a bug or a wish to the project itself. As a consultant you see what is missing in practice, and reporting it is part of your work."
+      },
+      {
+        "vraag": "How does an adviser differ from a salesperson?",
+        "keuzes": {
+          "a": "An adviser starts with a demonstration of all the features",
+          "b": "An adviser promises what the client wants to hear",
+          "c": "An adviser starts with the client's work and also says what is not possible",
+          "d": "An adviser talks more than the client"
+        },
+        "juist": "c",
+        "uitleg": "An adviser listens a lot, starts with the client's work and is honest about what is not possible or not ready yet."
+      },
+      {
+        "vraag": "What does the SBI code in the trade register describe?",
+        "keuzes": {
+          "a": "The kind of work a company does",
+          "b": "The company's turnover",
+          "c": "The number of branches",
+          "d": "Who the directors are"
+        },
+        "juist": "a",
+        "uitleg": "The SBI code is a standard code for a company's activity. A building contractor has a different code from an installation company."
+      },
+      {
+        "vraag": "Rijnmond's client profile says: they retype a lot. What is that?",
+        "keuzes": {
+          "a": "A fact from the trade register",
+          "b": "An agreement with the client",
+          "c": "A bottleneck that has already been proven",
+          "d": "An assumption you will test in the interview"
+        },
+        "juist": "d",
+        "uitleg": "It is an idea, not yet a fact. That is why you keep it apart, so that you stay curious in the interview and do not only hear what you already thought."
+      }
+    ]
+  } -->
+
+  <h3>1. From learning to doing</h3>
+  <p>For three weeks you have been getting to know the client's world. In week 1 you saw how construction works: the sectors, the building process and all the parties, from client to subcontractor. In week 2 you learned how those parties work together and how computers, files, the cloud and software fit together. In week 3 you got to know the tools: GitHub, AI, how a construction company is run, ERPNext and the OpenAEC apps. Yesterday, on day 16, you built a small app yourself with Claude.</p>
+  <p>Today something changes. You no longer only read about construction: you sit down at the table with a client yourself. You do the work a consultant does in the first weeks of a project. You prepare a visit, you hold an intake interview, you map how the company works now, you see where it pinches and you write advice and a plan of approach. Tomorrow and the day after, on days 18 and 19, you set up ERPNext and the SuperCloud. But that set-up only goes well if you first know what the client needs. That is why this day comes before the set-up.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/route-week4.svg" alt="Week 4 with day 17 highlighted and below it four earlier days whose material you use" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 1.</strong> Day 17 sits between building yourself and setting up. At the bottom you see which earlier days you need again today: the parties from week 1, working together from day 6, the software from day 10 and the business operations from day 13.</figcaption></figure>
+  <p>Today you use a lot of what you already know. On day 6 you saw how information leaks away between parties. On day 10 you drew a company's software as islands with dotted lines where data is retyped. On day 13 you followed a project through a construction company: from quotation via purchasing, hours and invoices to the accounts. All that knowledge now comes together. You use it to ask questions, to understand what you hear and to write it down in a way the client recognises.</p>
+  <p>We work with the same example all day: Bouwbedrijf Rijnmond, the fictitious construction company you already know from earlier lessons. Rijnmond has 24 employees: two directors, three project managers, three work planners, two draughtsmen, an estimator, four site managers, two administrative staff and seven tradespeople. You already know Mehmet, the work planner, and Kees, the site manager. Today you also meet Wim, the director, Ruud, a project manager, his fellow project manager Dennis, who "also does the computers", Sanne, the estimator, and Ingrid from administration. All names and details are made up.</p>
+
+  <h3>2. What does a consultant at an implementation partner do?</h3>
+  <p>OpenAEC makes open source software for construction. The OpenAEC Foundation develops and coordinates that software, together with the community. OpenAEC Studio BV offers the SuperCloud and provides services such as implementation, migration, support and custom work. But OpenAEC does not want to visit every client itself. It wants to grow through <strong>implementation partners</strong>: companies that help clients introduce the software. An implementation partner may charge for installing, setting up and training. On day 1 you saw that such partners can be recognised in the OpenAEC Consultant partner programme, in tiers that depend on the number of certified consultants.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/inleiding-openaec/partnerlagen.svg" alt="Three tiers of recognised implementation partners; a partner rises with the number of certified consultants" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 2.</strong> The three tiers of the partner programme, which you saw on day 1. The more certified consultants a partner has, the higher the tier and the larger the clients it can help. After the final exam on day 20 you are one of those consultants.</figcaption></figure>
+  <p>You will work as a <strong>consultant</strong> at such a partner. A consultant is an adviser who helps a client solve a problem. In our case: helping a construction company, installer or engineering firm move to ERPNext, the SuperCloud or a few OpenAEC apps. That work has four parts. First you listen and try to understand the company. Then you advise and make a plan. After that you set up the software and train the people. And at the end you hand over to support, so that the client is still helped after you leave.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/rol-consultant.svg" alt="The client on the left, OpenAEC on the right and the consultant in the middle with four tasks" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 3.</strong> The consultant stands between the client and OpenAEC. In one direction he turns the client's way of working, bottlenecks and wishes into a configured environment. In the other direction he brings wishes and bugs he comes across at the client back to the makers of the software.</figcaption></figure>
+  <p>That second direction is often forgotten. With open source you can report a bug or a wish to the project itself. On day 11 you saw how that works with an issue on GitHub. As a consultant you see at clients what is missing in practice. If you describe it well, the software gets better for everyone. That is part of your work.</p>
+
+  <h3>3. A client's journey</h3>
+  <p>A client who switches makes a journey. It starts with a first contact: a phone call, an email or a conversation at a trade fair. Then come preparation, an intake interview, mapping the current situation, advice and a plan of approach. If the client agrees, you set up, migrate data, train, go live and provide aftercare. Figure 4 shows the whole journey in eleven steps.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/klantreis.svg" alt="Eleven steps from first contact to aftercare, with steps 2 to 7 highlighted as today's material" width="1200" height="370" loading="lazy"><figcaption><strong>Figure 4.</strong> A client's journey in eleven steps. Today is about steps 2 to 7, from preparation to agreement on the plan. The steps after that, from set-up to aftercare, come on days 18 and 19.</figcaption></figure>
+  <p>The Academy's SuperCloud Implementation programme describes an implementation in seven phases: intake, design, set-up, migration, training, go-live and aftercare. Figure 5 shows those phases. Our eleven steps fit into them exactly. Today's steps 2 to 7 coincide with the first phase, the intake, and produce an intake report and a plan of approach. Then comes the design phase, with the <strong>configuration plan</strong>: a document that states exactly which roles, apps, folders and settings you will set up. You make that configuration plan on day 19.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/omgeving-zeven-fasen.svg" alt="Seven phases from intake to aftercare, with the configuration plan as the most important document" width="1200" height="440" loading="lazy"><figcaption><strong>Figure 5.</strong> The seven phases of an implementation from the SuperCloud Implementation programme. Phase 1, the intake, is today's subject. What you do well today makes phase 2 and beyond a lot easier.</figcaption></figure>
+  <p>The difference between the plan of approach and the configuration plan matters. The <strong>plan of approach</strong> describes how the project will run: what the goals are, what will and will not happen, in which phases, with which people, when and roughly for what amount. The configuration plan then describes what will be set up technically. The plan of approach is for the management. The configuration plan is for the people who will do the set-up and for the key users.</p>
+
+  <h3>4. Adviser, not salesperson</h3>
+  <p>A consultant at an implementation partner naturally wants the client to start working with the software. That is how his company earns money. Still, your attitude is not that of a salesperson, but that of an <strong>adviser</strong>. A salesperson starts with a demonstration of all the nice features. An adviser starts with the client's work. A salesperson talks a lot, an adviser listens a lot. A salesperson promises what the client wants to hear, an adviser also says what is not possible or not ready yet.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/verkoper-adviseur.svg" alt="Two columns: on the left six habits of a salesperson with a cross, on the right six habits of an adviser with a tick" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 6.</strong> Six differences between a salesperson and an adviser. At the bottom the reason why this matters so much at OpenAEC: with open source the client is not locked in, so he only stays if the advice was good.</figcaption></figure>
+  <p>With open source software this matters even more. On day 10 you learned what <strong>vendor lock-in</strong> is: a client who can no longer leave a supplier, because his data is in a closed format. With OpenAEC it is different. The client can export everything, have the software checked and even run it on his own servers. So he can always leave. That sounds like a drawback for you, but it is actually a strength. A client who stays, stays because it works and because he trusts you. You build that trust in the first conversations.</p>
+  <div class="cu-tip"><strong>Tip</strong> Start every conversation with the client's problems, in his own words. The software is the answer, not the subject. Do not mention any apps in the intake yet, unless the client asks about them himself.</div>
+
+  <h3>5. Preparing: what kind of company is it?</h3>
+  <p>You never go to a client unprepared. An hour of preparation saves an hour of basic questions in the interview, and the client notices that you have made an effort. Your first question is: what kind of company is this? For that you use public sources and your own company's records. Figure 7 shows six sources that together produce a client profile.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/voorbereiding-bronnen.svg" alt="Six sources around a client profile in the middle" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 7.</strong> Six sources for your preparation: the website, the trade register, news and projects, vacancies, business social media and your own records. Together they produce a one-page client profile, in about an hour.</figcaption></figure>
+  <p>Start with the client's <strong>website</strong>. Which projects does the company show? Housing, schools, industrial buildings, renovation or maintenance? Does it work in one region or across the whole country? Does it show quality marks or certificates, such as a certificate for safety or quality? That tells you something about the paperwork the company has to keep. Also look at the <strong>vacancies</strong>. A company that has been looking for a work planner for months probably has too much work for too few people. There is often a bottleneck there: work that is left lying, or work that could be done better.</p>
+  <p>Then you look at <strong>news</strong>: a completed project, a takeover, a new branch or an anniversary. On <strong>business social media</strong> you see who works there and in which role. That way you know beforehand who the director is and whether anyone has "IT" in their job title. And you look in your own company's <strong>records</strong>: has this client been in the picture before? Who recommended him? Has there already been a quotation?</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>The client as a lead in your own ERP</h3>
+    <p>An implementation partner also keeps track of its own clients in a system. Often that is ERPNext itself. A potential client is called a <strong>lead</strong> there. When there is a concrete chance of an assignment, the lead becomes an <strong>opportunity</strong>, and then a quotation. Figure 8 shows a lead in ERPNext, with the name of the organisation, the contact person, the status and the source. In ERPNext, which you got to know on day 14, all these steps are linked. So record your preparation and your meeting notes with the lead, not in a loose folder on your laptop. Then a colleague can take over if you are ill.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/lead-lead.webp" alt="A lead in ERPNext with the name of the organisation, the contact person, an email address, the lead owner, the status and the source" width="1280" height="688" loading="lazy"><figcaption><strong>Figure 8.</strong> A lead in ERPNext with demonstration data. On the left attachments and who the lead is assigned to, in the middle the contact person and the organisation, on the right the owner, the status and the source. This is how a partner keeps track of which clients are in preparation. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </section>
+
+  <h3>6. Which party from week 1 is the client?</h3>
+  <p>The most important question in your preparation is: which party from week 1 is this? On days 4 and 5 you got to know the parties in a building project. Each party works with different information and so with different software. A client mainly works with budgets, contracts and the management of buildings. An architect with drawings, models and hours per project. An engineering firm with calculations, reports and versions. A contractor with cost estimates, purchasing, planning and the building site. An installer with fitters, materials, service and maintenance.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/welke-partij.svg" alt="Five kinds of client side by side with, for each kind, the information they work with; contractor and installer are highlighted" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 9.</strong> Five kinds of client from week 1, with the information they mainly work with. If you know which party your client is, you know which departments, processes and software you can expect in the interview. This lesson and the assignment focus on the contractor and the installer.</figcaption></figure>
+  <p>Once you know which party it is, you can prepare your questions. At a contractor like Rijnmond you expect an estimator, work planners, site managers and a building site. You ask about cost estimates, purchasing, planning, hours and extra work. At an installer you also expect fitters who work in a different place every day, a warehouse with materials, and often a service and maintenance department with contracts that come back every year. At an engineering firm you ask about hours per project, versions of calculations and how reports are checked. On day 13 you saw how a construction company runs. You now use that knowledge to choose your list of questions.</p>
+
+  <h3>7. The trade register</h3>
+  <p>Every company in the Netherlands is listed in the <strong>trade register</strong> (handelsregister) of the Chamber of Commerce (KvK). It includes the name, the <strong>legal form</strong> (for example a sole trader or a private limited company, a bv), the branches, the directors and the company's activities. Those activities are described with an <strong>SBI code</strong>: a standard code for the kind of work a company does. A general building contractor has a different code from an installer or an engineering firm. You can look up many basic details for free on the KvK website. A full extract costs a few euros.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/kvk-uittreksel.svg" alt="A fictitious extract for Bouwbedrijf Rijnmond with four notes on the right" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 10.</strong> A made-up extract for Bouwbedrijf Rijnmond. On the right you see what a consultant takes from it: there is a holding company, so ask who really decides; the activity confirms that it is a building contractor; 24 people is small enough to speak to everyone; and there are two directors, so you want to know which of the two is your client.</figcaption></figure>
+  <p>Why is that useful? Because it helps you ask the right questions. If the company has a <strong>holding company</strong>, a parent company above the operating company, there are sometimes more companies in the group. Do their accounts need to come along as well? If there are two directors, you want to know which of the two decides on this project. And the number of people employed tells you how big the switch is.</p>
+  <div class="cu-warn"><strong>Note</strong> Data from the trade register is public, but directors' private addresses and dates of birth do not belong in your client profile. Only include what you need for the interview. You will come back to this in part 5.</div>
+
+  <h3>8. How big is the company?</h3>
+  <p>The size of the client determines your approach. You talk to a company with five employees in one conversation with the owner. He often does the IT himself, and can usually create an account himself and start with one part, for example only file sharing. A company with 10 to 50 employees, like Rijnmond, has more people with their own work. There you hold an intake with the management and a few key people, and you guide a switch in phases. There is usually nobody who only does IT; someone "does the computers" alongside his own work.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/bedrijfsgrootte.svg" alt="Three columns for small, medium-sized and large clients with the approach for each column" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 11.</strong> Three sizes of client. The bigger the company, the more conversations, the more people involved in the decision and the more technology, such as its own servers and integrations. Rijnmond falls into the middle group.</figcaption></figure>
+  <p>A company with 50 or more employees often has its own IT department or a regular IT company. There you hold conversations per department, talk to a steering group and deal with its own servers, integrations and stricter rules. The SuperCloud Implementation programme makes the same distinction: small and medium-sized businesses up to about 50 employees can often start by themselves, a large company gets a guided implementation. So ask about the size early. It determines how many days you need and who has to be at the table.</p>
+
+  <h3>9. The one-page client profile</h3>
+  <p>All your preparation comes together in a <strong>client profile</strong>: one page with what you know and what you want to ask. Figure 12 shows this for Rijnmond. It has five blocks: who they are, what they build, what you already know, what you suspect and what you want to ask. Keep facts and assumptions apart. That Rijnmond has 24 employees is a fact from the trade register. That they retype a lot is an <strong>assumption</strong>: an idea you will test in the interview.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/klantprofiel.svg" alt="A one-page client profile with five blocks for Bouwbedrijf Rijnmond" width="1200" height="700" loading="lazy"><figcaption><strong>Figure 12.</strong> A one-page client profile for Rijnmond. The assumptions are kept separate, because they are not facts yet. The interview will show whether they are right. The last block contains the questions you definitely want to ask.</figcaption></figure>
+  <p>Why does that distinction matter so much? Because otherwise you hear what you already thought. If you assume the hours are the problem, you only ask questions about hours and miss the fact that the real misery is in the snagging lists. A good client profile makes you curious instead of certain. Take it with you to the interview, but do not put it on the table: it is your crib sheet, not a document for the client.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>The first phone call</h3>
+    <p>A short phone call often comes before the intake. Use it to arrange three things. One: the purpose. "I want to get to know your company and understand where it pinches. I am not coming with a demonstration." Two: the people. "Can the management and someone from estimating, work planning, site management and administration be there?" Three: the time. An intake at a company like Rijnmond takes a morning for the joint conversation and an afternoon for short conversations per department. Also ask whether you may receive something beforehand: an organisation chart, an example of a cost estimate, a timesheet or a project folder. What you see beforehand, you do not have to ask about in the interview.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Making a hypothesis map</h3>
+    <p>Experienced consultants make a <strong>hypothesis map</strong> as part of their preparation. For each department they write down what they expect to find, based on the kind of party and the size. At a contractor of 24 people you might expect: the cost estimate is retyped for purchasing; hours go on paper; the planning is in a spreadsheet; drawings are on a drive at the office. Behind each hypothesis you put the question you will test it with. After the interview you cross out what was not right and write down what surprised you. After ten clients you have your own book of experience. Make a hypothesis map for Rijnmond with at least eight hypotheses and the matching questions, and at the end of this day compare it with what you read in part 3.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Part 2</span> The intake interview</h2>
+  <p class="cu-time">About 70 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "name the four things you want to know after an intake, in the order of the funnel",
+      "plan an intake day: who sits at the table and what is on the agenda",
+      "ask open questions, probe further and summarise",
+      "write a neutral intake report with numbered bottlenecks"
+    ],
+    "weten": [
+      "intake",
+      "chairing the conversation",
+      "parking lot",
+      "open question",
+      "closed question",
+      "probing",
+      "summarising",
+      "shadowing",
+      "shadow IT",
+      "intake report"
+    ],
+    "opdracht": "steps 2 to 5: list of questions, intake as a role-play, the conversation with the director alone and the intake report",
+    "check": [
+      {
+        "vraag": "Why do you not start an intake with the client's wishes?",
+        "keuzes": {
+          "a": "Because wishes are not important",
+          "b": "Because the director has already emailed the wishes",
+          "c": "Because you then get a wish list of solutions instead of problems",
+          "d": "Because wishes only belong in the plan of approach"
+        },
+        "juist": "c",
+        "uitleg": "If you first understand the work and the bottlenecks, you can place the wishes. Then you know why someone wants something, and whether it solves the problem."
+      },
+      {
+        "vraag": "What do consultants mean by the parking lot?",
+        "keuzes": {
+          "a": "A list of topics that come up in the conversation but that you discuss later",
+          "b": "The place at the table where the note-taker sits",
+          "c": "The building site you visit in the afternoon",
+          "d": "The list of bottlenecks and their priorities"
+        },
+        "juist": "a",
+        "uitleg": "If a detail takes a lot of time, you put it in the parking lot. That way the conversation reaches its goal, and you do not lose the topic."
+      },
+      {
+        "vraag": "Which question yields the most information in an intake?",
+        "keuzes": {
+          "a": "What do you think of the accounts?",
+          "b": "Are the accounts well organised?",
+          "c": "Do you use an accounting package?",
+          "d": "What do you do in the first week of the month?"
+        },
+        "juist": "d",
+        "uitleg": "A good open question is about what someone does, not what he thinks. Then you get a description instead of an opinion."
+      },
+      {
+        "vraag": "Why do you summarise regularly during the conversation?",
+        "keuzes": {
+          "a": "To gain time for your next question",
+          "b": "To check whether you have understood correctly; the client then often adds something",
+          "c": "Because otherwise the note-taker cannot keep up",
+          "d": "To suggest a solution to the client already"
+        },
+        "juist": "b",
+        "uitleg": "Summarising is the most powerful step. You check yourself, the client feels heard, and he often tells you something you would never have heard otherwise."
+      }
+    ]
+  } -->
+
+  <h3>1. What is an intake, and what does it produce?</h3>
+  <p>An <strong>intake</strong> is the first in-depth conversation with a client. The aim is not to sell something or to show software. The aim is to understand. After the intake you want to know four things. First the work: how does a project run at this company, from enquiry to invoice? Then the bottlenecks: where does it go wrong, how often and what does it cost? Then the wishes: what must be different in a year's time? And finally the preconditions: how much time, money and how many people are there, which data must come along and which rules must the company comply with?</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/intake-trechter.svg" alt="A funnel with four layers: the work, the bottlenecks, the wishes and the preconditions, with the intake report at the bottom" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 13.</strong> The intake as a funnel. You start broad with the company's work and end narrow with the preconditions. What comes out is the intake report: the basis for your advice and your plan of approach.</figcaption></figure>
+  <p>The order of the funnel is deliberate. If you start with wishes, you get a wish list: "an app for the building site", "a better planning", "everything in the cloud". Those are solutions, not problems. If you first understand the work and know the bottlenecks, you can place the wishes. Then you know why someone wants an app for the building site, and whether that app really solves the problem.</p>
+
+  <h3>2. Who sits at the table?</h3>
+  <p>At a company like Rijnmond you want someone from each important department in the joint conversation. That is the director, because he decides and holds the budget. A project manager, because he has the overview of projects. The estimator, the work planner and a site manager, because they do the daily work. And someone from administration, because all the data comes together there. If there is someone who "does the computers", invite him too. At Rijnmond that is Dennis; he cannot make the intake day, so you call him separately the week after.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/gesprekstafel.svg" alt="Top view of an oval table with eight people: six from Rijnmond and two from the implementation partner" width="1200" height="650" loading="lazy"><figcaption><strong>Figure 14.</strong> The intake table at Rijnmond. From the client, the director, a project manager, the estimator, the work planner, a site manager and administration are at the table. From the implementation partner, you are there, with a colleague who takes notes. More than six people from the client at once makes the conversation too big.</figcaption></figure>
+  <p>Preferably come with two people from your own company. One leads the conversation, the other takes notes. Whoever leads the conversation and also has to write everything down cannot listen properly. Agree beforehand who does what. Sit so that you can see everyone, and do not sit next to the director at the head of the table. Then it looks as if you belong with the boss, and that makes the others cautious.</p>
+  <p>Who is not at the table? At Rijnmond that is the tradespeople, the draughtsmen and the second director. Do not forget them. The tradespeople will be the largest group of users of, for example, a timesheet app. You speak to them later, on the building site. You call the second director separately, so that he does not say afterwards that he knew nothing about it.</p>
+
+  <h3>3. The agenda and chairing the conversation</h3>
+  <p>A good conversation has an agenda. Send it to the client beforehand, so that everyone knows what is coming. Figure 15 shows an example of an intake day. The morning is a joint conversation of about three hours. You begin with an <strong>opening</strong>: who you are, why you are there, how long it will take and what happens with what is said. Then comes a round in which everyone says in three sentences what they do. After that comes the most important part: going through a project together from A to Z.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/intake-agenda.svg" alt="A timeline for the morning with six parts and below it five short conversations in the afternoon" width="1200" height="490" loading="lazy"><figcaption><strong>Figure 15.</strong> An example of an intake day at a company of 24 people. In the morning the joint conversation, with a project from A to Z as the biggest block. In the afternoon short conversations per department, a visit to the building site and a short conversation with the director to close.</figcaption></figure>
+  <p>For that project from A to Z you ask: "Take a project that has just been completed. How did the enquiry come in, and what happened after that?" You follow the project step by step and draw it as you go on a large sheet of paper or a whiteboard. That way you make a first process map together. You will read more about it in part 3. After the break you ask about bottlenecks and wishes, and you close with a summary and agreements about the next steps.</p>
+  <p><strong>Chairing the conversation</strong> means that you make sure the conversation reaches its goal. You keep an eye on the time, you make sure everyone gets to speak and you bring the conversation back when it wanders. If one person keeps talking, say kindly: "Thank you, that is clear. Mehmet, how do you see it?" If it is about a detail that takes a lot of time, put it on a list of open points: "That is important, I'll discuss it separately with Ingrid this afternoon." Consultants sometimes call that list the <strong>parking lot</strong>.</p>
+  <div class="cu-tip"><strong>Tip</strong> Always say something about confidentiality in the opening: "What you say today, we only use for our advice to your company. The report contains facts, no names next to criticism." People then tell more honestly how things really go.</div>
+
+  <h3>4. Open and closed questions</h3>
+  <p>A consultant's most important tool is the <strong>open question</strong>. You cannot answer an open question with yes or no. It often begins with how, what, when, who or why. "How do you make a planning, and who looks at it?" is an open question. "Do you use a planning?" is a <strong>closed question</strong>: the answer is yes or no, and you are none the wiser.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/open-gesloten.svg" alt="Four closed questions with short answers next to four open questions on the same subject" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 16.</strong> On the left four closed questions with the short answers you get from them. On the right open questions on the same subject. To an open question the client tells a story, and the bottlenecks are in that story.</figcaption></figure>
+  <p>A good open question is about what someone <em>does</em>, not about what he <em>thinks</em>. "What do you think of the accounts?" produces an opinion: "Fine." "What do you do in the first week of the month?" produces a description: "Then I gather all the purchase invoices, I call the project managers to ask which receipts belong to which project, and I make the instalment invoices." In that you immediately hear three things you can follow up on.</p>
+  <p>Closed questions are not forbidden. You use them to check something: "So the timesheets come in every Monday?" Or to record a fact: "How many projects are running at the same time now?" But always start a topic with an open question. Only once you have the story do you use closed questions to sharpen the details.</p>
+
+  <h3>5. Probing</h3>
+  <p>Clients often start with a vague complaint: "The hours are always a hassle." Or: "It's chaos with the drawings." You cannot do anything with that yet. You do not know what goes wrong, how often, for whom and what it costs. That is why you probe. <strong>Probing</strong> means that you ask a new question in response to an answer, until you have a concrete fact.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/doorvragen.svg" alt="A conversation in seven turns from a vague complaint to a concrete bottleneck, with a summary on the right" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 17.</strong> Probing three times turns "the hours are a hassle" into a concrete bottleneck: the timesheets come in late every week, Ingrid calls everyone to chase them, and that costs her about four hours a week. That is something you can write down, calculate and solve.</figcaption></figure>
+  <p>There are a few standard follow-up questions that almost always work. "What exactly do you mean by...?" makes a vague word concrete. "Can you give an example of the last time?" brings up a real case instead of a general feeling. "How often does that happen?" and "How much time does that take?" make it measurable. "Who solves it?" shows who carries the burden. And "What have you already tried?" stops you from proposing a solution that has already failed once.</p>
+  <p>A well-known technique is asking <strong>why</strong> five times. With every answer you ask again why it is so, until you get to the cause. "Why are the hours late?" Because the timesheets are left on the site. "Why are they left on the site?" Because the tradespeople forget to hand them in on Friday. "Why on paper?" Because nothing else was ever arranged. That way you get from a symptom to a cause. Do ask kindly, with different wording, or it feels like an interrogation.</p>
+
+  <h3>6. Listening and summarising</h3>
+  <p>Probing only works if you really listen. Consultants use three steps for this that they keep repeating: <strong>listening, summarising and probing</strong>. Listening means being quiet, taking notes and not filling in what the other person means. Summarising means giving back in your own words what you heard: "If I understand correctly..." Probing means going further on the point that is still unclear.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/lsd.svg" alt="A circle with listening, summarising and probing, and on the right an example of a summary" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 18.</strong> The circle of listening, summarising and probing. On the right an example: you summarise that Sanne makes the cost estimate and Mehmet retypes the quantities into a spreadsheet. The client confirms it or corrects you. Either way you gain.</figcaption></figure>
+  <p>Summarising seems unnecessary, but it is the most powerful step. You check whether you have understood correctly. The client feels heard. And the client often adds something: "Yes, and if the estimate changes afterwards, Mehmet does it all again." You would never have heard that otherwise. Summarise roughly every ten minutes, and certainly at the end of each topic.</p>
+  <p>Listening is also about what someone does not say. If the site manager falls silent as soon as the director starts on the new planning, that is information. If administration sighs at the word "extra work", so is that. Write such signals down, but do not talk about them in the group. Ask about them in the short conversation in the afternoon: "I noticed you went quiet about the planning. How do you see it?"</p>
+  <div class="cu-warn"><strong>Note</strong> Do not fall into the solution trap. When the client mentions a problem, you want to say straight away: "ERPNext can do that!" Do not. You do not know enough yet, and the client stops talking as soon as he hears a solution. Write your idea down and save it for the advice.</div>
+
+  <h3>7. A list of questions per department</h3>
+  <p>You do not have to think up all the questions during the conversation. Prepare a <strong>list of questions</strong> for each department. You do not read it out like a survey, but use it as a memory aid: have I asked everything? Figures 19 and 20 show a list with four core questions per department. They are all open questions.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/vragen-kantoor.svg" alt="Four question cards for management, estimating, work planning and site management, each with four open questions" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 19.</strong> Question cards for management, estimating, work planning and site management. At the top right of each card is who you discuss those questions with at Rijnmond.</figcaption></figure>
+  <p>With the <strong>management</strong> it is about direction. Why does the company want to change something now? Is there a reason, such as an employee leaving, a contract ending or a bad year? What must be better in a year's time? Which figures does the director lack to steer by? And who decides, with what budget? With <strong>estimating</strong> you want to know how a cost estimate is made, where quantities and prices come from and what happens to the estimate after the order. Does it become the basis for purchasing, or does it disappear into a folder?</p>
+  <p>In <strong>work planning</strong> you follow what happens when a project comes in. How are materials ordered, how are subcontractors contracted, how does the work planner know which drawing is the latest, and what does he retype? On day 5 you saw how many lines come together at the work planner. With <strong>site management</strong> you ask which papers go to the site, how hours, extra work and photos get to the office, how snagging points reach the right tradesman and what works badly on the building site.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/vragen-administratie.svg" alt="Four question cards for project administration, accounting, IT and a set of questions for everyone" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 20.</strong> Question cards for project administration, accounting and IT, and four questions you ask everyone at the end. The question "What must definitely stay as it is?" in particular is often forgotten, while the answer saves you a lot of resistance.</figcaption></figure>
+  <p>In <strong>project administration</strong> it is about money per project. How does the project manager see whether a project makes a profit? How do hours and purchases end up on the right project, and how is extra work recorded and invoiced? In <strong>accounting</strong> you ask how purchase invoices come in and who approves them, how an instalment invoice is made, what goes to the accountant and how many years of records must come along to a new system. On day 13 you saw all these steps. Now you ask how this company does them.</p>
+  <p>With <strong>IT</strong> you want the facts. Which programs are there, with how many licences and at what cost? Where are the files kept and who makes backups? How do people log in, also on the building site? And which contracts are ending, and when? That last one matters for your planning: if a licence ends in four months, that is a natural moment to switch. On day 9 you learned what backups and two-factor authentication are. Ask whether they are in place; often they turn out not to be.</p>
+
+  <h3>8. Shadowing: seeing how it really goes</h3>
+  <p>In a meeting people tell you how things are supposed to go. At the workplace you see how they really go. That is why, if you can, you shadow people for a few hours. Sit with the work planner in the afternoon and watch while he places an order. Ride along with the site manager to the building site. Watch how administration enters an invoice. You ask few questions; mostly you watch.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/meelopen.svg" alt="On the left four statements from the conversation, on the right what the consultant sees while shadowing" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 21.</strong> What people say in the meeting, and what you see when you shadow them. The drawings are "on the drive", but the site manager works with prints that are three weeks old. The hours go "via the timesheet", but in reality via the group chat on Sunday evening.</figcaption></figure>
+  <p>What you see is often different from what you hear. Not because people lie, but because they no longer see their own workarounds. Kees thinks it is normal that the tradespeople send their hours by chat and that he copies them out. It has become a habit. For you it is a bottleneck: a piece of data that is transferred three times, from chat to timesheet to accounts. On day 10 you read about <strong>shadow IT</strong>: software employees use themselves, out of the company's sight. A group chat full of photos of snagging points is a typical example.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-field-studio.jpeg" alt="The export screen of Open Field Studio with an overview of project, floor plans, tickets, photos, inspections and handovers, and a choice of four kinds of report" width="1042" height="905" loading="lazy"><figcaption><strong>Figure 22.</strong> Open Field Studio, the OpenAEC app for the building site, which you saw on day 15. At the top the parts: floor plans, survey, inspection, handover. Here the export screen, where photos, inspections and snagging points become one report. If you see a group chat full of photos while shadowing, you know a possible solution lies here. But you only mention it in the advice.</figcaption></figure>
+  <p>Always ask permission before you shadow someone, and ask whether you may take photos of forms, boards or screens. Do not take photos in which names, amounts or personal data can be read. You will read more about this in part 5 as well.</p>
+
+  <h3>9. The intake report</h3>
+  <p>After the intake you write an <strong>intake report</strong>. Do it the same day or the day after, while everything is still fresh. The report is not a word-for-word record of the conversation. It is an ordered description of what you have learned. Figure 23 shows a fixed structure in nine chapters.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/verslag-opbouw.svg" alt="A document with nine chapters and on the right an explanation of five of them" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 23.</strong> The structure of an intake report. Each bottleneck gets a number, so that you can refer to it in the advice and the plan of approach. The report goes to the client within a week, with the question whether it is correct.</figcaption></figure>
+  <p>Write <strong>neutrally</strong>. "The timesheets come in on average three days after the end of the week" is neutral. "The tradespeople are sloppy with their hours" is a judgement, and Kees will read that too. Do not put names next to criticism. Write the report in the client's language: "instalment invoice", "extra work", "snagging point", not software jargon such as "sales invoice" or "issue". A client who reads his own words back feels understood.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-office-studio-writer.jpg" alt="A document in the word processor of Open Office Studio with headings and a ribbon with buttons for formatting and styles" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 24.</strong> The word processor of Open Office Studio. At the top the ribbon with styles such as Heading 1 and Heading 2. Use those styles for the chapters of your report; then you make a table of contents with one click and every report from your company looks the same.</figcaption></figure>
+  <p>Send the report to the client with a clear question: "Is this correct? Is anything missing?" Give a date by which you want a response. What the client corrects, you take over. A report the client has approved is a solid basis for your advice. Nobody can say later that you had misunderstood the problem.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Recording the conversation</h3>
+    <p>Some consultants record the intake interview and have it transcribed afterwards. That saves time and you miss nothing. But a recording contains people's voices and words, and that is personal data. On day 9 you saw what the AVG (the Dutch name for the GDPR) says about this. So only record if everyone at the table gives permission beforehand, say what you will use the recording for and delete it once the report is finished. Preferably use software that transcribes the recording on your own computer, so that the audio does not go to an unknown service. Figure 25 shows Open Speech Studio, which can record and transcribe a conversation locally.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-speech-studio-dark-meeting.png" alt="The Meeting screen of Open Speech Studio with a Start Recording button, a choice of language and model and an empty box for the transcript" width="900" height="640" loading="lazy"><figcaption><strong>Figure 25.</strong> The <em>Meeting</em> part of Open Speech Studio. At the top it says that processing happens locally on the computer. You choose the language, start the recording and see the transcript appear in the box below. Only use this with the permission of everyone at the table.</figcaption></figure>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>The difficult conversation with the director alone</h3>
+    <p>Sometimes in the intake you hear things that do not fit in a group report. The director actually wants to get rid of an employee. One department works badly with another. The company has financial worries. That is why at the end of the day you plan a short conversation with the director alone. In it you ask: "Is there anything you did not want to say in the group, but that I need to know?" and "What would make this project a failure for you?" You do not write the answers in the intake report, but in a short note for your own company, stored confidentially. Practise this conversation in the assignment: have your fellow student or Claude, playing the director, keep one secret that only comes up in this conversation.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Part 3</span> Mapping the current situation</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "name the four layers of the current situation: processes, software, files and integrations",
+      "draw a process map with lanes and number the bottlenecks",
+      "recognise the six kinds of bottleneck and calculate a bottleneck in time and money",
+      "prioritise bottlenecks with the impact-effort matrix"
+    ],
+    "weten": [
+      "current situation",
+      "desired situation",
+      "process map",
+      "lanes",
+      "software map",
+      "closed format",
+      "integration",
+      "bottleneck",
+      "duplicate work",
+      "impact-effort matrix"
+    ],
+    "opdracht": "steps 6 and 7: the process map and the list of bottlenecks with priorities",
+    "check": [
+      {
+        "vraag": "What do you draw on the process map of the current situation?",
+        "keuzes": {
+          "a": "What really happens, including workarounds such as sending hours to the site manager by chat",
+          "b": "What is in the quality manual",
+          "c": "Only the steps that happen in software",
+          "d": "Only the management's steps"
+        },
+        "juist": "a",
+        "uitleg": "A step that nobody officially designed belongs on it all the more. That is often where the bottlenecks are."
+      },
+      {
+        "vraag": "Only Ingrid knows how the instalment invoices work. What kind of bottleneck is that?",
+        "keuzes": {
+          "a": "Duplicate work",
+          "b": "Waiting",
+          "c": "Searching",
+          "d": "Dependent on one person"
+        },
+        "juist": "d",
+        "uitleg": "Everything seems to work, until Ingrid is ill or on holiday. Then the work comes to a standstill."
+      },
+      {
+        "vraag": "Ingrid retypes hours for four hours a week, Kees for one hour. Roughly how many hours a year is that, with 46 working weeks?",
+        "keuzes": {
+          "a": "46 hours",
+          "b": "230 hours",
+          "c": "184 hours",
+          "d": "460 hours"
+        },
+        "juist": "b",
+        "uitleg": "Four plus one is five hours a week. Five times 46 working weeks is 230 hours a year."
+      },
+      {
+        "vraag": "Why would you rather estimate the cost of a bottleneck too low than too high?",
+        "keuzes": {
+          "a": "Because otherwise the client pays too much",
+          "b": "Because low numbers are easier to calculate with",
+          "c": "Because you lose your credibility if the director knows your figure is wrong",
+          "d": "Because the accountant requires it"
+        },
+        "juist": "c",
+        "uitleg": "A rough estimate that you explain well is enough. An exaggerated figure costs you the director's trust."
+      }
+    ]
+  } -->
+
+  <h3>1. First a snapshot of now</h3>
+  <p>After the intake you have a notepad full of notes, a sheet of paper with a drawn process and a list of open points. Now you put that in order. You make a description of the <strong>current situation</strong>: how the company works now, with which software, with which files and with which workarounds. Consultants also call this the <em>ist</em>, from the German word for "is". The desired situation is then called the <em>soll</em>, "should be".</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/nu-straks.svg" alt="The current situation on the left, the desired situation on the right and between them three numbered steps of the plan of approach" width="1200" height="450" loading="lazy"><figcaption><strong>Figure 26.</strong> On the left the current situation, which you map in this part. On the right the desired situation, which you take from the wishes in the intake. In between the plan of approach: the steps from now to later, which you write in part 5.</figcaption></figure>
+  <p>Why the current situation first? Because otherwise you do not know where you start. A plan of approach is a route. You can only draw a route if you know where you set off from. Besides, you need the current situation later to show what has improved. If you write down now that retyping hours costs four hours a week, you can show in a year that it is zero.</p>
+  <p>The current situation has four layers, and you map them one by one. The <strong>processes</strong>: which steps does a project go through, and who does what? The <strong>software</strong>: which programs are there, and who uses them? The <strong>files</strong>: where are drawings, cost estimates and photos kept? And the <strong>integrations</strong>: how does data get from one program to another? Across all four layers you look for the <strong>bottlenecks</strong>.</p>
+
+  <h3>2. The process map</h3>
+  <p>A <strong>process map</strong> is a drawing of how the work flows through the company. The most common form has <strong>lanes</strong>, also called swimlanes: each department gets a horizontal strip, and each step sits in the lane of the department that carries it out. Arrows show how the work goes from step to step. That way you see at a glance where the work changes department. That is often where it goes wrong.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/procesplaat-nu.svg" alt="Process map with five lanes from client to administration, with steps, arrows and seven red numbered bottlenecks" width="1200" height="656" loading="lazy"><figcaption><strong>Figure 27.</strong> The process map of the current situation at Rijnmond, from enquiry to invoice. Each department has a lane. The red numbers mark the seven bottlenecks. Note the red dotted line at the top right: extra work is agreed by phone and is not recorded anywhere.</figcaption></figure>
+  <p>Take a look at figure 27. An enquiry comes in by email. Sanne makes the cost estimate in the estimating program. The contract is signed. Then Mehmet retypes the quantities from the estimate into a spreadsheet for purchasing (bottleneck 1). He orders by email and phone, without those orders being recorded centrally anywhere (bottleneck 2). The planning is in a spreadsheet and mostly in Kees's head (bottleneck 7). On site the tradespeople write their hours on paper (bottleneck 3), snagging points go as photos through the group chat (bottleneck 4), and at the office Ingrid retypes the hours once more (bottleneck 5). Extra work is agreed by phone (bottleneck 6).</p>
+  <p>You make the process map best in two rounds. You draw the first round together with the client in the intake, on a large sheet of paper, with sticky notes you can move around. You make the second round neatly on the computer after the intake, and add what you saw while shadowing. Draw what really happens, not what is in the quality manual. A step that nobody officially designed, such as "sending hours to Kees by chat", belongs on it all the more.</p>
+  <div class="cu-tip"><strong>Tip</strong> Use a fixed form: rectangles for steps, arrows for the direction, and red numbered circles for bottlenecks. Keep the numbering the same as in your intake report. Then the client can switch back and forth between drawing and text.</div>
+
+  <h3>3. Mapping the software</h3>
+  <p>On day 10 you already made a <strong>software map</strong>: an overview of all the software in a company, by type and not by brand. Now you do this for your client. For each type of software you write down who uses it, how many people that is, in which format the data is held and where the data goes. Do not forget paper: a paper timesheet or snagging list is also a "system", and often the most important bottleneck.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/softwarekaart.svg" alt="Table with eight kinds of software and paper at Rijnmond, with columns for who, how many, format and where the data goes" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 28.</strong> Rijnmond's software map. Closed formats and places where data is retyped or disappears are in red. That way you see straight away that the cost estimate, the group chat and the paper on site are the weak spots.</figcaption></figure>
+  <p>The software map helps you in three ways. You see how many people use each program, and so how many people you have to train if it changes. You see which data is in a <strong>closed format</strong> that only its own program can read properly. That data is the hardest to migrate. And you see where contracts end. For each program ask about the licence: how long does it still run, and what does it cost per year? On day 10 you learned that the total cost of software is much more than the licence. Write down what you hear, but only calculate with it in the advice.</p>
+
+  <h3>4. Integrations and islands</h3>
+  <p>On day 10 you also saw that programs are often <strong>islands of data</strong>: each with its own storage and its own format, without a connection. People walk back and forth between the islands with data. They retype, they export to a spreadsheet, or they email a PDF. Draw such an island map again for your client, and number every place where data is transferred.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/eilanden.svg" alt="Six programs as islands with numbered dotted lines where data is retyped" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 29.</strong> The island map from day 10. Each program is an island with its own format; each dotted line is a place where someone transfers data by hand. For a client's current situation you draw such a map again, with his own programs and his own retyping points.</figcaption></figure>
+  <p>An <strong>integration</strong> is an automatic connection between two programs. Some clients already have integrations, for example between the bank and the accounts. Write them down, because they must keep working when you change something. Also ask who built the integration and who maintains it. An integration once built by the director's nephew that nobody understands any more is a risk. You also often find an "integration" that is really a spreadsheet: a file in which someone puts data from two programs side by side every week.</p>
+  <p>On day 6 you saw how information leaks away between parties in a project. Within a company exactly the same happens. Every handover between departments, and every switch between programs, is a place where a number can be retyped wrongly or a version can get lost.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/samenwerken-in-een-project/informatielek.svg" alt="The dimension of a window frame goes from architect via work planner and supplier to the site manager, with a leak at every handover" width="1200" height="524" loading="lazy"><figcaption><strong>Figure 30.</strong> The information leak from day 6: at every handover something can leak away, such as an old attachment, a retyped dimension or a phone agreement that was not recorded. In a client's current situation you look for the same leaks, but within the company itself.</figcaption></figure>
+
+  <h3>5. The files</h3>
+  <p>The fourth layer is the files. Ask a simple question at the intake: "Where is the latest drawing of the project that is running now?" The answer is rarely one place. Figure 31 shows what you find at Rijnmond: a shared drive with a deep folder structure, the work planner's mailbox, a project manager's desktop, the building site's group chat, a folder of prints in the site hut and a link from a file transfer service that has already expired.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/bestanden-nu.svg" alt="Six folders in six places, each with a warning sign, and at the bottom the conclusion that nobody knows which version applies" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 31.</strong> Six places where a drawing of the same project can be. Each place has its own version. Note the file name on the laptop: "v3_definitief_echt" (v3_final_really). A name like that is a sign that nobody knows any more which version applies.</figcaption></figure>
+  <p>Also ask about the size. How many gigabytes are on the drive? How many years of projects? Which folders must move to a new place, and which can go to an archive? An archive of twenty years of projects does not all need to be in the new daily environment. But it must remain findable, because with a complaint about an old building the company wants to see the drawings again. On day 8 you saw how folders and file names work, and on day 9 what backups are. Ask who makes the backup of the drive and whether anyone has ever tested that it can be restored.</p>
+
+  <h3>6. Recognising bottlenecks</h3>
+  <p>A <strong>bottleneck</strong> is a place in the work where time, money or quality is lost. At almost every client you find the same six kinds. Figure 32 shows them with an icon. If you know these six, you recognise them faster in a conversation.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/soorten-knelpunten.svg" alt="Six cards with an icon: duplicate work, searching, waiting, errors, one person and no visibility" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 32.</strong> Six kinds of bottleneck. The first four cost time and money directly. The last two are treacherous: everything seems to work, until that one person is on holiday, or until the management discovers after six months that a project is making a loss.</figcaption></figure>
+  <p><strong>Duplicate work</strong> is entering the same data two or three times: the quantities from the cost estimate into the purchasing spreadsheet, the hours from the timesheet into the accounts. <strong>Searching</strong> is the time people lose looking for the latest version, an old email or a price. <strong>Waiting</strong> is work that stands still because a signature, a timesheet or an answer does not come. <strong>Errors</strong> arise mainly when retyping and with old drawings. On day 6 you saw that an error gets more expensive the later it is discovered.</p>
+  <p>The last two are less visible. <strong>Dependent on one person</strong> means that only Ingrid knows how the instalment invoices work, or that only Kees knows the real planning. If they are ill, everything stops. And <strong>no visibility</strong> means that the management only knows after months whether a project makes money, because the hours and the purchases only come together at the end. On day 13 you saw how important the post-calculation is: comparing the cost estimate with what the project really cost. At many companies it happens too late or never.</p>
+  <p>When taking notes, pay particular attention to <strong>duplicate work</strong>. It is the bottleneck you can measure best and solve best. It is also where ERPNext and the SuperCloud add the most: entering data once and using it everywhere. But do not write down any solutions at this stage. You only describe what you see.</p>
+
+  <h3>7. Bottlenecks in numbers</h3>
+  <p>A complaint like "the hours are a hassle" convinces nobody. A number does. That is why you try to calculate what the most important bottlenecks cost. It does not have to be exact. A rough estimate that you explain well is enough. Figure 33 shows how that works for retyping hours at Rijnmond.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/kwantificeren.svg" alt="A calculation of four plus one hours per week, times 46 weeks, times 60 euros per hour, with three hidden costs below" width="1200" height="490" loading="lazy"><figcaption><strong>Figure 33.</strong> A worked example with fictitious numbers. Four hours a week for Ingrid and one hour for Kees, times 46 working weeks, is about 230 hours a year. At 60 euros an hour that is almost 14,000 euros. At the bottom the costs that are not in the sum, such as hours that are never invoiced.</figcaption></figure>
+  <p>The sum always has the same form: how much time does it take each time, how often does it happen, for how many people, and what does an hour cost? You get those numbers from the intake. That is why you probed with "how often?" and "how much time?". For the cost per hour you use a round number the client recognises, or you ask the management. Always write down where each number comes from: "according to Ingrid", "estimated on the basis of 46 working weeks". Then the client can check you, and that makes you credible.</p>
+  <p>Be careful. Rather estimate too low than too high. If you claim a bottleneck costs 100,000 euros a year and the director knows that is not right, you have lost your credibility. And do not forget the costs you cannot calculate. A site manager who gets frustrated and leaves costs much more than 230 hours.</p>
+
+  <h3>8. Setting priorities</h3>
+  <p>After the intake you have seven, ten or sometimes twenty bottlenecks. You cannot solve them all at once. That is why you give them a <strong>priority</strong>: an order from important to less important. A simple tool is the <strong>impact-effort matrix</strong> in figure 34. You put each bottleneck in a box, based on two questions. How much does it yield once it is solved (impact)? And how much time, money and change does it cost (effort)?</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/prioriteit-matrix.svg" alt="A matrix with impact vertical and effort horizontal, with seven numbered bottlenecks in four boxes" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 34.</strong> Rijnmond's seven bottlenecks in an impact-effort matrix. At the top left are the points with a big gain and little effort: you tackle those first. The planning (7) yields a lot but requires a lot of change; you plan that for later.</figcaption></figure>
+  <p>Each of the four boxes has a meaning. <strong>Do first</strong>: big gain, little effort. This is where you start, because the client sees results quickly. <strong>Plan</strong>: big gain, but a lot of effort. You include those in a later phase. <strong>In between</strong>: small gain, little effort. You do those when it happens to suit. <strong>Later or not</strong>: small gain, a lot of effort. You leave those, and you tell the client so.</p>
+  <p>Discuss the matrix with the client. You can estimate the effort well, but the client knows the impact best. Perhaps the director finds the extra work (6) much more important than you thought, because last year he had a dispute with a client about extra work that was not on paper anywhere. Then that point moves up. In the end you give each bottleneck a label: high, medium or low. You use those labels in the assignment.</p>
+
+  <h3>9. The desired situation as a second map</h3>
+  <p>If you have drawn the current situation well, you can make a second process map: the <strong>desired situation</strong>. Use the same lanes and as many of the same steps as possible, so that the client can put the two maps side by side. Figure 35 shows how Rijnmond could work.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/procesplaat-straks.svg" alt="Process map with the same five lanes, fewer steps and continuous orange arrows without bottlenecks" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 35.</strong> The desired situation at Rijnmond. Purchasing comes from the cost estimate, hours and snagging points are entered on the phone, extra work is approved in an app, and the invoices go straight onto the project. There are no red bottlenecks any more, and each piece of data is entered once.</figcaption></figure>
+  <p>Put the two maps side by side and compare them step by step. Where does a step disappear? Where does who does something change? At Rijnmond, for example, "retyping hours" disappears in administration, and "entering hours on the phone" is added for the tradespeople. That last point matters: a solution that takes work away from the office can add work on the building site. You must show that honestly, otherwise you will later get resistance from the people who did not ask for it.</p>
+  <p>The desired situation is not yet a promise. It is a direction. Which parts you realise in which order, you decide in the plan of approach. Some steps, such as the planning for everyone, may only come in a second phase.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>The material of day 13 as a checklist</h3>
+    <p>On day 13 you followed a project through the business operations: quotation, order, purchasing, hours, invoices and accounts. Use that chain as a checklist for your process map. Is every step on it? Do you see where sales and purchasing come together on the project? Figure 36 shows how that comes together in an ERP system: sales from quotation to invoice, purchasing from order to purchase invoice, and both booked on the project. If a step is missing at your client, for example because purchase invoices are never linked to a project, that is often a bottleneck the client has not seen himself yet.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/erp-processen.svg" alt="Sales from quotation to invoice and purchasing to purchase invoice, both booked on the project" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 36.</strong> The two main flows of a construction company in an ERP: sales and purchasing, both on the project. Put your process map next to it. Every step at the client that falls outside this picture, on paper or in a loose spreadsheet, is a candidate bottleneck.</figcaption></figure>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Validating a process map with data</h3>
+    <p>A process map is based on what people tell you and what you see. You can make it stronger with figures from the existing systems. Ask administration for an export of last year's purchase invoices and count how many have no project number. Ask the work planner how many orders he places per month. Count on the drive how many versions of a drawing exist. Counts like these confirm or refute your bottlenecks, and they give your advice a solid basis. You can ask Claude to analyse such an export, but only if the client gives permission and the data has been anonymised. Read part 5 about this.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Part 4</span> People, resistance and change</h2>
+  <p class="cu-time">About 40 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain why introducing software also means changing people",
+      "recognise resistance and ask about the concern behind it",
+      "make a stakeholder map and choose the right approach for each box",
+      "explain what key users, internal administrators and an ambassador do"
+    ],
+    "weten": [
+      "change management",
+      "resistance",
+      "stakeholder",
+      "stakeholder map",
+      "informal leader",
+      "change curve",
+      "key user",
+      "internal administrator",
+      "ambassador"
+    ],
+    "check": [
+      {
+        "vraag": "Someone says yes in the meeting, but then does nothing. What is that?",
+        "keuzes": {
+          "a": "Agreement with the plan",
+          "b": "Silent resistance",
+          "c": "The behaviour of an informal leader",
+          "d": "The behaviour of a key user"
+        },
+        "juist": "b",
+        "uitleg": "Resistance is not always open. Sometimes it is in silence, postponement or jokes. Those are signals you write down too."
+      },
+      {
+        "vraag": "Kees has no budget, but the tradespeople listen to him. What do you call someone like that?",
+        "keuzes": {
+          "a": "A stakeholder without influence",
+          "b": "An internal administrator",
+          "c": "The client",
+          "d": "An informal leader"
+        },
+        "juist": "d",
+        "uitleg": "An informal leader is not in the organisation chart, but colleagues follow him. If he joins in, the building site joins in."
+      },
+      {
+        "vraag": "What do you tell the client beforehand about the dip in the change curve?",
+        "keuzes": {
+          "a": "The first two to four weeks after the switch take more time; after that you win it back",
+          "b": "From the first day everything goes faster",
+          "c": "With good software there is no dip",
+          "d": "Choose the busiest period of the year, then everyone is there"
+        },
+        "juist": "a",
+        "uitleg": "The dip around go-live is unavoidable. If you say so beforehand, you do not lose trust when the work goes more slowly for a while."
+      },
+      {
+        "vraag": "When do you choose the key users?",
+        "keuzes": {
+          "a": "Only at the training",
+          "b": "After go-live",
+          "c": "Already in the intake phase",
+          "d": "After the aftercare, by support"
+        },
+        "juist": "c",
+        "uitleg": "Choose them early, and record in the plan how much time they get. The best candidates are often also the busiest people."
+      }
+    ]
+  } -->
+
+  <h3>1. Introducing software is changing people</h3>
+  <p>You can choose the best software and set it up perfectly, and the project can still fail. That happens if the people do not start working with it. The site manager keeps his own spreadsheet, the tradespeople simply carry on sending their hours by chat, and after six months everyone is working the old way again. An implementation is therefore not just a technical project. It is a <strong>change</strong> in how people do their work. And people do not change by themselves.</p>
+  <p><strong>Change management</strong> is guiding people through such a change. That already starts at the intake. Whoever you take seriously there will cooperate later. Whoever you skip feels passed over. In this part you learn to recognise resistance, map the people in a company and choose key users. On days 18 and 19 you set up, and after that come training and go-live; then you need all of this.</p>
+
+  <h3>2. Recognising resistance</h3>
+  <p><strong>Resistance</strong> is the behaviour of people who do not want a change or cannot manage it yet. It sounds negative, but it is perfectly normal. People are used to their way of working. It works, they know it and they are good at it. A new way is uncertain. So resistance is often a concern that is not said out loud.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/weerstand.svg" alt="Five statements by employees with arrows to the concern behind them" width="1200" height="630" loading="lazy"><figcaption><strong>Figure 37.</strong> Five statements you hear in almost every company, with the concern that is often behind them. "That won't work on site" often means: I was given an app before that did not work. If you know that concern, you can respond to it.</figcaption></figure>
+  <p>Resistance takes many forms. Sometimes it is open: "We've always done it this way." Sometimes it is silent: someone says yes in the meeting, but then does nothing. Sometimes it is in postponement: "I'll have time after this project." And sometimes in jokes: "Another new system, how long will this one last?" All those forms are signals. Write them down in your notes, just like the bottlenecks.</p>
+  <p>How do you deal with it? Not by convincing or pushing. But by asking about the concern behind it. "You say it won't work on site. What went wrong last time?" You then often get a very concrete answer: the app had no signal in the basement, the buttons were too small for work gloves, or nobody had explained why it was necessary. Those are exactly the things you must take into account in your plan. Resistance is information.</p>
+  <div class="cu-warn"><strong>Note</strong> The concern "Are they going to check everything now?" is serious. A system in which hours and errors become visible can feel like surveillance. Be honest about what the management will and will not see. Record in the plan what the data is used for. Do not promise anything you cannot deliver.</div>
+
+  <h3>3. Who is who: the stakeholder map</h3>
+  <p>A <strong>stakeholder</strong> is someone who has an interest in the project or influence on it. At a company like Rijnmond that is everyone: from the director to the tradespeople, plus people from outside such as the accountant. But not everyone is equally important for the success of the project. That is why you make a <strong>stakeholder map</strong>. You place each person on two axes: how much influence does he have, and how much changes for him?</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/stakeholderkaart.svg" alt="A map with four boxes in which nine people from Rijnmond are placed by influence and interest" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 38.</strong> Rijnmond's stakeholder map. At the top right are the people with a lot of influence for whom a lot changes: the director, Ingrid, Mehmet, Kees and Dennis. You involve them closely. At the top left are the second director and the accountant: a lot of influence, but little changes for them. You keep them satisfied.</figcaption></figure>
+  <p>Each box calls for a different approach. People at the <strong>top right</strong> you involve closely: you speak to them often, you let them help decide and you make some of them key users. People at the <strong>top left</strong> you keep satisfied: they must be kept informed and get no surprises, because they can stop the project. People at the <strong>bottom right</strong> you inform well: a lot changes for them, but they have little influence on the decision. Above all they need good explanation and training. People at the <strong>bottom left</strong> you keep up to date, with a message at the important moments.</p>
+  <p>Look closely at Kees. He is not a director and has no budget. Yet he has a lot of influence. The tradespeople listen to him, not to the office. If Kees says the timesheet app is useless, nobody uses it. If Kees says it saves time, everyone joins in. People like that are called <strong>informal leaders</strong>. You do not find them in the organisation chart, but you do when you shadow and listen to who is asked for advice.</p>
+
+  <h3>4. The change curve</h3>
+  <p>People go through a change in phases. You see that in the <strong>change curve</strong> in figure 39. First they deny that anything needs to change: "Things are fine, aren't they?" Then comes the resistance: "I want my old system." Around go-live is the dip: everything is new, everything goes more slowly, and people are tired. After that they start trying and discover that it saves time. Until it becomes a habit, and nobody remembers how it used to be.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/verandercurve.svg" alt="A curve that falls from denial via resistance to a dip at go-live and then rises via trying to habit" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 39.</strong> The change curve. The dip around go-live is unavoidable: for a while the work goes more slowly. With good explanation, training and key users you make the dip shallower and shorter.</figcaption></figure>
+  <p>Why does this matter for the intake? Because you must prepare the client for the dip. If you promise that everything goes faster from day one, and it goes more slowly in the first weeks, you lose trust. So say it beforehand: "The first two to four weeks after the switch take more time. After that you win it back." Also choose the switch date so that the dip does not coincide with the busiest period of the year. The SuperCloud Implementation programme advises choosing a quiet switch date, preferably at the start of a month or quarter.</p>
+
+  <h3>5. Key users and internal administrators</h3>
+  <p>A <strong>key user</strong> is an employee of the client who gets to know the new system best. He or she tests the set-up, is trained first, helps colleagues with questions and is your point of contact. After the aftercare the key user takes over part of the daily management. An <strong>internal administrator</strong> also has the rights to add users and change settings. The SuperCloud Implementation programme has the rule: at least two administrators at the client, so that nobody is the only one who can change anything.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/key-users.svg" alt="Two key users in the middle, connected to colleagues, the consultant, the management and support" width="1200" height="645" loading="lazy"><figcaption><strong>Figure 40.</strong> The key users are in the middle. They are the first point of contact for colleagues, get training and explanation from the consultant, report progress to the management and, after the aftercare, are the point of contact for support. At Rijnmond they are Ingrid and Mehmet.</figcaption></figure>
+  <p>Choose key users in the intake phase, not only at the training. A good key user is curious, trusted by colleagues and has time. That last one is the hardest. The best candidates are often also the busiest people. So record in the plan of approach how much time a key user gets, for example half a day a week during the project. Have the director sign that. Otherwise the time for the project disappears into the first busy building project.</p>
+  <p>At Rijnmond you choose Ingrid from administration and Mehmet from work planning as key users. They both sit at a crossroads of data. As internal administrators you choose Ingrid and Dennis. And Kees? He does not become a key user, because he does not have the time for it. But you do ask him to be an <strong>ambassador</strong> for the building site: he tests the timesheet app first and tells the tradespeople how it works. That way you use his influence.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Communicating during the project</h3>
+    <p>People have less resistance if they know what is coming. Agree with the client how the project will be communicated. A short kick-off meeting for everyone, in which the director explains why the company is doing this. A fixed moment, for example every two weeks, in which the key users briefly say how things are going. A message a week before go-live with what will happen that day. And a place where people can ask questions. The most important thing is that the message comes from the management, not from you. You are the guest; the director is the boss. If he says it is important, people take it seriously.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>When you had better stop</h3>
+    <p>Sometimes the intake shows that the project stands no chance. The management does not agree among themselves. There is no budget for key users. Or the company is in the middle of a reorganisation and nobody has room in their head. A good consultant says so honestly: "I think now is not the right moment, and I'll explain why." That feels like a lost assignment. But a project that fails costs the client money, costs your company its reputation and gives the software a bad name. Write down for yourself three signals by which you would recognise that a client is not ready yet, and for each signal think of what you would advise the client to do first.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-5" data-readable>
+  <h2><span class="cu-num">Part 5</span> From bottleneck to advice and plan of approach</h2>
+  <p class="cu-time">About 70 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "build up advice with the five links from bottleneck to gain",
+      "choose per bottleneck between an agreement, configuration and new software",
+      "set up a two-page plan of approach with scope, phases, roles, risks and budget",
+      "handle a new wish through the change route and treat confidential data with care"
+    ],
+    "weten": [
+      "advice",
+      "agreement",
+      "configuration",
+      "plan of approach",
+      "scope",
+      "milestone",
+      "trial migration",
+      "risk and measure",
+      "change request",
+      "data processing agreement"
+    ],
+    "opdracht": "steps 8 and 9: writing, checking and handing in the plan of approach",
+    "check": [
+      {
+        "vraag": "Which link in the chain from bottleneck to advice comes directly before the solution?",
+        "keuzes": {
+          "a": "The gain",
+          "b": "The how",
+          "c": "The cause",
+          "d": "The budget"
+        },
+        "juist": "c",
+        "uitleg": "The order is bottleneck, cause, solution, how and gain. If you skip the cause, you only solve the symptom."
+      },
+      {
+        "vraag": "We only carry out extra work after approval by email. What kind of solution is that?",
+        "keuzes": {
+          "a": "An agreement",
+          "b": "Configuration",
+          "c": "New software",
+          "d": "An integration"
+        },
+        "juist": "a",
+        "uitleg": "An agreement is a rule people make with each other. It costs nothing and can start tomorrow, as long as someone keeps an eye on it."
+      },
+      {
+        "vraag": "How long is a plan of approach?",
+        "keuzes": {
+          "a": "Thirty pages with all the details",
+          "b": "One paragraph in an email",
+          "c": "As long as the intake report",
+          "d": "Two pages, with the rest in an appendix"
+        },
+        "juist": "d",
+        "uitleg": "A director does not read thirty pages. The intake report and the process maps go along as appendices."
+      },
+      {
+        "vraag": "What is a trial migration?",
+        "keuzes": {
+          "a": "Transferring all the data on the day of go-live",
+          "b": "Transferring data a first time to test, before it happens for real",
+          "c": "A training for the key users",
+          "d": "A migration you carry out without the client"
+        },
+        "juist": "b",
+        "uitleg": "With a trial migration you see beforehand what goes wrong. That is why you plan enough time for it."
+      }
+    ]
+  } -->
+
+  <h3>1. From bottleneck to advice</h3>
+  <p>You have mapped the current situation, the bottlenecks have a number and a priority, and you know the people. Now you are going to advise. <strong>Advice</strong> is a substantiated proposal: what should the client do, and why? The why is the most important part. Advice that cannot be traced back to a bottleneck the client recognises does not convince.</p>
+  <p>That is why you build every piece of advice as a chain of five links. The <strong>bottleneck</strong>: what goes wrong? The <strong>cause</strong>: why does it go wrong? The <strong>solution</strong>: what must be different? The <strong>how</strong>: with which agreement, configuration or software? And the <strong>gain</strong>: what does it yield? Figure 41 shows that chain for the hours at Rijnmond.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/knelpunt-advies.svg" alt="Five numbered links from bottleneck to gain, with an example sentence from the advice below" width="1200" height="440" loading="lazy"><figcaption><strong>Figure 41.</strong> The five links from bottleneck to advice, filled in for the hours at Rijnmond. At the bottom is how you write it in the advice: in plain language, with a reference to the bottleneck numbers from the report and with the estimated gain.</figcaption></figure>
+  <p>Note the order. The cause comes before the solution. If you skip the cause, you solve the symptom. Suppose the hours are late because the tradespeople forget the timesheet. Then a timesheet app seems to be the solution. But if the real cause is that the tradespeople do not know which project to book to, because they work at three addresses in one day, an app only helps if the projects are set up properly in it. So the how follows from the cause.</p>
+
+  <h3>2. Not every bottleneck is solved with software</h3>
+  <p>As a consultant at a software partner you tend to propose software for every problem. But many bottlenecks are better solved another way. There are three kinds of solution, and you always choose the simplest one that works first. Figure 42 shows them.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/soorten-oplossing.svg" alt="Three cards: an agreement, configuration and new software, with examples at Rijnmond" width="1200" height="510" loading="lazy"><figcaption><strong>Figure 42.</strong> Three kinds of solution, from simple to far-reaching. An agreement costs nothing and can start tomorrow. Configuration uses software that is already there. New software costs time, money and training. Start with the first.</figcaption></figure>
+  <p>An <strong>agreement</strong> is a rule people make with each other. "We only carry out extra work after approval by email" solves bottleneck 6 at Rijnmond to a large extent, without anything having to be set up. "Drawing files get a fixed name with project number, drawing number and revision" already helps against searching. On day 6 you devised such a rule for drawing names yourself. An agreement only works if someone keeps an eye on it, so write down who does that.</p>
+  <p><strong>Configuration</strong> means that you set up software the client already has or is going to get better: a fixed folder structure per project, roles and permissions so that everyone sees what he needs, a template for an instalment invoice. Only when an agreement or configuration is not enough do you advise <strong>new software</strong>. A bad process in new software is still a bad process, only faster. That is why you first improve the process and then choose the tool.</p>
+  <div class="cu-tip"><strong>Tip</strong> In your advice, state for each bottleneck which kind of solution it is: agreement, configuration or software. The client then sees that you do not want to solve everything with software. That makes your advice more credible.</div>
+
+  <h3>3. Honest about what there is</h3>
+  <p>When you advise new software, you only mention what really exists. On day 15 you got to know the OpenAEC apps and the SuperCloud. Apps in the marketplace have a status. An app with the status <em>Binnenkort</em> (Coming soon) is not ready yet. The SuperCloud Implementation programme has a clear rule about this: promise nothing that is not in the environment, and call what is still Coming soon by that name. Do not include such an app in the go-live planning.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/supercloud-site.webp" alt="The home page of the OpenAEC SuperCloud with the heading All the software your company needs, in one place, Sign up and View all apps buttons, and a row of features" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 43.</strong> The website of the OpenAEC SuperCloud. Note the orange sentence below the introduction: nothing is mandatory, the client can start with one tool and expand whenever he wants. That suits a plan of approach in phases. Always check the status of apps on the site or in the marketplace before you mention them in advice. Source: open-aec.com</figcaption></figure>
+  <p>The idea "nothing is mandatory" helps you with the advice. A client does not have to do everything at once. At Rijnmond you can start with the core that solves the biggest bottlenecks: projects, hours, purchasing, accounts and one place for files. Drawing, estimating and the building site app come in a second phase. That keeps the first step manageable, and the client sees results quickly.</p>
+
+  <h3>4. The plan of approach</h3>
+  <p>The advice comes together in the <strong>plan of approach</strong>. That is the document with which the client decides whether to continue with your company. It is short: two pages. A director does not read thirty pages. If you want to say more, put it in an appendix, such as the intake report and the process maps. Figure 44 shows the fixed structure in nine chapters.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/pva-opbouw.svg" alt="Two pages of a plan of approach with nine chapters" width="1200" height="700" loading="lazy"><figcaption><strong>Figure 44.</strong> The plan of approach on two pages. The first page is about the why and the what: reason, what we saw, our advice and the scope. The second page is about the how: phases, roles, migration and training, risks, budget and approval.</figcaption></figure>
+  <p>The first page starts with the <strong>reason and the goal</strong>: why does the client want to change, and what must be different in a year's time? Use the director's words from the intake. Then follows <strong>what we saw</strong>: the five most important bottlenecks, with number and figure. Then <strong>our advice</strong>: per bottleneck the solution and the gain. And the <strong>scope</strong>: what belongs to this project and what does not.</p>
+  <p>The second page is practical. <strong>Phases and planning</strong> show when what happens. <strong>Roles</strong> say who does what, with names. <strong>Migration and training</strong> describe which data comes along and who is trained when. <strong>Risks</strong> name what can go wrong and what you do about it. And the <strong>budget</strong> indicates broadly what it costs. At the bottom there is room for a signature: the <strong>approval</strong>.</p>
+
+  <h3>5. The scope: in, later and not</h3>
+  <p>The <strong>scope</strong> is the boundary of the project: what falls inside it and what does not. It is the chapter that prevents the most arguments. If it is not written down what does and does not belong to it, at the end the client thinks the payroll would be arranged too, while you never even thought of it. So describe the scope in three layers, as in figure 45.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/scope.svg" alt="Three circles inside each other: in phase 1, later in phase 2, and not in this project" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 45.</strong> The scope in three circles. In the middle what happens in phase 1, around it what comes in a later phase, and outside the circles what is not in this project. Writing down "not" is just as important as "in".</figcaption></figure>
+  <p>At Rijnmond phase 1 includes: files in one place, projects, hours, purchasing and accounts. In phase 2, later: drawing, estimating and the building site app. Not in this project: the payroll, which stays with the external payroll bureau, new laptops and the website. For "not", also write briefly why, and who does it instead. Then the client does not feel rejected, but knows where he stands.</p>
+
+  <h3>6. Phases and planning</h3>
+  <p>You divide the project into <strong>phases</strong>, and each phase ends with a <strong>milestone</strong>: a moment when something is finished and the client approves it. Use the seven phases from figure 5: intake, design, set-up, migration, training, go-live and aftercare. Figure 46 shows how that might look for Rijnmond on a timeline of sixteen weeks.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/pva-tijdlijn.svg" alt="A timeline of sixteen weeks with bars for nine parts, a red diamond for go-live in week 13 and a list of milestones" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 46.</strong> An example planning for phase 1 at Rijnmond. The first weeks are intake, advice and the plan of approach. Then come the configuration plan and the set-up (days 18 and 19), the migration and the training. Go-live is in week 13, at the start of a month. At the bottom the five milestones.</figcaption></figure>
+  <p>A few rules help with planning. Start with go-live and count back: when is a quiet moment for the client? Not during the construction holiday, not during the year-end closing of the accounts, not in the middle of the handover of a large project. Then plan enough time for the migration, with a <strong>trial migration</strong>: transferring data a first time to test, before it happens for real. Train the key users before the other users. And after go-live plan a period of aftercare, with an evaluation after about a month.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-planner-studio-gantt.png" alt="A bar chart planning in Open Planner Studio with tasks on the left, bars per week on the right, dependencies and a panel with task properties" width="1920" height="1048" loading="lazy"><figcaption><strong>Figure 47.</strong> A bar chart planning in Open Planner Studio, here of a building project with terraced houses. On the left the tasks, in the middle the bars per week with arrows for dependencies, on the right the properties of a task. For a plan of approach a simple timeline is usually enough, but for a large project you can also make such a planning for the implementation itself.</figcaption></figure>
+  <p>Write dates in the plan as weeks, not as fixed days: "around week 13" instead of "on 1 March". Explain what the planning depends on, for example the key users' time or the delivery of old data. That way the client knows that he also has influence on the pace himself.</p>
+
+  <h3>7. Roles</h3>
+  <p>A plan without names is a wish. That is why the plan of approach states who does what, on two sides. At the client there is a <strong>sponsor</strong> (the client in the project sense), usually the director, who decides and signs. A <strong>project manager</strong> on the client's side, who makes sure people have time. The key users, the internal administrators and the users. At the implementation partner there is an account manager for agreements and the contract, the consultant, sometimes a second consultant, and support at the end. For the SuperCloud, OpenAEC Studio BV provides support after the handover.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/rollen-project.svg" alt="Two columns with roles at the client and at the implementation partner, each with a name and a task" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 48.</strong> The roles in the implementation project at Rijnmond. On the left five roles at the client, on the right four at the implementation partner. Each role has a name. "IT" or "the office" is not a name.</figcaption></figure>
+  <p>Note the internal administrators: always two, never one. If Dennis is the only administrator and he leaves, nobody can add a new colleague any more. Also record how much time each role on the client's side takes. A key user who works on the project half a day a week also costs the client money. That belongs honestly in the plan.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>The implementation project as a project in ERPNext</h3>
+    <p>An implementation partner often manages its own projects in ERPNext. The plan of approach then becomes a project with tasks, one per phase or per part. Each task has a start and end date, an expected time, a progress and someone it is assigned to. That way the partner sees whether the project is on schedule, and consultants can book their hours directly on the task. Figure 49 shows a task in ERPNext with those fields. On day 14 you got to know ERPNext; on day 18 you will set it up for a client.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/tasks-image825fe3.webp" alt="A task in ERPNext with subject, project, status, priority, expected start and end date, expected time and progress" width="1024" height="617" loading="lazy"><figcaption><strong>Figure 49.</strong> A task in ERPNext with demonstration data. At the top the subject and the project, below them status and priority, and under <em>Timeline</em> the expected start and end date, the number of hours and the percentage of progress. A plan of approach in phases fits exactly into such a project structure. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </section>
+
+  <h3>8. Migration, training and risks</h3>
+  <p>In the plan of approach you describe the <strong>migration</strong> in broad terms: which data comes along, how many years, and who supplies it? At Rijnmond for example: customers, suppliers and current projects; the outstanding invoices; the accounts for the current year; and the project folders of the last five years. Older projects go to an archive. How exactly you do that, you learn on day 18. The plan only states what comes along and when.</p>
+  <p>You describe the <strong>training</strong> per group. First the key users, then the rest per role, with their own projects as examples. A site manager gets more out of an hour on hours and snagging points on his phone than out of a tour of all the apps. Plan the training for the tradespeople at a moment when they are there, for example at a work meeting on Monday morning.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/risicos.svg" alt="A table with five risks, a coloured label for likelihood and impact and a measure per risk" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 50.</strong> Five risks from the plan of approach for Rijnmond. Red is high, orange medium, green low. Each risk has a measure. The biggest risk is almost always the same: the key users have no time.</figcaption></figure>
+  <p>A <strong>risk</strong> is something that can go wrong and delay the project or make it fail. In the plan, name the five biggest, each with a <strong>measure</strong>: what you do to prevent it or deal with it. Be honest. A client who hears beforehand that the old data may be messy is not shocked when it turns out to be. A client who only hears it during the migration feels taken by surprise. A risk without a measure is a worry; a risk with a measure is a plan.</p>
+
+  <h3>9. Budget in broad terms</h3>
+  <p>The director wants to know what it costs. In the plan of approach you give the <strong>budget in broad terms</strong>: not a quotation to the euro, but a breakdown and a range. You distinguish between one-off costs and monthly costs. Figure 51 shows what that looks like.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/budget.svg" alt="A bar of 21 consultant days divided over six parts, with below it the breakdown of one-off costs and monthly costs" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 51.</strong> The breakdown of a budget, with fictitious numbers of days. One-off: the consultant's days for advice, set-up, migration, training and aftercare, plus a reserve. Per month: the number of users times the price per user, plus storage, AI credit and support if needed.</figcaption></figure>
+  <p>The <strong>one-off costs</strong> are mainly the days of the implementation partner. Count per phase how many days you think you need and include a <strong>reserve</strong> for unexpected things, for example ten per cent. Do not forget the hours of the client's own people. The client does not pay those to you, but they do cost him money. The <strong>monthly costs</strong> are the subscriptions. In the SuperCloud you pay per user per month, and the price differs per app. For Rijnmond's tradespeople, who may only need hours and snagging points, that makes a difference. Always take the prices from the current price list, and do not calculate with figures from memory.</p>
+  <p>Put the budget next to the gain from your advice. If retyping hours costs 14,000 euros a year and the whole project costs a one-off amount of the same order, it has paid for itself after a year. Such a comparison helps the director decide. But do not make it look better than it is: also mention the costs you did not put in the sum.</p>
+
+  <h3>10. Recording agreements and managing expectations</h3>
+  <p>When the client signs the plan of approach, it is an agreement. From that moment you work according to the plan. But during a project there are always new wishes. "Can we put the wages in too?" "Can the building site app come in phase 1 after all?" Such a wish is not wrong, but it must not quietly creep into the project. For that you use a fixed <strong>change route</strong>.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/verwachtingen.svg" alt="Five steps from a new wish to a new version of the plan, and three habits for managing expectations" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 52.</strong> At the top the change route: a new wish is written down, the consequences are examined, the sponsor decides and the plan is updated. At the bottom three habits for managing expectations.</figcaption></figure>
+  <p>The route has five steps. You write the wish down, on a list of <strong>change requests</strong>. You find out what the consequences are for time, money and risk, and what gets pushed back. The sponsor decides: yes, later or no. And you record the decision in a new version of the plan. That keeps the project manageable, and everyone knows afterwards why it went differently from what was planned.</p>
+  <p><strong>Managing expectations</strong> means making sure the client knows what he can expect, and that the expectation is right. Three habits help. Promise less and deliver more: say "around week 13" and deliver in week 12. Give bad news early: report a delay the same day, not at the next meeting. And write it down: after every meeting send a short email with what was agreed, who does what and when. That takes five minutes and prevents a lot of misunderstanding.</p>
+
+  <h3>11. Privacy and confidentiality</h3>
+  <p>As a consultant you see almost everything at a client. You see the figures, the margins, the salaries in the accounts, the problems between people and your client's own customers. That calls for care. On day 9 you learned about the <strong>AVG</strong> (the Dutch name for the GDPR), the European privacy law, and about the roles in it. Figure 53 repeats those roles.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/cloud-en-beveiliging/avg-rollen.svg" alt="The roles in the GDPR: data subjects, controller, processor and sub-processor, with the data processing agreement" width="1200" height="510" loading="lazy"><figcaption><strong>Figure 53.</strong> The roles from the GDPR, which you saw on day 9. The client is the controller for the data of his employees and customers. If your company processes that data during the migration, it is a processor, and you conclude a data processing agreement.</figcaption></figure>
+  <p>For your work that means a few things. Agree on <strong>confidentiality</strong> before the intake, for example with a non-disclosure agreement stating that you will not pass on anything you see at the client to others. If your company processes the client's personal data during the migration, it concludes a <strong>data processing agreement</strong>. In the SuperCloud, OpenAEC Studio BV is the processor; there is a data processing agreement for that too. Only ask for what you need. For a process map you do not need a payroll list, only the knowledge that a payroll list exists and where it comes from.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/de-klant-leren-kennen/vertrouwelijk.svg" alt="Two columns: six things you do and six you do not do with confidential data" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 54.</strong> What you do and do not do with a client's confidential data. On the left good habits, such as agreeing on confidentiality and making examples anonymous. On the right what you never do, such as putting passwords in a report or telling one client how things went wrong at another.</figcaption></figure>
+  <p>Keep reports, process maps and exports in your own company's environment, not on a USB stick or in your personal email. Never put passwords in a report or a chat. If you use Claude or another AI to write a report or analyse an export, only do so with agreements that suit the client: anonymise the data, use an environment your company has set up for this and ask permission if in doubt. In the SuperCloud, AI requests by default only go to models in the EU, and client data is not used to train models. But that does not automatically apply to every AI service you use yourself.</p>
+  <p>Confidentiality also applies between clients. You learn something at every client, and you may use that. But you do not tell client B how things went wrong with the hours at Rijnmond. Always make examples anonymous: "at a construction company of similar size". And after the project: return or delete data, as agreed. Your clients' trust is your most important asset as a consultant.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Presenting the plan</h3>
+    <p>Do not just send a plan of approach by email. Plan a one-hour meeting with the client's management and project manager, and go through the plan together. Start with the bottlenecks, in their words. Show the process maps of now and later side by side. Discuss the scope and especially what is not in it. Explain the planning and ask whether the dates suit their busy periods. Name the risks and ask whether they see any more. Only talk about money at the end. Do not ask for a signature in the meeting itself. Give the client a week, and agree when you will call.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>A plan of approach for a larger company</h3>
+    <p>At a company of a hundred or more employees the plan of approach gets bigger, but the structure stays the same. A <strong>steering group</strong> is added: a small group with the sponsor, the client's project manager and a representative of the partner, who discuss progress every month and decide on changes. The phases are rolled out per department or per branch. There are integrations with existing systems, which are in the scope as a separate part. And there is often an IT department of its own, which you involve closely as a stakeholder. For a fictitious engineering firm with 120 employees and three branches, write a table of contents for such an extended plan of approach, and indicate for each chapter in two sentences what is different from Rijnmond.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Assignment</span> An intake as a role-play, from conversation to plan of approach</h2>
+  <p class="cu-time">About 3 hours</p>
+  <div class="cu-task"><strong>Do it yourself</strong>
+    <p>Today you do a consultant's work from start to finish, with a made-up client. You hold an intake interview as a role-play, with a fellow student or with Claude as the client. Then you write a report, draw a process map, make a list of bottlenecks with priorities and write a two-page plan of approach. Choose one of the two clients below. Work in a document of your own, for example in Open Office Studio or a word processor. Keep everything: your supervisor wants to see it, and on days 18 and 19 you continue with the same client.</p>
+    <p><strong>Client A: Installatiebedrijf Waalboog</strong> (fictitious). An installer in the river area with 31 employees: the director-owner Henk, an office manager who also does the accounts, two project managers, an estimator-work planner, a planner, a warehouse worker, three service engineers and twenty fitters for electrics, water and heating. The company does installations in new-build projects for contractors and has about 900 maintenance contracts for central heating boilers and heat pumps with private customers. They work with an estimating program for installations, an accounting package, a planning board on the wall with a spreadsheet next to it, paper job sheets, a spreadsheet for the warehouse, an old database program for the maintenance contracts, email and a drive at the office.</p>
+    <p><strong>Client B: Bouwbedrijf Linge</strong> (fictitious, you know it from day 10). A contractor with 35 employees: a director, two project managers, two work planners, an estimator, three site managers, two administrative staff and 24 tradespeople. They work with an estimating program, a planning program, PDF software, an office suite with email, an accounting package, paper weekly timesheets for hours, a free file transfer service and paper snagging lists.</p>
+    <ol>
+      <li><strong>Prepare.</strong> Make a one-page client profile for your client, as in figure 12. Make up a website and three news items that suit the company. Write down at least five assumptions, and keep them apart from the facts.</li>
+      <li><strong>Make your list of questions.</strong> From figures 19 and 20, choose the departments that suit your client. Make four open questions per department, adapted to this company. An installer also has a service and maintenance department. Put the four questions for everyone at the bottom.</li>
+      <li><strong>Hold the intake as a role-play.</strong> Take 45 to 60 minutes. With a fellow student: he or she reads the role card below and plays the director; you lead the conversation. With Claude: paste the text from the block "Claude as the client" below into a new conversation. Follow the agenda: opening with purpose and confidentiality, a project from A to Z, bottlenecks and wishes, closing. Use open questions, probe until you have numbers and summarise at least three times. Take notes.</li>
+      <li><strong>Hold the short conversation with the director alone.</strong> At the end, ask: "Is there anything else I need to know?" and "What would make this project a failure for you?" Write the answer down separately; it does not belong in the report.</li>
+      <li><strong>Write the intake report.</strong> Use the nine chapters of figure 23. Write neutrally, without names next to criticism, in the client's language. Give each bottleneck a number. Have your fellow student or Claude, playing the client, read the report and ask: "Is this correct? Is anything missing?" Process the response.</li>
+      <li><strong>Draw the process map of the current situation.</strong> Use lanes per department, as in figure 27, and follow one project or one maintenance visit from enquiry to invoice. Put red numbered circles at the bottlenecks, with the same numbers as in your report. Draw on paper and photograph it, or draw in a drawing program.</li>
+      <li><strong>Make the list of bottlenecks with priorities.</strong> Make a table with the columns: number, bottleneck, kind (from figure 32), source (who told you), figure (time or money per year, with your calculation) and priority (high, medium or low). Make a calculation like the one in figure 33 for at least two bottlenecks. Put all the bottlenecks in an impact-effort matrix like figure 34.</li>
+      <li><strong>Write the two-page plan of approach.</strong> Use the nine chapters from figure 44. Write out the chain from figure 41 for at least three bottlenecks, and indicate for each piece of advice whether it is an agreement, configuration or software. Describe the scope in three layers. Make a timeline in weeks with at least four milestones. Name the roles with names, five risks with a measure and a budget in broad terms in days, together with which monthly costs there will be. Do not use real prices; write "according to the current price list".</li>
+      <li><strong>Check and hand in.</strong> Read everything back. Are there no brand names of commercial construction software in it? No real names of people or companies? No passwords or other data that do not belong in a report? Hand everything in to your supervisor in one folder.</li>
+    </ol>
+    <details>
+      <summary>Role card for the fellow student who plays the client (do not read if you are the consultant)</summary>
+      <p>You are Henk, director-owner of Installatiebedrijf Waalboog (or, for client B, the director of Bouwbedrijf Linge; adapt the details). You are friendly but busy, and you start with "We really just want a better planning." You only tell the following things if the consultant asks about them well, with an open question or by probing.</p>
+      <ul>
+        <li>Job sheets come in on average ten days after the work. As a result invoices go out late, and you wait a long time for your money.</li>
+        <li>Every year some of the maintenance contracts are forgotten when invoicing. You estimate about forty a year, but you are not sure.</li>
+        <li>The stock in the warehouse is never right. Fitters take materials themselves in the morning and do not write it down.</li>
+        <li>Only the planner knows how the planning board really works. He retires in a year.</li>
+        <li>Two years ago an app for job sheets was tried. The fitters found it cumbersome and after three months nobody used it any more. The oldest fitter was most strongly against it.</li>
+        <li>The licence of the accounting package ends in six months.</li>
+        <li>Only if the consultant speaks to you separately and asks whether there is anything else: you want to sell the company in five years, and a buyer will want to see reliable figures.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Claude as the client: text to paste into a new conversation</summary>
+      <p>"We are doing a role-play for my training as a consultant. You play the director of a fictitious company: [paste the description of client A or client B here]. I am the consultant of an implementation partner and I am holding an intake interview. Before we start, think up, without naming them, six concrete bottlenecks with figures (time or money), one earlier failed attempt to change something, one colleague who has a lot of influence and will show resistance, one contract that ends soon and one secret that you only tell if I ask you separately at the end whether there is anything else. Answer like a real director: briefly, sometimes vaguely, with wishes instead of problems. Only mention a bottleneck if I ask about it with an open question or probe well. Do not give tips and do not mention software brands. When I type 'end of intake', stop playing and give me: the list of everything you had thought up, what I did and did not find, and three concrete tips for my interviewing technique."</p>
+    </details>
+  </div>
+  <div class="cu-check" data-check="consultant-de-klant-leren-kennen">
+    <label><input type="checkbox"><span>I have made a one-page client profile, with facts and assumptions kept apart.</span></label>
+    <label><input type="checkbox"><span>I have made a list of open questions per department, adapted to my client.</span></label>
+    <label><input type="checkbox"><span>I have held a 45 to 60 minute intake as a role-play, with an opening, a project from A to Z and a closing.</span></label>
+    <label><input type="checkbox"><span>I have summarised at least three times and probed at least three bottlenecks until I had a number.</span></label>
+    <label><input type="checkbox"><span>I have held the short conversation with the director alone and recorded the answer separately.</span></label>
+    <label><input type="checkbox"><span>I have written an intake report in nine chapters, neutral and with numbered bottlenecks, and had it checked by the "client".</span></label>
+    <label><input type="checkbox"><span>I have drawn a process map of the current situation with lanes per department and red numbered bottlenecks.</span></label>
+    <label><input type="checkbox"><span>I have made a table of bottlenecks with kind, source, figure and priority, at least two calculations and an impact-effort matrix.</span></label>
+    <label><input type="checkbox"><span>I have written a two-page plan of approach with scope in three layers, a timeline with milestones, roles with names, five risks and a budget in broad terms.</span></label>
+    <label><input type="checkbox"><span>I have checked that there are no brand names of commercial construction software, real names or passwords in my documents.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Extra: the desired situation and the presentation meeting</h3>
+    <p>Next to your process map of the current situation, also draw the process map of the desired situation, with the same lanes, as in figure 35. Mark with a colour which steps disappear and which are added, and for whom. Then hold a second role-play: the meeting in which you present the plan of approach to the director. Have your fellow student or Claude, playing the director, ask critical questions about the scope, the planning and the budget, and for every question try to refer back to a numbered bottleneck. Afterwards write down in five sentences what you would change in the plan.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Terms</span> Glossary</h2>
+  <dl class="cu-terms">
+    <dt>Consultant</dt><dd>An adviser who helps a client solve a problem. Here: someone who helps a company move to ERPNext, the SuperCloud or OpenAEC apps.</dd>
+    <dt>Implementation partner</dt><dd>A company that helps clients introduce OpenAEC software, and may charge for set-up, migration and training.</dd>
+    <dt>Intake</dt><dd>The first in-depth conversation with a client, to understand the work, the bottlenecks, the wishes and the preconditions.</dd>
+    <dt>Client profile</dt><dd>A one-page summary of what you know about a client before the intake and what you want to ask, with facts and assumptions kept apart.</dd>
+    <dt>Trade register</dt><dd>The public register of the Chamber of Commerce (KvK) in which every company is listed, with among other things its name, legal form, branches, directors and activities.</dd>
+    <dt>SBI code</dt><dd>A standard code in the trade register that describes what kind of work a company does.</dd>
+    <dt>Open question</dt><dd>A question you cannot answer with yes or no, often beginning with how, what, who or why.</dd>
+    <dt>Closed question</dt><dd>A question with a short answer such as yes, no or a number. Useful for checking something.</dd>
+    <dt>Probing</dt><dd>Asking a new question in response to an answer, until a vague complaint has become a concrete fact.</dd>
+    <dt>Summarising</dt><dd>Giving back in your own words what you heard, so that the client can confirm or correct it.</dd>
+    <dt>Parking lot</dt><dd>A list of topics that come up in a conversation, but that you discuss later.</dd>
+    <dt>Intake report</dt><dd>The ordered report of the intake, with the current way of working, numbered bottlenecks, wishes and agreements. The client approves it.</dd>
+    <dt>Current situation</dt><dd>How a company works now: processes, software, files and integrations, with all the workarounds. Also called the ist.</dd>
+    <dt>Desired situation</dt><dd>How the company should work after the project. Also called the soll.</dd>
+    <dt>Process map</dt><dd>A drawing of how the work flows through a company, with a lane per department, steps and arrows.</dd>
+    <dt>Bottleneck</dt><dd>A place in the work where time, money or quality is lost, such as duplicate work, searching or waiting.</dd>
+    <dt>Duplicate work</dt><dd>Entering the same data two or more times, for example retyping hours from a timesheet into the accounts.</dd>
+    <dt>Impact-effort matrix</dt><dd>A diagram with four boxes in which you place bottlenecks according to what solving them yields and what it costs. You start at the top left.</dd>
+    <dt>Resistance</dt><dd>The behaviour of people who do not want a change or cannot manage it yet. Often a concern that is not said out loud.</dd>
+    <dt>Change management</dt><dd>Guiding people through a change in their work, so that they really start using the new way.</dd>
+    <dt>Stakeholder</dt><dd>Someone who has an interest in a project or influence on it.</dd>
+    <dt>Informal leader</dt><dd>Someone without formal power whom colleagues still listen to, such as an experienced site manager.</dd>
+    <dt>Change curve</dt><dd>The phases people go through in a change: denial, resistance, a dip, trying and habit.</dd>
+    <dt>Key user</dt><dd>An employee of the client who gets to know the new system best, helps colleagues and is the point of contact.</dd>
+    <dt>Internal administrator</dt><dd>An employee of the client with the rights to manage users and settings. Always at least two.</dd>
+    <dt>Plan of approach</dt><dd>A two-page document that states how the project will run: goal, advice, scope, phases, roles, risks and budget.</dd>
+    <dt>Configuration plan</dt><dd>The document that states exactly what will be set up technically. Comes after the plan of approach, on day 19.</dd>
+    <dt>Scope</dt><dd>The boundary of a project: what is in it, what comes later and what is not in it.</dd>
+    <dt>Milestone</dt><dd>A moment in a project when something is finished and the client approves it.</dd>
+    <dt>Trial migration</dt><dd>Transferring data a first time to test, before the real migration happens.</dd>
+    <dt>Risk</dt><dd>Something that can go wrong and delay the project or make it fail. In the plan always with a measure.</dd>
+    <dt>Change request</dt><dd>A new wish during the project, which you write down, assess for consequences and have the sponsor decide on.</dd>
+    <dt>Managing expectations</dt><dd>Making sure the client knows what he can expect, and that the expectation is right.</dd>
+    <dt>Non-disclosure agreement</dt><dd>An agreement in which you promise not to pass on anything you see or hear at a client.</dd>
+    <dt>Data processing agreement</dt><dd>A contract under the GDPR between a company and a party that processes personal data for that company.</dd>
+  </dl>
+</article>
+<!--examen-->
+<fieldset class="pq-q" data-answer="b">
+  <legend>1. What is the main purpose of an intake interview?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-1" value="a"><span>Showing the client all the apps, so that he can choose.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-1" value="b"><span>Understanding the client's work, bottlenecks, wishes and preconditions.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-1" value="c"><span>Getting a signature on the contract.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-1" value="d"><span>Creating the user accounts.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>2. Which question is an open question?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-2" value="a"><span>Do you use a planning?</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-2" value="b"><span>Are the accounts well organised?</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-2" value="c"><span>Do you have trouble with the hours?</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-2" value="d"><span>What happens to a timesheet after it has been filled in?</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>3. A client says: "It's always chaos with the drawings." What do you do?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-3" value="a"><span>You probe: what exactly goes wrong, on which project the last time, how often and what it costs.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-3" value="b"><span>You say straight away that OpenAEC Storage solves that.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-3" value="c"><span>You write down "chaos with drawings" and move on to the next topic.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-3" value="d"><span>You ask which drawing package they use, so that you can compare it.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>4. Why do you keep facts and assumptions apart in a client profile?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-4" value="a"><span>Because assumptions may not be written down.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-4" value="b"><span>Because the client reads the profile during the conversation.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-4" value="c"><span>Because you must test assumptions in the conversation, otherwise you only hear what you already thought.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-4" value="d"><span>Because facts from the trade register are always wrong.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>5. What does a process map with lanes show particularly well?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-5" value="a"><span>How many licences the company has.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-5" value="b"><span>How the folders on the drive are organised.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-5" value="c"><span>Which department does which step, and where the work changes department.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-5" value="d"><span>What each employee earns.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>6. In the meeting the site manager says that all drawings are on the drive. While shadowing you see that he works with prints that are three weeks old. What do you do?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-6" value="a"><span>You note it as a bottleneck in the current situation, neutrally and without his name.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-6" value="b"><span>You confront him about it in the group.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-6" value="c"><span>You leave it out, because he said something different.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-6" value="d"><span>You report it to the director as the site manager's mistake.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>7. Which combination is an example of duplicate work?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-7" value="a"><span>Two people checking a cost estimate together.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-7" value="b"><span>Keeping a backup in two places.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-7" value="c"><span>Printing a drawing for the building site.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-7" value="d"><span>Hours that are written on a timesheet and then retyped into the accounts.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>8. In an impact-effort matrix a bottleneck is at the top left: big gain and little effort. What does that mean?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-8" value="a"><span>That you leave it.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-8" value="b"><span>That you tackle it first.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-8" value="c"><span>That you plan it for a later phase.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-8" value="d"><span>That the client must solve it himself.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>9. What is the difference between the plan of approach and the configuration plan?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-9" value="a"><span>The plan of approach describes how the project will run; the configuration plan then describes what will be set up technically.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-9" value="b"><span>There is no difference; they are two names for the same document.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-9" value="c"><span>The configuration plan comes first and is for the management; the plan of approach is for the key users.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-9" value="d"><span>The plan of approach is only about money.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>10. A site manager says: "That won't work on site." What is the best response?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-10" value="a"><span>"Yes it will, it works everywhere."</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-10" value="b"><span>"Then you'll have to discuss that with the management."</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-10" value="c"><span>"What went wrong last time you were given something new on site?"</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-10" value="d"><span>You ignore it and carry on with the conversation.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>11. Where on a stakeholder map is someone you involve closely?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-11" value="a"><span>Little influence and little changes for him.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-11" value="b"><span>A lot of influence and a lot changes for him.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-11" value="c"><span>A lot of influence and little changes for him.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-11" value="d"><span>Little influence and a lot changes for him.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>12. How many internal administrators do you advise at the client, at least?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-12" value="a"><span>None: the implementation partner manages everything.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-12" value="b"><span>One, so that there is no confusion.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-12" value="c"><span>Everyone, so that nobody has to wait.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-12" value="d"><span>Two, so that nobody is the only one who can change anything.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>13. Why do you also describe in the scope what is not in the project?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-13" value="a"><span>Because otherwise the plan is too short.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-13" value="b"><span>Because the client then gets those parts for free.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-13" value="c"><span>Because it is required by law.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-13" value="d"><span>Because it prevents misunderstandings and disappointment at the end of the project.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>14. An app has the status Coming soon in the marketplace. The client would like it. What do you put in the plan of approach?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-14" value="a"><span>That the app will be ready at go-live.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-14" value="b"><span>That the app is still Coming soon and is not in the go-live planning; possibly in a later phase.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-14" value="c"><span>Nothing: you leave the app out without saying so.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-14" value="d"><span>That the client must have the app built himself.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>15. Halfway through the project the client asks whether the payroll can be included too. It was not in the scope. What do you do?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-15" value="a"><span>You write it down as a change request, find out the consequences and let the sponsor decide.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-15" value="b"><span>You quietly add it, to keep the client happy.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-15" value="c"><span>You refuse, because the scope is fixed.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-15" value="d"><span>You ask the key user and do what he says.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>16. You want an AI service to analyse an export of a client's purchase invoices. What is correct?</legend>
+  <label><input type="radio" name="de-klant-leren-kennen-16" value="a"><span>That is always allowed, because it is for the client himself.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-16" value="b"><span>That is never allowed, with any AI.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-16" value="c"><span>Only with agreements that suit the client: anonymised, in an environment set up for it, and with permission if in doubt.</span></label>
+  <label><input type="radio" name="de-klant-leren-kennen-16" value="d"><span>Only if you first put the export on a USB stick.</span></label>
+</fieldset>
+<div class="ex-open"><label for="de-klant-leren-kennen-open-1">17. In the intake a director says: "We just want a better planning." Explain why you do not immediately propose a planning app, and describe the questions you continue with. Use the terms open question, probing and bottleneck.</label><textarea id="de-klant-leren-kennen-open-1" name="de-klant-leren-kennen-open-1"></textarea></div>
+<div class="ex-open"><label for="de-klant-leren-kennen-open-2">18. At a contractor, administration retypes the hours from paper timesheets into the accounts every week. Describe this bottleneck with the five links from bottleneck to advice: bottleneck, cause, solution, how and gain. Also indicate whether your solution is an agreement, configuration or software, and why.</label><textarea id="de-klant-leren-kennen-open-2" name="de-klant-leren-kennen-open-2"></textarea></div>
+<div class="ex-open"><label for="de-klant-leren-kennen-open-3">19. You are writing a plan of approach for an installer with 30 employees. The best candidate for key user is the busiest project manager, and the oldest fitter is against every change. Explain how you include this in your plan: in the roles, in the risks and in your approach to resistance.</label><textarea id="de-klant-leren-kennen-open-3" name="de-klant-leren-kennen-open-3"></textarea></div>

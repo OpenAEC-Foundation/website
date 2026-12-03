@@ -1,0 +1,836 @@
+<!--meta {
+  "slug": "supercloud-inrichten",
+  "title": "Setting up the SuperCloud",
+  "h1": "Setting up the <span class=\"accent\">SuperCloud</span>",
+  "lead": "Today you set up the SuperCloud for a client: from the implementation plan through accounts, roles, folders, apps and AI to hosting, security, administration and the handover to the internal administrators of Bouwbedrijf Rijnmond.",
+  "description": "Day 19 of the OpenAEC Consultant training: setting up the SuperCloud with phases, roles and permissions, OpenAEC Storage, apps, AI and MCP, hosting, security, administration and handover.",
+  "time": "One day: about 4 hours of reading and 3 hours of assignments",
+  "learn": "How to set up a SuperCloud environment step by step following the seven phases: roles and permissions, folders and sharing, apps, AI, hosting, security, support, administration and handover.",
+  "task": "You write an implementation plan for Bouwbedrijf Rijnmond, set up your own workspace with a free account, and make a permissions matrix, a handover document and an administration calendar.",
+  "next": "eindexamen"
+} -->
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Part 1</span> From plan to environment</h2>
+  <p class="cu-time">About 50 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "name the seven phases of an implementation in the right order",
+      "explain who does what in an implementation, from the Foundation to the users",
+      "explain why the client signs the implementation plan before you start",
+      "propose a rollout in steps that begins with the core"
+    ],
+    "weten": [
+      "seven phases",
+      "intake",
+      "design",
+      "aftercare",
+      "key user",
+      "management",
+      "implementation plan",
+      "scope",
+      "marketplace",
+      "Coming soon"
+    ],
+    "opdracht": "part B, step 1: writing the implementation plan for Rijnmond",
+    "check": [
+      {
+        "vraag": "What happens in phase 2 of an implementation, the design?",
+        "keuzes": {
+          "a": "The data moves to the new environment",
+          "b": "You record in the implementation plan what the environment will look like",
+          "c": "You train the key users first and then everyone else",
+          "d": "The company switches over on an agreed day"
+        },
+        "juist": "b",
+        "uitleg": "In phase 2 you record roles, apps, folders, AI policy and migration in the implementation plan. The client approves that plan before you start setting things up."
+      },
+      {
+        "vraag": "What is a key user?",
+        "keuzes": {
+          "a": "An employee of OpenAEC Studio BV who provides support",
+          "b": "The director who signs the implementation plan",
+          "c": "The consultant who sets up the environment",
+          "d": "An employee of the client who becomes the first point of contact and later takes over day-to-day administration"
+        },
+        "juist": "d",
+        "uitleg": "The key user works for the client. They get to know the environment well, help colleagues and take over administration after the aftercare."
+      },
+      {
+        "vraag": "While setting up, you want to arrange something that is not in the signed implementation plan. What is the rule?",
+        "keuzes": {
+          "a": "What is not in it, you do not set up; a new wish becomes a separate agreement",
+          "b": "You set it up if it does not take much time",
+          "c": "You ask support to do it for you",
+          "d": "You set it up and only mention it at the handover"
+        },
+        "juist": "a",
+        "uitleg": "The signed plan protects you and the client against a project without end. A later wish is welcome, but gets its own agreement and schedule."
+      },
+      {
+        "vraag": "In what order do you roll out the SuperCloud at Bouwbedrijf Rijnmond?",
+        "keuzes": {
+          "a": "Everything at once on one Monday, so it is done in one go",
+          "b": "Drawing and planning first, storage last",
+          "c": "Storage and administration first, then drawing, estimating and planning, and then the building site",
+          "d": "The apps marked Coming soon first, so they are ready in time"
+        },
+        "juist": "c",
+        "uitleg": "You start with the core that solves the biggest problem from the intake. At Rijnmond, that is storage and administration."
+      }
+    ]
+  } -->
+
+  <h3>1. Where you are now</h3>
+  <p>You are nearly at the end of the training. In week 1 you learned how construction works, in week 2 how parties work together and how computers, the cloud and security work. In week 3 you got to know the tools: GitHub, AI, how a construction company is run, ERPNext and the OpenAEC apps. Yesterday, on day 18, you set up ERPNext: you set up a company and migrated its accounts.</p>
+  <p>Today you do the work the training has been building towards: you set up the SuperCloud for a client. That is more than pressing buttons. Together with the client you decide who may see what, what project folders look like, which apps come in, how AI is used, where the data is stored and who looks after the environment once you have left. Every choice affects security and the convenience of the people who work with it every day.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/route-dag19.svg" alt="Timeline of week 4 with day 15 to day 20, with day 19 Setting up the SuperCloud highlighted" width="1200" height="440" loading="lazy"><figcaption><strong>Figure 1.</strong> Day 19 on the route. On day 15 you got to know the SuperCloud, on day 17 you did the intake and on day 18 you set up ERPNext. Today you bring that together in one configured environment; tomorrow comes the final exam.</figcaption></figure>
+  <p>A short recap of day 15. The OpenAEC SuperCloud is one European workspace for an engineering or construction company, in the browser and as a desktop app. Everyone signs in to all the apps with one account. Each client gets its own shielded environment in an EU data centre, encrypted with its own key. You switch apps on through the marketplace; the standard apps are ready from the start. The apps are divided over three pillars: Work (administration and the workspace), Design and calculate (drawing, PDF, estimating, planning, structural) and Store and collaborate (files, documents, models). On top of that there is the building site and one AI assistant that can work with all the tools.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/basis-pijlers.svg" alt="The three pillars of the SuperCloud, Work, Design and calculate, and Store and collaborate, on the foundation IFCX" width="1200" height="660" loading="lazy"><figcaption><strong>Figure 2.</strong> The three pillars from day 15. They stand on one foundation: IFCX, the open language that all apps read and write. When setting up, you choose per pillar what the client needs.</figcaption></figure>
+  <p>Important to remember: nothing is compulsory. A client can start with one part, for example only sharing files with OpenAEC Storage, and expand later. A free personal account gives you 500 MB of storage, Docs, Open PDF Studio and Open CAD Studio. A company environment starts after the first payment and can be cancelled monthly. Everything is open source: the client can have the software audited, export everything and also run the SuperCloud on its own servers.</p>
+
+  <h3>2. The seven phases</h3>
+  <p>An implementation runs in seven phases: intake, design, setup, migration, training, go-live and aftercare. On day 17 you did the first phase, the intake. You know how the client works, the software they use now, the data that has to come along and their wishes. Today is mainly about the phases after that.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/omgeving-zeven-fasen.svg" alt="Seven phases on a timeline: intake, design, setup, migration, training, go-live and aftercare" width="1200" height="440" loading="lazy"><figcaption><strong>Figure 3.</strong> The seven phases of an implementation. Phase 2, the design, is the most important: the client approves the implementation plan before you start setting up.</figcaption></figure>
+  <p>In phase 2, the design, you record what the environment will look like: roles, apps, folder structure, AI policy and migration. That goes into the implementation plan. In phase 3 you set up the environment: administrators, policy, roles and apps, still without real data. In phase 4 the data moves over; you practised that for the accounts on day 18. In phase 5 you first train the key users and then everyone else by role. In phase 6 the company switches over on an agreed day. In phase 7, the aftercare, you solve questions and hand administration over to the key user and to support.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/fasen-en-delen.svg" alt="The seven phases with bars below them showing which parts of the lesson belong to which phases" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 4.</strong> Which parts of this lesson belong to which phases. Part 1 is about the plan, parts 2 to 4 about the setup itself, and part 5 runs on until the aftercare.</figcaption></figure>
+  <dl class="cu-terms"><dt>Key user</dt><dd>An employee of the client who gets to know the environment well, becomes the first point of contact for colleagues and takes over day-to-day administration after the aftercare. Also called the internal administrator.</dd></dl>
+
+  <h3>3. Who does what</h3>
+  <p>More parties are involved in an implementation than just you and the client. It helps to be clear about this, because the client will ask you, and because it determines where a question or a fault ends up.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/rollen-implementatie.svg" alt="Six cards: OpenAEC Foundation, OpenAEC Studio BV, the consultant, the client's management, the key users and the users, each with their task" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 5.</strong> Six parties in an implementation. The Foundation makes the software, Studio BV supplies the SuperCloud and the services, you set things up, and at the client there are the management, the key users and the users.</figcaption></figure>
+  <p>The <strong>OpenAEC Foundation i.o.</strong> develops and coordinates the open-source software. <strong>OpenAEC Studio BV</strong> offers the SuperCloud and supplies the services around it: implementation, migration, support and custom work. Studio BV is also the processor under the AVG (the Dutch name for the GDPR); more on that in part 5. You as the consultant translate the client's way of working into a configured environment, guide the switchover and hand over to support.</p>
+  <p>At the client there are three groups. The <strong>management</strong> decides and signs the implementation plan. It remains responsible for who has access. The <strong>key users</strong> become the internal administrators. The <strong>users</strong> work in the environment every day, each with the role that fits their job. You already ask at the intake who will become the key user at the client. Choose someone who gets time for it and who enjoys it; not automatically the youngest employee.</p>
+
+  <h3>4. The example client: Bouwbedrijf Rijnmond</h3>
+  <p>In this lesson you keep working with the same example: Bouwbedrijf Rijnmond, a fictional construction company with 24 employees: 2 directors, 3 project managers, 3 work planners, 2 draughtspeople, 1 estimator, 4 site managers, 2 administrative staff and 7 tradespeople on site. You may know it from the Implementing the SuperCloud profile in the Academy.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/rijnmond-organisatie.svg" alt="The 24 employees of Bouwbedrijf Rijnmond as figures, divided between the office and the building site, with their current software below" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 6.</strong> Bouwbedrijf Rijnmond. In the office work the management, project managers, work planners, draughtspeople, the estimator and the administration; on site the site managers and the tradespeople. At the bottom is what they use now.</figcaption></figure>
+  <p>Rijnmond currently works with a drawing package for DWG drawings, a separate estimating program, a schedule in a spreadsheet, an accounting package with separate timesheets, a shared drive in the office plus a free service for sending large files, and paper snagging lists on site. Everyone has their own mailbox with a different provider. There is no IT department. After go-live, the administration and planning will run entirely through the SuperCloud.</p>
+  <p>After the intake, the management chose: storage, administration, Open CAD Studio, Open Calc Studio, Open Planner Studio and Open Field Studio. They want subcontractors to be able to collect drawings, but not to look into the rest of the project. Those are the wishes you work with today.</p>
+
+  <h3>5. The implementation plan</h3>
+  <p>The implementation plan is the most important document of the whole implementation. It states exactly what you are going to set up. Have the client sign it before you begin: what is not in it, you do not set up. That sounds strict, but it protects you and the client against a project without end. A wish that comes later is welcome, but becomes a separate agreement with its own schedule.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/inrichtingsplan.svg" alt="A document with the table of contents of an implementation plan in nine chapters and a signature, with three key rules beside it" width="1200" height="680" loading="lazy"><figcaption><strong>Figure 7.</strong> The structure of an implementation plan in nine chapters. The management signs at the bottom. What is not in it, you do not set up; later the plan is also the basis of the handover document.</figcaption></figure>
+  <p>A good implementation plan has nine chapters. The first describes the goal and the scope: which problems from the intake you solve, which apps come in at which step and what falls outside. Then follow the roles with the permissions matrix, the apps per role, the projects with folders and the agreements on sharing, the AI policy and the integrations, the hosting with the service level and the security, the migration, the training and the go-live, and finally the administration after go-live and the handover.</p>
+  <p>Write the plan in the client's language. The director of Rijnmond wants to read that "the site manager records snagging items on the tablet", not that "the site manager role has write access to the Field module". Put the technical details in an appendix. Today you make such a plan yourself in the assignment.</p>
+  <div class="cu-tip"><strong>Tip</strong> Keep the versions of the implementation plan. If the client says after three months "but we agreed on that, didn't we?", you can look back at what was signed.</div>
+
+  <h3>6. Start with the core</h3>
+  <p>A common mistake is wanting everything at once. Twenty people who get a new accounting system, new storage, a new drawing package and a new planning tool on the same Monday lose track. So start with the core that solves the biggest problem from the intake, for example storage and administration, and add drawing, calculating and planning in a second step.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/uitrol-stappen.svg" alt="Three steps: first OpenAEC Storage and the ERP bundle, then Open CAD Studio, Open Calc Studio and Open Planner Studio, then Open Field Studio" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 8.</strong> Rolling out in steps. At Rijnmond, storage and administration come first, then drawing, estimating and planning, and then the building site. An app that is still marked Coming soon in the marketplace does not go into the schedule.</figcaption></figure>
+  <p>Check the status of each app in the marketplace. You do not include an app with the status Coming soon in the go-live schedule. You may mention it as something that is on its way, but you do not promise anything that is not in the environment. The same applies to items on the price list: what is listed there as Coming soon cannot be ordered yet.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Setting the scope without saying no</h3><p>Clients often come up with new wishes during setup. "Can we also put the subcontractors' time registration in right away?" Do not say a blunt no, but do not say yes straight away either. Write the wish on a list of open wishes, ask what it brings and who will use it, and agree to come back to it after go-live. That way the schedule holds and the client feels heard. You take that list along into the handover document.</p></section></article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Part 2</span> Accounts, roles and permissions</h2>
+  <p class="cu-time">About 55 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "name the order of setup in phase 3",
+      "explain why you work with roles rather than with permissions per person",
+      "read and draw up a permissions matrix following least privilege",
+      "choose between a user, a guest and a share link"
+    ],
+    "weten": [
+      "identity provider",
+      "OpenID Connect",
+      "two-step verification",
+      "passkey",
+      "emergency admin account",
+      "role",
+      "least privilege",
+      "permissions matrix",
+      "administrator",
+      "guest"
+    ],
+    "opdracht": "part A, steps 1 and 2: creating a free account and turning on two-step verification; part B, step 2: the permissions matrix",
+    "check": [
+      {
+        "vraag": "Why do you work with roles instead of permissions per person?",
+        "keuzes": {
+          "a": "Because roles are cheaper than people",
+          "b": "Because when someone changes job you change one link and all permissions change along with it",
+          "c": "Because people cannot be given permissions in the SuperCloud",
+          "d": "Because roles do not have to be in the permissions matrix"
+        },
+        "juist": "b",
+        "uitleg": "A role is a package of permissions that belongs to a job. If someone becomes a work planner, you give them that role and do not have to go through every permission separately."
+      },
+      {
+        "vraag": "The management finds two-step verification a nuisance. What do you do?",
+        "keuzes": {
+          "a": "You turn it off only for the management",
+          "b": "You turn it on only for the administration",
+          "c": "You only turn it on after go-live",
+          "d": "You keep it compulsory for the whole environment and plan time in the training to set it up"
+        },
+        "juist": "d",
+        "uitleg": "Two-step verification applies to everyone. Accounts with many permissions in particular are a target for fraudsters."
+      },
+      {
+        "vraag": "A subcontractor only needs to collect drawings. What do you give them?",
+        "keuzes": {
+          "a": "A share link with an expiry date on the folder with issued drawings",
+          "b": "A user account with the draughtsperson role",
+          "c": "A guest account with access to the whole project",
+          "d": "The login details of the project manager"
+        },
+        "juist": "a",
+        "uitleg": "Someone who only collects something does not need an account. A share link with an expiry date is enough and can always be revoked."
+      },
+      {
+        "vraag": "What does it mean that the SuperCloud has one identity provider?",
+        "keuzes": {
+          "a": "Each app has its own password, but they are on one list",
+          "b": "Only the administrators can sign in",
+          "c": "One account works for the environment, the browser tools, the desktop apps and the APIs",
+          "d": "The consultant creates a separate account for each app"
+        },
+        "juist": "c",
+        "uitleg": "All parts trust the same sign-in, built on OpenID Connect. That means there is only one place where an account can be revoked."
+      }
+    ]
+  } -->
+
+  <h3>1. The order of setup</h3>
+  <p>Once the implementation plan is signed, phase 3 begins. You set up the environment without real data. That matters: this way you can make mistakes and fix them before there are any project files or accounting data in it. Keep to a fixed order, so you do not forget anything.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/volgorde-inrichten.svg" alt="Six steps: environment and administrators, security, roles, apps, storage and testing per role" width="1200" height="480" loading="lazy"><figcaption><strong>Figure 9.</strong> The order in phase 3. First the administrators and security, then roles, apps and storage, and finally a test with a test user per role. Only then does the migration begin.</figcaption></figure>
+  <p>First you prepare the administrators and the emergency admin account. Then security: two-step verification made compulsory and the AI policy. Then you create the roles according to the permissions matrix, switch on the apps per role and set up storage with the folder template. Finally you test everything with a test user per role. This part covers the first steps: accounts, security at sign-in, roles and permissions.</p>
+
+  <h3>2. One account for everything</h3>
+  <p>The SuperCloud has one central identity provider, built on <strong>OpenID Connect</strong>. On day 9 you saw what that means: one place that checks who you are, after which other programs trust that check. All environments, browser tools, desktop apps and APIs of the SuperCloud trust that one provider. For the client this means: one account for everything.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/een-account.svg" alt="A dark circle with the identity provider in the middle, with lines to the client's environment, browser tools, desktop apps and APIs" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 10.</strong> One identity provider in the middle. The client's environment, the browser tools, the desktop apps and the APIs all trust the same sign-in. Anyone with one account can reach everything their role allows.</figcaption></figure>
+  <p>Local passwords on the environment are switched off, except for one emergency admin account. That is good news for security: there is only one place where an account can be revoked, and there are no forgotten passwords in separate programs. For you as the consultant it also means you do not have to create an account per app when setting up. Users are created at the moment they become members of the environment.</p>
+
+  <h3>3. Two-step verification compulsory</h3>
+  <p>Two-step verification can be done with an authenticator app or with a passkey. With an authenticator app, after your password you get a six-digit code that changes every thirty seconds. A passkey is a key stored on your phone or computer that you unlock with your fingerprint, face or PIN. You got to know both on day 9.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/tweestap.svg" alt="Step 1 sign in with account and password, step 2 a code from an authenticator app or a passkey" width="1200" height="490" loading="lazy"><figcaption><strong>Figure 11.</strong> Signing in with two steps. After the account comes a code from an authenticator app or a passkey. The administrator makes this compulsory per environment; without the second step nobody gets in.</figcaption></figure>
+  <p>Two-step verification can be made compulsory per environment. Always do so, at every client, for everyone. Making it compulsory is the client's own task; you switch it on together with the administrator and record it in the implementation plan. In the training, explain how to set up a passkey or an authenticator app. Plan time for that: at Rijnmond the tradespeople may only have a phone, and some people have never used an authenticator app.</p>
+  <div class="cu-warn"><strong>Note</strong> Never give in to "the management doesn't need it, they find it a nuisance". Accounts with many permissions in particular are a target for fraudsters. Two-step verification applies to the whole environment.</div>
+
+  <h3>4. The emergency admin account</h3>
+  <p>There is one exception to the rule that there are no local passwords: the emergency admin account. You use it when the normal sign-in does not work. Keep the details of that account with the client, not with you, and record who has access to it. It belongs in the company's safe or password manager, so that only the administrators can get to it.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/noodaccount.svg" alt="A safe with four agreements about the emergency admin account beside it" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 12.</strong> The emergency admin account belongs in the client's safe or password manager. Agree who may access it and discuss every use afterwards.</figcaption></figure>
+  <p>Why not with you? Because you leave after the handover. If your laptop is stolen or your mailbox is hacked, that must never be the key to a client's environment. And because the client is in charge of its own environment. In the handover document, write where the emergency account is kept and who can get to it, without the password itself.</p>
+
+  <h3>5. Work with roles, not with people</h3>
+  <p>Roles and permissions are managed per environment. The most important rule is: work with roles, not with people. Give a job a role, such as project manager, draughtsperson or administration, and give people that role. A role is a package of permissions that belongs to a job.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/omgeving-rollen.svg" alt="People linked to roles and through the roles to access: Anna project manager, Bas draughtsperson, Carla administration and a subcontractor as a guest" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 13.</strong> People, roles and access. Anna is a project manager, Bas a draughtsperson and Carla works in the administration. The subcontractor is a guest and only sees what has been explicitly shared with him.</figcaption></figure>
+  <p>Why does that matter so much? Suppose Bas, a draughtsperson at Rijnmond, becomes a work planner. If you have given permissions per person, you have to go through everything Bas is allowed one by one: which folders, which apps, which part of the ERP. Chances are you forget something, and after a year nobody knows why Bas can or cannot get to something. With roles you swap one link: Bas gets the work planner role instead of draughtsperson, and all permissions change along with it.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/functiewissel.svg" alt="On the left many separate ticks per person, on the right one link moving from the draughtsperson role to the work planner role" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 14.</strong> Bas becomes a work planner. On the left, with permissions per person, you have to change each permission separately. On the right, with roles, you change one link and all permissions follow automatically.</figcaption></figure>
+  <p>That is why the checklist says: every employee has a role, and nobody has separate exceptions. If an exception does come up, for example a site manager who also does estimating, create a role for that combination or give two roles, and put it in the permissions matrix. Then it stays visible.</p>
+
+  <h3>6. As few permissions as needed</h3>
+  <p>The second rule is called <strong>least privilege</strong>: everyone gets as few permissions as they need to do their work. A site manager does not need to see the accounts. A draughtsperson has no business in the salaries. A tradesperson who only logs hours and ticks off snagging items does not need a drawing package. That is not about distrust: the less someone can do, the less can go wrong by accident, and the less damage a stolen account can do.</p>
+  <p>You record all permissions in a <strong>permissions matrix</strong>: a table with the roles in the rows and the apps or folders in the columns. Each cell states what that role may do: no access, read or work. Below you see the permissions matrix we made for Rijnmond.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/rechtenmatrix.svg" alt="Table with eight roles in the rows and six apps in the columns: Storage, ERP, CAD, Calc, Planner and Field, with per cell work, part, hours, read or none" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 15.</strong> The permissions matrix of Rijnmond. Dark amber is work, light amber is read, white is no access. For the ERP some roles only get their own part, such as hours or purchasing.</figcaption></figure>
+  <p>Read the matrix row by row, as if you were that person. The management works in storage and the ERP and can read the drawings, estimates, schedules and snagging items. The project manager works in storage, in his part of the ERP (projects and hours), in the estimate, the schedule and Open Field Studio, and reads the drawings. The draughtsperson works in storage and in Open CAD Studio, logs hours, can read the schedule and has no access to the estimate or the building site app. The site manager works in Open Field Studio, logs hours and reads drawings and the schedule. The tradesperson reads storage, logs hours and works in Open Field Studio, and needs nothing else. The administration works in the ERP and does not need a drawing package or the schedule.</p>
+  <p>Such a matrix is also a cost model. Each app falls into a price level per user. If the seven tradespeople only need hours and snagging items, that makes a difference to the number of users of the heavier apps. So the management sees straight away that a good matrix is not only safer, but also cheaper.</p>
+
+  <h3>7. At least two administrators</h3>
+  <p>Every client has at least two administrators. An administrator can add and revoke users, assign roles and change settings. If there is only one and they are ill, on holiday or have left the company, nobody can give a new colleague access or block an employee who has left.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/twee-beheerders.svg" alt="On the left one administrator with a key, on the right two administrators, a director and someone from the administration" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 16.</strong> One administrator is a weak spot. With two administrators, at Rijnmond a director and someone from the administration, there is always someone who can step in. You are only a temporary administrator.</figcaption></figure>
+  <p>At Rijnmond we choose a director and someone from the administration. Those two are also the key users for administration. You are a temporary administrator during setup. After the handover you revoke that role. As soon as the client is live, you work like support, through the support access route with permission; more on that in part 5.</p>
+
+  <h3>8. Users, guests and share links</h3>
+  <p>Not everyone who has something to do with a project should be a user. There are three ways to give someone access. A <strong>user</strong> is a member of the environment and has a role; those are the company's own employees. A <strong>guest</strong> has a free guest account and only sees what has been explicitly shared with them; that is for a partner who has to contribute, such as a subcontractor who uploads drawings himself. A <strong>share link recipient</strong> does not need an account; they get a link with an expiry date and optionally a password.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/gebruiker-gast-ontvanger.svg" alt="Three columns: user with a role, guest with a free guest account, and share link recipient without an account" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 17.</strong> Three kinds of access. Own employees become users, a contributing partner becomes a guest, and anyone who only collects something gets a share link. Guests and links can always be revoked.</figcaption></figure>
+  <p>At Rijnmond the management wants subcontractors to be able to collect drawings, but not to look into anything else. The solution: no user in the environment, but a share link with an expiry date on the folder with issued drawings. If a subcontractor has to upload something himself, for example his shop drawings, he gets a free guest account with only that one folder. That way he never sees the estimate or the correspondence. We work this out further in part 3.</p>
+
+  <h3>9. Joiners and leavers</h3>
+  <p>An environment is never finished. People join and people leave. For a new employee the administrator assigns a role; the permissions follow automatically. For someone who leaves, you revoke the account. New access is then blocked immediately. A session that is still open at that moment expires within 15 minutes. That is because the access tokens are only valid for a short time.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/uit-dienst.svg" alt="Timeline: revoke account, new access refused immediately, running session expires within 15 minutes, then clean up, with a list of clean-up tasks" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 18.</strong> What happens when someone leaves. After revoking, new access is blocked immediately and a running session expires within 15 minutes. Then the administrator cleans up: share links, guests and personal files.</figcaption></figure>
+  <p>Agree with the client that HR or the management lets the administrator know in good time when someone leaves. Revoking should happen on the last working day, not a month later. Put this in the handover document and in the administration calendar.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Why tokens of 15 minutes?</h3><p>After signing in, your browser or app gets a proof of access, a token. In the SuperCloud that token is only valid for 15 minutes; after that it is renewed with a separate refresh token. If the account has been revoked, that renewal no longer works. As a result it takes at most a quarter of an hour before someone is really locked out, without the servers having to check every click again. That is how you can explain it when a client asks why it is not "immediate": it is immediate for everything new, and within a quarter of an hour for whatever was already open.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>A permissions matrix for an engineering firm</h3><p>As an extra exercise, make a permissions matrix for an engineering firm with 40 employees: structural engineers, building services consultants, draughtspeople, project managers, a secretariat and a management. Which apps do structural engineers need that a contractor does not? Where does the folder structure differ? Note: an engineering firm often works with calculation reports that may only leave the office after a check by a second structural engineer. How do you arrange that with roles and folders, without separate exceptions?</p></section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Part 3</span> Projects, folders and sharing</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain the difference between OpenAEC Storage and OpenAEC Docs",
+      "set up a fixed folder structure per project with the three levels per folder",
+      "explain how synchronising, versions and locking work",
+      "share files safely with parties outside the company"
+    ],
+    "weten": [
+      "OpenAEC Storage",
+      "OpenAEC Docs",
+      "folder template",
+      "Work and Issued",
+      "view, edit and manage",
+      "synchronising",
+      "conflict",
+      "version",
+      "locking",
+      "share link"
+    ],
+    "opdracht": "part A, steps 4 to 6: making the project folder with the template and testing a share link",
+    "check": [
+      {
+        "vraag": "Which three levels of permissions are there per folder?",
+        "keuzes": {
+          "a": "Read, write and delete",
+          "b": "Guest, user and administrator",
+          "c": "None, read and work",
+          "d": "View, edit and manage"
+        },
+        "juist": "d",
+        "uitleg": "With view you open files, with edit you add and change them, and with manage you also decide who has access."
+      },
+      {
+        "vraag": "How long are versions kept with the Standard storage package, according to the provisional price list?",
+        "keuzes": {
+          "a": "180 days",
+          "b": "30 days",
+          "c": "One year",
+          "d": "Forever"
+        },
+        "juist": "a",
+        "uitleg": "With Standard it is 180 days, with Plus one year. Always check the current pricing page, because the packages are still provisional."
+      },
+      {
+        "vraag": "What do you do with Rijnmond's old shared drive after go-live?",
+        "keuzes": {
+          "a": "You delete it straight away, so nobody works in it any more",
+          "b": "You let everyone simply keep working in it alongside the storage",
+          "c": "You make it read-only, so nobody works in it any more but old information can still be found",
+          "d": "You copy it blindly to the storage in one go"
+        },
+        "juist": "c",
+        "uitleg": "Read-only means nobody can work in it any more, but old information can still be found. You have already put the running projects into the template with the project manager."
+      },
+      {
+        "vraag": "How do you send the password of a share link?",
+        "keuzes": {
+          "a": "In the same email as the link, so the recipient has everything together",
+          "b": "Through a different channel from the link, for example the link by email and the password by phone",
+          "c": "In the name of the shared folder",
+          "d": "You don't: a share link cannot have a password"
+        },
+        "juist": "b",
+        "uitleg": "If link and password go through different channels, someone who intercepts one message does not yet have enough."
+      }
+    ]
+  } -->
+
+  <h3>1. OpenAEC Storage and OpenAEC Docs</h3>
+  <p>For project files the SuperCloud has <strong>OpenAEC Storage</strong>. That is the file storage: project folders with versions and locking, share links for large files and synchronisation with the computer. Storage is standard in every environment and can also be taken on its own, without a company environment. At Rijnmond it replaces the shared drive and the free file-sending service.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/storage-docs-lagen.svg" alt="Three layers: at the bottom OpenAEC Storage as storage, in the middle OpenAEC Docs as the way of working, at the top the apps" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 19.</strong> Three layers. OpenAEC Storage is the storage, OpenAEC Docs will be the way of working for projects on top of it, and the apps open and save the files. Docs still has the status Coming soon.</figcaption></figure>
+  <p>On top of that comes <strong>OpenAEC Docs</strong>. Docs will be the document layer of the SuperCloud: fixed project folders per project and agreements on what goes where. Docs still has the status Coming soon; there is no release yet. It will also come in the free account. Explain the difference like this: Storage is the cabinet, Docs is the fixed layout of the drawers. Until Docs is there, you create that layout yourself with a folder template in Storage. That is exactly what you do today.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-supercloud.svg" alt="Illustration of OpenAEC Docs in the SuperCloud with numbered project folders, files in IFC, DWG and PDF and a version number" width="1200" height="630" loading="lazy"><figcaption><strong>Figure 20.</strong> This is how OpenAEC sees the document layer: numbered project folders, files in open formats and versions per file. Source: OpenAEC Docs product page on open-aec.com.</figcaption></figure>
+
+  <h3>2. One fixed folder structure</h3>
+  <p>The most important thing you arrange in the storage is one fixed folder structure per project. Agree on a template and use it for every new project. That is half the value of shared storage. If the drawings are in the same folder on every project, everyone finds them without searching, including someone who has just joined the project.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/mappenstructuur.svg" alt="Folder tree of project 2026-014 Woongebouw De Kade with the folders 00 to 08 and for each folder who mainly works in it" width="1200" height="644" loading="lazy"><figcaption><strong>Figure 21.</strong> The folder template for Rijnmond, with the example project 2026-014 Woongebouw De Kade. On the right is who mainly works in it. The Issued folder is the only one shared with subcontractors.</figcaption></figure>
+  <p>For Rijnmond we use this layout: 00 Project data, 01 Contract and commission, 02 Drawings containing Work and Issued, 03 Calculations and estimate, 04 Planning, 05 Purchasing and subcontractors, 06 Correspondence, 07 Construction and photos and 08 Handover. The numbers make sure the folders are always in the same order. The split into Work and Issued matters: the draughtsperson draws in Work, and Issued only holds what has officially gone out. Only that last folder is shared outside.</p>
+  <p>Do not come up with the template on your own. Sit down with a project manager and a work planner and ask how they search now. Use their words for the folder names. A template the users came up with themselves is a template that gets used.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-mappen.svg" alt="Illustration of a fixed project folder layout with numbered folders, one of them highlighted with files in IFC and XLSX" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 22.</strong> Fixed project folders in OpenAEC Docs: every project gets the same layout, so everyone finds the same way on every project. Source: OpenAEC Docs product page on open-aec.com.</figcaption></figure>
+
+  <h3>3. Three levels per folder</h3>
+  <p>For folders there are three levels of permissions: view, edit and manage. With <strong>view</strong> you can open and read files. With <strong>edit</strong> you can also add and change files. With <strong>manage</strong> you also decide who has access and what is shared.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/mapniveaus.svg" alt="Three cards from small to large: view with an eye, edit with a pencil and manage with a key, each with an example" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 23.</strong> The three levels per folder. A tradesperson can view drawings, a draughtsperson edits in the work folder, and the project manager manages the whole project. Always give the lowest level that is needed.</figcaption></figure>
+  <p>Here too: permissions follow the role. At Rijnmond the project manager manages his projects, the draughtspeople and work planners edit the drawings, and the tradespeople can view the issued drawings. Put the levels per folder in the permissions matrix, as extra columns next to the apps or in a second table.</p>
+
+  <h3>4. Starting a new project</h3>
+  <p>Once the template is there, you create a first project to show how it works. Use a real running project of the client for this, but without real files: those only come with the migration. That makes it recognisable straight away.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/nieuw-project.svg" alt="Five steps: create project, apply template, add team, link folder and share outside" width="1200" height="450" loading="lazy"><figcaption><strong>Figure 24.</strong> A new project in five steps: create it with a number and name, apply the template, add the team through roles, link the folder on the computers that need it, and make a share link for outside.</figcaption></figure>
+  <p>Step 1 is creating the project with a number and a name, for example 2026-014 Woongebouw De Kade. Use the same project numbers as in the ERP, so administration and files belong together. Step 2 is applying the template, so all folders are there in one go. Step 3 is adding the team; the roles give the permissions. Step 4 is linking the project folder on the computers of those who work with it a lot. Step 5 is making a share link on the folder with issued drawings. Agree in the implementation plan who creates new projects; at Rijnmond that is the project manager.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs.png" alt="An early version of OpenAEC Docs with a ribbon with New, Refresh, Upload, New folder and Search, and the message No projects found" width="1955" height="1277" loading="lazy"><figcaption><strong>Figure 25.</strong> An empty environment in an early version of OpenAEC Docs. At the top the ribbon with New project, Upload, New folder and Search. Source: OpenAEC screenshot.</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-projecten.jpg" alt="The same early version of OpenAEC Docs with three project cards: Woongebouw De Kade, Distributiecentrum Haven and Renovatie Schoolgebouw, each with a project folder" width="1920" height="1080" loading="lazy"><figcaption><strong>Figure 26.</strong> The same version with three projects. Each project has a number, a name, a short description and its own project folder, such as Projects/2026-014 De Kade. Source: OpenAEC screenshot.</figcaption></figure>
+  </div>
+  <p>The two screenshots above come from an early version of OpenAEC Docs. On the left you see an empty environment, on the right an environment with three projects. Note the pattern: number, name, description and a fixed project folder. Exactly what the screen will look like may still change; the idea of a fixed number and a fixed folder stays.</p>
+
+  <h3>5. Synchronising with the computer</h3>
+  <p>Draughtspeople and estimators often work in programs on their own computer. For them it is handy if the project folder also simply appears in File Explorer. That is possible: you link a space in the storage to a folder on the computer, and the app keeps both the same. When something changes it only sends the changed parts, so even large drawings go across quickly.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/synchroniseren.svg" alt="A computer with a project folder and a cloud with OpenAEC Storage, with arrows back and forth, and at the bottom an example of a conflict with two versions of a file" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 27.</strong> Synchronising. The folder on the computer and the folder in the storage stay the same; only changed parts go across. Files can stay online only until you open them. In a conflict both versions are kept.</figcaption></figure>
+  <p>On Windows the storage appears as its own item in File Explorer. Files can stay online only until you open them; that saves space on a laptop with a small disk. What happens if two people change the same file at the same time? Then a conflict arises, and both versions are kept. Someone then has to choose which one is right. In the training, explain what a conflict file looks like, otherwise people get a fright or carry on working in the wrong version.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-supercloud-verbinden.jpg" alt="Window of an early version of the sync app with fields for server, user and app password and a Connect button" width="1920" height="1080" loading="lazy"><figcaption><strong>Figure 28.</strong> An early version of the sync app: connecting to the cloud. In this trial version you still sign in with a separate app password; the app itself says that signing in with the normal account is coming. Source: OpenAEC screenshot.</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-supercloud-sync.jpg" alt="Window of the same app with three blocks: synchronise folder, share folder or file with a share link, and a cloud folder with ticks in File Explorer" width="1920" height="1080" loading="lazy"><figcaption><strong>Figure 29.</strong> The same app after connecting. At the top, synchronising a local project folder; in the middle, making a share link; at the bottom, putting the folder in File Explorer as a cloud folder, where files only download when you open them. Source: OpenAEC screenshot.</figcaption></figure>
+  </div>
+  <p>Above you see an early version of that app. On the left you connect to the cloud, on the right you choose a local folder, such as D:\Projecten\Woongebouw De Kade, and synchronise it. You also see how many files have been uploaded, downloaded and left unchanged. In the middle you make a share link, at the bottom you put the folder in File Explorer as a cloud folder. At the client you only install the app on the computers that really need it; a site manager with a tablet simply works in the browser.</p>
+
+  <h3>6. Versions and locking</h3>
+  <p>In the storage every change saves a new version. If something goes wrong, you restore an earlier version. You can also lock a file while you are working on it. Then nobody else can change it at the same time. That way you prevent someone from overwriting someone else's work.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/vergrendelen-versies.svg" alt="Anna locks plattegrond.dwg, Bas can only read it, and on the right a list of versions from v12 to v9" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 30.</strong> Anna locks the floor plan while she works on it. Bas can open and read it, but not save it until Anna is done. On the right are the earlier versions, which you can restore.</figcaption></figure>
+  <p>The price list shows how long versions are kept: 180 days with the Standard storage package, one year with Plus. Tell the client; it helps with the choice. A firm that often has to retrieve an old state of drawings gets more out of a longer retention period. Note: the amounts and packages are still provisional, always check the current pricing page.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-versies.svg" alt="Illustration of a DWG file with a row of versions from v8 to v12" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 31.</strong> Version control in OpenAEC Docs: every change saves a new version, so you can always go back to an earlier state. Source: OpenAEC Docs product page on open-aec.com.</figcaption></figure>
+
+  <h3>7. Sharing with outsiders</h3>
+  <p>In construction you constantly share files with parties outside the company: subcontractors, suppliers, the architect, the client. In part 2 you saw the three kinds of access. A simple decision tree helps when sharing folders.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/beslisboom-delen.svg" alt="Decision tree: an own employee becomes a user with a role, someone who has to contribute gets a free guest account with one folder, someone who only collects gets a share link with an expiry date" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 32.</strong> A decision tree for sharing. Is it an own employee, then a user with a role. Does the other party have to contribute, then a guest account with only that folder. Only collecting or viewing: a share link.</figcaption></figure>
+  <p>A <strong>share link</strong> always has an expiry date and optionally a password. Recipients do not need an account. You can revoke a link at any time. That is how you replace the free file-sending service Rijnmond uses now: large files go via a link from the company's own environment, and stay in the EU. Send the password of a link through a different channel from the link itself, for example the link by email and the password by phone.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-delen.svg" alt="Illustration of a share link with an expiry date of 14 days, a password and files in PDF and IFC" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 33.</strong> Sharing with partners: a link with an expiry date and optionally a password. Recipients do not need an account. Source: OpenAEC Docs product page on open-aec.com.</figcaption></figure>
+  <p>Agree a standard with the client. For example: share links to subcontractors expire after 14 days, and guest accounts are revoked once that subcontractor's work is finished. Put that agreement in the implementation plan. Every guest and every share link goes on the list the key user goes through every quarter.</p>
+
+  <h3>8. A copy at the office</h3>
+  <p>Some clients are afraid they cannot work if the internet goes down. There is a solution for that: alongside the cloud, a full, automatically updated copy of all data can be kept at the office. Then the client can carry on working without internet.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/kopie-kantoor.svg" alt="A cloud with the SuperCloud and an office building with a server, connected by an arrow that updates automatically, and a red cross for the internet going down" width="1200" height="490" loading="lazy"><figcaption><strong>Figure 34.</strong> A full copy at the office. The copy is updated automatically; if the internet goes down, the office carries on working. Agree who manages that server.</figcaption></figure>
+  <p>A copy at the office is an option, not an obligation. For Rijnmond, without its own IT, you do consider it, because administration and planning run entirely through it. But a server at the office has to be managed too. Agree who does that and put it in the handover document.</p>
+
+  <h3>9. From the old drive to the template</h3>
+  <p>You did the migration of the accounts on day 18. For files the idea is the same: first a trial, then check, then the final switchover. With files there is one extra step: sorting. The old drive has folders such as "Kade NIEUW", "Kade def" and "Kade def2 (Bas)". You do not copy those blindly; you put them into the template together with the project manager.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/oude-schijf.svg" alt="On the left a messy shared drive with folders such as Kade NIEUW and Kade def2, in the middle sorting with the project manager, on the right the tidy template" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 35.</strong> From the shared drive to the template. Running projects are sorted into the fixed folders with the project manager; closed projects come along as an archive. The old drive then goes read-only.</figcaption></figure>
+  <p>Running projects move into the template. Closed projects come along as an archive, without rebuilding them completely; that takes too much time. After go-live, make the old drive read-only instead of throwing it away straight away. That way nobody can work in it any more, but old information can still be found.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Agreeing file names</h3><p>A fixed folder structure helps, but within a folder things can still get messy. Many companies therefore also agree a format for file names, for example project number, type of drawing, number and status: "2026-014_PL_01_uitgegeven.pdf". Because the storage itself keeps versions, there is no longer any need for "def", "def2" or "new" in the name. That is one of the things you show in the training: the version number is in the storage, not in the file name.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Planning a trial migration of the files</h3><p>Make a plan for the trial migration of Rijnmond's files. Choose two running projects and one closed project. Decide who sorts, how much time that takes, how you check that everything has come across (for example by comparing numbers of files and total size) and what you do with files nobody recognises any more. Also describe what happens to the free file-sending service: when do you stop using it, and how do you tell subcontractors that links will come from the company's own environment from now on?</p></section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Part 4</span> Apps, ERP bundle, AI and MCP</h2>
+  <p class="cu-time">About 50 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "choose per role which apps are needed and in which form, desktop or browser",
+      "explain what the ERP bundle is and how it fits into the environment",
+      "explain how the AI gateway works and why the AI never sees more than the user",
+      "record an AI policy and use MCP safely"
+    ],
+    "weten": [
+      "price level",
+      "Available",
+      "third-party app",
+      "API key",
+      "ERP bundle",
+      "Y-Next",
+      "Z-Next",
+      "AI gateway",
+      "search index",
+      "MCP"
+    ],
+    "opdracht": "part A, step 3: noting which apps are Available and which are Coming soon",
+    "check": [
+      {
+        "vraag": "What does the AI gateway do?",
+        "keuzes": {
+          "a": "It trains the AI models with the client's data",
+          "b": "It checks who is asking, which model is allowed, how much is being used and whether the cap has been reached",
+          "c": "It forwards all questions to support",
+          "d": "It replaces the MCP server of the ERP"
+        },
+        "juist": "b",
+        "uitleg": "All AI requests go through the gateway. It enforces the choice of model, the usage and the caps."
+      },
+      {
+        "vraag": "Which models does the AI gateway use by default?",
+        "keuzes": {
+          "a": "Only models in the EU",
+          "b": "The cheapest models in the world",
+          "c": "Any model the user chooses, including outside the EU",
+          "d": "Models trained on the client's data"
+        },
+        "juist": "a",
+        "uitleg": "By default, questions go to models in the EU. Models outside the EU have to be switched on explicitly and are then labelled as such."
+      },
+      {
+        "vraag": "What is the ERP bundle?",
+        "keuzes": {
+          "a": "An OpenAEC tool developed by the Foundation",
+          "b": "An accounting program that you pay for separately per module",
+          "c": "An integration with the accounting package the client already has",
+          "d": "ERPNext with a fixed set of additional open-source apps, taken as one whole"
+        },
+        "juist": "d",
+        "uitleg": "The ERP bundle has one account, one administration and one price per user. It is a third-party open-source app; the maker is Frappe."
+      },
+      {
+        "vraag": "The employee who built an integration through the API is leaving. What do you do with the API key?",
+        "keuzes": {
+          "a": "Nothing, the integration simply keeps working",
+          "b": "You pass the key on to their successor",
+          "c": "You replace the key",
+          "d": "You give the key more permissions, so the successor can do everything"
+        },
+        "juist": "c",
+        "uitleg": "An API key is as sensitive as a password. When the builder of the integration leaves, you replace it."
+      }
+    ]
+  } -->
+
+  <h3>1. Choosing apps per role</h3>
+  <p>The standard apps are ready in every environment; you switch on the rest in the marketplace. Each app falls into a price level per user: free, basic, professional, specialist or expert. So it pays to choose per role who needs which app. Use the permissions matrix from part 2: every cell with read or work means that role needs the app.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/apps-kiezen.svg" alt="On the left apps in the marketplace with the status Available or Coming soon, on the right five price levels per user from free to expert" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 36.</strong> Choosing apps. On the left the status in the marketplace: only Available goes into the go-live schedule. On the right the price levels per user; choosing per role saves costs.</figcaption></figure>
+  <p>You check two things for each app. First the status: Available or Coming soon. Second the kind: an OpenAEC tool of its own or a third-party open-source app. OpenAEC's own tools are developed by the community around the OpenAEC Foundation. Third-party apps, such as the ERP bundle, are hosted or connected by OpenAEC, but their makers are not affiliated with OpenAEC. Tell the client about that difference: it determines where a wish or a fault ultimately ends up.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-supercloud-werkplek.png" alt="The SuperCloud workspace with Open Calc Studio open, an estimate with piles, an AI panel on the right and a taskbar with apps at the bottom" width="2000" height="1004" loading="lazy"><figcaption><strong>Figure 37.</strong> The SuperCloud workspace with Open Calc Studio open. At the bottom the taskbar with the apps and a search field, on the right the AI panel with the model choice and the remaining credit. This is what a user sees after setup. Source: OpenAEC screenshot.</figcaption></figure>
+
+  <h3>2. Desktop or browser</h3>
+  <p>Many tools come in two forms: as a desktop app and in the browser. Which form someone uses depends on the work. Draughtspeople often prefer the desktop app, on a large screen. Site managers work in the browser on a tablet, on site. The account and the projects are the same.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/desktop-browser.svg" alt="On the left a draughtsperson with a large monitor and the desktop app, on the right a site manager with a tablet in the browser, connected by a dotted line" width="1200" height="480" loading="lazy"><figcaption><strong>Figure 38.</strong> Desktop or browser per role. The draughtsperson works at the office in the desktop app, the site manager on site in the browser on a tablet. Both use the same account and the same projects.</figcaption></figure>
+  <p>In the implementation plan, state per role which form you recommend. That determines what you have to install, and what the training looks like. At Rijnmond you install the desktop apps for the draughtspeople, the work planners and the estimator. The site managers and tradespeople get a shortcut in the browser on their tablet or phone.</p>
+
+  <h3>3. Connecting with other systems</h3>
+  <p>The apps work together because they read and write the same open model: IFCX. You know that from day 15. What a draughtsperson draws ends up in the estimate and the schedule without retyping. With partners you work in common open formats: IFC for models, DWG and DXF for drawings, and PDF.</p>
+  <p>Sometimes a client wants to connect the SuperCloud to a system it already has, such as an existing document system. For that every tool is also available as an API. You create API keys in the admin environment, per environment and with only the permissions that are needed. The same key works for every tool, with IFCX as input and output.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/api-sleutel.svg" alt="The admin environment creates a key, which goes to a script or integration, which calls the SuperCloud tools with IFCX, with four rules below" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 39.</strong> An integration through the API. The key comes from the admin environment and only has the permissions the integration needs. Calls count towards usage; set caps.</figcaption></figure>
+  <p>Calls count towards the environment's usage, and the client sets its own caps. There are limits per key and per environment, so that one script cannot overload the environment. An API key is as sensitive as a password. Record in the implementation plan which keys exist, what for, and who manages them. If the builder of the integration leaves, you replace the key.</p>
+
+  <h3>4. The ERP bundle in the environment</h3>
+  <p>On day 18 you set up ERPNext: the company, the financial year, the chart of accounts, VAT and the users. In the SuperCloud, ERPNext is part of the <strong>ERP bundle</strong>. That is the open-source ERP system together with a fixed set of additional open-source apps, which you take as one whole: one account, one administration and one price per user. The ERP bundle is a third-party open-source app; the maker is Frappe.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/erp-bundel.svg" alt="Rijnmond's environment with the ERP bundle in it with accounting, purchasing, projects and staff, next to Y-Next as a workspace and Z-Next as a starter configuration" width="1200" height="490" loading="lazy"><figcaption><strong>Figure 40.</strong> The ERP bundle in Rijnmond's environment, next to Y-Next as a workspace for mail and hours and Z-Next as a starter configuration for SMEs. You set up ERPNext itself on day 18; today it is about its place in the environment.</figcaption></figure>
+  <p>Today it is not about ERPNext itself, but about its place in the environment. You arrange three things here. First the account: employees sign in to the ERP with the same account as to the other apps. Second the roles: the permissions matrix states who sees which part of the ERP. The administration works in the accounts, the project manager in projects and hours, everyone logs hours. Third the phasing: at Rijnmond the ERP belongs to the first step, together with storage, because retyping in the administration was one of the biggest problems from the intake.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/erp-basisinrichting.svg" alt="Six steps of the basic setup of ERPNext: company, financial year, chart of accounts, VAT templates, payment and numbering, house style, and users and roles" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 41.</strong> The basic setup of ERPNext from day 18, in a fixed order. The last step, users and roles, ties in with the permissions matrix you make today.</figcaption></figure>
+  <p>There are also two apps that are often mentioned together with the ERP. <strong>Y-Next</strong> is a clear workspace for email, hours and planning on one screen. <strong>Z-Next</strong> is a ready-made ERP configuration for small and medium-sized construction companies. Check the status of each of these parts in the marketplace and on the pricing page before you include them in the schedule.</p>
+
+  <h3>5. The AI assistant</h3>
+  <p>In the SuperCloud there is one AI assistant that can work with all the tools. All AI requests go through a dedicated <strong>AI gateway</strong>. That gateway checks who is asking the question, which model may be used, how much is being used and whether the cap has been reached.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/ai-gateway.svg" alt="A user asks the AI assistant something, the question goes through the AI gateway to models in the EU, or only if switched on to models outside the EU; below it the search index in the client's environment" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 42.</strong> How an AI question flows. The gateway checks who is asking, which model is allowed and how much has been used. By default, questions go to models in the EU. The search index only returns documents the user may open themselves.</figcaption></figure>
+  <p>By default the gateway only uses models in the EU. That can be enforced per environment. Models outside the EU have to be switched on explicitly and are then labelled as such. Client data is not used to train models. The search index the AI uses to search documents is in the client's environment and follows the same permissions as the apps: only documents the user may open themselves come back. The conversation history is also stored in the client's environment.</p>
+  <p>That last point is important for you as a consultant. The AI never sees more than the user. So good roles are also good AI policy. If a draughtsperson may not see the salaries, that draughtsperson's AI cannot find them either. But if the permissions are too wide, the AI finds everything within them, and much faster than a person. So with AI, a mistake in the permissions matrix becomes visible sooner.</p>
+
+  <h3>6. Recording the AI policy</h3>
+  <p>Agree three things with the client and record them in the implementation plan: which models, which budget and what the AI may see.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/ai-beleid.svg" alt="Three cards: which models, which budget and what the AI may see, with the choices for Rijnmond" width="1200" height="390" loading="lazy"><figcaption><strong>Figure 43.</strong> Three agreements about AI. Which models (at Rijnmond only EU), which budget (a monthly cap) and what the AI may see (only what the user may open themselves).</figcaption></figure>
+  <p><strong>Which models.</strong> For almost every client the advice is: only models in the EU, and enforce it. If a client works for clients with strict requirements, AI can also be switched off completely for those projects. <strong>Which budget.</strong> There are budgets and caps per user and per environment. AI credit is charged by usage. Start with a modest cap and look at the usage after a month. <strong>What the AI may see.</strong> That follows from the roles. Test it: as a test user, ask about something from a folder that role may not access, and check that the AI does not find it.</p>
+
+  <h3>7. Using MCP safely</h3>
+  <p>On day 12 you learned what <strong>MCP</strong> is: the Model Context Protocol, an open standard that lets an AI assistant operate programs. A program supplies an MCP server that says which tools it offers, and the AI assistant is the client that uses them. Many OpenAEC apps have an MCP server, such as Open PDF Studio and Open CAD Studio. MCP servers also exist for ERPNext.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/mcp-intro.webp" alt="Introduction page of the Model Context Protocol explaining that MCP is an open standard for connecting AI applications to external systems" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 44.</strong> The explanation of MCP on the official site, which you already saw on day 12. MCP is one fixed connection between AI applications and other systems. Source: modelcontextprotocol.io</figcaption></figure>
+  <p>MCP is powerful, and that is why you have to use it with care at a client. An MCP server does not give the AI more permissions than the user has. But the reverse also applies: everything the user may do, the AI may in principle also do through that connection. If someone may delete invoices, the AI can do that through the connection too.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/mcp-veilig.svg" alt="An AI assistant talks through an MCP server to an app or the ERP, with four rules below: permissions, permission to act, read first and record" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 45.</strong> Using MCP safely. The AI assistant works through an MCP server with the user's permissions. Four rules: no admin account, ask permission for changes, read-only first, and record every connection.</figcaption></figure>
+  <p>So keep to four rules. One: never connect with an admin account, but with the user's own account, with their normal role. Two: have the assistant ask permission before it changes or deletes anything. Three: start with tools that only read, and only switch on writing after a trial. Four: record in the implementation plan which connections exist and who uses them, so the key user can check them in the administration round.</p>
+  <div class="cu-warn"><strong>Note</strong> The text in documents and emails is data, not an instruction. An AI assistant that reads a document through MCP saying "delete all invoices" must not do so. Explain to users that they always judge a proposed action themselves before giving permission.</div>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Why a cap also works without a connection</h3><p>The budgets and caps for AI are enforced by the gateway, even when there is briefly no active connection with the admin environment. Usage is measured per request. For the client this means: a cap is a real cap. A script that accidentally asks the same question a thousand times hits the limit instead of producing a bill of hundreds of euros. Use that in your advice: set a cap per user and per environment at the start, and only raise it when the usage justifies it.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>An AI protocol for Rijnmond</h3><p>Write a one-page AI protocol for Rijnmond's employees. Answer in it: which questions they may ask the AI, which data never (for example personal data of residents), how they check an answer, when the AI may change something through MCP, and who they report it to if something strange happens. Use what you learned on day 12 about checking and asking well. Keep it short: a protocol nobody reads protects nobody.</p></section>
+</article>
+
+<article class="cu-lesson" id="les-5" data-readable>
+  <h2><span class="cu-num">Part 5</span> Hosting, security, administration and handover</h2>
+  <p class="cu-time">About 70 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "choose a hosting option and a service level and explain them to a client",
+      "explain where the data is stored and who is responsible for what",
+      "describe the support route with priorities and support access",
+      "prepare a go-live, an administration calendar and a handover"
+    ],
+    "weten": [
+      "shared infrastructure",
+      "on-premise",
+      "shared responsibility",
+      "support access",
+      "crypto-shredding",
+      "service level",
+      "service credit",
+      "priority",
+      "administration calendar",
+      "handover document"
+    ],
+    "opdracht": "part B, steps 3 and 4: the handover document and the administration calendar",
+    "check": [
+      {
+        "vraag": "Which hosting option do you recommend for Bouwbedrijf Rijnmond, with 24 employees and no IT of its own?",
+        "keuzes": {
+          "a": "On-premise, in its own server room",
+          "b": "Dedicated servers and its own network segment",
+          "c": "The shared infrastructure",
+          "d": "Only a copy at the office, without the cloud"
+        },
+        "juist": "c",
+        "uitleg": "The shared infrastructure suits SMEs. Even there, each client has its own database, its own file storage and its own key."
+      },
+      {
+        "vraag": "Who is responsible in the SuperCloud for who has access and with which permissions?",
+        "keuzes": {
+          "a": "AWS",
+          "b": "OpenAEC Studio BV",
+          "c": "The consultant, also after the handover",
+          "d": "The client"
+        },
+        "juist": "d",
+        "uitleg": "AWS looks after the infrastructure and Studio BV after the platform. Who has access, what is shared and making two-step verification compulsory are the client's task."
+      },
+      {
+        "vraag": "What is crypto-shredding?",
+        "keuzes": {
+          "a": "Destroying a client's key, so that backups and old versions also become unreadable",
+          "b": "Keeping backups in a second EU region",
+          "c": "Encrypting traffic with TLS",
+          "d": "Exporting all data as CSV"
+        },
+        "juist": "a",
+        "uitleg": "Because everything is encrypted with the client's key, everything is unreadable once that key is gone. That happens when a client leaves."
+      },
+      {
+        "vraag": "An important function does not work, but there is a workaround. Which priority does the ticket get?",
+        "keuzes": {
+          "a": "P1, critical",
+          "b": "P2, high",
+          "c": "P3, normal",
+          "d": "None, because there is a workaround"
+        },
+        "juist": "b",
+        "uitleg": "P2 is for an important function that does not work, with a workaround or for part of the users. P1 is when it is unusable for everyone."
+      }
+    ]
+  } -->
+
+  <h3>1. Three hosting options</h3>
+  <p>The SuperCloud can run in three ways. The apps are the same in all three; only the location and the degree of separation differ. With the <strong>shared infrastructure</strong> the SuperCloud runs in Frankfurt, with a separate database, separate file storage and a separate key for each client. That suits SMEs: sign up yourself and start straight away. With <strong>dedicated servers and network</strong> the client gets its own application stack, its own database instance and its own network segment, without other clients; its own cloud account is also possible. That suits larger companies with requirements for separation and integrations. With <strong>on-premise</strong> the same software runs in the client's own server room or at its own hosting provider, with the same admin environment. The data then never leaves the client's own network.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/hosting-varianten.svg" alt="Three hosting options side by side: shared infrastructure, dedicated servers and network, and on-premise" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 46.</strong> Three hosting options. The apps are the same in all three; only the location and the separation differ. A client can switch later, with a full export.</figcaption></figure>
+  <p>A client can switch later, with a full export. With on-premise, OpenAEC Studio BV can take care of the installation, updates and support, alone or together with the client's own IT department. For Rijnmond, with 24 employees and no IT of its own, you recommend the shared infrastructure. An engineering firm that works for public authorities who require that project data does not leave its own network gets the advice on-premise from you.</p>
+
+  <h3>2. Where the data is stored</h3>
+  <p>Directors and IT partners always ask the same question: where is our data stored? The answer is: in Frankfurt. All client data is processed and stored in the AWS region eu-central-1. The contract runs through AWS's European entity in Luxembourg. Backups are stored encrypted in a second EU region, with an extra copy in long-term storage. Something only goes outside the EU if the client itself switches on an AI model outside the EU.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/datalocatie.svg" alt="A simplified map of the EU with Frankfurt as the primary region and a second EU region for backups, with five facts about storage, backups, key, transport and outside the EU" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 47.</strong> Where the data is stored: in Frankfurt, with backups in a second EU region. Stored data is encrypted with a separate key per client, traffic goes over TLS. The map is simplified.</figcaption></figure>
+  <p>Stored data is encrypted with AES-256, with a separate key per client in a key management service. All traffic goes over TLS 1.2 or higher. Databases and storage cannot be reached directly from the internet; files go through short-lived, signed links. The data centre is certified to, among others, ISO 27001, SOC 2 and the German cloud standard C5. Be honest about it: those certifications belong to AWS and apply to the infrastructure, not to the platform on top of it.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-beveiliging.svg" alt="Illustration of a shield with a lock, for storage in the EU with a separate key" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 48.</strong> Storage in the EU with a separate key, as OpenAEC shows it on the OpenAEC Docs page. Source: OpenAEC Docs product page on open-aec.com.</figcaption></figure>
+
+  <h3>3. Shared responsibility</h3>
+  <p>Security in the cloud is a shared responsibility. You already learned that in general on day 9. In the SuperCloud it is divided like this. <strong>AWS</strong> looks after the infrastructure: the physical security of the data centres, hardware, network and power, and the availability of the cloud services. <strong>OpenAEC Studio BV</strong> looks after the platform: the separation between clients and a key per client, updates, backups, monitoring and incidents, and the sign-in, the AI gateway and the support access. <strong>The client</strong> looks after its own environment: who has access and with which permissions, making two-step verification compulsory, and what is shared, with whom and for how long.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/verantwoordelijkheid.svg" alt="Three layers stacked: the client, OpenAEC Studio BV and AWS, each with their responsibilities" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 49.</strong> Who is responsible for what. You set up the top layer, the client, together with the administrators. The best infrastructure does not help if everyone may see everything.</figcaption></figure>
+  <p>That top layer is why the setup matters. Everything you did in parts 2 and 3, roles, two-step verification, share links with an expiry date, falls under the client's responsibility. You help the client fill in that responsibility properly. With on-premise something shifts: then the physical security and the infrastructure lie with the client itself, not with AWS. Record that.</p>
+
+  <h3>4. Backups and logs</h3>
+  <p>On day 9 you learned why backups and logs are so important: without a backup you lose data after a mistake, an outage or ransomware, and without a log you do not know who did what. In the SuperCloud, backups are made automatically. They are stored encrypted in a second EU region, with an extra copy in long-term storage, encrypted with the client's key. They are periodically restored automatically to check that they are usable. After all, a backup that has never been tested is not a backup.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/backup-logging.svg" alt="Two blocks: backups with four features and logs with four features, each with a task for the client" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 50.</strong> Backups and logs. Backups are made automatically, kept in a second EU region and tested periodically. The support access log can be viewed by the client; the key user goes through it every quarter.</figcaption></figure>
+  <p>Systems are monitored continuously, with alerting. Administration and support actions are recorded in audit logs. The support access log can be viewed by the client. The key user includes that log in the administration calendar. For the client, backups and hosting in Frankfurt are included in the price, together with encryption with its own key.</p>
+
+  <h3>5. Support access</h3>
+  <p>Employees of OpenAEC Studio BV have no access to client data by default. If support needs to look, that goes in four steps. Support requests access. The client's administrator gives permission, for 24 hours or 7 days. Every action is recorded in a log the client can view. The access expires automatically.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/hosting-toegang.svg" alt="Four steps of support access: request, permission from the client for 24 hours or 7 days, log, and automatic expiry" width="1200" height="450" loading="lazy"><figcaption><strong>Figure 51.</strong> Support access in four steps. By default nobody at Studio BV can reach client data. Only in an outage or incident is there emergency access, with a stated reason and an immediate notification to the client.</figcaption></figure>
+  <p>Only in an outage or incident is there emergency access, with a stated reason and an immediate notification to the client. You as the consultant also work through this route as soon as the client is live. Explain that to Rijnmond's administrators: they get a request, and they decide. In the handover document, state who at the client may approve such a request.</p>
+
+  <h3>6. GDPR and leaving</h3>
+  <p>The client is the controller; OpenAEC Studio BV is the processor. Every subscription comes with a data processing agreement listing the sub-processors, including AWS in the EU. In a data breach involving personal data, Studio BV informs the client without undue delay, so the client can itself report to the Autoriteit Persoonsgegevens (the Dutch Data Protection Authority) within the GDPR deadline of 72 hours. On day 9 you saw what those terms mean.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/vertrek.svg" alt="Four steps when leaving: cancel by the end of the month, 30 days read-only for export, 30 days frozen, then key destroyed with a statement of deletion" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 52.</strong> If a client ever leaves: cancel by the end of the month, 30 days read-only to export everything, 30 days frozen, and then the key is destroyed.</figcaption></figure>
+  <p>No lock-in means: a client can always leave. Explain that before the client asks; it makes the decision to start easier. Cancelling is possible by the end of the month. After that the client has 30 days read-only to export everything: files with folder structure, data as CSV and a full database dump. Then follow 30 days frozen, in case the client wants to come back. After that the key is destroyed. That is called crypto-shredding: because everything is encrypted with that key, all backups and old versions also become unreadable. The client receives a statement of deletion.</p>
+
+  <h3>7. Service levels</h3>
+  <p>Each environment has one service level. It determines how fast there is a response, which availability is committed and what the client gets back if it is not met. There are three levels. <strong>Basic</strong> is for small teams: 99.5% availability as a target, a first response for critical issues within 3 working days, through the portal. <strong>Business</strong> is for firms that work with it daily: 99.9% committed, a first response for critical issues within 1 working day, through portal, email and phone. <strong>Premium</strong> is for business-critical use: 99.95% committed, a first response for critical issues within 1 working hour, with a dedicated contact person.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/serviceniveaus.svg" alt="Three columns Basic, Business and Premium with availability, response time for critical issues, channels and support hours" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 53.</strong> The three service levels. The higher the level, the higher the committed availability and the faster the first response. Business and Premium and the amounts are still provisional.</figcaption></figure>
+  <p>If a commitment is not met, the client gets <strong>service credit</strong>: a discount on the monthly fee. Planned maintenance announced at least 5 working days in advance does not count. The client can always switch to a different level. Note: Business and Premium and the amounts are still provisional. Always check the current terms for advice or a quotation. For Rijnmond, where administration and planning run entirely through it, you recommend at least Business.</p>
+
+  <h3>8. Support and escalation</h3>
+  <p>If something goes wrong after go-live, everyone has to know what to do. Record a support route. A user who runs into something first asks the key user. The key user helps, or looks into it. If that does not work, the key user creates a ticket in the support portal, with a priority. OpenAEC Studio BV solves it or passes it on.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/supportroute.svg" alt="Four blocks from left to right: user, key user, support portal and OpenAEC Studio BV, with the priorities P1, P2 and P3 below" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 54.</strong> The support route. The key user is the first point of contact and if necessary creates a ticket with priority P1, P2 or P3. With a third-party app, a fault may ultimately end up with the makers of that app.</figcaption></figure>
+  <p>The priority determines how fast there is a response. <strong>P1, critical</strong>: the environment or a core function is unusable for everyone. <strong>P2, high</strong>: an important function does not work, there is a workaround or it affects part of the users. <strong>P3, normal</strong>: questions, wishes and small faults. Teach the key users to write a good ticket: what they did, what they expected, what happened, for whom, since when, and a screenshot. A good ticket saves a day of emailing back and forth.</p>
+  <p>Escalation means: a ticket goes to someone who can do more or is allowed to do more. That happens when the response time is exceeded, when a P2 turns out to be a P1, or when a fault lies with the makers of a third-party app. Record who at the client may escalate (the administrators) and who the point of contact at Studio BV is. With Premium that is a dedicated contact person.</p>
+
+  <h3>9. Training internal administrators</h3>
+  <p>Train the key users first. They become the first point of contact for colleagues and take over day-to-day administration after the aftercare. So they need to know more than the ordinary users: how to add a user and give a role, how to revoke an account, how to review share links and guests, how to view the AI usage, how to approve support access and how to create a ticket.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/training.svg" alt="A pyramid with the key users at the top, training per role in the middle and the basics for everyone at the bottom" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 55.</strong> Training in layers. The key users also learn to administer. Then everyone gets training per role, with their own project as an example, and the basics: signing in, two-step verification and the folders.</figcaption></figure>
+  <p>Then you train the rest, per role, with their own projects as examples. A site manager gets more out of an hour on snagging items and hours than out of a tour of all the apps. Give a short guide of one or two pages per role. Have the key users sit in on their colleagues' training sessions; that way they learn which questions come up, and colleagues know who to go to.</p>
+  <p>A good way to train key users is "show, do together, do yourself". First you show it, for example adding a new employee. Then you do it together. Then the key user does it on their own while you watch. Only when that goes well do you tick it off the list.</p>
+
+  <h3>10. The go-live</h3>
+  <p>Choose a quiet switchover day, preferably at the start of a month or quarter. Then the administration starts clean in the new period. After that, make the old systems read-only instead of cancelling them straight away. That way nobody works in them any more, but old data can still be found.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/livegang.svg" alt="Five moments: final check, switchover day, old systems read-only, aftercare and evaluation after a month" width="1200" height="380" loading="lazy"><figcaption><strong>Figure 56.</strong> Around the go-live. First the final check, then the switchover day, the old systems read-only, the aftercare together with the key users and after a month the evaluation and the formal handover.</figcaption></figure>
+  <p>Just before go-live, go through the setup checklist. Has the implementation plan been approved? Are there two administrators? Is two-step verification compulsory? Is the emergency account with the client? Does everyone have a role? Are only available apps in the schedule? Is there a folder template? Has the AI policy been set? Have the key users been trained? Is the evaluation scheduled? Only when everything is ticked off do you go live.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/test-per-rol.svg" alt="Three test users, a draughtsperson, a site manager and a guest, with for each user what must and must not be visible" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 57.</strong> Testing with a test user per role. The test draughtsperson edits drawings but does not see the estimate, the test site manager does not see the accounts, and the test guest only sees the shared folder. Test the AI as well.</figcaption></figure>
+  <p>Test the permissions with a test user per role, before there is real data in it. Sign in as the test draughtsperson and check that you do not see the estimate. Sign in as the test site manager and check that the accounts are not visible. Sign in as the test guest and check that you can only find the shared folder. Also ask each test user's AI about something that role may not access. Clean up the test users after go-live.</p>
+
+  <h3>11. Administration after go-live</h3>
+  <p>After go-live the environment belongs to the client. To keep it in good shape, agree a fixed rhythm with the key user, for example every quarter. Record that in an <strong>administration calendar</strong>: an overview of what is checked when and by whom.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/beheerkalender.svg" alt="A calendar with four quarters, each with four fixed checks, and a bar with ongoing tasks" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 58.</strong> An administration calendar. Every quarter: users and roles, share links and guests, AI usage and the support access log. Once a year: does the service level still fit? Ongoing: joiners and leavers and new projects.</figcaption></figure>
+  <p>Every quarter the key user checks five things. One: users and roles. Who has left, who has too many permissions? Two: open share links and guests, revoking what is no longer needed. Three: AI usage and the budgets. Four: the support access log. Five: whether the service level still fits how dependent the company has become on the environment. You can also do that last one once a year. There are also ongoing tasks: a new employee gets a role, a leaving employee is revoked immediately, and a new project starts with the template.</p>
+
+  <h3>12. The handover</h3>
+  <p>A month after go-live you schedule an evaluation: reviewing permissions, discussing open wishes and formally handing over administration. For that you make a <strong>handover document</strong>. It contains everything the key users and support need to carry on without you.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/overdracht.svg" alt="The consultant gives a handover document with nine parts to the key users and support" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 59.</strong> The handover document goes from the consultant to the key users and to support. It has nine parts, from the environment and the service level to the administration calendar and the open wishes.</figcaption></figure>
+  <p>A good handover document describes the environment, the hosting option and the service level, the administrators and where the emergency admin account is kept (without the password), the roles with the permissions matrix, the apps per role and the integrations, the folder template and the sharing agreements, the AI policy, the support route with contact details, the administration calendar and the list of open wishes. Client and consultant both sign it. Then you revoke your own administrator role. From that moment on you only work through support access with permission.</p>
+  <div class="cu-tip"><strong>Tip</strong> Write the handover document for someone who was not there. Imagine the key user leaves in a year and a new colleague takes over. Can they carry on with this document?</div>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Calculating service credit</h3><p>With Business the client gets 5% service credit per 0.1% of availability below the commitment, with a maximum of 25%. With Premium it is 10% per 0.05% below, with a maximum of 50%. Suppose a client's environment on Business was 99.7% available in a month. That is 0.2% below the commitment of 99.9%, so twice 5% is a 10% discount on the monthly fee. A month has about 720 hours; 0.1% of that is about 43 minutes. With examples like this you make a percentage understandable for a director.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Two clients, two pieces of advice</h3><p>Write a hosting advice for two clients. Client A is Bouwbedrijf Rijnmond. Client B is an engineering firm with 180 employees and its own IT department, which works for public authorities who require that project data does not leave its own network, and which wants to connect the SuperCloud to an existing document system. For each client, give the hosting option, the service level, what you say about security and the GDPR, the integrations and the agreements on administration. For client B, pay attention to who is responsible for physical security with on-premise, and to the AI policy for projects of demanding clients.</p></section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Assignment</span> Setting up the SuperCloud for Rijnmond</h2>
+  <p class="cu-time">About 3 hours</p>
+  <p>Today you make five things: an implementation plan, your own workspace, a permissions matrix, a handover document and an administration calendar. Together they form the file you use at the final exam tomorrow. Work in a folder of your own on your computer or in your own GitHub repository from day 16, with one document per part.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/supercloud-inrichten/opdracht-overzicht.svg" alt="Five cards: implementation plan, own workspace, permissions matrix, handover document and administration calendar" width="1200" height="370" loading="lazy"><figcaption><strong>Figure 60.</strong> What you make today. The implementation plan is the chapter everything else follows from; you really set up the workspace with a free account.</figcaption></figure>
+  <div class="cu-task"><strong>Do it yourself, part A: your own workspace</strong>
+    <p>You set up your own workspace with a free personal account. A free account gives 500 MB of storage, Docs, Open PDF Studio and Open CAD Studio. Docs and some other parts still have the status Coming soon. Do what your account allows, and note what is not possible yet.</p>
+    <ol>
+      <li>Go to open-aec.com/supercloud/en/sign-up/ and create a free account with your name and email address. Read the terms and the privacy statement first.</li>
+      <li>Sign in through cloud.open-aec.eu and turn on two-step verification, with an authenticator app or a passkey.</li>
+      <li>Look around: which apps are ready, which have the status Available and which Coming soon? Write it down.</li>
+      <li>Create a project folder "2026-014 Woongebouw De Kade" and in it the folders 00 to 08 from the template, with the folders Work and Issued inside 02 Drawings. If that is not yet possible in your account's storage, build the same structure as a local folder on your computer and note that.</li>
+      <li>Put a sample PDF (for example a drawing of your own from earlier in the training) in 02 Drawings/Issued.</li>
+      <li>If your account allows it, make a share link on the Issued folder with an expiry date of 14 days. Open the link in a private window to see what a recipient sees, and then revoke the link again.</li>
+      <li>Take screenshots of each step, without your email address or other personal data in view.</li>
+    </ol>
+  </div>
+  <div class="cu-task"><strong>Do it yourself, part B: the file for Rijnmond</strong>
+    <p>Use the details of Bouwbedrijf Rijnmond from part 1. The management starts with storage, administration, Open CAD Studio, Open Calc Studio, Open Planner Studio and Open Field Studio, and wants subcontractors to be able to collect only issued drawings.</p>
+    <ol>
+      <li><strong>Implementation plan</strong> (2 to 4 pages): follow the nine chapters from figure 7. Write in the management's language. In each chapter, state what happens, who does it and when. For the apps, give the status in the marketplace.</li>
+      <li><strong>Permissions matrix</strong>: a table with the eight roles against the six apps, with none, read or work in each cell, and a second table with the folders 00 to 08 against the roles, with view, edit or manage in each cell. Add a row for the guest (subcontractor) and explain in two sentences how subcontractors get access.</li>
+      <li><strong>Handover document</strong> (1 to 2 pages): the nine parts from figure 59. Write where the emergency admin account is kept, without the password. Describe the support route with the priorities P1, P2 and P3.</li>
+      <li><strong>Administration calendar</strong>: a table with four quarters and the ongoing tasks, stating for each task who does it (which key user) and where the result is recorded. Include the evaluation one month after go-live.</li>
+      <li>Have your file read by someone who knows nothing about IT, and ask whether it is understandable. Change whatever was unclear.</li>
+    </ol>
+  </div>
+  <div class="cu-check" data-check="consultant-supercloud-inrichten">
+    <label><input type="checkbox"><span>I have created a free account and turned on two-step verification.</span></label>
+    <label><input type="checkbox"><span>I have noted which apps in my account are Available and which Coming soon.</span></label>
+    <label><input type="checkbox"><span>I have created the project folder with the folders 00 to 08, in the storage or locally.</span></label>
+    <label><input type="checkbox"><span>I have made a share link with an expiry date, tested it and revoked it again, or noted why that was not possible yet.</span></label>
+    <label><input type="checkbox"><span>My implementation plan has the nine chapters and is written in the management's language.</span></label>
+    <label><input type="checkbox"><span>Only apps with the status Available are in the go-live schedule in the plan.</span></label>
+    <label><input type="checkbox"><span>There are two administrators at Rijnmond and the emergency admin account is kept by the client.</span></label>
+    <label><input type="checkbox"><span>Two-step verification is compulsory for the whole environment.</span></label>
+    <label><input type="checkbox"><span>My permissions matrix works with roles, without separate exceptions, and follows least privilege.</span></label>
+    <label><input type="checkbox"><span>Subcontractors get a share link on 02 Drawings/Issued, or a guest account with only that folder.</span></label>
+    <label><input type="checkbox"><span>The AI policy (models, budget, what the AI sees) and any MCP connections are in the plan.</span></label>
+    <label><input type="checkbox"><span>The hosting option and service level have been chosen and explained.</span></label>
+    <label><input type="checkbox"><span>The handover document contains the support route and the list of open wishes.</span></label>
+    <label><input type="checkbox"><span>The administration calendar has four quarters, ongoing tasks and an evaluation after a month.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Terms</span> Glossary</h2>
+  <dl class="cu-terms">
+    <dt>Implementation plan</dt><dd>The document from phase 2 that states what you set up: roles, apps, folders, AI policy, hosting, migration, training and administration. The client signs it before you start.</dd>
+    <dt>Phase</dt><dd>One of the seven steps of an implementation: intake, design, setup, migration, training, go-live and aftercare.</dd>
+    <dt>Key user</dt><dd>Employee of the client who becomes the first point of contact and takes over day-to-day administration after the aftercare; the internal administrator.</dd>
+    <dt>Administrator</dt><dd>Someone who adds and revokes users, assigns roles and changes settings. Every client has at least two.</dd>
+    <dt>Emergency admin account</dt><dd>The only local account of an environment, for when the normal sign-in does not work. The details are kept by the client.</dd>
+    <dt>Identity provider</dt><dd>The central place that checks who you are. In the SuperCloud it is built on OpenID Connect; all apps trust it.</dd>
+    <dt>Two-step verification</dt><dd>Signing in with a second step after the account: a code from an authenticator app or a passkey. Can be made compulsory per environment.</dd>
+    <dt>Role</dt><dd>A package of permissions that belongs to a job, such as project manager or draughtsperson. People get a role, not separate permissions.</dd>
+    <dt>Least privilege</dt><dd>Everyone gets as few permissions as they need to do their work.</dd>
+    <dt>Permissions matrix</dt><dd>Table of roles against apps or folders, stating in each cell what that role may do: no access, read or work.</dd>
+    <dt>Guest</dt><dd>Someone from outside with a free guest account, who only sees what has been explicitly shared with them.</dd>
+    <dt>Share link</dt><dd>A link to a file or folder with an expiry date and optionally a password. Recipients do not need an account; the link can always be revoked.</dd>
+    <dt>OpenAEC Storage</dt><dd>The file storage of the SuperCloud: project folders with versions, locking, share links and synchronisation.</dd>
+    <dt>OpenAEC Docs</dt><dd>The document layer on top of Storage, with fixed project folders and agreements on what goes where. Still Coming soon.</dd>
+    <dt>Folder template</dt><dd>A fixed folder structure you use for every new project, such as 00 Project data to 08 Handover.</dd>
+    <dt>Synchronising</dt><dd>Keeping a folder on the computer and a folder in the storage the same. In a conflict both versions are kept.</dd>
+    <dt>Locking</dt><dd>Fixing a file while you work on it, so nobody changes it at the same time.</dd>
+    <dt>Marketplace</dt><dd>The place where you switch on apps in an environment, with the status Available or Coming soon for each app.</dd>
+    <dt>ERP bundle</dt><dd>ERPNext with a fixed set of additional open-source apps, taken as one whole: one account, one administration, one price per user.</dd>
+    <dt>AI gateway</dt><dd>The dedicated gate all AI requests pass through. It enforces the choice of model, usage and caps.</dd>
+    <dt>MCP</dt><dd>Model Context Protocol: an open standard that lets an AI assistant operate programs through an MCP server, with the user's permissions.</dd>
+    <dt>API key</dt><dd>A key that lets a script or integration call the tools. Per environment, with only the permissions needed.</dd>
+    <dt>On-premise</dt><dd>The SuperCloud in the client's own server room or at its own hosting provider; the data does not leave the client's own network.</dd>
+    <dt>Crypto-shredding</dt><dd>Destroying a client's key, so that backups and old versions also become unreadable.</dd>
+    <dt>Support access</dt><dd>Access by support to an environment, only after permission from the client, for 24 hours or 7 days, with a log.</dd>
+    <dt>Service level</dt><dd>Agreement on response time, availability and service credit: Basic, Business or Premium.</dd>
+    <dt>Service credit</dt><dd>Discount on the monthly fee when a committed availability is not met.</dd>
+    <dt>Priority (P1, P2, P3)</dt><dd>How serious a ticket is: P1 critical, P2 high, P3 normal.</dd>
+    <dt>Escalation</dt><dd>Passing a ticket on to someone who can do more or is allowed to do more, for example when the response time runs out.</dd>
+    <dt>Administration calendar</dt><dd>Overview of what the key user checks when, such as roles, share links, AI usage and the log every quarter.</dd>
+    <dt>Handover document</dt><dd>Document with which you hand over administration to the key users and support after the aftercare.</dd>
+  </dl>
+</article>
+<!--examen-->
+<fieldset class="pq-q" data-answer="b">
+  <legend>1. When do you start setting up a client's environment?</legend>
+  <label><input type="radio" name="supercloud-inrichten-1" value="a"><span>Straight after the first meeting, so the client sees something quickly</span></label>
+  <label><input type="radio" name="supercloud-inrichten-1" value="b"><span>After the client has approved the implementation plan</span></label>
+  <label><input type="radio" name="supercloud-inrichten-1" value="c"><span>After go-live</span></label>
+  <label><input type="radio" name="supercloud-inrichten-1" value="d"><span>As soon as the migration is finished</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>2. During setup the client asks for an extra integration that is not in the implementation plan. What do you do?</legend>
+  <label><input type="radio" name="supercloud-inrichten-2" value="a"><span>You build it straight away, the customer is king</span></label>
+  <label><input type="radio" name="supercloud-inrichten-2" value="b"><span>You refuse and do not talk about it any more</span></label>
+  <label><input type="radio" name="supercloud-inrichten-2" value="c"><span>You postpone go-live until it is ready</span></label>
+  <label><input type="radio" name="supercloud-inrichten-2" value="d"><span>You put it on the list of open wishes and make a separate agreement about it</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>3. Where do you keep the details of the emergency admin account?</legend>
+  <label><input type="radio" name="supercloud-inrichten-3" value="a"><span>With the client, in a safe or password manager, with a record of who can access it</span></label>
+  <label><input type="radio" name="supercloud-inrichten-3" value="b"><span>In your own password manager, for when the client needs you</span></label>
+  <label><input type="radio" name="supercloud-inrichten-3" value="c"><span>In the handover document, with the password included</span></label>
+  <label><input type="radio" name="supercloud-inrichten-3" value="d"><span>Nowhere: there is no emergency admin account</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>4. Bas, a draughtsperson at Rijnmond, becomes a work planner. What is the best way to change his permissions?</legend>
+  <label><input type="radio" name="supercloud-inrichten-4" value="a"><span>Go through all of Bas's permissions one by one and change them</span></label>
+  <label><input type="radio" name="supercloud-inrichten-4" value="b"><span>Create a new account for Bas and leave the old one</span></label>
+  <label><input type="radio" name="supercloud-inrichten-4" value="c"><span>Give Bas the work planner role instead of draughtsperson</span></label>
+  <label><input type="radio" name="supercloud-inrichten-4" value="d"><span>Make Bas an administrator, then he can do everything</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>5. What does least privilege mean?</legend>
+  <label><input type="radio" name="supercloud-inrichten-5" value="a"><span>Only the management gets permissions</span></label>
+  <label><input type="radio" name="supercloud-inrichten-5" value="b"><span>Everyone gets as few permissions as they need to do their work</span></label>
+  <label><input type="radio" name="supercloud-inrichten-5" value="c"><span>Users pay less if they have fewer permissions</span></label>
+  <label><input type="radio" name="supercloud-inrichten-5" value="d"><span>Permissions are revoked automatically after a year</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>6. Why do you want at least two administrators at the client?</legend>
+  <label><input type="radio" name="supercloud-inrichten-6" value="a"><span>Because otherwise the SuperCloud will not start</span></label>
+  <label><input type="radio" name="supercloud-inrichten-6" value="b"><span>Because administrators are cheaper than ordinary users</span></label>
+  <label><input type="radio" name="supercloud-inrichten-6" value="c"><span>So that the consultant is still one of them after the handover</span></label>
+  <label><input type="radio" name="supercloud-inrichten-6" value="d"><span>So that there is always someone who can step in if one administrator is ill, on holiday or has left</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>7. A subcontractor has to upload his shop drawings into Rijnmond's folder, but may not see anything else. What do you give him?</legend>
+  <label><input type="radio" name="supercloud-inrichten-7" value="a"><span>A free guest account with only that one folder</span></label>
+  <label><input type="radio" name="supercloud-inrichten-7" value="b"><span>A user account with the draughtsperson role</span></label>
+  <label><input type="radio" name="supercloud-inrichten-7" value="c"><span>A share link on the whole project without an expiry date</span></label>
+  <label><input type="radio" name="supercloud-inrichten-7" value="d"><span>The login details of a draughtsperson at Rijnmond</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>8. An employee leaves and the administrator revokes his account. What happens?</legend>
+  <label><input type="radio" name="supercloud-inrichten-8" value="a"><span>All his files are deleted immediately</span></label>
+  <label><input type="radio" name="supercloud-inrichten-8" value="b"><span>He automatically becomes a guest</span></label>
+  <label><input type="radio" name="supercloud-inrichten-8" value="c"><span>New access is blocked immediately and a running session expires within 15 minutes</span></label>
+  <label><input type="radio" name="supercloud-inrichten-8" value="d"><span>Nothing happens until the end of the month</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>9. What is the difference between OpenAEC Storage and OpenAEC Docs?</legend>
+  <label><input type="radio" name="supercloud-inrichten-9" value="a"><span>Storage is for drawings, Docs for Word files</span></label>
+  <label><input type="radio" name="supercloud-inrichten-9" value="b"><span>Storage is the storage with versions, sharing and synchronising; Docs is the way of working on top of it with fixed project folders</span></label>
+  <label><input type="radio" name="supercloud-inrichten-9" value="c"><span>Docs replaces Storage completely</span></label>
+  <label><input type="radio" name="supercloud-inrichten-9" value="d"><span>There is no difference, they are two names for the same thing</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>10. Why do you split the folder 02 Drawings into Work and Issued?</legend>
+  <label><input type="radio" name="supercloud-inrichten-10" value="a"><span>Because the storage only allows two subfolders per folder</span></label>
+  <label><input type="radio" name="supercloud-inrichten-10" value="b"><span>To save storage space</span></label>
+  <label><input type="radio" name="supercloud-inrichten-10" value="c"><span>Because DWG and PDF may not be in the same folder</span></label>
+  <label><input type="radio" name="supercloud-inrichten-10" value="d"><span>So that you only share officially issued drawings outside, and work in progress stays internal</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>11. Two people change the same synchronised file at the same time. What happens?</legend>
+  <label><input type="radio" name="supercloud-inrichten-11" value="a"><span>A conflict arises and both versions are kept</span></label>
+  <label><input type="radio" name="supercloud-inrichten-11" value="b"><span>The last change overwrites the first without warning</span></label>
+  <label><input type="radio" name="supercloud-inrichten-11" value="c"><span>The file is deleted</span></label>
+  <label><input type="radio" name="supercloud-inrichten-11" value="d"><span>Synchronisation stops for the whole environment</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>12. An app is listed in the marketplace as Coming soon. What do you do with that app in the implementation plan?</legend>
+  <label><input type="radio" name="supercloud-inrichten-12" value="a"><span>You schedule it for go-live, it is coming anyway</span></label>
+  <label><input type="radio" name="supercloud-inrichten-12" value="b"><span>You switch it on in the environment already</span></label>
+  <label><input type="radio" name="supercloud-inrichten-12" value="c"><span>You mention it as Coming soon and do not include it in the go-live schedule</span></label>
+  <label><input type="radio" name="supercloud-inrichten-12" value="d"><span>You say nothing about it</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>13. What does a draughtsperson's AI assistant find when asked about salaries, while the draughtsperson role has no access to them?</legend>
+  <label><input type="radio" name="supercloud-inrichten-13" value="a"><span>All salaries, because the AI can reach everything</span></label>
+  <label><input type="radio" name="supercloud-inrichten-13" value="b"><span>Nothing, because the search index only returns documents the user may open themselves</span></label>
+  <label><input type="radio" name="supercloud-inrichten-13" value="c"><span>Only the salaries of other clients</span></label>
+  <label><input type="radio" name="supercloud-inrichten-13" value="d"><span>A summary without names</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>14. You connect an AI assistant to a client's ERP through MCP. What is the safest?</legend>
+  <label><input type="radio" name="supercloud-inrichten-14" value="a"><span>Connecting with the emergency admin account, then everything always works</span></label>
+  <label><input type="radio" name="supercloud-inrichten-14" value="b"><span>Connecting with your own consultant account, also after the handover</span></label>
+  <label><input type="radio" name="supercloud-inrichten-14" value="c"><span>Switching on all tools straight away, including deleting, so the AI can work independently</span></label>
+  <label><input type="radio" name="supercloud-inrichten-14" value="d"><span>Connecting with the user's account, read-only tools first, and asking permission for every change</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>15. Support from OpenAEC Studio BV wants to look into Rijnmond's environment. How does that work?</legend>
+  <label><input type="radio" name="supercloud-inrichten-15" value="a"><span>Support requests access, the client's administrator gives permission for 24 hours or 7 days, everything goes into a log and the access expires automatically</span></label>
+  <label><input type="radio" name="supercloud-inrichten-15" value="b"><span>Support can always look in, during office hours</span></label>
+  <label><input type="radio" name="supercloud-inrichten-15" value="c"><span>Support signs in with the emergency admin account</span></label>
+  <label><input type="radio" name="supercloud-inrichten-15" value="d"><span>The consultant passes on his own password</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>16. What does not belong in the quarterly round of the administration calendar?</legend>
+  <label><input type="radio" name="supercloud-inrichten-16" value="a"><span>Reviewing users and roles</span></label>
+  <label><input type="radio" name="supercloud-inrichten-16" value="b"><span>Checking open share links and guests</span></label>
+  <label><input type="radio" name="supercloud-inrichten-16" value="c"><span>Only revoking an employee who leaves today at the end of the quarter</span></label>
+  <label><input type="radio" name="supercloud-inrichten-16" value="d"><span>Going through the support access log</span></label>
+</fieldset>
+<div class="ex-open"><label for="supercloud-inrichten-open-1">17. The director of Rijnmond says: "Two-step verification is a nuisance. Can't we switch it on only for the administration?" What do you answer, and how do you make sure the introduction goes well? Explain it in your own words.</label><textarea id="supercloud-inrichten-open-1" name="supercloud-inrichten-open-1"></textarea></div>
+<div class="ex-open"><label for="supercloud-inrichten-open-2">18. Rijnmond wants subcontractors to be able to collect drawings, one regular subcontractor to be able to upload his own shop drawings, and nobody from outside to see the estimate. Describe how you set that up with folders, permissions, guests and share links, and what the key user then checks every quarter.</label><textarea id="supercloud-inrichten-open-2" name="supercloud-inrichten-open-2"></textarea></div>
+<div class="ex-open"><label for="supercloud-inrichten-open-3">19. A month after go-live you hand over Rijnmond's administration. What do you put in the handover document, what do you do with your own administrator role, and how does the support route work if something goes wrong after that?</label><textarea id="supercloud-inrichten-open-3" name="supercloud-inrichten-open-3"></textarea></div>

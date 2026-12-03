@@ -6,6 +6,9 @@
   <title>Dag 16: Zelf bouwen met AI — Opleiding OpenAEC Consultant</title>
   <meta name="description" content="Dag 16 van de opleiding OpenAEC Consultant: met Claude Code een eigen app voor de bouw maken, testen en verbeteren, in een eigen private GitHub-repository.">
   <link rel="canonical" href="https://open-aec.com/academy/consultant/zelf-bouwen-met-ai/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/consultant/zelf-bouwen-met-ai/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/consultant/zelf-bouwen-met-ai/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/consultant/zelf-bouwen-met-ai/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="article">
@@ -27,7 +30,8 @@
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261203b">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261204a">
+  <script>try{if((localStorage.getItem('openaec-lang')||'en')!=='nl')location.replace("/en/academy/consultant/zelf-bouwen-met-ai/"+location.search+location.hash)}catch(e){}</script>
   <!-- schema:start -->
   <!-- schema:end -->
 </head>
@@ -51,12 +55,8 @@
       </ul>
       <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
       <div class="lang-switcher">
-        <button class="lang-btn active" data-lang="nl">NL</button>
-        <button class="lang-btn" data-lang="en">EN</button>
-        <button class="lang-btn" data-lang="fr">FR</button>
-        <button class="lang-btn" data-lang="tr">TR</button>
-        <button class="lang-btn" data-lang="es">ES</button>
-        <button class="lang-btn" data-lang="de">DE</button>
+        <a class="lang-btn active" data-lang="nl" href="/academy/consultant/zelf-bouwen-met-ai/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/academy/consultant/zelf-bouwen-met-ai/" hreflang="en">EN</a>
       </div>
     </div>
   </div>
@@ -82,6 +82,7 @@
         <div><strong>Tijd</strong>Een dag: ongeveer 3 uur lezen en 3 uur bouwen</div>
         <div><strong>Je leert</strong>Hoe je een idee omzet in eisen, met Claude in kleine rondes bouwt en test, en je werk bewaart en verbetert met commits, branches, issues en pull requests.</div>
         <div><strong>Je doet zelf</strong>Je bouwt een eigen kleine app met Claude Code, zet die in je eigen private repository, verbetert hem via een issue, een branch en een pull request, en dient één echt issue in bij een OpenAEC-tool.</div>
+        <div><strong>Toetsing</strong>Na elk deel een korte check met meteen de uitslag. Aan het eind van de dag het examen: meerkeuzevragen en een paar open vragen, die een assessor nakijkt. En de opdracht van de dag.</div>
       </div>
 
       <div class="lv-bar" role="group" aria-label="Niveau en voorlezen">
@@ -97,6 +98,11 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Van idee naar eisen</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 1">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen wat vibe-coden is en welke rol jij daarbij hebt</li><li>een idee voor een eerste app toetsen aan de vier vragen</li><li>eisen opschrijven in de drie bakjes Moet, Later en Niet</li><li>uitleggen waar een kleine web-app uit bestaat en wat localStorage wel en niet doet</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>vibe-coden</li><li>drie zinnen</li><li>eisenlijst</li><li>Moet, Later en Niet</li><li>schets</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>localStorage</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="1">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 2: je idee op papier</li></ul></div>
+  </aside>
 
   <h3>1. Waar je vandaag staat</h3>
   <p>Welkom in week 4. De afgelopen drie weken heb je vooral geleerd en gekeken. Je weet hoe de bouw werkt, hoe partijen samenwerken en hoe computers, de cloud en software in elkaar zitten. In week 3 maakte je kennis met je gereedschap. Op dag 11 leerde je wat GitHub is: repositories, commits, branches, pull requests en issues. Je schreef een issue, maar alleen op papier. Op dag 12 leerde je werken met Claude: goed vragen, antwoorden controleren, modellen, sessies, CLAUDE.md en MCP. Je bouwde toen nog niets.</p>
@@ -146,11 +152,55 @@
 
   <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Waarom eerst een app zonder server?</h3><p>Je zou ook meteen een app kunnen laten bouwen met een database en inlog. Dat doen we bewust niet. Een app met alleen HTML, CSS en JavaScript kun je openen op elke computer, zonder installatie. Er kan weinig misgaan met beveiliging, omdat er geen server is die iemand kan aanvallen. En je ziet precies wat er gebeurt. Elke volgende stap, zoals online zetten of koppelen aan ERPNext of de SuperCloud, bouwt voort op deze basis. Net als bij de app zelf: eerst iets kleins dat werkt, dan pas groter.</p></section>
   <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Schrijf je eisen als testgevallen</h3><p>Ervaren bouwers schrijven bij elke eis meteen op hoe je controleert of hij werkt. Neem je bakje Moet en schrijf bij elke eis één zin die begint met "Ik weet dat het werkt als...". Bijvoorbeeld: "Ik weet dat het werkt als ik een regel opsla, de pagina herlaad en de regel er nog staat." Geef die lijst straks aan Claude met de vraag om na elke ronde alle zinnen na te lopen. Zo maak je van je eisenlijst een testlijst, en merk je meteen als een oude functie kapotgaat.</p></section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="1" aria-labelledby="ck-1">
+    <h3 id="ck-1">Check: deel 1</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Bij vibe-coden vergelijkt de les jou met een partij uit de bouw. Met welke?</legend>
+      <label><input type="radio" name="ck-1-1" value="a"><span>De aannemer, die het vakwerk doet</span></label>
+      <label><input type="radio" name="ck-1-1" value="b"><span>De opdrachtgever, die zegt wat hij wil en de oplevering keurt</span></label>
+      <label><input type="radio" name="ck-1-1" value="c"><span>De architect, die alles tekent</span></label>
+      <label><input type="radio" name="ck-1-1" value="d"><span>De leverancier, die de materialen brengt</span></label>
+      <p class="ck-uitleg" hidden>Jij bent de opdrachtgever en de tester. Claude Code is de aannemer die het vakwerk doet, maar jij keurt wat er wordt opgeleverd.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>2. Welk idee moet je eerst kleiner maken voordat je begint?</legend>
+      <label><input type="radio" name="ck-1-2" value="a"><span>Uren per dag per project invullen</span></label>
+      <label><input type="radio" name="ck-1-2" value="b"><span>Een opleverlijst met de punten die nog hersteld moeten worden</span></label>
+      <label><input type="radio" name="ck-1-2" value="c"><span>Een systeem voor alle projectadministratie</span></label>
+      <label><input type="radio" name="ck-1-2" value="d"><span>Een dagrapport met het weer en de werkzaamheden</span></label>
+      <p class="ck-uitleg" hidden>Een systeem voor alle projectadministratie bouw je niet in een middag. De andere drie zijn klein genoeg voor een eerste versie.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. Waarvoor dient het bakje Niet in je eisenlijst?</legend>
+      <label><input type="radio" name="ck-1-3" value="a"><span>Voor de eisen die in versie 2 komen</span></label>
+      <label><input type="radio" name="ck-1-3" value="b"><span>Voor de fouten die je nog moet oplossen</span></label>
+      <label><input type="radio" name="ck-1-3" value="c"><span>Voor de wensen die Claude niet kan bouwen</span></label>
+      <label><input type="radio" name="ck-1-3" value="d"><span>Om vast te leggen wat bewust buiten de app blijft, zodat hij niet steeds groter wordt</span></label>
+      <p class="ck-uitleg" hidden>Het bakje Niet beschermt je tegen een app die nooit af is. Wat later mag komen, zet je in het bakje Later.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>4. Wat is het voordeel van localStorage voor een eerste versie van je app?</legend>
+      <label><input type="radio" name="ck-1-4" value="a"><span>Je hebt geen server of database nodig, en de app werkt meteen</span></label>
+      <label><input type="radio" name="ck-1-4" value="b"><span>Alle collega's zien meteen dezelfde gegevens</span></label>
+      <label><input type="radio" name="ck-1-4" value="c"><span>De gegevens raak je nooit kwijt</span></label>
+      <label><input type="radio" name="ck-1-4" value="d"><span>De gegevens worden vanzelf op GitHub bewaard</span></label>
+      <p class="ck-uitleg" hidden>localStorage is een opslagplek in de browser zelf. Daardoor is er geen server nodig. Het nadeel is dat de gegevens alleen op dat ene apparaat staan.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Bouwen met Claude Code</h2>
   <p class="cu-time">Ongeveer 60 minuten, plus de tijd voor het bouwen zelf</p>
+  <aside class="lk" aria-label="Leskaart deel 2">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>een eigen map voor je app kiezen en uitleggen waarom dat veiliger is</li><li>een eerste vraag schrijven met doel, context, voorbeeld en controle</li><li>je app zelf testen, ook met rare invoer en op telefoonformaat</li><li>precies zeggen wat er mis is, en afspraken vastleggen in CLAUDE.md</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>Claude Code</li><li>tabblad Code</li><li>dev-server</li><li>localhost</li><li>toestemming</li><li>rare invoer</li><li>regressie</li><li>CLAUDE.md</li><li>/init</li><li>NOTITIES.md</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="2">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 1, 3, 4, 7 en 8: werkplek, eerste vraag, zelf testen, CLAUDE.md en drie rondes</li></ul></div>
+  </aside>
 
   <h3>1. Je werkplek klaarmaken</h3>
   <p>Op dag 12 maakte je een account bij Claude en werkte je in de chat. Vandaag gebruik je <strong>Claude Code</strong>. Dat is Claude met gereedschap om in een map op je computer bestanden te maken en aan te passen, programma's te starten en in de browser te kijken. De makkelijkste manier is de desktop-app van Claude. Daarin is Claude Code een eigen tabblad, <em>Code</em>. Je downloadt de app via de site van Claude en logt in met je account. Voor Claude Code heb je in de regel een betaald abonnement nodig; je begeleider vertelt je welk.</p>
@@ -209,11 +259,55 @@
   <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/cl-docs-code.webp" alt="Overzichtspagina van de documentatie van Claude Code met links naar Quickstart, How Claude Code works en Explore the context window" width="1280" height="575" loading="lazy"><figcaption><strong>Figuur 24.</strong> De documentatie van Claude Code. Via de link over het contextvenster lees je hoe de ruimte in een sessie wordt gebruikt. Bron: code.claude.com</figcaption></figure></section>
 
   <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Bekijk de app als een uitvoerder</h3><p>Vraag Claude om de ingebouwde browser op telefoonformaat te zetten en je app daarin te bekijken. Laat hem drie screenshots maken: van het formulier, van de lijst en van een foutsituatie (bijvoorbeeld opslaan zonder datum). Bekijk ze kritisch, alsof je een uitvoerder bent met vieze handen in de regen. Zijn de knoppen groot genoeg? Is de tekst leesbaar in fel zonlicht? Moet je veel typen? Schrijf drie verbeterpunten op en laat Claude ze één voor één doorvoeren, met na elke stap een nieuwe screenshot.</p></section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="2" aria-labelledby="ck-2">
+    <h3 id="ck-2">Check: deel 2</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>1. Claude start je app op localhost:4500. Wat betekent dat adres?</legend>
+      <label><input type="radio" name="ck-2-1" value="a"><span>Een server van Claude op internet</span></label>
+      <label><input type="radio" name="ck-2-1" value="b"><span>Het adres van je repository op GitHub</span></label>
+      <label><input type="radio" name="ck-2-1" value="c"><span>Je eigen computer, met 4500 als poort</span></label>
+      <label><input type="radio" name="ck-2-1" value="d"><span>De computer van je begeleider</span></label>
+      <p class="ck-uitleg" hidden>Localhost betekent je eigen computer. Het getal erachter is de poort. De dev-server draait dus alleen bij jou.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. Wat noemen programmeurs een regressie?</legend>
+      <label><input type="radio" name="ck-2-2" value="a"><span>Een wijziging die iets kapotmaakt wat eerst wel werkte</span></label>
+      <label><input type="radio" name="ck-2-2" value="b"><span>Teruggaan naar een oudere versie van de app</span></label>
+      <label><input type="radio" name="ck-2-2" value="c"><span>Een vraag die Claude aan jou terugstelt</span></label>
+      <label><input type="radio" name="ck-2-2" value="d"><span>Een app die na een wijziging sneller wordt</span></label>
+      <p class="ck-uitleg" hidden>Bij een regressie gaat de app een stap achteruit. Daarom test je na elke ronde ook de oude functies.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. Hoe krijg je snel een eerste versie van je CLAUDE.md?</legend>
+      <label><input type="radio" name="ck-2-3" value="a"><span>Je kopieert de README van je project</span></label>
+      <label><input type="radio" name="ck-2-3" value="b"><span>Je vraagt je begeleider om er een te sturen</span></label>
+      <label><input type="radio" name="ck-2-3" value="c"><span>GitHub maakt hem vanzelf bij een nieuwe repository</span></label>
+      <label><input type="radio" name="ck-2-3" value="d"><span>Je typt /init in Claude Code</span></label>
+      <p class="ck-uitleg" hidden>Met /init bekijkt Claude je project en schrijft hij een eerste CLAUDE.md. Daarna vul je hem zelf aan met je eigen afspraken.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>4. Na drie pogingen loopt Claude nog steeds vast op dezelfde fout. Wat raadt de les aan?</legend>
+      <label><input type="radio" name="ck-2-4" value="a"><span>Dezelfde vraag nog een paar keer stellen</span></label>
+      <label><input type="radio" name="ck-2-4" value="b"><span>Een nieuwe sessie beginnen en het probleem kort en precies opnieuw beschrijven</span></label>
+      <label><input type="radio" name="ck-2-4" value="c"><span>Claude vragen de hele app in één keer opnieuw te bouwen</span></label>
+      <label><input type="radio" name="ck-2-4" value="d"><span>De fout laten zitten en verder bouwen</span></label>
+      <p class="ck-uitleg" hidden>Een lang gesprek maakt het contextvenster vol, en dan wordt Claude minder scherp. In een nieuwe sessie begin je fris.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Je eigen repository</h2>
   <p class="cu-time">Ongeveer 50 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 3">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen waarom je elke werkende versie in een repository vastlegt</li><li>een private repository maken met een README en een .gitignore</li><li>het verschil uitleggen tussen clone, pull en push</li><li>voor een commit controleren welke bestanden er wel en niet in horen</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>versiebeheer</li><li>private repository</li><li>lokaal en online</li><li>clone</li><li>pull</li><li>push</li><li>origin</li><li>GitHub Desktop</li><li>.gitignore</li><li>README</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="3">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 5, 6 en 9: private repository, eerste commit en README</li></ul></div>
+  </aside>
 
   <h3>1. Waarom je app op GitHub hoort</h3>
   <p>Je app werkt, en je hebt al een paar rondes verbeterd. Stel nu dat ronde 5 alles kapotmaakt. Het opslaan werkt niet meer, en Claude krijgt het niet gerepareerd. Wat dan? Zonder versiebeheer heb je alleen de kapotte versie, of een losse kopie van je map waarvan je niet meer weet wat erin zit. Met versiebeheer ga je met één klik terug naar de laatste werkende versie.</p>
@@ -282,11 +376,55 @@
     <p>Wil je weten wat GitHub Desktop en Claude doen, probeer dan de opdrachten zelf in een terminal in de map van je app. <code>git status</code> laat zien welke bestanden zijn gewijzigd. <code>git log --oneline</code> toont de geschiedenis, één commit per regel. <code>git switch -c proef-terminal</code> maakt een nieuwe branch en stapt erin. <code>git add README.md</code> zet een bestand klaar, <code>git commit -m "README aangevuld"</code> legt het vast en <code>git push -u origin proef-terminal</code> stuurt de nieuwe branch naar GitHub. Open daarna op GitHub de pull request en voeg hem samen. Met <code>git switch main</code> en <code>git pull</code> haal je het resultaat weer binnen. Noteer welke knop in GitHub Desktop bij welke opdracht hoort, en vergelijk met de tabel hieronder.</p>
     <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/knoppen-commandos.svg" alt="Een tabel met zeven knoppen van GitHub Desktop, zoals Clone repository, Commit to main en Push origin, met de bijbehorende git-opdracht en wat die doet" width="1200" height="560" loading="lazy"><figcaption><strong>Figuur 41.</strong> Zeven knoppen in GitHub Desktop en de git-opdracht die erachter zit. Claude Code gebruikt dezelfde opdrachten als je hem vraagt iets met Git te doen.</figcaption></figure>
   </section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="3" aria-labelledby="ck-3">
+    <h3 id="ck-3">Check: deel 3</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>1. Wat doet push?</legend>
+      <label><input type="radio" name="ck-3-1" value="a"><span>Het haalt nieuwe commits van GitHub op naar je computer</span></label>
+      <label><input type="radio" name="ck-3-1" value="b"><span>Het kopieert een repository voor het eerst naar je computer</span></label>
+      <label><input type="radio" name="ck-3-1" value="c"><span>Het stuurt jouw commits van je computer naar GitHub</span></label>
+      <label><input type="radio" name="ck-3-1" value="d"><span>Het maakt een nieuwe branch</span></label>
+      <p class="ck-uitleg" hidden>Push verstuurt je commits naar GitHub. Pull haalt op, en clone is de eerste keer kopiëren.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>2. Je zet je app via route B op GitHub, met Publish repository. Wat moet je daar zeker aanvinken?</legend>
+      <label><input type="radio" name="ck-3-2" value="a"><span>Add a README file</span></label>
+      <label><input type="radio" name="ck-3-2" value="b"><span>Keep this code private</span></label>
+      <label><input type="radio" name="ck-3-2" value="c"><span>Create branch</span></label>
+      <label><input type="radio" name="ck-3-2" value="d"><span>Fetch origin</span></label>
+      <p class="ck-uitleg" hidden>Vergeet je Keep this code private, dan staat je app openbaar op internet.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. Wanneer maak je een commit?</legend>
+      <label><input type="radio" name="ck-3-3" value="a"><span>Elk kwartier, ook als het werk half af is</span></label>
+      <label><input type="radio" name="ck-3-3" value="b"><span>Alleen aan het eind van de dag</span></label>
+      <label><input type="radio" name="ck-3-3" value="c"><span>Pas als je begeleider erom vraagt</span></label>
+      <label><input type="radio" name="ck-3-3" value="d"><span>Als de app werkt, zodat elke commit een versie is waar je veilig naar terug kunt</span></label>
+      <p class="ck-uitleg" hidden>Een commit is een foto van een werkende stand, geen opslaan-knop voor halve dingen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>4. Wat betekent origin in GitHub Desktop?</legend>
+      <label><input type="radio" name="ck-3-4" value="a"><span>De standaardnaam voor de online versie van je repository op GitHub</span></label>
+      <label><input type="radio" name="ck-3-4" value="b"><span>De eerste commit van je project</span></label>
+      <label><input type="radio" name="ck-3-4" value="c"><span>De map van je app op je eigen computer</span></label>
+      <label><input type="radio" name="ck-3-4" value="d"><span>De branch waarin je nu werkt</span></label>
+      <p class="ck-uitleg" hidden>Origin is de online versie op GitHub. Daarom heten de knoppen Fetch origin, Pull origin en Push origin.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> Issue, branch en pull request in je eigen repository</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 4">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>een issue voor een verbetering schrijven met wat, waarom en wanneer het klaar is</li><li>een branch maken en daarin een wijziging committen en pushen</li><li>een pull request openen, aan een issue koppelen en zelf reviewen</li><li>een pull request samenvoegen en daarna opruimen</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>main</li><li>issue</li><li>label</li><li>enhancement</li><li>Assignees</li><li>branch</li><li>pull request</li><li>Fixes #1</li><li>Files changed</li><li>merge</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="4">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 10 tot en met 13: issue, branch, pull request en merge</li></ul></div>
+  </aside>
 
   <h3>1. De hele route, nu echt</h3>
   <p>Tot nu toe werkte je direct op <em>main</em>, de hoofdlijn van je repository. Voor de eerste versie is dat prima. Maar zo werken teams niet. Bij OpenAEC en bij elk serieus project gaat een verbetering langs een vaste route: een issue beschrijft de wens, een branch is de werkruimte, commits zijn de stappen, een pull request is het voorstel, een review is het meekijken en een merge is het samenvoegen. Op dag 11 zag je die route bij anderen. Vandaag loop je hem zelf, in je eigen repository.</p>
@@ -338,11 +476,55 @@
   <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Een eigen issue-sjabloon en een eerste Action</h3>
     <p>Voeg in je repository een issue-sjabloon toe. Vraag Claude Code om een bestand <em>.github/ISSUE_TEMPLATE/verbetering.yml</em> te maken met drie vragen: wat wil je, waarom, en wanneer is het klaar. Werk via een branch en een pull request. Maak daarna een nieuw issue en kijk of het formulier verschijnt. Als tweede stap: laat Claude een eenvoudige workflow in <em>.github/workflows</em> maken die bij elke pull request controleert of de README bestaat en niet leeg is. Open een pull request en kijk op het tabblad <em>Checks</em> of het vinkje groen wordt. Leg in je eigen woorden uit wat de workflow doet. Let op: een workflow in een private repository verbruikt gratis minuten van je account; een simpele controle kost maar een paar seconden.</p>
   </section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="4" aria-labelledby="ck-4">
+    <h3 id="ck-4">Check: deel 4</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Waarom volg je de route van issue tot merge ook als je alleen werkt?</legend>
+      <label><input type="radio" name="ck-4-1" value="a"><span>Omdat GitHub dat verplicht stelt</span></label>
+      <label><input type="radio" name="ck-4-1" value="b"><span>Omdat je zo de werkwijze oefent en main altijd werkend blijft</span></label>
+      <label><input type="radio" name="ck-4-1" value="c"><span>Omdat je dan meer gratis minuten krijgt</span></label>
+      <label><input type="radio" name="ck-4-1" value="d"><span>Omdat Claude Code alleen in een branch kan werken</span></label>
+      <p class="ck-uitleg" hidden>Je oefent de werkwijze die je bij klanten en bij OpenAEC tegenkomt. En mislukt een proef in een branch, dan gooi je de branch weg en is main nog heel.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>2. Wat schrijf je in een issue voor een verbetering?</legend>
+      <label><input type="radio" name="ck-4-2" value="a"><span>Wat je deed, wat je verwachtte en wat er gebeurde</span></label>
+      <label><input type="radio" name="ck-4-2" value="b"><span>Alleen een korte titel</span></label>
+      <label><input type="radio" name="ck-4-2" value="c"><span>Wat je wilt, waarom je het wilt en wanneer het klaar is</span></label>
+      <label><input type="radio" name="ck-4-2" value="d"><span>De code die Claude moet schrijven</span></label>
+      <p class="ck-uitleg" hidden>Bij een verbetering gaat het om wat, waarom en klaar als. Wat je deed en wat er gebeurde, hoort bij een fout.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Op het tabblad Files changed zie je groene en rode regels. Wat betekenen die?</legend>
+      <label><input type="radio" name="ck-4-3" value="a"><span>Groen is erbij gekomen, rood is weggehaald</span></label>
+      <label><input type="radio" name="ck-4-3" value="b"><span>Groen is getest, rood bevat een fout</span></label>
+      <label><input type="radio" name="ck-4-3" value="c"><span>Groen is goedgekeurd, rood moet nog gereviewd worden</span></label>
+      <label><input type="radio" name="ck-4-3" value="d"><span>Groen zijn nieuwe bestanden, rood zijn verwijderde bestanden</span></label>
+      <p class="ck-uitleg" hidden>Files changed laat per regel zien wat er veranderde: groen erbij, rood eruit. Daar lees je elke regel na.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>4. Welke naam is het beste voor een branch?</legend>
+      <label><input type="radio" name="ck-4-4" value="a"><span>test</span></label>
+      <label><input type="radio" name="ck-4-4" value="b"><span>mijn-branch</span></label>
+      <label><input type="radio" name="ck-4-4" value="c"><span>nieuw2</span></label>
+      <label><input type="radio" name="ck-4-4" value="d"><span>verbetering/weektotaal</span></label>
+      <p class="ck-uitleg" hidden>Een goede naam zegt in een paar woorden waar de branch over gaat. Dan herken je hem over een week nog.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> Een echt issue bij een OpenAEC-tool</h2>
   <p class="cu-time">Ongeveer 30 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 5">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen waarom je in je eigen repository oefent en bij een OpenAEC-tool alleen een echt issue indient</li><li>eerst zoeken of een punt al gemeld is, in de open en de gesloten issues</li><li>een issue in het Engels schrijven met de vijf vragen, zonder klantgegevens</li><li>uitleggen wat er gebeurt nadat je een issue hebt ingediend</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>public repository</li><li>is:open</li><li>dubbel issue</li><li>vijf vragen</li><li>versienummer</li><li>schermafbeelding</li><li>bug</li><li>enhancement</li><li>release</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="5">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 15: één echt issue</li></ul></div>
+  </aside>
 
   <h3>1. Van oefenen naar echt</h3>
   <p>In je eigen repository mag je alles oefenen. Tien issues maken en weer sluiten, branches die mislukken, een pull request die je weggooit: niemand last van. Bij de repositories van OpenAEC ligt dat anders. Die zijn public, en er lezen ontwikkelaars en gebruikers mee. Een oefen-issue of een test-pull request kost hen tijd. Daarom is de afspraak in de opleiding: je oefent alles in je eigen repository, en bij een OpenAEC-tool dien je alleen één echt, goed beschreven issue in.</p>
@@ -379,6 +561,45 @@
 
   <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Later: je app koppelen met MCP</h3><p>Op dag 12 leerde je wat MCP is: een open standaard waarmee Claude verbinding maakt met andere programma's, zoals ERPNext, de SuperCloud of Open PDF Studio. Je urenregistratie staat nu nog los van alles. Maar stel dat een klant de uren in ERPNext wil hebben. Dan kun je Claude via een MCP-server van ERPNext laten opzoeken welke projecten er zijn, zodat de keuzelijst in je app klopt. Of je laat de app een bestand maken dat ERPNext kan inlezen. Dat bouw je vandaag nog niet: eerst moet je ERPNext kennen en inrichten, op dag 18. Maar houd het in je achterhoofd. Een eigen kleine app wordt pas echt nuttig als hij aansluit op de systemen van de klant.</p>
   <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/mcp-intro.webp" alt="Introductiepagina van het Model Context Protocol met de uitleg dat MCP een open standaard is om AI-toepassingen met externe systemen te verbinden, en de vergelijking met een USB-C-poort" width="1280" height="900" loading="lazy"><figcaption><strong>Figuur 63.</strong> De introductie van het Model Context Protocol, uit dag 12. MCP is als een USB-C-poort voor AI: één standaard om Claude met andere systemen te verbinden. Daarmee kan een eigen app later aansluiten op ERPNext of de SuperCloud. Bron: modelcontextprotocol.io</figcaption></figure></section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="5" aria-labelledby="ck-5">
+    <h3 id="ck-5">Check: deel 5</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Je vindt een issue over hetzelfde probleem dat jij tegenkwam. Wat doe je?</legend>
+      <label><input type="radio" name="ck-5-1" value="a"><span>Een nieuw issue maken met een andere titel</span></label>
+      <label><input type="radio" name="ck-5-1" value="b"><span>Het bestaande issue aanvullen met je versie, je stappen en een schermafbeelding</span></label>
+      <label><input type="radio" name="ck-5-1" value="c"><span>Niets, want het is al gemeld</span></label>
+      <label><input type="radio" name="ck-5-1" value="d"><span>Het bestaande issue sluiten en een beter issue schrijven</span></label>
+      <p class="ck-uitleg" hidden>Een aanvulling is net zo waardevol als een nieuw issue. Een dubbel issue moet iemand anders weer opruimen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>2. Waarom haal je is:open weg uit de zoekbalk bij Issues?</legend>
+      <label><input type="radio" name="ck-5-2" value="a"><span>Om alleen je eigen issues te zien</span></label>
+      <label><input type="radio" name="ck-5-2" value="b"><span>Om de lijst op datum te sorteren</span></label>
+      <label><input type="radio" name="ck-5-2" value="c"><span>Om ook de pull requests te zien</span></label>
+      <label><input type="radio" name="ck-5-2" value="d"><span>Om ook de gesloten issues te zien</span></label>
+      <p class="ck-uitleg" hidden>De lijst toont standaard alleen open issues. Misschien is jouw punt al opgelost in een nieuwere versie, en dan staat het bij de gesloten issues.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>3. In welke taal schrijf je een issue bij een OpenAEC-tool?</legend>
+      <label><input type="radio" name="ck-5-3" value="a"><span>In het Nederlands, want daar is de opleiding in</span></label>
+      <label><input type="radio" name="ck-5-3" value="b"><span>Nederlands en Engels door elkaar</span></label>
+      <label><input type="radio" name="ck-5-3" value="c"><span>In het Engels, want de repositories van OpenAEC zijn in het Engels</span></label>
+      <label><input type="radio" name="ck-5-3" value="d"><span>In de taal van de klant</span></label>
+      <p class="ck-uitleg" hidden>De repositories zijn in het Engels. Claude mag helpen met vertalen, maar je leest de vertaling zelf na.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>4. Wat hoort niet in een issue bij een public repository?</legend>
+      <label><input type="radio" name="ck-5-4" value="a"><span>De naam en het adres van een project van een klant</span></label>
+      <label><input type="radio" name="ck-5-4" value="b"><span>Het versienummer en het besturingssysteem</span></label>
+      <label><input type="radio" name="ck-5-4" value="c"><span>Genummerde stappen van wat je deed</span></label>
+      <label><input type="radio" name="ck-5-4" value="d"><span>Een schermafbeelding van een eigen of verzonnen bestand</span></label>
+      <p class="ck-uitleg" hidden>Een issue bij een public repository kan iedereen lezen, voor altijd. Klantnamen, projectnamen en adressen horen er dus niet in.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="opdracht" data-readable>
@@ -461,148 +682,10 @@
 
       <article class="cu-lesson" id="examen">
         <h2><span class="cu-num">Examen</span> Zelf bouwen met AI</h2>
-        <div class="ex" data-exam="zelf-bouwen-met-ai" data-prev="openaec-apps-en-supercloud" data-pass="0.75">
-          <div class="ex-locked" hidden>
-            <p>Dit examen gaat open als je het examen van <strong>dag 15: De OpenAEC-apps en de SuperCloud</strong> hebt gehaald. Zo doe je de opleiding in de goede volgorde.</p>
-            <a class="btn btn-ghost" href="/academy/consultant/openaec-apps-en-supercloud/#examen">Naar het examen van dag 15</a>
-          </div>
-          <div class="ex-start">
-            <p>Doe het examen de dag na de les, als je de stof hebt laten bezinken. Je hebt 75% van de meerkeuzevragen goed nodig. De open vragen kijkt je begeleider na.</p>
-            <ul class="ex-rules">
-              <li>Het examen opent op <strong>volledig scherm</strong>. Verlaat je het scherm of wissel je van venster, dan wordt dat genoteerd.</li>
-              <li>Je doet het examen <strong>onder toezicht</strong> van je begeleider, zonder andere hulpmiddelen: geen AI, geen zoekmachine, geen aantekeningen.</li>
-              <li>Open vragen <strong>typ je zelf</strong>. Plakken kan niet.</li>
-            </ul>
-            <label>Je naam (zoals op je OpenAEC-account)<input type="text" autocomplete="name"></label>
-            <button type="button" class="btn btn-primary">Start het examen</button>
-          </div>
-          <form class="ex-form pq" hidden>
-            <h3 style="margin-top:0">Examen: Zelf bouwen met AI</h3>
-<fieldset class="pq-q" data-answer="b">
-  <legend>1. Wat is jouw rol bij vibe-coden?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-1" value="a"><span>Je schrijft de code, en Claude controleert die op fouten.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-1" value="b"><span>Je bent opdrachtgever en tester: je zegt wat je wilt en test elke versie zelf.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-1" value="c"><span>Je kijkt alleen mee, want Claude test alles zelf al.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-1" value="d"><span>Je bent beheerder: je installeert de app bij de klant op een server.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>2. Welk idee is het beste voor een eerste eigen app?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-2" value="a"><span>Een urenregistratie waarin een timmerman per dag zijn uren per project invult.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-2" value="b"><span>Een systeem voor de complete projectadministratie van een aannemer.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-2" value="c"><span>Een app die de echte klantenlijst van je begeleider bijhoudt.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-2" value="d"><span>Een app met inlog voor alle medewerkers van een bouwbedrijf.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>3. Je maakt een eisenlijst in drie bakjes. Waar zet je "inloggen met een wachtwoord"?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-3" value="a"><span>In Moet, want elke app moet beveiligd zijn.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-3" value="b"><span>In Later, als tweede ronde na de eerste versie.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-3" value="c"><span>In Niet, omdat het voor een eerste proef te veel risico en werk is.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-3" value="d"><span>Nergens, want Claude regelt het inloggen vanzelf.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>4. Je app bewaart de gegevens in localStorage. Wat klopt?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-4" value="a"><span>Alle collega's zien dezelfde gegevens, waar ze ook inloggen.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-4" value="b"><span>De gegevens staan veilig op GitHub.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-4" value="c"><span>De gegevens verdwijnen zodra je de browser sluit.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-4" value="d"><span>De gegevens staan alleen in die ene browser op dat ene apparaat.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>5. Waarom kies je in Claude Code een eigen, lege map voor je app?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-5" value="a"><span>Omdat Claude Code anders niet kan starten.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-5" value="b"><span>Omdat GitHub alleen lege mappen accepteert.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-5" value="c"><span>Omdat Claude alles kan lezen en aanpassen in de gekozen map, en je klantmappen daarbuiten wilt houden.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-5" value="d"><span>Omdat de app dan sneller werkt.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>6. Welk onderdeel van je eerste vraag is "Start de app, vul een testregel in, herlaad en laat met een screenshot zien dat de regel er nog staat"?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-6" value="a"><span>Het doel.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-6" value="b"><span>De controle.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-6" value="c"><span>De context.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-6" value="d"><span>Het voorbeeld.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>7. Claude zegt dat de nieuwe verwijderknop werkt en laat een screenshot zien. Wat doe je?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-7" value="a"><span>Meteen de volgende verbetering vragen, want Claude heeft het al getest.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-7" value="b"><span>Een nieuwe sessie starten, zodat Claude het nog eens bouwt.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-7" value="c"><span>De app meteen aan de klant sturen.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-7" value="d"><span>Zelf testen, ook met rare invoer, en controleren dat de oude functies nog werken.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>8. Waarom vraag je per ronde maar één verbetering?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-8" value="a"><span>Omdat je dan na elke stap kunt testen en bij een fout weet waar die vandaan komt.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-8" value="b"><span>Omdat Claude maar één bestand per keer kan aanpassen.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-8" value="c"><span>Omdat GitHub maar één wijziging per dag toestaat.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-8" value="d"><span>Omdat het contextvenster anders meteen vol is.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>9. Welke foutmelding aan Claude is het beste?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-9" value="a"><span>"Het werkt niet, kun je het repareren?"</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-9" value="b"><span>"Als ik bij de tweede regel op Verwijderen klik, verdwijnt de eerste. Ik verwacht dat de tweede verdwijnt."</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-9" value="c"><span>"Verwijderen is kapot."</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-9" value="d"><span>"Maak de hele app opnieuw, maar dan zonder fouten."</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>10. Wat is het verschil tussen CLAUDE.md en NOTITIES.md in deze les?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-10" value="a"><span>Er is geen verschil, het zijn twee namen voor hetzelfde bestand.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-10" value="b"><span>CLAUDE.md is voor de klant, NOTITIES.md is voor GitHub.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-10" value="c"><span>CLAUDE.md bevat vaste afspraken die Claude elke sessie leest; NOTITIES.md beschrijft de stand van het werk.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-10" value="d"><span>CLAUDE.md bevat je wachtwoorden, NOTITIES.md je eisenlijst.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>11. Je maakt een repository voor je oefenapp. Welke keuzes zijn goed?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-11" value="a"><span>Private, met een README en een .gitignore-sjabloon.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-11" value="b"><span>Public, zodat de ontwikkelaars van OpenAEC kunnen meekijken.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-11" value="c"><span>Private, zonder README, want die is alleen voor public repositories.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-11" value="d"><span>In de organisatie OpenAEC-Foundation, met een licentie.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>12. Je hebt drie commits gemaakt in GitHub Desktop, maar je begeleider ziet ze niet op GitHub. Wat ben je vergeten?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-12" value="a"><span>Pull.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-12" value="b"><span>Clone.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-12" value="c"><span>Een branch maken.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-12" value="d"><span>Push.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>13. In de lijst met gewijzigde bestanden staat een bestand <code>.env</code>. Wat doe je?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-13" value="a"><span>Meecommitten, want de repository is private.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-13" value="b"><span>Meecommitten en later weer verwijderen.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-13" value="c"><span>Niet meenemen en zorgen dat het in de .gitignore staat, want er staan vaak geheimen in.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-13" value="d"><span>Het hernoemen naar README.md.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>14. Wat doet de regel <code>Fixes #1</code> in de beschrijving van een pull request?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-14" value="a"><span>Hij voegt de pull request meteen samen met main.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-14" value="b"><span>Hij koppelt issue 1 aan de pull request en sluit het vanzelf bij het samenvoegen.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-14" value="c"><span>Hij herstelt automatisch de eerste fout in de code.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-14" value="d"><span>Hij geeft de pull request het label bug.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>15. Je pull request is samengevoegd. Wat zijn de volgende stappen?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-15" value="a"><span>Controleren dat het issue gesloten is, de branch verwijderen en de nieuwe main ophalen met pull.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-15" value="b"><span>Het issue opnieuw openen en de branch bewaren voor later.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-15" value="c"><span>De repository opnieuw clonen in een nieuwe map.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-15" value="d"><span>Niets: na een merge is alles automatisch op je computer bijgewerkt.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>16. Je wilt oefenen met issues en pull requests. Wat is volgens de afspraak van de opleiding de goede aanpak?</legend>
-  <label><input type="radio" name="zelf-bouwen-met-ai-16" value="a"><span>Een oefen-issue maken bij een OpenAEC-tool en het daarna zelf weer sluiten.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-16" value="b"><span>Een test-pull request openen bij een OpenAEC-tool met de titel "oefening".</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-16" value="c"><span>Niets op GitHub doen totdat je de opleiding hebt afgerond.</span></label>
-  <label><input type="radio" name="zelf-bouwen-met-ai-16" value="d"><span>Alles oefenen in je eigen private repository, en bij een OpenAEC-tool alleen één echt, goed beschreven issue indienen na akkoord van je begeleider.</span></label>
-</fieldset>
-<div class="ex-open"><label for="zelf-bouwen-met-ai-open-1">17. Een werkvoorbereider wil met Claude Code een checklist-app voor opleveringen maken. Beschrijf de stappen die je hem aanraadt, van idee tot werkende app, en schrijf een goede eerste vraag voor hem uit met doel, context, voorbeeld en controle.</label><textarea id="zelf-bouwen-met-ai-open-1" name="zelf-bouwen-met-ai-open-1"></textarea></div>
-<div class="ex-open"><label for="zelf-bouwen-met-ai-open-2">18. Beschrijf in je eigen woorden de route van een verbetering in je eigen repository, van issue tot merge, zoals je die in de opdracht hebt gedaan. Wat gebeurt er bij elke stap, en waar kun je het op GitHub terugzien?</label><textarea id="zelf-bouwen-met-ai-open-2" name="zelf-bouwen-met-ai-open-2"></textarea></div>
-<div class="ex-open"><label for="zelf-bouwen-met-ai-open-3">19. Een projectleider ziet je urenregistratie en zegt: "Mooi, die zetten we morgen bij alle veertig medewerkers op de telefoon." Wat antwoord je hem? Leg uit wat het verschil is tussen een proef en een app waar een bedrijf op draait, en wat er nodig is voordat zoiets bij het hele bedrijf kan.</label><textarea id="zelf-bouwen-met-ai-open-3" name="zelf-bouwen-met-ai-open-3"></textarea></div>
-            <p class="ex-warn" aria-live="polite"></p>
-            <div class="pq-actions"><button type="submit" class="btn btn-primary">Examen inleveren</button></div>
-          </form>
-          <div class="ex-done" hidden>
-            <p data-result></p>
-            <div class="pq-actions">
-              <button type="button" class="btn btn-secondary" data-download>Download je antwoorden voor de begeleider</button>
-              <button type="button" class="btn btn-ghost" data-retry>Examen opnieuw doen</button>
-            </div>
-          </div>
+        <div class="ex-card" data-exam-card="zelf-bouwen-met-ai" data-prev="openaec-apps-en-supercloud">
+          <p>Maak het examen aan het eind van de dag, als je alle delen en de checks hebt gedaan. Het examen staat op een eigen pagina, zonder de les erbij. Je hebt 75% van de meerkeuzevragen goed nodig; de open vragen kijkt een assessor na.</p>
+          <p class="ex-card-status" data-exam-status>Nog niet gedaan.</p>
+          <a class="btn btn-primary" href="/academy/consultant/zelf-bouwen-met-ai/examen/">Naar het examen</a>
         </div>
       </article>
 
@@ -659,7 +742,8 @@
 </footer>
 <!-- footer:end --></div>
 
-  <script src="/academy/consultant/opleiding.js?v=20261203b"></script>
+  <script src="/academy/account.js?v=20261204a"></script>
+  <script src="/academy/consultant/opleiding.js?v=20261204a"></script>
   <script src="/shared/i18n.js?v=20261105"></script>
 </body>
 </html>

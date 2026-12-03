@@ -1,0 +1,934 @@
+<!--meta {
+  "slug": "erpnext-inrichten",
+  "title": "Setting up ERPNext",
+  "h1": "Setting up <span class=\"accent\">ERPNext</span>",
+  "lead": "Today you really set up ERPNext, step by step: a trial environment, the company, the accounts, users, master data and the processes from quotation to payment. After that you migrate an old set of accounts and learn how a go-live works.",
+  "description": "Day 18 of the OpenAEC Consultant training: setting up ERPNext step by step for a construction company and migrating old accounts with Data Import.",
+  "time": "One day: about 4.5 hours of reading and 3 hours of assignments",
+  "learn": "How to set up ERPNext in the right order for a construction company, test the sales chain and migrate an old set of accounts safely.",
+  "task": "In your own trial environment you set up a fictitious construction company: the company, three users, ten customers via Data Import, five items, a project with hours, a complete sales chain and an invoice with your own logo.",
+  "next": "supercloud-inrichten"
+} -->
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Part 1</span> Your environment: a trial site and the setup wizard</h2>
+  <p class="cu-time">About 50 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain why you set up ERPNext in a fixed order",
+      "choose a trial environment: a trial site on Frappe Cloud or locally with Docker",
+      "go through the setup wizard with the right region, abbreviation and fiscal year",
+      "explain the status of a document: draft, submitted, cancelled and amended"
+    ],
+    "weten": [
+      "set-up order",
+      "set-up log",
+      "trial environment",
+      "site",
+      "Frappe Cloud",
+      "Docker",
+      "setup wizard",
+      "Desk",
+      "workspace",
+      "submit"
+    ],
+    "opdracht": "step 1: environment and wizard",
+    "check": [
+      {
+        "vraag": "Why do you first set up a trial environment and not the client's real environment straight away?",
+        "keuzes": {
+          "a": "Because otherwise ERPNext will not start",
+          "b": "Because a trial environment is faster than the real one",
+          "c": "Because there you may try things out, make mistakes and start again",
+          "d": "Because the client only gets the real environment after a year"
+        },
+        "juist": "c",
+        "uitleg": "Only when everything works in the trial environment do you move the set-up to the real environment. That way you do not make your mistakes at the client."
+      },
+      {
+        "vraag": "What do you write in a set-up log?",
+        "keuzes": {
+          "a": "For each setting what you set, why, and who approved it",
+          "b": "The passwords of all users",
+          "c": "How many hours a day you worked on the set-up",
+          "d": "The questions the client asked in the intake interview"
+        },
+        "juist": "a",
+        "uitleg": "The log records every choice. If questions come up later, or a colleague takes over the work, everything is on paper."
+      },
+      {
+        "vraag": "You want to change a submitted invoice. What do you do?",
+        "keuzes": {
+          "a": "You change the amount directly in the invoice",
+          "b": "You delete the invoice and make a new one with the same number",
+          "c": "You set the invoice back to draft",
+          "d": "You cancel it and make an amended version, which gets a number with -1 after it"
+        },
+        "juist": "d",
+        "uitleg": "A submitted document is fixed. With cancelling and amending, nothing ever disappears without a trace."
+      },
+      {
+        "vraag": "What is the difference between the Frappe Cloud dashboard and your site?",
+        "keuzes": {
+          "a": "There is no difference; they are two names for the same screen",
+          "b": "In the dashboard you manage the site; in the site itself you set up ERPNext",
+          "c": "The dashboard is for the client; the site is only for the consultant",
+          "d": "The dashboard is the local version that runs with Docker"
+        },
+        "juist": "b",
+        "uitleg": "The dashboard is the management screen around your site, with the subscription and the backups. You open ERPNext itself in the site."
+      }
+    ]
+  } -->
+
+  <h3>1. Where you stand today</h3>
+  <p>On day 14 you learned what an ERP system is and took a tour of ERPNext. You learned the terms: a <strong>doctype</strong> is a type of document or record (such as Customer or Sales Invoice), <strong>master data</strong> is a list that everything refers to (customers, items), and a <strong>transaction</strong> is something that happens (a quotation, an invoice, a payment). Back then you only looked around. Today you take the controls yourself.</p>
+  <p>Yesterday, on day 17, you got to know the client. You held an intake interview and wrote a plan of approach. That plan says what the client wants: which processes go into the ERP, who works with it and when it must go live. That plan is your guide today. A consultant sets up nothing that is not in the plan, and forgets nothing that is.</p>
+  <p>So today you do the real work. You make a trial environment, you put a company in place with its accounts, you create users, you fill in the master data and you test the processes from quotation to payment. After that you learn how to migrate an old set of accounts and how a go-live works. As an example we use <strong>Bouwbedrijf Rijnmond</strong> all day, the construction company from Rotterdam that you met earlier in the training. Rijnmond has about forty employees and does new build, renovation and maintenance.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/dag18-route.svg" alt="Week 4 with days 16 to 20, day 18 highlighted in dark, and below it the five parts of today: environment and wizard, company and accounts, users and master data, processes and testing, migration and go-live" width="1200" height="510" loading="lazy"><figcaption><strong>Figure 1.</strong> Day 18 in week 4. At the top you see the five days of the last week, at the bottom the five parts of today. You start with an empty environment and end with migrated accounts.</figcaption></figure>
+  <p>Today's exam is the ERPNext exam. It is only about setting up ERPNext, separate from the SuperCloud. You set up the SuperCloud tomorrow, on day 19. If you pass both exams and the final exam on day 20, you get the certificates.</p>
+
+  <h3>2. From set-up plan to set-up</h3>
+  <p>Setting up ERPNext is like building a house. You do not start with the wallpaper. First come the foundations, then the walls, then the roof, and only after that the finishing. In ERPNext it is just the same. Many settings refer to other settings. An invoice needs a customer. A customer needs a receivables account. That account belongs to a chart of accounts, and that chart of accounts belongs to a company. If you start in the wrong order, you get error messages or you have to redo everything later.</p>
+  <p>That is why you always work in a fixed order. In figure 2 you see that order in ten steps. First the company, the fiscal year and the chart of accounts: those are the foundations. Then cost centres and VAT templates. Only then the people (users and roles) and the master data (customers, suppliers, items). After that you test the processes, make the layout of quotations and invoices, and last of all you migrate the old accounts.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/inrichtingsvolgorde.svg" alt="Ten numbered steps in two rows: company, fiscal year, chart of accounts, cost centres, VAT templates, users, master data, processes, print format and migration" width="1200" height="460" loading="lazy"><figcaption><strong>Figure 2.</strong> The set-up order. Each step leans on the previous one. In brackets is the English name you come across in ERPNext. This lesson follows exactly this order.</figcaption></figure>
+  <p>While you set things up, record every choice in a <strong>set-up log</strong>. That is a simple document with, on each line: what you set, why, and who approved it. For example: "Chart of accounts: Dutch chart with the accountant's numbers, approved by the accountant on 3 March." If questions come up later, or a colleague takes over the work, everything is on paper.</p>
+  <div class="cu-tip"><strong>Tip</strong> ERPNext is built in English, and you can also switch the screen to Dutch for a Dutch client. Not everything is translated. In this lesson every part is given with its English name in ERPNext, so that you can always find it in the search bar and in the documentation.</div>
+
+  <h3>3. Choosing a trial environment</h3>
+  <p>You never set up a client's real environment straight away. First you work in a <strong>trial environment</strong>: an ERPNext site where you may try things out, make mistakes and start again. Only when everything works do you move the set-up to the real environment. In ERPNext a <strong>site</strong> is one complete installation with its own database, its own web address and its own users.</p>
+  <p>There are two ways to get a trial environment. Option A: you request a free trial at <strong>Frappe Cloud</strong>, the hosting service of Frappe, the company behind ERPNext. Within a few minutes you have a working site in your browser. Option B: you install ERPNext on your own laptop with <strong>Docker</strong>. Docker is a program that runs software in closed-off "containers", so you do not have to install anything separately. On day 9 you learned what servers and the cloud are; Docker is like a small server on your own laptop.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/proefomgeving-twee-opties.svg" alt="On the left a browser window with a cloud for the trial site on Frappe Cloud, on the right a laptop with three containers; below them the pros and cons of each option" width="1200" height="594" loading="lazy"><figcaption><strong>Figure 3.</strong> Two ways to get a trial environment. Option A is quick and needs no installation, but the trial period runs out. Option B takes more work, but stays for as long as you like.</figcaption></figure>
+  <p>For today's assignment option A is enough. Option B is handy if you practise often, if you want to work without internet or if you will manage ERPNext yourself later. In both cases use only made-up data. A trial environment is no place for real client data: you do not know who can get to it later, and you may not clean it up properly. On day 9 you learned about the AVG (the Dutch name for the GDPR); this is exactly that kind of situation.</p>
+
+  <h3>4. Option A: a free trial site on Frappe Cloud</h3>
+  <p>Go to the ERPNext website (frappe.io/erpnext) and click <strong>Start free trial</strong>. You create an account with your email address. Then you choose a name for your site, for example <em>yourname-practice</em>. The site then gets an address like <em>yourname-practice.frappe.cloud</em>. After a few minutes the site is ready and you can log in.</p>
+  <p>The trial is free for a limited period. Check how long that period is when you create it; it changes now and then. After the trial period you can take a paid subscription or let the site expire. For the training you let it expire. So do not put anything in it that you want to keep, apart from your screenshots for the assignment.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/erp-home.webp" alt="The ERPNext home page with the buttons Start free trial and Contact us" width="1280" height="560" loading="lazy"><figcaption><strong>Figure 4.</strong> The ERPNext home page. With <em>Start free trial</em> you request a trial site. Source: frappe.io</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext-inrichten/frappe-cloud.webp" alt="The Frappe Cloud page with the heading Hassle-free hosting for Frappe Apps and a Get started button" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 5.</strong> Frappe Cloud is Frappe's hosting service. That is where your trial site runs. Source: frappe.io</figcaption></figure>
+  </div>
+  <p>After creating it you arrive in the Frappe Cloud dashboard. There you see your site, the subscription, and buttons for backups and settings. The dashboard is the management screen <em>around</em> your site; you open ERPNext itself with the button to visit the site or by typing in the address. At first it is easy to mix the two up. Remember: in the dashboard you manage the site, in the site itself you set up ERPNext.</p>
+  <div class="cu-warn"><strong>Note</strong> Use a strong password for your trial site and turn on two-factor authentication for your Frappe Cloud account, as you learned on day 9. A trial site is open to the internet too.</div>
+
+  <h3>5. Option B: locally with Docker</h3>
+  <p>If you want to run ERPNext on your own laptop, you use Frappe's official Docker set-up. It is on GitHub in the repository <em>frappe/frappe_docker</em>. On day 11 you learned to read repositories; here you read the README to see how to start. You need Docker Desktop and a laptop with at least 8 GB of memory.</p>
+  <p>When you start ERPNext locally, several containers run at the same time. You see them in figure 6. The most important one is the <em>backend</em>: that is where Frappe and ERPNext themselves run. Next to it there is a database (MariaDB) that holds all the data, a web server that sends the pages to your browser, Redis for the queue and a few "workers" that do work in the background, such as sending emails and making reports. You do not need to know exactly how they work. You do need to know they are there: if one container is not running, ERPNext does not work properly.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/lokaal-docker.svg" alt="A laptop with six containers: backend with Frappe and ERPNext, web server, MariaDB, Redis, workers and scheduler, and on the right a browser on localhost 8080 where you log in as Administrator" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 6.</strong> What runs when you start ERPNext locally. All the containers together form one site. You open it in your browser at <em>localhost</em>, the address of your own computer.</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext-inrichten/frappe-docker.webp" alt="The GitHub repository frappe/frappe_docker with folders, the description Docker environment for developing, deploying, and running Frappe applications, and the MIT licence" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 7.</strong> The <em>frappe_docker</em> repository on GitHub. The README explains how to start ERPNext with one command. Pay attention to the licence and the last commit, as you learned on day 11. Source: github.com</figcaption></figure>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Installing locally in five steps</h3>
+    <p>If you really want to do option B, follow these steps. They may differ slightly from version to version; the README in the repository always takes precedence.</p>
+    <ol>
+      <li>Install Docker Desktop and start it. Check in a terminal with <code>docker --version</code> that it works.</li>
+      <li>Fetch the repository with <code>git clone https://github.com/frappe/frappe_docker</code> and go into the folder with <code>cd frappe_docker</code>.</li>
+      <li>Start the trial set-up with the compose file the README names (at the time of writing <code>docker compose -f pwd.yml up -d</code>).</li>
+      <li>Wait a few minutes. The first time, the site is created; that takes a while. With <code>docker compose -f pwd.yml logs -f</code> you can watch.</li>
+      <li>Open <em>http://localhost:8080</em> and log in as Administrator with the default password from the README. Change that password straight away.</li>
+    </ol>
+    <p>You stop with <code>docker compose -f pwd.yml down</code>. Your data is kept in Docker volumes, unless you deliberately throw them away. On day 16 you already worked with a terminal and with Claude; feel free to ask Claude to explain an error message.</p>
+  </section>
+
+  <h3>6. The setup wizard</h3>
+  <p>The first time you log in to a new site, the <strong>setup wizard</strong> starts. That is a series of a few screens that lays down the basics. You go through it once. On a Frappe Cloud trial site part of it is sometimes already filled in when you sign up; the exact screens also differ per version. The content is always the same, though.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/setupwizard.svg" alt="Four windows side by side: language, region with country, time zone and currency, user, and organisation with company name, abbreviation, start of the fiscal year and chart of accounts" width="1200" height="480" loading="lazy"><figcaption><strong>Figure 8.</strong> The four screens of the setup wizard. What you choose in the last screen is hard to undo. So take your time there.</figcaption></figure>
+  <p>In the first screen you choose the language. In the second the region: the country (the Netherlands), the time zone (Europe/Amsterdam) and the currency (EUR). The country matters, because ERPNext uses it to suggest a suitable chart of accounts and suitable settings. In the third screen you create the first user, if that has not happened yet. In the last screen you fill in the organisation: the company name, a short abbreviation, the start of the fiscal year and the chart of accounts.</p>
+  <p>For Rijnmond you fill in: company name <em>Bouwbedrijf Rijnmond B.V.</em>, abbreviation <em>BR</em>, fiscal year starts on 1 January. For the chart of accounts you choose, for the trial, the chart that ERPNext offers for the Netherlands, or the standard chart. For a real client you decide this together with the accountant, before you finish the wizard. More about that in part 2.</p>
+  <div class="cu-warn"><strong>Note</strong> Does something go wrong in the wizard, or is the company name wrong? In a trial environment you simply make a new site. That is quicker than repairing it. For a real client you check the answers for the wizard beforehand, together with the client.</div>
+
+  <h3>7. Looking around: the screen and the status of documents</h3>
+  <p>After the wizard you arrive in the <strong>Desk</strong>, ERPNext's working screen. You already saw it on day 14. Briefly go over the four parts in figure 9 again. On the left is the sidebar with <strong>workspaces</strong>: a page for each area, such as Accounting, Selling or Projects. At the top is the search bar. There you type the name of any screen or list, for example "Customer", and you are there. At the top right is the button to make a new record. In the middle is a list; click a line and the form opens.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/scherm-anatomie.svg" alt="A sketch of the ERPNext screen with the sidebar with workspaces, a search bar, a New button and a customer list with four customers, with the parts numbered 1 to 4" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 9.</strong> The parts of the screen, here with Rijnmond's customer list. The search bar is your best friend: as a consultant you type more than you click.</figcaption></figure>
+  <p>There is one more thing you must understand before you start setting up: the <strong>status of a document</strong>. Master data, such as a customer or an item, you simply save. You can always change it afterwards. Transactions, such as a quotation, an invoice or a timesheet, work differently. You first save them as a <strong>draft</strong>. Then you can still change everything. After that you <strong>submit</strong> them. From that moment the document is fixed and counts, for example in the accounts.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/documentstatus.svg" alt="Four boxes with arrows: draft, submitted, cancelled and amended, with the English names Draft, Submitted, Cancelled and Amended" width="1200" height="390" loading="lazy"><figcaption><strong>Figure 10.</strong> The life cycle of a transaction. You never change a submitted invoice directly: you cancel it and make an amended version, which gets a new number with -1 after it.</figcaption></figure>
+  <p>Do you still want to change a submitted document? Then you <strong>cancel</strong> it. ERPNext then reverses all the postings. After that you can make an <strong>amended version</strong> (Amend). It gets the same number with -1 after it, so that you can always see what has changed. This is a deliberate choice: in good accounts nothing ever disappears without a trace. Explain this later to the client's staff too, because many people need to get used to it.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/erp-docs.webp" alt="The ERPNext documentation with a table of contents on the left including Setup, Data Management, Users and Permissions, Accounting and Projects" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 11.</strong> The official ERPNext documentation on docs.frappe.io. On the left you see the parts in the same order as this lesson: setup, data, users, accounting. Look here if you get stuck. Source: docs.frappe.io</figcaption></figure>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Trial, test and production: three environments</h3>
+    <p>With a real client you usually work with more than one environment. The <strong>trial environment</strong> is your playground: that is where you try out settings. The <strong>test environment</strong> is a copy of how it will be: that is where the client's key users do their tests and where you do the trial migration. The <strong>production environment</strong> is the real one: that is where the client works after the go-live. In construction you would say: the trial environment is the scale model, the test environment is the mock-up on the building site, and the production environment is the building. You never alter the building without first doing it in the mock-up.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Part 2</span> The company and the accounts</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "complete the company with abbreviation, VAT number, address and Chamber of Commerce number",
+      "check the fiscal year and create the next fiscal year",
+      "explain who decides the chart of accounts and why the account type matters",
+      "set up cost centres, VAT templates, payment terms and naming series"
+    ],
+    "weten": [
+      "company (Company)",
+      "abbreviation",
+      "fiscal year (Fiscal Year)",
+      "chart of accounts (Chart of Accounts)",
+      "account type (Account Type)",
+      "cost centre (Cost Center)",
+      "VAT template",
+      "reverse-charge VAT",
+      "payment terms",
+      "naming series (Naming Series)"
+    ],
+    "opdracht": "step 2: company and accounts",
+    "check": [
+      {
+        "vraag": "Why must a receivables account have the type Receivable?",
+        "keuzes": {
+          "a": "Otherwise the account gets no number",
+          "b": "ERPNext uses the type to know where an invoice or payment must go",
+          "c": "Otherwise the account does not count in the balance sheet",
+          "d": "Only then may the accountant see the account"
+        },
+        "juist": "b",
+        "uitleg": "The type tells ERPNext where an invoice or payment must go. A receivables account without the type Receivable does not work in a sales invoice."
+      },
+      {
+        "vraag": "Rijnmond starts working with ERPNext on 1 April. Why is that a good start date?",
+        "keuzes": {
+          "a": "Because the chart of accounts is ready then",
+          "b": "Because Rijnmond's fiscal year starts then",
+          "c": "Because it is quiet in construction then",
+          "d": "Because it is the start of a quarter, so the VAT return fits neatly"
+        },
+        "juist": "d",
+        "uitleg": "The first quarter and its VAT return stay in the old package. The new quarter is done entirely from ERPNext."
+      },
+      {
+        "vraag": "What does the part .YYYY. mean in a naming series such as VF-.YYYY.-?",
+        "keuzes": {
+          "a": "The year is filled in there automatically",
+          "b": "The company abbreviation is filled in there",
+          "c": "The customer number is filled in there",
+          "d": "The VAT rate of the invoice is filled in there"
+        },
+        "juist": "a",
+        "uitleg": "ERPNext replaces .YYYY. with the year. That makes searching the archive easy."
+      },
+      {
+        "vraag": "Why do you make as few cost centres as possible?",
+        "keuzes": {
+          "a": "Because every cost centre costs extra licence fees",
+          "b": "Because ERPNext allows four at most",
+          "c": "Because you must choose one with every posting, and every extra choice is a chance of mistakes",
+          "d": "Because you can then no longer follow projects"
+        },
+        "juist": "c",
+        "uitleg": "Ask the client which questions he wants to answer with the figures. Make only the cost centres needed for that."
+      }
+    ]
+  } -->
+
+  <h3>8. Creating the company</h3>
+  <p>Everything in ERPNext hangs on a <strong>company</strong> (Company). Every invoice, every account and every cost centre belongs to exactly one company. The setup wizard has already created the first company. Now you check it and add what is missing. You find it through the search bar: type "Company" and open Bouwbedrijf Rijnmond B.V.</p>
+  <p>First check the fixed details: the name, the <strong>abbreviation</strong>, the default currency (EUR) and the country (the Netherlands). Then fill in the VAT number (under Tax ID) and, on the addresses tab, the address and contact details. The number from the Chamber of Commerce (KvK) can go in the registration details. These details will later appear on every quotation and invoice, so they must be correct.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/bedrijf-rijnmond.svg" alt="A card with the company details of Bouwbedrijf Rijnmond B.V.: abbreviation BR, currency EUR, country the Netherlands, VAT number, Chamber of Commerce number and letter head, with account names next to it such as Debiteuren - BR and Bank - BR" width="1200" height="490" loading="lazy"><figcaption><strong>Figure 12.</strong> Rijnmond's company. The abbreviation BR goes after the name of every account, cost centre and warehouse. That way you see at a glance which company something belongs to.</figcaption></figure>
+  <p>Why is that abbreviation so important? ERPNext puts it after every account and every cost centre: <em>Debiteuren - BR</em> (receivables), <em>Bank - BR</em>. If a client later has two companies, for example a construction company and a separate property company, you immediately see which account belongs to which company. Changing an abbreviation afterwards is difficult. So choose it well straight away, short and recognisable.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/company-setup-company-form.webp" alt="The Company form of a demo company with the tabs Details, Accounts, Buying and Selling and the fields Abbr, Default Currency, Country, Tax ID and Default Letter Head" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 13.</strong> The company form. You see the abbreviation (Abbr), the currency, the country, the VAT number (Tax ID) and the default letter head. The tabs at the top hold the default accounts. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/company-setup-company-tree.webp" alt="A tree with All Companies, below it the group Nova Group with two subsidiaries and separately Nova Industries" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 14.</strong> Several companies in one site, as a tree. A group (Is Group) can have subsidiaries. For Rijnmond one company is enough. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>The other tabs of the company form hold the <strong>default accounts</strong>: which account ERPNext uses for receivables, payables, revenue, rounding and so on. The wizard already fills them in based on the chart of accounts. You only check them once the chart of accounts is final, in the next steps.</p>
+
+  <h3>9. The fiscal year</h3>
+  <p>The <strong>fiscal year</strong> (Fiscal Year) is the period for which the accounts produce annual financial statements. For most Dutch construction companies that is the calendar year: 1 January to 31 December. The wizard has already made the current fiscal year. Check that it is correct and that it is linked to the company.</p>
+  <p>Also create the next fiscal year straight away. Otherwise you get stuck in December: anyone who makes an invoice with a date in the new year gets an error message that there is no fiscal year. That is a classic with new clients. Put it as a fixed item on the aftercare list: create the new fiscal year every autumn.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/boekjaar-startdatum.svg" alt="Twelve month boxes from January to December, grouped into four quarters, with an orange line at 1 April as the start date in ERPNext and below it two cards about fiscal years 2026 and 2027" width="1200" height="450" loading="lazy"><figcaption><strong>Figure 15.</strong> Rijnmond's fiscal year 2026. ERPNext goes live on 1 April, the start of the second quarter. The first quarter and its VAT return stay in the old package.</figcaption></figure>
+  <p>The fiscal year also has to do with the <strong>start date</strong>: the day on which the client starts with ERPNext. A good start date is the start of a fiscal year or a quarter. Then the VAT return fits neatly: you still do the old quarter from the old package, the new one entirely from ERPNext. Rijnmond starts on 1 April. You come back to that in part 5.</p>
+
+  <h3>10. The chart of accounts</h3>
+  <p>The <strong>chart of accounts</strong> (Chart of Accounts) is the list of all general ledger accounts. On day 13 you learned that accounting puts everything on accounts: money in the bank, money customers still have to pay, revenue, costs. The chart of accounts is the cabinet with all those drawers. Every posting goes into a drawer, and at the end of the year you add up the drawers into a balance sheet and a profit and loss account.</p>
+  <p>In the Netherlands many companies work with a <strong>decimal chart of accounts</strong>. The accounts are divided into classes from 0 to 9. Class 0 holds the fixed assets and equity, class 1 the financial accounts such as bank, receivables and VAT, class 3 the stock and work in progress, class 4 the costs, class 7 the cost of sales and class 8 the revenue. You see it in broad outline in figure 16. The first classes together form the balance sheet: what you have and what you owe. The last ones form the profit and loss account: what you earn and spend.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/rekeningschema-nl.svg" alt="Eight classes of a Dutch chart of accounts: 0 fixed assets and equity, 1 financial accounts, 2 suspense accounts, 3 stock and work in progress, 4 costs, 7 cost of sales, 8 revenue, 9 result" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 16.</strong> A Dutch chart of accounts in broad outline. On the left the balance sheet classes, on the right the classes of the profit and loss account. For a construction company, work in progress (class 3) and subcontracting (class 7) are typical.</figcaption></figure>
+  <p>Who decides the chart of accounts? Not the consultant, but the client's <strong>accountant</strong>, together with the accounts department. The accountant prepares the annual financial statements every year and wants to see his familiar numbers again. So adopt the account numbers the accountant already knows. Then the annual reports stay comparable with previous years. Your role is the translation: you make sure the accountant's chart gets into ERPNext properly, with the right type of account for each number.</p>
+  <p>In ERPNext you see the chart of accounts as a tree, as in figure 17. At the top are five fixed main groups. Below them hang groups, and below those the actual accounts you post to. Every account has a <strong>type</strong> (Account Type), for example <em>Receivable</em> for receivables, <em>Payable</em> for payables, <em>Bank</em> or <em>Tax</em>. That type is important: ERPNext uses it to know where an invoice or payment must go. A receivables account without the type Receivable does not work in a sales invoice.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/chart-of-accounts-chart-of-accounts-tree773763.webp" alt="The chart of accounts tree of a demo company with five main groups: Application of Funds (Assets), Source of Funds (Liabilities), Equity, Income and Expenses, each with a balance" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 17.</strong> The chart of accounts in ERPNext, as a tree. At the top are five main groups: assets, liabilities, equity, income and expenses. Click the arrow to expand a group. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <div class="cu-warn"><strong>Note</strong> Once postings have been made, you can no longer simply swap the chart of accounts. Make it final before you enter master data and transactions. In a trial environment you can easily start again; with a client you cannot.</div>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>The Referentiegrootboekschema (RGS)</h3>
+    <p>In the Netherlands there is a standard for charts of accounts: the <strong>Referentiegrootboekschema</strong> (reference chart of accounts), RGS for short. It is a long list of codes for every conceivable account, made so that accounting systems, accountants and banks speak the same language. Many accountants work with it. A company does not have to number all its accounts according to RGS, but it can link each of its own accounts to an RGS code. Ask in the intake interview whether the accountant works with RGS. If so, it is smart to include that link from the start, for example in an extra field on the account. That makes the annual financial statements and later reports much easier.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Importing a chart of accounts</h3>
+    <p>If the accountant has his own chart in a spreadsheet, you do not have to create a hundred accounts by hand. ERPNext has the <strong>Chart of Accounts Importer</strong> for that. You download a template, fill in for each account the name, the number, the parent group, whether it is a group and the type, and load the file. This only works in a company where nothing has been posted yet. So do it right after the wizard, and first in a trial site. After importing, check that the tree is correct and that receivables, payables, bank and VAT have the right type.</p>
+  </section>
+
+  <h3>11. Cost centres</h3>
+  <p>A <strong>cost centre</strong> (Cost Center) is a way to divide revenue and costs over parts of the company, without making new accounts for each part. Rijnmond wants to know which branch earns the most: new build, renovation or maintenance. You then make three cost centres, plus one for the general costs of the office and management. Every invoice, purchase and timesheet line gets a cost centre. That way you can later make a profit and loss account per branch.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/kostenplaatsen.svg" alt="A tree with Bouwbedrijf Rijnmond - BR at the top and below it four cost centres: Nieuwbouw, Renovatie, Onderhoud and Algemeen, each with the abbreviation BR" width="1200" height="496" loading="lazy"><figcaption><strong>Figure 18.</strong> Rijnmond's cost centres: Nieuwbouw (new build), Renovatie (renovation), Onderhoud (maintenance) and Algemeen (general). Four branches under one main cost centre. In ERPNext you follow projects through the project itself; you do not need a separate cost centre per project for that.</figcaption></figure>
+  <p>Cost centres are also in a tree. At the top is the company's main cost centre, which the wizard has already made. Below it you make the branches. Open the tree through the search bar ("Chart of Cost Centers"), click the main cost centre and choose <em>Add Child</em>. Give the new cost centre a name; ERPNext adds the abbreviation itself.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/cost-center-cost-center-tree.webp" alt="The cost centre tree with the company at the top and the main cost centre below it" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 19.</strong> The cost centre tree right after the wizard: only the main cost centre. Below it you make the branches. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/cost-center-cost-center-details.webp" alt="A cost centre with the fields Parent Cost Center and Company outlined in red, and buttons for the budget report and the general ledger" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 20.</strong> A cost centre. The two outlined fields matter most: which cost centre it hangs under and which company it belongs to. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>How many cost centres do you make? As few as possible. A cost centre must be chosen with every posting, and every extra choice is a chance of mistakes. Ask the client which questions he wants to answer with the figures. "Do we earn more on renovation or on new build?" calls for cost centres per branch. "How much do we earn on the Kade 12 project?" you answer with the project, not with a cost centre. You can set a default cost centre per customer, item or project, so that employees hardly ever have to think about it themselves.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/cost-center-cost-center-sales-invoice.webp" alt="A sales invoice of a demo company with two item lines and an outlined pencil icon on the first line to open the line" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 21.</strong> On a sales invoice you open a line with the pencil icon. The cost centre of that line is there too. That way one invoice can even contain revenue for two branches. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+
+  <h3>12. VAT templates</h3>
+  <p>Every invoice has VAT on it. In ERPNext you arrange that with <strong>VAT templates</strong>. On the sales side they are called <em>Sales Taxes and Charges Template</em>, on the purchasing side <em>Purchase Taxes and Charges Template</em>. A template says: add this percentage to the net amount and post it to this account. If you choose the template "Btw 21%" (VAT 21%) on an invoice, ERPNext calculates the VAT itself and posts it to the account <em>Te betalen btw - BR</em> (VAT payable).</p>
+  <p>A Dutch construction company usually needs four templates, as in figure 22: 21% for most work, 9% for certain labour on older homes, 0% when there is no VAT, and <strong>reverse-charge VAT</strong> (btw verlegd). That last one is very common in construction. The accountant decides exactly which work falls under which rate. You make sure the templates are there and post correctly.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/btw-sjablonen.svg" alt="Four cards with the VAT templates 21 percent, 9 percent, 0 percent and reverse-charge VAT, with a short explanation of when to use them" width="1200" height="434" loading="lazy"><figcaption><strong>Figure 22.</strong> Four sales templates for VAT. On the purchasing side you make the same four, for the VAT you reclaim (input tax). Have the accountant check them before anyone invoices with them.</figcaption></figure>
+  <p>How does reverse-charge VAT work? Suppose Rijnmond is the main contractor on a renovation. It hires a pointing company as a subcontractor. The pointing company sends Rijnmond an invoice <em>without</em> VAT, with the text "btw verlegd" (VAT reverse-charged). Rijnmond then declares that VAT itself to the Belastingdienst (the Dutch Tax Administration), and deducts it again in the same return. On balance nobody pays extra, but the Belastingdienst is sure the VAT is declared. Rijnmond invoices the client in the normal way with 21% VAT.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/btw-verlegd.svg" alt="Three parties: client, main contractor Bouwbedrijf Rijnmond and a subcontractor, with an invoice with reverse-charge VAT from subcontractor to main contractor and an invoice with 21 percent VAT from main contractor to client" width="1200" height="446" loading="lazy"><figcaption><strong>Figure 23.</strong> Reverse-charge VAT in the construction chain. The subcontractor charges no VAT; Rijnmond posts the VAT itself as both payable and reclaimable. The client gets a normal invoice with VAT.</figcaption></figure>
+  <p>In ERPNext you make a purchase template "Btw verlegd" for this with two lines: one that adds the VAT to <em>Te betalen btw</em> (VAT payable) and one that deducts it on <em>Te vorderen btw</em> (VAT reclaimable). If Rijnmond itself works as a subcontractor for another contractor, you use the sales template "Btw verlegd" with no amount, and make sure the text "btw verlegd" and the customer's VAT number appear on the invoice. You arrange that last part in the print format, in part 4.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-06-taxes-and-totals.webp" alt="The Taxes and Charges section of a sales invoice with an outlined table with one VAT line of the type On Net Total, a rate and an amount, and below it the outlined grand total" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 24.</strong> The VAT on a sales invoice. The chosen template fills the table: type <em>On Net Total</em> (on the net amount), the account, the rate and the amount. The demo company works in dollars with a foreign rate; at Rijnmond this shows 21% and euros. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <div class="cu-tip"><strong>Tip</strong> Make the template "Btw 21%" the default template (Is Default). Then it is already filled in on every new invoice, and an employee only has to choose something for exceptions. For items that always have a different rate, you can attach an item tax template (Item Tax Template) to the item.</div>
+
+  <h3>13. Payment terms and naming series</h3>
+  <p>Two smaller settings complete it. The first are the <strong>payment terms</strong> (Payment Terms Template). With them you decide how quickly a customer must pay: for example within 30 days. ERPNext then calculates the due date on every invoice, and the receivables overview shows which invoices are late. You can set a default and deviate per customer. In construction, invoicing is also done in <strong>instalments</strong>: 30% at the start, 40% when the shell is finished, 30% at completion. That is a payment schedule with several lines, and you attach it to the sales order later.</p>
+  <p>The second are the <strong>naming series</strong> (Naming Series). Every document gets a number. ERPNext has default series, such as SAL-QTN-2026-00001 for a quotation. They are English and long. Many clients want recognisable, short series, as in figure 25. You set that up through <em>Document Naming Settings</em>. The part <code>.YYYY.</code> automatically becomes the year.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/nummerreeksen.svg" alt="A table with five documents and their naming series: quotation OFF-.YYYY.-, sales order VO-, sales invoice VF-, purchase order IO- and timesheet UR-, with an example number" width="1200" height="494" loading="lazy"><figcaption><strong>Figure 25.</strong> Naming series for Rijnmond, based on the Dutch document names. The client immediately recognises an invoice (verkoopfactuur) by VF and a quotation (offerte) by OFF. The year in the number makes searching the archive easy.</figcaption></figure>
+  <p>Pay particular attention to the invoice numbers. The Belastingdienst wants invoices to have a consecutive, unique number. So continue the old series (the first invoice in ERPNext gets the next number after the last one from the old package), or deliberately start a new series with a new prefix. Agree this with the accounts department and the accountant, and write it in the set-up log.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Why the accounts first, and only then the rest?</h3>
+    <p>You may wonder why a consultant for a construction company spends so long on the accounts, while the employees mainly work with projects and hours. The answer: in an ERP system the accounts are not a separate part, but the ground under everything. Every timesheet becomes costs, every invoice becomes revenue and a receivable, every purchase becomes a payable. If the ground is crooked, everything on top of it is crooked too. A mistake in a VAT template only shows up in the VAT return, three months later, and then you have to go through hundreds of invoices. That is why you have the accountant sign off the basics before the first real invoice goes out.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Part 3</span> Users, roles and master data</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "create users and close the account of an employee who leaves",
+      "make role profiles and explain why you use them",
+      "explain the difference between role permissions and user permissions",
+      "create customers, suppliers, items, price lists and activity types in the right order"
+    ],
+    "weten": [
+      "user (User)",
+      "role (Role)",
+      "role profile (Role Profile)",
+      "user permission (User Permission)",
+      "master data",
+      "customer group",
+      "item (Item)",
+      "Maintain Stock",
+      "price list (Price List)",
+      "activity type (Activity Type)"
+    ],
+    "opdracht": "steps 3 and 5: three users with roles and five items",
+    "check": [
+      {
+        "vraag": "Why do you never share one account between several people?",
+        "keuzes": {
+          "a": "Because the search bar then stops working",
+          "b": "Because ERPNext does not allow it technically",
+          "c": "Because the client then has to pay more",
+          "d": "Because you then no longer know who did what"
+        },
+        "juist": "d",
+        "uitleg": "An ERP system must know who did what. Every account is a key, and every key belongs to one person."
+      },
+      {
+        "vraag": "What is a role profile?",
+        "keuzes": {
+          "a": "One permission on one type of document",
+          "b": "A fixed set of roles with a name, which you give to a user in one go",
+          "c": "A list of modules someone sees in the sidebar",
+          "d": "The client's profile from the intake interview"
+        },
+        "juist": "b",
+        "uitleg": "With a role profile you do not have to tick roles separately for each person. If a new project manager joins, you choose the profile and you are done."
+      },
+      {
+        "vraag": "Why do you make the customer group ‘Client’ before you create the customers?",
+        "keuzes": {
+          "a": "Because ERPNext sorts customers by date",
+          "b": "Because you cannot add groups later",
+          "c": "Because a customer refers to a group, so that group must exist first",
+          "d": "Because the customer group decides the VAT rate"
+        },
+        "juist": "c",
+        "uitleg": "Follow the order of the references: first the groups, then the records that fall into those groups."
+      },
+      {
+        "vraag": "Why does a construction company also need an item ‘Instalment’?",
+        "keuzes": {
+          "a": "Because every line on a quotation or invoice refers to an item",
+          "b": "Because an instalment keeps stock",
+          "c": "Because the Belastingdienst requires a separate item for each instalment",
+          "d": "Because otherwise you cannot make payment terms"
+        },
+        "juist": "a",
+        "uitleg": "In a construction company hours, subcontracting, instalments and extra work are items too. Without an item you cannot put a line on an invoice."
+      }
+    ]
+  } -->
+
+  <h3>14. Creating users</h3>
+  <p>The basics are in place. Now come the people. Every employee who works with ERPNext gets their own <strong>user</strong> (User). Never share one account between several people. Then you no longer know who did what, and that is exactly what an ERP system does need to know. On day 9 you learned why: every account is a key, and every key belongs to one person.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/adding-users-imagef073c4.webp" alt="A user form with the User Details tab, the Enabled tick box, the fields Email, First Name, Last Name, Username, Language and Time Zone, and at the top the buttons Permissions, Password and Impersonate" width="1600" height="536" loading="lazy"><figcaption><strong>Figure 26.</strong> A user in ERPNext. You see the <em>Enabled</em> tick box (active), the email address, the name, the language and the time zone. At the top are the tabs for roles and settings. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>You create a user through the search bar ("User", then <em>Add User</em>). You fill in at least the email address and the first name. The email address is also the login name. ERPNext then sends an invitation, with which the employee chooses a password himself. So as a consultant you do not make up passwords for other people. In a trial environment you may leave the email waiting and set a password yourself, but in the real environment you do not.</p>
+  <p>If an employee leaves the company, you do not delete his user. You untick <em>Enabled</em>. That way he can no longer log in, but it stays visible who made which documents. This is another reason why you never use shared accounts: otherwise you cannot shut out an employee who has left without getting in the way of the others.</p>
+  <div class="cu-tip"><strong>Tip</strong> On Frappe Cloud the client usually does not pay per user, but with many other providers of ERP systems they do. Ask every client how the licence or hosting is arranged, so that you are not surprised by a bill after creating forty users.</div>
+
+  <h3>15. Roles and role profiles</h3>
+  <p>What a user may do depends on his <strong>roles</strong> (Roles). ERPNext has dozens of standard roles, such as <em>Sales User</em> (may make sales documents), <em>Sales Manager</em> (may also approve and change settings), <em>Accounts User</em>, <em>Accounts Manager</em>, <em>Projects User</em>, <em>Purchase User</em> and <em>Employee</em>. A user can have several roles. The <em>System Manager</em> role may do almost anything; you only give it to the administrator.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/gebruikers-rollen.svg" alt="Three people, Marieke the director, Ahmed from administration and Joost the project manager, each with an arrow to a role profile and then to the roles in that profile" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 27.</strong> Three users, three role profiles. The director sees selling, projects and the accounts. Administration does the accounts, purchasing and invoicing. The project manager works on projects and hours.</figcaption></figure>
+  <p>Ticking roles separately for each person soon becomes a mess. That is why you use <strong>role profiles</strong> (Role Profile). A role profile is a fixed set of roles with a name, for example "Project manager". If you give a user that profile, he gets exactly those roles. If a new project manager joins, you choose the profile and you are done. In figure 27 you see three Rijnmond users, each with a profile.</p>
+  <p>Which roles belong to which profile you take from the plan of approach from day 17. There you discussed with the client who does what. Start generously enough to be able to work, and do not make it too complicated. Too few permissions give error messages ("Not permitted") and frustration. Too many permissions give risks: a project manager who cancels an invoice by accident. Find the middle, and test it (see the expert assignment below).</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/adding-users-imageb3b571.webp" alt="The Roles and Permissions tab of a user with a Role Profiles field and a long list of ticked roles such as Accounts Manager, Projects User and Sales User" width="1600" height="906" loading="lazy"><figcaption><strong>Figure 28.</strong> The roles tab of a user. At the top you choose a role profile; below it you see which roles that ticks. This demo user has almost everything: exactly what you do not want with a client. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/adding-users-image6d7bb1.webp" alt="The Allow Modules section of a user with a Module Profile field and a list of modules such as Accounts, Buying, Projects, Selling and Stock" width="1600" height="778" loading="lazy"><figcaption><strong>Figure 29.</strong> Below that you decide which modules someone sees in the sidebar. Switch off what the client does not use, such as manufacturing or the till. That keeps the screen calm. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Module profiles</h3>
+    <p>Just like role profiles, there are <strong>module profiles</strong> (Module Profile). With them you fix in one go which modules a group of users sees. A site manager on the building site has no use for the modules for manufacturing, quality or the web shop. With a module profile "Site work" he only sees projects, hours and purchasing. That is not security, because permissions come from the roles, but it does make the work clearer. People who find the system simple actually use it.</p>
+  </section>
+
+  <h3>16. Permissions in two layers</h3>
+  <p>ERPNext arranges permissions in two layers. The first layer is the <strong>role permissions</strong>. They say, for each type of document, what a role may do: read, create, write, submit, cancel, delete, export. For example: the <em>Projects User</em> role may read, create and submit timesheets, and only read sales invoices. You set this up with the <strong>Role Permissions Manager</strong>. ERPNext's default settings are usually fine; you only change them if the client wants something special.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/rechten-twee-lagen.svg" alt="On the left layer 1 role permissions with a table of timesheet, sales invoice and purchase order against read, create and submit; on the right layer 2 user permissions with four projects of which only project Kade 12 is visible to Joost" width="1200" height="478" loading="lazy"><figcaption><strong>Figure 30.</strong> Permissions in two layers. Left: what a role may do with a type of document. Right: which records one person may see. Joost may make timesheets, but only for his own project.</figcaption></figure>
+  <p>The second layer is the <strong>user permissions</strong> (User Permissions). They limit a user to certain records. For example: Joost may only see project Kade 12, or an employee of the Dordrecht branch only sees the data of that company. As soon as you put a user permission on a project, that user only sees that project everywhere, also in timesheets and invoices that refer to that project. That is powerful, but it can also be confusing. Use it only if the client really wants to shield data.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/role-based-permissions-setting-up-permissions-leave-applicat.webp" alt="The Role Permissions Manager for the Leave Application document with two roles, Employee and HR User, and for each role tick boxes for Select, Read, Write, Create, Delete, Submit, Cancel, Amend, Print, Email, Report, Import, Export and Share" width="1600" height="943" loading="lazy"><figcaption><strong>Figure 31.</strong> The Role Permissions Manager, here for leave applications. For each role you see which actions are allowed. An employee may make an application, but not submit it; the HR user may. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/role-based-permissions-setting-up-permissions-employee-user.webp" alt="A User Permission with the fields User, Allow with the value Employee and For Value with an employee number, and the Apply To All Document Types tick box" width="1172" height="462" loading="lazy"><figcaption><strong>Figure 32.</strong> A user permission: this user may only see his own employee record, and therefore only his own documents. For Joost this would say <em>Project</em> and <em>Kade 12</em>. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Testing permissions by looking over someone's shoulder</h3>
+    <p>How do you know whether your permissions are right? By logging in as that user. In ERPNext an administrator can use the <strong>Impersonate</strong> button on the user form to work temporarily as someone else (see figure 26). You then see exactly what Joost sees. As Joost, try to make a timesheet (should work), cancel a sales invoice (should not work) and open another project (should not work if you use layer 2). ERPNext records that you were looking along; so only do this in the trial environment or with the client's permission. Record the outcome in a short permissions test: five actions per profile, with expected and actual result.</p>
+  </section>
+
+  <h3>17. Master data: the overview</h3>
+  <p>On day 14 you learned that <strong>master data</strong> are the lists all transactions refer to. A quotation refers to a customer and to items. A timesheet refers to an employee, an activity type and a project. If the master data are right, entering transactions goes almost by itself: ERPNext fills in addresses, prices, accounts and VAT itself.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/stamgegevens-web.svg" alt="On the left customers, suppliers and items, on the right price lists, activity types and employees, and in the middle five transactions: quotation, sales invoice, purchase order, timesheet and project, with lines between them" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 33.</strong> Master data (yellow) and the transactions that refer to them (white). One mistake in master data, such as a wrong VAT number for a customer, comes back in every invoice.</figcaption></figure>
+  <p>In this lesson you create the master data by hand, so that you understand which fields matter. In part 5 you learn how to import large lists in one go. Follow the order of the references: first the groups (customer groups, supplier groups, item groups), then the records that fall into those groups. A customer with the group "Client" can only exist once that group is there.</p>
+
+  <h3>18. Customers and suppliers</h3>
+  <p>A <strong>customer</strong> (Customer) has a name, a type (company or individual), a customer group and a territory (Territory). For a construction company useful customer groups are, for example: Client (housing associations, owners' associations, companies), Government (municipalities, provinces), Private individual and Contractor (when Rijnmond itself is a subcontractor). That way you can later see the revenue per type of customer.</p>
+  <p>On the defaults tab you choose the customer's currency, price list and payment terms. On the addresses and contacts tab you record the billing address and the contact person. With a construction customer that is often more than one: a billing address at head office, a delivery address for each building site, a contact person for the technical side and one for the invoices. On the <em>Tax</em> tab you fill in the VAT number; that is needed for reverse-charge VAT.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/customer-customer-details-and-defaults.webp" alt="A customer form with Customer Name, Customer Group, Customer Type Company, Territory and below it the defaults Billing Currency, Price List and Payment Terms Template Net 30" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 34.</strong> A customer with his defaults: currency, price list and payment terms (here 30 days). What you set here will later appear automatically on every quotation and invoice. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/customer-customer-addresses-and-contacts.webp" alt="The Address and Contact tab of a customer with a billing address, a delivery address and two contact persons with phone number and email" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 35.</strong> A customer's addresses and contacts: a billing address and a delivery address, and two contact persons. With a construction customer the delivery address is often the building site. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>On the <em>Accounting</em> tab you can set a <strong>credit limit</strong>. If a customer goes above it, ERPNext blocks new orders or invoices. In construction that is useful for private individuals and small clients, less so for a housing association you have worked with for years. Ask the client whether he wants this; by default you leave it empty.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/customer-customer-accounting-and-credit-limit.webp" alt="The Accounting tab of a customer with a Default Accounts table with the receivables account and a Credit and Overdue Limits table with a credit limit of 50,000" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 36.</strong> The accounting side of a customer: an own receivables account (usually leave it empty, then the company's account applies) and a credit limit. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>A <strong>supplier</strong> (Supplier) works exactly the same, but on the purchasing side. Suppliers also get a group, for example Materials supplier, Subcontractor, Equipment hire and Other. Subcontractors are special, because with them you use reverse-charge VAT and because in construction you often have to be able to show that they pay their wage tax. So record the VAT number and the Chamber of Commerce (KvK) number of subcontractors carefully.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/supplier-buying-supplier-list.webp" alt="The supplier list with ten suppliers, their status Active, the type Company and the supplier group" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 37.</strong> The supplier list with their group. At the top right is the button to add a supplier. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/supplier-buying-supplier-address-contact-tab.webp" alt="The Address and Contact tab of a supplier with a billing address and a contact person with the job title Sales Manager, phone and email address" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 38.</strong> A supplier with address and contact person. ERPNext will use the contact person's email address to send purchase orders. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+
+  <h3>19. Items and item groups</h3>
+  <p>An <strong>item</strong> (Item) is anything you sell or buy. In a trading company those are products on a shelf. In a construction company it is broader: hours, subcontracting, instalments and extra work are items too. Every line on a quotation or invoice refers to an item. That is why you also need an item "Instalment", even though an instalment is not a thing you can hold.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/artikelgroepen-bouw.svg" alt="Four item groups with example codes: Hours with site work, work planning and drawing; Materials with concrete, sand-lime brick and insulation board; Subcontracting with pointing, installations and demolition; Instalments and extra work" width="1200" height="468" loading="lazy"><figcaption><strong>Figure 39.</strong> Item groups for a construction company, with example items and their codes. Almost nothing keeps stock: a construction company usually buys per project and has it delivered straight to the building site.</figcaption></figure>
+  <p>You make an item through "Item" and <em>Add Item</em>. In the quick entry screen you fill in the <strong>item code</strong>, the name, the item group and the unit (piece, hour, m², m³). Choose a code people understand, such as UUR-UITV for an hour of site work (uur is Dutch for hour) or MAT-BETON for concrete. Pay close attention to the <strong>Maintain Stock</strong> tick box. If it is on, ERPNext wants a warehouse and a stock posting with every sale or purchase. For hours, subcontracting and instalments you always switch it off. For materials usually too, unless the client really keeps its own warehouse.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/item-item-new-quick-entry-2026.webp" alt="The New Item window with the fields Item Code, Item Name, Item Group, Default Unit of Measure and the tick boxes Maintain Stock and Is Fixed Asset" width="1562" height="734" loading="lazy"><figcaption><strong>Figure 40.</strong> A new item in the quick entry screen. Four fields and two tick boxes. Switch off <em>Maintain Stock</em> for hours and services. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/item-item-details-tab-2026.webp" alt="The full item form with the tabs Details, Accounting, Tax, Inventory, Purchasing and Sales, and the tick boxes Allow Sales and Allow Purchase" width="1562" height="710" loading="lazy"><figcaption><strong>Figure 41.</strong> The full item form. With <em>Allow Sales</em> and <em>Allow Purchase</em> you decide whether an item may go on a sales or purchase document. You only buy subcontracting. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>On an item's <em>Accounting</em> tab you can set defaults per company, such as the default price list. On the purchasing and selling tabs you can choose a default account for revenue or costs. That way the revenue from renovation hours automatically lands on the right revenue account. That is exactly the kind of setting you record in the set-up log.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/item-item-accounting-tab-2026.webp" alt="The Accounting tab of an item with an Item Defaults table with a warehouse and a price list for each company, and tick boxes for deferred expense and revenue" width="1562" height="445" loading="lazy"><figcaption><strong>Figure 42.</strong> The defaults of an item per company. One row per company: warehouse, price list and possibly the accounts for revenue and costs. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+
+  <h3>20. Price lists</h3>
+  <p>What does an item cost? That is in a <strong>price list</strong> (Price List). ERPNext starts with two: <em>Standard Selling</em> for selling prices and <em>Standard Buying</em> for buying prices. A price itself is called an <strong>item price</strong> (Item Price): one item, one price list, one amount. If you set UUR-UITV in Standard Selling to € 65, that amount automatically appears on every quotation with an hour of site work.</p>
+  <p>A customer can get its own price list. Rijnmond has, for example, framework contracts with two housing associations, with lower hourly rates. You then make a price list "Raamcontract Maasoever" (framework contract Maasoever) and attach it to the customer. On the purchasing side it works the same way: a price list per supplier with the agreed buying prices. Keep the number of price lists small. Every list must also be maintained, every year again.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/supplier-buying-purchase-order-supplier-defaults.webp" alt="A new purchase order with the supplier, the supplier's outlined price list and in the item line an outlined rate that comes from that price list" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 43.</strong> A purchase order. Because the supplier has its own price list, ERPNext fills in the item's rate itself. It works the same on the selling side. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+
+  <h3>21. Activity types and activity costs</h3>
+  <p>In ERPNext you book hours on an <strong>activity type</strong> (Activity Type). That is the kind of work: site work, work planning, drawing, project management, travel time. Each activity type has a default <strong>cost rate</strong> per hour (costing rate: what the hour costs the company) and a default <strong>billing rate</strong> per hour (billing rate: what the client pays when you work on a cost-plus basis). On day 13 you learned the difference between a fixed contract sum and cost-plus work; here you see it again.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/tarieven-activiteiten.svg" alt="On the left the cards activity type Site work and activity cost Joost times Site work, on the right one hour of Joost with a cost rate of 48 euros and a billing rate of 65 euros" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 44.</strong> Two rates per hour. ERPNext uses the cost rate for the post-calculation, the billing rate for cost-plus invoices. With activity costs you give one employee his own rate.</figcaption></figure>
+  <p>If you want a different rate per employee, for example because an experienced site manager is more expensive than an apprentice, you make <strong>activity costs</strong> (Activity Cost): the combination of one employee and one activity type with their own rates. For that the employee must be in ERPNext as an <strong>employee</strong> (Employee), linked to his user. Timesheets belong to an employee, not to a user.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/activity-type-image966eda.webp" alt="The Activity Type list with five activity types: Planning, Research, Proposal Writing, Execution and Communication, all Enabled" width="1024" height="264" loading="lazy"><figcaption><strong>Figure 45.</strong> The list of activity types in a demo. For Rijnmond they become: Site work, Work planning, Drawing, Project management and Travel time. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-costing-screenshot-202026-01-09-20at-2011-59-23-e2-8.webp" alt="An Activity Cost for one employee and the activity type Planning, with a Billing Rate of 100 and a Costing Rate of 50 per hour" width="1024" height="300" loading="lazy"><figcaption><strong>Figure 46.</strong> Activity costs: one employee, one activity type, with a billing rate (Billing Rate) and a cost rate (Costing Rate) per hour. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Employees and users are two different things</h3>
+    <p>Beginners often confuse a user and an employee. A <strong>user</strong> (User) is an account to log in with. An <strong>employee</strong> (Employee) is a person on the payroll, with a job title, a department and rates. Not every employee is a user: a carpenter who never logs in can still have hours that the site manager enters for him. And not every user is an employee: the external accountant can be a user without being on the payroll. Link them where you can, through the <em>User ID</em> field on the employee. Then an employee can book his own hours.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Part 4</span> Setting up and testing processes</h2>
+  <p class="cu-time">About 75 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "create a project with tasks and have the progress calculated",
+      "explain how one timesheet produces both costs and revenue to be invoiced",
+      "set up the sales chain from quotation to payment and test it step by step",
+      "make a letter head and your own print format, and a workspace per role"
+    ],
+    "weten": [
+      "project",
+      "task (Task)",
+      "timesheet (Timesheet)",
+      "Costing and Billing",
+      "sales chain",
+      "selling settings (Selling Settings)",
+      "payment schedule",
+      "purchasing chain",
+      "letter head (Letter Head)",
+      "print format (Print Format)"
+    ],
+    "opdracht": "steps 6, 7 and 8: a project with tasks and a timesheet, one complete sales chain and a print format with a logo",
+    "check": [
+      {
+        "vraag": "Where on a project do you see the costs from hours, expenses and purchasing, and what has already been invoiced?",
+        "keuzes": {
+          "a": "In the Costing and Billing section of the project",
+          "b": "In the selling settings",
+          "c": "In the letter head",
+          "d": "In the project's naming series"
+        },
+        "juist": "a",
+        "uitleg": "You do not fill in that section yourself; it fills up while the work is done. It is the project's post-calculation."
+      },
+      {
+        "vraag": "What does the Is Billable tick box on a timesheet line decide?",
+        "keuzes": {
+          "a": "Whether the hour counts in the post-calculation",
+          "b": "Whether the employee is paid for the hour",
+          "c": "Whether the hour can be invoiced to the client",
+          "d": "Whether the timesheet may be submitted"
+        },
+        "juist": "c",
+        "uitleg": "If you work on a cost-plus basis, you leave it on. With a fixed contract sum you switch it off, because then you invoice instalments."
+      },
+      {
+        "vraag": "What is the difference between a letter head and a print format?",
+        "keuzes": {
+          "a": "There is no difference; they are two names for the same thing",
+          "b": "The letter head is the heading with logo and address; the print format decides which fields go where on the page",
+          "c": "You use the letter head only on quotations, the print format only on invoices",
+          "d": "The print format is the PDF, the letter head is the version on screen"
+        },
+        "juist": "b",
+        "uitleg": "You make the letter head once. The print format decides the rest of the content."
+      },
+      {
+        "vraag": "Why do you make a new format in the Print Format Builder instead of editing the standard format?",
+        "keuzes": {
+          "a": "Because you cannot print the standard format",
+          "b": "Because a new format loads faster",
+          "c": "Because only a new format can show a logo",
+          "d": "Because the original then stays intact with updates"
+        },
+        "juist": "d",
+        "uitleg": "You then set the new format as the default for that document. ERPNext's standard format stays untouched that way."
+      }
+    ]
+  } -->
+
+  <h3>22. Projects</h3>
+  <p>For a construction company the <strong>project</strong> (Project) is the heart of everything. On day 13 you saw why: a construction company earns its money per project, and wants to know per project what has been sold, what it costs and what has already been invoiced. In ERPNext all that data comes together on the project form. Hours, purchasing, expenses and invoices refer to the project, and the project adds them up.</p>
+  <p>You make a project through "Project" and <em>Add Project</em>. Give it a recognisable name, such as "Renovatie Kade 12" (Renovation Kade 12). Under <em>Customer</em> choose the client and, if it already exists, under <em>Sales Order</em> the sales order. Also choose how the <strong>progress</strong> is calculated (% Complete Method): by hand, based on completed tasks, based on the progress of tasks, or based on the weight of tasks. For a construction project "Task Progress" or "Task Weight" works well: then a big task counts more heavily than a small one.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/project-taken.svg" alt="On the left a project card of Renovatie Kade 12 with customer, sales order, cost centre and progress through tasks, on the right a bar chart with five tasks from work planning to completion over weeks 14 to 23" width="1200" height="478" loading="lazy"><figcaption><strong>Figure 47.</strong> The project Renovatie Kade 12 with five tasks. The project knows which customer and which order it belongs to; the tasks give the planning and the progress.</figcaption></figure>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-image2d8eef.webp" alt="A project with the fields Status, Project Type, Priority and Is Active, and an expanded drop-down list with Manual, Task Completion, Task Progress and Task Weight" width="1024" height="398" loading="lazy"><figcaption><strong>Figure 48.</strong> The choice of how a project's progress is calculated. If you choose tasks, ERPNext works out the percentage itself. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-imagebf5e91.webp" alt="The Customer Details section of a project with a customer and a sales order, the Users section with one user and a notes field" width="1024" height="630" loading="lazy"><figcaption><strong>Figure 49.</strong> A project linked to a customer and a sales order. Under <em>Users</em> you can give the client access to follow the project through the portal. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>At the bottom of the project form is the <strong>Costing and Billing</strong> section. There ERPNext adds up everything: the estimated costs, the costs from timesheets, the expenses, the purchase costs, the amount from the sales order and what has already been invoiced. You do not fill in that section yourself; it fills up while the work is done. It is the post-calculation that a construction company used to keep a spreadsheet for.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-costing-screenshot-202026-01-09-20at-2012-49-27-e2-8.webp" alt="The Costing and Billing section of a project with Estimated Cost, Total Costing Amount via Timesheet, Total Expense Claim, Total Purchase Cost, Total Sales Amount via Sales Order, Total Billable Amount and Total Billed Amount" width="1024" height="592" loading="lazy"><figcaption><strong>Figure 50.</strong> The Costing and Billing section of a project. On the left the costs from hours, expenses and purchasing, on the right the sales side: order amount, what you can invoice and what has already been invoiced. The demo company works in rupees. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+
+  <h3>23. Tasks</h3>
+  <p>You divide a project into <strong>tasks</strong> (Task). A task has a subject, a status, a priority, an expected start and end, and an expected number of hours. For Renovatie Kade 12 you make, for example: work planning, demolition, facade repair, fitting window frames and completion. Employees will later book their hours on a task, so that you can see per task whether it stays within the budget.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/tasks-image825fe3.webp" alt="A task Design with the fields Subject, Status Open, Project, Priority Low, Type, Weight, Parent Task, and the Timeline section with expected start and end date, expected hours and progress" width="1024" height="617" loading="lazy"><figcaption><strong>Figure 51.</strong> A task. You see the project it belongs to, the priority, the weight (Weight) and at the bottom the planning: expected start, expected end, expected hours and the progress in per cent. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>Tasks can depend on each other. Fitting window frames can only happen once the facade repair is finished. You record that in the <strong>Dependencies</strong> section of a task. Tasks can also be groups with subtasks (Is Group and Parent Task). Keep it simple: you make a detailed construction schedule in a planning program, as you saw on days 7 and 10. In ERPNext it is about the big steps on which you want to follow hours and costs.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/tasks-imagedbb600.webp" alt="A Gantt view of the tasks of one project with coloured bars on a timeline in January, with the name and the progress percentage on each bar" width="1024" height="443" loading="lazy"><figcaption><strong>Figure 52.</strong> A project's tasks as a bar chart (Gantt View). An arrow shows a dependency. You can also drag the bars here. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/tasks-image05684c.webp" alt="The Dependencies section of a task with a Dependent Tasks table with one other task, and below it Actual Time in Hours via Timesheet" width="1024" height="446" loading="lazy"><figcaption><strong>Figure 53.</strong> A dependency: this task waits for another task. Below it you see the actual hours, which come from the timesheets. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+
+  <h3>24. Timesheets</h3>
+  <p>A <strong>timesheet</strong> (Timesheet) is a document in which an employee records his hours. At the top are the employee and the period. Below are lines: per line an activity type, a start and end time or a number of hours, the project and the task, and a tick box for whether the hour is billable. When you submit the timesheet, ERPNext adds the hours to the project and the task, with the rates from part 3.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/timesheets-screenshot-202026-01-09-20at-2012-53-27-e2-80-afp.webp" alt="A draft timesheet with company, customer, project, employee, start and end date and a Time Sheets table with one Planning line of 4 hours on a project" width="918" height="768" loading="lazy"><figcaption><strong>Figure 54.</strong> A draft timesheet: one employee, one day, one line of four hours on a project. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/timesheets-screenshot-202026-01-09-20at-2012-55-09-e2-80-afp.webp" alt="An opened timesheet line with Activity Type Planning, From Time and To Time, a description, 4 hours, the project, an empty Task field, the Is Billable tick box and Billing Hours 4" width="922" height="768" loading="lazy"><figcaption><strong>Figure 55.</strong> One timesheet line opened. The <em>Is Billable</em> tick box decides whether the hour can be invoiced to the client. With a fixed contract sum you switch it off. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>What happens to those hours? You see that in figure 56. Every hour goes two ways. The cost rate goes to the project's costs: that is the post-calculation. The billing rate goes to "to be invoiced" on the project, if the hour is billable. If Rijnmond works on a cost-plus basis, you make a sales invoice from the timesheet or the project. If Rijnmond works with a fixed contract sum, you invoice instalments, and you use the hours only to see whether the project stays within the budget.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/uren-naar-factuur.svg" alt="A timesheet of Joost with 32 hours of site work leading to project costs of 1,536 euros and an amount to be invoiced of 2,080 euros, and then to a sales invoice and the post-calculation" width="1200" height="456" loading="lazy"><figcaption><strong>Figure 56.</strong> From timesheet to post-calculation and invoice. The same hour counts twice: as costs at the cost rate, and as revenue at the billing rate, if you invoice it.</figcaption></figure>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/timesheets-timer.webp" alt="A timesheet with a Start Timer button at the top right, in an app window" width="1600" height="998" loading="lazy"><figcaption><strong>Figure 57.</strong> With <em>Start Timer</em> the clock runs while you work. Handy in the office, less so on the building site. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/timesheets-screenshot-202026-01-09-20at-2012-56-23-e2-80-afp.webp" alt="The Billing Details section of a timesheet with the status Billed, Total Billable Hours 4, Total Billed Hours 4 and Percentage Amount Billed 100 per cent" width="1024" height="632" loading="lazy"><figcaption><strong>Figure 58.</strong> An invoiced timesheet (status <em>Billed</em>). At the bottom you see how many hours were billable and how many are already on an invoice. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <div class="cu-tip"><strong>Tip</strong> On the building site nobody likes filling in a form in a browser. Agree with the client how the hours come in: entered by each person on a phone, by the site manager for his crew, or through a simple app that passes the hours on to ERPNext. In the SuperCloud that is the Y-Next workspace; you will hear more about it tomorrow.</div>
+
+  <h3>25. Setting up the sales chain</h3>
+  <p>On days 13 and 14 you saw the <strong>sales chain</strong>: from quotation to order, to invoice, to payment. In ERPNext that is the chain of <em>Quotation</em>, <em>Sales Order</em>, <em>Delivery Note</em>, <em>Sales Invoice</em> and <em>Payment Entry</em>. You make each document from the previous one with the <em>Create</em> button, so that you do not have to type anything in again. In figure 59 you see the chain as the documentation draws it, preceded by the sales opportunities from the CRM module.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/quotation-order-to-cash-quotation.webp" alt="A diagram with at the top CRM: Lead, Opportunity, Quotation and Customer, and at the bottom Sales: Sales Order, Delivery Note, Sales Invoice and Payment, with a dotted line showing that a sales invoice can come straight from the order" width="1600" height="760" loading="lazy"><figcaption><strong>Figure 59.</strong> The chain from quotation to payment in ERPNext. The dotted line at the bottom shows that you can skip the delivery note (Delivery Note) and invoice directly. A construction company almost always does that. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>A construction company does not deliver boxes, but builds on location. So you usually do not need the delivery note. You set that up in the <strong>selling settings</strong> (Selling Settings): set "Is Delivery Note Required for Sales Invoice Creation?" to <em>No</em>. There you also choose whether a sales order is required before you can invoice. For Rijnmond the answer is yes: every assignment gets an order, so that instalments and the project hang on it. For a small maintenance job you can switch that requirement off instead.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/opportunity-auto-close-opportunities.webp" alt="The Selling Settings page with among other things Customer Naming By, Default Customer Group, Default Price List, Close Opportunity After Days, and on the right the questions whether a sales order and a delivery note are required" width="1280" height="688" loading="lazy"><figcaption><strong>Figure 60.</strong> The selling settings. At the top right are the two most important questions for a construction company: is a sales order required, and is a delivery note required? On the left you set the default price list and customer group. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>How do you get from an order to instalment invoices? You do that with a <strong>payment schedule</strong> on the sales order. You attach a payment term with several lines to the order, for example 30% at the start, 40% at completion of the shell and 30% at handover. ERPNext then sets up a due date and an amount for each instalment. In the in-depth block below you read how to make the instalment invoices.</p>
+
+  <h3>26. Testing the sales chain</h3>
+  <p>A chain that has been set up is only finished once you have tested it. You go through the whole chain once with made-up data, and check at every step whether it is right. Use a fixed test scenario for that. For Rijnmond: VvE Kadehuis (an owners' association) asks for a quotation for facade repair, € 10,000 excluding VAT. The quotation becomes an order, the order becomes an invoice, and the customer pays.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/verkoopketen-test.svg" alt="Four boxes: quotation, sales order, sales invoice and payment, with a check question under each, and at the bottom the postings to receivables, revenue and VAT" width="1200" height="492" loading="lazy"><figcaption><strong>Figure 61.</strong> The test scenario for the sales chain, with a check at every step. At the bottom you see what must be in the accounts after the invoice and the payment.</figcaption></figure>
+  <p><strong>Step 1: the quotation.</strong> Make a quotation (Quotation) for the customer, with a line for the item and the quantity. Check: does the price come from the price list? Is the VAT template right? Is the validity date correct? Save and submit the quotation. Then open the print preview; you look at it again later when the print format is ready.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/quotation-quotation-details.webp" alt="A draft quotation with Quotation To Customer, the date, Valid Till, the company and three item lines with quantity, rate and amount" width="1440" height="900" loading="lazy"><figcaption><strong>Figure 62.</strong> A draft quotation. At the top the customer, the date and the validity (Valid Till). Below them the lines with quantity, rate and amount. At the top right is the <em>Submit</em> button. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/quotation-quotation-item-row.webp" alt="An opened quotation line with Item Code, Item Name, Description, Quantity, UOM and the buttons Delete, Insert Below, Insert Above and Duplicate" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 63.</strong> A quotation line opened. In the description you put exactly what will be done, for example "pointing rear facade, 120 m²". Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p><strong>Step 2: the sales order.</strong> Open the submitted quotation and choose <em>Create</em> and then <em>Sales Order</em>. Everything is copied over. Fill in a delivery date, add the payment schedule with instalments if needed, and submit the order. Check: can you make a project from the order (<em>Create</em>, <em>Project</em>)? Is the project linked to the customer and the order?</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-order-sales-order-create-actions.webp" alt="A submitted sales order with the status To Deliver and Bill and an expanded Create menu with among other things Delivery Note, Sales Invoice, Material Request, Purchase Order, Project and Payment" width="1055" height="780" loading="lazy"><figcaption><strong>Figure 64.</strong> A submitted sales order with the <em>Create</em> menu. From here you make the invoice, a purchase order or a project. That way everything stays linked together. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-order-sales-order-skip-delivery-note-full.webp" alt="A draft sales order with the Skip Delivery Note tick box at the top right and the Order Type field" width="1303" height="727" loading="lazy"><figcaption><strong>Figure 65.</strong> The <em>Skip Delivery Note</em> tick box on an order: with it you skip the delivery note for this one order. With the selling settings you arrange it for all orders at once. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p><strong>Step 3: the invoice.</strong> In the order choose <em>Create</em> and then <em>Sales Invoice</em>. Check: does the invoice get a number from the right series (VF-2026-...)? Is the VAT 21%? Is the due date 30 days later? Is the project on the invoice? Submit the invoice. Then open the <em>General Ledger</em> report and filter on the invoice number. You should see three postings: receivables € 12,100 debit, revenue € 10,000 credit and VAT payable € 2,100 credit. If that is right, your chart of accounts, VAT template and default accounts work together.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-02-customer-and-dates.webp" alt="A draft sales invoice with the outlined fields Customer, Posting Date and Payment Due Date" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 66.</strong> A sales invoice. The outlined fields are what you check in the test: the customer, the invoice date and the due date, which comes from the payment terms. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/general-ledger-nova-industries-general-ledger-voucher-postin.webp" alt="The General Ledger report with an outlined table of postings with per line the date, the account, debit, credit, balance and the type and number of the source document" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 67.</strong> The general ledger (General Ledger). Every invoice produces several lines: receivables, revenue and VAT. Filter on the invoice number to see only your test invoice. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p><strong>Step 4: the payment.</strong> In the submitted invoice choose <em>Create</em> and then <em>Payment</em>. ERPNext makes a payment (Payment Entry) for the outstanding amount. Choose the bank account, fill in the date and submit the payment. Check: is the invoice now <em>Paid</em>? Is the receivables balance for this customer zero? Is the amount in the bank account? In practice payments will later come in through the bank statement and you match them; for the test you do it by hand.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-08-create-payment.webp" alt="A sales invoice with the status Overdue and an expanded Create menu in which Payment is outlined, with below it among other things Return / Credit Note" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 68.</strong> From a submitted invoice you make the payment with <em>Create</em> and <em>Payment</em>. The credit note (Return / Credit Note) is in the same menu. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/payment-entry-payments-04-payment-entry-party-amount.webp" alt="A submitted payment with Payment Type Receive, the date, the company, the party and the amount paid" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 69.</strong> A received payment (Payment Type <em>Receive</em>). The party is the customer, the amount is the outstanding amount of the invoice. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <p>Did something go wrong? That is good news: that is why you test. Find out where it went wrong (an account, a template, a setting), fix it, cancel the test documents and run the chain again. Write in your set-up log what you changed. Later, run the same test again as a different user, for example as Ahmed from administration, so that you immediately see whether the permissions are right.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Instalment invoices and extra work</h3>
+    <p>In construction you rarely invoice everything at once. With a fixed contract sum you make a payment schedule on the sales order with the instalments. When an instalment is due, you make an invoice from the order and keep only the part for that instalment. ERPNext keeps track on the order of which percentage has already been invoiced. Extra work, something the client asks for in addition during construction, you record as a new line on the order (with <em>Update Items</em>) or as a separate order that refers to the same project. Reduced work works the same way, with a negative amount or a credit note. Agree one way of working with the accounts department and stick to it consistently; two ways mixed together make the post-calculation unreadable.</p>
+  </section>
+
+  <h3>27. The purchasing chain</h3>
+  <p>The <strong>purchasing chain</strong> is the mirror image of the sales chain. A work planner requests material (Material Request). The buyer turns it into a purchase order (Purchase Order) and sends it to the supplier. When the material arrives, you make a receipt (Purchase Receipt). Then comes the supplier's purchase invoice (Purchase Invoice), and finally the payment. Every step refers to the project, so that the costs go into the post-calculation.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/inkoopketen.svg" alt="Five boxes from material request, purchase order, receipt, purchase invoice to payment, of which material request and receipt are dotted as optional, with arrows to project Renovatie Kade 12" width="1200" height="460" loading="lazy"><figcaption><strong>Figure 70.</strong> The purchasing chain. The dotted steps are optional. Many small construction companies work only with a purchase order and a purchase invoice, both linked to the project.</figcaption></figure>
+  <p>Not every client needs all the steps. A small construction company often orders by phone and only sees the supplier again on the invoice. Then you only set up the purchase invoice, with the project on it. A larger company wants purchase orders, so that it can see what still has to be delivered and what has already been committed. Discuss this with the client and record it. Then test the chain just like the sales chain: a purchase order for 200 sand-lime blocks, a purchase invoice, a payment, and check the postings and the costs on the project.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/purchase-order-buying-purchase-order-overview.webp" alt="A purchase order with the status To Receive and Bill, the outlined fields Supplier and Required By, the outlined warehouse and one item line of 200 pieces" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 71.</strong> A purchase order. The supplier, the desired delivery date (Required By) and the item lines. The status <em>To Receive and Bill</em> means: still to be received and still to be invoiced. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/purchase-invoice-purchase-payables-02-supplier-bill-and-date.webp" alt="A purchase invoice with the outlined fields Supplier, Due Date, Supplier Invoice No and Supplier Invoice Date" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 72.</strong> A purchase invoice. Always copy the supplier's invoice number and invoice date (Supplier Invoice No and Date). With them you can find the paper invoice again. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+
+  <h3>28. A print format with your own logo</h3>
+  <p>The quotation and the invoice are the documents the outside world sees of the client. They must look professional and contain all the legally required details. In ERPNext the layout consists of two parts. The <strong>letter head</strong> (Letter Head) is the heading at the top: logo, name, address, Chamber of Commerce and VAT number. The <strong>print format</strong> (Print Format) decides the rest: which fields go where on the page.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/factuur-opmaak.svg" alt="An invoice from Bouwbedrijf Rijnmond with highlighted the letter head with logo and address, the print format with invoice number, lines, VAT and total, and the footer, with explanations at the side" width="1200" height="660" loading="lazy"><figcaption><strong>Figure 73.</strong> The structure of an invoice. You make the letter head (top) once. The print format (middle) decides the content. You only see the footer at the bottom in the PDF, not in the preview on screen.</figcaption></figure>
+  <p><strong>Making the letter head.</strong> Type "Letter Head" in the search bar and choose <em>New</em>. Give it a name, for example "Rijnmond". Choose whether the letter head is based on an image or on HTML. The simplest route is an image: add the logo as a file (a PNG with a transparent background works best). If you want the address and the numbers next to the logo as well, choose HTML and put them in a simple table. Tick <em>Default Letter Head</em>, so that the letter head goes on all documents. Also fill in the footer (Footer) with, for example, the IBAN and the general terms and conditions.</p>
+  <p><strong>Adjusting the print format.</strong> ERPNext has a standard print format for each document. That is often good enough already. If you want to change something, open the <strong>Print Format Builder</strong>. Choose the document, for example Sales Invoice, and make a new format "Rijnmond factuur" (Rijnmond invoice). You drag fields from the left onto the page and back again. For the invoice, add the project and the text "btw verlegd" if it applies. Then set the new format as the default for that document.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/print-format-builder-print-format-builder-1.webp" alt="The print preview of a sales order with the choice Standard, the language English, the Letter Head tick box and the buttons Print, Settings, Customize, Full Page and PDF" width="1175" height="530" loading="lazy"><figcaption><strong>Figure 74.</strong> The print preview of a document. At the top you choose the print format, the language and whether the letter head should be on it. With <em>Customize</em> you get to the Print Format Builder, with <em>PDF</em> you get the PDF. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/print-format-builder-print-format-builder-edit.webp" alt="The start screen of the Print Format Builder with the choice to edit an existing format or make a new format for a document type" width="1170" height="582" loading="lazy"><figcaption><strong>Figure 75.</strong> The start screen of the Print Format Builder. Do not edit the standard format, but make a new format. Then the original stays intact with updates. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/print-format-builder-print-format-builder-screen.webp" alt="The Print Format Builder with a list of fields to drag on the left and on the right the page with a heading and blocks of fields in two columns" width="1170" height="588" loading="lazy"><figcaption><strong>Figure 76.</strong> The Print Format Builder itself. The fields on the left, the page on the right. Drag a field to where you want it, or back to remove it. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+  <div class="cu-warn"><strong>Note</strong> In the Netherlands an invoice must contain, among other things: a unique number, the invoice date, the name and address of both parties, the supplier's VAT number (and with reverse-charge VAT also the customer's), a description of the work, the amounts per VAT rate and the VAT amount. Have the accounts department or the accountant check a test invoice before you go live.</div>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>A print format in HTML</h3>
+    <p>The Print Format Builder is limited. If a client wants an invoice that looks exactly like his old house style, you make a print format of the type <em>Custom HTML</em>. You then write HTML and CSS yourself, and get the data from the document with the template language Jinja, for example <code>{{ doc.customer_name }}</code> or a loop over <code>doc.items</code>. This is exactly the kind of work Claude is good at, as you saw on days 12 and 16: give Claude the old invoice example as an image and ask for a Jinja template for ERPNext. Then test it with a real test invoice, also with a long description and with ten lines, so that you see whether the page flows on neatly. There is also a separate Frappe app for designing print formats visually; check whether it fits the client's version.</p>
+  </section>
+
+  <h3>29. Workspaces and reports</h3>
+  <p>Finally you make the system pleasant for the people who use it every day. A <strong>workspace</strong> (Workspace) is a page in the sidebar with key figures, shortcuts and links to lists and reports. ERPNext has a standard workspace for each module. You can adjust it with the <em>Edit</em> button, or make your own workspace. Make one workspace per role with only what that role needs every day.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/workspace-rijnmond.svg" alt="A workspace Rijnmond Projecten with three key figures: 9 open projects, 312 hours this week and 184,200 euros outstanding with debtors, four shortcuts and six reports" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 77.</strong> A workspace of your own for Rijnmond's project managers. At the top three key figures, then shortcuts for the daily work, and at the bottom the reports they open often.</figcaption></figure>
+  <p>A workspace contains four kinds of blocks. <strong>Number cards</strong> show one number, such as the number of open projects. <strong>Charts</strong> show a trend. <strong>Shortcuts</strong> open a list or a new document in one click. <strong>Link cards</strong> are short lists of links to master data and reports. In figure 78 you see the standard Projects workspace with all those blocks.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-imagec3fe96.webp" alt="The Projects workspace with a Completed Projects chart, three number cards Open Projects, Non Completed Tasks and Working Hours, shortcuts to Task, Project, Timesheet and Dashboard, and link cards with reports" width="1024" height="630" loading="lazy"><figcaption><strong>Figure 78.</strong> The standard Projects workspace: a chart, three number cards, shortcuts and link cards with master data and reports. A good starting point for the project managers' workspace. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>Then the <strong>reports</strong>. ERPNext has hundreds, but a construction company uses only a handful every week. For the accounts department: the general ledger (General Ledger), the trial balance (Trial Balance), the receivables and payables overviews (Accounts Receivable and Accounts Payable) and the profit and loss account (Profit and Loss Statement). For the project managers: the project overview, the hours per project and the invoicing of timesheets. Put those reports in the right workspaces, and show the users how to filter, for example by company, period or project.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/general-ledger-nova-industries-general-ledger-filters.webp" alt="The General Ledger report with the company filter outlined at the top and next to it filters for period, account and document number" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 79.</strong> A report with filters at the top: company, period, account and document. With <em>Actions</em> at the top right you export it to Excel or put it in a workspace. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-order-sales-order-list-statuses-full.webp" alt="The list of sales orders with the status of each order, such as To Deliver and Bill, Draft and Completed, and bars for the percentage delivered and invoiced" width="1393" height="780" loading="lazy"><figcaption><strong>Figure 80.</strong> A list is a report too. Here you see for each sales order the status and how much has already been delivered and invoiced. Filters you use often you save with <em>Saved Filters</em>. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  </div>
+</article>
+
+<article class="cu-lesson" id="les-5" data-readable>
+  <h2><span class="cu-num">Part 5</span> Migrating the old accounts and going live</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "decide which data you migrate and what goes to the archive",
+      "import records with Data Import and a template",
+      "migrate open items and the opening balance and check them in layers",
+      "plan a go-live with a runbook and aftercare"
+    ],
+    "weten": [
+      "migration",
+      "Data Import",
+      "template",
+      "trial import",
+      "open item",
+      "Opening Invoice Creation Tool",
+      "opening journal entry",
+      "temporary opening account",
+      "runbook",
+      "freezing"
+    ],
+    "opdracht": "step 4: ten customers via Data Import",
+    "check": [
+      {
+        "vraag": "Why do you migrate open invoices one by one and not as one amount per customer?",
+        "keuzes": {
+          "a": "Because ERPNext cannot store totals",
+          "b": "Because that is quicker",
+          "c": "Because the customer pays per invoice, and you must be able to see which invoice is late",
+          "d": "Because the accountant does not want to see totals"
+        },
+        "juist": "c",
+        "uitleg": "With one total amount nobody knows which invoice is late or which invoice a payment belongs to."
+      },
+      {
+        "vraag": "In your customer template the customer type says ‘BV’. What happens?",
+        "keuzes": {
+          "a": "ERPNext rejects the value, because only Company or Individual is allowed",
+          "b": "ERPNext turns it into Company itself",
+          "c": "ERPNext skips the field and imports the rest",
+          "d": "ERPNext creates a new option BV"
+        },
+        "juist": "a",
+        "uitleg": "ERPNext is strict: a value must fit exactly what the field expects. You fix mistakes like this while cleaning up."
+      },
+      {
+        "vraag": "Why do you check the open items per customer or supplier before you look at the trial balance?",
+        "keuzes": {
+          "a": "Because the trial balance only exists after the go-live",
+          "b": "Because the open items are quicker to check",
+          "c": "Because the accountant wants it that way",
+          "d": "Because a trial balance that adds up can hide mistakes per customer that cancel each other out"
+        },
+        "juist": "d",
+        "uitleg": "Two customers each with a wrong amount can together come out exactly right. Per customer or supplier you do see those mistakes."
+      },
+      {
+        "vraag": "What does freezing the old package mean?",
+        "keuzes": {
+          "a": "The old package is deleted straight away",
+          "b": "From that moment nobody posts anything with a date before the start date",
+          "c": "All the data is put on a USB stick",
+          "d": "All users get a new password"
+        },
+        "juist": "b",
+        "uitleg": "After that you export the final position. The old package stays read-only for a while."
+      }
+    ]
+  } -->
+
+  <h3>30. What you migrate, and what not</h3>
+  <p>ERPNext is ready. Now Rijnmond's accounts must go into it. That is called a <strong>migration</strong>: moving data from the old system to the new one. The biggest mistake beginners make is wanting to take everything along. Twenty years of invoices, all the quotations that never came to anything, every journal entry. That takes weeks, produces mistakes and nobody gets anything out of it. A good migration lays down a <strong>clean starting position</strong> and keeps the history separately.</p>
+  <p>For every type of data ask one question: does anyone need this after the start date to carry on working? The active customers and suppliers: yes, because you are going to invoice and pay them. The open invoices: yes, because they will still be paid. The balances of the bank, the loans and the equity: yes, because the balance sheet must carry on. The current projects: yes, because work is still being done on them. A paid invoice from 2019: no. It stays in the archive.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/migratie-wat-mee.svg" alt="On the left what goes along with ticks: master data, open items, opening balance, current projects and stock; on the right, dotted, what goes to the archive: paid invoices, old quotations and orders, closed projects, old journal entries and inactive contacts" width="1200" height="574" loading="lazy"><figcaption><strong>Figure 81.</strong> What goes along and what does not. On the left the clean starting position in ERPNext, on the right the archive: a complete export of the old package that you keep for seven years.</figcaption></figure>
+  <p>For Rijnmond that means: of the 1,400 contacts in the old package about 500 go along, namely the contacts that were active in the last three years. The 38 open sales invoices and 61 open purchase invoices go along, invoice by invoice. The 9 current projects go along, with their budget and what has already been invoiced. Everything else is exported in full and kept, because in the Netherlands there is a fiscal obligation to keep records for seven years. The old package also stays read-only for a while, for questions from the accountant.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext-inrichten/docs-migratie.webp" alt="The Accounting Migration Overview page in the ERPNext documentation, with the Migration and Opening Balances menu on the left and the steps of the migration process on the right" width="990" height="900" loading="lazy"><figcaption><strong>Figure 82.</strong> The ERPNext documentation has a whole chapter on migration. On the right you see the steps: choosing what you take along, exporting, cleaning up, setting up, importing, checking and approving. That is exactly the route of this part. Source: docs.frappe.io</figcaption></figure>
+  <div class="cu-tip"><strong>Tip</strong> Clean up the data <em>before</em> you import it, not afterwards. Duplicate customers, old addresses, suppliers without a VAT number: in a spreadsheet you fix that in an hour, in ERPNext it takes days. Ask the client's accounts department to help; they know their contacts best.</div>
+
+  <h3>31. Data Import with a template</h3>
+  <p>You do not type over five hundred customers by hand. For that ERPNext has <strong>Data Import</strong>: a tool to load records in one go from a CSV or Excel file. On day 8 you learned what a CSV file is: a table as plain text, with a comma or semicolon between the columns. Data Import works with a <strong>template</strong>: an empty file with exactly the columns ERPNext expects.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/dataimport-stappen.svg" alt="Six numbered steps: new import, download template, fill in, upload, fix warnings and start import with an import log" width="1200" height="506" loading="lazy"><figcaption><strong>Figure 83.</strong> Data Import in six steps. Step 5 is the most important: ERPNext shows what is wrong before anything is saved. You fix the mistakes in your file and upload again.</figcaption></figure>
+  <p>This is how it works. Type "Data Import" in the search bar and make a new import. Choose the type of document (for example Customer) and as the import type <em>Insert New Records</em>. Save. Then click <em>Download Template</em>. You choose which columns you want; the required columns are already ticked and have a red asterisk. Choose Excel or CSV as the file type and download the template. If you have already made a few customers by hand, you can also download an example with five existing records. Then you see straight away how ERPNext expects the fields.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext-inrichten/docs-data-import.webp" alt="The Data Import page in the ERPNext documentation with the explanation that you can import records from CSV or Excel files, and on the right the sections Download Template, Importing a Template and Validations and Errors" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 84.</strong> The Data Import manual. On the right you see the topics in order: downloading the template, importing, solving errors, and updating records. Read this page once all the way through before you import at a client. Source: docs.frappe.io</figcaption></figure>
+  <p>Then you fill the template with your cleaned-up data and upload it (<em>Attach</em>). ERPNext reads the file and shows a <strong>preview</strong> and a list of <strong>warnings</strong>, per row or per column. Only when there are no more warnings do you click <em>Start Import</em>. ERPNext then makes a record for each row and writes in the <strong>import log</strong> whether it succeeded. If a row fails, the reason is given. You fix those rows and import them again.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>The order of importing</h3>
+    <p>The order of the references also applies when importing. First import what refers to nothing, and then what refers to it. For Rijnmond: first customer groups, supplier groups and item groups; then customers, suppliers and items; then addresses and contact persons (in ERPNext these are separate types of document, which refer to the customer or supplier with a link); then item prices; and only after that projects and open items. If you import addresses before the customers exist, you get an error message for every row that the customer cannot be found. With large imports, also tick the option not to send emails, so that five hundred customers do not suddenly get a welcome email.</p>
+  </section>
+
+  <h3>32. Filling in the template</h3>
+  <p>Filling in the template is precise work. ERPNext is strict: a value must fit exactly what the field expects. In a choice field, such as the customer type, only <em>Company</em> or <em>Individual</em> may appear; "bedrijf" (company) or "BV" is rejected. In a link field, such as the customer group, the value must be exactly the same as an existing customer group, with the same capital letters. A date must be in the right format. In figure 85 you see a small example with two typical mistakes.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/sjabloon-klanten.svg" alt="A spreadsheet with the columns ID, Customer Name, Customer Type, Customer Group, Territory and Tax ID and five customers, where in row 4 the customer type bedrijf is marked red and in row 5 the duplicate customer Gemeente Schiedam" width="1200" height="506" loading="lazy"><figcaption><strong>Figure 85.</strong> A customer template with five rows. Row 4 has an invalid choice, row 5 is a duplicate customer. You catch both mistakes while cleaning up, not only in ERPNext.</figcaption></figure>
+  <p>A few fixed rules make it easier. Leave the ID column empty for new records; ERPNext assigns a number itself. Do not change the column names in the first row, otherwise ERPNext does not recognise them (you can then link them by hand with <em>Map Columns</em>, but that is extra work). Keep every file you import, with a date in the name, in a fixed folder. That way you can always look back at what you loaded. And start small: first import ten lines, see whether it goes well, and only then the rest.</p>
+  <div class="cu-warn"><strong>Note</strong> An import file with customer data contains personal data: names, addresses, phone numbers. Treat it as you learned on day 9. Do not put it in your own email or on a USB stick, but in a protected project folder, and delete your own copies after the go-live.</div>
+
+  <h3>33. The trial import</h3>
+  <p>The first time you import, it never goes completely right. That is normal. That is why you first do a <strong>trial import</strong> in the test environment, with the complete data. You export from the old package, clean up, import into the test environment and check. If something is wrong, you fix the source or your import file and do a new round. Expect two to three rounds.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/proefimport-lus.svg" alt="A cycle of four steps: exporting from the old package, cleaning up, importing into the trial environment and checking, with in the middle the question whether everything matches the old package" width="1200" height="544" loading="lazy"><figcaption><strong>Figure 86.</strong> The trial import as a cycle. Only when the check is completely right do you step out of the loop and plan the real migration.</figcaption></figure>
+  <p>Keep a short report of each round: which files, how many rows, how many mistakes, what you fixed. In the last round you let the client's accounts department look along. They recognise mistakes you do not see, such as a customer that has in fact not existed for years or a supplier that appears twice under a slightly different name. The trial import is also a good dress rehearsal: afterwards you know how long each step takes, and you need that for the go-live runbook.</p>
+
+  <h3>34. Open items and the opening balance</h3>
+  <p>The master data are the easy part. The difficult part is the accounts: how do you make sure ERPNext has exactly the same position on the start date as the old package had the evening before? For that you use the <strong>trial balance</strong> (Trial Balance) of the old package on the day before the start date. That list of balances per account must come back in ERPNext. You do that with three kinds of opening entries, as in figure 87.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/beginbalans.svg" alt="On the left the trial balance of the old package at 31 March with bank, receivables, equipment, payables, loan and equity, with arrows to three opening entries: open sales invoices, open purchase invoices and a journal entry for the other balances, which together come to zero through the temporary opening account" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 87.</strong> Rijnmond's opening balance on 1 April. The receivables and payables come in invoice by invoice, the rest with one journal entry. If everything is right, the temporary opening account is at zero afterwards.</figcaption></figure>
+  <p><strong>Open sales and purchase invoices</strong> you migrate with the <strong>Opening Invoice Creation Tool</strong>. For each unpaid invoice you enter the customer or supplier, the old invoice number, the invoice date, the due date and the outstanding amount, or you import them. Why per invoice and not as one amount? Because the customer will pay per invoice. If you only migrate "Woningstichting Maasoever owes us € 48,000", nobody knows which invoice is late or which invoice a payment of € 12,000 belongs to.</p>
+  <p><strong>All other balances</strong>, such as the bank, the equipment, the loan and the equity, you migrate with one <strong>opening journal entry</strong>: a journal entry (Journal Entry) on the start date with the <em>Is Opening</em> tick box set to Yes. One line per account, with the balance on the debit or credit side. You do not include the receivables and payables here, because they have already come in through the open invoices. Otherwise you count them twice.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext-inrichten/docs-opening-invoice.webp" alt="The Opening Invoice Creation Tool page in the ERPNext documentation with an example of a customer who still has three open invoices, and a table showing which tool you use for which kind of data" width="990" height="900" loading="lazy"><figcaption><strong>Figure 88.</strong> The manual for the Opening Invoice Creation Tool. The example explains exactly why you migrate per invoice. At the bottom is a table of which tool goes with which kind of data. Source: docs.frappe.io</figcaption></figure>
+  <p>During this work ERPNext uses a <strong>temporary opening account</strong> (Temporary Opening). Every opening entry runs half through it. When you have posted everything and everything is right, that account is exactly at zero. If there is still an amount on it, something is missing or something has been posted twice. So that account is your first check. Then have the accountant put the trial balance in ERPNext next to that of the old package and sign it off.</p>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Current projects and work in progress</h3>
+    <p>For a construction company current projects are the hardest part of the migration. A project of a million that is half finished has already incurred costs, already invoiced instalments and still has budget to go. How do you migrate that? A workable approach: create the project with the original contract sum in a sales order, with a payment schedule in which the instalments already invoiced are shown as invoiced (for example through the open invoices or a note). Put the costs so far as <strong>estimated costs</strong> or in a note on the project, so that the post-calculation counts on from the start date. The balance of work in progress on the balance sheet you include in the opening journal entry. Always discuss this approach with the accountant, because work in progress directly affects the profit for the year.</p>
+  </section>
+
+  <h3>35. Checking in layers</h3>
+  <p>A successful import only means that ERPNext has accepted the rows. It does not yet mean that the accounts are right. That is why you check in <strong>layers</strong>, from the bottom up, as in figure 89. First the counts: are there just as many customers, suppliers and items in ERPNext as in your cleaned-up file? Then the open items: does the receivables overview give exactly the same per customer and in total as the old package? The same for the payables.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/controle-lagen.svg" alt="Four layers as a staircase from bottom to top: counts, open items, trial balance and test postings, each with a short explanation" width="1200" height="554" loading="lazy"><figcaption><strong>Figure 89.</strong> Checking in four layers. A trial balance that adds up can hide mistakes per customer: two customers each with a wrong amount that cancel each other out. That is why you check the open items per customer or supplier before the trial balance.</figcaption></figure>
+  <p>Then the trial balance: every account in ERPNext on the start date must be equal to the old package on the evening before. Not roughly, but to the cent. Finally you do <strong>test postings</strong>: a new invoice, a payment on a migrated invoice, a timesheet on a migrated project. If all that works, the client can really carry on. For these checks use the reports you put in the workspaces in part 4.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-01-sales-invoice-list.webp" alt="The list of sales invoices with for each invoice the customer, the status such as Draft, Unpaid, Overdue and Paid, the date, the due date and the total amount" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 90.</strong> The list of sales invoices with their status. After the migration you filter here on <em>Unpaid</em> and <em>Overdue</em>, and compare the number and the total with the list of open items from the old package. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+
+  <h3>36. The go-live</h3>
+  <p>The <strong>go-live</strong> is the moment when the client stops with the old package and starts with ERPNext. You plan it carefully, with a <strong>runbook</strong>: a list of every step, who does it, when, and how you check that it succeeded. In figure 91 you see the timeline for Rijnmond, with the start date 1 April.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/livegang-tijdlijn.svg" alt="A timeline with six moments: three weeks before trial migration, one week before training, 31 March freezing, 1 to 3 April final import, 3 April check and go, and May aftercare" width="1200" height="424" loading="lazy"><figcaption><strong>Figure 91.</strong> From trial migration to go-live. The most important moment is the check on 3 April: only when the trial balance is right and the accountant signs is ERPNext the real system.</figcaption></figure>
+  <p>The steps are always the same. A few weeks beforehand you do the last trial migration and have the accounts department check it. In the week before, you train the key users and then the other employees. On the last day in the old package you <strong>freeze</strong> it: from that moment nobody posts anything with a date before the start date. Once the accounts for March are finished, you export the final position. Make a backup in ERPNext before you start. Then you do the <strong>final import</strong>: the new and changed master data, the open items and the opening balance.</p>
+  <p>Then comes the <strong>check</strong>, in the four layers of figure 89. If everything is right, the accountant or the person responsible for finance signs off, and from that moment ERPNext is the real system. If it is not right, the go-live is postponed. That feels like a setback, but starting a week later is much better than starting with accounts that are not right. A mistake in the opening balance haunts the client all year.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/nazorg-lijst.svg" alt="Five lines with tick boxes: week 1 old package read-only, weeks 1 to 4 being easy to reach, quarter first VAT return, after a month evaluation, and every autumn creating a new fiscal year" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 92.</strong> The aftercare after the go-live. Many consultants forget the bottom line: without a new fiscal year the client cannot invoice in January.</figcaption></figure>
+  <p>After the go-live the <strong>aftercare</strong> begins. The old package stays read-only. You are easy to reach for questions in the first weeks, you go through the first VAT return together with the accounts department, and after a month you hold an evaluation: what went well, what can be better, what still needs to be set up. Also put the fixed jobs on a list, such as creating the new fiscal year every autumn. Tomorrow, on day 19, you see how all of this comes together in the SuperCloud, with the storage, the hosting and the management around it.</p>
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>From trial environment to production</h3>
+    <p>How does the set-up of the test environment get into the production environment? There are two ways. The first: you make a copy of the test environment (restoring a backup on a new site) and then delete all the test transactions. For that, ERPNext has a function on the company form to delete a company's transactions, while the master data and settings stay in place. The second: you set up the production environment again, step by step according to your set-up log, and import the master data again. The first is quicker, the second is cleaner. Choose together with the client, and in any case test the sales chain once more in the production environment before the final import begins. Never delete test documents in a production environment that already contains real postings.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Assignment</span> Set up a fictitious construction company</h2>
+  <p class="cu-time">About 3 hours</p>
+  <p>Today you do yourself what Rijnmond needs, but for a construction company you make up yourself. Give it a name, a town and an abbreviation, for example "Bouwbedrijf Lekdijk B.V." from Nieuwegein, abbreviation LD (B.V. is the Dutch private limited company). You work in your own trial environment. You hand in a short report with screenshots, so that your supervisor can see that everything works.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erpnext-inrichten/opdracht-proefbedrijf.svg" alt="Eight numbered cards: company, users, customers, items, project, sales chain, print format and report, each with a short description" width="1200" height="506" loading="lazy"><figcaption><strong>Figure 93.</strong> The eight parts of the assignment. Work through them in this order; it is the same order as the lesson.</figcaption></figure>
+  <div class="cu-task"><strong>Do it yourself</strong>
+    <p>First choose your trial environment. <strong>Option A</strong> (recommended): create a free trial site through frappe.io/erpnext, with <em>Start free trial</em>. <strong>Option B</strong>: install ERPNext locally with Docker following the expert block in part 1. In both cases use only made-up data. Take screenshots for your report as you work.</p>
+    <ol>
+      <li><strong>Environment and wizard.</strong> Create your trial site, turn on two-factor authentication on your account and go through the setup wizard: the Netherlands, EUR, time zone Europe/Amsterdam, your company name, an abbreviation of two or three letters, fiscal year from 1 January.</li>
+      <li><strong>Company and accounts.</strong> Fill in a made-up VAT number, address and Chamber of Commerce (KvK) number for the company. Create the next fiscal year. Make three cost centres (for example New build, Renovation and General). Make the VAT templates 21%, 9%, 0% and reverse-charge VAT on the sales side, and set 21% as the default. Make a payment term of 30 days.</li>
+      <li><strong>Three users with roles.</strong> Make three role profiles (Management, Administration and Project manager) with suitable roles. Make three users with made-up names and email addresses on a domain you do not really own, for example <em>@example.test</em>, and give each a profile. For the project manager, also make an employee (Employee) and link it to his user.</li>
+      <li><strong>Ten customers via Data Import.</strong> First make the customer groups Client, Government and Private individual. Through Data Import download the template for Customer, fill in ten made-up customers (with name, type, group and territory) and import them. In the first attempt deliberately put in one mistake, for example an invalid customer type, and take a screenshot of the warning. Fix it and import again.</li>
+      <li><strong>Five items.</strong> Make the item groups Hours, Materials and Instalments. Make five items: two kinds of hours (for example site work and work planning), two materials and one instalment. Switch off <em>Maintain Stock</em>. Give each item a selling price in Standard Selling.</li>
+      <li><strong>Project with tasks and timesheet.</strong> Make the activity types Site work and Work planning with a cost rate and a billing rate per hour. Make a project for one of your customers with at least three tasks, with start and end date. As the project manager, write a timesheet with at least two lines on the project and a task, and submit it. Check on the project that the costs have been added up.</li>
+      <li><strong>One complete sales chain.</strong> In the selling settings set the delivery note to not required. Make a quotation for a customer, turn it into a sales order, make a sales invoice from that and post a payment. After the invoice, check the three postings in the general ledger (receivables, revenue, VAT) and after the payment that the invoice is <em>Paid</em>.</li>
+      <li><strong>Print format with logo.</strong> Make a simple logo (a drawing, or a logo you have Claude make as an SVG and save as a PNG). Make a letter head with that logo and your company details, set it as the default, and use the Print Format Builder to make your own invoice format that also shows the project. Make a PDF of your test invoice.</li>
+      <li><strong>Report.</strong> Write a report of one to two pages: which choices you made and why (your set-up log), what went wrong and how you solved it, and the PDF of your invoice. Add the screenshots. Send it to your supervisor.</li>
+    </ol>
+  </div>
+  <div class="cu-check" data-check="consultant-erpnext-inrichten">
+    <label><input type="checkbox"><span>I have my own trial environment (trial site or local) and my account has two-factor authentication.</span></label>
+    <label><input type="checkbox"><span>The setup wizard has been completed with the Netherlands, EUR, the right time zone and my own abbreviation.</span></label>
+    <label><input type="checkbox"><span>The company has a VAT number, address and Chamber of Commerce number, and the next fiscal year already exists.</span></label>
+    <label><input type="checkbox"><span>There are three cost centres under the main cost centre.</span></label>
+    <label><input type="checkbox"><span>The VAT templates 21%, 9%, 0% and reverse-charge VAT exist, and 21% is the default.</span></label>
+    <label><input type="checkbox"><span>There is a payment term of 30 days.</span></label>
+    <label><input type="checkbox"><span>There are three users each with their own role profile, and the project manager is also linked as an employee.</span></label>
+    <label><input type="checkbox"><span>I have checked with Impersonate or by logging in that the project manager cannot cancel an invoice.</span></label>
+    <label><input type="checkbox"><span>Ten customers have been imported via Data Import, and I have a screenshot of a warning and the import log.</span></label>
+    <label><input type="checkbox"><span>There are five items in three item groups, without stock, with a selling price.</span></label>
+    <label><input type="checkbox"><span>There is a project with at least three tasks, and a submitted timesheet whose costs are on the project.</span></label>
+    <label><input type="checkbox"><span>I have made a quotation, sales order, sales invoice and payment that are linked to each other.</span></label>
+    <label><input type="checkbox"><span>I have checked the invoice's postings in the general ledger, and the invoice is Paid.</span></label>
+    <label><input type="checkbox"><span>My invoice has a letter head with a logo and its own print format, and I have a PDF of it.</span></label>
+    <label><input type="checkbox"><span>I have used only made-up data, no real customer or personal data.</span></label>
+    <label><input type="checkbox"><span>My report with choices, problems and screenshots has been sent to my supervisor.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Extra: a trial migration</h3>
+    <p>Want to go further? Make up a small set of old accounts for your construction company in a spreadsheet: five suppliers, three open sales invoices, two open purchase invoices and a trial balance with bank, equity and a loan that together come to zero. Migrate them with Data Import, the Opening Invoice Creation Tool and an opening journal entry with start date 1 April. Then check in the four layers: counts, open items, trial balance and a test payment on a migrated invoice. Is the temporary opening account at zero? In your report, write a one-page runbook for the go-live of your company.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Terms</span> Glossary</h2>
+  <dl class="cu-terms">
+    <dt>Trial environment</dt><dd>An ERPNext site for practising and testing, without real client data.</dd>
+    <dt>Site</dt><dd>One complete ERPNext installation with its own database, web address and users.</dd>
+    <dt>Frappe Cloud</dt><dd>The hosting service of Frappe, the company behind ERPNext. There you can request a trial site.</dd>
+    <dt>Docker</dt><dd>A program that runs software in closed-off containers, so that you can start ERPNext locally.</dd>
+    <dt>Setup wizard</dt><dd>The series of screens when you log in for the first time: language, region, user and organisation.</dd>
+    <dt>Company</dt><dd>The organisation that all accounts, cost centres and documents belong to. Has a fixed abbreviation.</dd>
+    <dt>Fiscal year (Fiscal Year)</dt><dd>The period covered by the annual financial statements, usually the calendar year.</dd>
+    <dt>Chart of accounts (Chart of Accounts)</dt><dd>The tree of all general ledger accounts of a company.</dd>
+    <dt>Cost centre (Cost Center)</dt><dd>A part of the company over which you divide revenue and costs, such as a branch or department.</dd>
+    <dt>VAT template</dt><dd>A fixed setting for a VAT rate: which percentage, on which account.</dd>
+    <dt>Reverse-charge VAT</dt><dd>The arrangement (btw verlegd in Dutch) in which the subcontractor charges no VAT and the main contractor declares the VAT itself.</dd>
+    <dt>Naming series (Naming Series)</dt><dd>The pattern by which documents get their number, such as VF-.YYYY.-.</dd>
+    <dt>Role</dt><dd>A set of permissions on types of documents, such as Sales User or Projects User.</dd>
+    <dt>Role profile (Role Profile)</dt><dd>A fixed set of roles with a name, which you give to a user in one go.</dd>
+    <dt>User permission (User Permission)</dt><dd>A restriction for one user to certain records, for example one project.</dd>
+    <dt>Item</dt><dd>Anything you sell or buy, including hours, subcontracting and instalments.</dd>
+    <dt>Price list (Price List)</dt><dd>A list of prices per item, for selling or buying.</dd>
+    <dt>Activity type (Activity Type)</dt><dd>The kind of work on which hours are booked, with a cost rate and billing rate per hour.</dd>
+    <dt>Timesheet</dt><dd>A document in which an employee records his hours per project, task and activity.</dd>
+    <dt>Submit</dt><dd>Fixing a transaction, so that it counts in the accounts. After that you can only cancel and amend it.</dd>
+    <dt>Letter head (Letter Head)</dt><dd>The heading of quotations and invoices with logo, address and numbers.</dd>
+    <dt>Print format (Print Format)</dt><dd>The layout of a document on paper or in PDF: which fields go where.</dd>
+    <dt>Workspace</dt><dd>A page in the sidebar with key figures, shortcuts and reports.</dd>
+    <dt>Migration</dt><dd>Moving data from an old system to a new system.</dd>
+    <dt>Data Import</dt><dd>The ERPNext tool for loading records in one go from a CSV or Excel file.</dd>
+    <dt>Template</dt><dd>An empty file with exactly the columns Data Import expects.</dd>
+    <dt>Open item</dt><dd>An invoice that has not yet been (fully) paid.</dd>
+    <dt>Opening balance</dt><dd>The balances of all balance sheet accounts on the start date, taken over from the old system.</dd>
+    <dt>Trial balance (Trial Balance)</dt><dd>A report with the balance of every account on a date. Debit and credit are equal in total.</dd>
+    <dt>Go-live</dt><dd>The moment when the client stops with the old system and really starts working with ERPNext.</dd>
+    <dt>Freezing</dt><dd>Agreeing that nothing more is posted in the old system with a date before the start date.</dd>
+  </dl>
+</article>
+<!--examen-->
+<fieldset class="pq-q" data-answer="b">
+  <legend>1. Why do you set up ERPNext in a fixed order, with the company and the chart of accounts first?</legend>
+  <label><input type="radio" name="erpnext-inrichten-1" value="a"><span>Because otherwise the setup wizard does not start</span></label>
+  <label><input type="radio" name="erpnext-inrichten-1" value="b"><span>Because many settings refer to earlier settings, such as a customer to a receivables account</span></label>
+  <label><input type="radio" name="erpnext-inrichten-1" value="c"><span>Because the client asked for it that way in the intake interview</span></label>
+  <label><input type="radio" name="erpnext-inrichten-1" value="d"><span>Because master data may only be entered after the go-live</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>2. What is the biggest drawback of a free trial site on Frappe Cloud compared with a local installation?</legend>
+  <label><input type="radio" name="erpnext-inrichten-2" value="a"><span>You have to install Docker</span></label>
+  <label><input type="radio" name="erpnext-inrichten-2" value="b"><span>It has no setup wizard</span></label>
+  <label><input type="radio" name="erpnext-inrichten-2" value="c"><span>You cannot create users</span></label>
+  <label><input type="radio" name="erpnext-inrichten-2" value="d"><span>The trial period runs out after a while</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>3. What does ERPNext use the company abbreviation, such as BR, for?</legend>
+  <label><input type="radio" name="erpnext-inrichten-3" value="a"><span>It becomes the administrator's password</span></label>
+  <label><input type="radio" name="erpnext-inrichten-3" value="b"><span>It decides the company's currency</span></label>
+  <label><input type="radio" name="erpnext-inrichten-3" value="c"><span>It goes after the name of accounts, cost centres and warehouses</span></label>
+  <label><input type="radio" name="erpnext-inrichten-3" value="d"><span>It is the VAT number in short form</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>4. A client goes live on 1 April. Why do you already create the next fiscal year in the autumn?</legend>
+  <label><input type="radio" name="erpnext-inrichten-4" value="a"><span>Because otherwise you cannot post a document with a date in the new year</span></label>
+  <label><input type="radio" name="erpnext-inrichten-4" value="b"><span>Because the Belastingdienst (the Dutch Tax Administration) asks for it</span></label>
+  <label><input type="radio" name="erpnext-inrichten-4" value="c"><span>Because otherwise the VAT templates disappear</span></label>
+  <label><input type="radio" name="erpnext-inrichten-4" value="d"><span>Because the chart of accounts must be imported again every year</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>5. Who decides which account numbers go into the client's chart of accounts?</legend>
+  <label><input type="radio" name="erpnext-inrichten-5" value="a"><span>The consultant, because he knows ERPNext best</span></label>
+  <label><input type="radio" name="erpnext-inrichten-5" value="b"><span>The client's accountant, together with the accounts department</span></label>
+  <label><input type="radio" name="erpnext-inrichten-5" value="c"><span>The project managers, because they book the most hours</span></label>
+  <label><input type="radio" name="erpnext-inrichten-5" value="d"><span>Nobody: ERPNext always chooses the chart itself</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>6. Rijnmond wants to know whether it earns more on renovation or on new build. What do you set up for that?</legend>
+  <label><input type="radio" name="erpnext-inrichten-6" value="a"><span>A separate company for each branch</span></label>
+  <label><input type="radio" name="erpnext-inrichten-6" value="b"><span>A naming series of its own for each branch</span></label>
+  <label><input type="radio" name="erpnext-inrichten-6" value="c"><span>A cost centre for each project</span></label>
+  <label><input type="radio" name="erpnext-inrichten-6" value="d"><span>A cost centre for each branch, such as New build and Renovation</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>7. Rijnmond hires a pointing company as a subcontractor. What is on the pointing company's invoice to Rijnmond?</legend>
+  <label><input type="radio" name="erpnext-inrichten-7" value="a"><span>No VAT amount, but the text "btw verlegd" (VAT reverse-charged) and Rijnmond's VAT number</span></label>
+  <label><input type="radio" name="erpnext-inrichten-7" value="b"><span>21% VAT, as on every invoice</span></label>
+  <label><input type="radio" name="erpnext-inrichten-7" value="c"><span>9% VAT, because it is labour</span></label>
+  <label><input type="radio" name="erpnext-inrichten-7" value="d"><span>No invoice: subcontractors invoice the client</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>8. An employee leaves the company. What do you do with his user in ERPNext?</legend>
+  <label><input type="radio" name="erpnext-inrichten-8" value="a"><span>Delete it, so that he can no longer log in</span></label>
+  <label><input type="radio" name="erpnext-inrichten-8" value="b"><span>Share the password with his successor</span></label>
+  <label><input type="radio" name="erpnext-inrichten-8" value="c"><span>Untick Enabled, so that it stays visible what he has done</span></label>
+  <label><input type="radio" name="erpnext-inrichten-8" value="d"><span>Nothing, users expire by themselves</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>9. What is the difference between a role permission and a user permission (User Permission)?</legend>
+  <label><input type="radio" name="erpnext-inrichten-9" value="a"><span>There is no difference; they are two names for the same thing</span></label>
+  <label><input type="radio" name="erpnext-inrichten-9" value="b"><span>A role permission says what a role may do with a type of document; a user permission limits one person to certain records</span></label>
+  <label><input type="radio" name="erpnext-inrichten-9" value="c"><span>A role permission applies only to administrators; a user permission to everyone else</span></label>
+  <label><input type="radio" name="erpnext-inrichten-9" value="d"><span>A user permission decides which modules are in the sidebar</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>10. Which setting do you switch off for an item for hours or subcontracting?</legend>
+  <label><input type="radio" name="erpnext-inrichten-10" value="a"><span>Allow Sales</span></label>
+  <label><input type="radio" name="erpnext-inrichten-10" value="b"><span>Item Group</span></label>
+  <label><input type="radio" name="erpnext-inrichten-10" value="c"><span>Default Unit of Measure</span></label>
+  <label><input type="radio" name="erpnext-inrichten-10" value="d"><span>Maintain Stock (keeping stock)</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>11. An activity type has a costing rate of € 48 and a billing rate of € 65. What does that mean?</legend>
+  <label><input type="radio" name="erpnext-inrichten-11" value="a"><span>An hour costs the client € 48, and the employee gets € 65</span></label>
+  <label><input type="radio" name="erpnext-inrichten-11" value="b"><span>The hourly rate rises from € 48 to € 65 in the new fiscal year</span></label>
+  <label><input type="radio" name="erpnext-inrichten-11" value="c"><span>An hour costs the company € 48 and is invoiced to the client on a cost-plus basis for € 65</span></label>
+  <label><input type="radio" name="erpnext-inrichten-11" value="d"><span>€ 48 is the rate without VAT, € 65 with VAT</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>12. You are testing the sales chain. Which postings do you expect in the general ledger after a submitted invoice of € 10,000 plus 21% VAT?</legend>
+  <label><input type="radio" name="erpnext-inrichten-12" value="a"><span>€ 12,100 on receivables, € 10,000 revenue and € 2,100 VAT payable</span></label>
+  <label><input type="radio" name="erpnext-inrichten-12" value="b"><span>Only € 10,000 in the bank</span></label>
+  <label><input type="radio" name="erpnext-inrichten-12" value="c"><span>€ 12,100 revenue and € 2,100 bank</span></label>
+  <label><input type="radio" name="erpnext-inrichten-12" value="d"><span>Nothing yet: postings only arise with the payment</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>13. Why do you usually set up a construction company so that a delivery note (Delivery Note) is not required?</legend>
+  <label><input type="radio" name="erpnext-inrichten-13" value="a"><span>Because delivery notes are not in ERPNext</span></label>
+  <label><input type="radio" name="erpnext-inrichten-13" value="b"><span>Because delivery notes calculate the VAT wrongly</span></label>
+  <label><input type="radio" name="erpnext-inrichten-13" value="c"><span>Because otherwise you cannot make a quotation</span></label>
+  <label><input type="radio" name="erpnext-inrichten-13" value="d"><span>Because a construction company builds on location and does not deliver goods from a warehouse</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>14. What do you migrate to ERPNext in a migration?</legend>
+  <label><input type="radio" name="erpnext-inrichten-14" value="a"><span>All paid invoices from the past seven years</span></label>
+  <label><input type="radio" name="erpnext-inrichten-14" value="b"><span>Active master data, open items invoice by invoice, the opening balance and current projects</span></label>
+  <label><input type="radio" name="erpnext-inrichten-14" value="c"><span>All quotations, including those that never became an assignment</span></label>
+  <label><input type="radio" name="erpnext-inrichten-14" value="d"><span>All contacts, including those that have not been active for years</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>15. You upload a customer template and ERPNext shows warnings. What do you do?</legend>
+  <label><input type="radio" name="erpnext-inrichten-15" value="a"><span>Fix the mistakes in the file (and where needed in the source) and upload again before you start the import</span></label>
+  <label><input type="radio" name="erpnext-inrichten-15" value="b"><span>Click Start Import anyway; you fix the mistakes later in ERPNext</span></label>
+  <label><input type="radio" name="erpnext-inrichten-15" value="c"><span>Translate the column names in the first row into Dutch</span></label>
+  <label><input type="radio" name="erpnext-inrichten-15" value="d"><span>Enter the customers by hand after all</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>16. After posting all the opening entries there is still € 3,400 on the temporary opening account. What does that mean?</legend>
+  <label><input type="radio" name="erpnext-inrichten-16" value="a"><span>That is normal; that account always has a balance</span></label>
+  <label><input type="radio" name="erpnext-inrichten-16" value="b"><span>That is the profit of the first quarter</span></label>
+  <label><input type="radio" name="erpnext-inrichten-16" value="c"><span>An opening entry is missing or something has been posted twice; the go-live waits until the difference is explained</span></label>
+  <label><input type="radio" name="erpnext-inrichten-16" value="d"><span>You post the amount away to equity and go live</span></label>
+</fieldset>
+<div class="ex-open"><label for="erpnext-inrichten-open-1">17. A director of a small construction company says: "Just migrate everything from the old package, then we won't lose anything." Explain in your own words what you advise him, what does and does not go along, and why.</label><textarea id="erpnext-inrichten-open-1" name="erpnext-inrichten-open-1"></textarea></div>
+<div class="ex-open"><label for="erpnext-inrichten-open-2">18. Describe how you test the sales chain from quotation to payment in a trial environment. For each step, say what you check, and how you see in the general ledger that the set-up is right.</label><textarea id="erpnext-inrichten-open-2" name="erpnext-inrichten-open-2"></textarea></div>
+<div class="ex-open"><label for="erpnext-inrichten-open-3">19. During the check on go-live day the receivables overview in ERPNext turns out to be € 2,150 higher than in the old package, while the trial balance is right. How can that be, what do you do, and what do you tell the client about the go-live?</label><textarea id="erpnext-inrichten-open-3" name="erpnext-inrichten-open-3"></textarea></div>

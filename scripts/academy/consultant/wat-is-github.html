@@ -11,6 +11,73 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Waarom versiebeheer, en wat GitHub is</h2>
   <p class="cu-time">Ongeveer 50 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen welk probleem versiebeheer oplost, met een voorbeeld uit de bouw",
+      "het verschil uitleggen tussen Git en GitHub",
+      "uitleggen waarom OpenAEC al zijn software op GitHub heeft",
+      "een GitHub-account veilig instellen met tweestapsverificatie en een ingevuld profiel"
+    ],
+    "weten": [
+      "versiebeheer",
+      "Git",
+      "GitHub",
+      "push en pull",
+      "organisatie",
+      "OpenAEC-Foundation",
+      "tweestapsverificatie (2FA)",
+      "authenticator-app",
+      "herstelcodes",
+      "profiel"
+    ],
+    "opdracht": "stap 1: account en beveiliging",
+    "check": [
+      {
+        "vraag": "Wat is het verschil tussen Git en GitHub?",
+        "keuzes": {
+          "a": "Git is een website, GitHub een programma op je computer",
+          "b": "Git is de betaalde versie van GitHub",
+          "c": "Git houdt de versies bij op je eigen computer, GitHub is de online plek om samen te werken",
+          "d": "Git is alleen voor tekeningen, GitHub voor code"
+        },
+        "juist": "c",
+        "uitleg": "Git is het gereedschap en werkt ook zonder internet. GitHub is de werkplaats waar het team dezelfde bestanden en dezelfde geschiedenis deelt."
+      },
+      {
+        "vraag": "Welke drie dingen weet je zonder versiebeheer vaak niet?",
+        "keuzes": {
+          "a": "Welke versie de laatste is, wat er veranderde, en wie het deed en waarom",
+          "b": "Hoe groot het bestand is, wie het printte en waar het staat",
+          "c": "Welk programma het maakte, wat het kost en wie de licentie heeft",
+          "d": "Hoeveel pagina's het heeft, wie het las en wanneer het verloopt"
+        },
+        "juist": "a",
+        "uitleg": "Versiebeheer houdt elke wijziging bij, met naam, datum en reden. Daardoor is er maar één bestand met de hele geschiedenis erachter."
+      },
+      {
+        "vraag": "Waar bewaar je de herstelcodes van je GitHub-account?",
+        "keuzes": {
+          "a": "Als foto op je telefoon",
+          "b": "In een public repository",
+          "c": "In de beschrijving van je profiel",
+          "d": "In een wachtwoordkluis of uitgeprint in een la"
+        },
+        "juist": "d",
+        "uitleg": "Je hebt de codes nodig als je je telefoon kwijt bent. Staan ze op diezelfde telefoon, dan ben je ze tegelijk kwijt."
+      },
+      {
+        "vraag": "Waarom vult een consultant zijn GitHub-profiel in met naam, foto en beschrijving?",
+        "keuzes": {
+          "a": "Omdat je anders geen repositories kunt lezen",
+          "b": "Omdat de ontwikkelaar dan ziet wie er meldt en de melding serieuzer neemt",
+          "c": "Omdat je e-mailadres dan openbaar wordt",
+          "d": "Omdat GitHub anders geld vraagt"
+        },
+        "juist": "b",
+        "uitleg": "Je profiel is je visitekaartje. Een herkenbaar profiel wordt serieuzer genomen dan een anoniem account. Je e-mailadres kan wel privé blijven."
+      }
+    ]
+  } -->
 
   <h3>1. Waar je vandaag staat</h3>
   <p>De eerste twee weken van de opleiding gingen over de wereld van je klant. In week 1 leerde je hoe de bouw werkt: de partijen, de fasen en de documenten. In week 2 leerde je hoe die partijen samenwerken en hoe computers, bestanden, internet en de cloud werken. Vandaag begint week 3. Deze week leer je het gereedschap kennen waarmee je straks als consultant werkt: GitHub, AI, de bedrijfsvoering van een bouwbedrijf, ERPNext en de OpenAEC-apps.</p>
@@ -76,6 +143,73 @@
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> De repository</h2>
   <p class="cu-time">Ongeveer 50 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen wat een repository is en wat erbij hoort",
+      "het verschil tussen public en private uitleggen",
+      "de README, de licentie en .gitignore van een repository lezen",
+      "in vijf minuten inschatten of een project nog leeft"
+    ],
+    "weten": [
+      "repository (repo)",
+      "public",
+      "private",
+      "README",
+      "Markdown",
+      "licentie",
+      "LGPL-3.0",
+      ".gitignore",
+      "laatste commit",
+      "releases"
+    ],
+    "opdracht": "stap 2 en 3: de organisatie bekijken en twee repositories lezen",
+    "check": [
+      {
+        "vraag": "Wie kan een public repository lezen?",
+        "keuzes": {
+          "a": "Iedereen ter wereld",
+          "b": "Alleen de eigenaar",
+          "c": "Alleen mensen die de eigenaar uitnodigt",
+          "d": "Alleen betalende gebruikers van GitHub"
+        },
+        "juist": "a",
+        "uitleg": "Bij een public repository kan iedereen de code lezen en issues melden. Wijzigen kan alleen wie de eigenaar daarvoor toestemming geeft."
+      },
+      {
+        "vraag": "Een collega zet per ongeluk een wachtwoord in een repository en gooit het bestand later weg. Is het probleem dan opgelost?",
+        "keuzes": {
+          "a": "Ja, het bestand is weg",
+          "b": "Ja, als de repository private is",
+          "c": "Nee, het staat nog in de geschiedenis; het wachtwoord moet worden vervangen",
+          "d": "Nee, maar alleen GitHub kan het nog zien"
+        },
+        "juist": "c",
+        "uitleg": "De geschiedenis onthoudt alles. Een gelekte sleutel of een gelekt wachtwoord beschouw je altijd als verloren en vervang je."
+      },
+      {
+        "vraag": "Waarvoor dient het bestand .gitignore?",
+        "keuzes": {
+          "a": "Het zegt welke issues genegeerd mogen worden",
+          "b": "Het zegt welke bestanden Git niet moet meenemen, zoals .env met geheime instellingen",
+          "c": "Het verbergt de repository voor zoekmachines",
+          "d": "Het bevat de lijst met mensen zonder toegang"
+        },
+        "juist": "b",
+        "uitleg": "In .gitignore staat per regel wat Git moet negeren, zoals tijdelijke bestanden, node_modules/ en bestanden met geheime instellingen."
+      },
+      {
+        "vraag": "Welk signaal laat het snelst zien dat een project nog leeft?",
+        "keuzes": {
+          "a": "Het aantal bestanden in de README",
+          "b": "De kleur van het logo",
+          "c": "De lengte van de licentietekst",
+          "d": "De datum van de laatste commit"
+        },
+        "juist": "d",
+        "uitleg": "Was de laatste commit vandaag of vorige week, dan leeft het project. Was het twee jaar geleden, dan werkt er waarschijnlijk niemand meer aan."
+      }
+    ]
+  } -->
 
   <h3>1. Wat een repository is</h3>
   <p>Een <strong>repository</strong>, vaak afgekort tot <strong>repo</strong>, is een projectmap met versiebeheer. Er zitten de bestanden van één project in, plus de complete geschiedenis van alle wijzigingen. Op GitHub hoort bij een repository ook alles eromheen: de meldingen (issues), de voorstellen voor wijzigingen (pull requests), de uitgebrachte versies (releases) en de automatische controles (Actions).</p>
@@ -134,6 +268,73 @@
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Commit, branch, merge en pull request</h2>
   <p class="cu-time">Ongeveer 70 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen wat een commit is en een goed commitbericht herkennen",
+      "uitleggen wat een branch, een merge en een conflict zijn, met een vergelijking uit de bouw",
+      "een pull request lezen van titel tot review",
+      "het verschil uitleggen tussen clone, pull en push"
+    ],
+    "weten": [
+      "commit",
+      "commitbericht",
+      "branch",
+      "main",
+      "merge",
+      "conflict",
+      "pull request (PR)",
+      "review",
+      "clone",
+      "push"
+    ],
+    "opdracht": "stap 7: een pull request ontleden",
+    "check": [
+      {
+        "vraag": "Welke vergelijking uit de bouw past het best bij een branch?",
+        "keuzes": {
+          "a": "De oplevering van het gebouw",
+          "b": "Een variantstudie op een kopie van de plattegrond",
+          "c": "Een bestelling bij de leverancier",
+          "d": "Het archiveren van oude tekeningen"
+        },
+        "juist": "b",
+        "uitleg": "In een branch werk je aan een variant, terwijl main ongestoord doorgaat. Is de variant goed, dan wordt hij samengevoegd; zo niet, dan gooi je hem weg."
+      },
+      {
+        "vraag": "Anna en Bas passen in hun eigen branch dezelfde regel anders aan. Wat gebeurt er bij het samenvoegen?",
+        "keuzes": {
+          "a": "Git kiest automatisch de nieuwste versie",
+          "b": "Git gooit beide wijzigingen weg",
+          "c": "Er ontstaat een conflict en een mens moet kiezen wat het wordt",
+          "d": "De branch van Bas wordt automatisch verwijderd"
+        },
+        "juist": "c",
+        "uitleg": "Git kan niet raden wie gelijk heeft. Het laat beide versies zien tussen markeringen, en iemand legt de keuze vast met een nieuwe commit."
+      },
+      {
+        "vraag": "Een reviewer kiest ‘Request changes’. Wat doet de maker dan?",
+        "keuzes": {
+          "a": "Hij maakt nieuwe commits in dezelfde branch; die komen vanzelf in de pull request",
+          "b": "Hij opent een nieuwe pull request",
+          "c": "Hij voegt de branch toch samen met main",
+          "d": "Hij maakt een nieuw issue aan"
+        },
+        "juist": "a",
+        "uitleg": "Nieuwe commits in dezelfde branch komen automatisch in de pull request erbij. Er hoeft geen nieuwe pull request te komen."
+      },
+      {
+        "vraag": "Je hebt een commit gemaakt, maar je collega ziet hem niet op GitHub. Wat ben je vergeten?",
+        "keuzes": {
+          "a": "Clone",
+          "b": "Pull",
+          "c": "Merge",
+          "d": "Push"
+        },
+        "juist": "d",
+        "uitleg": "Een commit staat eerst alleen op je eigen computer. Met push stuur je hem naar GitHub. Wel committen, niet pushen is een bekende beginnersfout."
+      }
+    ]
+  } -->
 
   <h3>1. De commit: een foto van het project</h3>
   <p>Het belangrijkste begrip in Git is de <strong>commit</strong>. Een commit is een vastgelegde versie van het hele project op één moment. Je kunt het zien als een foto. Een ontwikkelaar werkt een tijdje, past een paar bestanden aan, en als hij tevreden is zegt hij: leg dit vast. Git slaat dan precies op wat er sinds de vorige foto is veranderd.</p>
@@ -215,6 +416,73 @@
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> Issues, releases en de OpenAEC-repositories</h2>
   <p class="cu-time">Ongeveer 70 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "een goed issue schrijven met de vijf vragen",
+      "een bestaand issue ontleden en beoordelen",
+      "uitleggen wat tags, releases en Actions zijn en het versienummer van een OpenAEC-app lezen",
+      "de omgangsregels en de werkafspraak van de opleiding toepassen"
+    ],
+    "weten": [
+      "issue",
+      "label",
+      "assignee",
+      "Fixes #12",
+      "tag",
+      "release",
+      "release notes",
+      "GitHub Actions",
+      "fork",
+      "maintainer"
+    ],
+    "opdracht": "stap 4, 5, 6 en 9: release notes lezen, onderhoud beoordelen, een issue ontleden en een issue op papier schrijven",
+    "check": [
+      {
+        "vraag": "Welke titel past het best bij een goed issue?",
+        "keuzes": {
+          "a": "Probleem",
+          "b": "Help! Werkt niet!!",
+          "c": "PDF-export werkt niet",
+          "d": "Export naar PDF slaat de laatste pagina over"
+        },
+        "juist": "d",
+        "uitleg": "Een goede titel vat het probleem precies samen. Daarna volgen de stappen, de verwachting, de uitkomst, een schermafbeelding en de versie."
+      },
+      {
+        "vraag": "Wat zegt het versienummer 2026.49.1 van een OpenAEC-app?",
+        "keuzes": {
+          "a": "Het jaar 2026, week 49, en het eerste volgnummer binnen die week",
+          "b": "De 49e versie ooit, met één reparatie",
+          "c": "Er zijn 49 fouten opgelost",
+          "d": "Het is een testversie die nog niet uit is"
+        },
+        "juist": "a",
+        "uitleg": "Het nummer zegt iets over de datum. Zo zie je bij een klant meteen hoe oud zijn versie is."
+      },
+      {
+        "vraag": "Wat is het verschil tussen een tag en een branch?",
+        "keuzes": {
+          "a": "Een tag is alleen voor issues, een branch voor code",
+          "b": "Een tag blijft vast op één commit staan, een branch schuift mee met elke nieuwe commit",
+          "c": "Een tag is private, een branch public",
+          "d": "Er is geen verschil"
+        },
+        "juist": "b",
+        "uitleg": "Met een tag, zoals v2026.49.1, vind je over een jaar nog precies terug welke code in die versie zat."
+      },
+      {
+        "vraag": "Je vond een fout in een OpenAEC-tool. Wat doe je volgens de werkafspraak van de opleiding?",
+        "keuzes": {
+          "a": "Meteen een oefen-issue indienen en het daarna sluiten",
+          "b": "Een test-pull request openen met de titel oefening",
+          "c": "Eerst zoeken of het al gemeld is, het issue op papier schrijven en pas indienen na het oordeel van je begeleider",
+          "d": "De fout mailen naar een willekeurige ontwikkelaar"
+        },
+        "juist": "c",
+        "uitleg": "In een OpenAEC-repository komen alleen echte, nagelezen bijdragen. Oefenen doe je vanaf dag 16 in je eigen private repository."
+      }
+    ]
+  } -->
 
   <h3>1. Wat een issue is</h3>
   <p>Een <strong>issue</strong> is een melding in een repository. Het kan een fout zijn (een <em>bug</em>), een wens voor een nieuwe functie, een vraag of een idee. Elk issue krijgt een nummer, een titel en een beschrijving, en iedereen kan eronder reageren. Een issue is <em>open</em> zolang het niet is opgelost, en wordt <em>gesloten</em> als het klaar is.</p>

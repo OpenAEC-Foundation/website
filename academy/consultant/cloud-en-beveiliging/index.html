@@ -6,6 +6,9 @@
   <title>Dag 9: De cloud, accounts en beveiliging — Opleiding OpenAEC Consultant</title>
   <meta name="description" content="Dag 9 van de opleiding OpenAEC Consultant: datacentra en de cloud, databases en API's, accounts en tweestapsverificatie, phishing, back-ups, de AVG en de IT-adviseur.">
   <link rel="canonical" href="https://open-aec.com/academy/consultant/cloud-en-beveiliging/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/consultant/cloud-en-beveiliging/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/consultant/cloud-en-beveiliging/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/consultant/cloud-en-beveiliging/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="article">
@@ -27,7 +30,8 @@
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261203b">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261204a">
+  <script>try{if((localStorage.getItem('openaec-lang')||'en')!=='nl')location.replace("/en/academy/consultant/cloud-en-beveiliging/"+location.search+location.hash)}catch(e){}</script>
   <!-- schema:start -->
   <!-- schema:end -->
 </head>
@@ -51,12 +55,8 @@
       </ul>
       <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
       <div class="lang-switcher">
-        <button class="lang-btn active" data-lang="nl">NL</button>
-        <button class="lang-btn" data-lang="en">EN</button>
-        <button class="lang-btn" data-lang="fr">FR</button>
-        <button class="lang-btn" data-lang="tr">TR</button>
-        <button class="lang-btn" data-lang="es">ES</button>
-        <button class="lang-btn" data-lang="de">DE</button>
+        <a class="lang-btn active" data-lang="nl" href="/academy/consultant/cloud-en-beveiliging/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/academy/consultant/cloud-en-beveiliging/" hreflang="en">EN</a>
       </div>
     </div>
   </div>
@@ -82,6 +82,7 @@
         <div><strong>Tijd</strong>Een dag: ongeveer 4 uur lezen en 2 uur opdrachten</div>
         <div><strong>Je leert</strong>Hoe de cloud, databases, API's, accounts, rollen en beveiliging werken, wat de AVG van een bedrijf vraagt en welke vragen de IT-adviseur van een klant stelt.</div>
         <div><strong>Je doet zelf</strong>Je zet een wachtwoordmanager en tweestapsverificatie op voor je eigen accounts, controleert je eigen back-up en maakt een IT-vragenlijst voor een fictief bouwbedrijf.</div>
+        <div><strong>Toetsing</strong>Na elk deel een korte check met meteen de uitslag. Aan het eind van de dag het examen: meerkeuzevragen en een paar open vragen, die een assessor nakijkt. En de opdracht van de dag.</div>
       </div>
 
       <div class="lv-bar" role="group" aria-label="Niveau en voorlezen">
@@ -97,6 +98,11 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Servers, datacentra en de cloud</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 1">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen wat een datacentrum is en wat de cloud is</li><li>het verschil tussen on-premise, hosting en SaaS uitleggen</li><li>met het model van gedeelde verantwoordelijkheid zeggen wie waarvoor zorgt</li><li>eerlijk uitleggen waar de gegevens van de SuperCloud staan</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>server</li><li>datacentrum</li><li>cloud</li><li>on-premise</li><li>hosting</li><li>SaaS</li><li>gedeelde verantwoordelijkheid</li><li>regio</li><li>verwerkersovereenkomst</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="1">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li></ul></div>
+  </aside>
 
   <h3>1. Waar we gisteren gebleven zijn</h3>
   <p>Gisteren, op dag 8, heb je geleerd hoe een computer werkt, wat het verschil is tussen een desktop-app, een webapp en een mobiele app, hoe je bestanden ordent en hoe internet werkt. Je weet dat een webapp op een server draait, dat je browser verzoeken naar die server stuurt en dat de server antwoorden terugstuurt. Je weet ook dat achter een webapp een database zit waarin de gegevens staan.</p>
@@ -160,11 +166,55 @@
     <figure class="cu-fig"><img src="/shared/assets/academy/consultant/cloud-en-beveiliging/containers-prefab.svg" alt="Links een badkamerelement uit de fabriek dat op drie bouwplaatsen gelijk wordt geplaatst, rechts een container-image die in Frankfurt, op eigen servers en on-premise draait" width="1200" height="470" loading="lazy"><figcaption><strong>Figuur 13.</strong> Containers als prefab. Een badkamerelement uit de fabriek past op elke bouwplaats op dezelfde manier. Zo draait een container die volgens één image is gebouwd, in Frankfurt, op eigen servers of on-premise.</figcaption></figure>
     <p>Vergelijk het met prefab in de bouw. In plaats van op de bouwplaats alles los op te bouwen, maak je in de fabriek een compleet badkamerelement, dat je op elke bouwplaats op dezelfde manier plaatst. Zo kunnen dezelfde onderdelen van de SuperCloud in Frankfurt, op eigen servers of on-premise bij de klant draaien. Bij moderne clouddiensten zijn ook de servers zelf in tekstbestanden beschreven, zodat een nieuwe omgeving automatisch en altijd op dezelfde manier wordt opgebouwd. Dat heet <em>infrastructure as code</em>. Zoek eens op wat "docker compose" is en lees hoe je met één bestand meerdere containers tegelijk start.</p>
   </section>
+
+  <section class="ck" data-check="cloud-en-beveiliging" data-deel="1" aria-labelledby="ck-1">
+    <h3 id="ck-1">Check: deel 1</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Wat is de cloud in de eenvoudigste uitleg?</legend>
+      <label><input type="radio" name="ck-1-1" value="a"><span>Een draadloze verbinding tussen computers op kantoor</span></label>
+      <label><input type="radio" name="ck-1-1" value="b"><span>Computers van een ander die je via internet gebruikt</span></label>
+      <label><input type="radio" name="ck-1-1" value="c"><span>Een programma dat bestanden automatisch kleiner maakt</span></label>
+      <label><input type="radio" name="ck-1-1" value="d"><span>Een server die in de meterkast van het bedrijf staat</span></label>
+      <p class="ck-uitleg" hidden>De cloud is niets anders dan computers van een ander, in een datacentrum, die je via internet gebruikt en waarvoor je betaalt naar gebruik.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>2. Bij welke vorm regelt de leverancier de servers, de updates en de back-ups, en werkt de klant gewoon in de browser?</legend>
+      <label><input type="radio" name="ck-1-2" value="a"><span>On-premise</span></label>
+      <label><input type="radio" name="ck-1-2" value="b"><span>Hosting</span></label>
+      <label><input type="radio" name="ck-1-2" value="c"><span>Een serverkast op kantoor</span></label>
+      <label><input type="radio" name="ck-1-2" value="d"><span>SaaS</span></label>
+      <p class="ck-uitleg" hidden>Bij SaaS, software als dienst, zorgt de leverancier voor de techniek. De klant regelt zijn eigen gegevens en gebruikers.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Waarvoor blijft een klant die de SuperCloud als SaaS gebruikt zelf verantwoordelijk?</legend>
+      <label><input type="radio" name="ck-1-3" value="a"><span>Wie er toegang heeft en wat er gedeeld wordt</span></label>
+      <label><input type="radio" name="ck-1-3" value="b"><span>De noodstroom en de koeling van het datacentrum</span></label>
+      <label><input type="radio" name="ck-1-3" value="c"><span>De updates van de software op de servers</span></label>
+      <label><input type="radio" name="ck-1-3" value="d"><span>Het maken van de back-ups in de tweede regio</span></label>
+      <p class="ck-uitleg" hidden>Bij gedeelde verantwoordelijkheid zorgt het datacentrum voor het gebouw en de leverancier voor de software. De klant beslist zelf wie er toegang heeft en wat er gedeeld wordt.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Waar staan de gegevens van de SuperCloud?</legend>
+      <label><input type="radio" name="ck-1-4" value="a"><span>Op een server bij OpenAEC Studio BV op kantoor</span></label>
+      <label><input type="radio" name="ck-1-4" value="b"><span>In datacentra verspreid over de hele wereld</span></label>
+      <label><input type="radio" name="ck-1-4" value="c"><span>In de AWS-regio Frankfurt, met versleutelde back-ups in een tweede EU-regio</span></label>
+      <label><input type="radio" name="ck-1-4" value="d"><span>Op de computers van de klant zelf</span></label>
+      <p class="ck-uitleg" hidden>De SuperCloud draait in de regio Frankfurt van AWS. De back-ups staan versleuteld in een tweede regio, ook in de EU.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Databases en API's</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 2">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>het verschil tussen een spreadsheet en een database uitleggen</li><li>de begrippen tabel, record, veld en sleutel gebruiken</li><li>uitleggen waarom één bron voor elk gegeven belangrijk is</li><li>in gewone taal uitleggen wat een API en een koppeling zijn</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>database</li><li>tabel</li><li>record</li><li>veld</li><li>sleutel</li><li>migratie</li><li>API</li><li>API-sleutel</li><li>JSON</li><li>koppeling</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="2">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li></ul></div>
+  </aside>
 
   <h3>1. Wat een database is</h3>
   <p>Een spreadsheet kent iedereen: een rekenblad met rijen en kolommen. Een <strong>database</strong> lijkt daarop, maar is gemaakt om grote hoeveelheden gegevens betrouwbaar te bewaren, terwijl veel mensen en programma's er tegelijk mee werken. Bijna elke webapp heeft een database achter zich. In een ERP-systeem staan daarin de klanten, projecten, offertes, orders, uren, facturen en boekingen. In een urenregistratie de medewerkers, projecten en uren. In de werkplek van de SuperCloud de taken, documenten en instellingen.</p>
@@ -203,11 +253,55 @@
     <p>Het antwoord heeft een statuscode en meestal een body in JSON. Naast de codes die je gisteren leerde, zie je bij API's vaak <strong>201</strong> (aangemaakt) en <strong>400</strong> (de vraag klopt niet, bijvoorbeeld omdat een verplicht veld ontbreekt). Als een koppeling bij een klant niet werkt, is de statuscode vaak al de halve oplossing. Een 401 betekent dat de sleutel verlopen of fout is. Een 403 betekent dat de koppeling te weinig rechten heeft. Een 400 betekent dat het andere programma iets stuurt wat niet klopt.</p>
     <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/cloud-en-beveiliging/sc-frappe-rest-api.webp" alt="De documentatiepagina REST API van het Frappe Framework met uitleg over inloggen met een token en een codevoorbeeld" width="1280" height="1050" loading="lazy"><figcaption><strong>Figuur 21.</strong> Zo ziet de documentatie van een echte API eruit: de pagina REST API van het Frappe Framework, waarop ERPNext is gebouwd. Je leest dat elke soort gegevens vanzelf een API krijgt, en hoe een koppeling zich bekendmaakt met een API-sleutel en een geheim in de header. Ook staat er dat je dat geheim in een wachtwoordmanager bewaart. Bron: docs.frappe.io</figcaption></figure>
   </section>
+
+  <section class="ck" data-check="cloud-en-beveiliging" data-deel="2" aria-labelledby="ck-2">
+    <h3 id="ck-2">Check: deel 2</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. In een database is een tabel Projecten. Wat is één record in die tabel?</legend>
+      <label><input type="radio" name="ck-2-1" value="a"><span>Eén kolom, bijvoorbeeld de plaats</span></label>
+      <label><input type="radio" name="ck-2-1" value="b"><span>Eén rij, bijvoorbeeld één project</span></label>
+      <label><input type="radio" name="ck-2-1" value="c"><span>De hele tabel met alle projecten</span></label>
+      <label><input type="radio" name="ck-2-1" value="d"><span>Het wachtwoord van de database</span></label>
+      <p class="ck-uitleg" hidden>Een record is één rij in een tabel, zoals één project. Een veld is één kolom, zoals de plaats.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>2. De tabel Uren verwijst alleen met het projectnummer naar de tabel Projecten. Waarom is dat handig?</legend>
+      <label><input type="radio" name="ck-2-2" value="a"><span>Dan kan niemand de uren meer aanpassen</span></label>
+      <label><input type="radio" name="ck-2-2" value="b"><span>Dan wordt de database sneller groter</span></label>
+      <label><input type="radio" name="ck-2-2" value="c"><span>Dan kan iedereen de projectnaam op zijn eigen manier schrijven</span></label>
+      <label><input type="radio" name="ck-2-2" value="d"><span>Dan staat de projectnaam op één plek en klopt hij overal</span></label>
+      <p class="ck-uitleg" hidden>Het projectnummer is de sleutel. De naam staat maar op één plek, dus als je hem daar verandert, klopt hij in alle andere tabellen ook.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Welke vergelijking past het best bij een API?</legend>
+      <label><input type="radio" name="ck-2-3" value="a"><span>Een loket waar het ene programma iets vraagt aan een ander programma</span></label>
+      <label><input type="radio" name="ck-2-3" value="b"><span>Een kluis waarin wachtwoorden bewaard worden</span></label>
+      <label><input type="radio" name="ck-2-3" value="c"><span>Een kopie van de database op een andere plek</span></label>
+      <label><input type="radio" name="ck-2-3" value="d"><span>Een map met tekeningen op de server</span></label>
+      <p class="ck-uitleg" hidden>Een API is een afgesproken manier waarop programma's gegevens vragen en doorgeven, net als een loket met vaste regels.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Een programma vraagt via een API gegevens op. Hoe bewijst het dat het dat mag?</legend>
+      <label><input type="radio" name="ck-2-4" value="a"><span>Met een foto van de beheerder</span></label>
+      <label><input type="radio" name="ck-2-4" value="b"><span>Met een IP-adres uit de projectmap</span></label>
+      <label><input type="radio" name="ck-2-4" value="c"><span>Met een API-sleutel of token met bepaalde rechten</span></label>
+      <label><input type="radio" name="ck-2-4" value="d"><span>Het hoeft niets te bewijzen, een API is altijd open</span></label>
+      <p class="ck-uitleg" hidden>Een programma laat een API-sleutel of token zien. Daarin ligt vast wat het programma wel en niet mag.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Accounts, inloggen en rechten</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 3">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>het verschil tussen authenticatie en autorisatie uitleggen</li><li>uitleggen waarom een wachtwoordmanager, tweestapsverificatie en passkeys veiliger zijn</li><li>uitleggen hoe single sign-on werkt en waarom één account blokkeren genoeg is</li><li>een rechtenmatrix maken volgens het principe least privilege</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>authenticatie</li><li>autorisatie</li><li>wachtwoordmanager</li><li>tweestapsverificatie (2FA, MFA)</li><li>TOTP</li><li>herstelcodes</li><li>passkey</li><li>single sign-on (SSO)</li><li>OpenID Connect</li><li>least privilege</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="3">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 1, 2 en 4: een wachtwoordmanager installeren, tweestapsverificatie aanzetten en een rechtenmatrix maken</li></ul></div>
+  </aside>
 
   <h3>1. Wie ben je, en wat mag je?</h3>
   <p>Een <strong>account</strong> is je toegang tot een systeem. Het bestaat uit een <strong>identiteit</strong>, meestal je e-mailadres of gebruikersnaam, en een manier om te bewijzen dat jij het echt bent. Bij elk account horen twee vragen. De eerste vraag is: wie ben je? Het bewijzen daarvan heet <strong>authenticatie</strong>. De tweede vraag is: wat mag je? Dat heet <strong>autorisatie</strong>. Bij een bouwplaats is het verschil makkelijk te zien. De poortwachter controleert je pasje: dat is authenticatie. Daarna bepaalt je pasje in welke keten en op welke verdieping je mag komen: dat is autorisatie.</p>
@@ -269,11 +363,55 @@
     <figure class="cu-fig"><img src="/shared/assets/academy/consultant/cloud-en-beveiliging/token-drie-delen.svg" alt="Een token in drie gekleurde delen, kop, inhoud en handtekening, met daaronder uitleg per deel" width="1200" height="420" loading="lazy"><figcaption><strong>Figuur 35.</strong> Een token uit elkaar gehaald. De drie delen zijn gescheiden door punten. In het middelste deel staan velden als sub, aud en exp. Het voorbeeld is verzonnen en ingekort.</figcaption></figure>
     <p>Desktop-apps en browsertools gebruiken bij de SuperCloud een methode waarbij de app een browservenster opent waarin je inlogt, en de app daarna een kortlevend token krijgt. Het wachtwoord komt dus nooit in de app zelf. Zoek eens op welke velden er altijd in een token staan, bijvoorbeeld <code>sub</code>, <code>aud</code> en <code>exp</code>, en wat ze betekenen. Plak nooit een echt token van jezelf of van een klant in een website om het te ontcijferen: een token is net zo geheim als een wachtwoord.</p>
   </section>
+
+  <section class="ck" data-check="cloud-en-beveiliging" data-deel="3" aria-labelledby="ck-3">
+    <h3 id="ck-3">Check: deel 3</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>1. Een medewerker logt in en het systeem bepaalt daarna dat hij de boekhouding niet mag openen. Welk begrip hoort bij dat tweede deel?</legend>
+      <label><input type="radio" name="ck-3-1" value="a"><span>Authenticatie</span></label>
+      <label><input type="radio" name="ck-3-1" value="b"><span>Tweestapsverificatie</span></label>
+      <label><input type="radio" name="ck-3-1" value="c"><span>Single sign-on</span></label>
+      <label><input type="radio" name="ck-3-1" value="d"><span>Autorisatie</span></label>
+      <p class="ck-uitleg" hidden>Inloggen is bewijzen wie je bent: authenticatie. Bepalen wat je daarna mag, zoals wel of niet in de boekhouding, is autorisatie.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. Waarom vult een wachtwoordmanager niets in op een nep-website?</legend>
+      <label><input type="radio" name="ck-3-2" value="a"><span>Omdat het adres niet klopt met het adres waarvoor het wachtwoord is opgeslagen</span></label>
+      <label><input type="radio" name="ck-3-2" value="b"><span>Omdat de manager alle nep-sites van tevoren kent</span></label>
+      <label><input type="radio" name="ck-3-2" value="c"><span>Omdat een nep-site geen wachtwoordveld heeft</span></label>
+      <label><input type="radio" name="ck-3-2" value="d"><span>Omdat de manager alleen werkt als je offline bent</span></label>
+      <p class="ck-uitleg" hidden>De manager vult een wachtwoord alleen in op het adres waarvoor het is opgeslagen. Vult hij niets in, dan is dat een signaal dat er iets mis is.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>3. Een crimineel heeft het wachtwoord van een medewerker buitgemaakt. Tweestapsverificatie staat aan. Wat gebeurt er?</legend>
+      <label><input type="radio" name="ck-3-3" value="a"><span>Hij komt toch binnen, want het wachtwoord klopt</span></label>
+      <label><input type="radio" name="ck-3-3" value="b"><span>Het account wordt automatisch verwijderd</span></label>
+      <label><input type="radio" name="ck-3-3" value="c"><span>Hij komt niet binnen zonder de telefoon of laptop van de medewerker</span></label>
+      <label><input type="radio" name="ck-3-3" value="d"><span>Hij krijgt de herstelcodes per mail toegestuurd</span></label>
+      <p class="ck-uitleg" hidden>Bij tweestapsverificatie heb je naast iets dat je weet ook iets dat je hebt nodig. Een wachtwoord alleen is niet genoeg.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>4. Een tekenaar heeft geen inkoopprijzen nodig voor zijn werk. Wat past bij least privilege?</legend>
+      <label><input type="radio" name="ck-3-4" value="a"><span>Hij krijgt alle rechten, dan hoeft niemand er later naar te kijken</span></label>
+      <label><input type="radio" name="ck-3-4" value="b"><span>Hij krijgt geen toegang tot de inkoopprijzen</span></label>
+      <label><input type="radio" name="ck-3-4" value="c"><span>Hij krijgt beheerrechten op de inkoopprijzen</span></label>
+      <label><input type="radio" name="ck-3-4" value="d"><span>Hij deelt een account met de projectleider</span></label>
+      <p class="ck-uitleg" hidden>Least privilege betekent: zo weinig rechten als nodig voor je werk, en niet meer. Dat beperkt fouten en de schade van een gestolen account.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> Beveiliging in de praktijk</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 4">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>de waarschuwingssignalen van een phishingmail herkennen</li><li>per stap van een aanval een maatregel noemen die hem stopt</li><li>de 3-2-1-regel uitleggen en het verschil tussen synchroniseren en een back-up</li><li>de vijf stappen bij een beveiligingsincident op volgorde noemen</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>phishing</li><li>mailfilter</li><li>ransomware</li><li>back-up</li><li>3-2-1-regel</li><li>terugzetten</li><li>versleuteling onderweg en in rust</li><li>crypto-shredding</li><li>kwetsbaarheid en update</li><li>beveiligingsincident</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="4">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 3: nagaan of je eigen back-up aan 3-2-1 voldoet en één bestand terugzetten</li></ul></div>
+  </aside>
 
   <h3>1. Phishing</h3>
   <p>De meeste inbraken bij bedrijven beginnen niet met een slimme hacker die door een firewall breekt, maar met een e-mail. <strong>Phishing</strong> is een nep-bericht dat je probeert te verleiden om op een link te klikken, een bijlage te openen, een wachtwoord in te vullen of geld over te maken. Het woord komt van het Engelse <em>fishing</em>, vissen: de crimineel gooit een hengel uit en wacht tot iemand bijt. In de bouw is één vorm berucht: de nep-factuur, of de melding dat een onderaannemer of leverancier een "nieuw rekeningnummer" heeft.</p>
@@ -331,11 +469,55 @@
     <p>Voeg twee getallen toe die je met de klant afspreekt. Het eerste is hoe lang het bedrijf zonder zijn systemen kan voordat het echt pijn doet: een uur, een dag, een week? Het tweede is hoeveel werk het bedrijf maximaal kwijt mag raken: het werk van de laatste vijf minuten, van de laatste dag, of van de laatste week? Die twee getallen bepalen hoe vaak er een back-up moet worden gemaakt en hoe snel het terugzetten moet gaan. In de IT heten ze <em>RTO</em> en <em>RPO</em>; zoek op wat die afkortingen betekenen.</p>
     <figure class="cu-fig"><img src="/shared/assets/academy/consultant/cloud-en-beveiliging/rto-rpo.svg" alt="Tijdlijn van de laatste back-up via het incident tot weer aan het werk; het stuk tot het incident is het verloren werk (RPO), het stuk daarna de stilstand (RTO)" width="1200" height="420" loading="lazy"><figcaption><strong>Figuur 48.</strong> De twee getallen van het herstelplan op een tijdlijn. Het werk tussen de laatste back-up en het incident ben je kwijt. De tijd tussen het incident en weer aan het werk is de stilstand.</figcaption></figure>
   </section>
+
+  <section class="ck" data-check="cloud-en-beveiliging" data-deel="4" aria-labelledby="ck-4">
+    <h3 id="ck-4">Check: deel 4</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>1. De administratie krijgt een mail dat een vaste leverancier een nieuw rekeningnummer heeft. Wat is de beste afspraak?</legend>
+      <label><input type="radio" name="ck-4-1" value="a"><span>Antwoorden op de mail en vragen of het klopt</span></label>
+      <label><input type="radio" name="ck-4-1" value="b"><span>Op de link in de mail klikken om het te controleren</span></label>
+      <label><input type="radio" name="ck-4-1" value="c"><span>Het nummer meteen aanpassen, want de afzender is bekend</span></label>
+      <label><input type="radio" name="ck-4-1" value="d"><span>Terugbellen op een nummer dat je al kende</span></label>
+      <p class="ck-uitleg" hidden>Een wijziging van een rekeningnummer controleer je altijd via een nummer dat je al had, nooit via gegevens uit de mail zelf.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. Waarom is synchroniseren met de cloud geen echte back-up?</legend>
+      <label><input type="radio" name="ck-4-2" value="a"><span>Omdat een fout of versleuteling meteen ook in de cloud terechtkomt</span></label>
+      <label><input type="radio" name="ck-4-2" value="b"><span>Omdat de cloud alleen tekstbestanden bewaart</span></label>
+      <label><input type="radio" name="ck-4-2" value="c"><span>Omdat synchroniseren alleen 's nachts werkt</span></label>
+      <label><input type="radio" name="ck-4-2" value="d"><span>Omdat je voor synchroniseren geen internet nodig hebt</span></label>
+      <p class="ck-uitleg" hidden>Bij synchroniseren gaat elke wijziging mee, ook een fout. Een back-up bewaart ook oude toestanden, zodat je terug kunt naar gisteren.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>3. Een bedrijf heeft de server op kantoor en een back-upschijf die ernaast staat. Wat ontbreekt er volgens de 3-2-1-regel?</legend>
+      <label><input type="radio" name="ck-4-3" value="a"><span>Een tweede server in hetzelfde kantoor</span></label>
+      <label><input type="radio" name="ck-4-3" value="b"><span>Een kopie buiten de deur, op een andere locatie</span></label>
+      <label><input type="radio" name="ck-4-3" value="c"><span>Een snellere internetverbinding</span></label>
+      <label><input type="radio" name="ck-4-3" value="d"><span>Een extra wachtwoord op de back-upschijf</span></label>
+      <p class="ck-uitleg" hidden>De 3-2-1-regel vraagt drie kopieën, op twee soorten opslag, waarvan één buiten de deur. Bij brand of inbraak op kantoor zijn anders alle kopieën weg.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Een computer lijkt besmet met ransomware. Wat doe je, na het melden, met die computer?</legend>
+      <label><input type="radio" name="ck-4-4" value="a"><span>Meteen uitzetten, zodat het stopt</span></label>
+      <label><input type="radio" name="ck-4-4" value="b"><span>Alle bestanden erop verwijderen</span></label>
+      <label><input type="radio" name="ck-4-4" value="c"><span>Van het netwerk halen, maar niet uitzetten</span></label>
+      <label><input type="radio" name="ck-4-4" value="d"><span>Laten staan en het weekend afwachten</span></label>
+      <p class="ck-uitleg" hidden>Haal de kabel eruit en zet de wifi uit, zodat het niet verder gaat. Zet hem niet uit, want dan gaan sporen verloren.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> Privacy, de AVG en de IT-adviseur</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 5">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen wat persoonsgegevens zijn en wat de AVG in de kern vraagt</li><li>de rollen verantwoordelijke, verwerker en subverwerker uit elkaar houden</li><li>uitleggen wat er bij een datalek moet gebeuren en binnen welke termijn</li><li>de vragen van een IT-adviseur eerlijk en precies beantwoorden</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>AVG</li><li>persoonsgegevens</li><li>bijzondere persoonsgegevens</li><li>betrokkene</li><li>verwerkingsverantwoordelijke</li><li>verwerker</li><li>subverwerker</li><li>verwerkersovereenkomst</li><li>datalek</li><li>Autoriteit Persoonsgegevens</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="5">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 5: een IT-vragenlijst uitwerken voor Bouwbedrijf De Vries &amp; Zn</li></ul></div>
+  </aside>
 
   <h3>1. Persoonsgegevens</h3>
   <p>De <strong>AVG</strong>, de Algemene verordening gegevensbescherming, is de Europese privacywet. In het Engels heet hij GDPR. De AVG gaat over <strong>persoonsgegevens</strong>: alle gegevens die iets zeggen over een herkenbaar persoon. Dat is breder dan je denkt. Een naam, adres, telefoonnummer en e-mailadres natuurlijk. Maar ook een burgerservicenummer, een salaris, een ziekmelding, een foto waarop een bouwvakker herkenbaar is, de locatie van een telefoon, of een urenregel waarop staat wie wanneer waar werkte.</p>
@@ -382,6 +564,45 @@
   <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Lees de beveiligingspagina als een IT-adviseur</h3>
     <p>Open de pagina Beveiliging en privacy van de SuperCloud op open-aec.com (onder /supercloud/beveiliging/). Lees hem helemaal, en doe alsof je de kritische IT-adviseur van een middelgroot bouwbedrijf bent. Schrijf vijf vragen op die na het lezen nog openstaan, of die je dieper zou willen uitvragen. Zoek bij elke vraag op welke term uit deze les erbij hoort, bijvoorbeeld least privilege, crypto-shredding of gedeelde verantwoordelijkheid.</p>
     <p>Kijk daarna ook naar de verwerkersovereenkomst die op de website staat. Zoek de lijst van subverwerkers op en noteer waar die partijen hun gegevens verwerken. Schrijf in een halve pagina op hoe je die informatie aan een directeur zonder IT-kennis zou uitleggen.</p>
+  </section>
+
+  <section class="ck" data-check="cloud-en-beveiliging" data-deel="5" aria-labelledby="ck-5">
+    <h3 id="ck-5">Check: deel 5</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>1. Welk van deze gegevens is een persoonsgegeven?</legend>
+      <label><input type="radio" name="ck-5-1" value="a"><span>De dikte van een betonvloer</span></label>
+      <label><input type="radio" name="ck-5-1" value="b"><span>Het aantal verdiepingen van een gebouw</span></label>
+      <label><input type="radio" name="ck-5-1" value="c"><span>De prijs van een zak cement</span></label>
+      <label><input type="radio" name="ck-5-1" value="d"><span>Een foto waarop een bouwvakker herkenbaar is</span></label>
+      <p class="ck-uitleg" hidden>Persoonsgegevens zijn alle gegevens die iets zeggen over een herkenbaar persoon. Daar hoort ook een herkenbare foto bij.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. Een bouwbedrijf bewaart zijn personeelsadministratie in de SuperCloud. Welke rol heeft het bouwbedrijf volgens de AVG?</legend>
+      <label><input type="radio" name="ck-5-2" value="a"><span>Verwerkingsverantwoordelijke</span></label>
+      <label><input type="radio" name="ck-5-2" value="b"><span>Verwerker</span></label>
+      <label><input type="radio" name="ck-5-2" value="c"><span>Subverwerker</span></label>
+      <label><input type="radio" name="ck-5-2" value="d"><span>Toezichthouder</span></label>
+      <p class="ck-uitleg" hidden>Het bouwbedrijf bepaalt welke gegevens het bijhoudt en waarvoor. OpenAEC Studio BV is de verwerker, AWS een subverwerker.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>3. Binnen welke termijn moet een datalek gemeld worden bij de Autoriteit Persoonsgegevens?</legend>
+      <label><input type="radio" name="ck-5-3" value="a"><span>Binnen een maand</span></label>
+      <label><input type="radio" name="ck-5-3" value="b"><span>Binnen 72 uur</span></label>
+      <label><input type="radio" name="ck-5-3" value="c"><span>Binnen een jaar</span></label>
+      <label><input type="radio" name="ck-5-3" value="d"><span>Alleen als iemand erom vraagt</span></label>
+      <p class="ck-uitleg" hidden>De verantwoordelijke meldt binnen 72 uur na ontdekking, tenzij het lek waarschijnlijk geen risico geeft. Daarom moet de verwerker de klant snel informeren.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Een IT-adviseur vraagt welke certificeringen er zijn. Wat is een precies antwoord?</legend>
+      <label><input type="radio" name="ck-5-4" value="a"><span>De software zelf is ISO 27001-gecertificeerd</span></label>
+      <label><input type="radio" name="ck-5-4" value="b"><span>Er zijn geen certificeringen, want de software is open source</span></label>
+      <label><input type="radio" name="ck-5-4" value="c"><span>De datacentra van AWS hebben onder meer ISO 27001, SOC 2 en C5; dat zijn certificeringen van het datacentrum</span></label>
+      <label><input type="radio" name="ck-5-4" value="d"><span>Certificeringen zijn niet nodig als de gegevens in de EU staan</span></label>
+      <p class="ck-uitleg" hidden>De certificeringen horen bij het datacentrum, niet bij de software. Een IT-adviseur merkt het verschil, dus wees daar precies in.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
   </section>
 </article>
 
@@ -456,148 +677,10 @@
 
       <article class="cu-lesson" id="examen">
         <h2><span class="cu-num">Examen</span> De cloud, accounts en beveiliging</h2>
-        <div class="ex" data-exam="cloud-en-beveiliging" data-prev="computers-en-internet" data-pass="0.75">
-          <div class="ex-locked" hidden>
-            <p>Dit examen gaat open als je het examen van <strong>dag 8: Computers, bestanden en internet</strong> hebt gehaald. Zo doe je de opleiding in de goede volgorde.</p>
-            <a class="btn btn-ghost" href="/academy/consultant/computers-en-internet/#examen">Naar het examen van dag 8</a>
-          </div>
-          <div class="ex-start">
-            <p>Doe het examen de dag na de les, als je de stof hebt laten bezinken. Je hebt 75% van de meerkeuzevragen goed nodig. De open vragen kijkt je begeleider na.</p>
-            <ul class="ex-rules">
-              <li>Het examen opent op <strong>volledig scherm</strong>. Verlaat je het scherm of wissel je van venster, dan wordt dat genoteerd.</li>
-              <li>Je doet het examen <strong>onder toezicht</strong> van je begeleider, zonder andere hulpmiddelen: geen AI, geen zoekmachine, geen aantekeningen.</li>
-              <li>Open vragen <strong>typ je zelf</strong>. Plakken kan niet.</li>
-            </ul>
-            <label>Je naam (zoals op je OpenAEC-account)<input type="text" autocomplete="name"></label>
-            <button type="button" class="btn btn-primary">Start het examen</button>
-          </div>
-          <form class="ex-form pq" hidden>
-            <h3 style="margin-top:0">Examen: De cloud, accounts en beveiliging</h3>
-<fieldset class="pq-q" data-answer="c">
-  <legend>1. Wat is "de cloud" in de eenvoudigste uitleg?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-1" value="a"><span>Een draadloos netwerk dat geen kabels nodig heeft.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-1" value="b"><span>Een programma dat je op elke computer installeert.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-1" value="c"><span>Computers van een ander gebruiken via internet, en betalen voor wat je gebruikt.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-1" value="d"><span>Een back-up op een USB-stick.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>2. Een bouwbedrijf huurt een server in een datacentrum en laat zijn IT-partner daar zelf het besturingssysteem en de programma's op beheren. Hoe heet deze vorm?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-2" value="a"><span>Hosting</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-2" value="b"><span>SaaS</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-2" value="c"><span>On-premise</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-2" value="d"><span>Single sign-on</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>3. Een klant gebruikt de SuperCloud als SaaS. Waarvoor blijft hij volgens het model van gedeelde verantwoordelijkheid zelf verantwoordelijk?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-3" value="a"><span>De koeling en de noodstroom van het datacentrum.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-3" value="b"><span>De updates van de software op de servers.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-3" value="c"><span>Het testen van de back-ups in de tweede regio.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-3" value="d"><span>Wie er toegang heeft, met welke rol, en wat er gedeeld wordt.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>4. Hoe zijn klanten bij gedeelde infrastructuur van de SuperCloud van elkaar gescheiden?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-4" value="a"><span>Niet: alle klanten delen dezelfde database en zien elkaars gegevens.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-4" value="b"><span>Elke klant heeft een eigen database, eigen opslag en een eigen sleutel voor de versleuteling.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-4" value="c"><span>Elke klant heeft een eigen datacentrum.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-4" value="d"><span>Alleen door een verschillend wachtwoord per klant.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>5. In een database verwijst de tabel Uren alleen met het projectnummer naar de tabel Projecten. Wat is daarvan het voordeel?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-5" value="a"><span>De database wordt groter en dus betrouwbaarder.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-5" value="b"><span>Iedere medewerker kan de projectnaam op zijn eigen manier schrijven.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-5" value="c"><span>De naam van een project staat maar op één plek; verander je hem daar, dan klopt hij overal.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-5" value="d"><span>De uren kunnen dan niet meer worden gewijzigd.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>6. Wat is een API?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-6" value="a"><span>Een afgesproken manier waarop het ene programma iets kan vragen aan een ander programma, zoals een loket.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-6" value="b"><span>Een kopie van de database op een andere locatie.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-6" value="c"><span>Een soort wachtwoordmanager voor programma's.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-6" value="d"><span>Een bestandsformaat voor bouwmodellen.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>7. Wat is het verschil tussen authenticatie en autorisatie?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-7" value="a"><span>Authenticatie is voor apps, autorisatie is voor websites.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-7" value="b"><span>Er is geen verschil.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-7" value="c"><span>Authenticatie bepaalt wat je mag, autorisatie bewijst wie je bent.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-7" value="d"><span>Authenticatie bewijst wie je bent, autorisatie bepaalt wat je mag.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>8. Welk wachtwoord is het sterkst?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-8" value="a"><span>Bouw2026!</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-8" value="b"><span>steiger-paraplu-kraan-maandag</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-8" value="c"><span>DeVries1</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-8" value="d"><span>Wachtwoord123</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>9. Waarom beschermt een passkey beter tegen phishing dan een wachtwoord?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-9" value="a"><span>Omdat een passkey langer is dan een wachtwoord.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-9" value="b"><span>Omdat je een passkey per sms ontvangt.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-9" value="c"><span>Omdat een passkey alleen werkt op de echte website, dus een nep-site kan hem niet afvangen.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-9" value="d"><span>Omdat een passkey op een briefje staat dat niemand kan vinden.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>10. Een werkvoorbereider gaat uit dienst. Het bedrijf gebruikt single sign-on. Wat is de grote kracht daarvan op dat moment?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-10" value="a"><span>Eén account blokkeren is genoeg: hij komt dan in geen enkele app meer binnen.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-10" value="b"><span>Zijn bestanden worden automatisch verwijderd.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-10" value="c"><span>Hij kan zijn account meenemen naar zijn nieuwe werkgever.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-10" value="d"><span>Iedereen krijgt automatisch een nieuw wachtwoord.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>11. Wat betekent least privilege?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-11" value="a"><span>Dat de directie altijd alle rechten heeft.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-11" value="b"><span>Dat iedereen in het bedrijf dezelfde rechten krijgt.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-11" value="c"><span>Dat er maar één beheerder mag zijn.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-11" value="d"><span>Dat iedereen zo weinig rechten krijgt als nodig is voor zijn werk, en niet meer.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>12. De administratie krijgt een mail van een vaste leverancier met de melding dat zijn rekeningnummer is gewijzigd. Wat is de beste afspraak?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-12" value="a"><span>Het nieuwe nummer meteen invoeren, want de mail komt van een bekend adres.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-12" value="b"><span>Terugbellen op een nummer dat je al kende, niet op het nummer uit de mail.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-12" value="c"><span>Antwoorden op de mail en vragen of het klopt.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-12" value="d"><span>Op de link in de mail klikken om het te controleren.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>13. Wat betekent de 3-2-1-regel voor back-ups?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-13" value="a"><span>Drie kopieën, op twee soorten opslag, waarvan één buiten de deur.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-13" value="b"><span>Drie keer per dag een back-up, twee keer per week testen, één keer per jaar vervangen.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-13" value="c"><span>Drie wachtwoorden, twee beheerders, één IT-partner.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-13" value="d"><span>Drie servers, twee datacentra, één cloud.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>14. Een medewerker heeft op een phishinglink geklikt en zijn wachtwoord ingevuld. Wat is de eerste stap?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-14" value="a"><span>De computer uitzetten en het weekend afwachten.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-14" value="b"><span>Niets zeggen, want het is waarschijnlijk niet erg.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-14" value="c"><span>Het direct melden bij de vaste contactpersoon of de IT-partner.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-14" value="d"><span>Alle bestanden op de computer verwijderen.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>15. Een bouwbedrijf gebruikt de SuperCloud voor zijn personeelsadministratie. Welke rol heeft OpenAEC Studio BV volgens de AVG?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-15" value="a"><span>Verwerkingsverantwoordelijke</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-15" value="b"><span>Verwerker</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-15" value="c"><span>Betrokkene</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-15" value="d"><span>Toezichthouder</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>16. Een uitvoerder stuurt per ongeluk een lijst met namen, telefoonnummers en zorgbehoeften van bewoners naar de verkeerde ontvanger. Wat geldt er?</legend>
-  <label><input type="radio" name="cloud-en-beveiliging-16" value="a"><span>Niets, want het was een ongeluk.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-16" value="b"><span>De leverancier van de mailsoftware moet het melden.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-16" value="c"><span>Het bedrijf moet de bewoners binnen een jaar een brief sturen.</span></label>
-  <label><input type="radio" name="cloud-en-beveiliging-16" value="d"><span>Het is een datalek; het bedrijf moet het waarschijnlijk binnen 72 uur melden bij de Autoriteit Persoonsgegevens.</span></label>
-</fieldset>
-<div class="ex-open"><label for="cloud-en-beveiliging-open-1">17. De directeur van een installatiebedrijf zegt: "Ik wil mijn server gewoon in de meterkast houden, dan weet ik waar mijn gegevens zijn." Leg in je eigen woorden uit wat de verschillen zijn tussen on-premise, hosting en SaaS, welke risico's zijn serverkast heeft, en hoe je eerlijk antwoordt als hij vraagt waar de gegevens in de SuperCloud staan.</label><textarea id="cloud-en-beveiliging-open-1" name="cloud-en-beveiliging-open-1"></textarea></div>
-<div class="ex-open"><label for="cloud-en-beveiliging-open-2">18. Bij een aannemer delen alle uitvoerders één account op de bouwplaatstablet, en tweestapsverificatie staat uit "omdat het gedoe is". Leg uit welke problemen dit geeft en hoe je de directie overtuigt om iedereen een eigen account met tweestapsverificatie of een passkey te geven. Ga ook in op het bezwaar "wat als iemand zijn telefoon kwijt is?".</label><textarea id="cloud-en-beveiliging-open-2" name="cloud-en-beveiliging-open-2"></textarea></div>
-<div class="ex-open"><label for="cloud-en-beveiliging-open-3">19. De IT-adviseur van een klant vraagt: "Kunnen jullie medewerkers bij onze gegevens, en wat gebeurt er met onze gegevens als we stoppen?" Beantwoord beide vragen zoals je het in het gesprek zou zeggen, met de begrippen least privilege, logboek, export en crypto-shredding.</label><textarea id="cloud-en-beveiliging-open-3" name="cloud-en-beveiliging-open-3"></textarea></div>
-            <p class="ex-warn" aria-live="polite"></p>
-            <div class="pq-actions"><button type="submit" class="btn btn-primary">Examen inleveren</button></div>
-          </form>
-          <div class="ex-done" hidden>
-            <p data-result></p>
-            <div class="pq-actions">
-              <button type="button" class="btn btn-secondary" data-download>Download je antwoorden voor de begeleider</button>
-              <button type="button" class="btn btn-ghost" data-retry>Examen opnieuw doen</button>
-            </div>
-          </div>
+        <div class="ex-card" data-exam-card="cloud-en-beveiliging" data-prev="computers-en-internet">
+          <p>Maak het examen aan het eind van de dag, als je alle delen en de checks hebt gedaan. Het examen staat op een eigen pagina, zonder de les erbij. Je hebt 75% van de meerkeuzevragen goed nodig; de open vragen kijkt een assessor na.</p>
+          <p class="ex-card-status" data-exam-status>Nog niet gedaan.</p>
+          <a class="btn btn-primary" href="/academy/consultant/cloud-en-beveiliging/examen/">Naar het examen</a>
         </div>
       </article>
 
@@ -654,7 +737,8 @@
 </footer>
 <!-- footer:end --></div>
 
-  <script src="/academy/consultant/opleiding.js?v=20261203b"></script>
+  <script src="/academy/account.js?v=20261204a"></script>
+  <script src="/academy/consultant/opleiding.js?v=20261204a"></script>
   <script src="/shared/i18n.js?v=20261105"></script>
 </body>
 </html>

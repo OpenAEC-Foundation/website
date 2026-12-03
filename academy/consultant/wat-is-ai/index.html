@@ -6,6 +6,9 @@
   <title>Dag 12: Wat is AI en hoe werk je met Claude — Opleiding OpenAEC Consultant</title>
   <meta name="description" content="Dag 12 van de opleiding OpenAEC Consultant: wat AI en een taalmodel zijn, Claude en Claude Code, modellen, sessies en context, goed vragen, veiligheid en MCP.">
   <link rel="canonical" href="https://open-aec.com/academy/consultant/wat-is-ai/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/consultant/wat-is-ai/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/consultant/wat-is-ai/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/consultant/wat-is-ai/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="article">
@@ -27,7 +30,8 @@
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261203b">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261204a">
+  <script>try{if((localStorage.getItem('openaec-lang')||'en')!=='nl')location.replace("/en/academy/consultant/wat-is-ai/"+location.search+location.hash)}catch(e){}</script>
   <!-- schema:start -->
   <!-- schema:end -->
 </head>
@@ -51,12 +55,8 @@
       </ul>
       <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
       <div class="lang-switcher">
-        <button class="lang-btn active" data-lang="nl">NL</button>
-        <button class="lang-btn" data-lang="en">EN</button>
-        <button class="lang-btn" data-lang="fr">FR</button>
-        <button class="lang-btn" data-lang="tr">TR</button>
-        <button class="lang-btn" data-lang="es">ES</button>
-        <button class="lang-btn" data-lang="de">DE</button>
+        <a class="lang-btn active" data-lang="nl" href="/academy/consultant/wat-is-ai/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/academy/consultant/wat-is-ai/" hreflang="en">EN</a>
       </div>
     </div>
   </div>
@@ -82,6 +82,7 @@
         <div><strong>Tijd</strong>Een dag: ongeveer 4 uur lezen en 2 uur opdrachten</div>
         <div><strong>Je leert</strong>Hoe een AI-assistent werkt, waar hij goed en slecht in is, hoe je goed vraagt en controleert, en wat MCP is.</div>
         <div><strong>Je doet zelf</strong>Je maakt een Claude-account, stelt vragen over de bouw en controleert de antwoorden, vergelijkt twee modellen en een vage met een goede vraag, en legt MCP uit.</div>
+        <div><strong>Toetsing</strong>Na elk deel een korte check met meteen de uitslag. Aan het eind van de dag het examen: meerkeuzevragen en een paar open vragen, die een assessor nakijkt. En de opdracht van de dag.</div>
       </div>
 
       <div class="lv-bar" role="group" aria-label="Niveau en voorlezen">
@@ -97,6 +98,11 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Wat een AI-assistent is</h2>
   <p class="cu-time">Ongeveer 70 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 1">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen hoe AI, machine learning en een taalmodel zich tot elkaar verhouden</li><li>uitleggen hoe een taalmodel een antwoord maakt en wat hallucineren is</li><li>bepalen hoeveel controle een AI-antwoord nodig heeft</li><li>het verschil uitleggen tussen de chat en Claude Code</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>AI-assistent</li><li>kunstmatige intelligentie</li><li>machine learning</li><li>taalmodel (LLM)</li><li>token</li><li>context</li><li>hallucineren</li><li>kennisgrens</li><li>Claude Code</li><li>Codex</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="1">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 1, 3 en 4: een account maken, vragen over de bouw stellen en de antwoorden controleren</li></ul></div>
+  </aside>
 
   <h3>1. Waarom deze les in de opleiding zit</h3>
   <p>Gisteren leerde je GitHub kennen: de plek waar de software van OpenAEC wordt gemaakt en bewaard. Vandaag leer je het tweede gereedschap van deze week kennen: een AI-assistent. Dat is een computerprogramma dat je in gewone taal iets kunt vragen, en dat in gewone taal antwoordt. Bij OpenAEC gebruiken we daarvoor vooral Claude, gemaakt door het bedrijf Anthropic.</p>
@@ -166,11 +172,55 @@
 
   <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Wat er gebeurt als Claude Code "iets doet"</h3><p>Een taalmodel kan zelf alleen tekst maken. Hoe kan Claude Code dan een bestand aanpassen? Dat gaat via <strong>tools</strong> (gereedschappen). Claude Code geeft het model een lijst met tools: een bestand lezen, een bestand bewerken, een commando uitvoeren, zoeken in bestanden. Het model schrijft dan geen gewoon antwoord, maar een verzoek: "gebruik de tool <em>bestand lezen</em> op <code>index.html</code>". Het programma Claude Code voert dat uit op jouw computer en geeft de uitkomst terug aan het model. Dan beslist het model wat de volgende stap is. Zo gaat het rond, soms tientallen keren, tot de taak klaar is. Een AI die zo zelfstandig stappen zet met tools heet een <strong>agent</strong>. Dit is ook waarom toestemmingen zo belangrijk zijn: elke tool-aanroep is een echte actie op jouw computer.</p>
   <figure class="cu-fig"><img src="/shared/assets/academy/consultant/wat-is-ai/agent-lus.svg" alt="Een lus van het model via toestemming naar Claude Code dat een tool uitvoert, met de uitkomst terug naar het model" width="1200" height="520" loading="lazy"><figcaption><strong>Figuur 18.</strong> Tools in een lus. Het model vraagt een tool aan, jij geeft toestemming, Claude Code voert het uit en de uitkomst gaat terug naar het model. Zo zet het stap voor stap een klus om in echte acties.</figcaption></figure></section>
+
+  <section class="ck" data-check="wat-is-ai" data-deel="1" aria-labelledby="ck-1">
+    <h3 id="ck-1">Check: deel 1</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>1. Wat doet een taalmodel in de kern als het antwoordt?</legend>
+      <label><input type="radio" name="ck-1-1" value="a"><span>Het zoekt een bestaande webpagina op en laat die zien</span></label>
+      <label><input type="radio" name="ck-1-1" value="b"><span>Het rekent het antwoord exact uit, net als een rekenmachine</span></label>
+      <label><input type="radio" name="ck-1-1" value="c"><span>Het zoekt het antwoord op in een vaste lijst met vragen</span></label>
+      <label><input type="radio" name="ck-1-1" value="d"><span>Het voorspelt steeds het meest waarschijnlijke volgende stukje tekst</span></label>
+      <p class="ck-uitleg" hidden>Een taalmodel maakt een nieuwe tekst, token voor token. Daardoor klinkt een antwoord logisch, ook als het niet klopt.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>2. Claude geeft je een getal voor een offerte aan een klant. Hoeveel controle is nodig?</legend>
+      <label><input type="radio" name="ck-1-2" value="a"><span>Even doorlezen is genoeg</span></label>
+      <label><input type="radio" name="ck-1-2" value="b"><span>Altijd natrekken bij de echte bron of iemand die het weet</span></label>
+      <label><input type="radio" name="ck-1-2" value="c"><span>Geen, want Claude zegt erbij dat hij het zeker weet</span></label>
+      <label><input type="radio" name="ck-1-2" value="d"><span>Dezelfde vraag twee keer stellen en het gemiddelde nemen</span></label>
+      <p class="ck-uitleg" hidden>Hoe belangrijker het antwoord, hoe beter je controleert. Een getal in een offerte trek je altijd na; het model brengt alles even zeker.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Wat helpt het best om de kans op hallucineren kleiner te maken?</legend>
+      <label><input type="radio" name="ck-1-3" value="a"><span>De echte bron meegeven en vragen om te zeggen wat het model niet zeker weet</span></label>
+      <label><input type="radio" name="ck-1-3" value="b"><span>De vraag zo kort mogelijk maken</span></label>
+      <label><input type="radio" name="ck-1-3" value="c"><span>Altijd het goedkoopste model kiezen</span></label>
+      <label><input type="radio" name="ck-1-3" value="d"><span>Het gesprek zo lang mogelijk laten doorgaan</span></label>
+      <p class="ck-uitleg" hidden>Een model dat de bron voor zich heeft, hoeft minder te gokken. En als je vraagt om onzekerheid te melden, zegt het dat vaker eerlijk.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Wat kan Claude Code wel en de chat niet?</legend>
+      <label><input type="radio" name="ck-1-4" value="a"><span>Vragen in het Nederlands beantwoorden</span></label>
+      <label><input type="radio" name="ck-1-4" value="b"><span>Een PDF of foto lezen die je toevoegt</span></label>
+      <label><input type="radio" name="ck-1-4" value="c"><span>In een map op je computer bestanden aanpassen en commando's draaien</span></label>
+      <label><input type="radio" name="ck-1-4" value="d"><span>Een concept-mail schrijven</span></label>
+      <p class="ck-uitleg" hidden>In de chat krijg je tekst terug en zet je die zelf op de goede plek. Claude Code werkt met gereedschap in een projectmap, met jouw toestemming.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Modellen, sessies en context</h2>
   <p class="cu-time">Ongeveer 50 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 2">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>de vier Claude-modellen noemen en kiezen welk model bij een klus past</li><li>uitleggen hoe abonnementen, betalen per gebruik en limieten in grote lijnen werken</li><li>uitleggen wat een sessie en het contextvenster zijn en wanneer je opnieuw begint</li><li>uitleggen waarvoor CLAUDE.md en geheugen dienen</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>Fable, Opus, Sonnet en Haiku</li><li>denkinspanning</li><li>abonnement</li><li>gebruikslimiet</li><li>API</li><li>sessie</li><li>contextvenster</li><li>/clear en /compact</li><li>CLAUDE.md</li><li>geheugen</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="2">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 2 en 5: de instellingen bekijken en twee modellen vergelijken</li></ul></div>
+  </aside>
 
   <h3>1. Een familie van modellen</h3>
   <p>Claude is niet één model, maar een familie. Anthropic brengt steeds nieuwe versies uit, en elke generatie heeft modellen in verschillende maten. Een groter model denkt dieper na, maar is trager en duurder. Een kleiner model is snel en goedkoop, maar kan minder ingewikkelde dingen. Op het moment van schrijven zijn dit de nieuwste modellen.</p>
@@ -221,11 +271,55 @@
   <figure class="cu-fig"><img src="/shared/assets/academy/consultant/wat-is-ai/instructie-plekken.svg" alt="Vier kaarten: CLAUDE.md, skills, subagents en instellingen, elk met een korte uitleg" width="1200" height="400" loading="lazy"><figcaption><strong>Figuur 29.</strong> Vier plekken voor instructies. Vandaag hoef je ze alleen te herkennen; je komt ze later in de opleiding weer tegen.</figcaption></figure></section>
 
   <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Onderzoek hoe een sessie onthoudt</h3><p>Start in de chat een nieuw gesprek. Vertel Claude drie verzonnen feiten over een project: "Het project heet Testhof, het zijn 24 woningen, en de oplevering is in week 32." Stel daarna vijf andere vragen over de bouw. Vraag dan: "Hoeveel woningen heeft Testhof, en wanneer is de oplevering?" Begin daarna een helemaal nieuw gesprek en stel dezelfde vraag. Kijk ook of je geheugen in de instellingen aan of uit staat. Schrijf in een paar zinnen op wat je ziet en hoe dat past bij wat je over context, sessies en geheugen hebt gelezen. Bedenk daarna: wat betekent dit voor een consultant die elke dag met dezelfde klant werkt? Welke informatie zou je in vaste instructies zetten, en welke juist niet?</p></section>
+
+  <section class="ck" data-check="wat-is-ai" data-deel="2" aria-labelledby="ck-2">
+    <h3 id="ck-2">Check: deel 2</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>1. Met welk model begin je als je twijfelt?</legend>
+      <label><input type="radio" name="ck-2-1" value="a"><span>Haiku, omdat het het goedkoopst is</span></label>
+      <label><input type="radio" name="ck-2-1" value="b"><span>Fable, omdat het altijd het beste is</span></label>
+      <label><input type="radio" name="ck-2-1" value="c"><span>Sonnet, omdat het het nieuwst is</span></label>
+      <label><input type="radio" name="ck-2-1" value="d"><span>Opus, en lukt het niet, dan een zwaarder model</span></label>
+      <p class="ck-uitleg" hidden>Anthropic adviseert om bij twijfel met Opus te beginnen. Voor veel kleine herhaalde taken volstaat een lichter model, bij vastlopen kies je Fable.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. Je begint vandaag een nieuwe sessie. Wat weet Claude nog van het gesprek van gisteren?</legend>
+      <label><input type="radio" name="ck-2-2" value="a"><span>Niets, tenzij het in vaste instructies of het geheugen staat of jij een samenvatting geeft</span></label>
+      <label><input type="radio" name="ck-2-2" value="b"><span>Alles, want Claude onthoudt elk gesprek</span></label>
+      <label><input type="radio" name="ck-2-2" value="c"><span>Alleen de laatste vraag</span></label>
+      <label><input type="radio" name="ck-2-2" value="d"><span>Alleen de bestanden die je toen toevoegde</span></label>
+      <p class="ck-uitleg" hidden>Een nieuwe sessie begint met een schone lei. Wat meegaat, moet in de context worden gezet.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>3. Wat gebeurt er als het contextvenster erg vol raakt?</legend>
+      <label><input type="radio" name="ck-2-3" value="a"><span>Claude wordt sneller en goedkoper</span></label>
+      <label><input type="radio" name="ck-2-3" value="b"><span>Het werk wordt trager en duurder, en het model gaat eerder dingen vergeten of door elkaar halen</span></label>
+      <label><input type="radio" name="ck-2-3" value="c"><span>Claude stopt meteen met antwoorden</span></label>
+      <label><input type="radio" name="ck-2-3" value="d"><span>Er gebeurt niets, het venster is oneindig</span></label>
+      <p class="ck-uitleg" hidden>Het venster is groot maar niet oneindig. Begin daarom een nieuwe sessie voor een nieuwe taak, of laat het gesprek samenvatten.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Wat zet je in een CLAUDE.md?</legend>
+      <label><input type="radio" name="ck-2-4" value="a"><span>Wachtwoorden die Claude nodig heeft</span></label>
+      <label><input type="radio" name="ck-2-4" value="b"><span>Het hele gesprek van vorige week</span></label>
+      <label><input type="radio" name="ck-2-4" value="c"><span>Korte, concrete vaste instructies, zoals de taal en voor wie de app is</span></label>
+      <label><input type="radio" name="ck-2-4" value="d"><span>De rekening van het abonnement</span></label>
+      <p class="ck-uitleg" hidden>Claude Code leest CLAUDE.md aan het begin van elke sessie. Twintig regels die echt kloppen werken beter dan vijf pagina's algemeenheden.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Goed vragen, toestemmingen en veiligheid</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 3">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>een goede vraag schrijven met doel, context, voorbeeld en controle</li><li>iteratief werken in kleine rondes en eerst om een plan vragen</li><li>uitleggen waarom Claude om toestemming vraagt en wanneer je weigert</li><li>veilig omgaan met wachtwoorden, API-sleutels en klantgegevens</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>prompt</li><li>doel</li><li>context</li><li>voorbeeld</li><li>controle</li><li>iteratief werken</li><li>planmodus</li><li>toestemming</li><li>API-sleutel</li><li>verzonnen voorbeelddata</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="3">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 6 en 7: een vage en een goede vraag vergelijken en in drie rondes verbeteren</li></ul></div>
+  </aside>
 
   <h3>1. Waarom de vraag zo belangrijk is</h3>
   <p>Wat je Claude vraagt, heet een <strong>prompt</strong>. Het schrijven van goede prompts heet <strong>prompten</strong>. Je hoeft daar geen speciale trucs voor te kennen. Het is eigenlijk hetzelfde als een goede opdracht geven aan een nieuwe collega die slim is, maar niets van jouw situatie weet. Hoe duidelijker de opdracht, hoe beter het resultaat.</p>
@@ -287,11 +381,55 @@
   <figure class="cu-fig"><img src="/shared/assets/academy/consultant/wat-is-ai/prompt-injectie.svg" alt="Een webpagina met een verborgen opdracht in de tekst, en Claude die dit leest als gegevens en het meldt" width="1200" height="470" loading="lazy"><figcaption><strong>Figuur 43.</strong> Een verborgen opdracht in een webpagina. Claude hoort zo een tekst als gegevens te lezen en het aan jou te melden. Geef daarom geen brede toestemmingen bij onbekende bronnen.</figcaption></figure></section>
 
   <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Schrijf een AI-gebruiksbeleid voor een klant</h3><p>Stel: een aannemer met dertig medewerkers vraagt je hoe ze veilig met AI kunnen werken. Schrijf een beleid van één A4. Behandel: welke hulpmiddelen mogen (en met welk soort abonnement), welke gegevens nooit in een AI mogen (wachtwoorden, persoonsgegevens van medewerkers, gegevens van opdrachtgevers zonder toestemming), hoe je antwoorden controleert voordat ze naar een klant gaan, wie de kosten en abonnementen beheert, en wat je doet als er per ongeluk iets gedeeld is. Gebruik B1-taal. Laat het daarna door Claude kritisch nalezen met de vraag: "Welke risico's mis ik nog?", en beoordeel zelf welke opmerkingen terecht zijn.</p></section>
+
+  <section class="ck" data-check="wat-is-ai" data-deel="3" aria-labelledby="ck-3">
+    <h3 id="ck-3">Check: deel 3</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>1. Welk onderdeel van een goede vraag zegt hoe je weet dat het antwoord goed is?</legend>
+      <label><input type="radio" name="ck-3-1" value="a"><span>Doel</span></label>
+      <label><input type="radio" name="ck-3-1" value="b"><span>Context</span></label>
+      <label><input type="radio" name="ck-3-1" value="c"><span>Voorbeeld</span></label>
+      <label><input type="radio" name="ck-3-1" value="d"><span>Controle</span></label>
+      <p class="ck-uitleg" hidden>Bij controle zeg je wat Claude moet nakijken en welk bewijs je wilt zien, zoals ‘zeg erbij wat je niet zeker weet’.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>2. Waarom werk je in kleine rondes in plaats van twintig wensen in één vraag?</legend>
+      <label><input type="radio" name="ck-3-2" value="a"><span>Omdat Claude maar één zin per keer kan schrijven</span></label>
+      <label><input type="radio" name="ck-3-2" value="b"><span>Omdat je dan na elke ronde kunt controleren en bij een fout weet waar die zit</span></label>
+      <label><input type="radio" name="ck-3-2" value="c"><span>Omdat kleine rondes altijd gratis zijn</span></label>
+      <label><input type="radio" name="ck-3-2" value="d"><span>Omdat Claude anders weigert</span></label>
+      <p class="ck-uitleg" hidden>Net als in de bouw: eerst de fundering inspecteren, dan de volgende laag. Na elke ronde kijk jij of het klopt.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Een collega heeft per ongeluk een API-sleutel in een gesprek met een AI geplakt. Wat is de enige veilige oplossing?</legend>
+      <label><input type="radio" name="ck-3-3" value="a"><span>De sleutel meteen intrekken en een nieuwe maken</span></label>
+      <label><input type="radio" name="ck-3-3" value="b"><span>Het gesprek verwijderen</span></label>
+      <label><input type="radio" name="ck-3-3" value="c"><span>Claude vragen de sleutel te vergeten</span></label>
+      <label><input type="radio" name="ck-3-3" value="d"><span>De sleutel in CLAUDE.md zetten</span></label>
+      <p class="ck-uitleg" hidden>Alles in een gesprek gaat naar de servers van de aanbieder. Een gedeelde sleutel beschouw je als verloren, dus je trekt hem in.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Je wilt oefenen met een opleverlijst in Claude. Welke gegevens gebruik je?</legend>
+      <label><input type="radio" name="ck-3-4" value="a"><span>De echte namen en adressen van de kopers</span></label>
+      <label><input type="radio" name="ck-3-4" value="b"><span>De salarissen van de uitvoerders</span></label>
+      <label><input type="radio" name="ck-3-4" value="c"><span>Verzonnen voorbeelddata, zoals ‘Bouwproject Test, Teststraat 1’</span></label>
+      <label><input type="radio" name="ck-3-4" value="d"><span>Het wachtwoord van de klant, zodat Claude kan inloggen</span></label>
+      <p class="ck-uitleg" hidden>Bij oefenen gebruik je verzonnen gegevens. Echte gegevens komen er pas in als de klant een goedgekeurde werkwijze heeft.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> MCP en werken met de browser</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 4">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen wat MCP is, met een vergelijking uit de bouw</li><li>het verschil uitleggen tussen een MCP-server en een MCP-client</li><li>uitleggen waarom Claude via MCP nooit meer rechten krijgt dan jij</li><li>beschrijven hoe Claude met een dev-server en de ingebouwde browser een app test</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>MCP (Model Context Protocol)</li><li>protocol</li><li>MCP-server</li><li>MCP-client</li><li>lokale en externe server</li><li>connectors</li><li>dev-server</li><li>localhost</li><li>poort</li><li>console</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="4">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 8: MCP uitleggen aan een collega</li></ul></div>
+  </aside>
 
   <h3>1. Claude met andere programma's laten werken</h3>
   <p>Tot nu toe werkt Claude met tekst en met bestanden. Maar als consultant werk je met veel meer programma's: ERPNext voor projecten, uren en facturen, de SuperCloud met documenten en taken, Open PDF Studio voor tekeningen. Het zou handig zijn als Claude daar ook bij kon. "Welke projecten hebben deze maand meer uren geschreven dan begroot?" "Zet in alle tekeningen van dit project een revisiewolk bij de gewijzigde kozijnen." Dat kan, met <strong>MCP</strong>.</p>
@@ -335,11 +473,55 @@
   <figure class="cu-fig"><img src="/shared/assets/academy/consultant/wat-is-ai/launch-json.svg" alt="Het bestand launch.json met een configuratie website, het commando npx serve en poort 4500" width="1200" height="470" loading="lazy"><figcaption><strong>Figuur 55.</strong> Het bestand .claude/launch.json. Hierin staat hoe de app heet, met welk commando hij start en op welke poort. Bestaat het nog niet, dan maakt Claude het zelf aan.</figcaption></figure></section>
 
   <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Welke OpenAEC-apps praten MCP?</h3><p>Zoek zelf uit welke OpenAEC-apps een MCP-server of een andere koppeling voor AI-assistenten hebben. Gebruik daarvoor de productpagina's op de OpenAEC-website en het bestand <code>llms.txt</code> op open-aec.com, een tekstoverzicht van alle tools dat speciaal is gemaakt om door AI gelezen te worden. Maak een tabel met per app: wat de app doet, of er een MCP-server is, en wat een AI-assistent er volgens de pagina mee kan. Stel daarna Claude in de chat dezelfde vraag zonder bron, en vergelijk zijn antwoord met jouw tabel. Waar zat Claude goed, waar fout, en waar zei hij eerlijk dat hij het niet wist? Plak daarna de tekst van <code>llms.txt</code> in het gesprek en stel de vraag opnieuw. Schrijf in een paar zinnen op wat het verschil laat zien over hallucineren en context.</p></section>
+
+  <section class="ck" data-check="wat-is-ai" data-deel="4" aria-labelledby="ck-4">
+    <h3 id="ck-4">Check: deel 4</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Wat is in de vergelijking met de bouwplaats de MCP-server?</legend>
+      <label><input type="radio" name="ck-4-1" value="a"><span>De uitvoerder</span></label>
+      <label><input type="radio" name="ck-4-1" value="b"><span>De kraanmachinist die in een vaste portofoontaal opdrachten aanneemt en de kraan bedient</span></label>
+      <label><input type="radio" name="ck-4-1" value="c"><span>De kraan zelf</span></label>
+      <label><input type="radio" name="ck-4-1" value="d"><span>De portofoon</span></label>
+      <p class="ck-uitleg" hidden>Claude is de uitvoerder, de MCP-server is de machinist en het programma is de kraan. De vaste portofoontaal is MCP.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. Je koppelt Claude via MCP aan ERPNext met jouw account. Welke rechten krijgt Claude?</legend>
+      <label><input type="radio" name="ck-4-2" value="a"><span>Precies wat jij zelf mag, niet meer</span></label>
+      <label><input type="radio" name="ck-4-2" value="b"><span>Alle rechten van de beheerder</span></label>
+      <label><input type="radio" name="ck-4-2" value="c"><span>Alleen leesrechten, wat jij ook mag</span></label>
+      <label><input type="radio" name="ck-4-2" value="d"><span>Geen enkele, tot de makers toestemming geven</span></label>
+      <p class="ck-uitleg" hidden>Een MCP-server gebruikt jouw rechten. Wat jij mag, mag Claude in principe ook, en daarom lees je mee bij alles wat gegevens wijzigt.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>3. Wat betekent het adres http://localhost:4500?</legend>
+      <label><input type="radio" name="ck-4-3" value="a"><span>Een openbare website die iedereen kan zien</span></label>
+      <label><input type="radio" name="ck-4-3" value="b"><span>De server van Anthropic</span></label>
+      <label><input type="radio" name="ck-4-3" value="c"><span>De app draait op je eigen computer, en 4500 is de poort</span></label>
+      <label><input type="radio" name="ck-4-3" value="d"><span>Een MCP-server op internet</span></label>
+      <p class="ck-uitleg" hidden>Localhost betekent deze computer zelf. Niemand anders kan het adres zien: het is jouw eigen proefomgeving.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>4. Waarom koppel je alleen MCP-servers van bronnen die je vertrouwt?</legend>
+      <label><input type="radio" name="ck-4-4" value="a"><span>Omdat onbekende servers altijd betaald zijn</span></label>
+      <label><input type="radio" name="ck-4-4" value="b"><span>Omdat MCP alleen met OpenAEC-apps werkt</span></label>
+      <label><input type="radio" name="ck-4-4" value="c"><span>Omdat Claude anders trager wordt</span></label>
+      <label><input type="radio" name="ck-4-4" value="d"><span>Omdat een MCP-server software is die op je computer draait of bij je gegevens kan</span></label>
+      <p class="ck-uitleg" hidden>Een onbekende MCP-server installeren is net zo riskant als een onbekend programma installeren.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> Vooruitblik: zelf bouwen op dag 16</h2>
   <p class="cu-time">Ongeveer 10 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 5">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen wat vibe-coden is</li><li>de gewoontes van vandaag noemen die je op dag 16 nodig hebt</li><li>eerlijk uitleggen waar een zelfgebouwde app goed voor is en waar niet</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>vibe-coden</li><li>vraag, bouw, test, verbeter</li><li>eigen private repository</li><li>klein beginnen</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="5">De check onderaan dit deel: 3 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li></ul></div>
+  </aside>
 
   <h3>1. Wat je dan gaat doen</h3>
   <p>Op dag 16 komt alles van deze week samen. Je bouwt dan met Claude Code een eigen kleine app voor de bouw, bijvoorbeeld een dagrapport voor een uitvoerder, een materiaallijst of een opleverlijst. Je hoeft daarvoor niet te kunnen programmeren. Je beschrijft in gewone taal wat je wilt, Claude schrijft de code, en jij test en stuurt bij. Dat heet <strong>vibe-coden</strong>. Daarna zet je de app in je eigen private repository op GitHub, met een branch, een pull request en een issue, zoals je gisteren leerde.</p>
@@ -348,6 +530,37 @@
   <figure class="cu-fig"><img src="/shared/assets/academy/consultant/wat-is-ai/dag16-samen.svg" alt="Dag 11 GitHub en dag 12 AI en Claude komen samen in dag 16: zelf bouwen met AI" width="1200" height="440" loading="lazy"><figcaption><strong>Figuur 57.</strong> Wat deze week samenkomt. Op dag 16 bouw je met Claude Code een kleine app en zet je die in je eigen private repository.</figcaption></figure>
   <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Wat je wel en niet zelf moet snappen</h3><p>Moet je straks de code begrijpen die Claude schrijft? Niet regel voor regel. Maar je moet wel in grote lijnen weten hoe een app in elkaar zit: welke bestanden er zijn, waar de gegevens staan, wat er gebeurt als je op een knop klikt. Wees ook eerlijk over de grenzen. Een app die je in een middag met AI bouwt, is een prima hulpmiddel voor één team of een proef bij een klant. Maar een app waar honderd mensen elke dag op vertrouwen, met echte klantgegevens, inloggen en koppelingen, vraagt meer: goede beveiliging, back-ups, beheer en iemand die de code echt kent. Als consultant herken je dat verschil, en zeg je het eerlijk tegen de klant.</p></section>
   <div class="cu-tip"><strong>Tip</strong> Houd vanaf vandaag een lijstje bij van kleine problemen die je bij klanten of in de lessen tegenkomt en die een simpel hulpmiddel zouden kunnen oplossen. Op dag 16 kies je er één uit.</div>
+
+  <section class="ck" data-check="wat-is-ai" data-deel="5" aria-labelledby="ck-5">
+    <h3 id="ck-5">Check: deel 5</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>1. Wat is vibe-coden?</legend>
+      <label><input type="radio" name="ck-5-1" value="a"><span>Een app bouwen door in gewone taal te beschrijven wat je wilt, de AI de code te laten schrijven en zelf te testen en bij te sturen</span></label>
+      <label><input type="radio" name="ck-5-1" value="b"><span>Code regel voor regel zelf typen zonder hulp</span></label>
+      <label><input type="radio" name="ck-5-1" value="c"><span>Een bestaande app van een andere leverancier kopiëren</span></label>
+      <label><input type="radio" name="ck-5-1" value="d"><span>Muziek maken met AI</span></label>
+      <p class="ck-uitleg" hidden>Je hoeft niet te kunnen programmeren. Jij beschrijft, Claude schrijft, en jij test en stuurt bij.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>2. Hoe ziet de lus van vibe-coden eruit?</legend>
+      <label><input type="radio" name="ck-5-2" value="a"><span>Alles in één keer vragen en het resultaat meteen opleveren</span></label>
+      <label><input type="radio" name="ck-5-2" value="b"><span>Vraag, bouw, test, verbeter, en dan opnieuw</span></label>
+      <label><input type="radio" name="ck-5-2" value="c"><span>Eerst de hele code lezen, dan pas vragen</span></label>
+      <label><input type="radio" name="ck-5-2" value="d"><span>Bouwen, opleveren, en pas daarna testen</span></label>
+      <p class="ck-uitleg" hidden>Je vraagt één kleine stap, Claude bouwt die, jij test en zegt wat beter moet. Het is dezelfde gewoonte als vandaag: klein vragen en steeds controleren.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>3. Een klant wil een app die je in een middag met AI hebt gebouwd gebruiken voor honderd medewerkers met echte klantgegevens. Wat zeg je eerlijk?</legend>
+      <label><input type="radio" name="ck-5-3" value="a"><span>Dat kan meteen, de app is af</span></label>
+      <label><input type="radio" name="ck-5-3" value="b"><span>Dat AI-apps nooit bruikbaar zijn</span></label>
+      <label><input type="radio" name="ck-5-3" value="c"><span>Dat zo'n app meer vraagt: goede beveiliging, back-ups, beheer en iemand die de code echt kent</span></label>
+      <label><input type="radio" name="ck-5-3" value="d"><span>Dat de klant de code dan zelf moet leren schrijven</span></label>
+      <p class="ck-uitleg" hidden>Een snel gebouwde app is prima voor één team of een proef. Voor veel gebruikers met echte gegevens is meer nodig, en dat zeg je eerlijk.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="opdracht" data-readable>
@@ -421,148 +634,10 @@
 
       <article class="cu-lesson" id="examen">
         <h2><span class="cu-num">Examen</span> Wat is AI en hoe werk je met Claude</h2>
-        <div class="ex" data-exam="wat-is-ai" data-prev="wat-is-github" data-pass="0.75">
-          <div class="ex-locked" hidden>
-            <p>Dit examen gaat open als je het examen van <strong>dag 11: Wat is GitHub</strong> hebt gehaald. Zo doe je de opleiding in de goede volgorde.</p>
-            <a class="btn btn-ghost" href="/academy/consultant/wat-is-github/#examen">Naar het examen van dag 11</a>
-          </div>
-          <div class="ex-start">
-            <p>Doe het examen de dag na de les, als je de stof hebt laten bezinken. Je hebt 75% van de meerkeuzevragen goed nodig. De open vragen kijkt je begeleider na.</p>
-            <ul class="ex-rules">
-              <li>Het examen opent op <strong>volledig scherm</strong>. Verlaat je het scherm of wissel je van venster, dan wordt dat genoteerd.</li>
-              <li>Je doet het examen <strong>onder toezicht</strong> van je begeleider, zonder andere hulpmiddelen: geen AI, geen zoekmachine, geen aantekeningen.</li>
-              <li>Open vragen <strong>typ je zelf</strong>. Plakken kan niet.</li>
-            </ul>
-            <label>Je naam (zoals op je OpenAEC-account)<input type="text" autocomplete="name"></label>
-            <button type="button" class="btn btn-primary">Start het examen</button>
-          </div>
-          <form class="ex-form pq" hidden>
-            <h3 style="margin-top:0">Examen: Wat is AI en hoe werk je met Claude</h3>
-<fieldset class="pq-q" data-answer="b">
-  <legend>1. Wat doet een taalmodel in de kern als het een antwoord geeft?</legend>
-  <label><input type="radio" name="wat-is-ai-1" value="a"><span>Het zoekt de best passende webpagina op en laat die zien.</span></label>
-  <label><input type="radio" name="wat-is-ai-1" value="b"><span>Het voorspelt steeds het meest waarschijnlijke volgende stukje tekst.</span></label>
-  <label><input type="radio" name="wat-is-ai-1" value="c"><span>Het zoekt het antwoord op in een vaste lijst met vragen en antwoorden.</span></label>
-  <label><input type="radio" name="wat-is-ai-1" value="d"><span>Het vraagt een medewerker van de aanbieder om het antwoord te typen.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>2. Hoe verhouden AI, machine learning en een taalmodel zich tot elkaar?</legend>
-  <label><input type="radio" name="wat-is-ai-2" value="a"><span>Het zijn drie woorden voor precies hetzelfde.</span></label>
-  <label><input type="radio" name="wat-is-ai-2" value="b"><span>Een taalmodel is de verzamelnaam; AI en machine learning zijn soorten taalmodellen.</span></label>
-  <label><input type="radio" name="wat-is-ai-2" value="c"><span>AI is de verzamelnaam, machine learning is AI die leert van voorbeelden, en een taalmodel is machine learning die leerde van heel veel tekst.</span></label>
-  <label><input type="radio" name="wat-is-ai-2" value="d"><span>Machine learning is ouder dan AI en heeft er niets mee te maken.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>3. Wat betekent hallucineren bij een taalmodel?</legend>
-  <label><input type="radio" name="wat-is-ai-3" value="a"><span>Het model weigert een vraag te beantwoorden.</span></label>
-  <label><input type="radio" name="wat-is-ai-3" value="b"><span>Het model geeft een antwoord in een andere taal dan gevraagd.</span></label>
-  <label><input type="radio" name="wat-is-ai-3" value="c"><span>Het model wordt traag omdat het contextvenster vol is.</span></label>
-  <label><input type="radio" name="wat-is-ai-3" value="d"><span>Het model verzint iets dat niet klopt, maar brengt het alsof het zeker is.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>4. Claude noemt een getal dat je in een offerte wilt gebruiken. Wat doe je?</legend>
-  <label><input type="radio" name="wat-is-ai-4" value="a"><span>Je trekt het na bij een betrouwbare bron voordat je het gebruikt.</span></label>
-  <label><input type="radio" name="wat-is-ai-4" value="b"><span>Je neemt het over, want moderne modellen maken geen fouten meer.</span></label>
-  <label><input type="radio" name="wat-is-ai-4" value="c"><span>Je stelt dezelfde vraag twee keer en neemt het gemiddelde.</span></label>
-  <label><input type="radio" name="wat-is-ai-4" value="d"><span>Je neemt het over als Claude erbij zegt dat hij het zeker weet.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>5. Wat is het belangrijkste verschil tussen Claude in de chat en Claude Code?</legend>
-  <label><input type="radio" name="wat-is-ai-5" value="a"><span>Claude Code gebruikt een ander soort model dat alleen code kent.</span></label>
-  <label><input type="radio" name="wat-is-ai-5" value="b"><span>De chat werkt alleen in het Engels.</span></label>
-  <label><input type="radio" name="wat-is-ai-5" value="c"><span>Claude Code kan in een projectmap bestanden lezen en aanpassen en commando's draaien; de chat geeft tekst terug.</span></label>
-  <label><input type="radio" name="wat-is-ai-5" value="d"><span>Claude Code is gratis en de chat niet.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>6. Wat is Codex?</legend>
-  <label><input type="radio" name="wat-is-ai-6" value="a"><span>Het bestand waarin Claude Code vaste instructies leest.</span></label>
-  <label><input type="radio" name="wat-is-ai-6" value="b"><span>Een vergelijkbaar hulpmiddel van OpenAI dat in je project code leest, schrijft en commando's draait.</span></label>
-  <label><input type="radio" name="wat-is-ai-6" value="c"><span>Het zwaarste model van Claude.</span></label>
-  <label><input type="radio" name="wat-is-ai-6" value="d"><span>Een open standaard om AI met andere programma's te verbinden.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>7. Je twijfelt welk Claude-model je moet kiezen voor een gewone vraag of klus. Wat is het advies?</legend>
-  <label><input type="radio" name="wat-is-ai-7" value="a"><span>Begin met Opus; lukt het niet, kies dan een zwaarder model.</span></label>
-  <label><input type="radio" name="wat-is-ai-7" value="b"><span>Begin altijd met Haiku, want dat is het goedkoopst.</span></label>
-  <label><input type="radio" name="wat-is-ai-7" value="c"><span>Gebruik altijd Fable, want dat geeft altijd het beste resultaat.</span></label>
-  <label><input type="radio" name="wat-is-ai-7" value="d"><span>Het maakt niet uit, alle modellen zijn even snel en even duur.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>8. Je wilt honderd korte productomschrijvingen laten indelen in drie categorieën. Welk model past daar het best bij?</legend>
-  <label><input type="radio" name="wat-is-ai-8" value="a"><span>Fable, omdat het een lange klus is.</span></label>
-  <label><input type="radio" name="wat-is-ai-8" value="b"><span>Opus, omdat je bij eenvoudige taken altijd het standaardmodel neemt.</span></label>
-  <label><input type="radio" name="wat-is-ai-8" value="c"><span>Geen enkel model, want indelen kan een taalmodel niet.</span></label>
-  <label><input type="radio" name="wat-is-ai-8" value="d"><span>Haiku, omdat het snel en goedkoop is voor veel kleine taken.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>9. Wat is het contextvenster?</legend>
-  <label><input type="radio" name="wat-is-ai-9" value="a"><span>Het venster van de desktop-app waarin je typt.</span></label>
-  <label><input type="radio" name="wat-is-ai-9" value="b"><span>De lijst met alle gesprekken die je ooit hebt gehad.</span></label>
-  <label><input type="radio" name="wat-is-ai-9" value="c"><span>De hoeveelheid tekst, in tokens, die het model tegelijk kan overzien.</span></label>
-  <label><input type="radio" name="wat-is-ai-9" value="d"><span>Het deel van de browser waarin foutmeldingen staan.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>10. Claude blijft na lang heen en weer praten steeds hetzelfde verkeerde antwoord geven. Wat is vaak een goede volgende stap?</legend>
-  <label><input type="radio" name="wat-is-ai-10" value="a"><span>Dezelfde vraag nog vijf keer stellen in hetzelfde gesprek.</span></label>
-  <label><input type="radio" name="wat-is-ai-10" value="b"><span>Een nieuw gesprek beginnen met een korte, duidelijke samenvatting van het probleem.</span></label>
-  <label><input type="radio" name="wat-is-ai-10" value="c"><span>Claude toestemming geven om alles zonder vragen te doen.</span></label>
-  <label><input type="radio" name="wat-is-ai-10" value="d"><span>Het antwoord toch overnemen, want het model blijft erbij.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>11. Waarvoor dient het bestand CLAUDE.md?</legend>
-  <label><input type="radio" name="wat-is-ai-11" value="a"><span>Voor vaste instructies die Claude Code aan het begin van elke sessie leest.</span></label>
-  <label><input type="radio" name="wat-is-ai-11" value="b"><span>Voor het opslaan van wachtwoorden die Claude nodig heeft.</span></label>
-  <label><input type="radio" name="wat-is-ai-11" value="c"><span>Voor de lijst met alle gesprekken van vorige week.</span></label>
-  <label><input type="radio" name="wat-is-ai-11" value="d"><span>Voor de rekening van het abonnement bij Anthropic.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>12. Welke vier onderdelen heeft een goede vraag aan Claude?</legend>
-  <label><input type="radio" name="wat-is-ai-12" value="a"><span>Titel, inleiding, kern en slot.</span></label>
-  <label><input type="radio" name="wat-is-ai-12" value="b"><span>Model, prijs, limiet en sessie.</span></label>
-  <label><input type="radio" name="wat-is-ai-12" value="c"><span>Wachtwoord, map, poort en server.</span></label>
-  <label><input type="radio" name="wat-is-ai-12" value="d"><span>Doel, context, voorbeeld en controle.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>13. Waarom deel je een grote vraag aan Claude op in kleine stappen?</legend>
-  <label><input type="radio" name="wat-is-ai-13" value="a"><span>Omdat Claude maar één zin per keer kan schrijven.</span></label>
-  <label><input type="radio" name="wat-is-ai-13" value="b"><span>Omdat kleine stappen goedkoper zijn, ook al controleer je ze niet.</span></label>
-  <label><input type="radio" name="wat-is-ai-13" value="c"><span>Omdat je dan na elke stap kunt controleren en bij een fout weet waar die zit.</span></label>
-  <label><input type="radio" name="wat-is-ai-13" value="d"><span>Omdat het contextvenster anders meteen vol is.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>14. Een collega wil een API-sleutel voor de ERPNext van een klant in de chat plakken, "zodat Claude kan helpen". Wat adviseer je?</legend>
-  <label><input type="radio" name="wat-is-ai-14" value="a"><span>Prima, als hij het gesprek daarna verwijdert.</span></label>
-  <label><input type="radio" name="wat-is-ai-14" value="b"><span>Niet doen: de sleutel hoort in een apart bestand of in de instellingen van het programma; Claude kan uitleggen hoe, zonder de sleutel te zien.</span></label>
-  <label><input type="radio" name="wat-is-ai-14" value="c"><span>Hem in CLAUDE.md zetten, zodat Claude hem altijd kent.</span></label>
-  <label><input type="radio" name="wat-is-ai-14" value="d"><span>Hem in het geheugen van de chat-app zetten.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>15. Wat is een MCP-server?</legend>
-  <label><input type="radio" name="wat-is-ai-15" value="a"><span>Software die de tools van een programma aanbiedt aan een AI-assistent via een open standaard.</span></label>
-  <label><input type="radio" name="wat-is-ai-15" value="b"><span>Een speciale computer van Anthropic waarop Claude draait.</span></label>
-  <label><input type="radio" name="wat-is-ai-15" value="c"><span>De dev-server die een app op localhost laat zien.</span></label>
-  <label><input type="radio" name="wat-is-ai-15" value="d"><span>Een back-up van al je gesprekken met Claude.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>16. Een klant koppelt Claude via MCP aan ERPNext met zijn eigen account. Wat kan Claude dan?</legend>
-  <label><input type="radio" name="wat-is-ai-16" value="a"><span>Alles in ERPNext, ook wat de klant zelf niet mag zien.</span></label>
-  <label><input type="radio" name="wat-is-ai-16" value="b"><span>Alleen lezen, want via MCP kan nooit iets worden gewijzigd.</span></label>
-  <label><input type="radio" name="wat-is-ai-16" value="c"><span>Niets, totdat de makers van ERPNext toestemming geven.</span></label>
-  <label><input type="radio" name="wat-is-ai-16" value="d"><span>In principe wat de klant zelf ook mag, en daarom vraagt Claude toestemming en leest de klant mee bij wijzigingen.</span></label>
-</fieldset>
-<div class="ex-open"><label for="wat-is-ai-open-1">17. Een uitvoerder zegt: "Die AI weet alles, ik neem gewoon over wat hij zegt." Leg hem in je eigen woorden uit hoe een taalmodel werkt, wat hallucineren is, en hoe hij antwoorden het best kan controleren. Gebruik een voorbeeld uit de bouw.</label><textarea id="wat-is-ai-open-1" name="wat-is-ai-open-1"></textarea></div>
-<div class="ex-open"><label for="wat-is-ai-open-2">18. Een werkvoorbereider vraagt Claude: "Maak een opleverlijst." Hij is niet tevreden met het antwoord. Leg uit waarom het antwoord tegenviel, en herschrijf zijn vraag met doel, context, voorbeeld en controle.</label><textarea id="wat-is-ai-open-2" name="wat-is-ai-open-2"></textarea></div>
-<div class="ex-open"><label for="wat-is-ai-open-3">19. Een collega vraagt je wat een MCP-server is en of het veilig is om Claude via MCP aan de ERPNext en de SuperCloud van een klant te koppelen. Leg het in je eigen woorden uit, met een vergelijking, en noem de afspraken over toestemmingen en gevoelige gegevens die je zou adviseren.</label><textarea id="wat-is-ai-open-3" name="wat-is-ai-open-3"></textarea></div>
-            <p class="ex-warn" aria-live="polite"></p>
-            <div class="pq-actions"><button type="submit" class="btn btn-primary">Examen inleveren</button></div>
-          </form>
-          <div class="ex-done" hidden>
-            <p data-result></p>
-            <div class="pq-actions">
-              <button type="button" class="btn btn-secondary" data-download>Download je antwoorden voor de begeleider</button>
-              <button type="button" class="btn btn-ghost" data-retry>Examen opnieuw doen</button>
-            </div>
-          </div>
+        <div class="ex-card" data-exam-card="wat-is-ai" data-prev="wat-is-github">
+          <p>Maak het examen aan het eind van de dag, als je alle delen en de checks hebt gedaan. Het examen staat op een eigen pagina, zonder de les erbij. Je hebt 75% van de meerkeuzevragen goed nodig; de open vragen kijkt een assessor na.</p>
+          <p class="ex-card-status" data-exam-status>Nog niet gedaan.</p>
+          <a class="btn btn-primary" href="/academy/consultant/wat-is-ai/examen/">Naar het examen</a>
         </div>
       </article>
 
@@ -619,7 +694,8 @@
 </footer>
 <!-- footer:end --></div>
 
-  <script src="/academy/consultant/opleiding.js?v=20261203b"></script>
+  <script src="/academy/account.js?v=20261204a"></script>
+  <script src="/academy/consultant/opleiding.js?v=20261204a"></script>
   <script src="/shared/i18n.js?v=20261105"></script>
 </body>
 </html>

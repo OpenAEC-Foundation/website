@@ -11,6 +11,73 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Je omgeving: een proefsite en de setupwizard</h2>
   <p class="cu-time">Ongeveer 50 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen waarom je ERPNext in een vaste volgorde inricht",
+      "een proefomgeving kiezen: een proefsite bij Frappe Cloud of lokaal met Docker",
+      "de setupwizard doorlopen met de goede regio, afkorting en boekjaar",
+      "de status van een document uitleggen: concept, ingediend, geannuleerd en gewijzigd"
+    ],
+    "weten": [
+      "inrichtingsvolgorde",
+      "inrichtingslogboek",
+      "proefomgeving",
+      "site",
+      "Frappe Cloud",
+      "Docker",
+      "setupwizard",
+      "Desk",
+      "werkruimte",
+      "indienen (Submit)"
+    ],
+    "opdracht": "stap 1: omgeving en wizard",
+    "check": [
+      {
+        "vraag": "Waarom richt je eerst een proefomgeving in en niet meteen de echte omgeving van de klant?",
+        "keuzes": {
+          "a": "Omdat ERPNext anders niet wil starten",
+          "b": "Omdat een proefomgeving sneller is dan de echte",
+          "c": "Omdat je daar mag proberen, fouten maken en opnieuw beginnen",
+          "d": "Omdat de klant de echte omgeving pas na een jaar krijgt"
+        },
+        "juist": "c",
+        "uitleg": "Pas als alles werkt in de proefomgeving, zet je de inrichting over naar de echte omgeving. Zo maak je je fouten niet bij de klant."
+      },
+      {
+        "vraag": "Wat schrijf je in een inrichtingslogboek?",
+        "keuzes": {
+          "a": "Per instelling wat je hebt ingesteld, waarom, en wie het heeft goedgekeurd",
+          "b": "De wachtwoorden van alle gebruikers",
+          "c": "Hoeveel uur je per dag aan de inrichting werkte",
+          "d": "De vragen die de klant in het intakegesprek stelde"
+        },
+        "juist": "a",
+        "uitleg": "Het logboek legt elke keuze vast. Komen er later vragen, of neemt een collega het werk over, dan staat alles op papier."
+      },
+      {
+        "vraag": "Je wilt een ingediende factuur veranderen. Wat doe je?",
+        "keuzes": {
+          "a": "Je past het bedrag direct aan in de factuur",
+          "b": "Je verwijdert de factuur en maakt een nieuwe met hetzelfde nummer",
+          "c": "Je zet de factuur terug naar concept",
+          "d": "Je annuleert hem en maakt een gewijzigde versie, die een nummer met -1 erachter krijgt"
+        },
+        "juist": "d",
+        "uitleg": "Een ingediend document ligt vast. Met annuleren en wijzigen verdwijnt er nooit iets zonder spoor."
+      },
+      {
+        "vraag": "Wat is het verschil tussen het dashboard van Frappe Cloud en je site?",
+        "keuzes": {
+          "a": "Er is geen verschil, het zijn twee namen voor hetzelfde scherm",
+          "b": "In het dashboard beheer je de site, in de site zelf richt je ERPNext in",
+          "c": "Het dashboard is voor de klant, de site is alleen voor de consultant",
+          "d": "Het dashboard is de lokale versie die met Docker draait"
+        },
+        "juist": "b",
+        "uitleg": "Het dashboard is het beheerscherm rond je site, met het abonnement en de back-ups. ERPNext zelf open je in de site."
+      }
+    ]
+  } -->
 
   <h3>1. Waar je vandaag staat</h3>
   <p>Op dag 14 leerde je wat een ERP-systeem is en maakte je een rondleiding door ERPNext. Je leerde de begrippen: een <strong>doctype</strong> is een soort document of record (zoals Klant of Verkoopfactuur), een <strong>stamgegeven</strong> is een lijst waar alles naar verwijst (klanten, artikelen), en een <strong>transactie</strong> is iets wat gebeurt (een offerte, een factuur, een betaling). Je keek toen alleen rond. Vandaag ga je zelf aan de knoppen zitten.</p>
@@ -81,6 +148,73 @@
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Het bedrijf en de boekhouding</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "het bedrijf aanvullen met afkorting, btw-nummer, adres en KvK-nummer",
+      "het boekjaar controleren en het volgende boekjaar aanmaken",
+      "uitleggen wie het rekeningschema bepaalt en waarom de soort rekening telt",
+      "kostenplaatsen, btw-sjablonen, betalingsvoorwaarden en nummerreeksen inrichten"
+    ],
+    "weten": [
+      "bedrijf (Company)",
+      "afkorting",
+      "boekjaar (Fiscal Year)",
+      "rekeningschema (Chart of Accounts)",
+      "soort rekening (Account Type)",
+      "kostenplaats (Cost Center)",
+      "btw-sjabloon",
+      "btw verlegd",
+      "betalingsvoorwaarden",
+      "nummerreeks (Naming Series)"
+    ],
+    "opdracht": "stap 2: bedrijf en boekhouding",
+    "check": [
+      {
+        "vraag": "Waarom moet een debiteurenrekening de soort Receivable hebben?",
+        "keuzes": {
+          "a": "Anders krijgt de rekening geen nummer",
+          "b": "ERPNext gebruikt de soort om te weten waar een factuur of betaling op moet",
+          "c": "Anders telt de rekening niet mee in de balans",
+          "d": "Alleen dan mag de accountant de rekening zien"
+        },
+        "juist": "b",
+        "uitleg": "De soort vertelt ERPNext waar een factuur of betaling op moet. Een debiteurenrekening zonder soort Receivable werkt niet in een verkoopfactuur."
+      },
+      {
+        "vraag": "Rijnmond gaat op 1 april met ERPNext werken. Waarom is dat een goede startdatum?",
+        "keuzes": {
+          "a": "Omdat het rekeningschema dan klaar is",
+          "b": "Omdat het boekjaar van Rijnmond dan begint",
+          "c": "Omdat het dan rustig is in de bouw",
+          "d": "Omdat het het begin van een kwartaal is, zodat de btw-aangifte netjes aansluit"
+        },
+        "juist": "d",
+        "uitleg": "Het eerste kwartaal en de btw-aangifte daarover blijven in het oude pakket. Het nieuwe kwartaal doe je helemaal uit ERPNext."
+      },
+      {
+        "vraag": "Wat betekent het stukje .YYYY. in een nummerreeks zoals VF-.YYYY.-?",
+        "keuzes": {
+          "a": "Daar komt automatisch het jaartal",
+          "b": "Daar komt de afkorting van het bedrijf",
+          "c": "Daar komt het nummer van de klant",
+          "d": "Daar komt het btw-tarief van de factuur"
+        },
+        "juist": "a",
+        "uitleg": "ERPNext vervangt .YYYY. door het jaartal. Dat maakt zoeken in het archief makkelijk."
+      },
+      {
+        "vraag": "Waarom maak je zo weinig mogelijk kostenplaatsen?",
+        "keuzes": {
+          "a": "Omdat elke kostenplaats extra licentiegeld kost",
+          "b": "Omdat ERPNext er maximaal vier toestaat",
+          "c": "Omdat je er bij elke boeking een moet kiezen, en elke extra keuze een kans op fouten is",
+          "d": "Omdat je projecten dan niet meer kunt volgen"
+        },
+        "juist": "c",
+        "uitleg": "Vraag de klant welke vragen hij met de cijfers wil beantwoorden. Maak alleen de kostenplaatsen die daarvoor nodig zijn."
+      }
+    ]
+  } -->
 
   <h3>8. Het bedrijf aanmaken</h3>
   <p>Alles in ERPNext hangt aan een <strong>bedrijf</strong> (Company). Elke factuur, elke rekening en elke kostenplaats hoort bij precies één bedrijf. De setupwizard heeft het eerste bedrijf al aangemaakt. Nu loop je het na en vul je aan wat ontbreekt. Je vindt het via de zoekbalk: typ "Company" en open Bouwbedrijf Rijnmond B.V.</p>
@@ -148,6 +282,73 @@
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Gebruikers, rollen en stamgegevens</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "gebruikers aanmaken en een medewerker die uit dienst gaat afsluiten",
+      "rolprofielen maken en uitleggen waarom je die gebruikt",
+      "het verschil uitleggen tussen rolrechten en gebruikersrechten",
+      "klanten, leveranciers, artikelen, prijslijsten en activiteitstypen in de goede volgorde aanmaken"
+    ],
+    "weten": [
+      "gebruiker (User)",
+      "rol (Role)",
+      "rolprofiel (Role Profile)",
+      "gebruikersrecht (User Permission)",
+      "stamgegevens",
+      "klantgroep",
+      "artikel (Item)",
+      "Maintain Stock",
+      "prijslijst (Price List)",
+      "activiteitstype (Activity Type)"
+    ],
+    "opdracht": "stap 3 en 5: drie gebruikers met rollen en vijf artikelen",
+    "check": [
+      {
+        "vraag": "Waarom deel je nooit één account met meerdere mensen?",
+        "keuzes": {
+          "a": "Omdat de zoekbalk dan niet meer werkt",
+          "b": "Omdat ERPNext dat technisch niet toestaat",
+          "c": "Omdat de klant dan meer moet betalen",
+          "d": "Omdat je dan niet meer weet wie wat heeft gedaan"
+        },
+        "juist": "d",
+        "uitleg": "Een ERP-systeem moet weten wie wat heeft gedaan. Elk account is een sleutel, en elke sleutel hoort bij één persoon."
+      },
+      {
+        "vraag": "Wat is een rolprofiel?",
+        "keuzes": {
+          "a": "Eén recht op één soort document",
+          "b": "Een vaste set rollen met een naam, die je in één keer aan een gebruiker geeft",
+          "c": "Een lijst met modules die iemand in de zijbalk ziet",
+          "d": "Het profiel van de klant uit het intakegesprek"
+        },
+        "juist": "b",
+        "uitleg": "Met een rolprofiel hoef je rollen niet los per persoon aan te vinken. Komt er een nieuwe projectleider bij, dan kies je het profiel en ben je klaar."
+      },
+      {
+        "vraag": "Waarom maak je de klantgroep ‘Opdrachtgever’ voordat je de klanten aanmaakt?",
+        "keuzes": {
+          "a": "Omdat ERPNext klanten op datum sorteert",
+          "b": "Omdat je groepen later niet meer kunt toevoegen",
+          "c": "Omdat een klant naar een groep verwijst, dus die groep moet eerst bestaan",
+          "d": "Omdat de klantgroep het btw-tarief bepaalt"
+        },
+        "juist": "c",
+        "uitleg": "Volg de volgorde van de verwijzingen: eerst de groepen, dan de records die in die groepen vallen."
+      },
+      {
+        "vraag": "Waarom heeft een bouwbedrijf ook een artikel ‘Termijn’ nodig?",
+        "keuzes": {
+          "a": "Omdat elke regel op een offerte of factuur naar een artikel verwijst",
+          "b": "Omdat een termijn voorraad bijhoudt",
+          "c": "Omdat de Belastingdienst een apart artikel per termijn eist",
+          "d": "Omdat je anders geen betalingsvoorwaarden kunt maken"
+        },
+        "juist": "a",
+        "uitleg": "Bij een bouwbedrijf zijn ook uren, onderaanneming, termijnen en meerwerk artikelen. Zonder artikel kun je geen regel op een factuur zetten."
+      }
+    ]
+  } -->
 
   <h3>14. Gebruikers aanmaken</h3>
   <p>De basis staat. Nu komen de mensen. Elke medewerker die met ERPNext werkt, krijgt een eigen <strong>gebruiker</strong> (User). Deel nooit één account met meerdere mensen. Dan weet je niet meer wie wat heeft gedaan, en dat is precies wat een ERP-systeem wel moet weten. Op dag 9 leerde je waarom: elk account is een sleutel, en elke sleutel hoort bij één persoon.</p>
@@ -233,6 +434,73 @@
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> Processen inrichten en testen</h2>
   <p class="cu-time">Ongeveer 75 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "een project met taken aanmaken en de voortgang laten berekenen",
+      "uitleggen hoe één urenstaat zowel kosten als te factureren omzet oplevert",
+      "de verkoopketen van offerte tot betaling inrichten en stap voor stap testen",
+      "een briefhoofd en een eigen printformaat maken, en een werkruimte per rol"
+    ],
+    "weten": [
+      "project",
+      "taak (Task)",
+      "urenstaat (Timesheet)",
+      "Costing and Billing",
+      "verkoopketen",
+      "verkoopinstellingen (Selling Settings)",
+      "betalingsschema",
+      "inkoopketen",
+      "briefhoofd (Letter Head)",
+      "printformaat (Print Format)"
+    ],
+    "opdracht": "stap 6, 7 en 8: een project met taken en een urenstaat, één volledige verkoopketen en een printformaat met logo",
+    "check": [
+      {
+        "vraag": "Waar zie je op een project de kosten uit uren, onkosten en inkoop, en wat er al is gefactureerd?",
+        "keuzes": {
+          "a": "In het blok Costing and Billing van het project",
+          "b": "In de verkoopinstellingen",
+          "c": "In het briefhoofd",
+          "d": "In de nummerreeks van het project"
+        },
+        "juist": "a",
+        "uitleg": "Dat blok vul je niet zelf in; het vult zich terwijl er gewerkt wordt. Het is de nacalculatie van het project."
+      },
+      {
+        "vraag": "Wat bepaalt het vinkje Is Billable op een urenregel?",
+        "keuzes": {
+          "a": "Of het uur meetelt in de nacalculatie",
+          "b": "Of de medewerker het uur uitbetaald krijgt",
+          "c": "Of het uur aan de klant gefactureerd kan worden",
+          "d": "Of de urenstaat ingediend mag worden"
+        },
+        "juist": "c",
+        "uitleg": "Werk je in regie, dan laat je het aan staan. Bij een aanneemsom zet je het uit, want dan factureer je termijnen."
+      },
+      {
+        "vraag": "Wat is het verschil tussen een briefhoofd en een printformaat?",
+        "keuzes": {
+          "a": "Er is geen verschil, het zijn twee namen voor hetzelfde",
+          "b": "Het briefhoofd is de kop met logo en adres; het printformaat bepaalt welke velden waar op de pagina staan",
+          "c": "Het briefhoofd gebruik je alleen op offertes, het printformaat alleen op facturen",
+          "d": "Het printformaat is de pdf, het briefhoofd is de versie op het scherm"
+        },
+        "juist": "b",
+        "uitleg": "Het briefhoofd maak je één keer. Het printformaat bepaalt de rest van de inhoud."
+      },
+      {
+        "vraag": "Waarom maak je in de Print Format Builder een nieuw formaat in plaats van het standaardformaat te bewerken?",
+        "keuzes": {
+          "a": "Omdat je het standaardformaat niet kunt printen",
+          "b": "Omdat een nieuw formaat sneller laadt",
+          "c": "Omdat alleen een nieuw formaat een logo kan tonen",
+          "d": "Omdat het origineel dan intact blijft bij updates"
+        },
+        "juist": "d",
+        "uitleg": "Een nieuw formaat stel je daarna in als standaard voor dat document. Het standaardformaat van ERPNext blijft zo onaangeroerd."
+      }
+    ]
+  } -->
 
   <h3>22. Projecten</h3>
   <p>Voor een bouwbedrijf is het <strong>project</strong> (Project) het hart van alles. Op dag 13 zag je waarom: een bouwbedrijf verdient zijn geld per project, en wil per project weten wat er is verkocht, wat het kost en wat er al is gefactureerd. In ERPNext komen al die gegevens samen op het projectformulier. Uren, inkoop, onkosten en facturen verwijzen naar het project, en het project telt ze op.</p>
@@ -342,6 +610,73 @@
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> De oude administratie overzetten en live gaan</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "bepalen welke gegevens je bij een migratie overzet en wat naar het archief gaat",
+      "records importeren met Data Import en een sjabloon",
+      "openstaande posten en de beginbalans overzetten en in lagen controleren",
+      "een livegang plannen met een draaiboek en nazorg"
+    ],
+    "weten": [
+      "migratie",
+      "Data Import",
+      "sjabloon",
+      "proefimport",
+      "openstaande post",
+      "Opening Invoice Creation Tool",
+      "openingsjournaalpost",
+      "tijdelijke openingsrekening",
+      "draaiboek",
+      "bevriezen"
+    ],
+    "opdracht": "stap 4: tien klanten via Data Import",
+    "check": [
+      {
+        "vraag": "Waarom zet je openstaande facturen per factuur over en niet als één bedrag per klant?",
+        "keuzes": {
+          "a": "Omdat ERPNext geen totalen kan opslaan",
+          "b": "Omdat dat sneller gaat",
+          "c": "Omdat de klant per factuur betaalt, en je moet kunnen zien welke factuur te laat is",
+          "d": "Omdat de accountant geen totalen wil zien"
+        },
+        "juist": "c",
+        "uitleg": "Met één totaalbedrag weet niemand welke factuur te laat is en bij welke factuur een betaling hoort."
+      },
+      {
+        "vraag": "In je klantensjabloon staat bij het soort klant de waarde ‘BV’. Wat gebeurt er?",
+        "keuzes": {
+          "a": "ERPNext weigert de waarde, want alleen Company of Individual is toegestaan",
+          "b": "ERPNext maakt er zelf Company van",
+          "c": "ERPNext slaat het veld over en importeert de rest",
+          "d": "ERPNext maakt een nieuwe keuze BV aan"
+        },
+        "juist": "a",
+        "uitleg": "ERPNext is streng: een waarde moet precies passen bij wat het veld verwacht. Zulke fouten herstel je bij het opschonen."
+      },
+      {
+        "vraag": "Waarom controleer je de openstaande posten per relatie voordat je naar de proefbalans kijkt?",
+        "keuzes": {
+          "a": "Omdat de proefbalans pas na de livegang bestaat",
+          "b": "Omdat de openstaande posten sneller te controleren zijn",
+          "c": "Omdat de accountant dat zo wil",
+          "d": "Omdat een kloppende proefbalans fouten per klant kan verbergen die elkaar opheffen"
+        },
+        "juist": "d",
+        "uitleg": "Twee klanten met elk een fout bedrag kunnen samen precies goed uitkomen. Per relatie zie je die fouten wel."
+      },
+      {
+        "vraag": "Wat betekent het bevriezen van het oude pakket?",
+        "keuzes": {
+          "a": "Het oude pakket wordt meteen verwijderd",
+          "b": "Vanaf dat moment boekt niemand meer iets met een datum vóór de startdatum",
+          "c": "Alle gegevens worden op een USB-stick gezet",
+          "d": "Alle gebruikers krijgen een nieuw wachtwoord"
+        },
+        "juist": "b",
+        "uitleg": "Daarna exporteer je de definitieve stand. Het oude pakket blijft nog een tijd op alleen-lezen staan."
+      }
+    ]
+  } -->
 
   <h3>30. Wat je overzet, en wat niet</h3>
   <p>ERPNext staat klaar. Nu moet de administratie van Rijnmond erin. Dat heet een <strong>migratie</strong>: het overzetten van gegevens uit het oude systeem naar het nieuwe. De grootste fout die beginners maken, is alles willen meenemen. Twintig jaar facturen, alle offertes die nooit iets werden, elke journaalpost. Dat kost weken, levert fouten op en niemand heeft er iets aan. Een goede migratie zet een <strong>schone startpositie</strong> neer en bewaart de geschiedenis apart.</p>

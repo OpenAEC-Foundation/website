@@ -11,6 +11,72 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Van idee naar eisen</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen wat vibe-coden is en welke rol jij daarbij hebt",
+      "een idee voor een eerste app toetsen aan de vier vragen",
+      "eisen opschrijven in de drie bakjes Moet, Later en Niet",
+      "uitleggen waar een kleine web-app uit bestaat en wat localStorage wel en niet doet"
+    ],
+    "weten": [
+      "vibe-coden",
+      "drie zinnen",
+      "eisenlijst",
+      "Moet, Later en Niet",
+      "schets",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "localStorage"
+    ],
+    "opdracht": "stap 2: je idee op papier",
+    "check": [
+      {
+        "vraag": "Bij vibe-coden vergelijkt de les jou met een partij uit de bouw. Met welke?",
+        "keuzes": {
+          "a": "De aannemer, die het vakwerk doet",
+          "b": "De opdrachtgever, die zegt wat hij wil en de oplevering keurt",
+          "c": "De architect, die alles tekent",
+          "d": "De leverancier, die de materialen brengt"
+        },
+        "juist": "b",
+        "uitleg": "Jij bent de opdrachtgever en de tester. Claude Code is de aannemer die het vakwerk doet, maar jij keurt wat er wordt opgeleverd."
+      },
+      {
+        "vraag": "Welk idee moet je eerst kleiner maken voordat je begint?",
+        "keuzes": {
+          "a": "Uren per dag per project invullen",
+          "b": "Een opleverlijst met de punten die nog hersteld moeten worden",
+          "c": "Een systeem voor alle projectadministratie",
+          "d": "Een dagrapport met het weer en de werkzaamheden"
+        },
+        "juist": "c",
+        "uitleg": "Een systeem voor alle projectadministratie bouw je niet in een middag. De andere drie zijn klein genoeg voor een eerste versie."
+      },
+      {
+        "vraag": "Waarvoor dient het bakje Niet in je eisenlijst?",
+        "keuzes": {
+          "a": "Voor de eisen die in versie 2 komen",
+          "b": "Voor de fouten die je nog moet oplossen",
+          "c": "Voor de wensen die Claude niet kan bouwen",
+          "d": "Om vast te leggen wat bewust buiten de app blijft, zodat hij niet steeds groter wordt"
+        },
+        "juist": "d",
+        "uitleg": "Het bakje Niet beschermt je tegen een app die nooit af is. Wat later mag komen, zet je in het bakje Later."
+      },
+      {
+        "vraag": "Wat is het voordeel van localStorage voor een eerste versie van je app?",
+        "keuzes": {
+          "a": "Je hebt geen server of database nodig, en de app werkt meteen",
+          "b": "Alle collega's zien meteen dezelfde gegevens",
+          "c": "De gegevens raak je nooit kwijt",
+          "d": "De gegevens worden vanzelf op GitHub bewaard"
+        },
+        "juist": "a",
+        "uitleg": "localStorage is een opslagplek in de browser zelf. Daardoor is er geen server nodig. Het nadeel is dat de gegevens alleen op dat ene apparaat staan."
+      }
+    ]
+  } -->
 
   <h3>1. Waar je vandaag staat</h3>
   <p>Welkom in week 4. De afgelopen drie weken heb je vooral geleerd en gekeken. Je weet hoe de bouw werkt, hoe partijen samenwerken en hoe computers, de cloud en software in elkaar zitten. In week 3 maakte je kennis met je gereedschap. Op dag 11 leerde je wat GitHub is: repositories, commits, branches, pull requests en issues. Je schreef een issue, maar alleen op papier. Op dag 12 leerde je werken met Claude: goed vragen, antwoorden controleren, modellen, sessies, CLAUDE.md en MCP. Je bouwde toen nog niets.</p>
@@ -65,6 +131,73 @@
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Bouwen met Claude Code</h2>
   <p class="cu-time">Ongeveer 60 minuten, plus de tijd voor het bouwen zelf</p>
+  <!--leskaart {
+    "doelen": [
+      "een eigen map voor je app kiezen en uitleggen waarom dat veiliger is",
+      "een eerste vraag schrijven met doel, context, voorbeeld en controle",
+      "je app zelf testen, ook met rare invoer en op telefoonformaat",
+      "precies zeggen wat er mis is, en afspraken vastleggen in CLAUDE.md"
+    ],
+    "weten": [
+      "Claude Code",
+      "tabblad Code",
+      "dev-server",
+      "localhost",
+      "toestemming",
+      "rare invoer",
+      "regressie",
+      "CLAUDE.md",
+      "/init",
+      "NOTITIES.md"
+    ],
+    "opdracht": "stap 1, 3, 4, 7 en 8: werkplek, eerste vraag, zelf testen, CLAUDE.md en drie rondes",
+    "check": [
+      {
+        "vraag": "Claude start je app op localhost:4500. Wat betekent dat adres?",
+        "keuzes": {
+          "a": "Een server van Claude op internet",
+          "b": "Het adres van je repository op GitHub",
+          "c": "Je eigen computer, met 4500 als poort",
+          "d": "De computer van je begeleider"
+        },
+        "juist": "c",
+        "uitleg": "Localhost betekent je eigen computer. Het getal erachter is de poort. De dev-server draait dus alleen bij jou."
+      },
+      {
+        "vraag": "Wat noemen programmeurs een regressie?",
+        "keuzes": {
+          "a": "Een wijziging die iets kapotmaakt wat eerst wel werkte",
+          "b": "Teruggaan naar een oudere versie van de app",
+          "c": "Een vraag die Claude aan jou terugstelt",
+          "d": "Een app die na een wijziging sneller wordt"
+        },
+        "juist": "a",
+        "uitleg": "Bij een regressie gaat de app een stap achteruit. Daarom test je na elke ronde ook de oude functies."
+      },
+      {
+        "vraag": "Hoe krijg je snel een eerste versie van je CLAUDE.md?",
+        "keuzes": {
+          "a": "Je kopieert de README van je project",
+          "b": "Je vraagt je begeleider om er een te sturen",
+          "c": "GitHub maakt hem vanzelf bij een nieuwe repository",
+          "d": "Je typt /init in Claude Code"
+        },
+        "juist": "d",
+        "uitleg": "Met /init bekijkt Claude je project en schrijft hij een eerste CLAUDE.md. Daarna vul je hem zelf aan met je eigen afspraken."
+      },
+      {
+        "vraag": "Na drie pogingen loopt Claude nog steeds vast op dezelfde fout. Wat raadt de les aan?",
+        "keuzes": {
+          "a": "Dezelfde vraag nog een paar keer stellen",
+          "b": "Een nieuwe sessie beginnen en het probleem kort en precies opnieuw beschrijven",
+          "c": "Claude vragen de hele app in één keer opnieuw te bouwen",
+          "d": "De fout laten zitten en verder bouwen"
+        },
+        "juist": "b",
+        "uitleg": "Een lang gesprek maakt het contextvenster vol, en dan wordt Claude minder scherp. In een nieuwe sessie begin je fris."
+      }
+    ]
+  } -->
 
   <h3>1. Je werkplek klaarmaken</h3>
   <p>Op dag 12 maakte je een account bij Claude en werkte je in de chat. Vandaag gebruik je <strong>Claude Code</strong>. Dat is Claude met gereedschap om in een map op je computer bestanden te maken en aan te passen, programma's te starten en in de browser te kijken. De makkelijkste manier is de desktop-app van Claude. Daarin is Claude Code een eigen tabblad, <em>Code</em>. Je downloadt de app via de site van Claude en logt in met je account. Voor Claude Code heb je in de regel een betaald abonnement nodig; je begeleider vertelt je welk.</p>
@@ -128,6 +261,73 @@
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Je eigen repository</h2>
   <p class="cu-time">Ongeveer 50 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen waarom je elke werkende versie in een repository vastlegt",
+      "een private repository maken met een README en een .gitignore",
+      "het verschil uitleggen tussen clone, pull en push",
+      "voor een commit controleren welke bestanden er wel en niet in horen"
+    ],
+    "weten": [
+      "versiebeheer",
+      "private repository",
+      "lokaal en online",
+      "clone",
+      "pull",
+      "push",
+      "origin",
+      "GitHub Desktop",
+      ".gitignore",
+      "README"
+    ],
+    "opdracht": "stap 5, 6 en 9: private repository, eerste commit en README",
+    "check": [
+      {
+        "vraag": "Wat doet push?",
+        "keuzes": {
+          "a": "Het haalt nieuwe commits van GitHub op naar je computer",
+          "b": "Het kopieert een repository voor het eerst naar je computer",
+          "c": "Het stuurt jouw commits van je computer naar GitHub",
+          "d": "Het maakt een nieuwe branch"
+        },
+        "juist": "c",
+        "uitleg": "Push verstuurt je commits naar GitHub. Pull haalt op, en clone is de eerste keer kopiëren."
+      },
+      {
+        "vraag": "Je zet je app via route B op GitHub, met Publish repository. Wat moet je daar zeker aanvinken?",
+        "keuzes": {
+          "a": "Add a README file",
+          "b": "Keep this code private",
+          "c": "Create branch",
+          "d": "Fetch origin"
+        },
+        "juist": "b",
+        "uitleg": "Vergeet je Keep this code private, dan staat je app openbaar op internet."
+      },
+      {
+        "vraag": "Wanneer maak je een commit?",
+        "keuzes": {
+          "a": "Elk kwartier, ook als het werk half af is",
+          "b": "Alleen aan het eind van de dag",
+          "c": "Pas als je begeleider erom vraagt",
+          "d": "Als de app werkt, zodat elke commit een versie is waar je veilig naar terug kunt"
+        },
+        "juist": "d",
+        "uitleg": "Een commit is een foto van een werkende stand, geen opslaan-knop voor halve dingen."
+      },
+      {
+        "vraag": "Wat betekent origin in GitHub Desktop?",
+        "keuzes": {
+          "a": "De standaardnaam voor de online versie van je repository op GitHub",
+          "b": "De eerste commit van je project",
+          "c": "De map van je app op je eigen computer",
+          "d": "De branch waarin je nu werkt"
+        },
+        "juist": "a",
+        "uitleg": "Origin is de online versie op GitHub. Daarom heten de knoppen Fetch origin, Pull origin en Push origin."
+      }
+    ]
+  } -->
 
   <h3>1. Waarom je app op GitHub hoort</h3>
   <p>Je app werkt, en je hebt al een paar rondes verbeterd. Stel nu dat ronde 5 alles kapotmaakt. Het opslaan werkt niet meer, en Claude krijgt het niet gerepareerd. Wat dan? Zonder versiebeheer heb je alleen de kapotte versie, of een losse kopie van je map waarvan je niet meer weet wat erin zit. Met versiebeheer ga je met één klik terug naar de laatste werkende versie.</p>
@@ -201,6 +401,73 @@
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> Issue, branch en pull request in je eigen repository</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "een issue voor een verbetering schrijven met wat, waarom en wanneer het klaar is",
+      "een branch maken en daarin een wijziging committen en pushen",
+      "een pull request openen, aan een issue koppelen en zelf reviewen",
+      "een pull request samenvoegen en daarna opruimen"
+    ],
+    "weten": [
+      "main",
+      "issue",
+      "label",
+      "enhancement",
+      "Assignees",
+      "branch",
+      "pull request",
+      "Fixes #1",
+      "Files changed",
+      "merge"
+    ],
+    "opdracht": "stap 10 tot en met 13: issue, branch, pull request en merge",
+    "check": [
+      {
+        "vraag": "Waarom volg je de route van issue tot merge ook als je alleen werkt?",
+        "keuzes": {
+          "a": "Omdat GitHub dat verplicht stelt",
+          "b": "Omdat je zo de werkwijze oefent en main altijd werkend blijft",
+          "c": "Omdat je dan meer gratis minuten krijgt",
+          "d": "Omdat Claude Code alleen in een branch kan werken"
+        },
+        "juist": "b",
+        "uitleg": "Je oefent de werkwijze die je bij klanten en bij OpenAEC tegenkomt. En mislukt een proef in een branch, dan gooi je de branch weg en is main nog heel."
+      },
+      {
+        "vraag": "Wat schrijf je in een issue voor een verbetering?",
+        "keuzes": {
+          "a": "Wat je deed, wat je verwachtte en wat er gebeurde",
+          "b": "Alleen een korte titel",
+          "c": "Wat je wilt, waarom je het wilt en wanneer het klaar is",
+          "d": "De code die Claude moet schrijven"
+        },
+        "juist": "c",
+        "uitleg": "Bij een verbetering gaat het om wat, waarom en klaar als. Wat je deed en wat er gebeurde, hoort bij een fout."
+      },
+      {
+        "vraag": "Op het tabblad Files changed zie je groene en rode regels. Wat betekenen die?",
+        "keuzes": {
+          "a": "Groen is erbij gekomen, rood is weggehaald",
+          "b": "Groen is getest, rood bevat een fout",
+          "c": "Groen is goedgekeurd, rood moet nog gereviewd worden",
+          "d": "Groen zijn nieuwe bestanden, rood zijn verwijderde bestanden"
+        },
+        "juist": "a",
+        "uitleg": "Files changed laat per regel zien wat er veranderde: groen erbij, rood eruit. Daar lees je elke regel na."
+      },
+      {
+        "vraag": "Welke naam is het beste voor een branch?",
+        "keuzes": {
+          "a": "test",
+          "b": "mijn-branch",
+          "c": "nieuw2",
+          "d": "verbetering/weektotaal"
+        },
+        "juist": "d",
+        "uitleg": "Een goede naam zegt in een paar woorden waar de branch over gaat. Dan herken je hem over een week nog."
+      }
+    ]
+  } -->
 
   <h3>1. De hele route, nu echt</h3>
   <p>Tot nu toe werkte je direct op <em>main</em>, de hoofdlijn van je repository. Voor de eerste versie is dat prima. Maar zo werken teams niet. Bij OpenAEC en bij elk serieus project gaat een verbetering langs een vaste route: een issue beschrijft de wens, een branch is de werkruimte, commits zijn de stappen, een pull request is het voorstel, een review is het meekijken en een merge is het samenvoegen. Op dag 11 zag je die route bij anderen. Vandaag loop je hem zelf, in je eigen repository.</p>
@@ -257,6 +524,72 @@
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> Een echt issue bij een OpenAEC-tool</h2>
   <p class="cu-time">Ongeveer 30 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen waarom je in je eigen repository oefent en bij een OpenAEC-tool alleen een echt issue indient",
+      "eerst zoeken of een punt al gemeld is, in de open en de gesloten issues",
+      "een issue in het Engels schrijven met de vijf vragen, zonder klantgegevens",
+      "uitleggen wat er gebeurt nadat je een issue hebt ingediend"
+    ],
+    "weten": [
+      "public repository",
+      "is:open",
+      "dubbel issue",
+      "vijf vragen",
+      "versienummer",
+      "schermafbeelding",
+      "bug",
+      "enhancement",
+      "release"
+    ],
+    "opdracht": "stap 15: één echt issue",
+    "check": [
+      {
+        "vraag": "Je vindt een issue over hetzelfde probleem dat jij tegenkwam. Wat doe je?",
+        "keuzes": {
+          "a": "Een nieuw issue maken met een andere titel",
+          "b": "Het bestaande issue aanvullen met je versie, je stappen en een schermafbeelding",
+          "c": "Niets, want het is al gemeld",
+          "d": "Het bestaande issue sluiten en een beter issue schrijven"
+        },
+        "juist": "b",
+        "uitleg": "Een aanvulling is net zo waardevol als een nieuw issue. Een dubbel issue moet iemand anders weer opruimen."
+      },
+      {
+        "vraag": "Waarom haal je is:open weg uit de zoekbalk bij Issues?",
+        "keuzes": {
+          "a": "Om alleen je eigen issues te zien",
+          "b": "Om de lijst op datum te sorteren",
+          "c": "Om ook de pull requests te zien",
+          "d": "Om ook de gesloten issues te zien"
+        },
+        "juist": "d",
+        "uitleg": "De lijst toont standaard alleen open issues. Misschien is jouw punt al opgelost in een nieuwere versie, en dan staat het bij de gesloten issues."
+      },
+      {
+        "vraag": "In welke taal schrijf je een issue bij een OpenAEC-tool?",
+        "keuzes": {
+          "a": "In het Nederlands, want daar is de opleiding in",
+          "b": "Nederlands en Engels door elkaar",
+          "c": "In het Engels, want de repositories van OpenAEC zijn in het Engels",
+          "d": "In de taal van de klant"
+        },
+        "juist": "c",
+        "uitleg": "De repositories zijn in het Engels. Claude mag helpen met vertalen, maar je leest de vertaling zelf na."
+      },
+      {
+        "vraag": "Wat hoort niet in een issue bij een public repository?",
+        "keuzes": {
+          "a": "De naam en het adres van een project van een klant",
+          "b": "Het versienummer en het besturingssysteem",
+          "c": "Genummerde stappen van wat je deed",
+          "d": "Een schermafbeelding van een eigen of verzonnen bestand"
+        },
+        "juist": "a",
+        "uitleg": "Een issue bij een public repository kan iedereen lezen, voor altijd. Klantnamen, projectnamen en adressen horen er dus niet in."
+      }
+    ]
+  } -->
 
   <h3>1. Van oefenen naar echt</h3>
   <p>In je eigen repository mag je alles oefenen. Tien issues maken en weer sluiten, branches die mislukken, een pull request die je weggooit: niemand last van. Bij de repositories van OpenAEC ligt dat anders. Die zijn public, en er lezen ontwikkelaars en gebruikers mee. Een oefen-issue of een test-pull request kost hen tijd. Daarom is de afspraak in de opleiding: je oefent alles in je eigen repository, en bij een OpenAEC-tool dien je alleen één echt, goed beschreven issue in.</p>

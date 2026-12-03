@@ -11,6 +11,71 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Servers, datacentra en de cloud</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen wat een datacentrum is en wat de cloud is",
+      "het verschil tussen on-premise, hosting en SaaS uitleggen",
+      "met het model van gedeelde verantwoordelijkheid zeggen wie waarvoor zorgt",
+      "eerlijk uitleggen waar de gegevens van de SuperCloud staan"
+    ],
+    "weten": [
+      "server",
+      "datacentrum",
+      "cloud",
+      "on-premise",
+      "hosting",
+      "SaaS",
+      "gedeelde verantwoordelijkheid",
+      "regio",
+      "verwerkersovereenkomst"
+    ],
+    "check": [
+      {
+        "vraag": "Wat is de cloud in de eenvoudigste uitleg?",
+        "keuzes": {
+          "a": "Een draadloze verbinding tussen computers op kantoor",
+          "b": "Computers van een ander die je via internet gebruikt",
+          "c": "Een programma dat bestanden automatisch kleiner maakt",
+          "d": "Een server die in de meterkast van het bedrijf staat"
+        },
+        "juist": "b",
+        "uitleg": "De cloud is niets anders dan computers van een ander, in een datacentrum, die je via internet gebruikt en waarvoor je betaalt naar gebruik."
+      },
+      {
+        "vraag": "Bij welke vorm regelt de leverancier de servers, de updates en de back-ups, en werkt de klant gewoon in de browser?",
+        "keuzes": {
+          "a": "On-premise",
+          "b": "Hosting",
+          "c": "Een serverkast op kantoor",
+          "d": "SaaS"
+        },
+        "juist": "d",
+        "uitleg": "Bij SaaS, software als dienst, zorgt de leverancier voor de techniek. De klant regelt zijn eigen gegevens en gebruikers."
+      },
+      {
+        "vraag": "Waarvoor blijft een klant die de SuperCloud als SaaS gebruikt zelf verantwoordelijk?",
+        "keuzes": {
+          "a": "Wie er toegang heeft en wat er gedeeld wordt",
+          "b": "De noodstroom en de koeling van het datacentrum",
+          "c": "De updates van de software op de servers",
+          "d": "Het maken van de back-ups in de tweede regio"
+        },
+        "juist": "a",
+        "uitleg": "Bij gedeelde verantwoordelijkheid zorgt het datacentrum voor het gebouw en de leverancier voor de software. De klant beslist zelf wie er toegang heeft en wat er gedeeld wordt."
+      },
+      {
+        "vraag": "Waar staan de gegevens van de SuperCloud?",
+        "keuzes": {
+          "a": "Op een server bij OpenAEC Studio BV op kantoor",
+          "b": "In datacentra verspreid over de hele wereld",
+          "c": "In de AWS-regio Frankfurt, met versleutelde back-ups in een tweede EU-regio",
+          "d": "Op de computers van de klant zelf"
+        },
+        "juist": "c",
+        "uitleg": "De SuperCloud draait in de regio Frankfurt van AWS. De back-ups staan versleuteld in een tweede regio, ook in de EU."
+      }
+    ]
+  } -->
 
   <h3>1. Waar we gisteren gebleven zijn</h3>
   <p>Gisteren, op dag 8, heb je geleerd hoe een computer werkt, wat het verschil is tussen een desktop-app, een webapp en een mobiele app, hoe je bestanden ordent en hoe internet werkt. Je weet dat een webapp op een server draait, dat je browser verzoeken naar die server stuurt en dat de server antwoorden terugstuurt. Je weet ook dat achter een webapp een database zit waarin de gegevens staan.</p>
@@ -79,6 +144,72 @@
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Databases en API's</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "het verschil tussen een spreadsheet en een database uitleggen",
+      "de begrippen tabel, record, veld en sleutel gebruiken",
+      "uitleggen waarom één bron voor elk gegeven belangrijk is",
+      "in gewone taal uitleggen wat een API en een koppeling zijn"
+    ],
+    "weten": [
+      "database",
+      "tabel",
+      "record",
+      "veld",
+      "sleutel",
+      "migratie",
+      "API",
+      "API-sleutel",
+      "JSON",
+      "koppeling"
+    ],
+    "check": [
+      {
+        "vraag": "In een database is een tabel Projecten. Wat is één record in die tabel?",
+        "keuzes": {
+          "a": "Eén kolom, bijvoorbeeld de plaats",
+          "b": "Eén rij, bijvoorbeeld één project",
+          "c": "De hele tabel met alle projecten",
+          "d": "Het wachtwoord van de database"
+        },
+        "juist": "b",
+        "uitleg": "Een record is één rij in een tabel, zoals één project. Een veld is één kolom, zoals de plaats."
+      },
+      {
+        "vraag": "De tabel Uren verwijst alleen met het projectnummer naar de tabel Projecten. Waarom is dat handig?",
+        "keuzes": {
+          "a": "Dan kan niemand de uren meer aanpassen",
+          "b": "Dan wordt de database sneller groter",
+          "c": "Dan kan iedereen de projectnaam op zijn eigen manier schrijven",
+          "d": "Dan staat de projectnaam op één plek en klopt hij overal"
+        },
+        "juist": "d",
+        "uitleg": "Het projectnummer is de sleutel. De naam staat maar op één plek, dus als je hem daar verandert, klopt hij in alle andere tabellen ook."
+      },
+      {
+        "vraag": "Welke vergelijking past het best bij een API?",
+        "keuzes": {
+          "a": "Een loket waar het ene programma iets vraagt aan een ander programma",
+          "b": "Een kluis waarin wachtwoorden bewaard worden",
+          "c": "Een kopie van de database op een andere plek",
+          "d": "Een map met tekeningen op de server"
+        },
+        "juist": "a",
+        "uitleg": "Een API is een afgesproken manier waarop programma's gegevens vragen en doorgeven, net als een loket met vaste regels."
+      },
+      {
+        "vraag": "Een programma vraagt via een API gegevens op. Hoe bewijst het dat het dat mag?",
+        "keuzes": {
+          "a": "Met een foto van de beheerder",
+          "b": "Met een IP-adres uit de projectmap",
+          "c": "Met een API-sleutel of token met bepaalde rechten",
+          "d": "Het hoeft niets te bewijzen, een API is altijd open"
+        },
+        "juist": "c",
+        "uitleg": "Een programma laat een API-sleutel of token zien. Daarin ligt vast wat het programma wel en niet mag."
+      }
+    ]
+  } -->
 
   <h3>1. Wat een database is</h3>
   <p>Een spreadsheet kent iedereen: een rekenblad met rijen en kolommen. Een <strong>database</strong> lijkt daarop, maar is gemaakt om grote hoeveelheden gegevens betrouwbaar te bewaren, terwijl veel mensen en programma's er tegelijk mee werken. Bijna elke webapp heeft een database achter zich. In een ERP-systeem staan daarin de klanten, projecten, offertes, orders, uren, facturen en boekingen. In een urenregistratie de medewerkers, projecten en uren. In de werkplek van de SuperCloud de taken, documenten en instellingen.</p>
@@ -122,6 +253,73 @@
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Accounts, inloggen en rechten</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "het verschil tussen authenticatie en autorisatie uitleggen",
+      "uitleggen waarom een wachtwoordmanager, tweestapsverificatie en passkeys veiliger zijn",
+      "uitleggen hoe single sign-on werkt en waarom één account blokkeren genoeg is",
+      "een rechtenmatrix maken volgens het principe least privilege"
+    ],
+    "weten": [
+      "authenticatie",
+      "autorisatie",
+      "wachtwoordmanager",
+      "tweestapsverificatie (2FA, MFA)",
+      "TOTP",
+      "herstelcodes",
+      "passkey",
+      "single sign-on (SSO)",
+      "OpenID Connect",
+      "least privilege"
+    ],
+    "opdracht": "stap 1, 2 en 4: een wachtwoordmanager installeren, tweestapsverificatie aanzetten en een rechtenmatrix maken",
+    "check": [
+      {
+        "vraag": "Een medewerker logt in en het systeem bepaalt daarna dat hij de boekhouding niet mag openen. Welk begrip hoort bij dat tweede deel?",
+        "keuzes": {
+          "a": "Authenticatie",
+          "b": "Tweestapsverificatie",
+          "c": "Single sign-on",
+          "d": "Autorisatie"
+        },
+        "juist": "d",
+        "uitleg": "Inloggen is bewijzen wie je bent: authenticatie. Bepalen wat je daarna mag, zoals wel of niet in de boekhouding, is autorisatie."
+      },
+      {
+        "vraag": "Waarom vult een wachtwoordmanager niets in op een nep-website?",
+        "keuzes": {
+          "a": "Omdat het adres niet klopt met het adres waarvoor het wachtwoord is opgeslagen",
+          "b": "Omdat de manager alle nep-sites van tevoren kent",
+          "c": "Omdat een nep-site geen wachtwoordveld heeft",
+          "d": "Omdat de manager alleen werkt als je offline bent"
+        },
+        "juist": "a",
+        "uitleg": "De manager vult een wachtwoord alleen in op het adres waarvoor het is opgeslagen. Vult hij niets in, dan is dat een signaal dat er iets mis is."
+      },
+      {
+        "vraag": "Een crimineel heeft het wachtwoord van een medewerker buitgemaakt. Tweestapsverificatie staat aan. Wat gebeurt er?",
+        "keuzes": {
+          "a": "Hij komt toch binnen, want het wachtwoord klopt",
+          "b": "Het account wordt automatisch verwijderd",
+          "c": "Hij komt niet binnen zonder de telefoon of laptop van de medewerker",
+          "d": "Hij krijgt de herstelcodes per mail toegestuurd"
+        },
+        "juist": "c",
+        "uitleg": "Bij tweestapsverificatie heb je naast iets dat je weet ook iets dat je hebt nodig. Een wachtwoord alleen is niet genoeg."
+      },
+      {
+        "vraag": "Een tekenaar heeft geen inkoopprijzen nodig voor zijn werk. Wat past bij least privilege?",
+        "keuzes": {
+          "a": "Hij krijgt alle rechten, dan hoeft niemand er later naar te kijken",
+          "b": "Hij krijgt geen toegang tot de inkoopprijzen",
+          "c": "Hij krijgt beheerrechten op de inkoopprijzen",
+          "d": "Hij deelt een account met de projectleider"
+        },
+        "juist": "b",
+        "uitleg": "Least privilege betekent: zo weinig rechten als nodig voor je werk, en niet meer. Dat beperkt fouten en de schade van een gestolen account."
+      }
+    ]
+  } -->
 
   <h3>1. Wie ben je, en wat mag je?</h3>
   <p>Een <strong>account</strong> is je toegang tot een systeem. Het bestaat uit een <strong>identiteit</strong>, meestal je e-mailadres of gebruikersnaam, en een manier om te bewijzen dat jij het echt bent. Bij elk account horen twee vragen. De eerste vraag is: wie ben je? Het bewijzen daarvan heet <strong>authenticatie</strong>. De tweede vraag is: wat mag je? Dat heet <strong>autorisatie</strong>. Bij een bouwplaats is het verschil makkelijk te zien. De poortwachter controleert je pasje: dat is authenticatie. Daarna bepaalt je pasje in welke keten en op welke verdieping je mag komen: dat is autorisatie.</p>
@@ -188,6 +386,73 @@
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> Beveiliging in de praktijk</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "de waarschuwingssignalen van een phishingmail herkennen",
+      "per stap van een aanval een maatregel noemen die hem stopt",
+      "de 3-2-1-regel uitleggen en het verschil tussen synchroniseren en een back-up",
+      "de vijf stappen bij een beveiligingsincident op volgorde noemen"
+    ],
+    "weten": [
+      "phishing",
+      "mailfilter",
+      "ransomware",
+      "back-up",
+      "3-2-1-regel",
+      "terugzetten",
+      "versleuteling onderweg en in rust",
+      "crypto-shredding",
+      "kwetsbaarheid en update",
+      "beveiligingsincident"
+    ],
+    "opdracht": "stap 3: nagaan of je eigen back-up aan 3-2-1 voldoet en één bestand terugzetten",
+    "check": [
+      {
+        "vraag": "De administratie krijgt een mail dat een vaste leverancier een nieuw rekeningnummer heeft. Wat is de beste afspraak?",
+        "keuzes": {
+          "a": "Antwoorden op de mail en vragen of het klopt",
+          "b": "Op de link in de mail klikken om het te controleren",
+          "c": "Het nummer meteen aanpassen, want de afzender is bekend",
+          "d": "Terugbellen op een nummer dat je al kende"
+        },
+        "juist": "d",
+        "uitleg": "Een wijziging van een rekeningnummer controleer je altijd via een nummer dat je al had, nooit via gegevens uit de mail zelf."
+      },
+      {
+        "vraag": "Waarom is synchroniseren met de cloud geen echte back-up?",
+        "keuzes": {
+          "a": "Omdat een fout of versleuteling meteen ook in de cloud terechtkomt",
+          "b": "Omdat de cloud alleen tekstbestanden bewaart",
+          "c": "Omdat synchroniseren alleen 's nachts werkt",
+          "d": "Omdat je voor synchroniseren geen internet nodig hebt"
+        },
+        "juist": "a",
+        "uitleg": "Bij synchroniseren gaat elke wijziging mee, ook een fout. Een back-up bewaart ook oude toestanden, zodat je terug kunt naar gisteren."
+      },
+      {
+        "vraag": "Een bedrijf heeft de server op kantoor en een back-upschijf die ernaast staat. Wat ontbreekt er volgens de 3-2-1-regel?",
+        "keuzes": {
+          "a": "Een tweede server in hetzelfde kantoor",
+          "b": "Een kopie buiten de deur, op een andere locatie",
+          "c": "Een snellere internetverbinding",
+          "d": "Een extra wachtwoord op de back-upschijf"
+        },
+        "juist": "b",
+        "uitleg": "De 3-2-1-regel vraagt drie kopieën, op twee soorten opslag, waarvan één buiten de deur. Bij brand of inbraak op kantoor zijn anders alle kopieën weg."
+      },
+      {
+        "vraag": "Een computer lijkt besmet met ransomware. Wat doe je, na het melden, met die computer?",
+        "keuzes": {
+          "a": "Meteen uitzetten, zodat het stopt",
+          "b": "Alle bestanden erop verwijderen",
+          "c": "Van het netwerk halen, maar niet uitzetten",
+          "d": "Laten staan en het weekend afwachten"
+        },
+        "juist": "c",
+        "uitleg": "Haal de kabel eruit en zet de wifi uit, zodat het niet verder gaat. Zet hem niet uit, want dan gaan sporen verloren."
+      }
+    ]
+  } -->
 
   <h3>1. Phishing</h3>
   <p>De meeste inbraken bij bedrijven beginnen niet met een slimme hacker die door een firewall breekt, maar met een e-mail. <strong>Phishing</strong> is een nep-bericht dat je probeert te verleiden om op een link te klikken, een bijlage te openen, een wachtwoord in te vullen of geld over te maken. Het woord komt van het Engelse <em>fishing</em>, vissen: de crimineel gooit een hengel uit en wacht tot iemand bijt. In de bouw is één vorm berucht: de nep-factuur, of de melding dat een onderaannemer of leverancier een "nieuw rekeningnummer" heeft.</p>
@@ -250,6 +515,73 @@
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> Privacy, de AVG en de IT-adviseur</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen wat persoonsgegevens zijn en wat de AVG in de kern vraagt",
+      "de rollen verantwoordelijke, verwerker en subverwerker uit elkaar houden",
+      "uitleggen wat er bij een datalek moet gebeuren en binnen welke termijn",
+      "de vragen van een IT-adviseur eerlijk en precies beantwoorden"
+    ],
+    "weten": [
+      "AVG",
+      "persoonsgegevens",
+      "bijzondere persoonsgegevens",
+      "betrokkene",
+      "verwerkingsverantwoordelijke",
+      "verwerker",
+      "subverwerker",
+      "verwerkersovereenkomst",
+      "datalek",
+      "Autoriteit Persoonsgegevens"
+    ],
+    "opdracht": "stap 5: een IT-vragenlijst uitwerken voor Bouwbedrijf De Vries &amp; Zn",
+    "check": [
+      {
+        "vraag": "Welk van deze gegevens is een persoonsgegeven?",
+        "keuzes": {
+          "a": "De dikte van een betonvloer",
+          "b": "Het aantal verdiepingen van een gebouw",
+          "c": "De prijs van een zak cement",
+          "d": "Een foto waarop een bouwvakker herkenbaar is"
+        },
+        "juist": "d",
+        "uitleg": "Persoonsgegevens zijn alle gegevens die iets zeggen over een herkenbaar persoon. Daar hoort ook een herkenbare foto bij."
+      },
+      {
+        "vraag": "Een bouwbedrijf bewaart zijn personeelsadministratie in de SuperCloud. Welke rol heeft het bouwbedrijf volgens de AVG?",
+        "keuzes": {
+          "a": "Verwerkingsverantwoordelijke",
+          "b": "Verwerker",
+          "c": "Subverwerker",
+          "d": "Toezichthouder"
+        },
+        "juist": "a",
+        "uitleg": "Het bouwbedrijf bepaalt welke gegevens het bijhoudt en waarvoor. OpenAEC Studio BV is de verwerker, AWS een subverwerker."
+      },
+      {
+        "vraag": "Binnen welke termijn moet een datalek gemeld worden bij de Autoriteit Persoonsgegevens?",
+        "keuzes": {
+          "a": "Binnen een maand",
+          "b": "Binnen 72 uur",
+          "c": "Binnen een jaar",
+          "d": "Alleen als iemand erom vraagt"
+        },
+        "juist": "b",
+        "uitleg": "De verantwoordelijke meldt binnen 72 uur na ontdekking, tenzij het lek waarschijnlijk geen risico geeft. Daarom moet de verwerker de klant snel informeren."
+      },
+      {
+        "vraag": "Een IT-adviseur vraagt welke certificeringen er zijn. Wat is een precies antwoord?",
+        "keuzes": {
+          "a": "De software zelf is ISO 27001-gecertificeerd",
+          "b": "Er zijn geen certificeringen, want de software is open source",
+          "c": "De datacentra van AWS hebben onder meer ISO 27001, SOC 2 en C5; dat zijn certificeringen van het datacentrum",
+          "d": "Certificeringen zijn niet nodig als de gegevens in de EU staan"
+        },
+        "juist": "c",
+        "uitleg": "De certificeringen horen bij het datacentrum, niet bij de software. Een IT-adviseur merkt het verschil, dus wees daar precies in."
+      }
+    ]
+  } -->
 
   <h3>1. Persoonsgegevens</h3>
   <p>De <strong>AVG</strong>, de Algemene verordening gegevensbescherming, is de Europese privacywet. In het Engels heet hij GDPR. De AVG gaat over <strong>persoonsgegevens</strong>: alle gegevens die iets zeggen over een herkenbaar persoon. Dat is breder dan je denkt. Een naam, adres, telefoonnummer en e-mailadres natuurlijk. Maar ook een burgerservicenummer, een salaris, een ziekmelding, een foto waarop een bouwvakker herkenbaar is, de locatie van een telefoon, of een urenregel waarop staat wie wanneer waar werkte.</p>

@@ -6,6 +6,9 @@
   <title>Dag 14: Wat is een ERP-systeem en ERPNext — Opleiding OpenAEC Consultant</title>
   <meta name="description" content="Dag 14 van de opleiding OpenAEC Consultant: wat een ERP-systeem is, soorten ERP, Frappe en ERPNext, DocTypes, de verkoop- en inkoopketen, projecten en het grootboek.">
   <link rel="canonical" href="https://open-aec.com/academy/consultant/erp-en-erpnext/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/consultant/erp-en-erpnext/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/consultant/erp-en-erpnext/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/consultant/erp-en-erpnext/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="article">
@@ -27,7 +30,8 @@
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261203b">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261204a">
+  <script>try{if((localStorage.getItem('openaec-lang')||'en')!=='nl')location.replace("/en/academy/consultant/erp-en-erpnext/"+location.search+location.hash)}catch(e){}</script>
   <!-- schema:start -->
   <!-- schema:end -->
 </head>
@@ -51,12 +55,8 @@
       </ul>
       <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
       <div class="lang-switcher">
-        <button class="lang-btn active" data-lang="nl">NL</button>
-        <button class="lang-btn" data-lang="en">EN</button>
-        <button class="lang-btn" data-lang="fr">FR</button>
-        <button class="lang-btn" data-lang="tr">TR</button>
-        <button class="lang-btn" data-lang="es">ES</button>
-        <button class="lang-btn" data-lang="de">DE</button>
+        <a class="lang-btn active" data-lang="nl" href="/academy/consultant/erp-en-erpnext/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/academy/consultant/erp-en-erpnext/" hreflang="en">EN</a>
       </div>
     </div>
   </div>
@@ -82,6 +82,7 @@
         <div><strong>Tijd</strong>Een dag: ongeveer 4,5 uur lezen en 2 uur opdrachten</div>
         <div><strong>Je leert</strong>Wat een ERP-systeem is en waarom bedrijven het gebruiken, hoe ERPNext is opgebouwd en hoe documenten in ERPNext samen de verkoopketen, de inkoopketen, projecten en het grootboek vormen.</div>
         <div><strong>Je doet zelf</strong>Je verkent ERPNext in een proefomgeving of in de documentatie, loopt de verkoopketen na, beschrijft vijf DocTypes, bekijkt ERPNext op GitHub en tekent de weg van offerte tot betaling.</div>
+        <div><strong>Toetsing</strong>Na elk deel een korte check met meteen de uitslag. Aan het eind van de dag het examen: meerkeuzevragen en een paar open vragen, die een assessor nakijkt. En de opdracht van de dag.</div>
       </div>
 
       <div class="lv-bar" role="group" aria-label="Niveau en voorlezen">
@@ -97,6 +98,11 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Wat is een ERP-systeem?</h2>
   <p class="cu-time">Ongeveer 55 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 1">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>uitleggen waar de letters ERP voor staan en wat een ERP-systeem is</li><li>drie voordelen van een ERP-systeem noemen: één database, één keer invoeren en processen aan elkaar</li><li>uitleggen wat een ERP-systeem niet doet en in welke laag van de software het zit</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>ERP-systeem</li><li>Enterprise Resource Planning</li><li>middelen</li><li>database</li><li>één keer invoeren</li><li>proces</li><li>Maken (Create)</li><li>vaksoftware</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="1">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 7: uitleggen aan een directeur waarom één ERP-systeem beter is dan losse programma's</li></ul></div>
+  </aside>
 
   <h3>1. Terug naar gisteren: een bedrijf vol lijstjes</h3>
   <p>Gisteren, op dag 13, heb je gezien hoe een bouwbedrijf draait. Er komt een aanvraag binnen, de calculator maakt een begroting, de directeur stuurt een offerte. Als de klant ja zegt, wordt het een project. Er wordt materiaal ingekocht, mensen schrijven uren, onderaannemers sturen rekeningen en het bedrijf stuurt termijnfacturen. Aan het eind van het jaar wil iedereen weten: hebben we geld verdiend, en op welk project wel en op welk niet?</p>
@@ -145,11 +151,55 @@
     <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/kosten-overtikken.svg" alt="Staafjes met de uren overtikken per week: zes uur voor uren, drie voor inkoopbonnen, twee voor offertes. Daaronder de som: 11 uur per week is ongeveer 530 uur per jaar, keer 45 euro is ruim 23.000 euro per jaar" width="1200" height="450" loading="lazy"><figcaption><strong>Figuur 11.</strong> De rekensom van het installatiebedrijf. Elf uur overtikken per week lijkt weinig, maar over een jaar is het ruim 23.000 euro. Maak zo'n som samen met een klant: dan wordt het voordeel van een ERP concreet.</figcaption></figure>
     <p>Fouten kosten vaak meer dan het overtikken zelf. Een vergeten meerwerkfactuur van een paar duizend euro, een dubbel betaalde inkoopfactuur, of een termijn die drie maanden te laat wordt gefactureerd: dat soort fouten zie je in bijna elk bedrijf met losse lijstjes. Bij een gesprek met een klant is het slim om samen zo'n rekensom te maken. Dan wordt het voordeel van een ERP concreet, in euro's in plaats van in mooie woorden.</p>
   </section>
+
+  <section class="ck" data-check="erp-en-erpnext" data-deel="1" aria-labelledby="ck-1">
+    <h3 id="ck-1">Check: deel 1</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>1. Het magazijn boekt in een ERP-systeem een levering. Wat gebeurt er op hetzelfde moment?</legend>
+      <label><input type="radio" name="ck-1-1" value="a"><span>Niets, de boekhouder moet het eerst per mail horen</span></label>
+      <label><input type="radio" name="ck-1-1" value="b"><span>Alleen de voorraad gaat omlaag</span></label>
+      <label><input type="radio" name="ck-1-1" value="c"><span>De klant betaalt automatisch</span></label>
+      <label><input type="radio" name="ck-1-1" value="d"><span>De voorraad gaat omlaag, de verkooporder wordt bijgewerkt, de kostprijs wordt geboekt en de factuur staat klaar</span></label>
+      <p class="ck-uitleg" hidden>Omdat alles in één systeem staat, werkt één handeling vanzelf de andere afdelingen bij. Met losse lijstjes zijn dat vier mails en vier keer overtikken.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>2. Wat doet een ERP-systeem niet?</legend>
+      <label><input type="radio" name="ck-1-2" value="a"><span>Offertes en facturen bijhouden</span></label>
+      <label><input type="radio" name="ck-1-2" value="b"><span>Tekeningen maken en constructies doorrekenen</span></label>
+      <label><input type="radio" name="ck-1-2" value="c"><span>Uren en projecten bijhouden</span></label>
+      <label><input type="radio" name="ck-1-2" value="d"><span>Inkoop en voorraad bijhouden</span></label>
+      <p class="ck-uitleg" hidden>Het ERP zit in de laag bedrijfsvoering. Tekenen en rekenen doe je in de laag erboven, met vaksoftware.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Wat doe je in ERPNext met de knop Maken (Create) bovenaan een verkooporder?</legend>
+      <label><input type="radio" name="ck-1-3" value="a"><span>Je maakt een volgend document, zoals een levering of een factuur, dat de gegevens van de order overneemt</span></label>
+      <label><input type="radio" name="ck-1-3" value="b"><span>Je maakt een nieuwe klant die los staat van de order</span></label>
+      <label><input type="radio" name="ck-1-3" value="c"><span>Je verwijdert de order</span></label>
+      <label><input type="radio" name="ck-1-3" value="d"><span>Je print de order</span></label>
+      <p class="ck-uitleg" hidden>Het nieuwe document neemt de klant, de artikelen, de aantallen en de prijzen over. Zo knoopt het ERP de stappen van een proces aan elkaar.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. Waarom is een ERP invoeren volgens de les voor de helft afspraken met mensen?</legend>
+      <label><input type="radio" name="ck-1-4" value="a"><span>Omdat de software dan goedkoper wordt</span></label>
+      <label><input type="radio" name="ck-1-4" value="b"><span>Omdat de wet dat eist</span></label>
+      <label><input type="radio" name="ck-1-4" value="c"><span>Omdat de rapporten pas kloppen als medewerkers hun uren en inkopen echt in het systeem vastleggen</span></label>
+      <label><input type="radio" name="ck-1-4" value="d"><span>Omdat de medewerkers zelf de code moeten schrijven</span></label>
+      <p class="ck-uitleg" hidden>Een ERP-systeem is pas zo goed als de gegevens die erin staan. Als mensen buiten het systeem om werken, klopt het overzicht niet.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Geschiedenis en soorten ERP</h2>
   <p class="cu-time">Ongeveer 40 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 2">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>in grote lijnen de geschiedenis van ERP vertellen, van voorraadlijst tot cloud</li><li>het verschil uitleggen tussen een gesloten en een open-source ERP-systeem</li><li>de drie plekken noemen waar een ERP-systeem kan draaien</li><li>de trap van aanpassen uitleggen: instellen, aanpassen zonder code en maatwerk</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>MRP</li><li>MRP II</li><li>broncode</li><li>licentie</li><li>lock-in</li><li>SaaS</li><li>hosting bij een partner</li><li>on-premise</li><li>instellen</li><li>maatwerk</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="2">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li></ul></div>
+  </aside>
 
   <h3>7. Een korte geschiedenis</h3>
   <p>ERP is niet in één keer uitgevonden. Het is in zestig jaar gegroeid, en elke stap voegde een stuk van het bedrijf toe. In figuur 12 zie je de grote lijnen.</p>
@@ -188,11 +238,55 @@
     <p>Bedrijven vergelijken ERP-systemen vaak op de prijs per maand. Beter is het om de <strong>totale kosten over vijf jaar</strong> te berekenen. Maak voor een bedrijf met 30 gebruikers een tabel met deze regels: licenties per jaar, hosting per jaar, de eerste inrichting, het overzetten van gegevens, opleiding, ondersteuning per jaar, aanpassingen, en de kosten van overstappen aan het eind. Vul twee kolommen in: een gesloten systeem met licenties van 80 euro per gebruiker per maand, en een open-source systeem bij een partner met 600 euro hosting en beheer per maand. Kies zelf redelijke bedragen voor de inrichting en de opleiding, gelijk voor allebei. Bereken het totaal na vijf jaar. Bedenk daarna welke kosten je niet in euro's kunt uitdrukken, zoals de vrijheid om van partner te wisselen.</p>
     <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/licentiekosten.svg" alt="Staafdiagram met verzonnen licentiekosten per jaar van een ingenieursbureau met 20 mensen, samen 57.800 euro per jaar" width="1200" height="640" loading="lazy"><figcaption><strong>Figuur 19.</strong> Hetzelfde soort rekensom uit de les van dag 10, voor alle software van een ingenieursbureau. Doe dit ook voor een ERP-systeem: licenties, hosting, inrichting en beheer, over vijf jaar opgeteld.</figcaption></figure>
   </section>
+
+  <section class="ck" data-check="erp-en-erpnext" data-deel="2" aria-labelledby="ck-2">
+    <h3 id="ck-2">Check: deel 2</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Wat rekende een MRP-systeem in de jaren zeventig uit?</legend>
+      <label><input type="radio" name="ck-2-1" value="a"><span>De salarissen van de medewerkers</span></label>
+      <label><input type="radio" name="ck-2-1" value="b"><span>Welke onderdelen een fabriek moest bestellen om op tijd te kunnen produceren</span></label>
+      <label><input type="radio" name="ck-2-1" value="c"><span>De btw over alle facturen</span></label>
+      <label><input type="radio" name="ck-2-1" value="d"><span>De kortste route voor de vrachtwagens</span></label>
+      <p class="ck-uitleg" hidden>MRP staat voor Material Requirements Planning: het plannen van materiaal. Het rekent uit wat er nodig is, trekt de voorraad eraf en plant de bestelling.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. Wat bedoelen we met lock-in?</legend>
+      <label><input type="radio" name="ck-2-2" value="a"><span>Vastzitten aan een leverancier, omdat overstappen te moeilijk of te duur is</span></label>
+      <label><input type="radio" name="ck-2-2" value="b"><span>Een wachtwoord dat je met niemand mag delen</span></label>
+      <label><input type="radio" name="ck-2-2" value="c"><span>Een server die 's nachts op slot gaat</span></label>
+      <label><input type="radio" name="ck-2-2" value="d"><span>Een licentie zonder einddatum</span></label>
+      <p class="ck-uitleg" hidden>Bij gesloten software is het vaak lastig om je gegevens in een bruikbare vorm mee te nemen. Bij een ERP weegt dat zwaar, want daar staat de hele administratie in.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>3. Een bedrijf kiest een open-source ERP en betaalt geen licentie. Waarvoor betaalt het dan wel?</legend>
+      <label><input type="radio" name="ck-2-3" value="a"><span>Nergens voor, alles is gratis</span></label>
+      <label><input type="radio" name="ck-2-3" value="b"><span>Voor het recht om de software te gebruiken</span></label>
+      <label><input type="radio" name="ck-2-3" value="c"><span>Voor werk: de server, de inrichting, het overzetten van gegevens, de opleiding en hulp</span></label>
+      <label><input type="radio" name="ck-2-3" value="d"><span>Alleen voor een kopie van de broncode</span></label>
+      <p class="ck-uitleg" hidden>Ook open source kost geld, maar je betaalt voor werk en niet voor het recht om de software te gebruiken. En je kiest zelf wie dat werk doet.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>4. Een klant wil een eigen veld bouwnummer op de verkooporder. Op welke trede van de trap van aanpassen zit dat?</legend>
+      <label><input type="radio" name="ck-2-4" value="a"><span>Trede 1: instellen</span></label>
+      <label><input type="radio" name="ck-2-4" value="b"><span>Trede 3: maatwerk in code</span></label>
+      <label><input type="radio" name="ck-2-4" value="c"><span>Het kan niet in ERPNext</span></label>
+      <label><input type="radio" name="ck-2-4" value="d"><span>Trede 2: aanpassen zonder code</span></label>
+      <p class="ck-uitleg" hidden>Een eigen veld, een printformaat of een eenvoudige goedkeuringsstap maak je via schermen, zonder te programmeren. Begin altijd zo laag mogelijk op de trap.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Frappe en ERPNext</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 3">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>vertellen wie Frappe is en hoe het geld verdient met open-source software</li><li>uitleggen hoe ERPNext als app op het Frappe Framework draait</li><li>de belangrijkste modules van ERPNext noemen en zeggen waarvoor ze zijn</li><li>de documentatie en de GitHub-pagina van ERPNext gebruiken om iets op te zoeken</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>Frappe</li><li>partner</li><li>gemeenschap (community)</li><li>hoofdversie</li><li>framework</li><li>Frappe Framework</li><li>app</li><li>GPL-3.0</li><li>module</li><li>documentatie</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="3">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 1 en 5: je omgeving kiezen en ERPNext op GitHub bekijken</li></ul></div>
+  </aside>
 
   <h3>11. Frappe: het bedrijf en de gemeenschap</h3>
   <p>ERPNext wordt gemaakt door <strong>Frappe</strong>, een softwarebedrijf uit Mumbai in India. Het werk begon rond 2008. De makers wilden een ERP-systeem dat eenvoudig te gebruiken is, voor kleine en middelgrote bedrijven, en dat iedereen vrij mag gebruiken. Ze maakten het open source. Inmiddels gebruiken duizenden bedrijven over de hele wereld ERPNext, in allerlei branches: productie, handel, diensten, onderwijs, zorg en ook de bouw.</p>
@@ -238,11 +332,55 @@
     <p>Wie ERPNext op een eigen server installeert, werkt met het hulpprogramma <strong>bench</strong>. Dat is een opdrachtregelprogramma: je typt opdrachten in een terminal. Een <em>bench</em> is ook de naam voor een map op de server met één versie van het framework en een aantal apps. Binnen een bench kun je meerdere <strong>sites</strong> maken. Elke site is een eigen omgeving met een eigen database, bijvoorbeeld één voor elke klant, of een testomgeving naast de echte omgeving. Je installeert apps per site: op de ene site alleen ERPNext, op de andere ERPNext met Frappe HR.</p>
     <p>Een paar voorbeelden van opdrachten: <code>bench new-site</code> maakt een nieuwe site, <code>bench install-app erpnext</code> zet ERPNext op een site, <code>bench backup</code> maakt een back-up van de database en de bestanden, en <code>bench update</code> haalt nieuwe versies op en werkt alles bij. Je hoeft dit als consultant niet zelf te doen; dat is werk voor de hostingpartner. Maar het helpt als je begrijpt wat een site is, en waarom je een wijziging eerst op een testsite probeert.</p>
   </section>
+
+  <section class="ck" data-check="erp-en-erpnext" data-deel="3" aria-labelledby="ck-3">
+    <h3 id="ck-3">Check: deel 3</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>1. Hoe verdient Frappe zijn geld?</legend>
+      <label><input type="radio" name="ck-3-1" value="a"><span>Met licenties per gebruiker per jaar</span></label>
+      <label><input type="radio" name="ck-3-1" value="b"><span>Met reclame in de software</span></label>
+      <label><input type="radio" name="ck-3-1" value="c"><span>Met diensten, zoals omgevingen in Frappe Cloud en ondersteuning voor grote klanten</span></label>
+      <label><input type="radio" name="ck-3-1" value="d"><span>Met de verkoop van servers</span></label>
+      <p class="ck-uitleg" hidden>ERPNext is open source, dus Frappe verdient niet aan licenties. Daarnaast zijn er honderden partners die ERPNext inrichten, hosten en aanpassen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>2. Een klant vraagt: wat als dat bedrijf in India failliet gaat? Wat is het beste antwoord?</legend>
+      <label><input type="radio" name="ck-3-2" value="a"><span>Dan moet u meteen naar een ander systeem overstappen</span></label>
+      <label><input type="radio" name="ck-3-2" value="b"><span>De code staat openbaar onder een licentie die niet kan worden ingetrokken, dus andere partijen kunnen het onderhoud voortzetten</span></label>
+      <label><input type="radio" name="ck-3-2" value="c"><span>Dat kan niet gebeuren, want Frappe is te groot</span></label>
+      <label><input type="radio" name="ck-3-2" value="d"><span>Dan stopt ERPNext vanzelf met werken</span></label>
+      <p class="ck-uitleg" hidden>Bij gesloten software is dat een echt risico. Bij open source blijft de code beschikbaar, en dat is een van de sterkste argumenten ervoor.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Welke module van ERPNext houdt bij wat er in welk magazijn ligt?</legend>
+      <label><input type="radio" name="ck-3-3" value="a"><span>Voorraad (Stock)</span></label>
+      <label><input type="radio" name="ck-3-3" value="b"><span>Inkoop (Buying)</span></label>
+      <label><input type="radio" name="ck-3-3" value="c"><span>CRM</span></label>
+      <label><input type="radio" name="ck-3-3" value="d"><span>Kwaliteit (Quality)</span></label>
+      <p class="ck-uitleg" hidden>Voorraad houdt bij wat er in elk magazijn ligt en wat er binnenkomt en uitgaat. Inkoop gaat over de bestellingen bij leveranciers.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>4. Waar kijk je als eerste als je wilt weten hoe iets in ERPNext werkt?</legend>
+      <label><input type="radio" name="ck-3-4" value="a"><span>Je belt Frappe in India</span></label>
+      <label><input type="radio" name="ck-3-4" value="b"><span>Je leest de broncode</span></label>
+      <label><input type="radio" name="ck-3-4" value="c"><span>Je vraagt het aan de klant</span></label>
+      <label><input type="radio" name="ck-3-4" value="d"><span>In de documentatie op docs.frappe.io, en daarna op het forum of in de issues op GitHub</span></label>
+      <p class="ck-uitleg" hidden>De meeste vragen zijn al eens door iemand anders gesteld. Zoek altijd op de Engelse naam, want de documentatie is in het Engels.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> Rondleiding: de basisbegrippen van ERPNext</h2>
   <p class="cu-time">Ongeveer 70 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 4">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>de onderdelen van een documentscherm in ERPNext aanwijzen</li><li>het verschil uitleggen tussen een DocType en een document, en tussen stamgegevens en transacties</li><li>uitleggen wat concept, ingediend en geannuleerd betekenen</li><li>uitleggen waarvoor rollen, rapporten en printformaten dienen</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>workspace</li><li>DocType</li><li>document</li><li>Link-veld</li><li>child table</li><li>stamgegevens</li><li>transacties</li><li>documentstatus</li><li>rol</li><li>printformaat</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="4">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 2 en 4: een rondje door het scherm maken en vijf DocTypes beschrijven</li></ul></div>
+  </aside>
 
   <h3>16. Het scherm: zijbalk, workspaces en zoeken</h3>
   <p>Als je inlogt in ERPNext, kom je in de <strong>Desk</strong>: de werkomgeving waarin je alles doet. Links staat een <strong>zijbalk</strong> met de onderdelen van het systeem. Klik je op een onderdeel, dan opent een <strong>workspace</strong>. Een workspace is een startpagina voor één onderwerp, met snelkoppelingen naar de belangrijkste lijsten, rapporten en grafieken. In figuur 29 zie je de workspace van de module Projecten.</p>
@@ -328,11 +466,55 @@
     <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/role-based-permissions-setting-up-permissions-employee-user.webp" alt="Scherm User Permission voor gebruiker bruce at example.com met Allow Employee en For Value HR-EMP-00004, en een aangevinkt vakje Apply To All Document Types" width="1172" height="462" loading="lazy"><figcaption><strong>Figuur 52.</strong> Een gebruikersrecht in een oudere versie van ERPNext: gebruiker bruce@example.com mag alleen documenten zien die gekoppeld zijn aan medewerker HR-EMP-00004, en dat geldt voor alle DocTypes. Bron: documentatie van ERPNext (docs.frappe.io).</figcaption></figure>
     <p>Bekijk figuur 52. Bedenk voor Bouwbedrijf Rijnmond welke drie gebruikersrechten je zou instellen voor een uitvoerder die op twee projecten tegelijk werkt. Schrijf op welke DocTypes hij dan wel en niet ziet, en wat er gebeurt als hij naar een derde project gaat.</p>
   </section>
+
+  <section class="ck" data-check="erp-en-erpnext" data-deel="4" aria-labelledby="ck-4">
+    <h3 id="ck-4">Check: deel 4</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>1. Wat betekent een rood sterretje bij een veldnaam in ERPNext?</legend>
+      <label><input type="radio" name="ck-4-1" value="a"><span>Het veld is verplicht; zonder dat veld kun je het document niet opslaan</span></label>
+      <label><input type="radio" name="ck-4-1" value="b"><span>Er staat een fout in het veld</span></label>
+      <label><input type="radio" name="ck-4-1" value="c"><span>Alleen de beheerder mag het veld zien</span></label>
+      <label><input type="radio" name="ck-4-1" value="d"><span>Het veld is nieuw in deze versie</span></label>
+      <p class="ck-uitleg" hidden>Een verplicht veld moet je invullen voordat je kunt opslaan. Bij een nieuw artikel zijn dat bijvoorbeeld de artikelcode, de artikelgroep en de eenheid.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>2. Wat laat het tabblad Connections van een document zien?</legend>
+      <label><input type="radio" name="ck-4-2" value="a"><span>Wie er op dit moment is ingelogd</span></label>
+      <label><input type="radio" name="ck-4-2" value="b"><span>Of de internetverbinding goed is</span></label>
+      <label><input type="radio" name="ck-4-2" value="c"><span>Welke andere documenten naar dit document verwijzen</span></label>
+      <label><input type="radio" name="ck-4-2" value="d"><span>Welke printformaten er zijn</span></label>
+      <p class="ck-uitleg" hidden>Bij een leverancier zie je daar bijvoorbeeld de inkooporders, ontvangsten, inkoopfacturen en betalingen die aan hem hangen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>3. Welke documenten zijn in ERPNext indienbaar (submittable)?</legend>
+      <label><input type="radio" name="ck-4-3" value="a"><span>Alle DocTypes, ook klanten en artikelen</span></label>
+      <label><input type="radio" name="ck-4-3" value="b"><span>Alleen transacties met gevolgen, zoals facturen, orders, leveringen, betalingen en urenstaten</span></label>
+      <label><input type="radio" name="ck-4-3" value="c"><span>Alleen rapporten</span></label>
+      <label><input type="radio" name="ck-4-3" value="d"><span>Alleen printformaten</span></label>
+      <p class="ck-uitleg" hidden>Een klant of een artikel kun je gewoon blijven wijzigen. Documenten met gevolgen voor geld of voorraad leg je vast door ze in te dienen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>4. Je wilt een offerte met het logo van het bedrijf als PDF versturen. Wat bepaalt hoe die eruitziet?</legend>
+      <label><input type="radio" name="ck-4-4" value="a"><span>De nummerreeks</span></label>
+      <label><input type="radio" name="ck-4-4" value="b"><span>De rol van de verkoper</span></label>
+      <label><input type="radio" name="ck-4-4" value="c"><span>De workspace</span></label>
+      <label><input type="radio" name="ck-4-4" value="d"><span>Het printformaat, met het briefhoofd</span></label>
+      <p class="ck-uitleg" hidden>Een printformaat is een sjabloon met plekken voor de gegevens. Het briefhoofd (Letter Head) is het logo met de bedrijfsgegevens bovenaan.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> De processen: verkoop, inkoop, projecten en het grootboek</h2>
   <p class="cu-time">Ongeveer 80 minuten</p>
+  <aside class="lk" aria-label="Leskaart deel 5">
+    <div class="lk-col"><p class="lk-kop">Leerdoelen</p><p class="lk-sub">Na dit deel kun je:</p><ul><li>de documenten van de verkoopketen en de inkoopketen in de goede volgorde noemen</li><li>uitleggen hoe een project in ERPNext kosten en opbrengsten bij elkaar brengt</li><li>uitleggen welke documenten in het grootboek boeken en hoe debet en credit werken</li><li>het werk van een bouwbedrijf vertalen naar documenten in ERPNext</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Wat je moet weten</p><ul class="lk-begrippen"><li>verkoopketen</li><li>inkoopketen</li><li>lead</li><li>kans (Opportunity)</li><li>verkooporder</li><li>inkooporder</li><li>project</li><li>activiteitskosten</li><li>grootboek</li><li>termijn</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">Zo toetsen we het</p><ul class="lk-toets"><li data-ck-status="5">De check onderaan dit deel: 4 vragen, meteen nagekeken</li><li>Het dagexamen aan het eind van de dag</li><li>De opdracht: stap 3 en 6: de verkoopketen nalopen en de weg van offerte tot betaling tekenen</li></ul></div>
+  </aside>
 
   <h3>25. De verkoopketen in vogelvlucht</h3>
   <p>Nu je de basisbegrippen kent, kijk je hoe de documenten samen een proces vormen. Het belangrijkste proces in elk bedrijf is de <strong>verkoopketen</strong>: van de eerste interesse van een klant tot het geld op de bank. In het Engels heet dit vaak <em>order to cash</em> of <em>lead to cash</em>. In ERPNext bestaat de keten uit zeven documenten. Je ziet ze in figuur 53.</p>
@@ -436,6 +618,45 @@
     <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/general-ledger-nova-industries-general-ledger-source-sales-i.webp" alt="Verkoopfactuur van Grant Plastics Ltd. met status Unpaid en drie regels: backpack, headphones en camera, totaal 67.000 dollar; het bovenste deel met de titel en de knop Create is rood omkaderd" width="1600" height="1000" loading="lazy"><figcaption><strong>Figuur 83.</strong> Het brondocument achter een regel in het grootboek: een verkoopfactuur met drie regels. Vanuit het grootboek klik je op het documentnummer en kom je hier uit. Zo kun je elke boeking terugvolgen naar zijn oorsprong. Bron: documentatie van ERPNext (docs.frappe.io).</figcaption></figure>
     <p>Bedenk tot slot: wat moet je doen als de klant zegt dat er één regel op de factuur niet klopt, terwijl de factuur al is ingediend en gedeeltelijk betaald? Beschrijf de stappen met de begrippen van deze les: annuleren, wijzigen, creditnota en betaling.</p>
   </section>
+
+  <section class="ck" data-check="erp-en-erpnext" data-deel="5" aria-labelledby="ck-5">
+    <h3 id="ck-5">Check: deel 5</h3>
+    <p class="ck-intro">Kijk of je de kern van dit deel te pakken hebt. De check telt niet mee voor je examen; je mag hem zo vaak doen als je wilt.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Wat is het verschil tussen een lead en een kans (Opportunity)?</legend>
+      <label><input type="radio" name="ck-5-1" value="a"><span>Een lead is een vaste klant, een kans is een leverancier</span></label>
+      <label><input type="radio" name="ck-5-1" value="b"><span>Een lead is iemand die misschien klant wordt; een kans is een concrete vraag met een onderwerp</span></label>
+      <label><input type="radio" name="ck-5-1" value="c"><span>Er is geen verschil</span></label>
+      <label><input type="radio" name="ck-5-1" value="d"><span>Een kans komt pas na de verkoopfactuur</span></label>
+      <p class="ck-uitleg" hidden>Een lead is bijvoorbeeld een visitekaartje van een beurs. Een kans is het concrete project waarvoor je een offerte gaat maken.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>2. Een ingenieursbureau levert alleen diensten. Welke stap van de verkoopketen slaat het meestal over?</legend>
+      <label><input type="radio" name="ck-5-2" value="a"><span>De offerte</span></label>
+      <label><input type="radio" name="ck-5-2" value="b"><span>De verkoopfactuur</span></label>
+      <label><input type="radio" name="ck-5-2" value="c"><span>De levering (Delivery Note)</span></label>
+      <label><input type="radio" name="ck-5-2" value="d"><span>De betaling</span></label>
+      <p class="ck-uitleg" hidden>Een levering gebruik je als er spullen uit het magazijn naar de klant gaan. Bij diensten en termijnen factureer je direct vanuit de verkooporder.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. Een timmerman schrijft 8 uur op het project. Het kostentarief is 45 euro, het verkooptarief 65 euro. Wat komt er als kosten op het project?</legend>
+      <label><input type="radio" name="ck-5-3" value="a"><span>360 euro</span></label>
+      <label><input type="radio" name="ck-5-3" value="b"><span>520 euro</span></label>
+      <label><input type="radio" name="ck-5-3" value="c"><span>160 euro</span></label>
+      <label><input type="radio" name="ck-5-3" value="d"><span>880 euro</span></label>
+      <p class="ck-uitleg" hidden>De kosten reken je met het kostentarief: 8 keer 45 euro is 360 euro. Met het verkooptarief reken je wat je de klant kunt factureren: 520 euro.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>4. Je dient een verkoopfactuur in van 12.100 euro inclusief btw. Wat wordt er aan de debetkant geboekt?</legend>
+      <label><input type="radio" name="ck-5-4" value="a"><span>Omzet 10.000 euro</span></label>
+      <label><input type="radio" name="ck-5-4" value="b"><span>Btw af te dragen 2.100 euro</span></label>
+      <label><input type="radio" name="ck-5-4" value="c"><span>Bank 12.100 euro</span></label>
+      <label><input type="radio" name="ck-5-4" value="d"><span>Debiteuren 12.100 euro</span></label>
+      <p class="ck-uitleg" hidden>De klant is je nu geld schuldig, dus debiteuren gaan omhoog. Omzet en btw staan aan de creditkant. De bank komt pas bij de betaling.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
 </article>
 
 <article class="cu-lesson" id="opdracht" data-readable>
@@ -532,148 +753,10 @@
 
       <article class="cu-lesson" id="examen">
         <h2><span class="cu-num">Examen</span> Wat is een ERP-systeem en ERPNext</h2>
-        <div class="ex" data-exam="erp-en-erpnext" data-prev="hoe-een-bouwbedrijf-draait" data-pass="0.75">
-          <div class="ex-locked" hidden>
-            <p>Dit examen gaat open als je het examen van <strong>dag 13: Hoe een bouwbedrijf draait</strong> hebt gehaald. Zo doe je de opleiding in de goede volgorde.</p>
-            <a class="btn btn-ghost" href="/academy/consultant/hoe-een-bouwbedrijf-draait/#examen">Naar het examen van dag 13</a>
-          </div>
-          <div class="ex-start">
-            <p>Doe het examen de dag na de les, als je de stof hebt laten bezinken. Je hebt 75% van de meerkeuzevragen goed nodig. De open vragen kijkt je begeleider na.</p>
-            <ul class="ex-rules">
-              <li>Het examen opent op <strong>volledig scherm</strong>. Verlaat je het scherm of wissel je van venster, dan wordt dat genoteerd.</li>
-              <li>Je doet het examen <strong>onder toezicht</strong> van je begeleider, zonder andere hulpmiddelen: geen AI, geen zoekmachine, geen aantekeningen.</li>
-              <li>Open vragen <strong>typ je zelf</strong>. Plakken kan niet.</li>
-            </ul>
-            <label>Je naam (zoals op je OpenAEC-account)<input type="text" autocomplete="name"></label>
-            <button type="button" class="btn btn-primary">Start het examen</button>
-          </div>
-          <form class="ex-form pq" hidden>
-            <h3 style="margin-top:0">Examen: Wat is een ERP-systeem en ERPNext</h3>
-<fieldset class="pq-q" data-answer="c">
-  <legend>1. Wat is het belangrijkste kenmerk van een ERP-systeem?</legend>
-  <label><input type="radio" name="erp-en-erpnext-1" value="a"><span>Het maakt tekeningen en rekent constructies door.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-1" value="b"><span>Het draait altijd op een eigen server in het kantoor.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-1" value="c"><span>Alle afdelingen werken in één gedeelde database.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-1" value="d"><span>Elke afdeling krijgt een eigen, losse administratie.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>2. Waar staat de R in ERP voor?</legend>
-  <label><input type="radio" name="erp-en-erpnext-2" value="a"><span>Resource: de middelen van het bedrijf, zoals geld, mensen en materiaal.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-2" value="b"><span>Report: de rapporten die het systeem maakt.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-2" value="c"><span>Registration: het registreren van klanten.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-2" value="d"><span>Relation: de relatie met de klant.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>3. Hoe gaat een ERP-systeem om met het adres van een klant?</legend>
-  <label><input type="radio" name="erp-en-erpnext-3" value="a"><span>Je typt het adres opnieuw in elk document, zodat het altijd actueel is.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-3" value="b"><span>Het adres staat alleen op de factuur en nergens anders.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-3" value="c"><span>Elke afdeling houdt een eigen adreslijst bij.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-3" value="d"><span>Je voert het één keer in bij de klant, en documenten halen het daar op.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>4. Welke uitspraak over open-source software klopt?</legend>
-  <label><input type="radio" name="erp-en-erpnext-4" value="a"><span>Open source kost helemaal niets, ook geen hosting of inrichting.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-4" value="b"><span>De broncode is openbaar en je mag hem gebruiken en aanpassen volgens de licentie.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-4" value="c"><span>Alleen de maker mag de software aanpassen.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-4" value="d"><span>Je betaalt per gebruiker per jaar voor het recht om de software te gebruiken.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>5. Onder welke licentie valt ERPNext?</legend>
-  <label><input type="radio" name="erp-en-erpnext-5" value="a"><span>GPL-3.0</span></label>
-  <label><input type="radio" name="erp-en-erpnext-5" value="b"><span>Een gesloten licentie per gebruiker</span></label>
-  <label><input type="radio" name="erp-en-erpnext-5" value="c"><span>Een licentie die alleen geldt voor bedrijven in India</span></label>
-  <label><input type="radio" name="erp-en-erpnext-5" value="d"><span>ERPNext heeft geen licentie</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>6. Wat is het Frappe Framework?</legend>
-  <label><input type="radio" name="erp-en-erpnext-6" value="a"><span>De boekhoudmodule van ERPNext.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-6" value="b"><span>Een hostingbedrijf dat servers verhuurt.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-6" value="c"><span>Het bouwpakket in Python en JavaScript waarop ERPNext en andere apps draaien.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-6" value="d"><span>Een handleiding voor het inrichten van ERPNext.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>7. Wat is een DocType in ERPNext?</legend>
-  <label><input type="radio" name="erp-en-erpnext-7" value="a"><span>Een PDF-bestand dat je naar een klant stuurt.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-7" value="b"><span>De mal voor een soort document, met de velden die erin staan.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-7" value="c"><span>Een rol die bepaalt wat een gebruiker mag.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-7" value="d"><span>Eén ingevulde factuur.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>8. Welke van deze is een stamgegeven?</legend>
-  <label><input type="radio" name="erp-en-erpnext-8" value="a"><span>Een verkoopfactuur</span></label>
-  <label><input type="radio" name="erp-en-erpnext-8" value="b"><span>Een betaling</span></label>
-  <label><input type="radio" name="erp-en-erpnext-8" value="c"><span>Een urenstaat</span></label>
-  <label><input type="radio" name="erp-en-erpnext-8" value="d"><span>Een leverancier</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>9. Wat gebeurt er als je een verkoopfactuur indient (Submit)?</legend>
-  <label><input type="radio" name="erp-en-erpnext-9" value="a"><span>De factuur wordt verwijderd.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-9" value="b"><span>De factuur ligt vast en de boekingen in het grootboek worden gemaakt.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-9" value="c"><span>De factuur blijft een concept dat je vrij kunt aanpassen.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-9" value="d"><span>De klant betaalt de factuur automatisch.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>10. In een ingediende factuur zit een fout. Wat is de juiste weg in ERPNext?</legend>
-  <label><input type="radio" name="erp-en-erpnext-10" value="a"><span>De factuur annuleren en met Wijzigen (Amend) een nieuwe versie maken.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-10" value="b"><span>Het bedrag in de ingediende factuur overtypen.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-10" value="c"><span>De boeking direct in de database aanpassen.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-10" value="d"><span>De factuur zonder spoor verwijderen en opnieuw beginnen.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>11. Wat is de juiste volgorde van de verkoopketen in ERPNext?</legend>
-  <label><input type="radio" name="erp-en-erpnext-11" value="a"><span>Offerte, lead, verkoopfactuur, verkooporder, betaling</span></label>
-  <label><input type="radio" name="erp-en-erpnext-11" value="b"><span>Verkooporder, offerte, kans, levering, betaling</span></label>
-  <label><input type="radio" name="erp-en-erpnext-11" value="c"><span>Lead, verkoopfactuur, offerte, levering, verkooporder</span></label>
-  <label><input type="radio" name="erp-en-erpnext-11" value="d"><span>Lead, kans, offerte, verkooporder, levering, verkoopfactuur, betaling</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>12. Welk document maakt geen boeking in het grootboek?</legend>
-  <label><input type="radio" name="erp-en-erpnext-12" value="a"><span>Verkoopfactuur</span></label>
-  <label><input type="radio" name="erp-en-erpnext-12" value="b"><span>Betaling</span></label>
-  <label><input type="radio" name="erp-en-erpnext-12" value="c"><span>Offerte</span></label>
-  <label><input type="radio" name="erp-en-erpnext-12" value="d"><span>Inkoopfactuur</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="a">
-  <legend>13. Wat leg je vast op een urenstaat (Timesheet)?</legend>
-  <label><input type="radio" name="erp-en-erpnext-13" value="a"><span>De gewerkte uren per activiteit, met het project en eventueel de taak.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-13" value="b"><span>De voorraad per magazijn.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-13" value="c"><span>De rekeningen van het grootboek.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-13" value="d"><span>De rechten van een gebruiker.</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="d">
-  <legend>14. Waarmee bepaal je in ERPNext wat een gebruiker mag zien en doen?</legend>
-  <label><input type="radio" name="erp-en-erpnext-14" value="a"><span>Met een printformaat</span></label>
-  <label><input type="radio" name="erp-en-erpnext-14" value="b"><span>Met een nummerreeks</span></label>
-  <label><input type="radio" name="erp-en-erpnext-14" value="c"><span>Met een kostenplaats</span></label>
-  <label><input type="radio" name="erp-en-erpnext-14" value="d"><span>Met rollen en rechten</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="b">
-  <legend>15. De bestelde zakken mortel komen binnen bij het magazijn. Welk document leg je dan vast?</legend>
-  <label><input type="radio" name="erp-en-erpnext-15" value="a"><span>Een inkooporder (Purchase Order)</span></label>
-  <label><input type="radio" name="erp-en-erpnext-15" value="b"><span>Een ontvangst (Purchase Receipt)</span></label>
-  <label><input type="radio" name="erp-en-erpnext-15" value="c"><span>Een materiaalaanvraag (Material Request)</span></label>
-  <label><input type="radio" name="erp-en-erpnext-15" value="d"><span>Een levering (Delivery Note)</span></label>
-</fieldset>
-<fieldset class="pq-q" data-answer="c">
-  <legend>16. Een aannemer factureert de aanneemsom in zes termijnen. Hoe ziet dat er in ERPNext uit?</legend>
-  <label><input type="radio" name="erp-en-erpnext-16" value="a"><span>Eén verkoopfactuur aan het eind van het project.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-16" value="b"><span>Zes urenstaten, één per termijn.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-16" value="c"><span>Per termijn een verkoopfactuur, gekoppeld aan de verkooporder en het project.</span></label>
-  <label><input type="radio" name="erp-en-erpnext-16" value="d"><span>Zes inkoopfacturen op naam van de klant.</span></label>
-</fieldset>
-<div class="ex-open"><label for="erp-en-erpnext-open-1">17. De directeur van een installatiebedrijf zegt: "We hebben een boekhoudpakket, een urenapp en een paar spreadsheets. Waarom zouden we een ERP-systeem nemen?" Leg in je eigen woorden uit wat een ERP-systeem is en wat het hem oplevert. Gebruik twee voorbeelden uit zijn bedrijf.</label><textarea id="erp-en-erpnext-open-1" name="erp-en-erpnext-open-1"></textarea></div>
-<div class="ex-open"><label for="erp-en-erpnext-open-2">18. Leg uit wat het verschil is tussen een DocType en een document, en tussen stamgegevens en transacties. Geef bij elk begrip een voorbeeld uit een bouwbedrijf.</label><textarea id="erp-en-erpnext-open-2" name="erp-en-erpnext-open-2"></textarea></div>
-<div class="ex-open"><label for="erp-en-erpnext-open-3">19. Beschrijf de weg van offerte tot betaling in ERPNext voor een bouwproject dat in termijnen wordt gefactureerd. Noem de documenten in volgorde, wanneer je ze indient, en welke documenten een boeking in het grootboek maken.</label><textarea id="erp-en-erpnext-open-3" name="erp-en-erpnext-open-3"></textarea></div>
-            <p class="ex-warn" aria-live="polite"></p>
-            <div class="pq-actions"><button type="submit" class="btn btn-primary">Examen inleveren</button></div>
-          </form>
-          <div class="ex-done" hidden>
-            <p data-result></p>
-            <div class="pq-actions">
-              <button type="button" class="btn btn-secondary" data-download>Download je antwoorden voor de begeleider</button>
-              <button type="button" class="btn btn-ghost" data-retry>Examen opnieuw doen</button>
-            </div>
-          </div>
+        <div class="ex-card" data-exam-card="erp-en-erpnext" data-prev="hoe-een-bouwbedrijf-draait">
+          <p>Maak het examen aan het eind van de dag, als je alle delen en de checks hebt gedaan. Het examen staat op een eigen pagina, zonder de les erbij. Je hebt 75% van de meerkeuzevragen goed nodig; de open vragen kijkt een assessor na.</p>
+          <p class="ex-card-status" data-exam-status>Nog niet gedaan.</p>
+          <a class="btn btn-primary" href="/academy/consultant/erp-en-erpnext/examen/">Naar het examen</a>
         </div>
       </article>
 
@@ -730,7 +813,8 @@
 </footer>
 <!-- footer:end --></div>
 
-  <script src="/academy/consultant/opleiding.js?v=20261203b"></script>
+  <script src="/academy/account.js?v=20261204a"></script>
+  <script src="/academy/consultant/opleiding.js?v=20261204a"></script>
   <script src="/shared/i18n.js?v=20261105"></script>
 </body>
 </html>

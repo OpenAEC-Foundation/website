@@ -1,0 +1,722 @@
+<!--meta {
+  "slug": "openaec-apps-en-supercloud",
+  "title": "The OpenAEC apps and the SuperCloud",
+  "h1": "The OpenAEC apps and <span class=\"accent\">the SuperCloud</span>",
+  "lead": "Which OpenAEC apps there are, for which party and which phase, how far each app has come, and how the SuperCloud brings them together in one environment with one account.",
+  "description": "Day 15 of the OpenAEC Consultant training: the OpenAEC apps by party and phase, status, desktop or browser, open formats, and the SuperCloud with storage, ERP and AI.",
+  "time": "One day: about 4 hours of reading and 2 hours of assignments",
+  "learn": "Which OpenAEC apps there are, who they are for and in which phase they work, how far they have come, and how the SuperCloud brings them together with storage, ERP, AI and one account.",
+  "task": "You create an OpenAEC account, open three apps in the browser, make an app map for Bouwbedrijf Rijnmond and Ingenieursbureau De Ligger, and explain in your own words what the SuperCloud adds.",
+  "next": "zelf-bouwen-met-ai"
+} -->
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Part 1</span> The app family at a glance</h2>
+  <p class="cu-time">About 60 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "read an OpenAEC app with the five questions: party, phase, status, where it runs and formats",
+      "explain the four statuses on the roadmap and say what you tell a client about them",
+      "explain the difference between a desktop app and an app in the browser",
+      "name three kinds of app makers and explain why that matters to a client"
+    ],
+    "weten": [
+      "product page",
+      "roadmap",
+      "marketplace",
+      "in development",
+      "alpha",
+      "beta",
+      "live",
+      "Binnenkort (coming soon)",
+      "live demo",
+      "IFCX"
+    ],
+    "opdracht": "step 3: describe each app with the five questions",
+    "check": [
+      {
+        "vraag": "Where do you look if you want to know how far an OpenAEC app has come today?",
+        "keuzes": {
+          "a": "In your notes from last month",
+          "b": "On the roadmap at open-aec.com",
+          "c": "In the licence of the app",
+          "d": "In the version number of the nightly build"
+        },
+        "juist": "b",
+        "uitleg": "The roadmap gives the status of every app. The apps change quickly, so always use the source and not your memory."
+      },
+      {
+        "vraag": "A card in the marketplace shows the letter M. What does it stand for?",
+        "keuzes": {
+          "a": "Architecture",
+          "b": "Structures",
+          "c": "Construction",
+          "d": "Building services (MEP)"
+        },
+        "juist": "d",
+        "uitleg": "The letters stand for the disciplines: A for architecture, S for structures, M for building services, C for construction and I for infrastructure."
+      },
+      {
+        "vraag": "A client wants to use an alpha app. What do you advise?",
+        "keuzes": {
+          "a": "Use it to look and think along, but do not build a project on it yet",
+          "b": "Use it straight away for all projects",
+          "c": "Never use it, because alpha means the app has been stopped",
+          "d": "Wait until it is marked Binnenkort in the marketplace"
+        },
+        "juist": "a",
+        "uitleg": "In an alpha the core works, but a lot is still missing. It is for trying out, not for building a project on."
+      },
+      {
+        "vraag": "What does Open BIM Validator Studio do with IFC, IDS and BCF?",
+        "keuzes": {
+          "a": "It converts IFC models into DWG drawings",
+          "b": "It turns an IDS file into a schedule",
+          "c": "It checks an IFC model against requirements in IDS and records the errors as BCF issues",
+          "d": "It reads cone penetration tests and makes a pile plan from them"
+        },
+        "juist": "c",
+        "uitleg": "IFC is the model, IDS holds the requirements and BCF is the format for issues. So the app works entirely with open construction standards."
+      }
+    ]
+  } -->
+
+  <h3>1. Where we are</h3>
+  <p>This is the last day of week 3. This week you got to know the tools. On day 11 you saw GitHub, the place where all OpenAEC software is made public. On day 12 you learned to work with AI and with Claude, and you heard about MCP for the first time. On day 13 you saw how a construction company runs, from quotation to invoice. And on day 14 you learned what an ERP system is and how ERPNext works.</p>
+  <p>Today it is the turn of OpenAEC's own tools: the apps and the SuperCloud. On day 10 you already saw briefly that there is an OpenAEC app for every kind of software. Then it was about the pattern. Today you go deeper. For each app you learn what it does, which party from week 1 it is meant for, in which phase of the construction process it is used, how far it has come, whether it runs on the computer or in the browser, and which files it reads and writes. After that you learn how the SuperCloud brings all those apps together.</p>
+  <p>You do not set anything up today. That comes in week 4: on day 18 you set up ERPNext and on day 19 the SuperCloud. Today you get acquainted, look and explain. Figure 1 gives the whole overview in one picture. Feel free to come back to it during the lesson.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/app-familie.svg" alt="Four boxes with apps: drawing and modelling, calculating, checking and sharing, building and managing; below them the apps for everyone and the parts of the SuperCloud; next to each app a dot for live, beta, alpha or in development" width="1200" height="700" loading="lazy"><figcaption><strong>Figure 1.</strong> The OpenAEC apps in groups. At the top four groups of specialist software: drawing and modelling, calculating, checking and sharing, and building and managing. Bottom left the apps that everyone in a company uses, bottom right the parts of the SuperCloud. The dot tells you how far an app has come: dark is live, amber is beta, an open circle is alpha and a dotted circle is in development. This is the situation in October 2026; for today's situation always check the roadmap.</figcaption></figure>
+
+  <h3>2. Reading an app with five questions</h3>
+  <p>There are more than twenty OpenAEC apps, and the number keeps growing. Nobody remembers them all by heart, and you do not need to. What you do need is to be able to <em>read</em> an app quickly. For that you use five questions. Which party is it for? In which phase of the construction process is it used? How far has it come? Where does it run? And which files does it read and write?</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/app-lezen.svg" alt="A card for Open Planner Studio with five numbered fields: party, phase, status, where it runs and formats; on the right the question that goes with each field" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 2.</strong> Five questions for every app, filled in for Open Planner Studio. The app is for the contractor and mainly for the work planner. It is used in preparation and execution, it is beta, it runs as a desktop app and in the browser, and it saves the schedule in IFC 4.3. With these five questions you make your own app maps in today's assignment.</figcaption></figure>
+  <p>You find the answers in three places. The first is the app's <strong>product page</strong> on open-aec.com: every app has its own page with what it can do, screenshots, the download button, the latest versions and the technology. The second is the <strong>roadmap</strong> (open-aec.com/roadmap/), with the status of every app. The third is the <strong>marketplace</strong> of the SuperCloud, where every app has a card with the disciplines it is meant for and whether it works as a desktop app, browser tool or hosted service. On those cards there are letters for the disciplines: A for architecture, S for structures, M for building services (MEP), C for construction and I for infrastructure.</p>
+  <p>Always use those sources, and not your memory. The apps change quickly. An app that is alpha today may be beta in two months. And a feature that was missing last month may be in it now. A consultant who gives outdated information quickly loses a client's trust.</p>
+
+  <h3>3. How far has an app come? The status</h3>
+  <p>On the roadmap every app has one of four statuses. Figure 3 puts them on a staircase, from first idea to daily use.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/status-trap.svg" alt="A staircase with four steps: in development, alpha, beta and live; under each step examples of apps and a short piece of advice for the client" width="1200" height="680" loading="lazy"><figcaption><strong>Figure 3.</strong> The four statuses as a staircase. In development: work is going on, as with Open FEM Studio and Open Office Studio. Alpha: first versions, the core works but a lot is still missing. Beta: regular new versions and a demo, usable but still changing a lot. Live: in production and stable. At the bottom is what you tell a client.</figcaption></figure>
+  <p><strong>In development</strong> means the app is being built, but is not yet ready for real work. Sometimes there is already a first version to test. Open FEM Studio, an app for analysing structures with finite elements, for example had its first release in week 44 of 2026, but is still listed as in development on the roadmap. <strong>Alpha</strong> means there are first versions you can try, as with Open BIM Studio and Open Heatloss Studio. <strong>Beta</strong> is the largest group: the app is usable, gets new versions regularly and often has a demo in the browser. Open PDF Studio, Open Planner Studio, Open Calc Studio and Open CAD Studio are beta. <strong>Live</strong> means the core is finished and runs stably. Monty IFC Viewer, Open BIM Validator Studio and Open Books Studio are live.</p>
+  <p>What does that mean for a client? A beta app can certainly do the daily work, but you advise a client to test it on one project first before the whole company switches. An alpha app is for looking and thinking along, not for building a project on. An app in development is something you only mention as coming. OpenAEC started in January 2026. That many apps are beta after less than a year is quite normal.</p>
+  <div class="cu-warn"><strong>Note</strong> In the marketplace of the SuperCloud some parts carry the word <em>Binnenkort</em> (Dutch for coming soon). That is something different from the status on the roadmap. Binnenkort means you cannot order that part in the SuperCloud yet, even if the app itself already exists. Never promise a client something that is still Binnenkort; call it that too.</div>
+
+  <h3>4. Desktop, browser or both</h3>
+  <p>The fourth question is where an app runs. On day 8 you learned the difference between a program on your computer and an app in the browser. OpenAEC has both, and many apps can do both. Figure 4 puts the three options side by side.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/desktop-browser.svg" alt="Three columns: desktop app with a monitor, in the browser with a browser window, and both with both; under each column examples of apps; at the bottom the OpenAEC Installer" width="1200" height="650" loading="lazy"><figcaption><strong>Figure 4.</strong> Where an app runs. On the left the desktop apps you install on Windows, macOS or Linux, such as Open FEM Studio and Open Pointcloud Studio. In the middle the apps in the browser, such as Open Field Studio and Monty IFC Viewer. On the right the apps that can do both, such as Open CAD Studio, Open PDF Studio and Open Planner Studio. At the bottom the OpenAEC Installer, which installs and updates all desktop apps in one place.</figcaption></figure>
+  <p>A <strong>desktop app</strong> is useful for heavy work. A point cloud of a whole building or an analysis model with thousands of members asks a lot of a computer, and that works best when the program runs directly on the computer. A desktop app also works without internet. Most OpenAEC apps are built with the same technology, Rust and Tauri, so that they work on Windows, macOS and Linux. Open Pointcloud Studio is even an entirely native program without a browser inside; there is no browser version of it.</p>
+  <p>An <strong>app in the browser</strong> does not need to be installed. You open a link and you can start. That is ideal for the building site, where a site manager works on a tablet, and for people who only need an app now and then. Open Field Studio works in the browser and also without a connection, because reception on a building site can be poor. Many apps also have a <strong>live demo</strong> in the browser, which lets you try an app without installing anything. You will use those demos in the assignment. Figures 5 and 6 show both sides.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-planner-studio-app-browser.png" alt="Open Planner Studio in a browser window, with the web address at the top, tabs with three projects and a bar chart schedule with red and green bars" width="2044" height="1074" loading="lazy"><figcaption><strong>Figure 5.</strong> Open Planner Studio in the browser. At the top you see the web address and below it three projects as tabs. The program looks the same as the desktop app, but nothing has been installed. Source: open-aec.com</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-installer-overzicht.jpg" alt="The OpenAEC Installer with a grid of cards for desktop apps, each with a picture, a short description and a Start, Update or Install button" width="1920" height="1080" loading="lazy"><figcaption><strong>Figure 6.</strong> The OpenAEC Installer: one app to find, install, update and start the desktop apps. This is an older state; some apps on these cards now have a different name or are no longer being developed. Source: open-aec.com</figcaption></figure>
+  </div>
+
+  <h3>5. Which files: open and common formats</h3>
+  <p>The fifth question is about formats. On day 7 you got to know IFC and BCF, and on day 10 you saw why closed formats lock a client in. That is why OpenAEC apps work with <strong>open standards</strong> where possible, and with <strong>common formats</strong> where partners use them. Figure 7 shows which formats eight apps read and write.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/formaten.svg" alt="Eight apps one below the other with the formats they read and write as labels, such as DWG and DXF for Open CAD Studio and GEF and BRO-xml for Open Geotechniek Studio; on the right a large orange circle IFCX with lines to all the apps" width="1200" height="630" loading="lazy"><figcaption><strong>Figure 7.</strong> Formats per app. The orange labels are open construction standards: IFC for models, IDS for requirements and BCF for issues. The light labels are common formats, such as DWG and DXF for drawings, PDF for documents and GEF and BRO-xml for soil investigation. On the right IFCX, the shared language that more and more apps read and write.</figcaption></figure>
+  <p>A few examples. Open CAD Studio reads and writes DWG and DXF, the formats in which almost all drawings in construction are exchanged. That lets a draughtsman keep working with architects who use a commercial drawing package. Open Planner Studio saves a schedule in IFC 4.3 and also opens the files of the common scheduling programs. Open Geotechniek Studio (geotechnics) reads cone penetration tests in GEF and BRO-xml, the formats of Dutch soil investigation; BRO is the Dutch national key register of the subsurface. And Open BIM Validator Studio works with IFC, IDS and BCF: it checks an IFC model against requirements in IDS and records the errors found as BCF issues.</p>
+  <p>Underneath lies <strong>IFCX</strong>, OpenAEC's open data format. It builds on IFC 4.3 and, besides the 3D model, can also hold 2D drawings, map data, calculations and annotations. More and more apps read and write IFCX. The aim is that a drawing, a calculation, a cost estimate and a schedule all refer to the same model, without converting. In part 4 you see what that looks like in one project.</p>
+
+  <h3>6. Who makes the app?</h3>
+  <p>Not every app is made in the same way. That seems a detail, but for a client it matters. It determines where a wish or a bug ends up in the end. Figure 8 shows three kinds of makers.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/herkomst.svg" alt="Three cards: OpenAEC's own tools, a community project and third-party apps, each with an explanation and examples; at the bottom why it matters" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 8.</strong> Three kinds of makers. OpenAEC's own tools come from the community around the OpenAEC Foundation. Open CAD Studio is a community project by an independent developer, part of the ecosystem. Third-party apps, such as the ERP bundle with ERPNext, are open source and are hosted or connected by OpenAEC, but their makers are not affiliated with OpenAEC.</figcaption></figure>
+  <p>Most apps are <strong>OpenAEC's own tools</strong>, usually under the LGPL-3.0 licence. On the Structuur page (open-aec.com/structuur/) you see who works on them: people from OpenAEC Studio and from the community, often with a background in construction. Open CAD Studio is a <strong>community project</strong>: made by an independent open source developer, under the GPL-3.0 licence, and the featured tool on the website. Open Infra Studio builds on it. The SuperCloud also contains <strong>third-party open source apps</strong>: the ERP bundle from Frappe, Speckle for sharing 3D models and Blender with the Bonsai add-on for making BIM models. OpenAEC hosts them in the client's environment, but does not develop them itself.</p>
+  <p>Tell a client about that difference honestly. A wish for Open Planner Studio can reach the team directly through an issue on GitHub. A wish for ERPNext ultimately goes to the makers of ERPNext; OpenAEC can help with setting it up and connecting it. On day 11 you learned how such a report, an issue, works.</p>
+  <dl class="cu-terms">
+    <dt>Product page</dt><dd>The page of an app on open-aec.com, with what the app can do, screenshots, downloads, new versions and technology.</dd>
+    <dt>Roadmap</dt><dd>The overview on open-aec.com with the status of every app: live, beta, alpha or in development.</dd>
+    <dt>Marketplace</dt><dd>The catalogue of the SuperCloud in which you switch on apps for your environment.</dd>
+  </dl>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Version numbers and nightly builds</h3>
+    <p>Most OpenAEC apps use a version number with a date in it. Figure 9 shows how to read it. In v2026.44.4, 2026 stands for the year, 44 for the week and 4 for the fourth release in that week. So the number tells you straight away how old a version is. A few apps still use the classic number, such as Open Calc Studio with v0.13.0; there a zero at the front means the app is not yet considered finished.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/versienummer.svg" alt="The version number v2026.44.4 with year, week and number in that week under its parts; below it two boxes: nightly build and stable release" width="1200" height="480" loading="lazy"><figcaption><strong>Figure 9.</strong> Reading a version number. v2026.44.4 is the fourth release in week 44 of 2026. At the bottom the difference between a nightly build, a test version made automatically every night, and a stable release with release notes, which you use at a client.</figcaption></figure>
+    <p>Besides the stable versions, many apps automatically make a <strong>nightly build</strong> every night: a test version with that day's work. It is meant for testers and developers. At a client you always use a stable release. At the bottom of every product page are the <strong>release notes</strong>: what is new in each version. Read them when you tell a client about an app.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Part 2</span> The apps by party</h2>
+  <p class="cu-time">About 90 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "name, for each party from week 1, the OpenAEC apps that fit their work",
+      "explain that one app can belong to more than one party, such as Open CAD Studio and Open PDF Studio",
+      "place the apps on the phases of the construction process",
+      "look up the status of each app and where it runs"
+    ],
+    "weten": [
+      "Open CAD Studio",
+      "Open BIM Studio",
+      "Open PDF Studio",
+      "Open FEM Studio",
+      "Open CalcSheet Studio",
+      "Open Heatloss Studio",
+      "Open Calc Studio",
+      "Open Planner Studio",
+      "Open Field Studio",
+      "point cloud"
+    ],
+    "opdracht": "steps 2, 4 and 5: open three apps in the browser and make the app maps for Rijnmond and De Ligger",
+    "check": [
+      {
+        "vraag": "Which app does the building services consultant use to determine how big the heating in each room has to be?",
+        "keuzes": {
+          "a": "Open Energy Studio",
+          "b": "Open Calc Studio",
+          "c": "Open Heatloss Studio",
+          "d": "Monty IFC Viewer"
+        },
+        "juist": "c",
+        "uitleg": "Open Heatloss Studio calculates the heat loss per room. Open Energy Studio calculates the energy performance of the whole building."
+      },
+      {
+        "vraag": "Why does the estimator use the compare feature in Open PDF Studio?",
+        "keuzes": {
+          "a": "To see what has been added, removed or changed in a new version of a drawing",
+          "b": "To put two cost estimates side by side",
+          "c": "To compare the prices of two suppliers",
+          "d": "To convert a drawing into DWG"
+        },
+        "juist": "a",
+        "uitleg": "The two versions lie on top of each other: new turns green, removed turns red. This way the estimator quickly sees which items he has to adjust."
+      },
+      {
+        "vraag": "What does the occupancy overview in Open Planner Studio show?",
+        "keuzes": {
+          "a": "Which employees are ill",
+          "b": "How much a project costs",
+          "c": "Which drawings still have to be made",
+          "d": "Where crews are double-booked across several projects at once"
+        },
+        "juist": "d",
+        "uitleg": "For a construction company with several projects that is a strong point: you see, for example, that the plasterers are double-booked for 22 days."
+      },
+      {
+        "vraag": "In which phase of the construction process are most OpenAEC apps used?",
+        "keuzes": {
+          "a": "The initiative phase",
+          "b": "The design phase",
+          "c": "Execution",
+          "d": "Facility management"
+        },
+        "juist": "b",
+        "uitleg": "In the design phase people draw, model and calculate. That is where most apps are, just as in the software map from day 10."
+      }
+    ]
+  } -->
+
+  <h3>1. The same parties as in week 1</h3>
+  <p>In week 1 you got to know the parties in construction. On day 4 you saw the design side: the architect, the structural engineer, the building services consultant and the building physicist. On day 5 the execution side: the contractor with his estimator, work planner and site manager, and after that the facility manager. In this part you go through those parties again, now with the OpenAEC apps that fit their work. Figure 10 is the summary.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/apps-per-partij.svg" alt="Seven rows of parties: architect, structural engineer, building services consultant, estimator, work planner, site manager and facility manager, with the matching OpenAEC apps as labels in each row" width="1200" height="660" loading="lazy"><figcaption><strong>Figure 10.</strong> Which apps each party uses. The amber figures are the design side, the dark ones the execution and management side. Open PDF Studio is shown in grey: almost everyone uses it, because drawings in construction are usually shared as PDF. An app can belong to more than one party.</figcaption></figure>
+  <p>While reading, keep the example from week 1 in mind: the eight semi-detached houses in Ridderkerk, a town near Rotterdam. Atelier Oever is the architect, Ingenieursbureau De Ligger the structural engineer, Adviesbureau Klimaatwerk does the building services and the building physics, and Bouwbedrijf Rijnmond builds. For each party you can then ask yourself: which app could this firm use tomorrow, and what would it replace?</p>
+
+  <h3>2. The architect</h3>
+  <p>The architect draws and models. His most important OpenAEC app is <strong>Open CAD Studio</strong>: full 2D and 3D drawing, with DWG and DXF as its own formats, layouts, plotting to PDF and a command line. It runs on Windows, macOS and Linux and in the browser, and is beta. You already saw it on day 10. For those who want to work in a model, there is <strong>Open BIM Studio</strong>: a BIM modelling program in which you model walls, floors, window frames, reinforcement and structure directly and take drawings from the model. Open BIM Studio is alpha and works as a desktop app. Figure 11 shows what it looks like.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-bim-studio-plan.png" alt="Open BIM Studio with a floor plan of the ground floor: thick hatched walls on a grid with axes 1 to 3 and A to C; at the top a ribbon with buttons for wall, floor, roof, column, beam and pile; on the right a tree with storeys and properties" width="1440" height="900" loading="lazy"><figcaption><strong>Figure 11.</strong> Open BIM Studio with a structural floor plan of the ground floor. The walls stand on a grid of axes, with numbers and letters along the edge. In the ribbon at the top are buttons for walls, floors, roofs, openings, columns, beams and piles. On the right you see the structure of the model in storeys, and the properties of the view such as the scale. This app is still alpha. Source: open-aec.com</figcaption></figure>
+  <p>An architect also uses <strong>Open 3D Viewer Studio</strong> to view, measure and section other people's models, on the desktop and in the browser. And he uses <strong>Open PDF Studio</strong>, the PDF editor for construction drawings. With it he puts comments on the drawings of the structural engineer and the installer, with clouds, arrows and symbols. Open PDF Studio is beta, has its own PDF engine, is available in 39 languages and runs on Windows, macOS, Linux, Android and in the browser.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-pdf-studio-feat-annoteren.png" alt="Open PDF Studio with a floor plan of a house; a red cloud around a kitchen wall with a text balloon, and on the right a palette of fire safety symbols according to NEN 1414" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 12.</strong> Comments on a drawing in Open PDF Studio. Around a kitchen wall is a red cloud with a text balloon: the wall has to move. On the right is a palette of symbols, such as those for fire safety according to the Dutch standard NEN 1414. This is how an architect processes comments from others, or gives comments back himself. Source: open-aec.com</figcaption></figure>
+
+  <h3>3. The structural engineer</h3>
+  <p>The structural engineer calculates. On day 10 you saw that a structural engineer often has five or more calculation programs. OpenAEC has a whole series of apps for that. <strong>Open FEM Studio</strong> analyses frames and plates in 2D and 3D with the finite element method, and checks them against the Eurocode, the European design rules for structures. It is still in development, with a first release. Figure 13 shows a steel hall.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-fem-studio-staalhal.png" alt="A 3D analysis model of a steel hall in Open FEM Studio: blue portal frames on a grid with numbered axes, with supports at the column bases and an eaves height of 7 metres" width="1200" height="548" loading="lazy"><figcaption><strong>Figure 13.</strong> An analysis model of a steel hall in Open FEM Studio. The blue lines are the columns and beams of seven portal frames, on a grid of axes. At the column bases you see the supports, where the hall stands on the foundation. On the left is the eaves height of 7 metres. The structural engineer analyses such a model to see whether every member is strong enough. Source: open-aec.com</figcaption></figure>
+  <p><strong>Open CalcSheet Studio</strong> is for the smaller calculations: a timber beam, a column, a pile cap. Every result shows the formula, the numbers and the units, and all calculation sheets together become one report. You already saw it on day 10. It is beta, works as a desktop app and writes IFCX and IFC 4.3. For the foundation there are two apps. <strong>Open Geotechniek Studio</strong> displays and analyses cone penetration tests: measurements of how firm the ground is at each depth. <strong>Open Pile Plan Studio</strong> compares and optimises pile configurations per load point into a practical pile plan. Both are beta.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-geotechniek-studio-3d.webp" alt="A 3D block of soil in Open Geotechniek Studio with coloured layers of sand, clay and peat and numbered cone penetration tests on top; on the left a legend of soil types" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 14.</strong> Open Geotechniek Studio makes a 3D block of the ground from seven cone penetration tests. Each colour is a soil type, such as clay, peat and sand. On the left is the load-bearing layer: the sand layer that piles can stand on. Source: open-aec.com</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-pile-plan-studio-optimization.png" alt="Open Pile Plan Studio with a floor plan full of small pile symbols in coloured areas and on the right a panel with the result of an optimisation" width="1920" height="956" loading="lazy"><figcaption><strong>Figure 15.</strong> Open Pile Plan Studio with a pile plan. Each symbol is a pile, the coloured areas are zones with the same type of pile. On the right is the result of the optimisation: which layout gives the smallest difference and the lowest cost. Source: open-aec.com</figcaption></figure>
+  </div>
+  <p>For his drawings the structural engineer uses Open CAD Studio, just like the architect. Figure 16 shows a structural drawing for the repair of a foundation, with the positions of new piles. This shows that an app is not tied to one party: the same drawing program is used by the architect, the structural engineer and the work planner, each for their own drawings.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-cad-studio-2.png" alt="Open CAD Studio with a dark background and a structural drawing of a foundation repair: red lines for the foundation, numbered yellow points for piles, dimension lines and two frames with a tip level of minus 14.5 metres NAP" width="2560" height="1528" loading="lazy"><figcaption><strong>Figure 16.</strong> A structural drawing in Open CAD Studio, opened as a DWG file. The red lines are the foundation, the numbered yellow points the new piles. The frames give the tip level: the piles go down to 14.5 metres below NAP, the Dutch zero reference level. On the left the properties of what is selected, such as the layer. Source: open-aec.com</figcaption></figure>
+
+  <h3>4. The building services consultant and the building physicist</h3>
+  <p>On day 4 you learned that the building services consultant designs heating, ventilation and other installations, and that the building physicist advises on energy, sound and moisture. There are two calculation apps for them. <strong>Open Heatloss Studio</strong> calculates the heat loss per room according to the Dutch calculation rules (NEN 12831 and ISSO 51): how much heat each room loses through the walls and through ventilation. With that the building services consultant determines how big the heating has to be. The app is alpha and works as a desktop app and in the browser.</p>
+  <p><strong>Open Energy Studio</strong> calculates the energy performance of a building according to the Dutch calculation method NTA 8800: the BENG requirements (the Dutch nearly zero-energy building rules) you came across on day 10, the energy label and the risk of overheating in summer, with a report. It is beta and works in the browser. Figures 17 and 18 show both apps.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-heatloss-studio.png" alt="Open Heatloss Studio in the browser with input fields for the building, the climate and the ventilation, and at the bottom a list of rooms such as living room, kitchen, bathroom and three bedrooms with their floor area" width="1955" height="1346" loading="lazy"><figcaption><strong>Figure 17.</strong> Open Heatloss Studio in the browser. You enter the type of building, the climate and the ventilation system. At the bottom are the rooms of the house with their floor area. For each room the app calculates the heat loss. Source: open-aec.com</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-energy-studio-dark.png" alt="Open Energy Studio at step 1 of 4 for a sample terraced house: input fields for name and address and on the right a provisional result with energy label A-plus and the three BENG figures" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 18.</strong> Open Energy Studio for a sample terraced house. On the left the four steps: project, building, installations and check. On the right the app already calculates a provisional result while you fill it in: energy label A+ and the three BENG figures. Source: open-aec.com</figcaption></figure>
+  </div>
+
+  <h3>5. Checking models and working together</h3>
+  <p>On day 7 you learned that the models of the architect, the structural engineer and the installer are laid on top of each other to find clashes and missing data. There are apps for that too. <strong>Open BIM Validator Studio</strong> checks IFC models against requirements in IDS, such as the Dutch basic agreements for BIM and the BIM standard of the Rijksvastgoedbedrijf (the Dutch government's real estate agency). It works in the browser, has a 3D viewer and exports the errors found as BCF. It is live. On the website it also appears as part of a BIM series in which models are put side by side and clashes are searched for, as in figure 19.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-bim-validator-clash.png" alt="A 3D model of a school building in a checking app, with on the left a list of clashes found between ceilings and walls and on the right the properties of the selected element" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 19.</strong> Searching for clashes in an IFC model of a school, in the checking app from the BIM series. On the left the list of clashes found, in this case ceilings that stick through walls. In the middle the model, on the right the properties of the selected element. Every clash can be recorded as an issue. Source: open-aec.com</figcaption></figure>
+  <p>Such an issue has to go somewhere. That is what <strong>BCF Manager Studio</strong> is for: a platform for BCF issues, linked to the elements in the IFC model. Everyone in the project sees which issues are open, who has to solve them and what has been said about them. On the roadmap it is listed as beta, on the homepage as coming soon. And for the building site there is <strong>Monty IFC Viewer</strong>, which you come across in step 7.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/bcf-manager-studio-issue.jpg" alt="BCF Manager Studio with an issue about roof element 713: a 3D view of a house with the element in blue, a description, the status open, the priority high and two replies" width="1920" height="1080" loading="lazy"><figcaption><strong>Figure 20.</strong> An issue in BCF Manager Studio. Roof element 713 has no classification code, found during a check against the basic agreements for BIM. You see the element in the model, the status (open), the priority (high) and two replies: the modeller has found the error and is going to change the model. Source: open-aec.com</figcaption></figure>
+
+  <h3>6. The contractor: estimating</h3>
+  <p>Now the execution side. At Bouwbedrijf Rijnmond the estimator makes the price. His app is <strong>Open Calc Studio</strong>: cost estimates and budgets for building, civil engineering and infrastructure works (in Dutch GWW), following the Dutch standard classifications. The app is beta, works as a desktop app and in the browser, and has version number v0.13.0. On day 10 you saw a cost estimate. Figure 21 shows the report the estimator sends to the client.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-calc-studio-rapport.png" alt="Open Calc Studio with the report of a cost estimate for a residential building: a preview of an A4 page with chapters for site preparation and piling, the total at the top right; on the left a menu with estimating, checking, reports, 3D and quantities, and PDF and measurements" width="1440" height="876" loading="lazy"><figcaption><strong>Figure 21.</strong> The report of a cost estimate in Open Calc Studio, for a fictitious residential building. In the middle the A4 page with chapters such as site preparation and piling. At the top right the total excluding VAT. Look at the menu on the left: under Drawings and data are 3D and quantities, and PDF and measurements. That is where the quantities from the model or the drawing enter the estimate. Source: open-aec.com</figcaption></figure>
+  <p>The estimator often takes the quantities from PDF drawings. For that he measures in Open PDF Studio, as you saw on day 10. A feature he needs every week is <strong>compare</strong>. When the architect sends a new version of a drawing, the estimator wants to know exactly what has changed. Figure 22 shows how Open PDF Studio does that.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-pdf-studio-feat-vergelijken.png" alt="Open PDF Studio compares two versions of a floor plan; green and red lines in the drawing, and on the right a list with three added, two removed and one changed element" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 22.</strong> Comparing two versions of a drawing in Open PDF Studio. Versions A and B lie on top of each other. What has been added turns green, what has disappeared red. On the right is the list: three things added, two removed and one changed. This way the estimator sees in a minute which items he has to adjust. Source: open-aec.com</figcaption></figure>
+
+  <h3>7. Work planning</h3>
+  <p>The work planner gets the work ready for construction. His most important app is <strong>Open Planner Studio</strong>: schedules for buildings, infrastructure and civil works, with a bar chart, the critical path, a work breakdown structure (WBS), resources, a baseline and progress. The app is beta, works on the desktop and in the browser, and can be used in 28 languages. A strong point for construction companies with several projects is the overview of occupancy across projects, as in figure 23.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-planner-studio-feat-occupancy.png" alt="Open Planner Studio with an overview of resources across three projects: a list of crews such as plasterers, bricklayers and carpenters, and at the bottom a bar chart of the plasterers' occupancy, with red markings where they are double-booked" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 23.</strong> The occupancy of crews across three projects at once in Open Planner Studio. At the top the crews, such as plasterers, bricklayers and carpenters, with their peak occupancy. At the bottom the chart for the plasterers: the colours are the projects, and where the bars rise above the dotted line, they are double-booked. Red above it: 22 days double-booked. Source: open-aec.com</figcaption></figure>
+  <p>Two more apps belong to work planning. In alterations and renovation, the work often starts with a survey of the existing building with a laser scanner. That produces a <strong>point cloud</strong>: millions of measuring points. <strong>Open Pointcloud Studio</strong> opens it, measures in it and makes sections as DWG or DXF. You see it in step 8. And for the site meeting there is <strong>Open Speech Studio</strong>, which turns spoken words into text and minutes, locally on your own computer and without the cloud. You see it in step 9.</p>
+  <div class="cu-tip"><strong>Tip</strong> Always ask a work planner which program his clients and subcontractors use for scheduling. Open Planner Studio opens the files of the common scheduling programs directly, and can also save his schedule in their formats. Then nobody else has to switch to work with him.</div>
+
+  <h3>8. Execution and facility management</h3>
+  <p>On the building site the site manager works with a tablet or phone. His app is <strong>Open Field Studio</strong>: inspection and handover, with defects on the floor plan, checklists according to the Dutch standard for condition assessment (NEN 2767) and signatures. The app works in the browser, also without a connection, and is beta. On day 10 you saw the export screen. Figures 24 and 25 show how a site manager works with it on the building site.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-field-studio-5.jpeg" alt="Open Field Studio on the Survey tab: a drawn floor plan of the ground floor with an orange marker and on the right a list of tickets with one open Structural issue with one photo" width="1035" height="904" loading="lazy"><figcaption><strong>Figure 24.</strong> An issue on the floor plan in Open Field Studio. The site manager taps the spot in the drawing and makes a ticket, with a photo. On the right is the issue: structural, one photo, status open. Source: open-aec.com</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-field-studio-3.jpeg" alt="Open Field Studio on the Inspection tab with a checklist: condition of the brickwork, joints, concrete work, timber parts, steel structure and roofing, each with buttons good, wrong or not applicable" width="1018" height="919" loading="lazy"><figcaption><strong>Figure 25.</strong> An inspection in Open Field Studio. For each item, such as the brickwork, the joints or the roofing, the inspector chooses good, wrong or not applicable, with a note. At the top the app keeps track of how many of the sixteen items have been done. Source: open-aec.com</figcaption></figure>
+  </div>
+  <p>For the model on the building site there is <strong>Monty IFC Viewer</strong>: an IFC viewer for assembly on site, to view open BIM models quickly on a tablet or phone. It is live. A handy feature is the assembly sequence: the viewer shows step by step which element is mounted next, as in figure 26.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/monty-ifc-viewer-dark.png" alt="Monty IFC Viewer with a transparent 3D model of a timber building in which two elements light up orange; on the left an assembly sequence panel with the number 7 and play buttons, on the right the properties of the element" width="1854" height="917" loading="lazy"><figcaption><strong>Figure 26.</strong> The assembly sequence in Monty IFC Viewer. On the left is step 7 with two elements, and buttons to play the sequence. In the model those two elements light up orange. On the right the properties from the IFC model, such as the type, the material and the dimensions. This way a fitter sees what he has to place now. Source: open-aec.com</figcaption></figure>
+  <p>After handover comes the facility manager. He wants to know what is in the building and what condition it is in. Open Field Studio helps with condition assessments according to NEN 2767. Open Pointcloud Studio helps to record an existing building accurately, see figure 27. And <strong>Open Books Studio</strong>, a collection of old building engineering books that has been scanned and made searchable, helps with research into and restoration of old buildings. The homepage also announces an app for facility management on the BIM model, linked to the ERP; it is not out yet.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-pointcloud-studio-2.jpg" alt="Open Pointcloud Studio with a point cloud of a building and its surroundings in colour, inside the orange frame of a section box; on the left and right panels with layers, measurements and settings" width="1920" height="1046" loading="lazy"><figcaption><strong>Figure 27.</strong> A point cloud of an existing building in Open Pointcloud Studio. Each dot is a measurement by a laser scanner, in its real colour. The orange frame is a section box: everything outside it is left out, so that you can look inside the building. From such a section the app makes a drawing for the alteration or for facility management. Source: open-aec.com</figcaption></figure>
+
+  <h3>9. The apps everyone uses</h3>
+  <p>On day 10 you saw that underneath the specialist software lies a base layer everyone uses: office software, mail and files. For that there is <strong>Open Office Studio</strong>, an open source office suite with documents, spreadsheets, presentations, notes, databases and email in one desktop app, without an account and without sending any data about your use. It is in development, with development versions. For meetings there is Open Speech Studio. Figures 28 and 29 show them.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-office-studio-spreadsheet.jpg" alt="The spreadsheet of Open Office Studio with a materials list: columns for material, category, quantity, unit, price per unit, total and availability" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 28.</strong> The spreadsheet of Open Office Studio with a materials list. Each row gives a material, the category, the quantity, the price and the availability, as a work planner keeps track of them. Source: open-aec.com</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-speech-studio-dark-meeting.png" alt="Open Speech Studio with the meeting screen: language Dutch, automatic transcription every five minutes, a Start Recording button and an empty box for the text" width="900" height="640" loading="lazy"><figcaption><strong>Figure 29.</strong> Open Speech Studio in meeting mode. The language is set to Dutch and every five minutes the recording is turned into text. Everything happens on your own computer; no audio goes to the cloud. Source: open-aec.com</figcaption></figure>
+  </div>
+  <p>Open PDF Studio really belongs in this list too, because almost everyone in construction reads PDFs. And then there are the parts of the SuperCloud itself: OpenAEC Storage for files, the ERP bundle for business operations and Y-Next as a workplace. You discuss those in part 3.</p>
+
+  <h3>10. Apps by phase</h3>
+  <p>You have now seen the apps by party. The second question from figure 2 was: in which phase? On day 3 you learned the phases of the construction process. Figure 30 puts the apps on that timeline.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/apps-per-fase.svg" alt="Five arrows for the phases initiative, design, preparation, execution and facility management, with under each phase the apps used then; at the bottom a bar with what runs through all phases" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 30.</strong> Which apps are used most in which phase. In the initiative phase it is about research: the ground, the existing building and the surroundings. The design phase has the most apps: drawing, modelling and calculating. In preparation: estimating, scheduling and checking. In execution the building site apps, and in facility management surveying and recording. At the bottom what runs through all phases.</figcaption></figure>
+  <p>Two things stand out. First, the design phase is the busiest, just as in the software map from day 10. Second, some apps come back in several phases: Open Field Studio in execution and facility management, Open Planner Studio in preparation and execution, Open Pointcloud Studio in the initiative phase and facility management. That is exactly the strength of apps that speak the same language: the data do not have to be entered again at the move to the next phase.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Apps for infrastructure</h3>
+    <p>Everything above was mainly about buildings. OpenAEC also focuses on infrastructure: roads, railways, bridges, tunnels and hydraulic works. For that there is <strong>Open Infra Studio</strong>, an extension of Open CAD Studio for GIS and civil design. It draws alignments and longitudinal profiles, fetches the Dutch base maps, such as the BGT (the Dutch large-scale topographic map) and the cable and pipe data from the KLIC (the Dutch cable and pipe information service), puts them in the drawing according to the NLCS drawing standard (the Dutch CAD standard for civil engineering) and exports to IFC 4.3. It is beta. Figure 31 shows what that looks like.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-infra-studio-bgt.png" alt="Open Infra with a map of the centre of Dordrecht, on which a work area around the Grote Kerk is marked with blue and green lines; below it choices for drawing status, scale and which BGT layers are fetched" width="1280" height="1000" loading="lazy"><figcaption><strong>Figure 31.</strong> Fetching BGT, cadastre and KLIC data in Open Infra. On the map a work area around the Grote Kerk (the great church) in Dordrecht is marked. Below it you choose the scale and the layers you want, such as road sections, water, buildings and civil structures. At the bottom it says that 1180 objects have been fetched from the BGT. Source: open-aec.com</figcaption></figure>
+    <p>Other apps are aimed at infrastructure too. Open Planner Studio and Open Calc Studio work for civil engineering and infrastructure works, and Open Geotechniek Studio is just as necessary for a dike as for a house. The roadmap also plans apps for bridges and for hydrological calculations for hydraulic works. So at an infrastructure company you ask about the same five points, but with different parties: an engineering firm for roads, a contractor in civil engineering, a grid operator.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Reading a product page as a consultant</h3>
+    <p>OpenAEC's product pages increasingly follow one fixed structure of nine blocks: a header, navigation within the page, the features, the download, what is new, frequently asked questions, the technology, the release notes and a closing block. The Open Planner Studio page is the example. Choose three apps from figure 10 and read their product page all the way through.</p>
+    <p>For each app, write down: which three features a client would use most, what was new in the last two versions, which answer in the frequently asked questions would reassure a client, and which question a client would have that is still missing. That last question is valuable: pass it on to the team as an idea, for example through an issue on GitHub as you learned on day 11.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Part 3</span> The SuperCloud: everything in one environment</h2>
+  <p class="cu-time">About 75 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain what the OpenAEC SuperCloud is and which three pillars it consists of",
+      "name the parts storage, ERP bundle, Y-Next, AI assistant and API and explain what they do",
+      "explain how one account, roles and support access work",
+      "name the hosting options and talk about prices with care"
+    ],
+    "weten": [
+      "workplace",
+      "OpenAEC Storage",
+      "OpenAEC Docs",
+      "share link",
+      "guest account",
+      "ERP bundle",
+      "AI gateway",
+      "passkey",
+      "role",
+      "on-premise"
+    ],
+    "opdracht": "steps 1 and 6: create an OpenAEC account and explain what the SuperCloud adds",
+    "check": [
+      {
+        "vraag": "Two people change the same file in a synchronised project folder. What does the SuperCloud desktop app do?",
+        "keuzes": {
+          "a": "It only keeps the version of whoever saved last",
+          "b": "It deletes the file",
+          "c": "It blocks the project folder for everyone",
+          "d": "It keeps both versions, so that nobody overwrites someone else's work"
+        },
+        "juist": "d",
+        "uitleg": "In a conflict both versions are kept. Also, when something changes, only the changed pieces go over the line."
+      },
+      {
+        "vraag": "A partner really has to work in a project folder. What do you give him?",
+        "keuzes": {
+          "a": "A share link without an expiry date",
+          "b": "A free guest account, with which he only sees what has been shared with him",
+          "c": "The administrator role",
+          "d": "An employee's password"
+        },
+        "juist": "b",
+        "uitleg": "A share link is for downloading a file without an account. Someone who really works along gets a guest account with only the shared folders."
+      },
+      {
+        "vraag": "Support at OpenAEC Studio BV needs access to a client's environment. How does that work?",
+        "keuzes": {
+          "a": "Support can always get in everywhere, without asking",
+          "b": "The client sends his password by email",
+          "c": "Support requests access, the client's administrator grants it for 24 hours or 7 days, everything goes into a log and the access expires by itself",
+          "d": "Support gets its own account that never expires"
+        },
+        "juist": "c",
+        "uitleg": "By default employees of Studio BV have no access to the client's data. The client stays in control and can view the log."
+      },
+      {
+        "vraag": "Where does the SuperCloud run, according to the website?",
+        "keuzes": {
+          "a": "In a data centre in Frankfurt, with encrypted backups in a second EU region",
+          "b": "On the consultant's laptop",
+          "c": "In a data centre outside Europe, because that is cheaper",
+          "d": "Only on each client's own servers"
+        },
+        "juist": "a",
+        "uitleg": "The data do not leave the EU. Every client gets its own environment with its own database, storage and key. On-premise is also possible, but it is not the only option."
+      }
+    ]
+  } -->
+
+  <h3>1. From separate apps to one environment</h3>
+  <p>You have now seen more than twenty apps. You can download each app separately or open it in the browser. But a construction company does not want twenty separate apps. It wants one place where everyone logs in, where the files are kept, where the administration runs and where the apps share their data with each other. That is the <strong>OpenAEC SuperCloud</strong>: one European working environment for an engineering or construction company, in the browser and as a desktop app, with one account. You got a brief introduction on day 10. Now you look at how it is built. Figure 32 shows the layers, from you as the user down to the data centre.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/supercloud-lagen.svg" alt="Six layers one below the other: you with one account, your workplace, the apps, your own environment, IFCX and the data centre in Frankfurt" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 32.</strong> The SuperCloud in six layers. At the top you, with one OpenAEC account. Below that the workplace in the browser or the desktop app. Below that the apps the client has switched on. Below that the client's own environment, with its own database, storage and key. Below that IFCX, the shared language. And at the bottom the data centre in Frankfurt, with backups in a second EU region.</figcaption></figure>
+  <p>The SuperCloud is built from three pillars, which you already saw on day 10. <strong>Working</strong> is business operations: administration, hours, purchasing, sales, staff and knowledge base, with the ERP bundle and Y-Next. <strong>Designing and calculating</strong> are the apps from part 2: drawing, BIM, PDF, structures, energy, geotechnics, estimating and scheduling. <strong>Storing and collaborating</strong> are the project files with versions, documents and spreadsheets, and 3D models you share with partners. In addition there is the building site, with Open Field Studio, and one AI assistant that can work with all the apps.</p>
+  <p>Two promises are important in every conversation. The first: <em>nothing is mandatory</em>. A client can start with one app or with one part, for example only sharing files, and expand later. The second: <em>everything is open source</em>. The client can have the software audited, export everything at any time and also run the SuperCloud on its own servers. Those are the answers to the locks of lock-in you learned about on day 10.</p>
+
+  <h3>2. The workplace</h3>
+  <p>When you log in, you arrive at the <strong>workplace</strong>. On day 10 you saw what it looks like: a screen with a taskbar at the bottom, as on an ordinary computer, with a start button, a search field for apps, projects and files, and the icons of the apps. You open an app and it appears as a window, with the AI assistant next to it. Those who prefer to work on their own computer use the SuperCloud <strong>desktop app</strong>. Figure 33 shows an earlier version of it.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-supercloud-sync.jpg" alt="A window of OpenAEC Cloud with three blocks: synchronising a local project folder, sharing a folder or file with a share link, and creating a cloud folder with ticks in Explorer" width="1920" height="1080" loading="lazy"><figcaption><strong>Figure 33.</strong> An earlier version of the desktop app. At the top you link a folder on your computer, here the project folder of a housing project, to a folder in the cloud; the app keeps them the same. In the middle you create a share link. At the bottom you put the cloud folder in Windows Explorer, with ticks that show whether a file is up to date. Source: open-aec.com</figcaption></figure>
+  <p>That desktop app does three things. It synchronises project folders with your computer: if something changes, only the changed pieces go over the line, and in a conflict both versions are kept, so that nobody overwrites someone else's work. It lets you share and send from the right-click menu. And it has a tab to install and update the OpenAEC desktop apps, plus a window for the AI assistant. On Windows, OpenAEC Cloud appears as its own item in Explorer, so that the files feel like ordinary files on your computer.</p>
+
+  <h3>3. OpenAEC Storage and OpenAEC Docs</h3>
+  <p>On day 10 you saw that "where is the latest version?" is one of the most frequently asked questions in construction. The SuperCloud answers it with two parts. <strong>OpenAEC Storage</strong> is the storage: project folders with versions and locking, synchronised with your desktop, with share links for large files and guest accounts for partners. <strong>OpenAEC Docs</strong> is the way of working on top of it: every project gets the same fixed folders, with agreements about what goes where. Figure 34 puts them side by side.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/storage-docs.svg" alt="On the left Storage with six features: project folders, versions, locking, share links, guests and storage in the EU; on the right Docs with a row of fixed project folders from 00 to 60 and a locked model file in version 12" width="1200" height="610" loading="lazy"><figcaption><strong>Figure 34.</strong> Storage and Docs. On the left the storage: project folders, versions, locking, share links with an expiry date and a password, guests who only see what has been shared with them, and storage in the EU with its own key. On the right Docs: the same numbered folders on every project. The folder names are an example. Folder 20 holds a model in version 12, locked by the person working on it.</figcaption></figure>
+  <p>A few features need explaining. <strong>Version control</strong> means that a new version is kept with every change, so that you can always go back to an earlier state. On day 11 you saw the same idea at GitHub. <strong>Locking</strong> means that you hold a file while you work on it, so that nobody changes it at the same time. A <strong>share link</strong> is a link with which someone outside the company can download a file without an account, with an expiry date and optionally a password. If a partner really has to work in a folder, he gets a free <strong>guest account</strong> and only sees what has been shared with him.</p>
+  <p>Storage can also be taken on its own, without the rest of the SuperCloud. On the website it is called a European alternative to the well-known services for sharing files and sending large files. Docs is not out yet: it is coming soon as part of the SuperCloud and will then also be included in the free account. Figure 35 is the illustration OpenAEC itself uses for it.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/openaec-docs-supercloud.png" alt="Illustration of OpenAEC Docs: a project folder with numbered folders 00 to 50, three files IFC, DWG and PDF, a version line up to version 12, a lock and a share link to a person" width="1200" height="630" loading="lazy"><figcaption><strong>Figure 35.</strong> The illustration of OpenAEC Docs. On the left the numbered project folders, in the middle a model (IFC), a drawing (DWG) and a PDF, with a version line up to version 12. On the right the lock for locking and a share link to a partner. It is an illustration, not a screenshot: Docs is still being made. Source: open-aec.com</figcaption></figure>
+
+  <h3>4. The ERP bundle, Y-Next and Z-Next</h3>
+  <p>The Working pillar is about business operations. On day 13 you saw how a construction company works from quotation to invoice, and on day 14 you got to know ERPNext. In the SuperCloud, ERPNext is part of the <strong>ERP bundle</strong>: ERPNext with a fixed set of additional open source apps, as one whole, with one account, one management and one price per user. It is included by default in every company environment. Figure 36 shows how it is built up.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/erp-bundel.svg" alt="At the top a dark bar Y-Next as workplace; below it the ERP bundle with nine boxes such as accounting, invoicing, purchasing and sales, projects and hours, staff and payroll; on the right a dotted box Z-Next" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 36.</strong> The Working pillar. In the middle the ERP bundle: ERPNext with accounting, invoicing, purchasing and sales, stock, projects and hours, reports, staff and payroll, customer contact, and knowledge base and chat. On top of it Y-Next, the workplace in which employees do their daily work. On the right Z-Next, a ready-made setup for small and medium-sized construction companies.</figcaption></figure>
+  <p>ERPNext is made by Frappe and is a third-party app in the sense of figure 8. OpenAEC hosts it in the client's own environment, with its own database and encrypted with its own key. What is in the bundle is shown in figure 36: from accounting and invoicing to staff, leave, expense claims, customer contact, a helpdesk, a knowledge base, training, team chat and even a website of its own. Figure 37 shows what the Projects part of ERPNext looks like.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-imagec3fe96.webp" alt="The Projects overview in ERPNext: a chart of completed projects, three tiles with open projects, open tasks and hours worked, shortcuts to Task, Project, Timesheet and Dashboard, and lists of reports" width="1024" height="630" loading="lazy"><figcaption><strong>Figure 37.</strong> The Projects overview in ERPNext, with demo data. At the top a chart of completed projects, below it tiles with four open projects, 22 open tasks and the hours worked. Below that shortcuts to tasks, projects and timesheets. This is how the project manager from day 13 keeps track of his projects. Source: ERPNext documentation (docs.frappe.io)</figcaption></figure>
+  <p>ERPNext can do a lot, and that sometimes makes it too big for a site manager or a draughtsman. That is why there are two OpenAEC parts of its own. <strong>Y-Next</strong> is a simple workplace on top of ERPNext: email, calendar, hours, projects and invoices on one screen, on the web, as a desktop app and on Android. You can even open several company environments in it. On the OpenAEC website the app that came before it is called Y-app. <strong>Z-Next</strong> is a ready-made setup of ERPNext for small and medium-sized construction companies, with its own simple shell, so that such a company can start quickly without a long implementation project.</p>
+  <p>How to set up ERPNext yourself, with chart of accounts, VAT, items and roles, you learn on day 18. For today it is enough that you know where the ERP sits in the SuperCloud: as a standard part, with Y-Next as the daily workplace for everyone.</p>
+
+  <h3>5. The AI assistant and MCP</h3>
+  <p>On day 12 you learned what a language model is and how to work with Claude. You also heard about <strong>MCP</strong> (Model Context Protocol): an open standard with which an AI assistant can operate other programs. The SuperCloud uses that idea for one AI assistant that can work with all the apps at once: read a model, have it analysed and record the result, through the same connections and the same open language. Figure 38 shows the route of a question.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/ai-mcp.svg" alt="A question about foundation advice goes to the AI assistant and through the AI gateway, with EU models and limits; below it the assistant goes through MCP to six apps and documents" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 38.</strong> The route of a question. An employee asks which foundation advice the firm has given in Dordrecht since 2022. The AI assistant sends the question through the AI gateway, which by default only uses models in the EU, measures the usage and enforces limits. Through MCP the assistant can operate apps and search documents. Only what the employee is allowed to open himself comes back.</figcaption></figure>
+  <p>The <strong>AI gateway</strong> is a kind of gatekeeper. All questions to AI pass through it. It makes sure that by default only models running in the EU are used; models outside the EU have to be switched on by the client itself, and they are then labelled as such. Client data are not used to train models. The gateway measures the usage per question and enforces a budget per user and per environment. That budget is called <strong>AI credit</strong> and is charged by usage. And the assistant only searches what you are allowed to open: a project employee gets no answer from the payroll administration.</p>
+  <p>Outside the SuperCloud, many OpenAEC apps already work with AI as well. Many apps have their own <strong>MCP server</strong>, so that an assistant such as Claude can operate them. Open PDF Studio has one with 102 functions, and Open CAD Studio has an MCP connection for AI assistants. Open Calc Studio contains an assistant that helps with a cost estimate, as you see in figure 39.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-calc-studio-assistent.png" alt="Open Calc Studio with on the left a chat window of the estimating assistant with sample questions such as which chapter is the most expensive, and on the right the cost estimate with items for site preparation, piling and concrete work" width="1440" height="876" loading="lazy"><figcaption><strong>Figure 39.</strong> The estimating assistant in Open Calc Studio. On the left the conversation with sample questions: which is the most expensive chapter, how many hours are in it in total, increase the quantity by ten per cent. On the right the cost estimate. The assistant proposes changes, and the estimator reviews them before they are applied. Source: open-aec.com</figcaption></figure>
+  <div class="cu-tip"><strong>Tip</strong> Note the last sentence of figure 39: the estimator reviews the proposals. On day 12 you learned that AI can make mistakes. Always explain to a client that the AI assistant is an aid, and that the professional remains responsible for the result.</div>
+
+  <h3>6. Accounts and roles</h3>
+  <p>On day 9 you learned about accounts, passwords and two-step verification. In the SuperCloud everyone has <strong>one OpenAEC account</strong>. With that account you log in to the workplace, the browser tools, the desktop apps and the environments of all the companies you work for. Figure 40 shows this.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/een-account.svg" alt="An orange circle OpenAEC account in the middle, with a lock for password and second step; lines to browser tools, desktop apps, API, environment Rijnmond with role employee, environment De Ligger with role guest and the free account" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 40.</strong> One account, the same login everywhere. On the left what you log in to: browser tools, desktop apps and the API for connections. On the right the environments: at Rijnmond you are an employee, at De Ligger you are a guest in one shared folder, and you also have your own free account. Logging in works with a password and a second step, or with a passkey.</figcaption></figure>
+  <p>A <strong>passkey</strong> is a way of logging in without a password, with your phone or your computer as the key. The advantage of one account is big. An employee only has to remember one password. And when someone leaves the company, the administrator revokes one account, and that person is locked out everywhere at once: new access is blocked immediately, and whatever was still open expires within fifteen minutes.</p>
+  <p>What someone is allowed to do within an environment is determined by their <strong>role</strong>. Roles and permissions are managed per client environment. A project manager may manage project folders and edit the schedule. A draughtsman may edit drawings. The administration may work in the accounts. A subcontractor is a guest and only sees the folder that has been shared with him. At folder level there are three levels: view, edit and manage. Figure 41 comes from the Implementatie SuperCloud profile (SuperCloud implementation) and shows the principle.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/omgeving-rollen.svg" alt="Three columns: people, roles and access; Anna as project manager, Bas as draughtsman, Carla in the administration and a subcontractor as guest, each with the access that goes with the role" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 41.</strong> People get a role, and the role determines the access. Anna is project manager and manages project folders. Bas is a draughtsman and edits project folders. Carla works in the accounts. The subcontractor is a guest and may view one shared folder. At the bottom three rules of thumb: roles instead of people, as few permissions as necessary, and at least two administrators. How to set this up, you learn on day 19.</figcaption></figure>
+  <p>Important for a client's trust: employees of OpenAEC Studio BV have no access to the client's data by default. If support needs access, support requests it, the client's administrator gives permission for 24 hours or 7 days, every action is recorded in a log the client can view, and the access then expires by itself.</p>
+
+  <h3>7. Hosting and security</h3>
+  <p>Where does the SuperCloud run? According to the website at Amazon Web Services (AWS) in Frankfurt, in Germany, with the contract through the European branch. The data do not leave the EU; backups are stored encrypted in a second EU region. Every client gets its own, isolated environment with its own database, its own file storage and its own <strong>key</strong> to encrypt the data. On day 9 you learned what encryption is. A separate key per client means that Rijnmond's data cannot be read with another company's key.</p>
+  <p>There are three ways to run the SuperCloud. Figure 42 also comes from the Implementatie SuperCloud profile.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/supercloud/hosting-varianten.svg" alt="Three hosting options side by side: shared infrastructure in Frankfurt for small and medium-sized companies, dedicated servers and network for larger companies, and on-premise in the company's own server room" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 42.</strong> Three hosting options. On the left shared infrastructure in Frankfurt, with its own database, storage and key per client: for small and medium-sized companies that want to start straight away. In the middle dedicated servers and a dedicated network in the EU cloud, for larger companies. On the right on-premise, in the client's own server room. The same apps run in all three, and switching later is possible with a full export.</figcaption></figure>
+  <p>Small companies, from 1 to 50 employees, sign up themselves and start straight away, on the shared infrastructure. Large companies, from 50 employees, get a guided implementation, often with dedicated servers or on-premise. <strong>On-premise</strong> means that the software runs on the client's own servers, at the office or in its own data centre. That is possible because all the apps are open source; OpenAEC Studio BV then helps with installation, management and updates. According to the website, there can also be a full, automatically updated copy of all data at the company's own office, so that a company can keep working without internet.</p>
+  <p>And what if a client wants to stop? That too is arranged in advance, see figure 43.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/vertrekken.svg" alt="A timeline with four steps: cancel at the end of the month, 30 days read-only and export, 30 days frozen, then key destroyed and statement of deletion; at the bottom that exporting is always possible" width="1200" height="440" loading="lazy"><figcaption><strong>Figure 43.</strong> Leaving the SuperCloud in four steps. Cancelling is possible at the end of the month. After that the client has 30 days to read and export everything, and another 30 days in which the environment is frozen, in case he wants to come back. Then the key is destroyed: all data and backups are then unreadable, and the client receives a statement of deletion.</figcaption></figure>
+  <p>That is the answer to the contract lock from day 10. A client is not tied to a multi-year subscription, and his data come along in open formats: the files with the folder structure, the data as CSV and a full copy of the database.</p>
+
+  <h3>8. Prices, with care</h3>
+  <p>Clients always ask what it costs. Be careful about that, because the prices on the website are <strong>indicative</strong> until the launch, exclude VAT and are reviewed every six months. Many parts are still marked Binnenkort. Figure 44 shows how the price is built up according to the SuperCloud pricing page.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/prijsopbouw.svg" alt="At the top three plans: Personal free, Single Tool from 5.10 euros and Team from 176.75 euros per month, the last two marked coming soon; below them eight building blocks with their price per user per month; at the bottom a warning that the amounts are indicative" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 44.</strong> How the price is built up. At the top three sample plans: Personal is free, with 500 MB and the free tools; Single Tool and Team are coming soon. Below them the building blocks per user per month: the user, the apps in a price tier, storage, the ERP bundle, Office, AI credit by usage and the service level. All amounts are indicative until the launch.</figcaption></figure>
+  <p>The structure is easy to follow. Everyone starts with a <strong>free account</strong>: 500 MB of storage, Docs, Open PDF Studio and Open CAD Studio. You build a company environment from <strong>building blocks</strong>. You pay per user per month, plus the building blocks you choose. Every app falls into a fixed <strong>price tier</strong>: free, basic, professional, specialist or expert. That also includes a contribution to further development, so that the apps stay maintained and secure. Storage comes in two packages per user, with 1 or 3 terabytes. The <strong>service level</strong> determines how quickly support responds and which availability is promised: Basic is included, with 99.5 per cent as the target; Business and Premium are coming soon, with higher commitments and a discount if they are not met.</p>
+  <p>As an example the website gives a Team plan with five users, from 176.75 euros per month. What can already be ordered: storage and AI credit. So never quote a client a fixed price from memory. Let him calculate it himself on the pricing page, with the calculator there, and say that the amounts are indicative.</p>
+  <div class="cu-warn"><strong>Note</strong> In your own quotations and advice, never put OpenAEC's price next to that of a commercial construction package with the name of that product. Compare with the invoices the client has himself, as you learned on day 10.</div>
+
+  <h3>9. APIs: the SuperCloud from other software</h3>
+  <p>There is one more part that is especially important for larger clients: the <strong>APIs</strong>. On day 10 you learned that an API is a counter through which software can request and send data. In the SuperCloud every app also gets an API, so that a client can call it from its own software: to calculate, convert, check and store. There is one key for all apps, and input and output are in IFCX. A model that goes to the heat loss calculation can go on to the energy calculation without converting. Calls count towards usage, with limits the client sets itself. The API follows the status of the app: for some it already says Available. Figure 45 shows an example the website itself gives.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/api.svg" alt="The client's own software sends a model in IFCX to the heat loss API, and the result goes on without converting to the energy performance API; at the bottom three boxes: one key, open language and pay per use" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 45.</strong> Calling an app from your own software. A script or the client's ERP sends a model in IFCX to the API for the heat loss calculation. The result goes on, also in IFCX, to the API for energy performance. At the bottom the three ground rules: one key with only the permissions needed, IFCX as the open language, and paying per use with limits. This is an example from the website; the final description will follow per app.</figcaption></figure>
+  <p>For a small construction company, APIs are usually not the first topic. For a larger company with its own systems, such as its own portal for clients, they are often the reason to choose the SuperCloud: the apps connect to what is already there, instead of standing next to it.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Who is responsible for what</h3>
+    <p>Security in the cloud is a <strong>shared responsibility</strong>. Each party has its own part, see figure 46. The OpenAEC Foundation develops and coordinates the open source software. The data centre takes care of the buildings, the hardware, the network and the power; the data centre's certificates, such as ISO 27001, belong to that. OpenAEC Studio BV offers the SuperCloud and takes care of the platform: the separation between clients, the key per client, updates, backups, monitoring, login, the AI gateway and support access. Studio BV is also the <strong>processor</strong> in the sense of the AVG (the Dutch name for the GDPR), which you got to know on day 9; every subscription comes with a data processing agreement.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/verantwoordelijk.svg" alt="At the top the OpenAEC Foundation for the software; below it three columns: the data centre for the infrastructure, OpenAEC Studio BV for the platform and the client for its own environment" width="1200" height="510" loading="lazy"><figcaption><strong>Figure 46.</strong> Who is responsible for what. The Foundation for the software, the data centre for the infrastructure, OpenAEC Studio BV for the platform, and the client for its own environment: who has access, whether a second login step is mandatory, and what is shared.</figcaption></figure>
+    <p>The client's part is often forgotten. The client decides who has access and with which role, whether two-step verification is mandatory, and what is shared with whom and for how long. A leak through a share link without an expiry date is not a fault of the platform. That is exactly why a consultant helps the client with that part. How, you learn on day 19.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Working out a price for De Ligger</h3>
+    <p>Open the SuperCloud pricing page (open-aec.com/supercloud/prijzen/) and use the calculator. Put together an environment for Ingenieursbureau De Ligger with twenty users. Choose Standard storage for everyone, the ERP bundle, Open CalcSheet Studio for the six structural engineers, Open CAD Studio for the seven draughtsmen, and Open PDF Studio for everyone. Leave the service level at Basic.</p>
+    <p>Note the total per month and per employee. Put clearly above it: "Indicative, until the launch, excluding VAT". Then write in three sentences which parts are still Binnenkort and what that means for a conversation with the management of De Ligger. Compare the amount with the fictitious licence costs from figure 11 of day 10, but be careful: those were made up, and this is a provisional price.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Part 4</span> Apps and SuperCloud together in one project</h2>
+  <p class="cu-time">About 45 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "follow a project in which all parties work with OpenAEC apps and the SuperCloud",
+      "explain how IFCX is meant to become the common thread between the disciplines",
+      "explain honestly what can already be used now and what is still coming",
+      "choose a first step for a client with what is already there"
+    ],
+    "weten": [
+      "project folder",
+      "project number",
+      "BCF issue",
+      "IFCX",
+      "IFCX Explorer",
+      "reference project",
+      "handover file",
+      "Binnenkort (coming soon)"
+    ],
+    "opdracht": "step 7: check your work for brand names and for promises about what is still Binnenkort",
+    "check": [
+      {
+        "vraag": "How does Atelier Oever's model reach De Ligger in the Ridderkerk project?",
+        "keuzes": {
+          "a": "As IFC in the shared project folder",
+          "b": "As a separate PDF by email, after which the structural engineer redraws everything",
+          "c": "On a USB stick",
+          "d": "It does not: the structural engineer starts again"
+        },
+        "juist": "a",
+        "uitleg": "The model goes into the project folder as IFC, and De Ligger opens it there. That way nobody has to copy a dimension from a PDF."
+      },
+      {
+        "vraag": "How does Rijnmond's project manager see whether the project stays within budget?",
+        "keuzes": {
+          "a": "He phones all employees every Friday",
+          "b": "He counts the receipts in the site hut",
+          "c": "Everyone records their hours on the project number, and the project manager sees the figures in the ERP",
+          "d": "He only sees it after handover"
+        },
+        "juist": "c",
+        "uitleg": "Because the hours are recorded on the project number, costs and progress come together in the ERP while the project is running."
+      },
+      {
+        "vraag": "What does the reference school in the IFCX Explorer show?",
+        "keuzes": {
+          "a": "A finished app that every client can use today for all its projects",
+          "b": "How all the disciplines of one building come together in one open model; the explorer is still an alpha",
+          "c": "Only the 3D model, without drawings or calculations",
+          "d": "A closed format that only OpenAEC can read"
+        },
+        "juist": "b",
+        "uitleg": "The tabs show drawings, spaces, installations, foundation, calculations, cost estimate and schedule. Be honest: the explorer is alpha and IFCX is still in development."
+      },
+      {
+        "vraag": "What can a construction company like Rijnmond already do today?",
+        "keuzes": {
+          "a": "Nothing, it has to wait until everything is finished",
+          "b": "Switch the whole company to the complete SuperCloud straight away",
+          "c": "Only order the ERP bundle",
+          "d": "Start with separate apps, create a free account and prepare for the SuperCloud"
+        },
+        "juist": "d",
+        "uitleg": "A good consultant does not sell what is not there yet. He helps the client take a first step with what is there, such as Open PDF Studio or Open Field Studio."
+      }
+    ]
+  } -->
+
+  <h3>1. Eight houses in Ridderkerk</h3>
+  <p>You now know the apps and the SuperCloud separately. How do they come together in one project? Take once more the eight semi-detached houses in Ridderkerk, the project you followed in week 1. Imagine that all parties work with OpenAEC. Figure 47 shows how the project then runs.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/projectreis.svg" alt="At the top four design parties with their apps: Atelier Oever, De Ligger, Klimaatwerk and the geotechnical firm; in the middle a dark SuperCloud bar with project folder, IFCX, BCF, ERP and AI; at the bottom Rijnmond with estimating, work planning and execution, and the facility manager" width="1200" height="700" loading="lazy"><figcaption><strong>Figure 47.</strong> One project, all parties. At the top the design parties, each with their apps. At the bottom the construction company in three steps, and the facility manager after handover. In the middle the SuperCloud: one project folder with one project number, with IFCX and IFC for the models, BCF for the issues, the ERP for hours and invoices, and the AI assistant. Every party delivers and collects through that bar.</figcaption></figure>
+  <p>Walk through the project. Atelier Oever draws the houses in Open CAD Studio and builds the model. The model goes into the project folder as IFC. De Ligger opens it, calculates the beams and columns in Open CalcSheet Studio and the floors and the roof in Open FEM Studio. The geotechnical firm puts the cone penetration tests into Open Geotechniek Studio, and the pile plan is made with Open Pile Plan Studio. Klimaatwerk calculates the heat loss and the energy performance. Clashes between the models are found with the checking app and recorded as BCF issues, so that everyone sees what they have to solve.</p>
+  <p>After the contract is awarded, Bouwbedrijf Rijnmond takes over. The estimator takes quantities from the model and from the PDF drawings and makes the cost estimate in Open Calc Studio. The work planner makes the schedule in Open Planner Studio, with the occupancy of the crews across all his projects. On the building site the site manager records issues and inspections in Open Field Studio, and the fitters see in Monty IFC Viewer which element they have to place. At handover the facility manager receives a handover file with the model, the drawings and the inspections. And meanwhile everyone records their hours in Y-Next, on the project number, so that the project manager sees in the ERP whether the project stays within budget.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/eilanden.svg" alt="Six islands with a lock: drawing package, calculation program, cost estimate, schedule, building site app and accounting, connected by six numbered dotted lines where data are retyped" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 48.</strong> For comparison the islands of data from day 10: six programs, each with its own format, and six places where data are transferred by hand. Put this picture next to figure 47. There the same steps run through one project folder and open formats, and most of the dotted lines disappear.</figcaption></figure>
+  <p>Put this story next to the islands of data from day 10. There, data were retyped in six places. Here the data go from one party to the next through the project folder and open formats. Nobody has to copy a dimension from a PDF if it is also in the model.</p>
+
+  <h3>2. IFCX as the common thread</h3>
+  <p>What has to make that possible is IFCX: one open model in which the building, the drawings, the calculations, the cost estimate and the schedule come together. To show what that looks like, OpenAEC has made a reference project: a school, with all disciplines in one package. Figure 49 shows it in the IFCX Explorer.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/ifcx-explorer.png" alt="The IFCX Explorer with a 3D model of a reference school and below it tabs for drawings, spaces, installations, foundation, calculations, cost estimate and schedule, with tiles for 2848 elements, 37 spaces, 63 systems and 71 files" width="3840" height="2160" loading="lazy"><figcaption><strong>Figure 49.</strong> The OpenAEC reference school in the IFCX Explorer, an alpha. At the top the 3D model. Below it tabs for drawings, spaces, installations, foundation, calculations, cost estimate, schedule and the IFCX data. The tiles count 2848 elements, 37 spaces, 63 systems and 71 files, with six drawings, a cost estimate, 22 work packages and six cone penetration tests. One building, all disciplines connected. Source: open-aec.com</figcaption></figure>
+  <p>Look at the tabs in figure 49. They are exactly the parties from part 2: the architect (drawings and spaces), the building services consultant (installations), the structural engineer and the geotechnical engineer (foundation and calculations), the estimator (cost estimate) and the work planner (schedule). Every element in the model can be traced to the drawings, the quantities, the schedule and the calculations it appears in. That is the aim of the whole ecosystem. Be honest, though: this explorer is an alpha, and IFCX is still listed as in development on the roadmap. More and more apps read and write it, but not all of them.</p>
+
+  <h3>3. What is already there, and what is still coming</h3>
+  <p>That brings you to the most important advice of this day: be honest about what is already there. According to the website, the SuperCloud is still in development. It is now running with six large clients and opens to everyone from 1 January. Many parts in the marketplace are still marked Binnenkort. Figure 50 lists it, according to the state of the website at the end of 2026.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/nu-binnenkort.svg" alt="Three columns: usable now, coming soon and in development, with four or five points in each column" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 50.</strong> What is already there and what is still coming. Usable now: the separate apps on the desktop and in the browser, the free account, and storage and AI credit. Coming soon: the Single Tool and Team plans, the ERP bundle in the SuperCloud, Office in the browser, Docs and the higher service levels. In development: the SuperCloud itself, IFCX in more and more apps, and apps such as Open FEM Studio and Open Office Studio.</figcaption></figure>
+  <p>What does that mean for a client like Rijnmond today? It can already start with separate apps, for example Open PDF Studio for the estimator and Open Field Studio for the site managers. It can create a free account and let its people try things out. And it can prepare for the SuperCloud: think about its project folders, its roles and its administration. A good consultant does not sell what is not there yet, but helps the client take the first step with what is there.</p>
+
+  <h3>4. What this means for you</h3>
+  <p>In three weeks you have got to know construction, collaboration and IT, and this week the tools. Today you saw OpenAEC's own tools. At a client you will always do the same thing: for each party and each phase, look at which software is there now, which OpenAEC app fits, how far that app has come, and how the SuperCloud brings the whole together. That is exactly the app map you make in the assignment.</p>
+  <p>Next week you will really do it. On day 16 you build a small app yourself with AI, in your own GitHub repository. On day 17 you get to know a client through an intake interview. On day 18 you set up ERPNext, and on day 19 the SuperCloud: the environment, the roles, the storage, the hosting and the management. Day 20 is the final exam. You take today's app maps with you to days 17 and 19.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/opleiding-vier-weken.svg" alt="The route of the training in four weeks, from construction via collaboration and IT and the tools to applying and implementing" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 51.</strong> The route of the training. Today you complete week 3, getting to know the tools. In week 4 you start applying: building yourself, getting to know the client, setting up ERPNext and the SuperCloud, and the final exam.</figcaption></figure>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>The role of OpenAEC Studio BV and your role</h3>
+    <p>The Structuur page describes how OpenAEC is organised. The <strong>OpenAEC Foundation</strong>, a foundation being set up, safeguards the tools in the long term and builds a knowledge network. <strong>OpenAEC Studio</strong> is an IT consultancy company that provides services around the ecosystem: implementation, hosting, bespoke work and support. The software stays open source; Studio makes sure organisations can work with it in practice. The <strong>community</strong> are the people from construction who maintain their own repositories or contribute.</p>
+    <p>As a consultant at an implementation partner, you stand between the client and that ecosystem. You translate the client's way of working into apps and a configured environment, you guide the switch and you hand over to support. Wishes and bugs you come across at clients, you bring back to the makers. That way every implementation is also a contribution to better apps.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>A switch in three steps for De Ligger</h3>
+    <p>Make a plan of three steps for Ingenieursbureau De Ligger, using only parts that can already be used now or are clearly marked Binnenkort. Start with the step that gives visible results fastest for most people. For each step, write: which apps or parts, which of the twenty people work with them, what it delivers, and what you still have to test before you recommend it to a client.</p>
+    <p>For each part, give the status on the roadmap or the word Binnenkort from the marketplace. Explain in two sentences why you choose this order. You do not set anything up yet: this is a sketch that you work out on day 17 with a real intake.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Assignment</span> Account, three apps and two app maps</h2>
+  <p class="cu-time">About 2 hours</p>
+  <div class="cu-task"><strong>Do it yourself</strong>
+    <p>Today you get to work with the tools yourself. You create an OpenAEC account, you open three apps in the browser, you make an app map for two companies from this training and you explain what the SuperCloud adds. Work in one document of your own, for example in Open Office Studio or a word processor, and keep it: you will use it again on days 17 and 19.</p>
+    <p>You already know the two companies. <strong>Bouwbedrijf Rijnmond</strong> (a construction company) has 24 employees: 2 directors, 3 project managers, 3 work planners, 2 draughtsmen, 1 estimator, 4 site managers, 2 administrative staff and 7 tradespeople. They currently work with a drawing package for DWG drawings, a separate estimating program, a schedule in a spreadsheet, an accounting package with separate timesheets, a shared drive plus a free file transfer service, and paper handover lists. <strong>Ingenieursbureau De Ligger</strong> (an engineering firm) has 20 employees: 2 owners, 3 project managers, 6 structural engineers, 7 draughtsmen and modellers, and 2 people in the secretariat and administration. They calculate with various commercial calculation programs, draw in a commercial BIM package, share drawings as PDF and keep track of hours in a spreadsheet.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/openaec-apps-en-supercloud/app-kaart.svg" alt="A template for an app map: a table with seven columns, who, what they do now, app, phase, status, where and pillar; three filled-in rows for Rijnmond and three empty rows; at the bottom a box for three sentences" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 52.</strong> The template for your app map. Seven columns: who (with the number of people), what they use now, which app fits, in which phase, the status, whether it runs on the desktop or in the browser, and which pillar of the SuperCloud it belongs to. The first three rows have already been filled in for Rijnmond as an example. Below the table come three sentences about what the SuperCloud brings together for this company.</figcaption></figure>
+    <ol>
+      <li><strong>Create an OpenAEC account.</strong> Go to open-aec.com/supercloud/ and choose Aanmelden (sign up). Enter your name and email address, read the terms and the privacy statement, and create the account. Confirm your email address and, if possible, switch on two-step verification or a passkey. Write down what you get with the free account. If signing up does not work yet, write down what you saw and ask your supervisor for help.</li>
+      <li><strong>Open three apps in the browser.</strong> Choose three apps for three different parties, for example Open PDF Studio (open-pdf-studio.open-aec.com), Open Heatloss Studio (open-heatloss-studio.open-aec.com), Open Planner Studio (open-planner-studio.open-aec.com), Open Calc Studio (open-calc-studio.open-aec.com), Open Field Studio (open-field-studio.open-aec.com), Monty IFC Viewer (monty-ifc-viewer.open-aec.com) or Open CAD Studio (opencadstudio.com/app). Do one real action in each app and take a screenshot of it.</li>
+      <li><strong>Describe each app with the five questions.</strong> For each app, write down: which party it is for, in which phase of the construction process, the status on the roadmap (open-aec.com/roadmap/), whether it also exists as a desktop app, and which formats it reads and writes (see the product page). Add one sentence about what struck you when you used it.</li>
+      <li><strong>Make the app map for Rijnmond.</strong> Use the template from figure 52. Put each role in a row of its own, with the number of people. Do not forget the tradespeople: which app do they really need? For each app, fill in the status and the pillar. Mark parts that are still Binnenkort.</li>
+      <li><strong>Make the app map for De Ligger.</strong> Do the same for the engineering firm. Pay attention to the structural engineers: which calculation apps fit their work, and which are still alpha or in development? For each kind of calculation, write down whether there is an OpenAEC app for it, or not yet.</li>
+      <li><strong>Explain what the SuperCloud adds.</strong> Under each app map, write three sentences for the management: what changes if this company does not just use separate apps, but the SuperCloud? Think of one account, the project folder, the ERP, the AI assistant and exporting. Then write a piece of about 150 words, in your own words, in which you explain to a colleague without IT knowledge what the SuperCloud is.</li>
+      <li><strong>Check and hand in.</strong> Read everything back. Is there no brand name of commercial construction or calculation software anywhere? Have you not promised anything that is still Binnenkort? Hand in the document with the screenshots to your supervisor.</li>
+    </ol>
+  </div>
+  <div class="cu-check" data-check="consultant-openaec-apps-en-supercloud">
+    <label><input type="checkbox"><span>I have created an OpenAEC account and written down what the free account includes.</span></label>
+    <label><input type="checkbox"><span>I have opened three apps for three different parties in the browser and done an action in each app.</span></label>
+    <label><input type="checkbox"><span>I have described each app with party, phase, status, desktop or browser and formats.</span></label>
+    <label><input type="checkbox"><span>I have made an app map for Bouwbedrijf Rijnmond, with all roles and the tradespeople.</span></label>
+    <label><input type="checkbox"><span>I have made an app map for Ingenieursbureau De Ligger, with the status of every calculation app.</span></label>
+    <label><input type="checkbox"><span>Under both maps I have written three sentences for the management about what the SuperCloud adds.</span></label>
+    <label><input type="checkbox"><span>I have explained in my own words, in about 150 words, what the SuperCloud is.</span></label>
+    <label><input type="checkbox"><span>I have checked for brand names and for promises about parts that are still Binnenkort.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Extra: a ten-minute demo</h3>
+    <p>Prepare a ten-minute demonstration for the management of Rijnmond. Choose three apps from your app map that together tell one story, for example measuring a drawing in Open PDF Studio, putting the quantity into a cost estimate in Open Calc Studio and scheduling a task in Open Planner Studio. For each minute, write down what you show and what you say. Start with the client's problem, not with the software. End with what is already possible now and what is still Binnenkort. Practise the demo with a fellow student and ask which question he thinks the management would ask.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Terms</span> Glossary</h2>
+  <dl class="cu-terms">
+    <dt>Product page</dt><dd>The page of an app on open-aec.com with what the app can do, screenshots, downloads, new versions and technology.</dd>
+    <dt>Roadmap</dt><dd>The overview on open-aec.com with the status of every app.</dd>
+    <dt>Status</dt><dd>How far an app has come: in development, alpha, beta or live.</dd>
+    <dt>Alpha</dt><dd>First versions of an app: the core works, but a lot is still missing. For trying out.</dd>
+    <dt>Beta</dt><dd>A usable app that gets new versions regularly and is still changing a lot. Test it on one project first.</dd>
+    <dt>Live</dt><dd>An app in production, with a stable core, ready for daily use.</dd>
+    <dt>Binnenkort</dt><dd>Dutch for coming soon: a part in the SuperCloud marketplace that cannot be ordered yet.</dd>
+    <dt>Desktop app</dt><dd>An app you install on Windows, macOS or Linux; good for heavy work and works without internet.</dd>
+    <dt>Browser tool</dt><dd>An app you open in the browser without installing it, also on a tablet.</dd>
+    <dt>Live demo</dt><dd>A version of an app in the browser that lets you try it without installing anything.</dd>
+    <dt>OpenAEC Installer</dt><dd>An app with which you find, install, update and start the OpenAEC desktop apps.</dd>
+    <dt>Nightly build</dt><dd>A test version made automatically every night; not for use at a client.</dd>
+    <dt>IFCX</dt><dd>OpenAEC's open data format, based on IFC 4.3, which also holds drawings, map data, calculations and annotations.</dd>
+    <dt>Third-party app</dt><dd>An open source app that OpenAEC hosts or connects, but whose makers are not affiliated with OpenAEC, such as ERPNext.</dd>
+    <dt>OpenAEC SuperCloud</dt><dd>One European working environment for an engineering or construction company, with one account, in which the apps, the storage, the ERP and the AI come together.</dd>
+    <dt>Pillar</dt><dd>One of the three main parts of the SuperCloud: Working, Designing and calculating, and Storing and collaborating.</dd>
+    <dt>Workplace</dt><dd>The SuperCloud screen with a taskbar, in which you open apps; in the browser or as a desktop app.</dd>
+    <dt>OpenAEC Storage</dt><dd>The file storage of the SuperCloud: project folders with versions, locking, synchronisation and share links; can also be taken on its own.</dd>
+    <dt>OpenAEC Docs</dt><dd>The way of working on top of Storage: the same fixed folders on every project and agreements about what goes where. Coming soon.</dd>
+    <dt>Share link</dt><dd>A link with which someone without an account can download a file, with an expiry date and optionally a password.</dd>
+    <dt>Guest account</dt><dd>A free account for a partner who works along and only sees what has been shared with him.</dd>
+    <dt>ERP bundle</dt><dd>ERPNext with a fixed set of additional open source apps, as one whole in every company environment.</dd>
+    <dt>Y-Next</dt><dd>A simple workplace on top of ERPNext for email, calendar, hours, projects and invoices.</dd>
+    <dt>Z-Next</dt><dd>A ready-made setup of ERPNext for small and medium-sized construction companies.</dd>
+    <dt>AI gateway</dt><dd>The gate all AI questions pass through: by default only EU models, no training on client data, with usage measurement and limits.</dd>
+    <dt>AI credit</dt><dd>The budget for AI features, charged by usage.</dd>
+    <dt>MCP server</dt><dd>A connection in an app with which an AI assistant can operate that app.</dd>
+    <dt>Passkey</dt><dd>Logging in without a password, with your phone or computer as the key.</dd>
+    <dt>Role</dt><dd>A set of permissions that determines what someone may see and do in an environment.</dd>
+    <dt>On-premise</dt><dd>The software runs on the client's own servers, at the office or in its own data centre.</dd>
+    <dt>Service level</dt><dd>The agreement on how quickly support responds and which availability is promised.</dd>
+    <dt>Building block</dt><dd>A separate part of the SuperCloud subscription, such as users, apps, storage or ERP, with its own price per month.</dd>
+  </dl>
+</article>
+<!--examen-->
+<fieldset class="pq-q" data-answer="b">
+  <legend>1. Which five questions do you ask about every OpenAEC app?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-1" value="a"><span>What does it cost, who made it, how big is it, how old is it and how many downloads does it have?</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-1" value="b"><span>For which party, in which phase, how far has it come, where does it run and which formats does it read and write?</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-1" value="c"><span>Which language, which operating system, which licence, which version and which developer?</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-1" value="d"><span>Which brand does it replace, how much cheaper is it, how fast is it, who already uses it and when will it be finished?</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>2. An app is listed on the roadmap as beta. What do you advise a client?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-2" value="a"><span>Do not use it, because it is not finished yet.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-2" value="b"><span>Switch the whole company over straight away, because beta means finished.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-2" value="c"><span>Wait until it is marked Binnenkort in the marketplace.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-2" value="d"><span>It is usable, but test it on one project first before the whole company switches.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>3. What does the word Binnenkort (coming soon) mean for a part in the SuperCloud marketplace?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-3" value="a"><span>That the part cannot be ordered in the SuperCloud yet, even though the app itself may already exist.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-3" value="b"><span>That the app is alpha.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-3" value="c"><span>That the part will become free within a week.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-3" value="d"><span>That the app is no longer being developed.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>4. Which app best suits the site manager on the building site who records defects and inspections?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-4" value="a"><span>Open FEM Studio.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-4" value="b"><span>Open Energy Studio.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-4" value="c"><span>Open Field Studio.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-4" value="d"><span>Open Pile Plan Studio.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>5. A structural engineer wants to look at cone penetration tests to determine the foundation. Which app does he use?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-5" value="a"><span>Open Calc Studio.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-5" value="b"><span>Monty IFC Viewer.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-5" value="c"><span>Open Geotechniek Studio.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-5" value="d"><span>Open Speech Studio.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>6. Why is it important for a draughtsman that Open CAD Studio reads and writes DWG and DXF?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-6" value="a"><span>Because almost all drawings in construction are exchanged in those formats, so he can keep working with partners who use other software.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-6" value="b"><span>Because that makes IFC unnecessary.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-6" value="c"><span>Because those formats are only used by OpenAEC.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-6" value="d"><span>Because then he no longer needs PDF.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>7. What is the difference between an OpenAEC tool of its own and a third-party app such as the ERP bundle?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-7" value="a"><span>Third-party apps are not open source.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-7" value="b"><span>OpenAEC's own tools only work in the browser.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-7" value="c"><span>There is no difference.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-7" value="d"><span>Third-party apps are hosted or connected by OpenAEC, but their makers are not affiliated with OpenAEC; that determines where a wish or bug ends up.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>8. When is a desktop app a better choice than an app in the browser?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-8" value="a"><span>When a site manager wants to record something quickly on a tablet.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-8" value="b"><span>For heavy work, such as large point clouds or analysis models, and when there is no internet.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-8" value="c"><span>When someone needs the app only once.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-8" value="d"><span>Never: browser apps are always better.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>9. What are the three pillars of the SuperCloud?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-9" value="a"><span>Working; Designing and calculating; Storing and collaborating.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-9" value="b"><span>Drawing; Calculating; Invoicing.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-9" value="c"><span>Desktop; Browser; Phone.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-9" value="d"><span>Client; Designer; Contractor.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>10. What is the difference between OpenAEC Storage and OpenAEC Docs?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-10" value="a"><span>Storage is for documents and Docs for models.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-10" value="b"><span>Docs is the storage and Storage is a word processor.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-10" value="c"><span>Storage is the storage with versions, locking, synchronisation and share links; Docs is the way of working on top of it with fixed project folders.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-10" value="d"><span>There is no difference, they are two names for the same thing.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>11. What is Y-Next?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-11" value="a"><span>A calculation program for structural engineers.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-11" value="b"><span>A simple workplace on top of ERPNext for email, calendar, hours, projects and invoices.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-11" value="c"><span>The new name of IFCX.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-11" value="d"><span>A data centre in Frankfurt.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>12. What does the SuperCloud AI gateway do by default?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-12" value="a"><span>It trains models on the data of all clients together.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-12" value="b"><span>It gives every employee access to all the company's documents.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-12" value="c"><span>It sends all questions to the cheapest model in the world.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-12" value="d"><span>It only uses models in the EU, does not train on client data and measures usage with limits.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>13. A draughtsman leaves Rijnmond. What is the advantage of one OpenAEC account?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-13" value="a"><span>His files are deleted automatically.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-13" value="b"><span>He can take his account to his new employer's environment, with all of Rijnmond's files.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-13" value="c"><span>There is no advantage; you have to close each app separately.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-13" value="d"><span>The administrator revokes one account, and he is locked out everywhere at once.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>14. What happens when a client cancels the SuperCloud?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-14" value="a"><span>All data are erased the same day.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-14" value="b"><span>He has 30 days to read and export everything, then 30 days frozen, and after that the key is destroyed.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-14" value="c"><span>He first has to pay the rest of a three-year contract.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-14" value="d"><span>He can only take his data with him in a closed format.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>15. A client asks what the SuperCloud costs. What is the best answer?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-15" value="a"><span>You let him calculate it on the pricing page with the building blocks and say that the amounts are indicative until the launch and that many parts are still Binnenkort.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-15" value="b"><span>You quote a fixed price per year from memory.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-15" value="c"><span>You say that everything is free, because it is open source.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-15" value="d"><span>You compare it with the price of a well-known commercial BIM package, naming it.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>16. What is the aim of IFCX in one project with all parties?</legend>
+  <label><input type="radio" name="openaec-apps-en-supercloud-16" value="a"><span>That every party gets its own closed format.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-16" value="b"><span>That drawings are no longer needed.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-16" value="c"><span>That model, drawings, calculations, cost estimate and schedule all refer to the same open model, without converting and retyping.</span></label>
+  <label><input type="radio" name="openaec-apps-en-supercloud-16" value="d"><span>That only OpenAEC apps can still work with each other.</span></label>
+</fieldset>
+<div class="ex-open"><label for="openaec-apps-en-supercloud-open-1">17. The director of Ingenieursbureau De Ligger says: "We already have five calculation programs, why should I look at your apps as well?" Explain in your own words which OpenAEC apps suit his structural engineers and draughtsmen, how far those apps have come, and what you advise him as a first step.</label><textarea id="openaec-apps-en-supercloud-open-1" name="openaec-apps-en-supercloud-open-1"></textarea></div>
+<div class="ex-open"><label for="openaec-apps-en-supercloud-open-2">18. Explain to a site manager at Bouwbedrijf Rijnmond, who has no IT knowledge, what the SuperCloud is and what changes for him. Do not use technical terms without explaining them.</label><textarea id="openaec-apps-en-supercloud-open-2" name="openaec-apps-en-supercloud-open-2"></textarea></div>
+<div class="ex-open"><label for="openaec-apps-en-supercloud-open-3">19. A client wants his subcontractor to be able to view a folder of drawings, but nothing more. Describe which options the SuperCloud has for this, and what the client itself remains responsible for.</label><textarea id="openaec-apps-en-supercloud-open-3" name="openaec-apps-en-supercloud-open-3"></textarea></div>

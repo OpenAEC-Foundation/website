@@ -1,0 +1,893 @@
+<!--meta {
+  "slug": "erp-en-erpnext",
+  "title": "What an ERP system is, and ERPNext",
+  "h1": "What an ERP system is, and <span class=\"accent\">ERPNext</span>",
+  "lead": "Why companies use one system for sales, purchasing, stock, projects, hours and bookkeeping, what open source ERP is, and a tour of ERPNext using real screens.",
+  "description": "Day 14 of the OpenAEC Consultant training: what an ERP system is, kinds of ERP, Frappe and ERPNext, DocTypes, the sales and purchasing chains, projects and the general ledger.",
+  "time": "One day: about 4.5 hours of reading and 2 hours of assignments",
+  "learn": "What an ERP system is and why companies use it, how ERPNext is built up, and how documents in ERPNext together form the sales chain, the purchasing chain, projects and the general ledger.",
+  "task": "You explore ERPNext in a trial environment or in the documentation, walk through the sales chain, describe five DocTypes, look at ERPNext on GitHub and draw the path from quotation to payment.",
+  "next": "openaec-apps-en-supercloud"
+} -->
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Part 1</span> What is an ERP system?</h2>
+  <p class="cu-time">About 55 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain what the letters ERP stand for and what an ERP system is",
+      "name three advantages of an ERP system: one database, entering data once and linked processes",
+      "explain what an ERP system does not do and which layer of software it belongs to"
+    ],
+    "weten": [
+      "ERP system",
+      "Enterprise Resource Planning",
+      "resources",
+      "database",
+      "entering data once",
+      "process",
+      "Create",
+      "specialist software"
+    ],
+    "opdracht": "step 7: explain to a managing director why one ERP system is better than separate programs",
+    "check": [
+      {
+        "vraag": "The warehouse books a delivery in an ERP system. What happens at the same moment?",
+        "keuzes": {
+          "a": "Nothing, the bookkeeper first has to hear about it by email",
+          "b": "Only the stock goes down",
+          "c": "The client pays automatically",
+          "d": "The stock goes down, the sales order is updated, the cost price is booked and the invoice is ready"
+        },
+        "juist": "d",
+        "uitleg": "Because everything is in one system, one action updates the other departments by itself. With separate lists that is four emails and four rounds of retyping."
+      },
+      {
+        "vraag": "What does an ERP system not do?",
+        "keuzes": {
+          "a": "Keep track of quotations and invoices",
+          "b": "Make drawings and check structures",
+          "c": "Keep track of hours and projects",
+          "d": "Keep track of purchasing and stock"
+        },
+        "juist": "b",
+        "uitleg": "The ERP sits in the business operations layer. Drawing and calculating happen in the layer above, with specialist software."
+      },
+      {
+        "vraag": "What do you do in ERPNext with the Create button at the top of a sales order?",
+        "keuzes": {
+          "a": "You make a next document, such as a delivery or an invoice, that takes over the data of the order",
+          "b": "You make a new client that is separate from the order",
+          "c": "You delete the order",
+          "d": "You print the order"
+        },
+        "juist": "a",
+        "uitleg": "The new document takes over the client, the items, the quantities and the prices. That is how the ERP ties the steps of a process together."
+      },
+      {
+        "vraag": "According to the lesson, why is introducing an ERP half a matter of agreements with people?",
+        "keuzes": {
+          "a": "Because the software then becomes cheaper",
+          "b": "Because the law requires it",
+          "c": "Because the reports are only right if employees really record their hours and purchases in the system",
+          "d": "Because the employees have to write the code themselves"
+        },
+        "juist": "c",
+        "uitleg": "An ERP system is only as good as the data in it. If people work outside the system, the overview is not right."
+      }
+    ]
+  } -->
+
+  <h3>1. Back to yesterday: a company full of lists</h3>
+  <p>Yesterday, on day 13, you saw how a construction company runs. An enquiry comes in, the estimator makes a cost estimate, the managing director sends a quotation. If the client says yes, it becomes a project. Material is bought, people record hours, subcontractors send bills and the company sends instalment invoices. At the end of the year everyone wants to know: did we make money, and on which project did we and on which did we not?</p>
+  <p>In many smaller companies, all of that happens in separate tools. The quotations are in a spreadsheet. The hours come in on paper slips or in a small app. The stock is kept in a notebook in the warehouse. The bookkeeper makes the invoices in a bookkeeping package. The client details are in the email address book. Each tool works fine on its own. The problem is in between: the same data is retyped again and again. That takes time and errors creep in. You see that picture on the left of figure 1.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/losse-lijstjes-of-erp.svg" alt="On the left six separate lists, quotations in a spreadsheet, hours on slips, stock in a notebook, invoices in a bookkeeping package, projects in a planning file and clients in the email, with orange dotted lines between them. On the right six departments around one database" width="1200" height="630" loading="lazy"><figcaption><strong>Figure 1.</strong> On the left the company without ERP: six separate lists, and the orange dotted lines are the places where someone retypes data. On the right the company with ERP: all departments work in the same database. That is the whole idea of an ERP system in one picture.</figcaption></figure>
+  <p>On the right of the figure you see the alternative. All departments work in one system, with one shared database. Sales, purchasing, stock, projects, bookkeeping and HR look at the same data. Such a system is called an <strong>ERP system</strong>. Today you learn what that is, why companies use it and how one well-known open source ERP system works: <strong>ERPNext</strong>.</p>
+  <div class="cu-tip"><strong>Tip</strong> This lesson is about ERP and ERPNext in general. Everything you learn today also applies to a company that has nothing at all to do with OpenAEC. Tomorrow, on day 15, you will see how ERPNext fits in with the OpenAEC apps and the SuperCloud. On day 18 you will set up ERPNext yourself.</div>
+
+  <h3>2. What the letters ERP mean</h3>
+  <p>ERP is short for <em>Enterprise Resource Planning</em>. Literally, that means planning the resources of an enterprise. That sounds vague, but it becomes clear when you look at the three words separately, as in figure 2.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/erp-betekenis.svg" alt="Three cards with the letters E, R and P: Enterprise, the whole company; Resource, the means; Planning, planning and keeping track. Below them five cards with the resources of a construction company: money, people, material, plant and time" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 2.</strong> The three words behind ERP. At the top what they mean; at the bottom the five resources a construction company has to keep track of. An ERP system records for all those resources what there is, what happens and what is planned.</figcaption></figure>
+  <p><strong>Enterprise</strong> means business: the whole company, not one department. <strong>Resource</strong> means means or asset. For a construction company those are money, people, material, plant (such as a crane or a van) and time. <strong>Planning</strong> means you do not only keep track of those resources, but also look ahead with them: who works where next week, which material still has to be ordered, which invoices are coming?</p>
+  <p>So an ERP system is software in which a company keeps track of all its business operations. You can see it as the administrative heart of the company. A drawing package or a calculation program is a tool for one discipline. The ERP is the system where all disciplines come together when it comes to money, people and things.</p>
+  <dl class="cu-terms"><dt>ERP system</dt><dd>Software in which a company keeps track of all its business operations: sales, purchasing, stock, projects, hours, HR and bookkeeping, in one shared database.</dd></dl>
+
+  <h3>3. One database for the whole company</h3>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/hoe-een-bouwbedrijf-draait/brug-naar-erp.svg" alt="Diagram from the day 13 lesson: the separate parts of a construction company coming together via one bridge in an ERP system" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 3.</strong> On day 13 you saw how a construction company runs. This diagram shows the bridge to today: all those flows of work, money and material come together in one system with one database.</figcaption></figure>
+  <p>On day 9 you learnt what a database is: an ordered collection of data that a computer program can search and update quickly. The most important feature of an ERP system is that all departments work in <strong>the same database</strong>. There is only one client list, one item list, one list of projects and one set of books.</p>
+  <p>Why does that matter so much? Suppose the managing director of Bouwbedrijf Rijnmond, the fictional company you know from day 1, asks: "What are we earning on project De Linde?" In a company without ERP, someone then has to ask around. The hours are with the site manager, the receipts in a folder, the invoices with the bookkeeper and the extra work in the project leader's email. After a week there is an answer, and it is usually not quite right. In an ERP system all that data is already in one place. The answer is one report, as you see in figure 4.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/vraag-van-de-directeur.svg" alt="On the left the question what the company earns on project De Linde, with four people who each have part of the answer and a question mark; on the right the same question with one project report with income, cost of hours, cost of purchasing and margin" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 4.</strong> The same question, two companies. On the left someone has to put four sources together. On the right the answer is in one report, because hours, purchasing and invoices are all in the same database. The amounts are made up.</figcaption></figure>
+  <p>It works the other way round too: data that one department enters is immediately visible to the other. When the warehouse books a delivery, the salesperson sees that the order has been delivered. When the bookkeeper processes a payment, the project leader sees that the client has paid. In figure 5 you see a real list from ERPNext. For each sales order you see what percentage has been delivered and what percentage invoiced. Those percentages come from the warehouse and from the bookkeeping, but you simply see them in the salesperson's list.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-order-sales-order-list-statuses-full.webp" alt="List of sales orders in ERPNext with columns customer, status, delivery date, total amount, percentage delivered and percentage billed; on the left the sidebar of the Selling module" width="1393" height="780" loading="lazy"><figcaption><strong>Figure 5.</strong> A list of sales orders in ERPNext (demo data in dollars). The green bars show how much has already been delivered and invoiced. That information comes from other departments, but it is in the same database and therefore in the same overview. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>4. Entering it once</h3>
+  <p>The second big advantage follows directly from the first: you enter an item of data <strong>once</strong>. You type a client's address on the client record. After that, every document fetches the address from there: the quotation, the order confirmation, the invoice and the reminder. Nobody has to type it again. Figure 6 shows what happens if you do keep typing it again.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/een-keer-invoeren.svg" alt="At the top five documents with the address of Woonstichting De Linde, two of them with a typo: Lindenlaan 4 and Lindelaan 44. At the bottom one client record with a line to quotation, sales order, invoice and report" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 6.</strong> Top: the same address typed five times, and twice it goes wrong. Bottom: the address is on the client record once and all documents fetch it from there. Change the address, and it is right everywhere at once.</figcaption></figure>
+  <p>That seems like a small advantage, but it adds up. A typo in an address means an invoice that does not arrive and a payment that is late. A wrong item number means the wrong things are ordered. An hour that is entered twice is also invoiced twice, and the client notices. The more often data is retyped, the more of these errors arise. An ERP system removes those retyping points.</p>
+  <p>Figure 7 shows what the client record looks like in ERPNext. The Address and Contact tab shows the client's billing address, delivery address and contacts. When you make a quotation or invoice for this client, ERPNext fills in those details by itself.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/customer-customer-addresses-and-contacts.webp" alt="Client record of Summit Digital Stores in ERPNext, Address and Contact tab, with a billing address, a shipping address and two contacts with phone and email" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 7.</strong> The client record in ERPNext, Address and Contact tab (Address &amp; Contact). There are two addresses: one for invoices (Billing) and one for deliveries (Shipping), and two contacts. This is made-up demo data. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>5. Linking processes together</h3>
+  <p>The third advantage is that an ERP system ties processes together. A <strong>process</strong> is a fixed series of steps that comes back again and again, such as "from quotation to payment" or "from order to paid purchase invoice". In an ERP system each step is a document, and you make the next document from the previous one. That way the system knows which steps have already been taken and which are still to come.</p>
+  <p>And one action often has several effects. Look at figure 8. The warehouse books a delivery. At the same moment the stock goes down, the sales order sees that something has been delivered, the cost price is booked in the bookkeeping and the invoice is ready to be made, with exactly the quantities delivered. Nobody has to send an email for that.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/een-handeling-veel-gevolgen.svg" alt="In the middle the action the warehouse books a delivery, with four arrows to stock goes down, sales order updated, general ledger updated and invoice ready to be made" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 8.</strong> One action, four effects. Because everything is in one system, the ERP updates the other departments by itself. In a company with separate lists, that is four emails, four rounds of retyping and four chances of an error.</figcaption></figure>
+  <p>In ERPNext you see this in the <strong>Create</strong> button (<em>Maken</em> on Dutch screens) at the top of every document. From a sales order you can make a delivery, a sales invoice or a payment with one click. The new document takes over the client, the items, the quantities and the prices. You see that in figure 9.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-07-create-from-sales-order.webp" alt="Sales order for Northstar Retail with the Create menu expanded; the option Sales Invoice is circled in red, below it among others Delivery Note, Material Request, Purchase Order, Project and Payment" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 9.</strong> A sales order in ERPNext with the Create menu open. Circled in red is the option Sales Invoice. The menu also shows which documents can follow a sales order: a delivery, a purchase order, a project or a payment. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>6. What an ERP is not</h3>
+  <p>An ERP system does a lot, but not everything. On day 10 you saw that software in a construction company sits in layers, as in figure 10. At the bottom the foundation of computers, network and accounts. Above that the basics everyone uses every day: email, calendar and documents. Above that business operations, and that is where the ERP sits. On top is the specialist software: drawing, modelling, calculating, estimating and scheduling.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/basislaag.svg" alt="Four layers on top of each other: foundation, basics, business operations with ERP and specialist software, with on the right who uses each layer" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 10.</strong> The layers of software in a construction company, from the day 10 lesson. The ERP is in the business operations layer: projects, hours, purchasing, invoices and bookkeeping. Drawing and calculating happen in the layer above, with other tools.</figcaption></figure>
+  <p>So an ERP system does not make drawings and does not check structures. Nor is it an email program or storage for construction drawings, although you can attach files to documents. What it does do is keep track of everything to do with money, people, things and agreements. The specialist software sometimes supplies data for it, for example a cost estimate that becomes the basis of a quotation. As a consultant you must know that boundary well. Clients sometimes expect an ERP to do "everything". Then it is your job to explain what belongs in it and what does not.</p>
+  <div class="cu-warn"><strong>Note</strong> An ERP system is only as good as the data in it. If employees do not fill in their hours or make purchases outside the system, the report in figure 4 will not be right either. Introducing an ERP is therefore always half technology and half agreements with people.</div>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>What does retyping actually cost?</h3>
+    <p>Take an installation company with 25 people. Every week the administration retypes the fitters' hours from slips into a spreadsheet, and then from the spreadsheet into the invoices. Together that takes about six hours a week. On top of that, purchase receipts are retyped (three hours a week) and addresses and items in quotations (two hours a week). That is eleven hours a week, more than five hundred hours a year. At an hourly rate for the administration of 45 euros including all costs, that is more than 23,000 euros a year, not counting the cost of the errors.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/kosten-overtikken.svg" alt="Bars with the hours of retyping per week: six hours for hours, three for purchase receipts, two for quotations. Below them the sum: 11 hours a week is about 530 hours a year, times 45 euros is more than 23,000 euros a year" width="1200" height="450" loading="lazy"><figcaption><strong>Figure 11.</strong> The installation company's calculation. Eleven hours of retyping a week seems little, but over a year it is more than 23,000 euros. Do such a calculation together with a client: then the advantage of an ERP becomes concrete.</figcaption></figure>
+    <p>Errors often cost more than the retyping itself. A forgotten extra work invoice of a few thousand euros, a purchase invoice paid twice, or an instalment invoiced three months late: you see that kind of error in almost every company with separate lists. In a conversation with a client it is smart to do such a calculation together. Then the advantage of an ERP becomes concrete, in euros instead of fine words.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Part 2</span> History and kinds of ERP</h2>
+  <p class="cu-time">About 40 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "tell the history of ERP in broad outline, from stock list to cloud",
+      "explain the difference between a closed and an open source ERP system",
+      "name the three places where an ERP system can run",
+      "explain the staircase of adapting: configure, customise without code and bespoke code"
+    ],
+    "weten": [
+      "MRP",
+      "MRP II",
+      "source code",
+      "licence",
+      "lock-in",
+      "SaaS",
+      "hosting at a partner",
+      "on-premise",
+      "configure",
+      "bespoke code"
+    ],
+    "check": [
+      {
+        "vraag": "What did an MRP system calculate in the 1970s?",
+        "keuzes": {
+          "a": "The employees' salaries",
+          "b": "Which parts a factory had to order to be able to produce on time",
+          "c": "The VAT on all invoices",
+          "d": "The shortest route for the lorries"
+        },
+        "juist": "b",
+        "uitleg": "MRP stands for Material Requirements Planning: planning material. It works out what is needed, subtracts the stock and plans the order."
+      },
+      {
+        "vraag": "What do we mean by lock-in?",
+        "keuzes": {
+          "a": "Being stuck with a supplier, because switching is too difficult or too expensive",
+          "b": "A password you may not share with anyone",
+          "c": "A server that is locked at night",
+          "d": "A licence without an end date"
+        },
+        "juist": "a",
+        "uitleg": "With closed software it is often hard to take your data with you in a usable form. With an ERP that weighs heavily, because it holds the entire administration."
+      },
+      {
+        "vraag": "A company chooses an open source ERP and pays no licence. What does it pay for instead?",
+        "keuzes": {
+          "a": "Nothing, everything is free",
+          "b": "For the right to use the software",
+          "c": "For work: the server, the setup, transferring data, training and help",
+          "d": "Only for a copy of the source code"
+        },
+        "juist": "c",
+        "uitleg": "Open source costs money too, but you pay for work and not for the right to use the software. And you choose yourself who does that work."
+      },
+      {
+        "vraag": "A client wants a field of its own for the plot number on the sales order. Which step of the staircase of adapting is that?",
+        "keuzes": {
+          "a": "Step 1: configure",
+          "b": "Step 3: bespoke code",
+          "c": "It is not possible in ERPNext",
+          "d": "Step 2: customise without code"
+        },
+        "juist": "d",
+        "uitleg": "A field of your own, a print format or a simple approval step can be made through screens, without programming. Always start as low on the staircase as possible."
+      }
+    ]
+  } -->
+
+  <h3>7. A short history</h3>
+  <p>ERP was not invented in one go. It grew over sixty years, and each step added a part of the company. Figure 12 shows the broad outline.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/tijdlijn-erp.svg" alt="Timeline with six points: 1960 stock lists on large computers, 1970 MRP for planning material, 1980 MRP II with machines, people and money, 1990 ERP for the whole company, 2000 working via the browser, 2010 and later cloud and open source" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 12.</strong> From stock list to cloud ERP. Each step added a part of the company. The idea always stayed the same: one place for the data, so that nobody has to retype.</figcaption></figure>
+  <p>In the 1960s, large factories got their first computers. They were as big as a room and very expensive. One of the first things companies did with them was keep track of their <strong>stock</strong>. In the 1970s <strong>MRP</strong> was added, which stands for <em>Material Requirements Planning</em>: planning material. The computer worked out which parts a factory had to order to be able to make a certain number of products on time.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/mrp-voorbeeld.svg" alt="Four cards in a row: 72 window frames needed for 12 houses, minus 20 in stock, is 52 to order, and with six weeks of delivery time order in week 10" width="1200" height="430" loading="lazy"><figcaption><strong>Figure 13.</strong> An MRP calculation in miniature. The system works out what is needed, subtracts the stock and plans the order back from the delivery time. A computer does this for thousands of parts at once.</figcaption></figure>
+  <p>In the 1980s that became broader. With <strong>MRP II</strong> the computer also looked at machines, people and money. Around 1990 a research firm came up with the name <strong>ERP</strong> for systems that cover the whole company, including the bookkeeping, sales and HR. In the 1990s such systems were sold to large companies, often in projects that took years and cost millions.</p>
+  <p>From 2000 the internet arrived. ERP systems became web applications: you work in them via the browser, as you learnt on day 8. From about 2010 came the <strong>cloud</strong>: you no longer buy the system, but rent it per user per month. In the same period the <strong>open source</strong> ERP systems grew, of which ERPNext is one of the best known. This made a fully fledged ERP within reach of small companies too, such as a contractor with twenty people or an engineering firm with ten.</p>
+
+  <h3>8. Closed or open source</h3>
+  <p>There are hundreds of ERP systems. You can group them in a few ways. The first grouping is about the <strong>source code</strong>: the text in which programmers wrote the software. On day 1 you already learnt what open source is. Figure 14 lists the difference for ERP systems.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/gesloten-of-open.svg" alt="Two columns. Closed software: source code secret, pay per user per year, changes via the maker, help from the maker, when you stop the data is stuck. Open source: source code public, no licence costs, changes yourself or via any partner, help from a partner or the community, data and code stay yours" width="1200" height="630" loading="lazy"><figcaption><strong>Figure 14.</strong> Closed software versus open source, on five points. At the bottom is an important caveat: open source costs money too, just not for licences.</figcaption></figure>
+  <p>With <strong>closed software</strong> the source code is secret. Only the maker can read and change it. You pay for a <strong>licence</strong>: a fee for the right to use the software, often per user per year. If you want something changed, you have to go to the maker or one of its approved partners. And if you want to stop, it is often hard to take your data with you in a usable form. That is called <strong>lock-in</strong>: you are stuck with the supplier. You know that term from day 10.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/lockin.svg" alt="Four locks of lock-in: data, people, partners and contract, with next to them the keys: open standard, training and time, common formats and free terms" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 15.</strong> From the day 10 lesson: the four ways in which a company gets stuck. With an ERP system the "data" lock weighs extra heavily, because it holds the entire administration.</figcaption></figure>
+  <p>With <strong>open source</strong> the source code is public. Anyone may read, use, change and pass it on, according to the rules of the licence. There are no licence costs per user. If you want a change, you can have it made by any party that knows the system. And if you stop working with your current partner, you simply take your database and the code with you to another partner.</p>
+  <p>That does not mean open source is free. Someone has to run the server, set up the system, transfer the data, train the people and help when something goes wrong. That costs money and time. The difference is that you pay for work and not for the right to use software. And that you choose yourself who does that work.</p>
+
+  <h3>9. Cloud, partner or own server</h3>
+  <p>The second grouping is about where the system runs. On day 9 you learnt what a server and the cloud are. For an ERP there are roughly three options. You see them side by side in figure 16.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/waar-draait-het.svg" alt="Three cards: the maker's cloud, managed by the maker, automatic updates, costs per user per month; at a partner in a data centre, managed by the partner, planned updates, costs for hosting plus service; own server in the company's own office, managed by own IT, do the updates yourself, costs for server, power and people" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 16.</strong> Three places where an ERP can run. The middle one, at a partner, is common in practice for open source systems. ERPNext can run in all three ways.</figcaption></figure>
+  <p>The first option is the <strong>maker's cloud</strong>. This is also called <strong>SaaS</strong>, from <em>Software as a Service</em>. You rent an environment, log in via the browser and the maker takes care of the server, the backups and the updates. That is easy, but you have less say over when something changes.</p>
+  <p>The second option is <strong>hosting at a partner</strong>. A specialised company puts the system on a server in a data centre for you. You have your own environment, and the partner manages it. Updates are planned, in consultation. The third option is an <strong>own server</strong>, also called <em>on-premise</em>: the system runs on a computer in your own office or your own server room. Then you have everything in your own hands, but you also have to do everything yourself: backups, security and updates. For most companies of a few to a few hundred people, that is too much work.</p>
+
+  <h3>10. Configure, customise or bespoke</h3>
+  <p>The third grouping is about how far you adapt the system to the company. Every company thinks it is unique, and every company really does have its own habits. But most processes are roughly the same in all companies: a quotation is a quotation and an invoice is an invoice. That is why good consultants distinguish three steps, as in figure 17.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/aanpassen-trap.svg" alt="A staircase with three steps: 1 configure, company, accounts, VAT and numbering; 2 customise without code, own fields, print formats, workflows and reports; 3 own app, new functions in code on the framework. At the bottom: always start at the bottom" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 17.</strong> The staircase of adapting. The higher you go, the more is possible, but also the more maintenance it needs with every new version of the system. That is why you always start at the bottom.</figcaption></figure>
+  <p>On the first step you <strong>configure</strong>. You fill in what the company is, which accounts the bookkeeping uses, which VAT rates apply and how documents are numbered. That always has to be done. On the second step you <strong>customise without code</strong>. You add a field of your own, for example "plot number" on a sales order. You make your own print format with the company's logo. You build a simple approval step. All of that can be done through screens, without programming.</p>
+  <p>On the third step you write <strong>bespoke code</strong>: new functions in code. With ERPNext you do that as your own app on the same framework, so that ERPNext itself stays untouched. That is powerful, but it has to be tested and sometimes adjusted with every new version. The rule of thumb is: as much as possible on steps one and two, and only go to step three if there really is no other way. On day 18 you will do step one yourself.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Industry solutions</h3>
+    <p>Besides general ERP systems, there are ERP systems for one industry, for example especially for contractors, installers or wholesalers. They already have the typical concepts of that industry built in, such as specification items, instalment statements or cost reviews. That saves setup work. The downside is that they are smaller: fewer users, fewer partners and often a closed licence. A general system such as ERPNext can also be tailored to an industry with settings and an app of your own. A collection of settings, custom fields and reports for one industry is often called an <em>industry setup</em> or <em>template</em>.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/branche-inrichting.svg" alt="Three yellow cards with industry setups for a contractor, an installer and an engineering firm, with arrows to one dark bar: ERPNext, standard for every company" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 18.</strong> An industry solution can also be a layer on top of a general system. The basis is the same for everyone; only what is really different per industry goes on top.</figcaption></figure>
+    <p>As a consultant you will regularly be asked: "Isn't there something special for our kind of company?" A good answer weighs three things: how much of the work is really different from other companies, who will maintain the special parts in five years' time, and can the company take its data with it if it ever wants to switch?</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Calculate five years ahead</h3>
+    <p>Companies often compare ERP systems on the price per month. It is better to calculate the <strong>total costs over five years</strong>. For a company with 30 users, make a table with these rows: licences per year, hosting per year, the initial setup, transferring data, training, support per year, customisations, and the costs of switching at the end. Fill in two columns: a closed system with licences of 80 euros per user per month, and an open source system at a partner with 600 euros of hosting and management per month. Choose reasonable amounts for the setup and the training yourself, the same for both. Calculate the total after five years. Then think about which costs you cannot express in euros, such as the freedom to change partner.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/software-in-de-bouw/licentiekosten.svg" alt="Bar chart with made-up licence costs per year of an engineering firm with 20 people, together 57,800 euros per year" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 19.</strong> The same kind of calculation from the day 10 lesson, for all the software of an engineering firm. Do this for an ERP system too: licences, hosting, setup and management, added up over five years.</figcaption></figure>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Part 3</span> Frappe and ERPNext</h2>
+  <p class="cu-time">About 45 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "tell who Frappe is and how it earns money with open source software",
+      "explain how ERPNext runs as an app on the Frappe Framework",
+      "name the main modules of ERPNext and say what they are for",
+      "use the documentation and the GitHub page of ERPNext to look something up"
+    ],
+    "weten": [
+      "Frappe",
+      "partner",
+      "community",
+      "major version",
+      "framework",
+      "Frappe Framework",
+      "app",
+      "GPL-3.0",
+      "module",
+      "documentation"
+    ],
+    "opdracht": "steps 1 and 5: choose your environment and look at ERPNext on GitHub",
+    "check": [
+      {
+        "vraag": "How does Frappe earn its money?",
+        "keuzes": {
+          "a": "With licences per user per year",
+          "b": "With advertising in the software",
+          "c": "With services, such as environments in Frappe Cloud and support for large clients",
+          "d": "By selling servers"
+        },
+        "juist": "c",
+        "uitleg": "ERPNext is open source, so Frappe does not earn from licences. There are also hundreds of partners who set up, host and customise ERPNext."
+      },
+      {
+        "vraag": "A client asks: what if that company in India goes bankrupt? What is the best answer?",
+        "keuzes": {
+          "a": "Then you will have to switch to another system straight away",
+          "b": "The code is public under a licence that cannot be withdrawn, so other parties can continue the maintenance",
+          "c": "That cannot happen, because Frappe is too big",
+          "d": "Then ERPNext stops working by itself"
+        },
+        "juist": "b",
+        "uitleg": "With closed software that is a real risk. With open source the code remains available, and that is one of the strongest arguments for it."
+      },
+      {
+        "vraag": "Which ERPNext module keeps track of what is in which warehouse?",
+        "keuzes": {
+          "a": "Stock",
+          "b": "Buying",
+          "c": "CRM",
+          "d": "Quality"
+        },
+        "juist": "a",
+        "uitleg": "Stock keeps track of what is in each warehouse and what comes in and goes out. Buying is about the orders with suppliers."
+      },
+      {
+        "vraag": "Where do you look first if you want to know how something works in ERPNext?",
+        "keuzes": {
+          "a": "You call Frappe in India",
+          "b": "You read the source code",
+          "c": "You ask the client",
+          "d": "In the documentation on docs.frappe.io, and then on the forum or in the issues on GitHub"
+        },
+        "juist": "d",
+        "uitleg": "Most questions have been asked by someone else before. Always search for the English name, because the documentation is in English."
+      }
+    ]
+  } -->
+
+  <h3>11. Frappe: the company and the community</h3>
+  <p>ERPNext is made by <strong>Frappe</strong>, a software company from Mumbai in India. The work started around 2008. The makers wanted an ERP system that is easy to use, for small and medium-sized companies, and that anyone may use freely. They made it open source. Today thousands of companies around the world use ERPNext, in all kinds of industries: manufacturing, trade, services, education, healthcare and construction too.</p>
+  <p>Frappe does not earn its money with licences, but with services. The company rents out environments in its own cloud, <em>Frappe Cloud</em>, and helps large clients with support. On top of that there are hundreds of <strong>partners</strong> worldwide: companies that set up, host and customise ERPNext for their clients. And there is a large <strong>community</strong> (in Dutch <em>gemeenschap</em>) of users and programmers who answer questions, report bugs and submit improvements. Figure 20 shows the ERPNext home page on the Frappe website.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/erp-home.webp" alt="ERPNext home page on frappe.io with the logo, the text The only ERP you'll ever need, a Start free trial button and a Contact us button; at the top a notice about ERPNext version 16" width="1280" height="560" loading="lazy"><figcaption><strong>Figure 20.</strong> The ERPNext page on the Frappe website. With the Start free trial button you can create a trial environment yourself; you will do that in today's assignment. At the top is the newest major version, version 16. Source: frappe.io</figcaption></figure>
+  <p>About once a year a new <strong>major version</strong> of ERPNext comes out, with new features and sometimes big changes. In between, smaller updates with improvements and bug fixes come out every few weeks. A company does not have to move to a new major version straight away. A partner often waits a few months, until the first bugs have been ironed out.</p>
+
+  <h3>12. The Frappe Framework</h3>
+  <p>Under ERPNext lies a foundation: the <strong>Frappe Framework</strong>. A <strong>framework</strong> is a construction kit for programmers. It contains all the parts every business web application needs, so you do not have to build them again each time: logging in, users and permissions, screens with lists and forms, search, reports, printing to PDF, email and an interface through which other software can read and write data. Figure 21 shows the page of the framework.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/frappe-framework.webp" alt="Page of the Frappe Framework on frappe.io with the heading Web development framework for rapid app development, the text that it is full stack and written in Python and JS, and an example of a workspace with Build, DocType and Views" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 21.</strong> The page of the Frappe Framework. It is written in the programming languages Python and JavaScript. At the bottom you can already see a few terms you will come across shortly, such as DocType and Report. Source: frappe.io</figcaption></figure>
+  <p>So ERPNext is really an <strong>app</strong> that runs on top of the Frappe Framework. And it is not the only one. Frappe makes more apps on the same framework, such as Frappe HR for HR and payroll, Frappe CRM for winning clients and Helpdesk for client questions. Other companies also build their own apps on it. All those apps can run side by side in the same environment and then share the same database. Figure 22 shows how the layers sit on top of each other.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/frappe-stapel.svg" alt="Layers from bottom to top: server with Linux, database MariaDB and cache Redis, Frappe Framework in Python and JavaScript with DocTypes, permissions, reports, print formats, REST API and workflows, above that the apps ERPNext, Frappe HR, Frappe CRM, Helpdesk and an app of your own, and at the top browser, mobile and integrations. On the right the bench tool" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 22.</strong> The Frappe stack. At the bottom the server and the database. On that the framework, with the building blocks all apps share. On that the apps, of which ERPNext is the best known. At the top the ways in which people and other software work with the system. The bench tool installs and manages all of this.</figcaption></figure>
+  <p>For you as a consultant this matters for two reasons. First, everything you learn about the framework, such as DocTypes, permissions and reports, works the same way in every Frappe app. Second, a company that is missing something can have its own app built on the same framework. That is the third step of figure 17.</p>
+
+  <h3>13. ERPNext is open source, under GPL-3.0</h3>
+  <p>The source code of ERPNext is public on <strong>GitHub</strong>. On day 11 you learnt what GitHub is: a website where programmers store code, keep track of versions and work together. Figure 23 shows the ERPNext page on GitHub.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/erp-github.webp" alt="The frappe/erpnext repository on GitHub with tabs Code, Issues and Pull requests, a list of folders and files, and on the right the About block with the description Free and Open Source Enterprise Resource Planning, topics, the GPL-3.0 licence and the number of stars and forks" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 23.</strong> The frappe/erpnext repository on GitHub. On the right under About is the licence: GPL-3.0. At the top you see the Issues tab (reports of bugs and wishes) and the Pull requests tab (proposals for improvements). With more than 40,000 stars it is one of the best-known open source ERP projects. Source: github.com</figcaption></figure>
+  <p>ERPNext is under the <strong>GPL-3.0</strong> licence. GPL stands for <em>GNU General Public License</em>, and 3.0 is the version. In plain language the licence says three things. You may use the software for free, including in a company. You may change it. And if you distribute a changed version to others, you must also make it public under the same licence. That way the software always stays open. The Frappe Framework itself is under an even more permissive licence, the MIT licence.</p>
+  <p>What can you see on the GitHub page? Under <strong>Releases</strong> are the versions, with what has changed. Under <strong>Issues</strong> users report bugs and wishes; you can see how quickly they get a response. Under <strong>Pull requests</strong> programmers submit improvements, which are checked first before they are accepted. A lively repository with a lot of recent activity is a good sign: the project is being maintained. In today's assignment you will look at that yourself.</p>
+  <div class="cu-tip"><strong>Tip</strong> Clients sometimes ask: "What if that company in India goes bankrupt?" With closed software that is a real risk. With ERPNext the code is public, under a licence that cannot be withdrawn. Other parties can then continue the maintenance. That is one of the strongest arguments for open source.</div>
+
+  <h3>14. The modules of ERPNext</h3>
+  <p>ERPNext is divided into <strong>modules</strong>. A module is a part of the system for one topic, with the documents, reports and settings that go with it. The modules all share the same database, as you see in figure 24.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/modules-wiel.svg" alt="Nine modules in a ring around a circle with the text one database: accounting, selling, buying, stock, projects, CRM, HR and payroll, manufacturing and quality" width="1200" height="730" loading="lazy"><figcaption><strong>Figure 24.</strong> The main modules of ERPNext around one database. A company does not have to use them all. An engineering firm mainly uses accounting, selling, projects and hours; a contractor also uses buying and stock.</figcaption></figure>
+  <p>Here is briefly what each module does. <strong>Accounting</strong> keeps the general ledger, the invoices, the payments, the VAT and the reports such as the balance sheet. <strong>Selling</strong> is about quotations and sales orders. <strong>Buying</strong> is about orders with suppliers. <strong>Stock</strong> keeps track of what is in which warehouse and what comes in and goes out. <strong>Projects</strong> is about projects, tasks and timesheets. <strong>CRM</strong>, from <em>Customer Relationship Management</em>, is about winning new clients: leads and opportunities.</p>
+  <p>Then there is <strong>HR and payroll</strong> for employees, leave, expense claims and salary slips. For a few years now that has been in a separate app, Frappe HR, which you install next to ERPNext. <strong>Manufacturing</strong> is for companies that make their own products, with bills of materials and work orders; think of a factory for prefab elements or window frames. <strong>Quality</strong> helps with quality checks and improvement actions. There are also smaller modules, for example for assets such as plant (Assets) and for customer service (Support). Figure 25 shows how Frappe itself presents the modules.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/erp-modules.webp" alt="Modules page on frappe.io with the heading Out of the box tools for success and cards for Accounting, Procurement, Sales, CRM, Stock and Manufacturing, each with a short description" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 25.</strong> The modules of ERPNext on the Frappe website: accounting, procurement, sales, CRM, stock and manufacturing, and more further down. Source: frappe.io</figcaption></figure>
+  <p>You can set per user which modules he sees. Figure 26 shows the list of modules for a user. That way a fitter only sees what he needs, and not the whole bookkeeping. That makes the system calmer and prevents mistakes.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/adding-users-image6d7bb1.webp" alt="User screen of Johnson Chase, Roles and Permissions tab, with an Allow Modules list in which modules such as Accounts, Assets, Buying, CRM, HR, Manufacturing, Payroll, Projects, Quality Management, Selling and Stock are ticked" width="1600" height="778" loading="lazy"><figcaption><strong>Figure 26.</strong> For a user you tick which modules he may see (Allow Modules). This list also shows the names of all modules in a row, from Accounts to Stock. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>15. The documentation</h3>
+  <p>Every module comes with extensive <strong>documentation</strong>: explanations in text and images of how it works. It is public on <a href="https://docs.frappe.io/erpnext">docs.frappe.io/erpnext</a>, in English. Figure 27 shows the home page. On the left are the contents per topic: setup, users and permissions, accounting, buying, selling, stock, projects and more. Many screenshots in this lesson come from that documentation.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/erp-docs.webp" alt="ERPNext documentation on docs.frappe.io with on the left a table of contents with Introduction, Setup, Data Management, Users and Permissions, Accounting, Assets, Buying, Selling, Stock, Projects and more, and in the middle the Introduction page with the heading What is ERPNext" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 27.</strong> The ERPNext documentation. On the left the contents per module, in the middle the introduction. This is where you look up how something works before you set it up at a client. There is also a forum, which you find via Discuss at the top. Source: docs.frappe.io</figcaption></figure>
+  <p>Get into the habit of looking in the documentation first with every question. Most clients' questions have been asked by someone else before. If the answer is not in the documentation, look on the community forum (discuss.frappe.io) or in the issues on GitHub. That way you learn quickly, and you give the client an answer that fits the way the system is meant to work.</p>
+  <div class="cu-tip"><strong>Tip</strong> You can set the ERPNext screens to many languages, including Dutch. Not every word is equally well translated. That is why the Dutch version of this lesson often gives the Dutch and the English name side by side, for example verkoopfactuur (Sales Invoice). In the documentation and on the forum you always search for the English name.</div>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>More apps from the same family</h3>
+    <p>Besides ERPNext, Frappe makes more open source apps on the same framework. <strong>Frappe HR</strong> handles employees, leave, absence, expense claims and payroll. <strong>Frappe CRM</strong> is a modern screen for salespeople to keep track of leads and deals; it can be linked to ERPNext, so that a deal that is won immediately becomes a client and a quotation. <strong>Helpdesk</strong> is for client questions and tickets. <strong>Insights</strong> is for reports and dashboards, <strong>Drive</strong> for files and <strong>LMS</strong> for online courses. On GitHub you will also find hundreds of apps from other companies and from the community, for example for countries with their own rules for VAT or payroll.</p>
+    <p>For a consultant this means: if a client is missing something in ERPNext, first check whether an app already exists for it, before anyone starts building something new. Do check that the app is well maintained and fits the version of ERPNext the client uses.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Bench, sites and apps</h3>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/bench-sites.svg" alt="A server containing one bench with Frappe Framework, ERPNext and Frappe HR, and three sites: client-a, client-b and a test site, each with its own database" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 28.</strong> One bench on a server, with three sites. All sites use the same version of the framework and the apps, but each site has its own database. That way you can try things on a test site first.</figcaption></figure>
+    <p>Anyone who installs ERPNext on their own server works with the <strong>bench</strong> tool. That is a command-line program: you type commands in a terminal. A <em>bench</em> is also the name for a folder on the server with one version of the framework and a number of apps. Within a bench you can create several <strong>sites</strong>. Each site is a separate environment with its own database, for example one for each client, or a test environment next to the live environment. You install apps per site: on one site only ERPNext, on another ERPNext with Frappe HR.</p>
+    <p>A few examples of commands: <code>bench new-site</code> creates a new site, <code>bench install-app erpnext</code> puts ERPNext on a site, <code>bench backup</code> makes a backup of the database and the files, and <code>bench update</code> fetches new versions and updates everything. As a consultant you do not have to do this yourself; that is work for the hosting partner. But it helps if you understand what a site is, and why you try a change on a test site first.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Part 4</span> A tour: the basic concepts of ERPNext</h2>
+  <p class="cu-time">About 70 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "point out the parts of a document screen in ERPNext",
+      "explain the difference between a DocType and a document, and between master data and transactions",
+      "explain what draft, submitted and cancelled mean",
+      "explain what roles, reports and print formats are for"
+    ],
+    "weten": [
+      "workspace",
+      "DocType",
+      "document",
+      "Link field",
+      "child table",
+      "master data",
+      "transactions",
+      "document status",
+      "role",
+      "print format"
+    ],
+    "opdracht": "steps 2 and 4: take a tour of the screen and describe five DocTypes",
+    "check": [
+      {
+        "vraag": "What does a red asterisk next to a field name in ERPNext mean?",
+        "keuzes": {
+          "a": "The field is mandatory; without it you cannot save the document",
+          "b": "There is an error in the field",
+          "c": "Only the administrator may see the field",
+          "d": "The field is new in this version"
+        },
+        "juist": "a",
+        "uitleg": "You must fill in a mandatory field before you can save. For a new item these are, for example, the item code, the item group and the unit."
+      },
+      {
+        "vraag": "What does the Connections tab of a document show?",
+        "keuzes": {
+          "a": "Who is logged in at the moment",
+          "b": "Whether the internet connection is good",
+          "c": "Which other documents refer to this document",
+          "d": "Which print formats there are"
+        },
+        "juist": "c",
+        "uitleg": "For a supplier you see there, for example, the purchase orders, receipts, purchase invoices and payments linked to it."
+      },
+      {
+        "vraag": "Which documents are submittable in ERPNext?",
+        "keuzes": {
+          "a": "All DocTypes, including clients and items",
+          "b": "Only transactions with effects, such as invoices, orders, deliveries, payments and timesheets",
+          "c": "Only reports",
+          "d": "Only print formats"
+        },
+        "juist": "b",
+        "uitleg": "You can simply keep changing a client or an item. Documents with effects on money or stock are fixed by submitting them."
+      },
+      {
+        "vraag": "You want to send a quotation with the company's logo as a PDF. What determines what it looks like?",
+        "keuzes": {
+          "a": "The naming series",
+          "b": "The salesperson's role",
+          "c": "The workspace",
+          "d": "The print format, with the letter head"
+        },
+        "juist": "d",
+        "uitleg": "A print format is a template with places for the data. The letter head is the logo with the company details at the top."
+      }
+    ]
+  } -->
+
+  <h3>16. The screen: sidebar, workspaces and search</h3>
+  <p>When you log in to ERPNext, you arrive in the <strong>Desk</strong>: the working environment in which you do everything. On the left is a <strong>sidebar</strong> with the parts of the system. If you click on a part, a <strong>workspace</strong> opens. A workspace is a home page for one topic, with shortcuts to the most important lists, reports and charts. Figure 29 shows the workspace of the Projects module.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-imagec3fe96.webp" alt="Projects workspace in ERPNext with at the top a Completed Projects chart, below it counters for open projects, unfinished tasks and hours worked, shortcuts to Task, Project, Timesheet and Dashboard, and lists of links under Projects, Time Tracking and Reports" width="1024" height="630" loading="lazy"><figcaption><strong>Figure 29.</strong> The Projects workspace. At the top a chart, below it counters, then shortcuts (Your Shortcuts) and at the bottom all the lists and reports of this module, such as Project, Task, Timesheet and Activity Type. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>You can customise workspaces. A company can, for example, make a "Project leader" workspace with exactly the lists and reports a project leader needs every day. That is the second step of figure 17: customising without code.</p>
+  <p>At the top or in the sidebar is a <strong>search bar</strong>. In it you can search for a document, for example a client name or an invoice number, but also for a list ("sales invoice") or an action ("new quotation"). Experienced users work almost only with the search bar; the shortcut is Ctrl+K, in older versions Ctrl+G. Figure 30 shows schematically what a screen with one document looks like.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/scherm-onderdelen.svg" alt="Sketch of an ERPNext screen with nine numbered parts: sidebar with workspaces, breadcrumb, title and status, buttons, tabs, fields, table with rows, side panel and activity; on the right a legend" width="1200" height="700" loading="lazy"><figcaption><strong>Figure 30.</strong> The parts of a document screen in ERPNext. Every document has the same layout. Once you know it, you can find your way in any screen, whether it is a quotation, a timesheet or a purchase invoice.</figcaption></figure>
+  <p>Go through the numbers. On the left the <strong>sidebar</strong> (1). At the top the <strong>breadcrumb</strong> (2): it shows where you are, for example Selling, then Quotation, then this one document. Below that the <strong>title and status</strong> (3), such as Draft or Submitted. Top right the <strong>buttons</strong> (4) to save, submit or make a next document. Below that the <strong>tabs</strong> (5) and the <strong>fields</strong> (6). Many documents also have a <strong>table with rows</strong> (7), such as the items on a quotation. On the right is a <strong>side panel</strong> (8) with which you assign a document to someone, add an attachment or give it a tag. At the bottom is the <strong>activity</strong> (9): who changed what and when, plus comments from colleagues.</p>
+
+  <h3>17. DocType and document</h3>
+  <p>The most important concept of the Frappe Framework is the <strong>DocType</strong>, short for <em>document type</em>. A DocType is the template for a kind of document. It describes which fields there are, what kind of data may go in them, which fields are mandatory and who may see it. "Customer" is a DocType, "Sales Invoice" is a DocType and "Timesheet" is a DocType. ERPNext consists of hundreds of DocTypes.</p>
+  <p>A <strong>document</strong> is one filled-in copy of such a template. The client "Woonstichting De Linde" (a housing association) is a document of the Customer DocType. Invoice number ACC-SINV-2026-00011 is a document of the Sales Invoice DocType. Compare it with a paper form: the empty form is the DocType, every filled-in form is a document. You see it in figure 31.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/doctype-en-document.svg" alt="On the left the empty Customer DocType with five empty fields: customer name, customer type, customer group, address and payment term. An arrow fill in. On the right three filled-in customer documents, in front Woonstichting De Linde with all fields filled in" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 31.</strong> On the left the DocType: the template with empty fields. On the right the documents: filled-in copies. In a database a DocType is a table and each document is a row in that table. One DocType can have thousands of documents.</figcaption></figure>
+  <p>A field always has a <strong>type</strong> (<em>field type</em>). A text field for a name, a number field for a quantity, a currency field for money, a date field, a check box, a select list with fixed values, and a link field that points to another document. A red asterisk next to a field name means the field is mandatory. Without that field you cannot save the document. Figure 32 shows the quick entry screen for a new item, with a few mandatory fields.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/item-item-new-quick-entry-2026.webp" alt="New Item window over the item list, with fields Item Code, Item Name, Item Group and Default Unit of Measure, check boxes Maintain Stock and Is Fixed Asset, and buttons Edit Full Form and Save" width="1562" height="734" loading="lazy"><figcaption><strong>Figure 32.</strong> Creating a new item via the quick entry screen. The fields with a red asterisk are mandatory: the item code, the item group and the unit. With Edit Full Form you open the full form with all tabs. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <div class="cu-tip"><strong>Tip</strong> You can look at a DocType in ERPNext yourself. Type "DocType" in the search bar and open Customer, for example. You will then see all the fields of the template one below the other. You will do that in the assignment.</div>
+
+  <h3>18. List view and form</h3>
+  <p>You can look at every DocType in two ways. The <strong>list view</strong> shows all documents of one DocType one below the other, as a table. At the top are filters, so that you see, for example, only the invoices of one client, or only the unpaid ones. You can sort, choose columns and edit several documents at once with a tick. The <strong>form view</strong> shows one document with all its fields, spread over tabs. You see them side by side in figures 33 and 34.</p>
+  <div class="cu-fig-row">
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/supplier-buying-supplier-list.webp" alt="Supplier list view with ten suppliers, columns supplier name, status, supplier type, supplier group, currency and ID, and at the top right the Add Supplier button" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 33.</strong> The list view of the Supplier DocType. Each row is one document. With the button at the top right you create a new supplier. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/customer-customer-details-and-defaults.webp" alt="Form of the customer Summit Digital Stores, Details tab, with customer name, customer group, customer type, territory, currency, price list and payment term Net 30" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 34.</strong> The form of one client, Details tab. Among other things you see the customer group, the price list and the payment term (Net 30: pay within thirty days). Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  </div>
+  <p>Some DocTypes have other views as well. You can look at project tasks as a <strong>Gantt chart</strong>, a schedule with bars. A chart of accounts or an overview of company units is shown as a <strong>tree</strong> (Tree View), with groups and the separate parts below them. You will come across both shortly. There is also a calendar for documents with a date and a kanban board for documents with a status.</p>
+  <p>Large forms are divided into tabs. For an item these are, for example, Details, Accounting, Inventory, Purchasing, Sales and Quality. Each tab holds the fields that belong to one department. That way the buyer sees his fields together and the bookkeeper hers, but it is still the same item. You see that in figure 35.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/item-item-details-tab-2026.webp" alt="Form of the item Bluetooth Speaker with tabs Details, Accounting, UOM, Tax, Inventory, Purchasing, Sales, Manufacturing, Quality, Pricing and Connections; on Details the item name, item group, unit Nos and check boxes Maintain Stock, Allow Sales and Allow Purchase" width="1562" height="710" loading="lazy"><figcaption><strong>Figure 35.</strong> The form of an item with its tabs. The Details tab has the basic data. The Maintain Stock tick means ERPNext keeps track of the stock of this item; for a service, such as advice or installation, you turn it off. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>19. Master data and transactions</h3>
+  <p>The DocTypes in an ERP system fall into two groups. The first group is <strong>master data</strong> (in Dutch <em>stamgegevens</em>). These are the fixed things the company works with and that exist for a long time: clients, suppliers, items, employees, projects and the bookkeeping accounts. The second group is <strong>transactions</strong>: events with a date. A quotation, a sales order, an invoice, a timesheet, a payment. Figure 36 shows them side by side.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/stamgegevens-en-transacties.svg" alt="On the left six kinds of master data: customer, supplier, item, employee, project and ledger account. On the right six transactions: quotation, sales order, sales invoice, purchase order, timesheet and payment. Lines connect each transaction to the master data it refers to" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 36.</strong> Master data and transactions. A transaction refers to master data: a sales invoice points to a client and a project, a timesheet to an employee and a project. The data itself is not typed again.</figcaption></figure>
+  <p>The difference matters, for two reasons. First, your master data has to be in order before you can make transactions. You cannot make an invoice for a client who does not exist yet. That is why, when setting up an ERP system, you always start with the master data. Second, errors in master data are expensive: a wrong VAT number for a client comes back on every invoice. That is why companies often agree that only a few people may create or change master data.</p>
+  <p>Master data often has its own tabs for different departments too. Figure 37 shows the tab with the address and contact of a supplier; in figure 35 you already saw the tabs of an item.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/supplier-buying-supplier-address-contact-tab.webp" alt="Supplier Keystone Cables, Address and Contact tab, with a billing address in Oakland and a contact Dana Whitfield, Sales Manager, with phone and email" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 37.</strong> The Supplier master data with address and contact. This is made-up demo data as well. Every purchase order for this supplier fetches the address from here. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>20. Links and tables</h3>
+  <p>How does an invoice know which client it belongs to? Through a <strong>link</strong>. In the Frappe Framework such a field is called a <strong>Link</strong> field. It does not contain the client's address or name itself, but a reference to the client document. On screen you see the client's name; click it and you go to the client record. That is how all documents in the system hang together. Figure 38 shows this for a sales invoice.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/koppelingen.svg" alt="A sales invoice in the middle with the fields customer Woonstichting De Linde, company Bouwbedrijf Rijnmond and project De Linde, 12 houses, and a table with the rows instalment 2 shell and extra work window frames. Arrows point to the documents Customer, Company, Project and Item" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 38.</strong> A sales invoice with four links. Customer, company and project are Link fields. The rows are in a table, and each row points to an item in turn. The whole of DocTypes and their links is called the data model.</figcaption></figure>
+  <p>The whole of all DocTypes and the links between them is called the <strong>data model</strong>. You do not need to know it by heart, but you must be able to read it. On every document you see the <strong>Connections</strong> tab. It shows which other documents refer to this document. For a supplier, for example, you see how many requests for quotation, purchase orders, receipts, purchase invoices and payments there are, as in figure 39.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/supplier-buying-supplier-connections-tab.webp" alt="Supplier Keystone Cables, Connections tab, with groups Procurement, Orders and Payments containing Request for Quotation, Supplier Quotation, Purchase Order with the number 1, Purchase Receipt, Purchase Invoice, Payment Entry and Bank Account" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 39.</strong> The Connections tab of a supplier. You see at a glance which documents are linked to this supplier; here there is one Purchase Order. With the plus sign you immediately make a new document for this supplier. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>Many documents also have a <strong>table</strong> with rows. A quotation has rows with items, a timesheet has rows with hours, a chart of accounts does not. In the Frappe Framework such a table is itself a small DocType, a <strong>child table</strong>: the rows belong to the main document and do not exist separately. You edit a row by clicking the pencil at the end. The row then opens as a small form, as in figure 40.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/quotation-quotation-item-row.webp" alt="Editing Row 1 window over a quotation, with item code NET-LAPTOP-AERO14-16-512-SLV, item name AeroBook 14, quantity 3, unit Nos and conversion factor 1, and buttons Delete, Insert Below, Insert Above, Duplicate and Move" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 40.</strong> One row of the table on a quotation, opened. Each row has its own fields: item, quantity, unit and further down the price. With the buttons at the top you add, copy or move rows. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>21. Draft, submitted and cancelled</h3>
+  <p>Important documents in ERPNext have a life cycle with three states. This is called the <strong>document status</strong>, technically <em>docstatus</em>. A new document is first a <strong>draft</strong>. You may still change it completely and it has no effects yet. When it is right, you <strong>submit</strong> it. From that moment on it is fixed. Only then does the system make the entries in the bookkeeping or the stock. You can <strong>cancel</strong> a submitted document. The entries are then reversed, but the document remains and stays visible. You see the three states in figure 41.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/documentstatus.svg" alt="Three cards: draft with pencil, docstatus 0, you may change everything; submitted with lock, docstatus 1, fixed, entries made; cancelled with cross, docstatus 2, stays visible, entries reversed. Arrows submit and cancel, and a dotted line back to draft: amend, a new draft with -1 after the number" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 41.</strong> The three states of a document. You can no longer change a submitted document. If it contains an error, you cancel it and make a new version with Amend. That gets the same number with -1 after it. That way you can still see what happened.</figcaption></figure>
+  <p>Why so strict? Because an ERP system has to be reliable. An invoice that has already been sent to the client and is in the bookkeeping must not change unnoticed. An accountant must always be able to see what happened. That is why you can only cancel and remake submitted documents, and not quietly change them. Not all DocTypes work like this: you can simply keep changing a client or an item. Only transactions with effects, such as invoices, orders, deliveries, payments and timesheets, are <strong>submittable</strong>.</p>
+  <p>On screen you see the status next to the title. A draft has a red Draft label and a blue bar "Submit this document to confirm", as on the left in figure 42. After submitting, the label changes. On a purchase order it then says, for example, "To Receive and Bill": still to be received and invoiced. You see that on the right in figure 43.</p>
+  <div class="cu-fig-row">
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-order-sales-order-draft-items.webp" alt="Sales order for Northstar Retail with the red Draft label, a blue bar Submit this document to confirm and at the top right the black Submit button" width="1280" height="720" loading="lazy"><figcaption><strong>Figure 42.</strong> A sales order as a draft: red Draft label and the Submit button at the top right. You can still change everything. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/purchase-order-buying-purchase-order-overview.webp" alt="Submitted purchase order for Keystone Cables with the orange label To Receive and Bill, the fields supplier, required delivery date and warehouse framed in red, and buttons Update Items, Status and Create" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 43.</strong> A submitted purchase order. The To Receive and Bill label tells you what still has to happen: receive the goods and process the invoice. The Submit button has been replaced by Create. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  </div>
+
+  <h3>22. Roles and permissions</h3>
+  <p>Not everyone in a company may see or do everything. A fitter does not need to see colleagues' salaries. A salesperson may make a quotation, but perhaps not book payments. In ERPNext you arrange that with <strong>roles</strong>. A role is a package of permissions that belongs to a task, such as Sales User, Projects User or Accounts User. You give a user one or more roles. For each role and each DocType it is recorded what that role may do: read, create, write, submit, cancel, delete, print, email and export. Figure 44 shows how this fits together.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/rollen-en-rechten.svg" alt="Three users with a role: Anne salesperson with Sales User, Bram project leader with Projects User, Carla bookkeeper with Accounts User. For each role a row with permissions on quotation, timesheet, sales invoice and payment: everything, read or none" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 44.</strong> Users, roles and permissions. You never give permissions to a person directly, but always through a role. When a new salesperson joins, you give him the Sales User role and he immediately has the right permissions.</figcaption></figure>
+  <p>You set the permissions per role with the <strong>Role Permissions Manager</strong>. Figure 45 shows an example for the Leave Application DocType. The Employee role may read, create and change a leave application, but not submit it. The HR User role may also submit, cancel and delete. That way an employee can request leave himself, and HR approves it.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/role-based-permissions-setting-up-permissions-leave-applicat.webp" alt="Role Permissions Manager with the Leave Application DocType and two rows: role Employee with among others Read, Write, Create, Print, Email, Report and Share ticked, and role HR User with also Delete, Submit, Cancel and Amend ticked" width="1600" height="943" loading="lazy"><figcaption><strong>Figure 45.</strong> The Role Permissions Manager. For each DocType and each role you tick what is allowed: Read, Write, Create, Submit, Cancel and more. Here for leave applications: the employee applies, HR submits. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>On the user record itself you tick which roles he has. Figure 46 shows a user who has almost all roles. That is handy in a demo, but in a real company you do not do that. You give someone exactly the roles he needs for his work, no more. That is called the principle of least privilege, and you know it from day 9.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/adding-users-imageb3b571.webp" alt="User screen of Johnson Chase, Roles and Permissions tab, with a long list of roles in three columns, such as Accounts Manager, Accounts User, Projects Manager, Projects User, Purchase User, Sales Manager, Sales User and Stock User, almost all ticked" width="1600" height="906" loading="lazy"><figcaption><strong>Figure 46.</strong> The roles of one user. In this demo almost everything is on. In practice a project leader gets, for example, only Projects User and Employee, and a bookkeeper Accounts User and Accounts Manager. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>23. Reports</h3>
+  <p>Entering data is only half the work. The other half is getting something out of it: overviews, totals and charts. You do that with <strong>reports</strong>. In ERPNext there are three kinds, as you see in figure 47.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/rapporten.svg" alt="Three cards: report view, any list as a table with filters, groups and totals; fixed reports such as general ledger, debtors, stock and project profit; dashboards with charts and counters on a workspace" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 47.</strong> Three kinds of reports. Reports read the data that is in the documents. They do not create or change anything themselves. That is why you can run them as often as you like.</figcaption></figure>
+  <p>The first kind is the <strong>report view</strong> of a list. You can turn any list into a table in which you choose columns, filter, group and add up totals yourself. That way a project leader can make his own overview of all timesheets of his project in the last month, without help from IT. The second kind are the <strong>fixed reports</strong> ERPNext comes with: the general ledger, the balance sheet, the profit and loss account, the open debtors, the stock per warehouse, the profitability per project and dozens more. The third kind are <strong>dashboards</strong>: charts and counters on a workspace, as at the top of figure 29.</p>
+  <p>A fixed report has filters at the top, such as a company, a period or an account. Figure 48 shows the General Ledger report with the filters at the top. You will learn more about the general ledger itself in part 5.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/general-ledger-nova-industries-general-ledger-filters.webp" alt="General Ledger report with at the top filters for company Nova Industries, period from 13 July to 13 August 2026 and account; below it a table with posting date, account, debit, credit, balance, document type and document number" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 48.</strong> The fixed General Ledger report. Framed in red is the filter on company; next to it the period and an account. Each row is an entry, followed by the document it comes from, such as a Sales Invoice. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>24. Print formats</h3>
+  <p>Many documents have to go out: a quotation to the client, a purchase order to the supplier, an invoice to the client. What such a document looks like on paper or as a PDF is determined by the <strong>print format</strong>. A print format is a template with places where the data of the document is filled in. The logo and the company details at the top are called the <strong>letter head</strong>. You see the principle in figure 49.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/printformaat.svg" alt="A document with fields goes via an arrow to a print format with a logo, the word quotation and places for client, address, date, the rows and the total; from there three arrows to PDF, email to the client and paper" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 49.</strong> From document to paper. The print format is a template with places for the data, between double curly brackets. You can print the same document with different print formats, for example a quotation with or without prices per row.</figcaption></figure>
+  <p>ERPNext comes with standard print formats. With the <strong>Print Format Builder</strong> you can make your own print format by dragging fields, without programming. If you want more, you can write a print format in HTML with the Jinja template language. Figure 50 shows a print preview of a sales order, and figure 51 the Print Format Builder.</p>
+  <div class="cu-fig-row">
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/print-format-builder-print-format-builder-1.webp" alt="Print preview of a sales order with at the top choices for the Standard print format, the English language and Letter Head, buttons Print, Settings, Customize, Full Page and PDF, and below it the Sales Order document with customer name, address, date and delivery date" width="1175" height="530" loading="lazy"><figcaption><strong>Figure 50.</strong> The print preview of a sales order (an older version of ERPNext). At the top you choose the print format, the language and the letter head. With PDF you turn it into a file. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/print-format-builder-print-format-builder-screen.webp" alt="The Print Format Builder with on the left a list of fields such as Posting Date, Employee, Department and Company, and on the right the page layout with boxes for Employee, Company, Start Date, End Date and Working Days" width="1170" height="588" loading="lazy"><figcaption><strong>Figure 51.</strong> The Print Format Builder. On the left are the fields of the DocType, on the right the page. You drag fields to where they need to go. This example is a salary slip. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  </div>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Naming series</h3>
+    <p>Every document gets a unique number. That number is made according to a <strong>naming series</strong>. A sales invoice gets, for example, ACC-SINV-2026-00011: ACC for Accounts, SINV for Sales Invoice, then the year, then a sequence number. A quotation gets SAL-QTN-2026-00001, a sales order SAL-ORD-2026-00006 and a payment ACC-PAY-2026-00006. You see these numbers in many screenshots in this lesson.</p>
+    <p>A company can make its own series, for example F2026-0001 for invoices. That matters, because under the tax rules invoice numbers must be consecutive, without gaps. Many companies also want the numbering in the new ERP to follow on from that of their old system. That is a typical question when setting up on day 18.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Permissions per document: user permissions</h3>
+    <p>Roles determine what someone may do with a DocType. Sometimes you want someone to see only certain documents. A project leader may, for example, only see the timesheets and tasks of his own projects, and an employee only his own leave applications. For that there are <strong>user permissions</strong>. You record that a user may only see documents linked to a certain value, for example to one employee or one project.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/role-based-permissions-setting-up-permissions-employee-user.webp" alt="User Permission screen for user bruce at example.com with Allow Employee and For Value HR-EMP-00004, and a ticked Apply To All Document Types box" width="1172" height="462" loading="lazy"><figcaption><strong>Figure 52.</strong> A user permission in an older version of ERPNext: user bruce@example.com may only see documents linked to employee HR-EMP-00004, and that applies to all DocTypes. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+    <p>Look at figure 52. For Bouwbedrijf Rijnmond, think of which three user permissions you would set for a site manager who works on two projects at the same time. Write down which DocTypes he then can and cannot see, and what happens when he moves to a third project.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-5" data-readable>
+  <h2><span class="cu-num">Part 5</span> The processes: sales, purchasing, projects and the general ledger</h2>
+  <p class="cu-time">About 80 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "name the documents of the sales chain and the purchasing chain in the right order",
+      "explain how a project in ERPNext brings costs and income together",
+      "explain which documents make entries in the general ledger and how debit and credit work",
+      "translate the work of a construction company into documents in ERPNext"
+    ],
+    "weten": [
+      "sales chain",
+      "purchasing chain",
+      "lead",
+      "opportunity",
+      "sales order",
+      "purchase order",
+      "project",
+      "activity costs",
+      "general ledger",
+      "instalment"
+    ],
+    "opdracht": "steps 3 and 6: walk through the sales chain and draw the path from quotation to payment",
+    "check": [
+      {
+        "vraag": "What is the difference between a lead and an opportunity?",
+        "keuzes": {
+          "a": "A lead is a permanent client, an opportunity is a supplier",
+          "b": "A lead is someone who might become a client; an opportunity is a concrete question with a subject",
+          "c": "There is no difference",
+          "d": "An opportunity only comes after the sales invoice"
+        },
+        "juist": "b",
+        "uitleg": "A lead is, for example, a business card from a trade fair. An opportunity is the concrete project you are going to make a quotation for."
+      },
+      {
+        "vraag": "An engineering firm only provides services. Which step of the sales chain does it usually skip?",
+        "keuzes": {
+          "a": "The quotation",
+          "b": "The sales invoice",
+          "c": "The delivery (Delivery Note)",
+          "d": "The payment"
+        },
+        "juist": "c",
+        "uitleg": "You use a delivery when goods go from the warehouse to the client. For services and instalments you invoice directly from the sales order."
+      },
+      {
+        "vraag": "A carpenter records 8 hours on the project. The cost rate is 45 euros, the billing rate 65 euros. What goes on the project as costs?",
+        "keuzes": {
+          "a": "360 euros",
+          "b": "520 euros",
+          "c": "160 euros",
+          "d": "880 euros"
+        },
+        "juist": "a",
+        "uitleg": "You calculate the costs with the cost rate: 8 times 45 euros is 360 euros. With the billing rate you calculate what you can invoice to the client: 520 euros."
+      },
+      {
+        "vraag": "You submit a sales invoice of 12,100 euros including VAT. What is booked on the debit side?",
+        "keuzes": {
+          "a": "Revenue 10,000 euros",
+          "b": "VAT payable 2,100 euros",
+          "c": "Bank 12,100 euros",
+          "d": "Debtors 12,100 euros"
+        },
+        "juist": "d",
+        "uitleg": "The client now owes you money, so debtors go up. Revenue and VAT are on the credit side. The bank only comes in with the payment."
+      }
+    ]
+  } -->
+
+  <h3>25. The sales chain at a glance</h3>
+  <p>Now that you know the basic concepts, you look at how the documents together form a process. The most important process in every company is the <strong>sales chain</strong>: from a client's first interest to the money in the bank. This is often called <em>order to cash</em> or <em>lead to cash</em>. In ERPNext the chain consists of seven documents. You see them in figure 53.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/verkoopketen.svg" alt="At the top lead, opportunity, quotation and a dotted customer; an arrow the client says yes to the second row with sales order, delivery, sales invoice and payment; a dotted arc from sales order to sales invoice for services or instalments" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 53.</strong> The sales chain in ERPNext, with the Dutch and the English names. You make each document from the previous one. For services and instalments you skip the delivery and invoice directly from the sales order.</figcaption></figure>
+  <p>In short: a <strong>lead</strong> is someone who is interested. When there is a concrete question, that becomes an <strong>opportunity</strong>. For the opportunity you make a <strong>quotation</strong>. If the client says yes, the quotation becomes a <strong>sales order</strong>; at that moment the lead also becomes a permanent <strong>customer</strong>. If goods go to the client, you book a <strong>delivery</strong>. Then you send a <strong>sales invoice</strong>, and when the client pays, you book a <strong>payment</strong>. Frappe draws the same chain in the documentation, as you see in figure 54.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/quotation-order-to-cash-quotation.webp" alt="Diagram from the documentation with at the top CRM: Lead, Opportunity, Quotation and Customer, and at the bottom Sales: Sales Order, Delivery Note, Sales Invoice and Payment, with a dotted line Continue from an accepted quotation and a dotted line Create a Sales Invoice directly" width="1600" height="760" loading="lazy"><figcaption><strong>Figure 54.</strong> The same process as Frappe draws it. The top row belongs to the CRM module, the bottom row to Selling. The dotted line at the bottom shows that you can also make a sales invoice directly from a sales order. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>You do not have to use every step. A small engineering firm without salespeople often simply starts at the quotation. A company that only provides services, such as advice or drawing work, skips the delivery. But the order always stays the same, and each document points back to the previous one. That means you can always go back from a payment to the invoice, the order and the quotation.</p>
+
+  <h3>26. Lead and opportunity</h3>
+  <p>A <strong>lead</strong> is a person or organisation that might become a client. For example someone who fills in a form on the website, a business card from a trade fair, or an architect who calls about a new project. In the lead you record who it is, how you got in touch (the source) and who in your company follows it up. An <strong>opportunity</strong> is a step further: there is a concrete question, with a subject and sometimes already an expected amount. You make an opportunity with the Create button from the lead, as on the right in figure 56.</p>
+  <div class="cu-fig-row">
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/lead-lead.webp" alt="Lead Innovative Chemicals Inc. in an older version of ERPNext with the contact's name, organisation, email address, job title, status Lead, lead owner and source Mass Mailing" width="1280" height="688" loading="lazy"><figcaption><strong>Figure 55.</strong> A lead (older version of ERPNext, made-up data). You see the contact, the organisation, the status and the source: here a mailing. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/opportunity-lead-to-opportunity.webp" alt="The same lead with the Create menu open and the options Customer, Opportunity and Quotation; Opportunity is framed in red; the status is Opportunity" width="1280" height="689" loading="lazy"><figcaption><strong>Figure 56.</strong> From the lead you make an Opportunity with Create. The lead then gets the status Opportunity, so you can see in the list how far everyone has got. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  </div>
+  <p>For a construction company, a lead is for example a housing association that sends an invitation to a tender. The opportunity is then the concrete project: "renovation of 48 homes Lindelaan". By keeping all leads and opportunities in the system, the managing director sees how much work might be coming, and how much of it is usually won.</p>
+
+  <h3>27. The quotation</h3>
+  <p>The <strong>quotation</strong> is the offer to the client: what you deliver, at what price and under what conditions. In ERPNext a quotation has the client, the date and the validity at the top. Below that is the table with rows: items or services, quantities and prices. At the bottom are the VAT, the total and the terms. You see a quotation in figure 57.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/quotation-quotation-details.webp" alt="Quotation for Northstar Retail with status Draft, date 23 July 2026, valid until 22 August 2026, company Nova Electronics Trading, and a table with three rows: laptops, laptop docks and an installation service, with quantities, prices and a total of 4,575 dollars" width="1440" height="900" loading="lazy"><figcaption><strong>Figure 57.</strong> A quotation as a draft. Valid Till is the date until which the quotation is valid. The table has three rows; the last one is a service (Device Setup). At the top right is the Submit button: only after submitting can you turn it into a sales order. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>At a construction company, the content of a quotation often comes from the cost estimate, which you saw on day 7 and day 13. The cost estimate itself is usually made in an estimating program; the ERP gets the result: one or more rows with the contract sum, and possibly the provisional sums. How you link those two is a typical question for a consultant. Today you only need to recognise it.</p>
+
+  <h3>28. Sales order and delivery</h3>
+  <p>If the client says yes, you make a <strong>sales order</strong> from the quotation. That is the confirmed order. At a construction company, that is the moment the contract has been signed. The sales order is the anchor point of the rest of the chain: from the order you make the deliveries, the invoices, possibly purchase orders for material that has to be ordered specially for this client, and a project. You see all those options in the Create menu in figure 58.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-order-sales-order-create-actions.webp" alt="Sales order for Northstar Retail with label To Deliver and Bill and the Create menu open with the options Pick List, Delivery Note, Work Order, Production Plan, Sales Invoice, Material Request, Request for Raw Materials, Purchase Order, Project, Payment Request and Payment" width="1055" height="780" loading="lazy"><figcaption><strong>Figure 58.</strong> A submitted sales order with the label To Deliver and Bill (still to be delivered and invoiced). The Create menu shows what can follow an order: a Delivery Note, a Sales Invoice, a Purchase Order, a project and more. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>You use a <strong>delivery</strong> (Delivery Note) when goods go from your warehouse to the client. A builders' merchant uses this every day. A contractor uses it less: his "delivery" is a building, and you invoice that in instalments. An engineering firm almost never uses it. That is why you can skip the delivery in ERPNext, as the bottom dotted line in figure 53 shows.</p>
+
+  <h3>29. Sales invoice and payment</h3>
+  <p>The <strong>sales invoice</strong> is the bill to the client. It takes over the client, the rows and the prices from the sales order. At the bottom ERPNext calculates the VAT and the total. Only when you submit the invoice is it booked in the bookkeeping: the client now owes you money. Figure 59 shows the bottom part of an invoice with the tax and the grand total.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-06-taxes-and-totals.webp" alt="Sales invoice for Northstar Retail, bottom part, with a Sales Taxes and Charges table with one row of tax on the net total, and below it the Grand Total of 1,944.17 dollars framed in red" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 59.</strong> The bottom part of a sales invoice. The Sales Taxes and Charges table contains the tax; in the Netherlands that is the btw (VAT), usually 21 per cent. Below it the Grand Total. This example comes from a demo with American tax. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>When the client pays, you book a <strong>payment</strong> (Payment Entry). You make it from the invoice with Create and then Payment, as on the left in figure 60. The payment shows the client, the amount, the date and the bank account the money came in on. The payment is linked to the invoice, so ERPNext knows it has been paid. In practice payments often come in automatically via a link with the bank; then you only have to match them to the right invoice.</p>
+  <div class="cu-fig-row">
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-08-create-payment.webp" alt="Sales invoice for Northstar Retail with label Overdue and the Create menu open; the option Payment is framed in red, below it Return / Credit Note, Delivery Note, Payment Request and Dunning" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 60.</strong> An invoice with the Overdue label: the payment term has passed. Via Create and then Payment you make the payment. Under Dunning you find the reminder letter. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/payment-entry-payments-04-payment-entry-party-amount.webp" alt="Submitted payment ACC-PAY-2026-00006 with payment type Receive, date 31 July 2026, party Northstar Retail and paid amount 600 dollars" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 61.</strong> The payment itself (Payment Entry), submitted. Payment Type Receive means money received; for a payment to a supplier it says Pay. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  </div>
+  <p>In the list of sales invoices you see at a glance how things stand. Each invoice has a status: Draft, Unpaid, Overdue, Partly Paid or Paid. You see that in figure 62. For a construction company this is one of the most important lists: money that comes in late means the company finds it harder to pay its own suppliers and people.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/sales-invoice-01-sales-invoice-list.webp" alt="List of eleven sales invoices with columns customer name, status, posting date, due date, total amount and ID; statuses Draft, Unpaid, Overdue and Paid in different colours" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 62.</strong> The list of sales invoices. The colours of the status stand out straight away: red for Overdue, orange for Unpaid, green for Paid. With a filter on status you make a list of everything that is late in two clicks. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>30. The purchasing chain</h3>
+  <p>What you sell, you often have to buy first. The <strong>purchasing chain</strong> (<em>procure to pay</em>) is the mirror image of the sales chain. You see it in figure 63.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/inkoopketen.svg" alt="Five documents in a row: material request, purchase order, receipt, purchase invoice and payment, with English names; above the first two, dotted, the optional steps request for quotation and supplier quotation" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 63.</strong> The purchasing chain in ERPNext. It starts with the question of what is needed and ends with paying the supplier. At the top are two optional steps to ask suppliers for prices first.</figcaption></figure>
+  <p>It starts with a <strong>material request</strong>: someone in the company reports that something is needed. For example the site manager who needs two hundred bags of mortar next week. If the buyer wants to compare prices first, he sends a <strong>request for quotation</strong> to a few suppliers and records their answers as a <strong>supplier quotation</strong>. Then he places a <strong>purchase order</strong>: the order with the chosen supplier. Figure 64 shows a material request.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/material-request-buying-material-request-overview.webp" alt="Material request Purchase Request for USB-C Power Adapter with status Ordered; framed in red the purpose Purchase, the required date 5 November 2026 and the warehouse Receiving Warehouse; in the table one row with 200 units" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 64.</strong> A material request. Framed in red: the purpose (Purchase), when it is needed (Required By) and which warehouse it must go to. The Ordered status shows that a purchase order has already been made from it. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>When the goods arrive, the warehouse books a <strong>receipt</strong> (Purchase Receipt). With that, the stock goes up. Then the supplier's bill arrives: you record it as a <strong>purchase invoice</strong>, with the supplier's invoice number and due date. Finally you pay, with a <strong>payment</strong> (Payment Entry) of the type Pay. Figure 65 shows that from a purchase order you make the next steps directly with Create.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/purchase-order-buying-purchase-order-create-menu.webp" alt="Submitted purchase order for Keystone Cables with label To Receive and Bill, one row of 200 units for 3,600 dollars, and the Create menu open with the options Purchase Receipt, Purchase Invoice, Payment and Payment Request" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 65.</strong> From a purchase order you make the Purchase Receipt, the Purchase Invoice or the Payment. Everything is taken over: the supplier, the items, the quantities and the prices. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>A good ERP system checks that everything matches. Does an invoice arrive for three hundred bags of mortar, while two hundred were ordered and received? Then that stands out. On day 13 you learnt this as the <strong>three-way match</strong>: order, receipt and invoice must match each other before you pay. Figure 66 shows a purchase invoice with the supplier's invoice number and invoice date.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/purchase-invoice-purchase-payables-02-supplier-bill-and-date.webp" alt="Purchase invoice from Apex Devices with status Unpaid; framed in red the supplier, the due date 30 August 2026, the supplier's invoice number APX-DEMO-20260731 and the supplier's invoice date; below it two rows with items" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 66.</strong> A purchase invoice. Framed in red: the supplier, the Due Date, and the number and date of the invoice as the supplier sent it. That way you can find the paper or PDF invoice again later. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>31. Projects and tasks</h3>
+  <p>For construction companies and engineering firms, the <strong>Projects</strong> module is the heart of the system. A <strong>project</strong> in ERPNext is master data to which everything belonging to one commission is linked: the sales order, the invoices, the purchasing, the hours and the tasks. That lets you see per project what it earns and what it costs. You see that in figure 67.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/project-in-het-midden.svg" alt="A project De Linde, 12 houses, in the middle. On the left four kinds of costs: timesheets, purchase invoices, expense claims and material from stock. On the right three kinds of income: sales order, sales invoices and payments. Below the project the margin, income minus costs, and a row of tasks: foundations, shell, roof, finishing and handover" width="1200" height="650" loading="lazy"><figcaption><strong>Figure 67.</strong> The project as the centre. All costs and income linked to the project count towards the margin. At the bottom are the tasks into which the work is divided.</figcaption></figure>
+  <p>In the project form you record which client the project is for, which sales order it belongs to, when it starts and ends and how progress is calculated. Figure 68 shows a project linked to a client and a sales order. You can add project members as users. With a setting you can also have the system automatically ask for a progress report every week.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-imagebf5e91.webp" alt="Project Mobile Manufacturing PROJ-0004, not yet saved, with customer Reliance Industries, sales order SAL-ORD-2026-00006, a table of users and a notes field with the text that the project was made for the client's sales order" width="1024" height="630" loading="lazy"><figcaption><strong>Figure 68.</strong> A project with the links to the Customer and the Sales Order. Under Users are the people who may see the project. The notes say what the project is about. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>You divide the work in a project into <strong>tasks</strong>. Each task has a subject, a status, an expected start and end date, the expected number of hours and a progress percentage. Tasks can depend on each other: the shell can only start once the foundations are finished. You see a task on the left in figure 69. On the right, figure 70 shows the tasks of a project as a <strong>Gantt chart</strong>, the bar schedule you learnt to read on day 7.</p>
+  <div class="cu-fig-row">
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/tasks-image825fe3.webp" alt="Task Design in project Mobile Manufacturing with status Open, priority Low, expected start and end date, 4 expected hours and 20 per cent progress" width="1024" height="617" loading="lazy"><figcaption><strong>Figure 69.</strong> A task with under Timeline the planned start and end date, the Expected Time and the % Progress. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/tasks-imagedbb600.webp" alt="Gantt view of tasks in project Mobile Manufacturing with coloured bars for Research, Design, Proposal, Order Placement, Raw material Gathering and Prototyping over a timeline in January, with an arrow for a dependency" width="1024" height="443" loading="lazy"><figcaption><strong>Figure 70.</strong> The same tasks as a Gantt chart. Each bar is a task, with the progress percentage after it. The arrow shows that one task is waiting for another. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  </div>
+  <p>Note: the project planning in ERPNext is simple. For a large construction schedule with hundreds of activities, companies usually use a separate scheduling program. The ERP then only holds the main tasks, on which hours and costs are recorded. That too is a choice you make with the client during setup.</p>
+
+  <h3>32. Timesheets and project costs</h3>
+  <p>At an engineering firm, hours are the most important thing the company sells. At a construction company, the hours of its own people are a large cost item. In ERPNext employees record their hours on a <strong>timesheet</strong>. Each row shows the type of activity, the project, possibly the task, the number of hours and whether the hours may be invoiced to the client. What happens to those hours next is shown in figure 71.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/uren-naar-geld.svg" alt="An employee, a carpenter, fills in a timesheet with activity construction, project De Linde, task shell, 8 hours and billable yes. Arrows to costs on the project, 8 hours times cost rate 45 euros is 360 euros, and to be invoiced to the client, 8 hours times billing rate 65 euros is 520 euros" width="1200" height="510" loading="lazy"><figcaption><strong>Figure 71.</strong> From timesheet to money. The same eight hours count twice: as costs for the project, at the cost rate, and as an amount you can invoice to the client, at the billing rate. The rates are examples.</figcaption></figure>
+  <p>The rates come from the <strong>activity costs</strong> (Activity Cost): for each type of activity and each employee you record a cost rate and a billing rate per hour. The cost rate is what an hour of that employee costs the company; on day 13 you learnt to calculate that as the hourly cost rate. The billing rate is what the client pays per hour. Figure 72 shows a timesheet with one row.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/timesheets-screenshot-202026-01-09-20at-2012-53-27-e2-80-afp.webp" alt="Timesheet of John Doe with status Draft, company, customer, project Raincoat Manufacturing, employee HR-EMP-00003, start and end date 9 January 2026, and a Time Sheets table with one row: activity Planning, start time, 4 hours, project Raincoat Manufacturing" width="918" height="768" loading="lazy"><figcaption><strong>Figure 72.</strong> A timesheet as a draft. The Time Sheets table has one row: four hours of Planning on the Raincoat Manufacturing project. After submitting, these hours count towards the costs of the project. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <p>ERPNext adds up all costs and income linked to a project in the project's <strong>Costing and Billing</strong> block. You see that in figure 73: the estimated costs, the costs of hours, expense claims and purchasing, the income from sales orders and invoices. From that the system calculates the margin. For a managing director, this is the answer to the question from figure 4: what are we earning on this project?</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/project-costing-screenshot-202026-01-09-20at-2012-49-27-e2-8.webp" alt="Project Handbag Manufacturing, Costing and Billing block, with estimated costs 30,000, costs via timesheets, expense claims 10,000, purchase costs, sales amount via sales order 60,000, billable amount via timesheets 5,000 and billed amount via sales invoices" width="1024" height="592" loading="lazy"><figcaption><strong>Figure 73.</strong> The Costing and Billing block of a project (amounts in Indian rupees). On the left the costs, each with its source: via timesheets, via expense claims, via purchase invoices, via stock. On the right the income: via sales orders and via sales invoices. Under Margin is the profit. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+
+  <h3>33. The general ledger</h3>
+  <p>Everything that costs or earns money ends up in the <strong>general ledger</strong> in the end. On day 13 you learnt what that is: the company's central accounts, with an account for every kind of asset, liability, income and cost. In an ERP system you almost never type anything into the general ledger yourself. The entries arise by themselves from the documents you submit. But not every document makes an entry. Figure 74 shows which ones do.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/keten-en-grootboek.svg" alt="Five documents: quotation and sales order without an entry, delivery with stock down and cost of goods up, sales invoice with debtors up and revenue and VAT, payment with bank up and debtors down; arrows to a general ledger bar" width="1200" height="590" loading="lazy"><figcaption><strong>Figure 74.</strong> Which documents in the sales chain make entries in the general ledger. A quotation and a sales order are agreements, not money; they book nothing. The delivery, the invoice and the payment do. The purchasing chain works the same way: the receipt, the purchase invoice and the payment make entries.</figcaption></figure>
+  <p>Every entry follows the rules of <strong>double-entry bookkeeping</strong>. Every amount appears twice in the general ledger: once on the <strong>debit side</strong> of one account and once on the <strong>credit side</strong> of another. Debit and credit always add up to the same amount. Figure 75 shows what ERPNext books for an invoice of 12,100 euros including VAT, and for its payment.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/debet-en-credit.svg" alt="T-accounts. Step 1, the sales invoice: debtors debit 12,100, revenue credit 10,000, VAT payable credit 2,100. Step 2, the client pays: bank debit 12,100, debtors credit 12,100. A box: debit equals credit, always; after the payment debtors is back at zero" width="1200" height="570" loading="lazy"><figcaption><strong>Figure 75.</strong> Double-entry bookkeeping with T-accounts. With the invoice, debtors go up (the client owes us money), revenue goes up and the VAT payable goes up. With the payment, the bank goes up and debtors go back down. Debit and credit are always the same size.</figcaption></figure>
+  <p>The accounts are in the <strong>chart of accounts</strong>. That is a tree with five main groups: assets, liabilities, equity, income and expenses. The first three together form the <strong>balance sheet</strong>: what the company has and what it owes. The last two form the <strong>profit and loss account</strong>: what the company has earned and spent this year. You see an example in figure 76.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/rekeningschema.svg" alt="A tree: chart of accounts with five groups. Assets with bank, debtors, stock and tools and plant; liabilities with creditors, VAT payable and loan; equity with share capital and retained earnings; income with contract revenue and extra work revenue; expenses with material purchases, subcontractors and wages" width="1200" height="670" loading="lazy"><figcaption><strong>Figure 76.</strong> A simplified chart of accounts for a construction company. A real one has dozens to hundreds of accounts. In the Netherlands many companies use a standard classification, and accountants want the new ERP to follow it.</figcaption></figure>
+  <p>In ERPNext you see the chart of accounts as a tree, and the general ledger as a report. On the left, figure 77 shows the chart of accounts of a demo company, with the five main groups and their balances. On the right, figure 78 shows the entries in the General Ledger report. Each row has a date, an account, an amount debit or credit, and the document the entry comes from.</p>
+  <div class="cu-fig-row">
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/chart-of-accounts-chart-of-accounts-tree773763.webp" alt="Tree view Chart of Accounts of Nova Industries Demo with five groups: Application of Funds (Assets), Source of Funds (Liabilities), Equity, Income and Expenses, each with a debit or credit balance" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 77.</strong> The chart of accounts as a tree. The five groups are called Assets, Liabilities, Equity, Income and Expenses. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/general-ledger-nova-industries-general-ledger-voucher-postin.webp" alt="General Ledger report with a table of entries framed in red: for each row date, account such as Debtors, Sales, Stock In Hand and Cost of Goods Sold, debit, credit, balance, document type Sales Invoice or Journal Entry and the document number; at the bottom totals showing debit and credit equal" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 78.</strong> The entries in the general ledger. One sales invoice has several rows: Debtors, Sales, Stock In Hand and Cost of Goods Sold. At the bottom, debit and credit add up to the same amount. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+  </div>
+
+  <h3>34. How ERPNext fits construction</h3>
+  <p>You have now seen all the building blocks. How do they fit a construction company or engineering firm? In figure 79 you see on the left what happens in such a company, and on the right where you keep track of it in ERPNext. It is not a ready-made recipe; every company sets it up slightly differently. But it gives you a map for the conversation with a client.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/bouw-in-erpnext.svg" alt="Two columns with arrows. A construction project becomes a project with tasks; the cost estimate and the price a quotation; the order with contract sum a sales order; instalments sales invoices per instalment; ordering material a material request and purchase order; subcontractors suppliers and purchase invoices; hours on the building site timesheets on the project; extra work an extra quotation and sales order" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 79.</strong> The work of a construction company translated into ERPNext. Almost everything is linked to the project. That lets you follow the costs, the income and the margin per project, and that is exactly what a construction company wants to know.</figcaption></figure>
+  <p>Three things stand out. First, the <strong>project administration</strong>: every building is a project, and all hours, purchases, subcontractors and invoices are linked to that project. Second, the <strong>hours</strong>: the people on the building site and in the office record their hours on the project and the task, so the cost review comes about by itself. Third, the <strong>instalments</strong>: a contractor does not invoice the contract sum in one go, but in parts, when a milestone has been reached. You see an example in figure 80.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/termijnschema.svg" alt="A bar with a contract sum of 2.4 million euros divided into six instalments: 10 per cent order, 20 per cent foundations, 30 per cent shell, 25 per cent weathertight, 10 per cent finishing and 5 per cent handover" width="1200" height="440" loading="lazy"><figcaption><strong>Figure 80.</strong> A payment schedule. Each instalment becomes a separate sales invoice, linked to the sales order and the project, as soon as the milestone has been reached. That way the system always shows what has already been invoiced and what is still to come.</figcaption></figure>
+  <p>Extra work is a fourth point that keeps coming back in construction. The client wants something extra, such as different window frames. That becomes a separate quotation and, after approval, an extra sales order or an extra row on the project. If extra work is not in the system, it is often forgotten when invoicing. That is one of the places where a well set-up ERP earns money straight away.</p>
+  <div class="cu-tip"><strong>Tip</strong> A construction company does not talk in DocTypes, but in projects, instalments, extra work and cost reviews. Learn the client's words and translate them into ERPNext yourself. Then the client feels understood, and does not have to learn a new language.</div>
+
+  <h3>35. Looking ahead: on day 18 you set it up yourself</h3>
+  <p>Today you got acquainted. You know what an ERP system is and why companies use it. You know the difference between closed and open source, and between cloud, partner and own server. You know what Frappe and the Frappe Framework are, and that ERPNext is open source under GPL-3.0. You know the modules, the basic concepts and the most important processes. You have not set anything up yet, and that is the intention. Figure 81 shows how things continue.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/erp-en-erpnext/route-vooruit.svg" alt="A route from day 13 how a construction company runs, via day 14 getting to know ERP and ERPNext, day 15 the OpenAEC apps and the SuperCloud and day 17 getting to know the client, to day 18 setting up ERPNext" width="1200" height="320" loading="lazy"><figcaption><strong>Figure 81.</strong> The route of the training around ERPNext. Tomorrow you will see how ERPNext works together with the OpenAEC apps. On day 17 you get to know a client, and on day 18 you set up ERPNext for a company.</figcaption></figure>
+  <p>On day 18 you set up a company in ERPNext: the company itself, the chart of accounts, the VAT, the naming series, the users and roles, and the first master data. You also transfer data from an old administration. Everything you learnt today comes back then. The better you know today's concepts, the easier that will be. So take the assignment below seriously: if you have clicked through ERPNext yourself today, you will be much stronger on day 18.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Cost centres and budgets</h3>
+    <p>Besides projects, ERPNext has <strong>cost centres</strong> (Cost Centers). A cost centre is a part of the company whose costs and income you want to see separately, such as a branch, a department or a business unit (for example housing versus maintenance). Every entry in the general ledger gets a cost centre. That way you can make a profit and loss account per branch.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/budget-budget-scope-and-period.webp" alt="Budget BUDGET-00000001 as a draft, with framed in red Budget Against Cost Center, cost centre Main, account Marketing Expenses, and the fiscal years 2026; on the right an annual budget of 120,000 divided over twelve months of 10,000" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 82.</strong> A budget in ERPNext: for one cost centre and one expense account an amount per year, here divided over twelve months. You can also make a budget per project. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+    <p>You can put a <strong>budget</strong> on a cost centre or a project, as in figure 82. You then set what happens if someone wants to spend more than the budget: nothing, a warning, or the system blocks the purchase order. For a construction company that is interesting: the budget per project comes from the cost estimate, and the system warns the project leader when purchasing goes over it.</p>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Follow one invoice through the whole system</h3>
+    <p>In a trial environment or in the documentation, choose one submitted sales invoice. Open the general ledger and filter on the number of that invoice. Write down which rows there are, with account, debit and credit, and check that debit and credit add up to the same amount. Then use the invoice's Connections tab to go back to the sales order and the quotation, and forward to the payment. Draw the result: one invoice in the middle, with all documents and entries around it.</p>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/erpnext/general-ledger-nova-industries-general-ledger-source-sales-i.webp" alt="Sales invoice from Grant Plastics Ltd. with status Unpaid and three rows: backpack, headphones and camera, total 67,000 dollars; the top part with the title and the Create button is framed in red" width="1600" height="1000" loading="lazy"><figcaption><strong>Figure 83.</strong> The source document behind a row in the general ledger: a sales invoice with three rows. From the general ledger you click on the document number and you end up here. That way you can trace every entry back to its origin. Source: ERPNext documentation (docs.frappe.io).</figcaption></figure>
+    <p>Finally, think about this: what do you have to do if the client says one row on the invoice is wrong, while the invoice has already been submitted and partly paid? Describe the steps with the concepts from this lesson: cancel, amend, credit note and payment.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Assignment</span> Getting to know ERPNext</h2>
+  <p class="cu-time">About 2 hours</p>
+  <div class="cu-task"><strong>Do it yourself</strong>
+    <p>Today you explore ERPNext yourself. You do not set anything up for a real company yet; you look around, look things up and draw. Work in a document of your own, for example in Open Office Studio or a word processor. Take a screenshot at each step and put it in your document. Your supervisor wants to see it.</p>
+    <ol>
+      <li><strong>Choose your environment.</strong> Go to <a href="https://frappe.io/erpnext">frappe.io/erpnext</a> and use the Start free trial button to start a free trial environment. You create the account yourself, with your own email address. When setting it up, choose a made-up company and do not enter any real client data. If a trial environment does not work, or you would rather not, use the public documentation at <a href="https://docs.frappe.io/erpnext">docs.frappe.io/erpnext</a>. Write down which choice you made.</li>
+      <li><strong>Take a tour of the screen.</strong> In your trial environment, open three workspaces, for example Selling, Projects and Accounting. On a document, find the nine parts from figure 30. If you work with the documentation, use the screenshots in the Selling and Projects chapters.</li>
+      <li><strong>Walk through the sales chain.</strong> In the trial environment, make a made-up client, an item (a service, without stock), a quotation, a sales order and a sales invoice, each time with the Create button from the previous document. Submit each document. If you work with the documentation, read the pages on Quotation, Sales Order and Sales Invoice. For each step, write down: the Dutch and English name, what the document does, which button you used and which status the document got.</li>
+      <li><strong>Look up five DocTypes and describe them.</strong> Choose Customer, Item, Sales Invoice, Timesheet and Project. Look them up via the search bar (type "DocType") or in the documentation. For each DocType, write down: is it master data or a transaction, is it submittable, name five fields, which fields are mandatory, and which other DocTypes does it point to with a link?</li>
+      <li><strong>Look at ERPNext on GitHub.</strong> Go to <a href="https://github.com/frappe/erpnext">github.com/frappe/erpnext</a>. Write down: the licence, the newest release with version number and date, the number of open issues, and when the last change to the code was made. Open one issue you understand and summarise it in two sentences: what is the problem and what is the response?</li>
+      <li><strong>Draw the path from quotation to payment.</strong> On paper or in a drawing program, draw a diagram from a quotation to the payment, for a construction project with three instalments. Use the ERPNext names in Dutch and English. For each document note whether it makes an entry in the general ledger, and if so, what is booked. Also draw where the project comes into the picture.</li>
+      <li><strong>Explain it to a managing director.</strong> In five to eight sentences, write for the managing director of Bouwbedrijf Rijnmond why one ERP system is better than his spreadsheet, his time app and his bookkeeping package separately. Do not use jargon without explaining it and give at least one example from his own company.</li>
+    </ol>
+  </div>
+  <div class="cu-check" data-check="consultant-erp-en-erpnext">
+    <label><input type="checkbox"><span>I have started a trial environment or opened the documentation, and written down which one I use.</span></label>
+    <label><input type="checkbox"><span>I have looked at three workspaces and found the nine parts of a document screen.</span></label>
+    <label><input type="checkbox"><span>I have walked through the sales chain from quotation to sales invoice, with name, button and status for each step.</span></label>
+    <label><input type="checkbox"><span>I have described five DocTypes: master data or transaction, submittable, fields, mandatory fields and links.</span></label>
+    <label><input type="checkbox"><span>I have looked up the licence, the newest release, the number of open issues and the last change on GitHub.</span></label>
+    <label><input type="checkbox"><span>I have read one issue and summarised it in two sentences.</span></label>
+    <label><input type="checkbox"><span>I have drawn a diagram from quotation to payment with three instalments, with the ERPNext names and the entries.</span></label>
+    <label><input type="checkbox"><span>I have written the explanation for the managing director, with an example from his company.</span></label>
+    <label><input type="checkbox"><span>I have saved my document with screenshots for my supervisor.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Extra assignment: the purchasing chain and a project</h3>
+    <p>In your trial environment, make a project "De Linde, 12 houses" for your made-up client. Make a supplier and an item with stock, for example "bag of mortar 25 kg". Go through the purchasing chain: material request, purchase order, receipt and purchase invoice, and link them to the project. Then record two timesheets on the project, with an activity and a cost rate. Open the project and look at the Costing and Billing block. Does it match what you expected? Explain in a few sentences which amounts you see and where they come from.</p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Terms</span> Glossary</h2>
+  <dl class="cu-terms">
+    <dt>ERP system</dt><dd>Enterprise Resource Planning: software in which a company keeps track of all its business operations, in one shared database.</dd>
+    <dt>Database</dt><dd>An ordered collection of data that a program can search and update quickly. In an ERP all departments share one database.</dd>
+    <dt>Process</dt><dd>A fixed series of steps that keeps coming back, such as from quotation to payment.</dd>
+    <dt>MRP</dt><dd>Material Requirements Planning: the forerunner of ERP, for planning material in factories.</dd>
+    <dt>Open source</dt><dd>Software whose source code is public and which anyone may use, change and distribute according to the licence.</dd>
+    <dt>Licence</dt><dd>The rules for using software. With closed software usually a fee per user; with open source a free licence.</dd>
+    <dt>GPL-3.0</dt><dd>The open source licence of ERPNext. You may use and change the software freely; anyone who distributes a changed version must make it open too.</dd>
+    <dt>Lock-in</dt><dd>Being stuck with a supplier, because switching is too difficult or too expensive.</dd>
+    <dt>SaaS</dt><dd>Software as a Service: software you rent and use via the browser, while the maker manages the server.</dd>
+    <dt>On-premise</dt><dd>Software on a company's own server in its own office.</dd>
+    <dt>Frappe</dt><dd>The software company from India that makes ERPNext and the Frappe Framework.</dd>
+    <dt>Frappe Framework</dt><dd>The construction kit in Python and JavaScript on which ERPNext and other apps run, with DocTypes, permissions, reports and a REST API.</dd>
+    <dt>ERPNext</dt><dd>Open source ERP system from Frappe, under GPL-3.0, with the source code on GitHub.</dd>
+    <dt>Module</dt><dd>Part of ERPNext for one topic, such as Accounting, Selling, Buying, Stock or Projects.</dd>
+    <dt>Workspace</dt><dd>Home page for one topic, with shortcuts, lists, reports and charts.</dd>
+    <dt>DocType</dt><dd>The template for a kind of document: which fields there are, what may go in them and who may see it.</dd>
+    <dt>Document</dt><dd>One filled-in copy of a DocType, such as one client or one invoice.</dd>
+    <dt>Field</dt><dd>One item of data in a document, with a type, such as text, number, currency, date or link.</dd>
+    <dt>Link</dt><dd>A field that refers to another document, such as the client on an invoice.</dd>
+    <dt>Child table</dt><dd>A table with rows that belongs to a document, such as the items on a quotation.</dd>
+    <dt>Data model</dt><dd>The whole of DocTypes and the links between them.</dd>
+    <dt>List view</dt><dd>All documents of one DocType one below the other, with filters and sorting.</dd>
+    <dt>Form</dt><dd>One document with all its fields, spread over tabs.</dd>
+    <dt>Master data</dt><dd>Fixed data that exists for a long time: clients, suppliers, items, employees, projects, accounts.</dd>
+    <dt>Transaction</dt><dd>An event with a date, such as a quotation, invoice, timesheet or payment.</dd>
+    <dt>Draft</dt><dd>A document that may still be changed and has no effects yet.</dd>
+    <dt>Submit</dt><dd>Fixing a document. Only then are entries made in the bookkeeping or stock.</dd>
+    <dt>Cancel and amend</dt><dd>Undoing a submitted document, and then making a new version of it with -1 after the number.</dd>
+    <dt>Role</dt><dd>A package of permissions that belongs to a task, such as Sales User or Accounts User.</dd>
+    <dt>User Permission</dt><dd>A restriction so that a user only sees documents that belong to a certain value, such as his own project.</dd>
+    <dt>Report</dt><dd>An overview that reads data from documents, such as the general ledger or the profit per project.</dd>
+    <dt>Print format</dt><dd>A template that determines what a document looks like on paper or as a PDF. The letter head is the logo with the company details.</dd>
+    <dt>Naming series</dt><dd>The rule by which document numbers are made, such as ACC-SINV-2026-00011.</dd>
+    <dt>Lead</dt><dd>A person or organisation that might become a client.</dd>
+    <dt>Opportunity</dt><dd>A concrete question from a possible client.</dd>
+    <dt>Quotation</dt><dd>An offer to the client with price and conditions.</dd>
+    <dt>Sales Order</dt><dd>The client's confirmed order.</dd>
+    <dt>Delivery Note</dt><dd>A document for goods going to the client; the stock goes down.</dd>
+    <dt>Sales Invoice</dt><dd>The bill to the client.</dd>
+    <dt>Payment Entry</dt><dd>Money coming in (Receive) or going out (Pay).</dd>
+    <dt>Material Request</dt><dd>A report that something is needed, the start of the purchasing chain.</dd>
+    <dt>Purchase Order</dt><dd>An order with a supplier.</dd>
+    <dt>Purchase Receipt</dt><dd>A document for goods coming in; the stock goes up.</dd>
+    <dt>Purchase Invoice</dt><dd>A supplier's bill.</dd>
+    <dt>Project</dt><dd>Master data to which all documents of one commission are linked, with tasks, hours, costs and income.</dd>
+    <dt>Task</dt><dd>A part of the work in a project, with a schedule and progress.</dd>
+    <dt>Timesheet</dt><dd>A document on which an employee records his hours per activity, project and task.</dd>
+    <dt>Activity Cost</dt><dd>The cost rate and the billing rate per hour, per type of activity and per employee.</dd>
+    <dt>General Ledger</dt><dd>The central bookkeeping with all entries on all accounts.</dd>
+    <dt>Chart of Accounts</dt><dd>The tree with all accounts, in five groups: assets, liabilities, equity, income and expenses.</dd>
+    <dt>Debit and credit</dt><dd>The two sides of an entry in double-entry bookkeeping. They always add up to the same amount.</dd>
+    <dt>Cost Center</dt><dd>A part of the company whose costs and income you follow separately.</dd>
+    <dt>Instalment</dt><dd>Part of the contract sum that is invoiced when a milestone has been reached.</dd>
+    <dt>bench</dt><dd>The tool with which you install and update Frappe apps and make backups.</dd>
+  </dl>
+</article>
+<!--examen-->
+<fieldset class="pq-q" data-answer="c">
+  <legend>1. What is the most important feature of an ERP system?</legend>
+  <label><input type="radio" name="erp-en-erpnext-1" value="a"><span>It makes drawings and checks structures.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-1" value="b"><span>It always runs on the company's own server in the office.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-1" value="c"><span>All departments work in one shared database.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-1" value="d"><span>Each department gets its own separate administration.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>2. What does the R in ERP stand for?</legend>
+  <label><input type="radio" name="erp-en-erpnext-2" value="a"><span>Resource: the company's resources, such as money, people and material.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-2" value="b"><span>Report: the reports the system makes.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-2" value="c"><span>Registration: registering clients.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-2" value="d"><span>Relation: the relationship with the client.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>3. How does an ERP system deal with a client's address?</legend>
+  <label><input type="radio" name="erp-en-erpnext-3" value="a"><span>You type the address again in every document, so that it is always up to date.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-3" value="b"><span>The address is only on the invoice and nowhere else.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-3" value="c"><span>Each department keeps its own address list.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-3" value="d"><span>You enter it once on the client, and documents fetch it from there.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>4. Which statement about open source software is correct?</legend>
+  <label><input type="radio" name="erp-en-erpnext-4" value="a"><span>Open source costs nothing at all, not even hosting or setup.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-4" value="b"><span>The source code is public and you may use and change it according to the licence.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-4" value="c"><span>Only the maker may change the software.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-4" value="d"><span>You pay per user per year for the right to use the software.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>5. Which licence is ERPNext under?</legend>
+  <label><input type="radio" name="erp-en-erpnext-5" value="a"><span>GPL-3.0</span></label>
+  <label><input type="radio" name="erp-en-erpnext-5" value="b"><span>A closed licence per user</span></label>
+  <label><input type="radio" name="erp-en-erpnext-5" value="c"><span>A licence that only applies to companies in India</span></label>
+  <label><input type="radio" name="erp-en-erpnext-5" value="d"><span>ERPNext has no licence</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>6. What is the Frappe Framework?</legend>
+  <label><input type="radio" name="erp-en-erpnext-6" value="a"><span>The accounting module of ERPNext.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-6" value="b"><span>A hosting company that rents out servers.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-6" value="c"><span>The construction kit in Python and JavaScript on which ERPNext and other apps run.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-6" value="d"><span>A manual for setting up ERPNext.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>7. What is a DocType in ERPNext?</legend>
+  <label><input type="radio" name="erp-en-erpnext-7" value="a"><span>A PDF file you send to a client.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-7" value="b"><span>The template for a kind of document, with the fields it contains.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-7" value="c"><span>A role that determines what a user may do.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-7" value="d"><span>One filled-in invoice.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>8. Which of these is master data?</legend>
+  <label><input type="radio" name="erp-en-erpnext-8" value="a"><span>A sales invoice</span></label>
+  <label><input type="radio" name="erp-en-erpnext-8" value="b"><span>A payment</span></label>
+  <label><input type="radio" name="erp-en-erpnext-8" value="c"><span>A timesheet</span></label>
+  <label><input type="radio" name="erp-en-erpnext-8" value="d"><span>A supplier</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>9. What happens when you submit a sales invoice?</legend>
+  <label><input type="radio" name="erp-en-erpnext-9" value="a"><span>The invoice is deleted.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-9" value="b"><span>The invoice is fixed and the entries in the general ledger are made.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-9" value="c"><span>The invoice stays a draft that you can change freely.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-9" value="d"><span>The client pays the invoice automatically.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>10. A submitted invoice contains an error. What is the right way in ERPNext?</legend>
+  <label><input type="radio" name="erp-en-erpnext-10" value="a"><span>Cancel the invoice and make a new version with Amend.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-10" value="b"><span>Type over the amount in the submitted invoice.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-10" value="c"><span>Change the entry directly in the database.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-10" value="d"><span>Delete the invoice without a trace and start again.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>11. What is the right order of the sales chain in ERPNext?</legend>
+  <label><input type="radio" name="erp-en-erpnext-11" value="a"><span>Quotation, lead, sales invoice, sales order, payment</span></label>
+  <label><input type="radio" name="erp-en-erpnext-11" value="b"><span>Sales order, quotation, opportunity, delivery, payment</span></label>
+  <label><input type="radio" name="erp-en-erpnext-11" value="c"><span>Lead, sales invoice, quotation, delivery, sales order</span></label>
+  <label><input type="radio" name="erp-en-erpnext-11" value="d"><span>Lead, opportunity, quotation, sales order, delivery, sales invoice, payment</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>12. Which document does not make an entry in the general ledger?</legend>
+  <label><input type="radio" name="erp-en-erpnext-12" value="a"><span>Sales invoice</span></label>
+  <label><input type="radio" name="erp-en-erpnext-12" value="b"><span>Payment</span></label>
+  <label><input type="radio" name="erp-en-erpnext-12" value="c"><span>Quotation</span></label>
+  <label><input type="radio" name="erp-en-erpnext-12" value="d"><span>Purchase invoice</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="a">
+  <legend>13. What do you record on a timesheet?</legend>
+  <label><input type="radio" name="erp-en-erpnext-13" value="a"><span>The hours worked per activity, with the project and possibly the task.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-13" value="b"><span>The stock per warehouse.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-13" value="c"><span>The accounts of the general ledger.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-13" value="d"><span>The permissions of a user.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>14. What do you use in ERPNext to determine what a user may see and do?</legend>
+  <label><input type="radio" name="erp-en-erpnext-14" value="a"><span>A print format</span></label>
+  <label><input type="radio" name="erp-en-erpnext-14" value="b"><span>A naming series</span></label>
+  <label><input type="radio" name="erp-en-erpnext-14" value="c"><span>A cost centre</span></label>
+  <label><input type="radio" name="erp-en-erpnext-14" value="d"><span>Roles and permissions</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="b">
+  <legend>15. The bags of mortar that were ordered arrive at the warehouse. Which document do you record then?</legend>
+  <label><input type="radio" name="erp-en-erpnext-15" value="a"><span>A Purchase Order</span></label>
+  <label><input type="radio" name="erp-en-erpnext-15" value="b"><span>A Purchase Receipt</span></label>
+  <label><input type="radio" name="erp-en-erpnext-15" value="c"><span>A Material Request</span></label>
+  <label><input type="radio" name="erp-en-erpnext-15" value="d"><span>A Delivery Note</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="c">
+  <legend>16. A contractor invoices the contract sum in six instalments. What does that look like in ERPNext?</legend>
+  <label><input type="radio" name="erp-en-erpnext-16" value="a"><span>One sales invoice at the end of the project.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-16" value="b"><span>Six timesheets, one per instalment.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-16" value="c"><span>A sales invoice per instalment, linked to the sales order and the project.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-16" value="d"><span>Six purchase invoices in the client's name.</span></label>
+</fieldset>
+<div class="ex-open"><label for="erp-en-erpnext-open-1">17. The managing director of an installation company says: "We have a bookkeeping package, a time app and a few spreadsheets. Why should we get an ERP system?" Explain in your own words what an ERP system is and what it gives him. Use two examples from his company.</label><textarea id="erp-en-erpnext-open-1" name="erp-en-erpnext-open-1"></textarea></div>
+<div class="ex-open"><label for="erp-en-erpnext-open-2">18. Explain the difference between a DocType and a document, and between master data and transactions. Give an example from a construction company for each concept.</label><textarea id="erp-en-erpnext-open-2" name="erp-en-erpnext-open-2"></textarea></div>
+<div class="ex-open"><label for="erp-en-erpnext-open-3">19. Describe the path from quotation to payment in ERPNext for a construction project that is invoiced in instalments. Name the documents in order, when you submit them, and which documents make an entry in the general ledger.</label><textarea id="erp-en-erpnext-open-3" name="erp-en-erpnext-open-3"></textarea></div>

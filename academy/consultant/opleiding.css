@@ -2,7 +2,7 @@
 .cu-wrap { max-width: 860px; margin: 0 auto; }
 .cu-wrap p, .cu-wrap li { color: var(--text-on-light); line-height: 1.65; }
 .cu-wrap a { color: #B45309; font-weight: 600; }
-.cu-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-6) 0 var(--sp-10); }
+.cu-intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--sp-4); margin: var(--sp-6) 0 var(--sp-10); }
 .cu-intro div { border-top: 3px solid var(--amber); padding-top: var(--sp-3); }
 .cu-intro strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin-bottom: 4px; }
 .cu-lesson { position: relative; background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-lg); padding: var(--sp-6) var(--sp-6) var(--sp-5); margin-bottom: var(--sp-5); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); scroll-margin-top: 96px; }
@@ -161,4 +161,45 @@ body[data-lv="1"] .lv[data-level="2"], body[data-lv="1"] .lv[data-level="3"], bo
 @media (max-width: 768px) {
   .cu-fig-row, .cu-terms { grid-template-columns: minmax(0, 1fr); }
   .lv-bar { border-radius: var(--radius-lg); top: 64px; }
+}
+
+/* Examen op een eigen pagina: geen les, navigatie of voettekst eromheen. */
+.ex-card { border: 2px solid var(--deep-forge); border-radius: var(--radius-lg); padding: var(--sp-5); background: #fff; }
+.ex-card.is-done { border-color: rgba(22,163,74,0.6); }
+.ex-card-status { font-weight: 600; color: var(--deep-forge); }
+.ex-page { background: var(--blueprint-white); }
+.ex-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); padding: var(--sp-3) max(16px, calc((100vw - 860px) / 2)); border-bottom: 1px solid rgba(42,42,50,0.12); background: #fff; }
+.ex-bar-brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-weight: 600; color: var(--deep-forge); text-decoration: none; }
+.ex-bar-back { color: var(--deep-forge); }
+.ex-main { max-width: 860px; margin: 0 auto; padding: var(--sp-8) 16px var(--sp-16); }
+.ex-main h1 { margin: var(--sp-2) 0 var(--sp-6); }
+.ex-feedback { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-sm); margin: var(--sp-3) 0; }
+.ex-feedback p { margin: 4px 0 0; white-space: pre-line; }
+
+/* Leskaart bovenaan elk deel en de check onderaan */
+.lk { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--sp-4); background: rgba(217,119,6,0.06); border: 1px solid rgba(217,119,6,0.25); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-3) 0 var(--sp-5); }
+.lk-kop { font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+.lk-sub { margin: 0 0 4px; font-size: 0.92rem; color: var(--text-muted); }
+.lk ul { padding-left: 1.1rem; margin: 0; display: grid; gap: 4px; font-size: 0.95rem; line-height: 1.45; }
+.lk .lk-begrippen { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lk .lk-begrippen li { background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: var(--radius-full); padding: 2px 10px; font-size: 0.85rem; }
+.lk .lk-toets li.is-goed::marker { content: "✓ "; color: #15803D; }
+.lk .lk-toets li.is-goed { color: #15803D; }
+.ck { margin-top: var(--sp-6); padding: var(--sp-4) var(--sp-5); border: 2px solid var(--amber); border-radius: var(--radius-md); background: #fff; }
+.cu-lesson .ck h3 { margin-top: 0; font-size: 0.85rem; }
+.ck-intro { font-size: 0.92rem; color: var(--text-muted); margin-top: 0; }
+.ck-q { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #fff; padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-3); }
+.ck-q legend { font-weight: 600; color: var(--deep-forge); padding: 0 4px; line-height: 1.5; }
+.ck-q label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 3px 0; line-height: 1.5; cursor: pointer; }
+.ck-q input { margin-top: 4px; accent-color: var(--amber); width: 16px; height: 16px; }
+.ck-q.is-right { border-color: rgba(22,163,74,0.5); background: rgba(22,163,74,0.04); }
+.ck-q.is-wrong { border-color: rgba(220,38,38,0.45); background: rgba(220,38,38,0.04); }
+.ck-q label.is-answer { font-weight: 600; color: var(--deep-forge); }
+.ck-uitleg { margin: var(--sp-2) 0 0; font-size: 0.92rem; border-left: 3px solid var(--amber); padding-left: var(--sp-3); }
+.ck-acties { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.ck [hidden] { display: none !important; }
+.ck-uitslag { font-weight: 600; margin: var(--sp-3) 0 0; }
+.ck-uitslag.is-pass { color: #15803D; }
+@media (max-width: 768px) {
+  .lk { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); }
 }

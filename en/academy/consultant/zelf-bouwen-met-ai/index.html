@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 16: Building with AI yourself — OpenAEC Consultant training</title>
+  <meta name="description" content="Day 16 of the OpenAEC Consultant training: building, testing and improving an app of your own for construction with Claude Code, in your own private GitHub repository.">
+  <link rel="canonical" href="https://open-aec.com/en/academy/consultant/zelf-bouwen-met-ai/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/consultant/zelf-bouwen-met-ai/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/consultant/zelf-bouwen-met-ai/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/consultant/zelf-bouwen-met-ai/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Day 16: Building with AI yourself — OpenAEC Consultant training">
+  <meta property="og:description" content="Day 16 of the OpenAEC Consultant training: building, testing and improving an app of your own for construction with Claude Code, in your own private GitHub repository.">
+  <meta property="og:url" content="https://open-aec.com/en/academy/consultant/zelf-bouwen-met-ai/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Day 16: Building with AI yourself — OpenAEC Consultant training">
+  <meta name="twitter:description" content="Day 16 of the OpenAEC Consultant training: building, testing and improving an app of your own for construction with Claude Code, in your own private GitHub repository.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261204a">
+  <!-- schema:start -->
+  <!-- schema:end -->
+</head>
+<body data-lv="1">
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/academy/consultant/zelf-bouwen-met-ai/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/academy/consultant/zelf-bouwen-met-ai/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/en/academy/consultant/" style="color: inherit; text-decoration: none;">OpenAEC Consultant training</a> · week 4, day 16</p>
+      <h1>Building with <span class="accent">AI</span> yourself</h1>
+      <p class="lead">Today you use Claude Code to build a small app of your own for the construction industry, and you keep every working version in your own private GitHub repository. You are client, tester and maintainer all at once.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="cu-wrap">
+      <div class="cu-intro">
+        <div><strong>Time</strong>One day: about 3 hours of reading and 3 hours of building</div>
+        <div><strong>You learn</strong>How to turn an idea into requirements, build and test with Claude in small rounds, and keep and improve your work with commits, branches, issues and pull requests.</div>
+        <div><strong>You do</strong>You build a small app of your own with Claude Code, put it in your own private repository, improve it through an issue, a branch and a pull request, and submit one real issue to an OpenAEC tool.</div>
+        <div><strong>Assessment</strong>After each part a short check with the result straight away. At the end of the day the exam: multiple-choice questions and a few open questions, marked by an assessor. And the assignment of the day.</div>
+      </div>
+
+      <div class="lv-bar" role="group" aria-label="Level and reading aloud">
+        <span>Level</span>
+        <div class="lv-switch">
+          <button type="button" data-lv="1" aria-pressed="true">Basic</button>
+          <button type="button" data-lv="2" aria-pressed="false">In depth</button>
+          <button type="button" data-lv="3" aria-pressed="false">Expert</button>
+        </div>
+        <button type="button" class="rd-btn" data-read aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><span>Read aloud</span></button>
+      </div>
+
+<article class="cu-lesson" id="les-1" data-readable>
+  <h2><span class="cu-num">Part 1</span> From idea to requirements</h2>
+  <p class="cu-time">About 45 minutes</p>
+  <aside class="lk" aria-label="Lesson card part 1">
+    <div class="lk-col"><p class="lk-kop">Learning goals</p><p class="lk-sub">After this part you can:</p><ul><li>explain what vibe coding is and what your role in it is</li><li>test an idea for a first app against the four questions</li><li>write down requirements in the three boxes Must, Later and Not</li><li>explain what a small web app consists of and what localStorage does and does not do</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">What you need to know</p><ul class="lk-begrippen"><li>vibe coding</li><li>three sentences</li><li>list of requirements</li><li>Must, Later and Not</li><li>sketch</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>localStorage</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">How we test it</p><ul class="lk-toets"><li data-ck-status="1">The check at the end of this part: 4 questions, marked straight away</li><li>The day exam at the end of the day</li><li>The assignment: step 2: your idea on paper</li></ul></div>
+  </aside>
+
+  <h3>1. Where you stand today</h3>
+  <p>Welcome to week 4. Over the past three weeks you mostly learned and looked. You know how construction works, how parties work together and how computers, the cloud and software fit together. In week 3 you got to know your tools. On day 11 you learned what GitHub is: repositories, commits, branches, pull requests and issues. You wrote an issue, but only on paper. On day 12 you learned to work with Claude: asking good questions, checking answers, models, sessions, CLAUDE.md and MCP. You did not build anything yet.</p>
+  <p>Today that changes. From now on you do it yourself. You use Claude Code to build a small app of your own for construction. You put it in your own private repository on GitHub. You improve it through an issue, a branch and a pull request. And at the end you submit one real issue to an OpenAEC tool. Everything you learned on days 11 and 12 comes together today.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/route-dag16.svg" alt="Day 11 GitHub and day 12 Claude come together in day 16 building yourself: an app of your own in your own private repository; then days 17 to 19 follow with the client and the set-up" width="1200" height="420" loading="lazy"><figcaption><strong>Figure 1.</strong> Where this day sits in the training. Days 11 and 12 were about getting acquainted. Today you make something yourself. After that you use this experience with the client and when setting up ERPNext and the SuperCloud.</figcaption></figure>
+  <p>We do not explain the terms from days 11 and 12 again today. If you no longer remember exactly what a commit or the context window is, look back at those lessons or at the glossary. Today is about doing: which steps you take, in which order, and what you pay attention to.</p>
+
+  <h3>2. What vibe coding is</h3>
+  <p>On day 12 you already heard the word: <strong>vibe coding</strong>. You build an app by describing in plain language what you want. Claude Code writes the code. You test and steer. The term sounds casual, and in a way it is: you do not need to be able to program. But it does take discipline. You must know what you want, take small steps and keep checking.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/werken-met-claude/vibe-lus.svg" alt="A cycle of four steps: ask, build, test, improve, with in the middle: start small, test every round" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 2.</strong> The vibe coding loop. You ask for one small step, Claude builds it, you test it, and you say exactly what needs to be better. Then the loop starts again. The Test step is highlighted: it is skipped most often and matters most.</figcaption></figure>
+  <p>You can compare it to a building project. The client does not need to be able to lay bricks. But he does need to know what he wants, write it down well and look critically at the handover. The contractor does the skilled work. In vibe coding you are the client and the tester, and Claude Code is the contractor. If you forget the requirements or do not look carefully at the handover, you get an app that does not quite do what you wanted. That is exactly the same as in construction.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/rollen.svg" alt="Comparison: in construction the client gives requirements to the contractor and inspects the handover; in vibe coding you give the question to Claude Code and you test the working version" width="1200" height="480" loading="lazy"><figcaption><strong>Figure 3.</strong> The same division of roles as in construction. On the left the client gives requirements to the contractor and inspects the handover. On the right you give Claude Code a question and you test the working version. In both cases the client is responsible for what he approves.</figcaption></figure>
+
+  <h3>3. Why a consultant learns this</h3>
+  <p>You are not going to become a programmer. So why learn this? Because clients often have small wishes that do not fit in a large package. A site manager wants a simple daily report on his phone. A work planner wants a fixed checklist for the handover. A project manager wants to see quickly which materials arrive this week. A wish like that is too small for a large software project, but too big for a loose spreadsheet that everyone fills in differently.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/kleine-wensen.svg" alt="Three people at a construction company with a small wish: a site manager wants a daily report on his phone, a work planner a checklist for the handover, a project manager an overview of materials" width="1200" height="480" loading="lazy"><figcaption><strong>Figure 4.</strong> Three small wishes as you hear them at a construction company. None of the three calls for a large package. With Claude Code you can make a first version of each in an afternoon, which you can try out together with the client.</figcaption></figure>
+  <p>As a consultant you can show a tool like that quickly. That helps in the conversation with the client: he sees straight away whether you have understood him. A working sketch says more than a long report. On day 17 you learn how to gather a client's wishes. On days 18 and 19 you set up ERPNext and the SuperCloud. What you learn today helps with that: you know how software comes about, how versions are kept and how to report a bug or a wish properly.</p>
+
+  <h3>4. Choosing an idea</h3>
+  <p>Start with a problem you can oversee and that really exists. Good examples for construction are <strong>time registration</strong> (who worked how many hours on which project), a <strong>materials list</strong> (what has been ordered, when does it arrive, has it been delivered), a <strong>daily report</strong> (date, weather, people on site, work done, particulars) or a <strong>snagging list</strong> (which points still need to be repaired, by whom, and are they done).</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/idee-kiezen.svg" alt="Four cards with a phone: time registration, materials list, daily report and snagging list, each with who uses it and which fields; below them four tests for a good idea" width="1200" height="630" loading="lazy"><figcaption><strong>Figure 5.</strong> Four good first apps, each with its user and its fields. The time registration is highlighted: we use it as the example in this lesson. At the bottom are four tests for your own idea.</figcaption></figure>
+  <p>Test your idea against four questions. Is it small enough to build a first version in an afternoon? Does someone really have this problem? Can you work with made-up sample data, so that you need no client data? And does it work without a login and without a server? If the answer is yes four times, you have a good idea. If not, make the idea smaller. "A system for all project administration" is too big. "Entering hours per day per project" is just right.</p>
+  <div class="cu-tip"><strong>Tip</strong> On day 12 you got the tip to keep a list of small problems that a simple tool could solve. Take out that list now and pick one.</div>
+
+  <h3>5. Your idea in three sentences</h3>
+  <p>Before you start, write down in three sentences who uses the app, what he does with it and what he wants to have at the end. For the time registration: "A carpenter uses the app on his phone on the building site. Every day he enters how many hours he worked on which project. He wants an overview per week and per project, to show to the office."</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/drie-zinnen.svg" alt="Three numbered sentences for a time registration: who uses it, what he does with it and what he wants to have at the end; they become the start of your first question, your CLAUDE.md and your README" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 6.</strong> Three sentences for the time registration: who, what and which result. You will use these three sentences three times: in your first question to Claude, in your CLAUDE.md and in the README of your repository.</figcaption></figure>
+  <p>This looks like a small step, but it matters. On day 12 you learned that a good question needs a goal and context. These three sentences are that goal and that context. Without them you start building without knowing when you are done. With them you can ask in every round: does this help the carpenter?</p>
+
+  <h3>6. Writing requirements in three boxes</h3>
+  <p>Now you write down the requirements. You do this in three boxes. In the first box, <strong>Must</strong>, you put only what version 1 needs to be useful already. In the second box, <strong>Later</strong>, you put everything you would also like but that can wait. In the third box, <strong>Not</strong>, you put what deliberately stays outside this app.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/eisenlijst.svg" alt="Three columns of requirements for a time registration: what must be in version 1, what comes later and what does not belong in this app, such as logging in, a server and real client data" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 7.</strong> The requirements for the time registration in three boxes. Version 1 has only five requirements. Editing, a weekly total and downloading come in later rounds. Logging in, a server, real client data and a link with ERPNext deliberately stay out.</figcaption></figure>
+  <p>The third box is just as important as the first. It protects you from an app that keeps growing and is never finished. In construction that is called extra work that nobody ordered. Every time you think "it would also be handy if...", you put it in the Later box. That keeps version 1 small, and you quickly have something that works.</p>
+  <p>Why is logging in under Not? Because logging in means you have to store and protect passwords. On day 9 you saw how much that involves. For a first trial that is too much risk and too much work. The same goes for real client data. It does not belong in a practice app, and not in a conversation with Claude either.</p>
+
+  <h3>7. First a sketch on paper</h3>
+  <p>Before you ask Claude anything, draw a sketch of the screen. Just with pen on paper, or on a whiteboard. Where are the fields? How big is the button? Where does the list go? You do not have to draw nicely. A sketch forces you to think about the user. A carpenter wearing gloves wants big buttons. A site manager in the rain wants to type as little as possible.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/schets-telefoon.svg" alt="Sketch of a phone screen My hours with fields date, project, hours and description, a big Save button and a list below, with notes on default date, drop-down list, numbers, big button and newest at the top" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 8.</strong> A sketch of the time registration on a phone, with notes. Every note is a choice made for the user: the date is already filled in, you pick the project from a short list, and the button is big enough for a gloved hand.</figcaption></figure>
+  <p>Take a photo of your sketch. You can show it to Claude later. Claude Code can read images: you drag the photo into the conversation and say "Make the screen like this sketch." That often works better than a long description. A sketch here is the same as a drawing for a contractor: one picture says more than a page of text.</p>
+
+  <h3>8. What your app consists of</h3>
+  <p>Today's apps are simple web apps. They consist of three kinds of text file. An <strong>HTML</strong> file holds the content: the fields, the buttons and the list. A <strong>CSS</strong> file sets the appearance: colours, sizes and font. A <strong>JavaScript</strong> file sets the behaviour: what happens when you click Save. The browser puts the three together into one app. On day 8 you already saw that a website works this way.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/app-onderdelen.svg" alt="Three files: index.html for the content, style.css for the appearance and app.js for the behaviour; the browser puts them together into an app and keeps data in localStorage" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 9.</strong> A small web app consists of three text files. The browser puts them together, and keeps the data entered in its own storage, localStorage. No server and no database are needed.</figcaption></figure>
+  <p>Where does the data go? A browser has its own storage place for each website: <strong>localStorage</strong>. An app can keep data there that is still there after you close the browser. The advantage is big: you need no server or database, and your app works straight away. The drawback is just as clear. The data is only in that one browser on that one device. A colleague does not see it. And if you clear the browser data, it is gone.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/localstorage.svg" alt="Three devices: Henk's phone holds twelve rows, the laptop at the office does not see them, and after clearing the browser data they are gone" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 10.</strong> What localStorage does and does not do. Henk's rows are on his own phone. The laptop at the office does not see them. After clearing the browser data they have disappeared. For a first version that is fine; for a whole team it is not.</figcaption></figure>
+  <p>Say so honestly when you show an app like this to a client. "This is a trial. For now the data is only on your phone." Later in the training you will see how data is stored centrally, for example in ERPNext or in the SuperCloud.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Why an app without a server first?</h3><p>You could also have an app built straight away with a database and a login. We deliberately do not do that. An app with only HTML, CSS and JavaScript can be opened on any computer, without installation. Little can go wrong with security, because there is no server that someone can attack. And you see exactly what happens. Every next step, such as putting it online or linking it to ERPNext or the SuperCloud, builds on this base. Just like the app itself: first something small that works, only then bigger.</p></section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Write your requirements as test cases</h3><p>Experienced builders write down with every requirement how you check that it works. Take your Must box and write one sentence for each requirement that starts with "I know it works when...". For example: "I know it works when I save a row, reload the page and the row is still there." Give that list to Claude later and ask it to go through all the sentences after every round. That turns your list of requirements into a test list, and you notice straight away when an old function breaks.</p></section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="1" aria-labelledby="ck-1">
+    <h3 id="ck-1">Check: part 1</h3>
+    <p class="ck-intro">See whether you have grasped the core of this part. The check does not count towards your exam; you can take it as often as you like.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. In vibe coding, the lesson compares you to a party in construction. Which one?</legend>
+      <label><input type="radio" name="ck-1-1" value="a"><span>The contractor, who does the skilled work</span></label>
+      <label><input type="radio" name="ck-1-1" value="b"><span>The client, who says what he wants and inspects the handover</span></label>
+      <label><input type="radio" name="ck-1-1" value="c"><span>The architect, who draws everything</span></label>
+      <label><input type="radio" name="ck-1-1" value="d"><span>The supplier, who delivers the materials</span></label>
+      <p class="ck-uitleg" hidden>You are the client and the tester. Claude Code is the contractor who does the skilled work, but you inspect what is delivered.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>2. Which idea should you make smaller before you start?</legend>
+      <label><input type="radio" name="ck-1-2" value="a"><span>Entering hours per day per project</span></label>
+      <label><input type="radio" name="ck-1-2" value="b"><span>A snagging list with the points that still need to be repaired</span></label>
+      <label><input type="radio" name="ck-1-2" value="c"><span>A system for all project administration</span></label>
+      <label><input type="radio" name="ck-1-2" value="d"><span>A daily report with the weather and the work done</span></label>
+      <p class="ck-uitleg" hidden>You do not build a system for all project administration in one afternoon. The other three are small enough for a first version.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. What is the Not box in your list of requirements for?</legend>
+      <label><input type="radio" name="ck-1-3" value="a"><span>For the requirements that go into version 2</span></label>
+      <label><input type="radio" name="ck-1-3" value="b"><span>For the bugs you still need to fix</span></label>
+      <label><input type="radio" name="ck-1-3" value="c"><span>For the wishes Claude cannot build</span></label>
+      <label><input type="radio" name="ck-1-3" value="d"><span>To record what deliberately stays outside the app, so that it does not keep growing</span></label>
+      <p class="ck-uitleg" hidden>The Not box protects you from an app that is never finished. What can come later goes in the Later box.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>4. What is the advantage of localStorage for a first version of your app?</legend>
+      <label><input type="radio" name="ck-1-4" value="a"><span>You need no server or database, and the app works straight away</span></label>
+      <label><input type="radio" name="ck-1-4" value="b"><span>All colleagues see the same data straight away</span></label>
+      <label><input type="radio" name="ck-1-4" value="c"><span>You can never lose the data</span></label>
+      <label><input type="radio" name="ck-1-4" value="d"><span>The data is saved on GitHub automatically</span></label>
+      <p class="ck-uitleg" hidden>localStorage is a storage place inside the browser itself, so no server is needed. The drawback is that the data is only on that one device.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Check answers</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Try again</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-2" data-readable>
+  <h2><span class="cu-num">Part 2</span> Building with Claude Code</h2>
+  <p class="cu-time">About 60 minutes, plus the time for the building itself</p>
+  <aside class="lk" aria-label="Lesson card part 2">
+    <div class="lk-col"><p class="lk-kop">Learning goals</p><p class="lk-sub">After this part you can:</p><ul><li>choose a folder of its own for your app and explain why that is safer</li><li>write a first question with goal, context, example and check</li><li>test your app yourself, including with odd input and at phone size</li><li>say exactly what is wrong, and record agreements in CLAUDE.md</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">What you need to know</p><ul class="lk-begrippen"><li>Claude Code</li><li>Code tab</li><li>dev server</li><li>localhost</li><li>permission</li><li>odd input</li><li>regression</li><li>CLAUDE.md</li><li>/init</li><li>NOTITIES.md</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">How we test it</p><ul class="lk-toets"><li data-ck-status="2">The check at the end of this part: 4 questions, marked straight away</li><li>The day exam at the end of the day</li><li>The assignment: steps 1, 3, 4, 7 and 8: workspace, first question, testing yourself, CLAUDE.md and three rounds</li></ul></div>
+  </aside>
+
+  <h3>1. Getting your workspace ready</h3>
+  <p>On day 12 you created an account with Claude and worked in the chat. Today you use <strong>Claude Code</strong>. That is Claude with tools to create and change files in a folder on your computer, start programs and look in the browser. The easiest way is Claude's desktop app. In it, Claude Code is a tab of its own, <em>Code</em>. You download the app from Claude's site and log in with your account. As a rule you need a paid subscription for Claude Code; your supervisor will tell you which one.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/ccdesktop.webp" alt="The Desktop application documentation page of Claude Code explaining that Claude Code is the Code tab in the desktop app, with buttons to download the app for macOS, Windows and Linux" width="1280" height="570" loading="lazy"><figcaption><strong>Figure 11.</strong> The guide to the desktop app in the Claude Code documentation. You read that Claude Code is the Code tab in the app, and you can download the app for Windows or macOS here. If the desktop app does not work, the same documentation describes how to install Claude Code in the terminal. Source: code.claude.com</figcaption></figure>
+  <p>Then create a new, empty folder for your app. For example <code>Documenten\bouwplaats-app</code>. In the desktop app, start a new session in the Code tab, and choose exactly that folder. That is important. Claude Code can read and change everything in the folder you choose, and in the folders below it. If you choose your whole documents folder, Claude can also reach your client folders and your accounts. You do not want that.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/werkplek.svg" alt="A folder tree with Documents and below it the folder bouwplaats-app, where Claude only works, next to the folders Clients, Administration and Photos where Claude does not look; on the right a new Code session with exactly that folder chosen" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 12.</strong> One folder of its own for your app. Claude only works in the folder bouwplaats-app. The folders with clients, administration and photos fall outside it. On the right you see how to choose exactly that folder in a new session.</figcaption></figure>
+
+  <h3>2. The first question</h3>
+  <p>Your first question to Claude is the smallest version that is already useful: your Must box. Use the four parts of a good question from day 12: goal, context, example and check. Your three sentences provide the goal and the context. Your requirements and your sketch provide the example. And the check is: how does Claude show that it works?</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/werken-met-claude/goede-vraag.svg" alt="Four cards: goal, context, example and check, each with an example for a materials list app" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 13.</strong> The four parts of a good question, which you learned on day 12, filled in here for a materials list. They work for any app: what do you want, for whom and with which limits, what should it look like, and how do you check it.</figcaption></figure>
+  <p>For the time registration, a good first question looks like the one in figure 14. Notice two things. You ask for only HTML, CSS and JavaScript, without external libraries. That keeps the app small and you understand what is in it. And you ask Claude to show for itself that it works, with a screenshot after reloading. That is the check.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/eerste-prompt.svg" alt="A first question to Claude Code for a time registration app, split into goal, context, example and check, with the name of the part on the left of each piece of text" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 14.</strong> A first question for the time registration, taken apart. Each piece of text belongs to one part of a good question. You can use this text as an example and adapt it to your own idea.</figcaption></figure>
+
+  <h3>3. What Claude then does</h3>
+  <p>After your question, Claude gets to work. First it says what it plans to do. Then it creates the files in your folder. After that it starts a small web server on your own computer, a <strong>dev server</strong>, so that you can open the app in the browser. The address is something like <code>localhost:4500</code>: localhost means your own computer, the number after it is the port. Then Claude opens the app in the built-in browser, enters a test row, reloads and takes a screenshot. Finally you get a short report.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/wat-claude-doet.svg" alt="Five steps Claude Code takes: making a plan, creating files, starting the app, looking for itself in the browser and a report; when creating files and starting the app it asks for permission" width="1200" height="450" loading="lazy"><figcaption><strong>Figure 15.</strong> The five steps Claude Code takes after your first question. When creating files and starting the app it asks for permission. Read along with what exactly it wants to do.</figcaption></figure>
+  <p>For every step with consequences, Claude asks for permission. On day 12 you saw the ladder of permissions: reading files is little risk, sending or deleting something much more. Give permission consciously. Read which file Claude wants to create and which command it wants to run. If you do not understand it, ask first: "What does this command do and why is it needed?"</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/werken-met-claude/toestemmingen.svg" alt="A ladder of five steps: reading files, changing files, running commands, sending or deleting something, and passwords and client data that never belong in the chat" width="1200" height="550" loading="lazy"><figcaption><strong>Figure 16.</strong> The ladder of permissions from day 12. Today you meet the first three steps: Claude reads, creates files and runs commands. In part 3 the fourth step is added: sending to GitHub. The top step always stays closed.</figcaption></figure>
+
+  <h3>4. Letting Claude test for itself</h3>
+  <p>Claude Code can test its own work. That is one of its biggest advantages over the chat. It can start the app, open it in a browser, press buttons, read error messages and take screenshots. Always ask for that. A good habit is to put in your CLAUDE.md: "Test every change in the browser before you say it is done."</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/werken-met-claude/browser-lus.svg" alt="Four steps: Claude starts a dev server, opens the app in the built-in browser, takes a screenshot and reads error messages, and repairs the code, after which the round starts again" width="1200" height="490" loading="lazy"><figcaption><strong>Figure 17.</strong> This is how Claude tests itself. It starts the app, looks at it in the built-in browser, reads error messages in the console and repairs what is not right. It often goes round this loop a few times before it says it is done.</figcaption></figure>
+  <p>But even when Claude says everything works, you test it yourself. Claude can overlook something, or run a test that does not show exactly what you meant. You are the user. Click through the app yourself and try odd things. What happens if you save an empty form? If you type "eight" instead of 8 for hours? If you enter a very long description? Odd input like that reveals most bugs.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/testlijst.svg" alt="Two columns: on the left what Claude tests itself, such as starting the app, reloading, taking a screenshot and reading the console; on the right seven odd things you test afterwards as a user" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 18.</strong> Testing twice. On the left what Claude tests itself. On the right seven odd things you try afterwards, as a real user. The last one is the most important: do the old functions still work?</figcaption></figure>
+  <p>Also look at your app at phone size. In most browsers you can make the window narrow, or you ask Claude to set the built-in browser to phone size. You can also view the app on your own phone, but that needs extra settings; for today phone size in the browser is enough.</p>
+
+  <h3>5. Improving, one thing at a time</h3>
+  <p>Once the first version works, you start improving. Take out your Later box. Each improvement is a round of its own in the loop. Pick one thing each time. Being able to delete a row. The date set to today by default. A total per week and per project. A button to download all rows as a CSV file, so that the office can open them in a spreadsheet. A search field. The company colours.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/rondes.svg" alt="A timeline of five rounds: first version, date set to today by default, deleting, weekly total and CSV download; with each round a tick for new and old tested and a commit" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 19.</strong> Five rounds for the time registration. Each round adds one thing. After each round you test the new function and the old ones, and you record the working version with a commit. You learn how to do that in part 3.</figcaption></figure>
+  <p>Why one thing at a time? Because then you can test after every step, and when something goes wrong you know exactly where it came from. If you ask for five things at once and something stops working afterwards, nobody knows which of the five it was. Not even Claude.</p>
+  <p>After every round you test yourself: does the new function work? And does the old function still work? People often forget the second question. A change can break something that used to work. Programmers call that a <strong>regression</strong>: the app takes a step backwards. So keep asking Claude as well: "Check that saving and the list still work."</p>
+
+  <h3>6. Saying exactly what is wrong</h3>
+  <p>If something goes wrong, say exactly what. Not "it doesn't work", but "when I click Delete on the second row, the first row disappears. I expect the second one to disappear." The more precise you are, the faster Claude finds the cause. A vague report makes Claude guess, and then it sometimes changes something that was fine.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/vaag-precies.svg" alt="On the left the vague report It doesn't work, where Claude has to guess; on the right a precise report with what you did, what you expected and what happened" width="1200" height="440" loading="lazy"><figcaption><strong>Figure 20.</strong> A vague and a precise bug report. The precise report says what you did, what you expected and what happened. Those are the same questions as in a good issue on GitHub, which you learned on day 11.</figcaption></figure>
+  <p>You can also give Claude a screenshot of what you see. Drag it into the conversation and say what is wrong. If it is still stuck after three attempts, start a new session. You know from day 12 that a long conversation fills the context window, and that Claude then gets less sharp. In a new session you describe the problem again, briefly and precisely.</p>
+
+  <h3>7. Recording agreements</h3>
+  <p>While building you discover agreements. "All texts in Dutch." "Dates as 03-12-2026." "Big buttons." "No external libraries." "Always test at phone size." Put them in your <strong>CLAUDE.md</strong>. On day 12 you learned that Claude Code reads that file at the start of every session. What is in it, you then do not have to say again and again.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/claude-md.svg" alt="An example of a CLAUDE.md for the time registration app with six agreements on language, dates, technology, buttons, testing and client data, with an explanation of CLAUDE.md and NOTITIES.md" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 21.</strong> A CLAUDE.md for the time registration. At the top the three sentences in short, below them the fixed agreements. On the right the difference with NOTITIES.md: CLAUDE.md holds the rules, NOTITIES.md the state of the work.</figcaption></figure>
+  <p>You do not have to start the CLAUDE.md yourself. Type <code>/init</code> in Claude Code. Claude then looks at your project and writes a first version. Then add your own agreements to it. Start a new session and ask "Which agreements do you know for this project?" to check that it works.</p>
+  <div class="cu-tip"><strong>Tip</strong> At the end of a session, have Claude write a short summary of what has been built, what does not work yet and what the next step is. Put it in a file <code>NOTITIES.md</code> (Dutch for notes) in your project. That makes it easy to pick up the thread next time.</div>
+
+  <h3>8. What you do and do not need to understand yourself</h3>
+  <p>Do you need to understand the code Claude writes? Not line by line. But you do need to know roughly how your app is put together: which files there are, where the data is, what happens when you click Save. Ask Claude to explain it: "Explain in plain language how this app works, file by file." That way you also learn a little programming along the way, without it becoming a programming course.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/proef-of-product.svg" alt="Two columns: a tool or trial for one team with sample data, without login and with storage in the browser, versus a business app with many users, real data, permissions, backups and maintenance" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 22.</strong> A trial is not a product. On the left what you build today: a tool for one team, with sample data and storage in the browser. On the right what a business app needs: many users, real data, permissions, backups and maintenance. The arrow in between is much more work than it looks.</figcaption></figure>
+  <p>Be honest about the limits too. An app you build in an afternoon is a fine tool for one team or a trial at a client. But an app that dozens of people rely on every day, with real client data, logins and integrations, needs more: good security, backups, maintenance and someone who really knows the code. As a consultant you recognise that difference, and you tell the client honestly.</p>
+  <div class="cu-warn"><strong>Note</strong> Never put passwords, keys or real client data in the conversation with Claude or in your app. Use made-up examples: "Woningen Kerkstraat", "Henk", "8 hours". You learned that on day 12, and today it matters even more, because your app will soon be on GitHub.</div>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Plan first, build afterwards</h3><p>On day 12 you saw Claude Code's plan mode: Claude then only reads and makes a plan, without changing anything. For a bigger improvement, such as the weekly total, that is useful. First ask: "Make a plan for a weekly total per project. Don't change anything yet." Read the plan. Does it match what you mean? For example: does the week run from Monday to Sunday, and do half hours count? Adjust the plan where needed, and only then give the go-ahead. That stops Claude from building something big on a wrong idea. In construction this is the difference between discussing the working drawing first and starting to pour straight away.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/cl-code.webp" alt="Product page of Claude Code with an example in which Claude looks for a bug in a payment button" width="1280" height="470" loading="lazy"><figcaption><strong>Figure 23.</strong> The product page of Claude Code. The example shows how Claude looks for a bug: first read and understand, only then change. You use the same order with plan mode. Source: claude.com</figcaption></figure></section>
+
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Let Claude review its own work</h3><p>Once your app works, start a new session, so that Claude has no memory of the building. Ask: "Look at this app critically as an experienced programmer. What are the five most important problems for use on a real building site? Think of ease of use, data loss, errors with odd input and accessibility." Judge each point: is it justified, and how important is it? Have the two most important ones fixed, each in a round of its own. Then write a few sentences on why a fresh session worked better here than asking further in the session in which the app was built.</p></section>
+
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Investigate your own context window</h3><p>Start a session in Claude Code in your app's folder and type <code>/context</code>. You then see how much of the window is in use and by what: the system instructions, the tools, your CLAUDE.md, the conversation. Then have Claude read three files of your app and look again. Then do <code>/compact</code> and look a third time. Write a few sentences on what you see, and what that means for how you would handle a long session with a client. For more depth, read the explanation of the context window in the Claude Code documentation.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/cl-docs-code.webp" alt="Overview page of the Claude Code documentation with links to Quickstart, How Claude Code works and Explore the context window" width="1280" height="575" loading="lazy"><figcaption><strong>Figure 24.</strong> The Claude Code documentation. Through the link about the context window you read how the space in a session is used. Source: code.claude.com</figcaption></figure></section>
+
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Look at the app as a site manager</h3><p>Ask Claude to set the built-in browser to phone size and look at your app in it. Have it take three screenshots: of the form, of the list and of an error situation (for example saving without a date). Look at them critically, as if you were a site manager with dirty hands in the rain. Are the buttons big enough? Is the text readable in bright sunlight? Do you have to type a lot? Write down three points for improvement and have Claude carry them out one by one, with a new screenshot after each step.</p></section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="2" aria-labelledby="ck-2">
+    <h3 id="ck-2">Check: part 2</h3>
+    <p class="ck-intro">See whether you have grasped the core of this part. The check does not count towards your exam; you can take it as often as you like.</p>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>1. Claude starts your app on localhost:4500. What does that address mean?</legend>
+      <label><input type="radio" name="ck-2-1" value="a"><span>A Claude server on the internet</span></label>
+      <label><input type="radio" name="ck-2-1" value="b"><span>The address of your repository on GitHub</span></label>
+      <label><input type="radio" name="ck-2-1" value="c"><span>Your own computer, with 4500 as the port</span></label>
+      <label><input type="radio" name="ck-2-1" value="d"><span>Your supervisor's computer</span></label>
+      <p class="ck-uitleg" hidden>Localhost means your own computer. The number after it is the port. So the dev server only runs on your machine.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. What do programmers call a regression?</legend>
+      <label><input type="radio" name="ck-2-2" value="a"><span>A change that breaks something that used to work</span></label>
+      <label><input type="radio" name="ck-2-2" value="b"><span>Going back to an older version of the app</span></label>
+      <label><input type="radio" name="ck-2-2" value="c"><span>A question Claude asks you in return</span></label>
+      <label><input type="radio" name="ck-2-2" value="d"><span>An app that gets faster after a change</span></label>
+      <p class="ck-uitleg" hidden>With a regression the app takes a step backwards. That is why you also test the old functions after every round.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. How do you quickly get a first version of your CLAUDE.md?</legend>
+      <label><input type="radio" name="ck-2-3" value="a"><span>You copy the README of your project</span></label>
+      <label><input type="radio" name="ck-2-3" value="b"><span>You ask your supervisor to send you one</span></label>
+      <label><input type="radio" name="ck-2-3" value="c"><span>GitHub makes it automatically with a new repository</span></label>
+      <label><input type="radio" name="ck-2-3" value="d"><span>You type /init in Claude Code</span></label>
+      <p class="ck-uitleg" hidden>With /init Claude looks at your project and writes a first CLAUDE.md. You then add your own agreements to it.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>4. After three attempts Claude is still stuck on the same bug. What does the lesson recommend?</legend>
+      <label><input type="radio" name="ck-2-4" value="a"><span>Ask the same question a few more times</span></label>
+      <label><input type="radio" name="ck-2-4" value="b"><span>Start a new session and describe the problem again, briefly and precisely</span></label>
+      <label><input type="radio" name="ck-2-4" value="c"><span>Ask Claude to rebuild the whole app in one go</span></label>
+      <label><input type="radio" name="ck-2-4" value="d"><span>Leave the bug and carry on building</span></label>
+      <p class="ck-uitleg" hidden>A long conversation fills the context window, and then Claude gets less sharp. In a new session you start fresh.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Check answers</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Try again</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-3" data-readable>
+  <h2><span class="cu-num">Part 3</span> Your own repository</h2>
+  <p class="cu-time">About 50 minutes</p>
+  <aside class="lk" aria-label="Lesson card part 3">
+    <div class="lk-col"><p class="lk-kop">Learning goals</p><p class="lk-sub">After this part you can:</p><ul><li>explain why you record every working version in a repository</li><li>create a private repository with a README and a .gitignore</li><li>explain the difference between clone, pull and push</li><li>check before a commit which files do and do not belong in it</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">What you need to know</p><ul class="lk-begrippen"><li>version control</li><li>private repository</li><li>local and online</li><li>clone</li><li>pull</li><li>push</li><li>origin</li><li>GitHub Desktop</li><li>.gitignore</li><li>README</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">How we test it</p><ul class="lk-toets"><li data-ck-status="3">The check at the end of this part: 4 questions, marked straight away</li><li>The day exam at the end of the day</li><li>The assignment: steps 5, 6 and 9: private repository, first commit and README</li></ul></div>
+  </aside>
+
+  <h3>1. Why your app belongs on GitHub</h3>
+  <p>Your app works, and you have already improved it in a few rounds. Now suppose round 5 breaks everything. Saving no longer works, and Claude cannot fix it. What then? Without version control you only have the broken version, or a loose copy of your folder and you no longer know what is in it. With version control you go back to the last working version with one click.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/vangnet.svg" alt="A timeline with four working versions of the app and a fifth that breaks everything, with an arrow back to the last working version" width="1200" height="460" loading="lazy"><figcaption><strong>Figure 25.</strong> Every working version is a safety net. After four good rounds the fifth breaks everything. Because every working version has been recorded, you simply go back to the previous one. Without commits that safety net is not there.</figcaption></figure>
+  <p>On day 11 you saw the problem of <em>tekening_def_def2.dwg</em>: ten copies and nobody knows which is the right one. With Git you record every working version in a commit, with a message about what changed. And with GitHub that history is also safely online, away from your laptop. That is why you put your app in a repository of your own today. Preferably early, right after the first working version. Then you have the safety net from the start.</p>
+
+  <h3>2. Creating a private repository</h3>
+  <p>Creating a repository takes a few clicks. GitHub describes it itself in the guide <em>Creating a new repository</em>. On github.com you click the plus sign at the top right and choose <em>New repository</em>. Then you fill in a form.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/gh-docs-repo.webp" alt="The page Creating a new repository in the GitHub documentation with tips and the first step: clicking the plus sign at the top right and choosing New repository" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 26.</strong> GitHub's official guide to creating a repository. On the left the menu with all topics about repositories. On the right the steps, starting with the plus sign at the top right. If you are unsure about a step, this documentation is the most reliable source. Source: docs.github.com</figcaption></figure>
+  <p>Under <em>Owner</em> is your own account. Under <em>Repository name</em> you enter a short name, without spaces, for example <em>urenregistratie</em>. Under <em>Description</em> you write in one sentence what it is. Then you choose <strong>Private</strong>: only you and the people you invite can see it. Tick <em>Add a README file</em>, so that the repository has a first file and a first commit straight away. Under <em>.gitignore</em> you choose a template; for a web app <em>Node</em> is a good choice. Leave the licence empty: this is a practice project you do not share. Then click <em>Create repository</em>.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/new-repo-form.svg" alt="Schematic form Create a new repository with six numbered parts: the name urenregistratie, a description, the choice Private, the tick Add a README file, the .gitignore template Node and the Create repository button" width="1200" height="660" loading="lazy"><figcaption><strong>Figure 27.</strong> The form for a new repository, in outline. The six numbered places are the choices you make. The most important is number 3: Private. A practice app does not belong on the internet for all to see.</figcaption></figure>
+  <div class="cu-tip"><strong>Tip</strong> If you find a passage in GitHub's documentation hard to follow, feel free to let Claude explain it, but do the steps yourself on github.com. Then you will also know where everything is when you have to show it to a client.</div>
+
+  <h3>3. Local and online</h3>
+  <p>Your project now exists in two places: on your own computer (<strong>local</strong>) and on GitHub (<strong>online</strong>, also called <em>remote</em>). On day 11 you saw the three words that govern the traffic between them. <strong>Clone</strong> is copying from GitHub to your computer for the first time. <strong>Pull</strong> is fetching what has changed online. <strong>Push</strong> is sending your commits to GitHub. Today you really use them.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/github/lokaal-github.svg" alt="Your computer with a local repository and GitHub with the same repository online; clone and pull fetch, push sends" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 28.</strong> Local and online, as on day 11. On the left your computer with your app's folder. On the right the same repository on GitHub, private. Clone and pull fetch, push sends. A commit without a push is only on your own computer.</figcaption></figure>
+  <p>A common beginner's mistake: committing, but not pushing. You think your work is saved, but it is only on your laptop. If that breaks, it is gone. And your supervisor, who wants to look along, sees nothing. Make it a habit: start with pull, and end every block of work with commit and push.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/werkdag-ritme.svg" alt="Five steps in a loop: pull, build, test, commit and push, and then the next block of work; commit and push are highlighted" width="1200" height="420" loading="lazy"><figcaption><strong>Figure 29.</strong> The rhythm of a block of work. You first fetch the newest version, build one round, test, record the working version and send it to GitHub. Then the next block of work starts. If you work alone, pull at the start is mainly a good habit for later, when you work with others.</figcaption></figure>
+  <p>In construction you can compare this with drawing at your own desk and uploading to the shared project environment. As long as you do not upload, the rest of the building team works with the old drawing.</p>
+
+  <h3>4. Working with GitHub Desktop</h3>
+  <p>Git was originally a program you operate with typed commands in a terminal. That is powerful, but confusing for a beginner. That is why GitHub made a free program with buttons: <strong>GitHub Desktop</strong>. You install it from desktop.github.com and log in with your GitHub account.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/ghdesktop.webp" alt="The GitHub Desktop download page with the heading Experience Git without the struggle, a Download for Windows button and below it a window of the program with the current repository, the current branch, the Pull origin button, three changed files and the differences per line" width="1280" height="857" loading="lazy"><figcaption><strong>Figure 30.</strong> The GitHub Desktop download page. At the bottom you can already see what the program looks like: at the top the repository, the branch and the button to fetch or send, on the left the changed files with ticks, on the right the differences per line. Source: desktop.github.com</figcaption></figure>
+  <p>GitHub Desktop shows in one window which repository and which branch you are in, which files you have changed and what has changed per line. At the bottom left you type a commit message and click <em>Commit to main</em> (or the name of your branch). At the top there is one button that is called <em>Fetch origin</em>, <em>Pull origin</em> or <em>Push origin</em> in turn, depending on what is needed. "Origin" is the standard name for the online version on GitHub.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/gh-desktop-schema.svg" alt="Schematic GitHub Desktop window with six numbered places: current repository, current branch, the Push origin button, the changed files with ticks, the commit message with the Commit to main button and the differences per line in green and red" width="1200" height="640" loading="lazy"><figcaption><strong>Figure 31.</strong> GitHub Desktop in outline, with six places you use today. Before every commit, look at place 4: which files have a tick and so go along? And look at place 6: is this really what you wanted to change?</figcaption></figure>
+
+  <h3>5. Putting your app in the repository</h3>
+  <p>There are two routes to get your app into your repository. In <strong>route A</strong> you first create the repository on github.com, as in step 2. Then in GitHub Desktop you choose <em>File</em>, <em>Clone repository</em>, and pick your new repository. A folder then appears on your computer. You copy your app's files into it. GitHub Desktop sees them as changes straight away. You type a commit message, click <em>Commit to main</em> and then <em>Push origin</em>.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/twee-routes.svg" alt="Two routes to put your app on GitHub: route A starts with a repository on github.com and cloning; route B starts with the folder on your computer and Publish repository with Keep this code private" width="1200" height="540" loading="lazy"><figcaption><strong>Figure 32.</strong> Two routes to the same place. Route A starts on github.com and is the clearest for a beginner. Route B starts with the folder on your computer. In route B you must make sure yourself that you tick Keep this code private.</figcaption></figure>
+  <p>In <strong>route B</strong> you start with the folder. In GitHub Desktop you choose <em>File</em>, <em>Add local repository</em>, and point to your app's folder. If it is not a Git repository yet, the program offers to make it one. After a first commit you click <em>Publish repository</em>. Tick <em>Keep this code private</em> there. If you forget, your app is public on the internet.</p>
+  <p>After the push, open your repository on github.com. Are all the files there? Do you see your commit message? Is the repository still private? Only when that is right is this step done.</p>
+
+  <h3>6. What does not belong in it</h3>
+  <p>Before every commit, look at the list of files. Not everything belongs in a repository. Files with secrets, such as a <code>.env</code> file with a key, never belong in it. Not even in a private repository: whoever gets access later sees them, and they stay in the history, even if you remove them later. Folders that are created automatically, such as <code>node_modules</code>, do not belong in it either. And real client data certainly does not.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/gitignore-check.svg" alt="A list of files in the app's folder: index.html, style.css, app.js, README.md, CLAUDE.md and .gitignore go along; .env, node_modules and an export with client data do not" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 33.</strong> A check before the first commit. The app's files, the README, the CLAUDE.md and the .gitignore go along. A .env file, the node_modules folder and an export with real data do not.</figcaption></figure>
+  <p>The <code>.gitignore</code> file helps you. On day 11 you learned that it lists what Git must ignore. The Node template already puts the usual things in it, such as <code>node_modules</code> and <code>.env</code>. But it remains your responsibility to look. If you are in doubt about a file, it does not go in.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/github/public-private.svg" alt="Two panels: public, open to everyone, and private, by invitation only, with below them the warning never to put passwords or client data in a repository" width="1200" height="530" loading="lazy"><figcaption><strong>Figure 34.</strong> Public and private, from day 11. Your practice app is in a private repository. But the rules at the bottom apply there too: no passwords and no client data, because private does not mean secret forever.</figcaption></figure>
+
+  <h3>7. Committing well</h3>
+  <p>After every round from part 2 you make a commit. On day 11 you learned what a good commit message is: a short sentence that says what was done, about one thing. For your app that means: "Date set to today by default" instead of "update". Three weeks from now you want to see in one line in the history what changed then.</p>
+  <div class="cu-fig-row">
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/commits-app.svg" alt="On the left poor commit messages such as update, fix and asdf; on the right good messages such as Date set to today by default and Weekly total per project" width="1200" height="480" loading="lazy"><figcaption><strong>Figure 35.</strong> Poor and good commit messages for the time registration. Each good message belongs to one round from part 2.</figcaption></figure>
+    <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/gh-commits.webp" alt="The commit history of open-pdf-studio with a list of commits from one day, each with message, author, time, number of passed checks and the short code" width="1280" height="800" loading="lazy"><figcaption><strong>Figure 36.</strong> This is what the history looks like for a real OpenAEC tool: every commit with a message, an author and a time. Your history will soon look the same. Source: github.com</figcaption></figure>
+  </div>
+  <p>Only commit when the app works. Then every commit is a version you can safely go back to. If something does not work yet, test further first, or ask Claude to fix it. A commit is not a save button for half-finished things, but a snapshot of a working state.</p>
+
+  <h3>8. Letting Claude Code do it</h3>
+  <p>Claude Code can also work with Git and GitHub. It can make commits with a good message, create branches, push and even open a pull request. To do so it uses the programs <em>git</em> and <em>gh</em> (the command-line version of GitHub) in the background. The first time, you have to link <em>gh</em> to your account once; Claude explains how. You then type the code that GitHub shows you yourself, not Claude.</p>
+  <p>You then give Claude instructions in plain language. For example: "Make a commit of this round and push it." Or: "Create a branch for the weekly total, commit the change and open a pull request to main with a short explanation." Claude says what it is going to do and asks for permission at important steps.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/claude-git.svg" alt="You give the instruction in plain language to put the folder in your private repository, Claude Code runs commands such as git add, git commit, gh repo create and git push for it, and you check the result on github.com" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 37.</strong> Letting Claude Code handle Git. You say in plain language what you want. Claude runs the commands. You check the result on github.com. Claude asks for permission at every step, and you always approve the pull request yourself.</figcaption></figure>
+  <p>Important: you remain responsible. Read what Claude wants to commit before you agree. Above all, check that no files with passwords or keys go along. And after pushing, check on GitHub that everything arrived as you expected.</p>
+  <div class="cu-case"><p><strong>From practice.</strong> A consultant uses Claude Code to make a small tool for an engineering firm: a button that exports a list of drawings to a spreadsheet. He has Claude record each step as a separate commit in a private repository of the firm. Three weeks later a draughtsman reports that the date column is wrong. In the history the consultant sees at a glance which commit added the date column, and what changed then. The repair takes ten minutes instead of an afternoon of searching.</p></div>
+  <p>Which way you choose, GitHub Desktop or Claude Code, does not matter. The idea underneath is the same: commit, branch, push, pull request, merge. Anyone who understands that idea can work with any tool. In the assignment, do everything yourself at least once with GitHub Desktop or on the website, so that you see what Claude does behind the scenes.</p>
+
+  <h3>9. Writing a README</h3>
+  <p>The README is the front of your repository. On day 11 you read READMEs of OpenAEC tools. Now you write one yourself. Anyone who opens your repository sees the README straight away below the list of files. Within a minute he must understand what this is and how to start.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/readme-docs.webp" alt="The page About the repository README file in the GitHub documentation with a list of what a README usually contains: what the project does, why it is useful, how to get started, where to get help and who maintains it" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 38.</strong> What GitHub itself recommends for a README: what the project does, why it is useful, how to get started, where to get help and who maintains it. For your practice app a shorter version is enough. Source: docs.github.com</figcaption></figure>
+  <p>For your app five parts are enough. A name and one sentence about what it is. Who it is for. How to start it. Which version it is, with a date. And the limitations: say honestly what it cannot do, such as "data is only stored in this browser". Your three sentences from part 1 are a good start. Feel free to let Claude write a first version, but read it critically. Is everything correct? Does a colleague without IT knowledge understand it?</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/readme-opbouw.svg" alt="An example README for the time registration with five numbered parts: name and one sentence, who it is for, how to start it, version and date, and limitations" width="1200" height="620" loading="lazy"><figcaption><strong>Figure 39.</strong> A README for the time registration in five parts. People often forget the last part, Limitations. Yet for a client it is the most important: what can I not do with it?</figcaption></figure>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>The three states of a file</h3>
+    <p>On your own computer Git knows three states. A file is first <strong>modified</strong>: you have changed it, but Git does nothing with it yet. Then you get it ready for the next commit: it is <strong>staged</strong>. In GitHub Desktop that is the tick in front of the file name. Only then do you make the commit, and it is <strong>committed</strong>. That in-between step is handy: you may have changed five files and put two of them in one commit first ("button added") and the other three in a second ("texts improved"). That way every commit stays about one thing.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/drie-toestanden.svg" alt="Three steps: a file is first modified, then staged for the commit with the tick in GitHub Desktop, and then committed" width="1200" height="420" loading="lazy"><figcaption><strong>Figure 40.</strong> The three states of a file: modified, staged and committed. The tick in GitHub Desktop is the middle step.</figcaption></figure>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Using the terminal yourself</h3>
+    <p>If you want to know what GitHub Desktop and Claude do, try the commands yourself in a terminal in your app's folder. <code>git status</code> shows which files have changed. <code>git log --oneline</code> shows the history, one commit per line. <code>git switch -c proef-terminal</code> creates a new branch and switches to it. <code>git add README.md</code> stages a file, <code>git commit -m "README aangevuld"</code> commits it and <code>git push -u origin proef-terminal</code> sends the new branch to GitHub. Then open the pull request on GitHub and merge it. With <code>git switch main</code> and <code>git pull</code> you bring the result back in. Note down which button in GitHub Desktop goes with which command, and compare with the table below.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/knoppen-commandos.svg" alt="A table with seven GitHub Desktop buttons, such as Clone repository, Commit to main and Push origin, with the matching git command and what it does" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 41.</strong> Seven buttons in GitHub Desktop and the git command behind each. Claude Code uses the same commands when you ask it to do something with Git.</figcaption></figure>
+  </section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="3" aria-labelledby="ck-3">
+    <h3 id="ck-3">Check: part 3</h3>
+    <p class="ck-intro">See whether you have grasped the core of this part. The check does not count towards your exam; you can take it as often as you like.</p>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>1. What does push do?</legend>
+      <label><input type="radio" name="ck-3-1" value="a"><span>It fetches new commits from GitHub to your computer</span></label>
+      <label><input type="radio" name="ck-3-1" value="b"><span>It copies a repository to your computer for the first time</span></label>
+      <label><input type="radio" name="ck-3-1" value="c"><span>It sends your commits from your computer to GitHub</span></label>
+      <label><input type="radio" name="ck-3-1" value="d"><span>It creates a new branch</span></label>
+      <p class="ck-uitleg" hidden>Push sends your commits to GitHub. Pull fetches, and clone is copying for the first time.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>2. You put your app on GitHub through route B, with Publish repository. What must you be sure to tick there?</legend>
+      <label><input type="radio" name="ck-3-2" value="a"><span>Add a README file</span></label>
+      <label><input type="radio" name="ck-3-2" value="b"><span>Keep this code private</span></label>
+      <label><input type="radio" name="ck-3-2" value="c"><span>Create branch</span></label>
+      <label><input type="radio" name="ck-3-2" value="d"><span>Fetch origin</span></label>
+      <p class="ck-uitleg" hidden>If you forget Keep this code private, your app is public on the internet.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. When do you make a commit?</legend>
+      <label><input type="radio" name="ck-3-3" value="a"><span>Every quarter of an hour, even if the work is half done</span></label>
+      <label><input type="radio" name="ck-3-3" value="b"><span>Only at the end of the day</span></label>
+      <label><input type="radio" name="ck-3-3" value="c"><span>Only when your supervisor asks for it</span></label>
+      <label><input type="radio" name="ck-3-3" value="d"><span>When the app works, so that every commit is a version you can safely go back to</span></label>
+      <p class="ck-uitleg" hidden>A commit is a snapshot of a working state, not a save button for half-finished things.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>4. What does origin mean in GitHub Desktop?</legend>
+      <label><input type="radio" name="ck-3-4" value="a"><span>The standard name for the online version of your repository on GitHub</span></label>
+      <label><input type="radio" name="ck-3-4" value="b"><span>The first commit of your project</span></label>
+      <label><input type="radio" name="ck-3-4" value="c"><span>Your app's folder on your own computer</span></label>
+      <label><input type="radio" name="ck-3-4" value="d"><span>The branch you are working in now</span></label>
+      <p class="ck-uitleg" hidden>Origin is the online version on GitHub. That is why the buttons are called Fetch origin, Pull origin and Push origin.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Check answers</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Try again</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-4" data-readable>
+  <h2><span class="cu-num">Part 4</span> Issue, branch and pull request in your own repository</h2>
+  <p class="cu-time">About 45 minutes</p>
+  <aside class="lk" aria-label="Lesson card part 4">
+    <div class="lk-col"><p class="lk-kop">Learning goals</p><p class="lk-sub">After this part you can:</p><ul><li>write an issue for an improvement with what, why and when it is done</li><li>create a branch and commit and push a change in it</li><li>open a pull request, link it to an issue and review it yourself</li><li>merge a pull request and tidy up afterwards</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">What you need to know</p><ul class="lk-begrippen"><li>main</li><li>issue</li><li>label</li><li>enhancement</li><li>Assignees</li><li>branch</li><li>pull request</li><li>Fixes #1</li><li>Files changed</li><li>merge</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">How we test it</p><ul class="lk-toets"><li data-ck-status="4">The check at the end of this part: 4 questions, marked straight away</li><li>The day exam at the end of the day</li><li>The assignment: steps 10 to 13: issue, branch, pull request and merge</li></ul></div>
+  </aside>
+
+  <h3>1. The whole route, for real now</h3>
+  <p>So far you have worked directly on <em>main</em>, the main line of your repository. For the first version that is fine. But that is not how teams work. At OpenAEC and in every serious project, an improvement follows a fixed route: an issue describes the wish, a branch is the workspace, commits are the steps, a pull request is the proposal, a review is the looking along and a merge is the joining together. On day 11 you saw that route at others. Today you walk it yourself, in your own repository.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/github/issue-pr-route.svg" alt="Six steps: issue, branch, commits, pull request, review and merge, with a loop back from review to commits when there are comments" width="1200" height="470" loading="lazy"><figcaption><strong>Figure 42.</strong> The route of an improvement, from day 11. Today you do every step yourself. If there are comments in the review, you go back to commits in the same branch.</figcaption></figure>
+  <p>Why would you follow that route if you work alone? For two reasons. First, you practise the way of working you will soon meet at clients and at OpenAEC. Second, main always keeps working. You try something in a branch; if it fails, you throw the branch away and no harm is done.</p>
+
+  <h3>2. An issue in your own repository</h3>
+  <p>Start with an issue. Choose a small improvement from your Later box, for example the weekly total. On github.com go to your repository, click the <em>Issues</em> tab and then <em>New issue</em>. GitHub explains it step by step in the guide <em>Creating an issue</em>.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/ghissue-docs.webp" alt="The page Creating an issue in the GitHub documentation with the menu about issues on the left and the steps on the right: going to the repository and clicking Issues under the repository name" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 43.</strong> GitHub's guide to creating an issue. Anyone who may read a repository may also create an issue in it. At the bottom you see steps 1 and 2: to the repository, and then the Issues tab. Source: docs.github.com</figcaption></figure>
+  <p>You describe an improvement a little differently from a bug. For a bug you use the five questions from day 11: what did you do, what did you expect, what happened, a screenshot and the version. For an improvement you write: what do you want, why do you want it, and when is it done? That last one matters. "Done when the total matches a manual count of five test rows" is a check you can really carry out later.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/eigen-issue.svg" alt="Issue number 1 in your own repository with the title Show weekly total per project, the headings what I want, why and done when, assigned to you with the label enhancement" width="1200" height="600" loading="lazy"><figcaption><strong>Figure 44.</strong> Issue number 1 in your own repository. The title says in a few words what needs to happen. On the right you see that it is assigned to you and has the label enhancement. Development is still empty: there is no pull request yet.</figcaption></figure>
+  <p>Give the issue a <strong>label</strong>. GitHub has standard labels, such as <em>bug</em> for a fault and <em>enhancement</em> for an improvement. Assign the issue to yourself through <em>Assignees</em>. That way you see in the list who is working on what. Click <em>Submit new issue</em>. It gets number 1: you will need that number later.</p>
+
+  <h3>3. Creating a branch</h3>
+  <p>Now you create a <strong>branch</strong>: a workspace of its own next to main. In GitHub Desktop you click the button with the current branch at the top, and choose <em>New branch</em>. Give it a name that says what it is about, such as <em>verbetering/weektotaal</em>. Click <em>Create branch</em>. Then click <em>Publish branch</em>, so that it is on GitHub too.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/branch-stappen.svg" alt="Four steps to create a branch in GitHub Desktop: Current branch, New branch, a name such as verbetering/weektotaal, and Publish branch; below them good and poor branch names" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 45.</strong> Creating a branch in GitHub Desktop in four steps, with good and less good names. A good name says in a few words what the branch is about, so that you still recognise it in a week.</figcaption></figure>
+  <p>From now on, everything you commit goes to this branch, not to main. You see that at the top of GitHub Desktop: <em>Current branch: verbetering/weektotaal</em>. Always glance at it before you commit. If you work with Claude Code, ask: "Which branch are we in?"</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/github/branch-merge.svg" alt="A branch splits off from main, gets three commits of its own and is then merged back into main" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 46.</strong> A branch splits off from main, gets commits of its own and is joined back later. This is what your branch verbetering/weektotaal will look like. Meanwhile main stays untouched and working.</figcaption></figure>
+
+  <h3>4. Making the change</h3>
+  <p>Now you do an ordinary round from part 2, but in the branch. Ask Claude to build the weekly total. Test it with your check from the issue: five test rows, added up by hand, and then see whether the app says the same. Test the old functions too. If it works, make a commit with a good message, such as "Weekly total per project", and push the branch.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/controle-weektotaal.svg" alt="Five made-up test rows with hours on two projects, the sum by hand per project, and the app's weekly total that matches exactly" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 47.</strong> The check from your issue, actually carried out. Five made-up test rows, added up by hand per project, and next to them what the app says. If they match, the improvement is done according to your own agreement.</figcaption></figure>
+  <p>You may make more than one commit in a branch. If you first build the total and then improve the layout, those are two commits. That is even better: every commit is about one thing.</p>
+
+  <h3>5. Opening the pull request</h3>
+  <p>After the push, GitHub Desktop shows a button: <em>Create Pull Request</em>. On github.com you see a yellow bar with the same question. Click it. You arrive at a page where you create the pull request. At the top it says from which branch to which branch: from <em>verbetering/weektotaal</em> to <em>main</em>. Check that.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/pr-docs.webp" alt="The page Creating a pull request in the GitHub documentation with tabs for the command line, the web browser, Desktop and Codespaces, and the explanation that you can link a pull request to an issue" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 48.</strong> GitHub's guide to creating a pull request. There is an explanation per tool: the command line, the web browser and GitHub Desktop. At the bottom it says you can link a pull request to an issue, so that the issue closes by itself on merging. Source: docs.github.com</figcaption></figure>
+  <p>Give the pull request a title and a description. In the description you put what you did, why and how you tested it. And you add one line: <code>Fixes #1</code>, with the number of your issue. That is a GitHub convention. When the pull request is merged, GitHub closes issue 1 by itself, and the two are linked. Then click <em>Create pull request</em>.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/pr-beschrijving.svg" alt="Pull request number 2 from the branch verbetering/weektotaal to main with a description ending in Fixes #1, the Files changed tab and the Merge pull request button, with an explanation for each part" width="1200" height="580" loading="lazy"><figcaption><strong>Figure 49.</strong> The pull request for the weekly total. At the top from which branch to main. The description says what, why and how tested, and ends with Fixes #1. At the bottom the button to merge, which you only use once you have read everything.</figcaption></figure>
+
+  <h3>6. Reviewing your own pull request</h3>
+  <p>Even though you work alone, you read through your own pull request. Open the <em>Files changed</em> tab. You see per file what has changed: green added, red removed. Read every line. If you do not understand a part, ask Claude to explain it. If there is something in it that does not belong, such as a test file or a line with a password, remove it with an extra commit in the same branch.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/review-diff.svg" alt="The Files changed tab with lines of app.js in green and red, and a comment at line 42 that this week runs from Monday to Sunday" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 50.</strong> The Files changed tab of your pull request. The green lines have been added, the red ones removed. At line 42 there is a comment explaining why the week runs from Monday to Sunday.</figcaption></figure>
+  <p>Put a comment on at least one line. Hover over the line number, click the plus sign and write something. For example why you did something this way. That way you practise reviewing, and later someone else can read why the code is the way it is. At OpenAEC this happens with every pull request.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/gh-pr.webp" alt="A merged pull request in open-pdf-studio with the status Merged, 13 commits, 30 checks and 225 changed files, the description and the reviewer on the right" width="1280" height="800" loading="lazy"><figcaption><strong>Figure 51.</strong> A real, merged pull request at Open PDF Studio. The same parts as yours: status, commits, checks, changed files and a reviewer. Only this one is much bigger. Source: github.com</figcaption></figure>
+
+  <h3>7. Merging and tidying up</h3>
+  <p>If everything is right, click <em>Merge pull request</em> and then <em>Confirm merge</em>. Your change is now in main. Look at your issue straight away: because of <code>Fixes #1</code> it has closed by itself, and the pull request is linked to it. GitHub then offers a <em>Delete branch</em> button. Use it: the branch is finished, and a tidy list of branches is clearer.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/merge-opruimen.svg" alt="Four steps after reviewing: merge, the issue closes by itself because of Fixes #1, deleting the branch and fetching the new main with pull" width="1200" height="400" loading="lazy"><figcaption><strong>Figure 52.</strong> Four steps after the review: merging, the issue closes by itself, removing the branch and fetching the new main on your computer. After each step, check on GitHub that it is right.</figcaption></figure>
+  <p>Do not forget the last step. On github.com main is now newer than on your computer. In GitHub Desktop switch back to main and click <em>Pull origin</em>. Now you also have the newest version locally, and you can start on the next improvement. From here you repeat the route: issue, branch, commits, pull request, review, merge.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/gh-branches.webp" alt="The overview of branches in open-pdf-studio with main as the default branch and a list of active branches with date, check status, behind and ahead, and linked pull request" width="1280" height="800" loading="lazy"><figcaption><strong>Figure 53.</strong> The overview of branches at Open PDF Studio. In a large project there are many branches at once, each with its own pull request. In yours only main is left after tidying up. Source: github.com</figcaption></figure>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Why an issue before the branch?</h3><p>You could also create a branch straight away and skip the issue. Why do you still start with an issue? Because the issue records the why, separate from the code. In half a year you will see in the history that a weekly total was added. But why? Who asked for it? What was agreed about the week? That is in the issue. At a client it works the same way. A site manager's wish first becomes an issue. Then you decide together whether and when it will be built. That way no wish gets lost, and later you can show what happened with each wish. On day 17 you will see how to gather wishes like these at a client.</p></section>
+
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Resolving a conflict yourself</h3>
+    <p>If you really want to understand a conflict, create one yourself. In your repository create two branches from main, <em>proef-a</em> and <em>proef-b</em>. In both branches change the same line of your README in a different way and make a commit in each. Open a pull request for both. Merge the first one. For the second, GitHub now reports: <em>This branch has conflicts that must be resolved</em>. Click <em>Resolve conflicts</em>. You see the markers from the diagram below. Choose the right text, remove the markers, click <em>Mark as resolved</em> and then <em>Commit merge</em>. Now you can merge the second pull request too. Write down in two sentences what you saw, and discuss it with your supervisor.</p>
+    <figure class="cu-fig"><img src="/shared/assets/academy/consultant/github/conflict.svg" alt="Anna changes the span to 6.5 metres and Bas to 7.2 metres; on merging Git shows both versions between markers and a person chooses the right one" width="1200" height="520" loading="lazy"><figcaption><strong>Figure 54.</strong> A conflict from day 11. Two people change the same line. Git cannot choose and puts both versions between markers. A person decides which one is right.</figcaption></figure>
+  </section>
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>An issue template of your own and a first Action</h3>
+    <p>Add an issue template to your repository. Ask Claude Code to create a file <em>.github/ISSUE_TEMPLATE/verbetering.yml</em> with three questions: what do you want, why, and when is it done. Work through a branch and a pull request. Then create a new issue and see whether the form appears. As a second step: have Claude create a simple workflow in <em>.github/workflows</em> that checks with every pull request whether the README exists and is not empty. Open a pull request and look on the <em>Checks</em> tab whether the tick turns green. Explain in your own words what the workflow does. Note: a workflow in a private repository uses free minutes from your account; a simple check takes only a few seconds.</p>
+  </section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="4" aria-labelledby="ck-4">
+    <h3 id="ck-4">Check: part 4</h3>
+    <p class="ck-intro">See whether you have grasped the core of this part. The check does not count towards your exam; you can take it as often as you like.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. Why do you follow the route from issue to merge even when you work alone?</legend>
+      <label><input type="radio" name="ck-4-1" value="a"><span>Because GitHub requires it</span></label>
+      <label><input type="radio" name="ck-4-1" value="b"><span>Because that way you practise the way of working and main always keeps working</span></label>
+      <label><input type="radio" name="ck-4-1" value="c"><span>Because you then get more free minutes</span></label>
+      <label><input type="radio" name="ck-4-1" value="d"><span>Because Claude Code can only work in a branch</span></label>
+      <p class="ck-uitleg" hidden>You practise the way of working you will meet at clients and at OpenAEC. And if a trial in a branch fails, you throw the branch away and main is still intact.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>2. What do you write in an issue for an improvement?</legend>
+      <label><input type="radio" name="ck-4-2" value="a"><span>What you did, what you expected and what happened</span></label>
+      <label><input type="radio" name="ck-4-2" value="b"><span>Only a short title</span></label>
+      <label><input type="radio" name="ck-4-2" value="c"><span>What you want, why you want it and when it is done</span></label>
+      <label><input type="radio" name="ck-4-2" value="d"><span>The code Claude has to write</span></label>
+      <p class="ck-uitleg" hidden>For an improvement it is about what, why and done when. What you did and what happened belongs with a bug.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>3. On the Files changed tab you see green and red lines. What do they mean?</legend>
+      <label><input type="radio" name="ck-4-3" value="a"><span>Green has been added, red has been removed</span></label>
+      <label><input type="radio" name="ck-4-3" value="b"><span>Green has been tested, red contains a bug</span></label>
+      <label><input type="radio" name="ck-4-3" value="c"><span>Green has been approved, red still needs review</span></label>
+      <label><input type="radio" name="ck-4-3" value="d"><span>Green are new files, red are deleted files</span></label>
+      <p class="ck-uitleg" hidden>Files changed shows per line what changed: green added, red removed. That is where you read every line.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>4. Which name is best for a branch?</legend>
+      <label><input type="radio" name="ck-4-4" value="a"><span>test</span></label>
+      <label><input type="radio" name="ck-4-4" value="b"><span>mijn-branch</span></label>
+      <label><input type="radio" name="ck-4-4" value="c"><span>nieuw2</span></label>
+      <label><input type="radio" name="ck-4-4" value="d"><span>verbetering/weektotaal</span></label>
+      <p class="ck-uitleg" hidden>A good name says in a few words what the branch is about. Then you will still recognise it in a week.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Check answers</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Try again</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="les-5" data-readable>
+  <h2><span class="cu-num">Part 5</span> A real issue for an OpenAEC tool</h2>
+  <p class="cu-time">About 30 minutes</p>
+  <aside class="lk" aria-label="Lesson card part 5">
+    <div class="lk-col"><p class="lk-kop">Learning goals</p><p class="lk-sub">After this part you can:</p><ul><li>explain why you practise in your own repository and only submit a real issue to an OpenAEC tool</li><li>first search whether a point has already been reported, in the open and the closed issues</li><li>write an issue in English with the five questions, without client data</li><li>explain what happens after you have submitted an issue</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">What you need to know</p><ul class="lk-begrippen"><li>public repository</li><li>is:open</li><li>duplicate issue</li><li>five questions</li><li>version number</li><li>screenshot</li><li>bug</li><li>enhancement</li><li>release</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">How we test it</p><ul class="lk-toets"><li data-ck-status="5">The check at the end of this part: 4 questions, marked straight away</li><li>The day exam at the end of the day</li><li>The assignment: step 15: one real issue</li></ul></div>
+  </aside>
+
+  <h3>1. From practice to the real thing</h3>
+  <p>In your own repository you may practise everything. Creating ten issues and closing them again, branches that fail, a pull request you throw away: nobody is bothered. With the OpenAEC repositories it is different. They are public, and developers and users read along. A practice issue or a test pull request costs them time. That is why the agreement in the training is: you practise everything in your own repository, and for an OpenAEC tool you only submit one real, well-described issue.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/oefenen-vs-echt.svg" alt="On the left your own private repository where you may practise everything; on the right a public OpenAEC repository where you only submit one real, well-described issue after your supervisor's approval" width="1200" height="500" loading="lazy"><figcaption><strong>Figure 55.</strong> Where you practise and where you do it for real. On the left your own private repository: anything goes. On the right an OpenAEC repository: only a real issue, after searching, in English, without client data and only after your supervisor's approval.</figcaption></figure>
+  <p>That one issue is real work, though. A good issue helps the developers: they see exactly what is wrong or what is missing. It also helps you. As a consultant you will often be the one who passes clients' wishes and complaints on to OpenAEC. The better your issues, the faster something is done with them.</p>
+
+  <h3>2. Using a tool and running into something</h3>
+  <p>On day 11 you already used an OpenAEC tool for half an hour for a real task, and wrote an issue on paper. Take out that issue. If you do not have it yet, or want a different subject, use a tool that suits your interests now, such as Open PDF Studio or Open Planner Studio. Only use your own or made-up files.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/screenshots/open-pdf-studio-feat-annoteren.png" alt="Open PDF Studio with a sample drawing of a house, a red cloud with a text box as a comment, page thumbnails on the left, a palette of symbols and the document properties on the right; the version number is in the title bar" width="1200" height="750" loading="lazy"><figcaption><strong>Figure 56.</strong> Open PDF Studio with a fictitious sample drawing. Look at the title bar at the top: that is where the version number is. That number belongs in every issue, as do the operating system and a screenshot of what you see. Source: OpenAEC</figcaption></figure>
+  <p>While using it, note down straight away what you notice. A button that does not do what you expect. A text you do not understand. A function a construction company is missing. Take a screenshot straight away and note the version number. Afterwards you often no longer remember exactly which steps you took.</p>
+
+  <h3>3. Search first</h3>
+  <p>Before you submit anything, search whether it has already been reported. Go to the tool's repository and open the <em>Issues</em> tab. Search with a few words from your problem. Do not only look at the open issues, but also at the closed ones: it may already have been fixed in a newer version. By default the list shows only open issues; remove <code>is:open</code> from the search bar to see the closed ones too.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/gh-issues.webp" alt="The list of open issues of open-pdf-studio with titles, labels such as bug and feedback, numbers and authors" width="1280" height="800" loading="lazy"><figcaption><strong>Figure 57.</strong> The list of open issues of Open PDF Studio. Search here first to see whether your point is already among them. Found it? Then add to the existing issue instead of creating a new one. Source: github.com</figcaption></figure>
+  <p>If you find an issue about the same thing, do not create a new one. Add your experience to the existing one: which version, which steps, and a screenshot. That is just as valuable. A duplicate issue has to be cleaned up by someone else.</p>
+
+  <h3>4. Writing the issue</h3>
+  <p>If it is new, you write the issue. The OpenAEC repositories are in English, so your issue is too. Use the five questions from day 11: what did you do (the steps), what did you expect, what happened, a screenshot, and the version with the operating system. Give it a short title that states the problem, not "bug" or "question".</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/github/goed-issue.svg" alt="An example of a good issue with title, labels, steps, expectation, outcome, screenshot and version, with an explanation for each part" width="1200" height="700" loading="lazy"><figcaption><strong>Figure 58.</strong> A good issue from day 11, with each part explained. Use this as a checklist for your own issue before you let your supervisor read it.</figcaption></figure>
+  <p>Going from paper to a real issue takes four steps. You take your text from day 11. You search again whether it has been reported in the meantime. You write it in English; Claude may help with the wording, but read the result yourself. And you let your supervisor read it. Only after his approval do you click <em>Submit new issue</em>.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/issue-nl-en.svg" alt="Four steps from an issue on paper to a real issue: searching again, writing in English and letting your supervisor read it; below them an example of an English issue with steps, expectation, outcome and version" width="1200" height="560" loading="lazy"><figcaption><strong>Figure 59.</strong> From paper to a real issue, with a made-up example in English below. Note the structure: a title that states the problem, numbered steps, expectation and outcome side by side, and the version.</figcaption></figure>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/gh-issue.webp" alt="A bug report in open-pdf-studio about pasting an image with the headings What's wrong, Steps to reproduce, Sample screenshots and Environment, and on the right the assignee and the label bug" width="1280" height="800" loading="lazy"><figcaption><strong>Figure 60.</strong> A real issue at Open PDF Studio with the same headings: what is wrong, the steps, screenshots and the environment. On the right it says who it is assigned to and the label bug. Source: github.com</figcaption></figure>
+  <div class="cu-warn"><strong>Note</strong> Anyone can read an issue in a public repository, forever. Do not put client names, project names, addresses or clients' drawings in it. Take your screenshot with your own or a made-up file.</div>
+
+  <h3>5. After submitting</h3>
+  <p>After you submit it, a developer reads your issue. He gives it a label, for example <em>bug</em> or <em>enhancement</em>. Sometimes he asks a question: "Which version exactly did you have?" or "Does it also happen with another file?" Then answer quickly and kindly. If it gets fixed, you see a pull request that refers to your issue, and then a new release with the fix.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/na-indienen.svg" alt="Four steps after submitting an issue: read and labelled, possibly a question to you, a pull request with the fix and a new release" width="1200" height="420" loading="lazy"><figcaption><strong>Figure 61.</strong> What happens after submitting. A developer reads and labels it, sometimes asks a question, makes a pull request with the fix, and that goes into a new release. You get a notification at every step.</figcaption></figure>
+  <p>An issue is a conversation, not a letter of complaint. Stay friendly, even if it takes a while. Most developers of open source software work hard and appreciate a good report. You have now not only learned how to contribute, but also contributed.</p>
+
+  <h3>6. Looking back and looking ahead</h3>
+  <p>Look back on what you did today. You turned an idea into three sentences, requirements and a sketch. You built a working app with Claude Code and improved it in rounds. You tested it yourself as a user. You kept every working version in your own repository. You took an improvement through an issue, a branch and a pull request. And you submitted one real issue.</p>
+  <figure class="cu-fig"><img src="/shared/assets/academy/consultant/zelf-bouwen-met-ai/vooruit-dag17.svg" alt="On the left five things you can do now, from putting an idea into requirements to working with issues and pull requests; on the right day 17, in which you get to know the client" width="1200" height="440" loading="lazy"><figcaption><strong>Figure 62.</strong> What you can do now, and what comes tomorrow. On day 17 you get to know the client. Then it becomes clear whether his wish suits a small app of your own, ERPNext or the SuperCloud.</figcaption></figure>
+  <p>Tomorrow, on day 17, you go to the client. You learn how to find out in an intake interview what a company really needs. What you learned today helps with that. You now know how a wish becomes an issue, and an issue a working improvement. And you know how big the difference is between an afternoon's trial and an app a company runs on.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>Later: linking your app with MCP</h3><p>On day 12 you learned what MCP is: an open standard with which Claude connects to other programs, such as ERPNext, the SuperCloud or Open PDF Studio. Your time registration still stands apart from everything. But suppose a client wants the hours in ERPNext. Then you can have Claude look up which projects exist through an MCP server of ERPNext, so that the drop-down list in your app is correct. Or you have the app create a file that ERPNext can import. You do not build that today: first you need to know and set up ERPNext, on day 18. But keep it in mind. A small app of your own only becomes really useful when it connects to the client's systems.</p>
+  <figure class="cu-fig cu-shot"><img src="/shared/assets/academy/consultant/screens/mcp-intro.webp" alt="Introduction page of the Model Context Protocol explaining that MCP is an open standard for connecting AI applications to external systems, and the comparison with a USB-C port" width="1280" height="900" loading="lazy"><figcaption><strong>Figure 63.</strong> The introduction to the Model Context Protocol, from day 12. MCP is like a USB-C port for AI: one standard to connect Claude with other systems. This lets an app of your own connect to ERPNext or the SuperCloud later. Source: modelcontextprotocol.io</figcaption></figure></section>
+
+  <section class="ck" data-check="zelf-bouwen-met-ai" data-deel="5" aria-labelledby="ck-5">
+    <h3 id="ck-5">Check: part 5</h3>
+    <p class="ck-intro">See whether you have grasped the core of this part. The check does not count towards your exam; you can take it as often as you like.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. You find an issue about the same problem you ran into. What do you do?</legend>
+      <label><input type="radio" name="ck-5-1" value="a"><span>Create a new issue with a different title</span></label>
+      <label><input type="radio" name="ck-5-1" value="b"><span>Add to the existing issue with your version, your steps and a screenshot</span></label>
+      <label><input type="radio" name="ck-5-1" value="c"><span>Nothing, because it has already been reported</span></label>
+      <label><input type="radio" name="ck-5-1" value="d"><span>Close the existing issue and write a better one</span></label>
+      <p class="ck-uitleg" hidden>An addition is just as valuable as a new issue. A duplicate issue has to be cleaned up by someone else.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>2. Why do you remove is:open from the search bar under Issues?</legend>
+      <label><input type="radio" name="ck-5-2" value="a"><span>To see only your own issues</span></label>
+      <label><input type="radio" name="ck-5-2" value="b"><span>To sort the list by date</span></label>
+      <label><input type="radio" name="ck-5-2" value="c"><span>To see the pull requests as well</span></label>
+      <label><input type="radio" name="ck-5-2" value="d"><span>To see the closed issues as well</span></label>
+      <p class="ck-uitleg" hidden>By default the list only shows open issues. Your point may already have been fixed in a newer version, and then it is among the closed issues.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>3. In which language do you write an issue for an OpenAEC tool?</legend>
+      <label><input type="radio" name="ck-5-3" value="a"><span>In Dutch, because the training was first written in Dutch</span></label>
+      <label><input type="radio" name="ck-5-3" value="b"><span>Dutch and English mixed</span></label>
+      <label><input type="radio" name="ck-5-3" value="c"><span>In English, because the OpenAEC repositories are in English</span></label>
+      <label><input type="radio" name="ck-5-3" value="d"><span>In the client's language</span></label>
+      <p class="ck-uitleg" hidden>The repositories are in English. Claude may help with the wording, but you check the text yourself.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>4. What does not belong in an issue in a public repository?</legend>
+      <label><input type="radio" name="ck-5-4" value="a"><span>The name and address of a client's project</span></label>
+      <label><input type="radio" name="ck-5-4" value="b"><span>The version number and the operating system</span></label>
+      <label><input type="radio" name="ck-5-4" value="c"><span>Numbered steps of what you did</span></label>
+      <label><input type="radio" name="ck-5-4" value="d"><span>A screenshot of your own or a made-up file</span></label>
+      <p class="ck-uitleg" hidden>Anyone can read an issue in a public repository, forever. So client names, project names and addresses do not belong in it.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Check answers</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Try again</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
+</article>
+
+<article class="cu-lesson" id="opdracht" data-readable>
+  <h2><span class="cu-num">Assignment</span> Build your own building site app, from idea to pull request</h2>
+  <div class="cu-task"><strong>Do it yourself</strong>
+    <p>Today you really build. You use Claude Code to make a small app for construction, put it in your own private repository, improve it through an issue, a branch and a pull request, and submit one real issue to an OpenAEC tool. Choose a time registration, a materials list, a daily report or a snagging list yourself, or another small idea that passes the four tests. Only use made-up sample data. Allow about three hours. You have had your GitHub account with two-factor authentication and your Claude account since days 11 and 12.</p>
+    <ol>
+      <li><strong>Workspace.</strong> Install Claude's desktop app and log in. Open the Code tab. Install GitHub Desktop from desktop.github.com and log in with your GitHub account. Check that two-factor authentication is still on for your GitHub account.</li>
+      <li><strong>Idea on paper.</strong> Choose your idea and test it against the four questions from part 1. Write down your three sentences: who, what, which result. Make your list of requirements in three boxes: Must, Later and Not. Draw a sketch of the screen and take a photo of it.</li>
+      <li><strong>Folder and first question.</strong> Create a new, empty folder for your app and start a Claude Code session there. Check that Claude cannot look into your whole documents folder. Ask your first question with goal, context, example and check, and include your sketch. Ask for only HTML, CSS and JavaScript, storage in localStorage, and suitable for a phone. Read along with every permission request to see what Claude wants to do.</li>
+      <li><strong>Testing yourself.</strong> Have Claude start the app and open it yourself. Note the address (localhost with port number). Enter two test rows, reload the page and check that they are still there. Then try at least five odd things from figure 18 and look at the app at phone size. Have Claude fix the bugs you find, one per round.</li>
+      <li><strong>Private repository.</strong> On github.com create a new repository with a clear name. Choose <em>Private</em>, tick <em>Add a README file</em> and choose the .gitignore template <em>Node</em>.</li>
+      <li><strong>First commit.</strong> Clone the repository with GitHub Desktop (route A) and copy your app's files into it. Look at the list of changed files: no secrets, no client data. Commit with the message "First version" and a short description, and push. Check on github.com that everything is there and that the repository is private. From now on work in this folder; start Claude Code again in that folder.</li>
+      <li><strong>CLAUDE.md.</strong> Have Claude create a first CLAUDE.md with <code>/init</code> and add at least five agreements of your own: language, target group, technology, testing and appearance. Start a new session and check with a short question that Claude knows your agreements. Commit and push.</li>
+      <li><strong>Three rounds on main.</strong> Have three improvements from your Later box built, one per round. After every round test the new function and the old functions, take a screenshot, and record every working round in a commit of its own with a good message. Push after every round. Make at least one commit entirely yourself in GitHub Desktop, and have at least one commit made by Claude Code.</li>
+      <li><strong>README.</strong> Complete the README with the five parts from part 3: name and one sentence, who it is for, how to start it, version and date, and limitations. Commit and push.</li>
+      <li><strong>Issue.</strong> In your repository create an issue for a next improvement, with the headings what I want, why and done when. Give it the label <em>enhancement</em> and assign it to yourself.</li>
+      <li><strong>Branch and change.</strong> Create a branch with a clear name, such as <em>verbetering/weektotaal</em>. Build the improvement in that branch, test it with your check from the issue, commit and push the branch.</li>
+      <li><strong>Pull request and review.</strong> Open a pull request from your branch to main. Write what, why and how tested, and put <code>Fixes #</code> with the number of your issue in it. Read every line on <em>Files changed</em> and put a comment on at least one line. Process any improvements with an extra commit in the same branch.</li>
+      <li><strong>Merge and tidy up.</strong> Merge the pull request. Check that the issue has closed by itself and that the pull request is linked to it. Delete the branch and fetch the new main with <em>Pull origin</em>.</li>
+      <li><strong>Explanation in your own words.</strong> Ask Claude to explain in plain language how your app works, file by file. Then write down without help, in five sentences, which files your app has, where the data is and what happens when you click Save.</li>
+      <li><strong>One real issue.</strong> Take out your issue from day 11, or choose something new you came across in an OpenAEC tool. Search the open and closed issues to see whether it has already been reported. If it is new, write it in English following the five questions, with a screenshot and version number and without client data. If it has already been reported, add to the existing issue. Let your supervisor read your text first and only click <em>Submit</em> after his approval.</li>
+      <li><strong>Handing in.</strong> Invite your supervisor to your private repository (<em>Settings</em>, <em>Collaborators</em>). Send him the link to your repository, your five-sentence explanation, your screenshots and the link to your real issue.</li>
+    </ol>
+  </div>
+  <div class="cu-check" data-check="consultant-zelf-bouwen-met-ai">
+    <label><input type="checkbox"><span>Claude Code (the Code tab) and GitHub Desktop work and I am logged in to both.</span></label>
+    <label><input type="checkbox"><span>I have described my idea in three sentences, made a list of requirements in three boxes and drawn a sketch.</span></label>
+    <label><input type="checkbox"><span>Claude Code works in a folder of its own for my app, and not in my whole documents folder.</span></label>
+    <label><input type="checkbox"><span>The first version runs on localhost and my test rows are still there after reloading.</span></label>
+    <label><input type="checkbox"><span>I have tried at least five odd things and looked at the app at phone size.</span></label>
+    <label><input type="checkbox"><span>I have a private repository with a README and a .gitignore, and my app is in it without secrets or client data.</span></label>
+    <label><input type="checkbox"><span>My CLAUDE.md contains at least five agreements of my own, and Claude knows them in a new session.</span></label>
+    <label><input type="checkbox"><span>I have had three improvements made, one per round, and tested the new and the old functions after every round.</span></label>
+    <label><input type="checkbox"><span>Every working round is in a commit of its own with a clear message, and everything has been pushed.</span></label>
+    <label><input type="checkbox"><span>I have made at least one commit myself in GitHub Desktop and had at least one made by Claude Code.</span></label>
+    <label><input type="checkbox"><span>My README says what the app is, who it is for, how to start it, which version it is and what it cannot do.</span></label>
+    <label><input type="checkbox"><span>I have created an issue in my own repository, with a label and assigned to myself.</span></label>
+    <label><input type="checkbox"><span>I have created a branch and committed and pushed the improvement in it.</span></label>
+    <label><input type="checkbox"><span>I have opened a pull request with "Fixes #…", read every line and put at least one comment.</span></label>
+    <label><input type="checkbox"><span>The pull request has been merged, the issue has closed by itself, the branch is gone and I have fetched main.</span></label>
+    <label><input type="checkbox"><span>I can explain in five sentences which files my app has and where the data is.</span></label>
+    <label><input type="checkbox"><span>I have searched whether my point had already been reported and submitted (or added to) one real issue for an OpenAEC tool, after my supervisor's approval.</span></label>
+    <label><input type="checkbox"><span>I have not put any passwords, keys or real client data in a conversation, my app, my repository or my issue.</span></label>
+    <label><input type="checkbox"><span>My supervisor has access to my private repository and the link to my issue.</span></label>
+    <p class="cu-check-score"></p>
+  </div>
+</article>
+
+<article class="cu-lesson" id="begrippen" data-readable>
+  <h2><span class="cu-num">Terms</span> Glossary</h2>
+  <dl class="cu-terms">
+    <dt>Vibe coding</dt><dd>Building an app by describing in plain language what you want, letting the AI write the code, and testing and steering yourself.</dd>
+    <dt>List of requirements</dt><dd>A list of what an app must be able to do. In this lesson in three boxes: Must (version 1), Later and Not.</dd>
+    <dt>Sketch</dt><dd>A simple drawing of a screen, on paper or a whiteboard, made before you start building.</dd>
+    <dt>Trial (prototype)</dt><dd>A first working version to try out an idea, not yet an app a company runs on.</dd>
+    <dt>HTML, CSS and JavaScript</dt><dd>The three kinds of file of a web app: the content, the appearance and the behaviour.</dd>
+    <dt>localStorage</dt><dd>A storage place in the browser, per website. Data is kept after closing, but only on that one device in that one browser.</dd>
+    <dt>Dev server</dt><dd>A small web server on your own computer that shows your app while you build it, at an address such as localhost:4500.</dd>
+    <dt>Regression</dt><dd>When a change breaks something that used to work. That is why you also test the old functions after every round.</dd>
+    <dt>/init</dt><dd>A command in Claude Code that writes a first version of the CLAUDE.md for your project.</dd>
+    <dt>NOTITIES.md</dt><dd>A file of your own with the state of the work: what is finished, what does not work yet and what the next step is.</dd>
+    <dt>Private repository</dt><dd>A repository that only you and the people you invite can see.</dd>
+    <dt>Clone</dt><dd>Copying a repository with all its history from GitHub to your computer for the first time.</dd>
+    <dt>Pull</dt><dd>Fetching the new commits from GitHub to your computer.</dd>
+    <dt>Push</dt><dd>Sending your commits from your computer to GitHub. Without a push they are only stored locally.</dd>
+    <dt>Origin</dt><dd>The standard name for the online version of your repository on GitHub.</dd>
+    <dt>GitHub Desktop</dt><dd>A free program from GitHub with which you commit, push, pull and create branches using buttons.</dd>
+    <dt>.gitignore</dt><dd>A file listing the files and folders Git must ignore, such as .env and node_modules.</dd>
+    <dt>.env</dt><dd>A file that often holds secrets, such as keys. Never belongs in a repository.</dd>
+    <dt>Staged</dt><dd>A changed file that is ready to go into the next commit. In GitHub Desktop: the tick.</dd>
+    <dt>Label</dt><dd>A tag on an issue or pull request, such as bug or enhancement, to sort them.</dd>
+    <dt>Enhancement</dt><dd>The standard GitHub label for an improvement or a new function.</dd>
+    <dt>Fixes #1</dt><dd>A line in a pull request that links the issue with that number and closes it by itself on merging.</dd>
+    <dt>Files changed</dt><dd>The tab of a pull request on which you see per line what was added (green) and removed (red).</dd>
+    <dt>Collaborator</dt><dd>Someone you invite to your repository, so that he can see a private repository and work on it.</dd>
+    <dt>CSV file</dt><dd>A simple text file with data in columns, separated by commas or semicolons, that you can open in a spreadsheet.</dd>
+  </dl>
+</article>
+
+      <article class="cu-lesson" id="examen">
+        <h2><span class="cu-num">Exam</span> Building with AI yourself</h2>
+        <div class="ex-card" data-exam-card="zelf-bouwen-met-ai" data-prev="openaec-apps-en-supercloud">
+          <p>Take the exam at the end of the day, once you have done all parts and the checks. The exam is on a page of its own, without the lesson. You need 75% of the multiple-choice questions right; an assessor marks the open questions.</p>
+          <p class="ex-card-status" data-exam-status>Not done yet.</p>
+          <a class="btn btn-primary" href="/en/academy/consultant/zelf-bouwen-met-ai/examen/">Go to the exam</a>
+        </div>
+      </article>
+
+      <div class="cu-next">
+        <a class="btn btn-ghost" href="/en/academy/consultant/openaec-apps-en-supercloud/">&larr; Day 15: The OpenAEC apps and the SuperCloud</a>
+        <a class="btn btn-primary" href="/en/academy/consultant/de-klant-leren-kennen/">Day 17: Getting to know the client &rarr;</a>
+      </div>
+    </div>
+  </div></section>
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation i.f." data-i18n-fr="Fondation en cours de constitution" data-i18n-tr="Kuruluş aşamasında vakıf" data-i18n-es="Fundación en constitución" data-i18n-de="Stiftung i. G.">Foundation i.f.</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation i.f. — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation, en cours de constitution — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation (kuruluş aşamasında) — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation i.f. — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation i. G. — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation i.f. — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+
+  <script src="/academy/account.js?v=20261204a"></script>
+  <script src="/academy/consultant/opleiding.js?v=20261204a"></script>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

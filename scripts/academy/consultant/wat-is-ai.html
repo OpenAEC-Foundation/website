@@ -11,6 +11,73 @@
 <article class="cu-lesson" id="les-1" data-readable>
   <h2><span class="cu-num">Deel 1</span> Wat een AI-assistent is</h2>
   <p class="cu-time">Ongeveer 70 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen hoe AI, machine learning en een taalmodel zich tot elkaar verhouden",
+      "uitleggen hoe een taalmodel een antwoord maakt en wat hallucineren is",
+      "bepalen hoeveel controle een AI-antwoord nodig heeft",
+      "het verschil uitleggen tussen de chat en Claude Code"
+    ],
+    "weten": [
+      "AI-assistent",
+      "kunstmatige intelligentie",
+      "machine learning",
+      "taalmodel (LLM)",
+      "token",
+      "context",
+      "hallucineren",
+      "kennisgrens",
+      "Claude Code",
+      "Codex"
+    ],
+    "opdracht": "stap 1, 3 en 4: een account maken, vragen over de bouw stellen en de antwoorden controleren",
+    "check": [
+      {
+        "vraag": "Wat doet een taalmodel in de kern als het antwoordt?",
+        "keuzes": {
+          "a": "Het zoekt een bestaande webpagina op en laat die zien",
+          "b": "Het rekent het antwoord exact uit, net als een rekenmachine",
+          "c": "Het zoekt het antwoord op in een vaste lijst met vragen",
+          "d": "Het voorspelt steeds het meest waarschijnlijke volgende stukje tekst"
+        },
+        "juist": "d",
+        "uitleg": "Een taalmodel maakt een nieuwe tekst, token voor token. Daardoor klinkt een antwoord logisch, ook als het niet klopt."
+      },
+      {
+        "vraag": "Claude geeft je een getal voor een offerte aan een klant. Hoeveel controle is nodig?",
+        "keuzes": {
+          "a": "Even doorlezen is genoeg",
+          "b": "Altijd natrekken bij de echte bron of iemand die het weet",
+          "c": "Geen, want Claude zegt erbij dat hij het zeker weet",
+          "d": "Dezelfde vraag twee keer stellen en het gemiddelde nemen"
+        },
+        "juist": "b",
+        "uitleg": "Hoe belangrijker het antwoord, hoe beter je controleert. Een getal in een offerte trek je altijd na; het model brengt alles even zeker."
+      },
+      {
+        "vraag": "Wat helpt het best om de kans op hallucineren kleiner te maken?",
+        "keuzes": {
+          "a": "De echte bron meegeven en vragen om te zeggen wat het model niet zeker weet",
+          "b": "De vraag zo kort mogelijk maken",
+          "c": "Altijd het goedkoopste model kiezen",
+          "d": "Het gesprek zo lang mogelijk laten doorgaan"
+        },
+        "juist": "a",
+        "uitleg": "Een model dat de bron voor zich heeft, hoeft minder te gokken. En als je vraagt om onzekerheid te melden, zegt het dat vaker eerlijk."
+      },
+      {
+        "vraag": "Wat kan Claude Code wel en de chat niet?",
+        "keuzes": {
+          "a": "Vragen in het Nederlands beantwoorden",
+          "b": "Een PDF of foto lezen die je toevoegt",
+          "c": "In een map op je computer bestanden aanpassen en commando's draaien",
+          "d": "Een concept-mail schrijven"
+        },
+        "juist": "c",
+        "uitleg": "In de chat krijg je tekst terug en zet je die zelf op de goede plek. Claude Code werkt met gereedschap in een projectmap, met jouw toestemming."
+      }
+    ]
+  } -->
 
   <h3>1. Waarom deze les in de opleiding zit</h3>
   <p>Gisteren leerde je GitHub kennen: de plek waar de software van OpenAEC wordt gemaakt en bewaard. Vandaag leer je het tweede gereedschap van deze week kennen: een AI-assistent. Dat is een computerprogramma dat je in gewone taal iets kunt vragen, en dat in gewone taal antwoordt. Bij OpenAEC gebruiken we daarvoor vooral Claude, gemaakt door het bedrijf Anthropic.</p>
@@ -85,6 +152,73 @@
 <article class="cu-lesson" id="les-2" data-readable>
   <h2><span class="cu-num">Deel 2</span> Modellen, sessies en context</h2>
   <p class="cu-time">Ongeveer 50 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "de vier Claude-modellen noemen en kiezen welk model bij een klus past",
+      "uitleggen hoe abonnementen, betalen per gebruik en limieten in grote lijnen werken",
+      "uitleggen wat een sessie en het contextvenster zijn en wanneer je opnieuw begint",
+      "uitleggen waarvoor CLAUDE.md en geheugen dienen"
+    ],
+    "weten": [
+      "Fable, Opus, Sonnet en Haiku",
+      "denkinspanning",
+      "abonnement",
+      "gebruikslimiet",
+      "API",
+      "sessie",
+      "contextvenster",
+      "/clear en /compact",
+      "CLAUDE.md",
+      "geheugen"
+    ],
+    "opdracht": "stap 2 en 5: de instellingen bekijken en twee modellen vergelijken",
+    "check": [
+      {
+        "vraag": "Met welk model begin je als je twijfelt?",
+        "keuzes": {
+          "a": "Haiku, omdat het het goedkoopst is",
+          "b": "Fable, omdat het altijd het beste is",
+          "c": "Sonnet, omdat het het nieuwst is",
+          "d": "Opus, en lukt het niet, dan een zwaarder model"
+        },
+        "juist": "d",
+        "uitleg": "Anthropic adviseert om bij twijfel met Opus te beginnen. Voor veel kleine herhaalde taken volstaat een lichter model, bij vastlopen kies je Fable."
+      },
+      {
+        "vraag": "Je begint vandaag een nieuwe sessie. Wat weet Claude nog van het gesprek van gisteren?",
+        "keuzes": {
+          "a": "Niets, tenzij het in vaste instructies of het geheugen staat of jij een samenvatting geeft",
+          "b": "Alles, want Claude onthoudt elk gesprek",
+          "c": "Alleen de laatste vraag",
+          "d": "Alleen de bestanden die je toen toevoegde"
+        },
+        "juist": "a",
+        "uitleg": "Een nieuwe sessie begint met een schone lei. Wat meegaat, moet in de context worden gezet."
+      },
+      {
+        "vraag": "Wat gebeurt er als het contextvenster erg vol raakt?",
+        "keuzes": {
+          "a": "Claude wordt sneller en goedkoper",
+          "b": "Het werk wordt trager en duurder, en het model gaat eerder dingen vergeten of door elkaar halen",
+          "c": "Claude stopt meteen met antwoorden",
+          "d": "Er gebeurt niets, het venster is oneindig"
+        },
+        "juist": "b",
+        "uitleg": "Het venster is groot maar niet oneindig. Begin daarom een nieuwe sessie voor een nieuwe taak, of laat het gesprek samenvatten."
+      },
+      {
+        "vraag": "Wat zet je in een CLAUDE.md?",
+        "keuzes": {
+          "a": "Wachtwoorden die Claude nodig heeft",
+          "b": "Het hele gesprek van vorige week",
+          "c": "Korte, concrete vaste instructies, zoals de taal en voor wie de app is",
+          "d": "De rekening van het abonnement"
+        },
+        "juist": "c",
+        "uitleg": "Claude Code leest CLAUDE.md aan het begin van elke sessie. Twintig regels die echt kloppen werken beter dan vijf pagina's algemeenheden."
+      }
+    ]
+  } -->
 
   <h3>1. Een familie van modellen</h3>
   <p>Claude is niet één model, maar een familie. Anthropic brengt steeds nieuwe versies uit, en elke generatie heeft modellen in verschillende maten. Een groter model denkt dieper na, maar is trager en duurder. Een kleiner model is snel en goedkoop, maar kan minder ingewikkelde dingen. Op het moment van schrijven zijn dit de nieuwste modellen.</p>
@@ -140,6 +274,73 @@
 <article class="cu-lesson" id="les-3" data-readable>
   <h2><span class="cu-num">Deel 3</span> Goed vragen, toestemmingen en veiligheid</h2>
   <p class="cu-time">Ongeveer 60 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "een goede vraag schrijven met doel, context, voorbeeld en controle",
+      "iteratief werken in kleine rondes en eerst om een plan vragen",
+      "uitleggen waarom Claude om toestemming vraagt en wanneer je weigert",
+      "veilig omgaan met wachtwoorden, API-sleutels en klantgegevens"
+    ],
+    "weten": [
+      "prompt",
+      "doel",
+      "context",
+      "voorbeeld",
+      "controle",
+      "iteratief werken",
+      "planmodus",
+      "toestemming",
+      "API-sleutel",
+      "verzonnen voorbeelddata"
+    ],
+    "opdracht": "stap 6 en 7: een vage en een goede vraag vergelijken en in drie rondes verbeteren",
+    "check": [
+      {
+        "vraag": "Welk onderdeel van een goede vraag zegt hoe je weet dat het antwoord goed is?",
+        "keuzes": {
+          "a": "Doel",
+          "b": "Context",
+          "c": "Voorbeeld",
+          "d": "Controle"
+        },
+        "juist": "d",
+        "uitleg": "Bij controle zeg je wat Claude moet nakijken en welk bewijs je wilt zien, zoals ‘zeg erbij wat je niet zeker weet’."
+      },
+      {
+        "vraag": "Waarom werk je in kleine rondes in plaats van twintig wensen in één vraag?",
+        "keuzes": {
+          "a": "Omdat Claude maar één zin per keer kan schrijven",
+          "b": "Omdat je dan na elke ronde kunt controleren en bij een fout weet waar die zit",
+          "c": "Omdat kleine rondes altijd gratis zijn",
+          "d": "Omdat Claude anders weigert"
+        },
+        "juist": "b",
+        "uitleg": "Net als in de bouw: eerst de fundering inspecteren, dan de volgende laag. Na elke ronde kijk jij of het klopt."
+      },
+      {
+        "vraag": "Een collega heeft per ongeluk een API-sleutel in een gesprek met een AI geplakt. Wat is de enige veilige oplossing?",
+        "keuzes": {
+          "a": "De sleutel meteen intrekken en een nieuwe maken",
+          "b": "Het gesprek verwijderen",
+          "c": "Claude vragen de sleutel te vergeten",
+          "d": "De sleutel in CLAUDE.md zetten"
+        },
+        "juist": "a",
+        "uitleg": "Alles in een gesprek gaat naar de servers van de aanbieder. Een gedeelde sleutel beschouw je als verloren, dus je trekt hem in."
+      },
+      {
+        "vraag": "Je wilt oefenen met een opleverlijst in Claude. Welke gegevens gebruik je?",
+        "keuzes": {
+          "a": "De echte namen en adressen van de kopers",
+          "b": "De salarissen van de uitvoerders",
+          "c": "Verzonnen voorbeelddata, zoals ‘Bouwproject Test, Teststraat 1’",
+          "d": "Het wachtwoord van de klant, zodat Claude kan inloggen"
+        },
+        "juist": "c",
+        "uitleg": "Bij oefenen gebruik je verzonnen gegevens. Echte gegevens komen er pas in als de klant een goedgekeurde werkwijze heeft."
+      }
+    ]
+  } -->
 
   <h3>1. Waarom de vraag zo belangrijk is</h3>
   <p>Wat je Claude vraagt, heet een <strong>prompt</strong>. Het schrijven van goede prompts heet <strong>prompten</strong>. Je hoeft daar geen speciale trucs voor te kennen. Het is eigenlijk hetzelfde als een goede opdracht geven aan een nieuwe collega die slim is, maar niets van jouw situatie weet. Hoe duidelijker de opdracht, hoe beter het resultaat.</p>
@@ -206,6 +407,73 @@
 <article class="cu-lesson" id="les-4" data-readable>
   <h2><span class="cu-num">Deel 4</span> MCP en werken met de browser</h2>
   <p class="cu-time">Ongeveer 45 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen wat MCP is, met een vergelijking uit de bouw",
+      "het verschil uitleggen tussen een MCP-server en een MCP-client",
+      "uitleggen waarom Claude via MCP nooit meer rechten krijgt dan jij",
+      "beschrijven hoe Claude met een dev-server en de ingebouwde browser een app test"
+    ],
+    "weten": [
+      "MCP (Model Context Protocol)",
+      "protocol",
+      "MCP-server",
+      "MCP-client",
+      "lokale en externe server",
+      "connectors",
+      "dev-server",
+      "localhost",
+      "poort",
+      "console"
+    ],
+    "opdracht": "stap 8: MCP uitleggen aan een collega",
+    "check": [
+      {
+        "vraag": "Wat is in de vergelijking met de bouwplaats de MCP-server?",
+        "keuzes": {
+          "a": "De uitvoerder",
+          "b": "De kraanmachinist die in een vaste portofoontaal opdrachten aanneemt en de kraan bedient",
+          "c": "De kraan zelf",
+          "d": "De portofoon"
+        },
+        "juist": "b",
+        "uitleg": "Claude is de uitvoerder, de MCP-server is de machinist en het programma is de kraan. De vaste portofoontaal is MCP."
+      },
+      {
+        "vraag": "Je koppelt Claude via MCP aan ERPNext met jouw account. Welke rechten krijgt Claude?",
+        "keuzes": {
+          "a": "Precies wat jij zelf mag, niet meer",
+          "b": "Alle rechten van de beheerder",
+          "c": "Alleen leesrechten, wat jij ook mag",
+          "d": "Geen enkele, tot de makers toestemming geven"
+        },
+        "juist": "a",
+        "uitleg": "Een MCP-server gebruikt jouw rechten. Wat jij mag, mag Claude in principe ook, en daarom lees je mee bij alles wat gegevens wijzigt."
+      },
+      {
+        "vraag": "Wat betekent het adres http://localhost:4500?",
+        "keuzes": {
+          "a": "Een openbare website die iedereen kan zien",
+          "b": "De server van Anthropic",
+          "c": "De app draait op je eigen computer, en 4500 is de poort",
+          "d": "Een MCP-server op internet"
+        },
+        "juist": "c",
+        "uitleg": "Localhost betekent deze computer zelf. Niemand anders kan het adres zien: het is jouw eigen proefomgeving."
+      },
+      {
+        "vraag": "Waarom koppel je alleen MCP-servers van bronnen die je vertrouwt?",
+        "keuzes": {
+          "a": "Omdat onbekende servers altijd betaald zijn",
+          "b": "Omdat MCP alleen met OpenAEC-apps werkt",
+          "c": "Omdat Claude anders trager wordt",
+          "d": "Omdat een MCP-server software is die op je computer draait of bij je gegevens kan"
+        },
+        "juist": "d",
+        "uitleg": "Een onbekende MCP-server installeren is net zo riskant als een onbekend programma installeren."
+      }
+    ]
+  } -->
 
   <h3>1. Claude met andere programma's laten werken</h3>
   <p>Tot nu toe werkt Claude met tekst en met bestanden. Maar als consultant werk je met veel meer programma's: ERPNext voor projecten, uren en facturen, de SuperCloud met documenten en taken, Open PDF Studio voor tekeningen. Het zou handig zijn als Claude daar ook bij kon. "Welke projecten hebben deze maand meer uren geschreven dan begroot?" "Zet in alle tekeningen van dit project een revisiewolk bij de gewijzigde kozijnen." Dat kan, met <strong>MCP</strong>.</p>
@@ -254,6 +522,54 @@
 <article class="cu-lesson" id="les-5" data-readable>
   <h2><span class="cu-num">Deel 5</span> Vooruitblik: zelf bouwen op dag 16</h2>
   <p class="cu-time">Ongeveer 10 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen wat vibe-coden is",
+      "de gewoontes van vandaag noemen die je op dag 16 nodig hebt",
+      "eerlijk uitleggen waar een zelfgebouwde app goed voor is en waar niet"
+    ],
+    "weten": [
+      "vibe-coden",
+      "vraag, bouw, test, verbeter",
+      "eigen private repository",
+      "klein beginnen"
+    ],
+    "check": [
+      {
+        "vraag": "Wat is vibe-coden?",
+        "keuzes": {
+          "a": "Een app bouwen door in gewone taal te beschrijven wat je wilt, de AI de code te laten schrijven en zelf te testen en bij te sturen",
+          "b": "Code regel voor regel zelf typen zonder hulp",
+          "c": "Een bestaande app van een andere leverancier kopiëren",
+          "d": "Muziek maken met AI"
+        },
+        "juist": "a",
+        "uitleg": "Je hoeft niet te kunnen programmeren. Jij beschrijft, Claude schrijft, en jij test en stuurt bij."
+      },
+      {
+        "vraag": "Hoe ziet de lus van vibe-coden eruit?",
+        "keuzes": {
+          "a": "Alles in één keer vragen en het resultaat meteen opleveren",
+          "b": "Vraag, bouw, test, verbeter, en dan opnieuw",
+          "c": "Eerst de hele code lezen, dan pas vragen",
+          "d": "Bouwen, opleveren, en pas daarna testen"
+        },
+        "juist": "b",
+        "uitleg": "Je vraagt één kleine stap, Claude bouwt die, jij test en zegt wat beter moet. Het is dezelfde gewoonte als vandaag: klein vragen en steeds controleren."
+      },
+      {
+        "vraag": "Een klant wil een app die je in een middag met AI hebt gebouwd gebruiken voor honderd medewerkers met echte klantgegevens. Wat zeg je eerlijk?",
+        "keuzes": {
+          "a": "Dat kan meteen, de app is af",
+          "b": "Dat AI-apps nooit bruikbaar zijn",
+          "c": "Dat zo'n app meer vraagt: goede beveiliging, back-ups, beheer en iemand die de code echt kent",
+          "d": "Dat de klant de code dan zelf moet leren schrijven"
+        },
+        "juist": "c",
+        "uitleg": "Een snel gebouwde app is prima voor één team of een proef. Voor veel gebruikers met echte gegevens is meer nodig, en dat zeg je eerlijk."
+      }
+    ]
+  } -->
 
   <h3>1. Wat je dan gaat doen</h3>
   <p>Op dag 16 komt alles van deze week samen. Je bouwt dan met Claude Code een eigen kleine app voor de bouw, bijvoorbeeld een dagrapport voor een uitvoerder, een materiaallijst of een opleverlijst. Je hoeft daarvoor niet te kunnen programmeren. Je beschrijft in gewone taal wat je wilt, Claude schrijft de code, en jij test en stuurt bij. Dat heet <strong>vibe-coden</strong>. Daarna zet je de app in je eigen private repository op GitHub, met een branch, een pull request en een issue, zoals je gisteren leerde.</p>
