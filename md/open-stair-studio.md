@@ -6,18 +6,19 @@
 **License:** AGPL-3.0
 **Platforms:** Windows
 **Category:** Stair Design & Fabrication
-**Current version:** v0.13.38 (2026-12-02)
+**Current version:** v2026.49.1 (2026-12-03)
 **Tool ID:** `open-stair-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-stair-studio`
 
 ## Live stats
 
-- Stars: **0**
-- Commits: **33**
-- Forks: **0**
+- Stars: **1**
+- Commits: **37**
+- Forks: **1**
 - Open issues: **0**
-- Releases: **26**
-- Total downloads: **0**
+- Releases: **27**
+- Total downloads: **137**
+- Downloads by platform: Windows (137)
 
 ## Key features
 
@@ -53,8 +54,19 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-stair-studio/
 - Live demo: https://open-stair-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-stair-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-stair-studio/releases/tag/v0.13.38
+- Latest release: https://github.com/OpenAEC-Foundation/open-stair-studio/releases/tag/v2026.49.1
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-stair-studio/releases/tag/nightly
+
+## Direct downloads (most popular)
+
+- [Windows · Open.Stair.Studio_0.13.38_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.38/Open.Stair.Studio_0.13.38_x64-setup.exe) (v0.13.38 — 6.7 MB)
+- [Windows · Open.Stair.Studio_2026.49.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v2026.49.1/Open.Stair.Studio_2026.49.1_x64-setup.exe) (v2026.49.1 — 8.5 MB)
+- [Windows · Open.Stair.Studio_0.13.26_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.26/Open.Stair.Studio_0.13.26_x64-setup.exe) (v0.13.26 — 6.5 MB)
+- [Windows · Open.Stair.Studio_0.13.25_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.25/Open.Stair.Studio_0.13.25_x64-setup.exe) (v0.13.25 — 6.2 MB)
+- [Windows · Open.Stair.Studio_0.13.18_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.18/Open.Stair.Studio_0.13.18_x64-setup.exe) (v0.13.18 — 6.2 MB)
+- [Windows · Open.Stair.Studio_0.13.14_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.14/Open.Stair.Studio_0.13.14_x64-setup.exe) (v0.13.14 — 6.2 MB)
+- [Windows · Open.Stair.Studio_0.13.38_x64-setup.exe.sig](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.38/Open.Stair.Studio_0.13.38_x64-setup.exe.sig) (v0.13.38)
+- [Windows · Open.Stair.Studio_0.13.26_x64-setup.exe.sig](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.26/Open.Stair.Studio_0.13.26_x64-setup.exe.sig) (v0.13.26)
 
 ---
 
