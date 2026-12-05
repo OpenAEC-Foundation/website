@@ -17,8 +17,8 @@
 - Forks: **3**
 - Open issues: **21**
 - Releases: **25**
-- Total downloads: **5,266**
-- Downloads by platform: Windows (3461), Linux (AppImage) (1142), macOS (310), Linux (deb) (243), Windows (MSI) (78), Linux (snap) (31), Other (1)
+- Total downloads: **5,370**
+- Downloads by platform: Windows (3537), Linux (AppImage) (1156), macOS (320), Linux (deb) (246), Windows (MSI) (79), Linux (snap) (31), Other (1)
 
 ## Key features
 
@@ -59,7 +59,7 @@ Installing and keeping all OpenAEC tools up to date on one workstation without v
 - [Windows · OpenAEC.Installer_0.2.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v0.2.2/OpenAEC.Installer_0.2.2_x64-setup.exe) (v0.2.2 — 4.2 MB)
 - [Linux (AppImage) · OpenAEC.Installer_0.2.14_amd64.AppImage](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v0.2.14/OpenAEC.Installer_0.2.14_amd64.AppImage) (v0.2.14 — 80.4 MB)
 - [Windows · OpenAEC.Installer_0.2.11_x64-setup.exe](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v0.2.11/OpenAEC.Installer_0.2.11_x64-setup.exe) (v0.2.11 — 4.8 MB)
-- [Linux (AppImage) · OpenAEC.Installer_2026.47.1_amd64.AppImage](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v2026.47.1/OpenAEC.Installer_2026.47.1_amd64.AppImage) (v2026.47.1 — 81.8 MB)
+- [Linux (AppImage) · OpenAEC.Installer_2026.48.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v2026.48.0/OpenAEC.Installer_2026.48.0_amd64.AppImage) (v2026.48.0 — 81.8 MB)
 
 ---
 
