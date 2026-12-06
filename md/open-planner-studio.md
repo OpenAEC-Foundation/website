@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **99**
-- Commits: **11296**
+- Stars: **100**
+- Commits: **11615**
 - Forks: **38**
-- Open issues: **136**
+- Open issues: **130**
 - Releases: **27**
-- Total downloads: **8,327**
-- Downloads by platform: Windows (5363), Linux (AppImage) (968), macOS (653), Linux (deb) (557), Archive (244), Linux (rpm) (240), Other (170), Linux (snap) (132)
+- Total downloads: **8,413**
+- Downloads by platform: Windows (5409), Linux (AppImage) (986), macOS (658), Linux (deb) (565), Archive (245), Linux (rpm) (241), Other (176), Linux (snap) (133)
 
 ## Key features
 
@@ -82,8 +82,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 ## Direct downloads (most popular)
 
 - [Windows · Open.Planner.Studio_2026.9.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.9.0/Open.Planner.Studio_2026.9.0_x64-setup.exe) (v2026.9.0 — 7.8 MB)
-- [Windows · Open.Planner.Studio_2026.45.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.45.0/Open.Planner.Studio_2026.45.0_x64-setup.exe) (v2026.45.0 — 16.8 MB)
 - [Windows · Open.Planner.Studio_2026.48.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.48.0/Open.Planner.Studio_2026.48.0_x64-setup.exe) (v2026.48.0 — 18 MB)
+- [Windows · Open.Planner.Studio_2026.45.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.45.0/Open.Planner.Studio_2026.45.0_x64-setup.exe) (v2026.45.0 — 16.8 MB)
 - [Windows · Open.Planner.Studio_2026.48.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.48.0/Open.Planner.Studio_2026.48.0_x64-setup.nsis.zip) (v2026.48.0 — 17.9 MB)
 - [Windows · Open.Planner.Studio_2026.47.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.47.0/Open.Planner.Studio_2026.47.0_x64-setup.nsis.zip) (v2026.47.0 — 17.5 MB)
 - [Windows · Open.Planner.Studio_2026.44.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.44.0/Open.Planner.Studio_2026.44.0_x64-setup.exe) (v2026.44.0 — 16.8 MB)
