@@ -17,8 +17,8 @@
 - Forks: **5**
 - Open issues: **21**
 - Releases: **14**
-- Total downloads: **3,604**
-- Downloads by platform: Windows (1758), Linux (AppImage) (666), Linux (deb) (614), macOS (486), Other (70), Linux (snap) (10)
+- Total downloads: **3,639**
+- Downloads by platform: Windows (1780), Linux (AppImage) (668), Linux (deb) (619), macOS (491), Other (71), Linux (snap) (10)
 
 ## Key features
 
@@ -54,8 +54,8 @@ Local office work on your own computer, without an account or cloud service. Tes
 
 - [Windows · Open.Office.Studio_2026.48.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_x64-setup.exe) (v2026.48.2 — 367.3 MB)
 - [Windows · Open.Office.Studio_2026.46.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_x64-setup.exe) (v2026.46.2 — 70.2 MB)
-- [Linux (deb) · Open.Office.Studio_2026.48.2_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_amd64.deb) (v2026.48.2 — 366.6 MB)
 - [Windows · Open.Office.Studio_2026.49.6_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.49.6/Open.Office.Studio_2026.49.6_x64-setup.exe) (v2026.49.6 — 70.6 MB)
+- [Linux (deb) · Open.Office.Studio_2026.48.2_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_amd64.deb) (v2026.48.2 — 366.6 MB)
 - [Windows · Open.Office.Studio_2026.44.8_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.44.8/Open.Office.Studio_2026.44.8_x64-setup.exe) (v2026.44.8 — 63.6 MB)
 - [Linux (AppImage) · Open.Office.Studio_2026.48.2_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_amd64.AppImage) (v2026.48.2 — 410.5 MB)
 - [Windows · Open.Office.Studio_2026.45.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.45.4/Open.Office.Studio_2026.45.4_x64-setup.exe) (v2026.45.4 — 68.2 MB)

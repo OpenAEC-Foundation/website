@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **39**
+- Stars: **40**
 - Commits: **948**
-- Forks: **12**
-- Open issues: **51**
+- Forks: **13**
+- Open issues: **52**
 - Releases: **19**
-- Total downloads: **5,270**
-- Downloads by platform: Windows (4206), Other (607), Archive (457)
+- Total downloads: **5,362**
+- Downloads by platform: Windows (4268), Other (624), Archive (470)
 
 ## Key features
 
@@ -75,8 +75,8 @@ Starting an infrastructure or civil drawing from the existing situation: the pro
 - [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.48.0/openaec.open-infra-windows-x86_64.dll) (v2026.48.0 — 35.3 MB)
 - [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.47.0/openaec.open-infra-windows-x86_64.dll) (v2026.47.0 — 34.8 MB)
 - [Windows · open-infra-civiel-windows-x86_64.zip](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.47.0/open-infra-civiel-windows-x86_64.zip) (v2026.47.0 — 11.8 MB)
-- [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.46.0/openaec.open-infra-windows-x86_64.dll) (v2026.46.0 — 34.1 MB)
 - [Windows · open-infra-civiel-windows-x86_64.zip](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.49.0/open-infra-civiel-windows-x86_64.zip) (v2026.49.0 — 11.8 MB)
+- [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.46.0/openaec.open-infra-windows-x86_64.dll) (v2026.46.0 — 34.1 MB)
 - [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.49.0/openaec.open-infra-windows-x86_64.dll) (v2026.49.0 — 35.6 MB)
 - [Windows · open-infra-civiel-windows-x86_64.zip](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.46.0/open-infra-civiel-windows-x86_64.zip) (v2026.46.0 — 11.7 MB)
 
