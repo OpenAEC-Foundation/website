@@ -261,7 +261,7 @@ const LANG_BOOT = [
 ].join('\n  ');
 const LANG_BOOT_RE = /[ \t]*<!-- lang-boot:start -->[\s\S]*?<!-- lang-boot:end -->\n?/g;
 
-function setHead(html, { lang, url, title, description }) {
+function setHead(html, { lang, url, title, description, shareTitle }) {
   // De vertaalde pagina's zijn al klaar bij het laden: geen verberg-snippet.
   // Een Nederlandse pagina die i18n.js laadt, krijgt hem (opnieuw) vooraan de head.
   html = html.replace(LANG_BOOT_RE, '');
@@ -277,6 +277,14 @@ function setHead(html, { lang, url, title, description }) {
   if (title) {
     html = html.replace(/<title([^>]*)>[\s\S]*?<\/title>/, (w, a) => `<title${a}>${title}</title>`);
     html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${title.replace(/"/g, '&quot;')}$2`);
+  }
+
+  // Een eigen kop voor het deelkaartje (LinkedIn, X, WhatsApp), los van de
+  // paginatitel: meta.shareTitle in de vertaling.
+  if (shareTitle) {
+    const esc = shareTitle.replace(/"/g, '&quot;');
+    html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, (m, a, b) => a + esc + b);
+    html = html.replace(/(<meta name="twitter:title" content=")[^"]*(")/, (m, a, b) => a + esc + b);
   }
 
   // De beschrijving is wat in de zoekresultaten staat; die in het Nederlands
@@ -363,6 +371,7 @@ for (const page of pages) {
       url: page.url,
       title: dig(tr, 'meta.title'),
       description: plain(dig(tr, 'meta.description')) || plain(dig(tr, 'header.desc')),
+      shareTitle: plain(dig(tr, 'meta.shareTitle')),
     });
     html = rewriteLinks(html, lang);
     html = linkifySwitcher(html, page.url, lang);
