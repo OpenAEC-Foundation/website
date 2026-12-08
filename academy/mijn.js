@@ -1,7 +1,7 @@
 /*
  * Academy: Mijn opleiding. De stand van de cursist komt van de cloud (openaec_cloud.academy.stand):
  * per dag de checks per deel, het examen (gehaald, bij de assessor, opnieuw) met feedback, de opdracht met een
- * formulier om hem in te leveren, de badges en de certificaten. Dit is ook het terugadres na het inloggen.
+ * formulier om hem in te leveren, de lesproeve, de badges en de certificaten met hun controlecode. Dit is ook het terugadres na het inloggen.
  * Nederlands op /academy/mijn/, Engels op /en/academy/mijn/.
  */
 (function () {
@@ -35,7 +35,17 @@
     proeveGoed: 'The final project, approved by an assessor', behaald: 'Achieved.', nietBehaald: 'Not achieved yet.',
     dagVoorDag: 'Day by day', week: 'Week ', bezig: 'Busy…', uitgelogd: 'You are logged out.', opnieuwInloggen: 'Please log in again.',
     inlogMislukt: 'Logging in did not work. Please try again.', badges: 'Your badges',
-    geenBadges: 'Finish all days of a week, approved by an assessor, and you get your first badge. It also shows next to your name on the forum.'
+    geenBadges: 'Finish all days of a week, approved by an assessor, and you get your first badge. It also shows next to your name on the forum.',
+    onderToezicht: 'Under supervision', wachtVerklaring: 'Waiting for the declaration of your invigilator.',
+    toezichthouder: 'Invigilator: ', toezichtHouden: 'You can invigilate exams and assess teaching tests.', naarToezicht: 'Go to Supervision',
+    controleer: 'Check this certificate', code: 'Code: ',
+    lesproeve: 'Teaching test', lesproeveUitleg: 'An OpenAEC Consultant can train people and get them enthusiastic. Teach a lesson of about 45 minutes to a group of at least three people, about a part of the Academy or an OpenAEC app, and let them work with it themselves. An assessor or certified consultant attends, in person or on camera, and assesses four criteria.',
+    criteria: { uitleg: 'Explanation', groep: 'Taking the group along', enthousiasme: 'Enthusiasm', zelf: 'Participants can do it themselves' },
+    niveaus: { onvoldoende: 'insufficient', voldoende: 'sufficient', goed: 'good' },
+    onderwerp: 'Topic of the lesson', datum: 'Date of the lesson', deelnemers: 'Number of participants', vorm: 'Form',
+    vormen: { 'Ter plekke': 'In person', 'Op afstand': 'Remote, on camera' }, hoeGing: 'How did it go? Who attended as assessor?',
+    lesproeveInleveren: 'Hand in teaching test', beoordeeldDoor: 'Assessed by ',
+    gouden: 'OpenAEC Consultant (gold shield)', goudenUitleg: 'All days passed, the final project approved and the teaching test approved.'
   } : {
     inloggen: 'Inloggen', inlogUitleg: 'Log in met je OpenAEC-account. Daarmee maak je de examens, lever je opdrachten in en zie je de feedback van de assessor.',
     geenAccount: 'Nog geen account?', accountUitleg: 'Een OpenAEC-account is gratis. Na de bevestigingsmail kom je hier terug.',
@@ -56,8 +66,47 @@
     proeveGoed: 'De proeve, goedgekeurd door een assessor', behaald: 'Behaald.', nietBehaald: 'Nog niet behaald.',
     dagVoorDag: 'Dag voor dag', week: 'Week ', bezig: 'Bezig…', uitgelogd: 'Je bent uitgelogd.', opnieuwInloggen: 'Log opnieuw in.',
     inlogMislukt: 'Inloggen lukte niet. Probeer het opnieuw.', badges: 'Je badges',
-    geenBadges: 'Haal alle dagen van een week, goedgekeurd door een assessor, en je krijgt je eerste badge. Die staat ook bij je naam op het forum.'
+    geenBadges: 'Haal alle dagen van een week, goedgekeurd door een assessor, en je krijgt je eerste badge. Die staat ook bij je naam op het forum.',
+    onderToezicht: 'Onder toezicht', wachtVerklaring: 'Wacht op de verklaring van je toezichthouder.',
+    toezichthouder: 'Toezicht: ', toezichtHouden: 'Je kunt toezicht houden op examens en lesproeven beoordelen.', naarToezicht: 'Naar Toezicht',
+    controleer: 'Controleer dit certificaat', code: 'Code: ',
+    lesproeve: 'Lesproeve', lesproeveUitleg: 'Een OpenAEC Consultant kan mensen opleiden en enthousiast maken. Geef een les van ongeveer 45 minuten aan een groep van minstens drie mensen, over een deel van de Academy of een app van OpenAEC, en laat ze er zelf mee werken. Een assessor of gecertificeerde consultant is erbij, ter plekke of met beeld, en beoordeelt vier criteria.',
+    criteria: { uitleg: 'Uitleg', groep: 'De groep meenemen', enthousiasme: 'Enthousiasme', zelf: 'Deelnemers kunnen het zelf' },
+    niveaus: { onvoldoende: 'onvoldoende', voldoende: 'voldoende', goed: 'goed' },
+    onderwerp: 'Onderwerp van de les', datum: 'Datum van de les', deelnemers: 'Aantal deelnemers', vorm: 'Vorm',
+    vormen: { 'Ter plekke': 'Ter plekke', 'Op afstand': 'Op afstand, met beeld' }, hoeGing: 'Hoe ging het? Wie was erbij als beoordelaar?',
+    lesproeveInleveren: 'Lesproeve inleveren', beoordeeldDoor: 'Beoordeeld door ',
+    gouden: 'OpenAEC Consultant (gouden schild)', goudenUitleg: 'Alle dagen gehaald, de proeve goedgekeurd en de lesproeve goedgekeurd.'
   };
+
+  var CERT = EN ? '/en/academy/certificaat/' : '/academy/certificaat/';
+  function codeRegel(code) {
+    return code ? '<p class="ac-klein">' + L.code + '<code>' + esc(code) + '</code> · <a href="' + CERT + '#' + encodeURIComponent(code) + '">' + L.controleer + '</a></p>' : '';
+  }
+
+  function lesproeveBlok(lp) {
+    var html = '<h2>' + L.lesproeve + ' ' + opdrachtChip(lp) + '</h2><p>' + L.lesproeveUitleg + '</p>';
+    if (lp && lp.beoordeeld) {
+      var c = lp.criteria || {};
+      html += '<ul class="ac-lijst">' + Object.keys(L.criteria).map(function (k) {
+        return c[k] ? '<li class="' + (c[k] === 'onvoldoende' ? '' : 'is-goed') + '">' + L.criteria[k] + ': ' + esc(L.niveaus[c[k]] || c[k]) + '</li>' : '';
+      }).join('') + '</ul>';
+      if (lp.feedback || lp.beoordelaar) html += '<div class="ac-feedback"><strong>' + L.beoordeeldDoor + esc(lp.beoordelaar || '') + '</strong>' + (lp.feedback ? '<p>' + esc(lp.feedback) + '</p>' : '') + '</div>';
+    }
+    if (lp && lp.status === 'Goedgekeurd') return html;
+    var vandaag = new Date().toISOString().slice(0, 10);
+    html += '<form class="ac-form ac-lesproeve">' +
+      '<label><span>' + L.onderwerp + '</span><input name="onderwerp" required minlength="3" maxlength="200" value="' + esc(lp ? lp.onderwerp : '') + '"></label>' +
+      '<div class="ac-velden"><label><span>' + L.datum + '</span><input name="datum" type="date" required max="' + vandaag + '" value="' + esc(lp && lp.datum ? lp.datum : '') + '"></label>' +
+      '<label><span>' + L.deelnemers + '</span><input name="deelnemers" type="number" required min="3" max="500" value="' + esc(lp ? lp.deelnemers : '') + '"></label>' +
+      '<label><span>' + L.vorm + '</span><select name="vorm">' + Object.keys(L.vormen).map(function (k) {
+        return '<option value="' + esc(k) + '"' + (lp && lp.vorm === k ? ' selected' : '') + '>' + esc(L.vormen[k]) + '</option>';
+      }).join('') + '</select></label></div>' +
+      '<label><span>' + L.hoeGing + '</span><textarea name="tekst" required minlength="10" maxlength="20000" rows="4">' + esc(lp ? lp.tekst : '') + '</textarea></label>' +
+      '<label><span>' + L.link + '</span><input name="link" type="url" placeholder="https://" maxlength="500" value="' + esc(lp ? lp.link : '') + '"></label>' +
+      '<p><button class="btn btn-secondary" type="submit">' + (lp ? L.nieuweVersie : L.lesproeveInleveren) + '</button> <span class="ac-klein" data-uitkomst></span></p></form>';
+    return html;
+  }
 
   function vertaald(o, veld) { return (EN && o[veld + '_en']) || o[veld]; }
   function zet(html) { app.innerHTML = html; }
@@ -108,6 +157,11 @@
       ? '<p>' + L.laatstePoging(esc(A.datum(l.ingeleverd)), l.score, l.totaal) +
         (l.incidenten ? L.schermWeg(l.incidenten) : '') + '.' + (d.pogingen > 1 ? ' ' + L.pogingen + d.pogingen + '.' : '') + '</p>'
       : '';
+    if (d.toezicht) {
+      examen += '<p class="ac-klein"><span class="ac-chip">' + L.onderToezicht + '</span>' +
+        (l && l.toezichthouder ? ' ' + L.toezichthouder + esc(l.toezichthouder) + '.' : '') +
+        (l && l.status === 'Wacht op assessor' && !l.verklaring ? ' ' + L.wachtVerklaring : '') + '</p>';
+    }
     var fb = l && l.feedback ? '<div class="ac-feedback"><strong>' + L.feedbackVan + esc(l.assessor || L.deAssessor) + '</strong><p>' + esc(l.feedback) + '</p></div>' : '';
     var ofb = o && o.feedback ? '<div class="ac-feedback"><strong>' + L.feedbackVan + esc(o.assessor || L.deAssessor) + '</strong><p>' + esc(o.feedback) + '</p></div>' : '';
     var examenKnop = d.examen_open
@@ -132,6 +186,7 @@
     var wachten = stand.dagen.filter(function (d) { return d.wacht; }).length;
     var html = '<div class="ac-kop"><p>' + L.ingelogdAls + '<strong>' + esc(stand.naam) + '</strong></p><p><button type="button" class="btn btn-ghost" data-uitloggen>' + L.uitloggen + '</button></p></div>';
     if (stand.assessor) html += '<p class="ac-assessor">' + L.assessor + ' <a class="btn btn-secondary" href="/academy/beoordelen/">' + L.naarBeoordelen + '</a></p>';
+    if (stand.mag_toezicht) html += '<p class="ac-assessor">' + L.toezichtHouden + ' <a class="btn btn-secondary" href="/academy/toezicht/">' + L.naarToezicht + '</a></p>';
     html += '<h2>' + esc(vertaald(stand, 'titel')) + '</h2>' +
       '<div class="ac-voortgang"><div class="ac-balk"><span style="width:' + pct + '%"></span></div>' +
       '<p><strong>' + L.dagenGehaald(stand.gehaald, stand.totaal) + '</strong>' + (wachten ? L.wachten(wachten) : '') + '</p></div>';
@@ -144,8 +199,10 @@
       return '<div class="ac-kaart' + (c.behaald ? ' is-goed' : '') + '"><h3>' + esc(vertaald(c, 'naam')) + '</h3><ul class="ac-lijst">' +
         c.dagen.map(function (d) { return '<li class="' + (d.gehaald ? 'is-goed' : '') + '">' + L.dag + d.dag + ': ' + esc(vertaald(d, 'titel')) + '</li>'; }).join('') +
         '<li class="' + (c.proeve_goedgekeurd ? 'is-goed' : '') + '">' + L.proeveGoed + '</li></ul>' +
-        '<p><strong>' + (c.behaald ? L.behaald : L.nietBehaald) + '</strong></p></div>';
-    }).join('') + '</div>';
+        '<p><strong>' + (c.behaald ? L.behaald : L.nietBehaald) + '</strong></p>' + codeRegel(c.code) + '</div>';
+    }).join('') + '<div class="ac-kaart' + (stand.afgerond && stand.afgerond.behaald ? ' is-goed' : '') + '"><h3>' + L.gouden + '</h3><p>' + L.goudenUitleg + '</p>' +
+      '<p><strong>' + (stand.afgerond && stand.afgerond.behaald ? L.behaald : L.nietBehaald) + '</strong></p>' + codeRegel(stand.afgerond && stand.afgerond.code) + '</div></div>';
+    html += lesproeveBlok(stand.lesproeve);
     html += '<h2>' + L.dagVoorDag + '</h2>';
     var weken = {};
     (stand.weken || []).forEach(function (w) { weken[w.week] = vertaald(w, 'titel'); });
@@ -167,6 +224,16 @@
           .then(function () { laad(); })
           .catch(function (e) { uit.textContent = e.message; knop.disabled = false; });
       });
+    });
+    var lpf = app.querySelector('form.ac-lesproeve');
+    if (lpf) lpf.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var uit = lpf.querySelector('[data-uitkomst]'), knop = lpf.querySelector('button');
+      knop.disabled = true; uit.textContent = L.bezig;
+      A.api('lever_lesproeve_in', {
+        opleiding: OPLEIDING, onderwerp: lpf.onderwerp.value, datum: lpf.datum.value, deelnemers: lpf.deelnemers.value,
+        vorm: lpf.vorm.value, tekst: lpf.tekst.value, link: lpf.link.value
+      }, true).then(function () { laad(); }).catch(function (e) { uit.textContent = e.message; knop.disabled = false; });
     });
   }
 
