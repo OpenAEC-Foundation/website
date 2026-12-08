@@ -17,8 +17,8 @@
 - Forks: **4**
 - Open issues: **18**
 - Releases: **28**
-- Total downloads: **1,054**
-- Downloads by platform: Windows (551), Android (176), Linux (AppImage) (176), Linux (deb) (55), Windows (MSI) (54), Linux (rpm) (40), Linux (snap) (1), Other (1)
+- Total downloads: **1,079**
+- Downloads by platform: Windows (561), Android (177), Linux (AppImage) (176), Windows (MSI) (67), Linux (deb) (56), Linux (rpm) (40), Linux (snap) (1), Other (1)
 
 ## Key features
 
@@ -59,8 +59,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 
 ## Direct downloads (most popular)
 
-- [Windows · Open.Field.Studio_0.3.6_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/Open-Field-Studio/releases/download/v0.3.6/Open.Field.Studio_0.3.6_x64_user-setup.exe) (v0.3.6 — 4.8 MB)
 - [Windows · Open.Field.Studio_0.4.12_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/Open-Field-Studio/releases/download/v0.4.12/Open.Field.Studio_0.4.12_x64_user-setup.exe) (v0.4.12 — 5.5 MB)
+- [Windows · Open.Field.Studio_0.3.6_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/Open-Field-Studio/releases/download/v0.3.6/Open.Field.Studio_0.3.6_x64_user-setup.exe) (v0.3.6 — 4.8 MB)
 - [Linux (AppImage) · Open.Field.Studio_0.4.12_amd64.AppImage](https://github.com/OpenAEC-Foundation/Open-Field-Studio/releases/download/v0.4.12/Open.Field.Studio_0.4.12_amd64.AppImage) (v0.4.12 — 82.9 MB)
 - [Linux (AppImage) · Open.Field.Studio_0.3.6_amd64.AppImage](https://github.com/OpenAEC-Foundation/Open-Field-Studio/releases/download/v0.3.6/Open.Field.Studio_0.3.6_amd64.AppImage) (v0.3.6 — 80.5 MB)
 - [Windows · Open.Field.Studio_0.4.12_x64-setup.exe](https://github.com/OpenAEC-Foundation/Open-Field-Studio/releases/download/v0.4.12/Open.Field.Studio_0.4.12_x64-setup.exe) (v0.4.12 — 5.5 MB)

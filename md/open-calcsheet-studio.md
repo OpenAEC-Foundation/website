@@ -6,7 +6,7 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux, Web
 **Category:** Structural Calculations
-**Current version:** nightly (2026-12-07)
+**Current version:** nightly (2026-12-08)
 **Tool ID:** `open-calcsheet-studio`
 **GitHub repo:** `OpenAEC-Foundation/Open-CalcSheet-Studio`
 
@@ -14,11 +14,11 @@
 
 - Stars: **17**
 - Commits: **607**
-- Forks: **5**
-- Open issues: **13**
+- Forks: **6**
+- Open issues: **16**
 - Releases: **16**
-- Total downloads: **4,784**
-- Downloads by platform: Other (2466), Windows (1790), Linux (AppImage) (206), Archive (117), Linux (deb) (110), macOS (95)
+- Total downloads: **4,850**
+- Downloads by platform: Other (2482), Windows (1828), Linux (AppImage) (208), Archive (119), Linux (deb) (116), macOS (97)
 
 ## Key features
 

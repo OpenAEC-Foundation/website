@@ -6,19 +6,19 @@
 **License:** MPL-2.0
 **Platforms:** Web
 **Category:** CAD Format
-**Current version:** v2026.48.0 (2026-11-26)
+**Current version:** v2026.50.0 (2026-12-07)
 **Tool ID:** `ifccad`
 **GitHub repo:** `OpenAEC-Foundation/ifccad`
 
 ## Live stats
 
-- Stars: **22**
-- Commits: **321**
-- Forks: **1**
+- Stars: **24**
+- Commits: **327**
+- Forks: **2**
 - Open issues: **15**
-- Releases: **9**
-- Total downloads: **38**
-- Downloads by platform: Other (24), Archive (14)
+- Releases: **10**
+- Total downloads: **41**
+- Downloads by platform: Other (26), Archive (15)
 
 ## Key features
 
@@ -50,13 +50,13 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/ifccad/
 - Live demo: https://ifccad-explorer.open-aec.com
 - GitHub repo: https://github.com/OpenAEC-Foundation/ifccad
-- Latest release: https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.48.0
+- Latest release: https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.50.0
 
 ## Direct downloads (current release)
 
-- [Other · ifccad-2026.48.0-native.crate](https://github.com/OpenAEC-Foundation/ifccad/releases/download/v2026.48.0/ifccad-2026.48.0-native.crate) (v2026.48.0 — 0.9 MB)
-- [Archive · ifccad-2026.48.0-native.tar.gz](https://github.com/OpenAEC-Foundation/ifccad/releases/download/v2026.48.0/ifccad-2026.48.0-native.tar.gz) (v2026.48.0 — 0.9 MB)
-- [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/ifccad/releases/download/v2026.48.0/SHA256SUMS) (v2026.48.0)
+- [Other · ifccad-2026.50.0-native.crate](https://github.com/OpenAEC-Foundation/ifccad/releases/download/v2026.50.0/ifccad-2026.50.0-native.crate) (v2026.50.0 — 0.9 MB)
+- [Archive · ifccad-2026.50.0-native.tar.gz](https://github.com/OpenAEC-Foundation/ifccad/releases/download/v2026.50.0/ifccad-2026.50.0-native.tar.gz) (v2026.50.0 — 1 MB)
+- [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/ifccad/releases/download/v2026.50.0/SHA256SUMS) (v2026.50.0)
 
 ---
 
