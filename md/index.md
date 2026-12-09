@@ -2,11 +2,11 @@
 
 > Machine-readable Markdown mirrors of the OpenAEC product pages. Use these when feeding the OpenAEC catalog to AI assistants (Claude, Continue, Cursor, etc).
 
-Generated: 2026-12-08T06:11:02.267Z
+Generated: 2026-12-09T06:08:06.013Z
 
-**Foundation totals:** 98 public repos · 6581 stars · 44101 commits · 138 contributors.
+**Foundation totals:** 98 public repos · 6621 stars · 44359 commits · 140 contributors.
 
-**Total downloads across tools:** 374,236 (27 repos).
+**Total downloads across tools:** 380,198 (27 repos).
 
 ## Live
 
@@ -36,7 +36,7 @@ Generated: 2026-12-08T06:11:02.267Z
 
 - [Open BIM Studio](./open-bim-studio.md) — Open-source BIM modeller in development, built in the DynLex programming language with a native Vulkan interface. It aims to be both as direct as sketching (selection, grips, snapping, Push/Pull, face splitting) and properly technical: parametric building systems, reinforcement (bars, cages, stirrups, meshes, schedules), connections with plates, bolts and screws, and plans, sections and sheets developed from the same model as PDF or SVG. IFCX and binary IFCX are the project format, with IFC import and export, plus a local API and an MCP adapter. A development preview: there is a Linux preview for testers; a tested Windows installer is not yet available. (`v2026.47.0`)
 - [Open Heatloss Studio](./open-heatloss-studio.md) — Heat loss calculations for buildings per NEN 12831 and ISSO 51:2023. Rust calculation engine, IFCX integration, PDF reports. (`v0.1.1-pr13.alpha`)
-- [Open Office Studio](./open-office-studio.md) — Open-source office suite: documents, spreadsheets, presentations, notes, Access databases and email in one desktop app, without an account or telemetry. Development releases, not yet signed off for production work. (`v2026.49.6`)
+- [Open Office Studio](./open-office-studio.md) — Open-source office suite: documents, spreadsheets, presentations, notes, Access databases and email in one desktop app, without an account or telemetry. Development releases, not yet signed off for production work. (`v2026.50.1`)
 - [Open Paint Studio](./open-paint-studio.md) — Simple image editor in the spirit of MS Paint, with editable vector objects, a local API and an MCP server. (`v2026.48.1`)
 
 ## In development

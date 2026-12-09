@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **40**
+- Stars: **41**
 - Commits: **948**
 - Forks: **13**
 - Open issues: **53**
 - Releases: **19**
-- Total downloads: **5,582**
-- Downloads by platform: Windows (4461), Other (637), Archive (484)
+- Total downloads: **5,807**
+- Downloads by platform: Windows (4641), Other (661), Archive (505)
 
 ## Key features
 
@@ -71,12 +71,12 @@ Starting an infrastructure or civil drawing from the existing situation: the pro
 
 ## Direct downloads (most popular)
 
+- [Windows · open-infra-civiel-windows-x86_64.zip](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.49.0/open-infra-civiel-windows-x86_64.zip) (v2026.49.0 — 11.8 MB)
+- [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.49.0/openaec.open-infra-windows-x86_64.dll) (v2026.49.0 — 35.6 MB)
 - [Windows · open-infra-civiel-windows-x86_64.zip](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.48.0/open-infra-civiel-windows-x86_64.zip) (v2026.48.0 — 11.6 MB)
 - [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.48.0/openaec.open-infra-windows-x86_64.dll) (v2026.48.0 — 35.3 MB)
 - [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.47.0/openaec.open-infra-windows-x86_64.dll) (v2026.47.0 — 34.8 MB)
 - [Windows · open-infra-civiel-windows-x86_64.zip](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.47.0/open-infra-civiel-windows-x86_64.zip) (v2026.47.0 — 11.8 MB)
-- [Windows · open-infra-civiel-windows-x86_64.zip](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.49.0/open-infra-civiel-windows-x86_64.zip) (v2026.49.0 — 11.8 MB)
-- [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.49.0/openaec.open-infra-windows-x86_64.dll) (v2026.49.0 — 35.6 MB)
 - [Windows · openaec.open-infra-windows-x86_64.dll](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.46.0/openaec.open-infra-windows-x86_64.dll) (v2026.46.0 — 34.1 MB)
 - [Windows · open-infra-civiel-windows-x86_64.zip](https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.46.0/open-infra-civiel-windows-x86_64.zip) (v2026.46.0 — 11.7 MB)
 
