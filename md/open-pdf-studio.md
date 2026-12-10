@@ -6,19 +6,19 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux, Android
 **Category:** PDF / Document
-**Current version:** nightly (2026-12-05)
+**Current version:** nightly (2026-12-10)
 **Tool ID:** `open-pdf-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-pdf-studio`
 
 ## Live stats
 
-- Stars: **1495**
-- Commits: **2629**
-- Forks: **156**
-- Open issues: **120**
+- Stars: **1506**
+- Commits: **2638**
+- Forks: **158**
+- Open issues: **106**
 - Releases: **103**
-- Total downloads: **66,703**
-- Downloads by platform: Windows (39112), Android (8499), Linux (deb) (4565), macOS (4565), Linux (AppImage) (4526), Archive (3548), Other (1276), Linux (snap) (481), Linux (rpm) (75), Windows (MSI) (56)
+- Total downloads: **67,477**
+- Downloads by platform: Windows (39580), Android (8556), macOS (4610), Linux (deb) (4585), Linux (AppImage) (4557), Archive (3635), Other (1336), Linux (snap) (487), Linux (rpm) (75), Windows (MSI) (56)
 
 ## Key features
 
@@ -68,8 +68,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 ## Direct downloads (most popular)
 
 - [Windows · Open.PDF.Studio_1.84.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v1.84.0/Open.PDF.Studio_1.84.0_x64-setup.exe) (v1.84.0 — 19.7 MB)
-- [Windows · Open.PDF.Studio_2026.39.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.39/Open.PDF.Studio_2026.39.0_x64-setup.exe) (v2026.39 — 31.6 MB)
 - [Windows · Open.PDF.Studio_2026.49.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.49.2/Open.PDF.Studio_2026.49.2_x64-setup.exe) (v2026.49.2 — 41.4 MB)
+- [Windows · Open.PDF.Studio_2026.39.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.39/Open.PDF.Studio_2026.39.0_x64-setup.exe) (v2026.39 — 31.6 MB)
 - [Android · open-pdf-studio-release.apk](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v1.84.0/open-pdf-studio-release.apk) (v1.84.0 — 40.4 MB)
 - [Windows · Open.PDF.Studio_1.67.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v1.67.0/Open.PDF.Studio_1.67.0_x64-setup.exe) (v1.67.0 — 84.1 MB)
 - [Windows · Open.PDF.Studio_2026.45.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.45.0/Open.PDF.Studio_2026.45.0_x64-setup.exe) (v2026.45.0 — 41.1 MB)

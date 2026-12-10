@@ -2,11 +2,11 @@
 
 > Machine-readable Markdown mirrors of the OpenAEC product pages. Use these when feeding the OpenAEC catalog to AI assistants (Claude, Continue, Cursor, etc).
 
-Generated: 2026-12-09T06:08:06.013Z
+Generated: 2026-12-10T06:08:36.392Z
 
-**Foundation totals:** 98 public repos · 6621 stars · 44359 commits · 140 contributors.
+**Foundation totals:** 98 public repos · 6668 stars · 44809 commits · 140 contributors.
 
-**Total downloads across tools:** 380,198 (27 repos).
+**Total downloads across tools:** 386,051 (27 repos).
 
 ## Live
 
@@ -48,7 +48,7 @@ Generated: 2026-12-09T06:08:06.013Z
 ## Retired
 
 - [Open 2D Studio](./open-2d-studio.md) — 2D CAD application with drawing tools, DXF import/export, layers and dimensions. (`v0.35.0`)
-- [Open Frame Studio](./open-frame-studio.md) — Design window and door frames (kozijnen) in 2D and 3D, with frame schedules, workshop drawings, cutting lists and IFC export. (`v2026.48.6`)
+- [Open Frame Studio](./open-frame-studio.md) — Design window and door frames (kozijnen) in 2D and 3D, with frame schedules, workshop drawings, cutting lists and IFC export. (`v2026.50.0`)
 
 ## Schema
 

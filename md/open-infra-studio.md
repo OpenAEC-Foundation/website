@@ -15,10 +15,10 @@
 - Stars: **41**
 - Commits: **948**
 - Forks: **13**
-- Open issues: **53**
+- Open issues: **54**
 - Releases: **19**
-- Total downloads: **5,807**
-- Downloads by platform: Windows (4641), Other (661), Archive (505)
+- Total downloads: **6,051**
+- Downloads by platform: Windows (4825), Other (692), Archive (534)
 
 ## Key features
 
