@@ -77,7 +77,7 @@ Roadmap: https://open-aec.com/roadmap/ · Machine-readable catalog: https://open
 - [IFCCAD](https://open-aec.com/ifccad/) — Open CAD format using IFCX, with a native alpha, dimensions and DWG/DXF exchange through the Format Explorer (see below).
 - [Open Office Studio](https://open-aec.com/open-office-studio/) — Open-source office suite: documents, spreadsheets, presentations, notes, Access databases and email in one desktop app, without an account or telemetry. Development releases.
 - Open FEM Studio — Finite elements for frames and plates in 2D and 3D, with Eurocode checks. First release v2026.44.0. GitHub: https://github.com/OpenAEC-Foundation/open-fem-studio
-- [OpenAEC SuperCloud](https://open-aec.com/openaec-cloud/) — Own cloud, account and sign-in for the whole OpenAEC ecosystem. Self-hosted and open.
+- [OpenAEC SuperCloud](https://open-aec.com/openaec-cloud/) — The Common Data Environment (CDE) of OpenAEC: ERPNext, OpenAEC XYZ and OpenAEC Docs combined into one environment, with one account and sign-in for the whole OpenAEC ecosystem. Self-hosted and open. Product page: https://open-aec.com/supercloud/
 
 ### Planned (roadmap 2026)
 - IfcRoad Viewer & Editor — visualization and editing of IfcRoad models (IFC 4.3)
