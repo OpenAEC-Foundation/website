@@ -98,7 +98,7 @@
     "large": {
       "kicker": "Abrir y ver",
       "title": "Escaneos grandes, en pantalla al instante",
-      "desc": "LAS y LAZ se abren desde su cabecera, un archivo E57 grande muestra primero una muestra y, a partir de un millón de puntos, la aplicación crea un índice en disco. Este aporta el detalle para el punto de vista actual, hasta diez millones de puntos en pantalla, y se guarda para la próxima vez."
+      "desc": "LAS y LAZ se abren desde su cabecera, un archivo E57 grande muestra primero una muestra y, a partir de un millón de puntos, la aplicación crea un índice en disco. Este aporta el detalle para el punto de vista actual, hasta 50 millones de puntos en pantalla, y se guarda para la próxima vez."
     },
     "section": {
       "kicker": "Cortar y medir",
@@ -113,7 +113,7 @@
     "mesh": {
       "kicker": "Mallas",
       "title": "Una malla cerrada que indica su propia calidad",
-      "desc": "Coloca la caja alrededor de una habitación y crea una superficie sin solapes, cerrada allí donde el escaneo tiene puntos y con los huecos de puertas y ventanas abiertos. Después ves la distancia media, la del 95 % y la mayor entre los puntos y la malla. Exporta como OBJ, PLY, STL, DXF, DWG o IFC."
+      "desc": "Coloca la caja alrededor de una habitación y crea una superficie sin solapes, cerrada allí donde el escaneo tiene puntos y con los huecos de puertas y ventanas abiertos. Después ves la distancia media, la del 95 % y la mayor entre los puntos y la malla. Exporta como OBJ, PLY, STL, GLB, DXF, DWG o IFC."
     },
     "faces": {
       "kicker": "Caras",
@@ -208,7 +208,7 @@
   },
   "download": {
     "label": "Descargar",
-    "title": "Descargar v2026.45.1",
+    "title": "Descargar v2026.48.0",
     "lead": "Gratis y sin cuenta. Cada botón inicia la descarga al momento.",
     "primary": "Descargar para tu ordenador",
     "guideBtn": "Cómo instalarlo",
@@ -234,10 +234,10 @@
       "tag": "experimental"
     },
     "note": {
-      "signed": "<strong>Windows y macOS:</strong> el instalador instala la aplicación solo para ti, sin derechos de administrador, o para todos los usuarios. Las notas de cada versión indican si los archivos están firmados; cuando la aplicación para Mac está notarizada, macOS la abre sin pasos adicionales.",
+      "signed": "<strong>Windows:</strong> instala para el usuario actual o para todos los usuarios, o descomprime el ZIP para iniciar sin instalación. El instalador y la aplicación v2026.48.0 tienen una firma Authenticode con sello de tiempo de Impertio Studio B.V. <strong>macOS:</strong> abre la imagen de disco y arrastra la aplicación a Aplicaciones. La aplicación y la imagen de disco v2026.48.0 están firmadas con Apple Developer ID y notarizadas; la imagen incluye el comprobante de notarización adjunto.",
       "linux": "<strong>Linux:</strong> haz la AppImage ejecutable una vez con <code>chmod +x</code> y luego iníciala; sin FUSE, iníciala con <code>--appimage-extract-and-run</code> detrás del nombre del archivo. Instala el paquete .deb con <code>sudo apt install ./open-pointcloud-studio_*_amd64.deb</code>. Necesita una biblioteca C de la versión 2.35 o posterior y el runtime de C++ de GCC 12 o posterior (Ubuntu 22.04, Debian 12, Fedora 36 o posterior), X11 o Wayland, y un controlador Vulkan u OpenGL ES 3.",
       "arm": "<strong>Linux en ARM de 64 bits:</strong> experimental. Estos paquetes solo se compilan y se prueban en máquinas de compilación con renderizado por software, todavía no en placas ni portátiles ARM reales.",
-      "sha": "En la versión publicada, junto a cada archivo hay un archivo <code>.sha256</code> con el mismo nombre que contiene su suma de verificación: añade <code>.sha256</code> al final de la dirección de una descarga para obtenerlo. El README explica <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio#checking-a-download\" target=\"_blank\" rel=\"noopener\">cómo comprobar una descarga con él</a> (en inglés).",
+      "sha": "Cada archivo tiene una suma de comprobación <code>.sha256</code>. Las descargas de Linux están cubiertas por el manifiesto SHA-256 firmado con la huella OpenPGP <code>13F6D414ADEE4ED4CD09AC60601D86C93C504D29</code>. Consulta las <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio#checking-a-download\" target=\"_blank\" rel=\"noopener\">instrucciones de verificación</a> y el <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.48.0/open-pointcloud-studio_2026.48.0_verification.md\" target=\"_blank\" rel=\"noopener\">informe de verificación de firmas v2026.48.0</a> (en inglés).",
       "dev": "<strong>Para tu propio software</strong>, la misma versión incluye el núcleo de nubes de puntos como biblioteca C y, como imagen de contenedor, la API en la nube. Consulta <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio/blob/main/docs/library.md\" target=\"_blank\" rel=\"noopener\">library.md</a> y <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio/blob/main/docs/cloud-api.md\" target=\"_blank\" rel=\"noopener\">cloud-api.md</a> (en inglés)."
     }
   },
@@ -247,7 +247,7 @@
     "showLess": "Mostrar solo las tres últimas"
   },
   "whatsnew": {
-    "label": "Novedades de v2026.45.1",
+    "label": "Novedades de v2026.48.0",
     "title": "Fotos, <span>registro</span> y fusión",
     "desc": "Publicada el 3 de noviembre de 2026. Las fotos E57 se conservan en cada edición, y ahora puedes alinear escaneos entre sí dentro de la aplicación.",
     "ctaChangelog": "Notas de la versión completas",
@@ -290,7 +290,7 @@
     },
     "size": {
       "q": "¿Qué tamaño puede tener un escaneo?",
-      "a": "Para nubes de un millón de puntos o más, la aplicación crea un índice en disco. Con él, incluso los escaneos de más de cien millones de puntos siguen fluidos: ves el detalle del punto de vista actual, hasta un máximo ajustable de diez millones de puntos en pantalla. En un levantamiento grande, ese índice puede ocupar varios gigabytes."
+      "a": "Para nubes de un millón de puntos o más, la aplicación crea un índice en disco. Puedes mostrar hasta 50 millones de puntos a la vez. En escaneos más grandes, acerca la vista o usa una caja de sección para ver más detalle en una zona. En un levantamiento grande, ese índice puede ocupar varios gigabytes."
     },
     "cad": {
       "q": "¿Puedo usar los resultados en mi programa de CAD o BIM?",
@@ -363,7 +363,8 @@
     "plyMeshName": "PLY como malla",
     "plyMesh": "Se muestra como caras. Se escribe como PLY binario con coordenadas de doble precisión, y con colores y normales cuando la malla los tiene",
     "stl": "Se muestra como caras. Se escribe como STL binario: solo triángulos, sin colores. Una malla situada a más de 2.048 m del cero se escribe respecto a un origen en metros enteros que se indica en la cabecera del archivo",
-    "off": "Se muestra como caras; se puede guardar como OBJ, PLY, STL, DXF, DWG o IFC",
+    "glb": "Exporta una malla de triángulos en formato glTF 2.0 binario, con colores de vértice y normales si la malla los contiene.",
+    "off": "Se muestra como caras; se puede guardar como OBJ, PLY, STL, GLB, DXF, DWG o IFC",
     "asDrawing": "sí, como dibujo y en 3D",
     "dxf": "Lectura: solo DXF ASCII; las entidades POINT se abren como puntos y las 3DFACE como caras. Escritura: el dibujo 2D de una caja de sección con puntos, regiones rellenas y contornos, y en 3D las caras detectadas y las mallas. No es uno de los formatos de exportación de puntos",
     "dwg": "Como en DXF, en las versiones R2004 a R2018 (3D en R2013). Los archivos DWG no se abren",
