@@ -43,7 +43,7 @@ Generated: 2026-12-10T06:08:36.392Z
 
 - [IFCCAD](./ifccad.md) — Experimental open CAD drawing profile using IFCX, with a native source alpha, nine dimension kinds, polyline widths and extrusion thickness. The Explorer opens IFCX in Open CAD Studio and exchanges supported DWG/DXF content. (`v2026.50.0`)
 - [OpenAEC Docs](./openaec-docs.md) — Document management for construction projects in the OpenAEC SuperCloud, built on OpenAEC Storage. Coming soon, also in the free OpenAEC account. (`n/a`)
-- [OpenAEC SuperCloud](./openaec-cloud.md) — Own cloud, account and SSO platform on your own Nextcloud: desktop sync client, shared cloud storage for the tools, one account for every app. (`n/a`)
+- [OpenAEC SuperCloud](./openaec-cloud.md) — Common Data Environment (CDE) for construction: ERPNext, IFCX and Docs combined in one open European environment, with one account for every app. (`n/a`)
 
 ## Retired
 

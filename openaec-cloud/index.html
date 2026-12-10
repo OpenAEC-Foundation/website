@@ -4,14 +4,15 @@
 
 
 
+
   <!-- lang-boot:start -->
   <style>html.lang-pending body{visibility:hidden}</style>
   <script>(function(){try{var l=localStorage.getItem("openaec-lang");l=l||"en";if(l!=="nl"){var d=document.documentElement;d.classList.add("lang-pending");setTimeout(function(){d.classList.remove("lang-pending")},3000)}}catch(e){}})()</script>
   <!-- lang-boot:end -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenAEC SuperCloud — OpenAEC Foundation</title>
-  <meta name="description" content="OpenAEC SuperCloud: projectbestanden in ruimtes met leden en rollen, met versies, delen en versturen. Met de OpenAEC Desktop App synchroniseer je ruimtes met mappen op je computer en installeer je de OpenAEC-tools.">
+  <title>OpenAEC SuperCloud: Common Data Environment (CDE) voor de bouw — OpenAEC Foundation</title>
+  <meta name="description" content="OpenAEC SuperCloud is een Common Data Environment (CDE) voor de bouw: ERPNext, IFCX en Docs in één Europese omgeving, met BIM, tekenen, rekenen en AI. Open source, met één account.">
   <link rel="canonical" href="https://open-aec.com/openaec-cloud/">
   <!-- hreflang:start -->
   <link rel="alternate" hreflang="nl" href="https://open-aec.com/openaec-cloud/">
@@ -28,11 +29,12 @@
 
 
 
+
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenAEC Foundation">
   <meta property="og:title" content="OpenAEC SuperCloud">
-  <meta property="og:description" content="OpenAEC SuperCloud: projectbestanden in ruimtes met leden en rollen, met versies, delen en versturen. Met de OpenAEC Desktop App synchroniseer je ruimtes met mappen op je computer en installeer je de OpenAEC-tools.">
+  <meta property="og:description" content="OpenAEC SuperCloud is een Common Data Environment (CDE) voor de bouw: ERPNext, IFCX en Docs in één Europese omgeving, met BIM, tekenen, rekenen en AI. Open source, met één account.">
   <meta property="og:url" content="https://open-aec.com/openaec-cloud/">
   <meta property="og:image" content="https://open-aec.com/shared/assets/screenshots/openaec-supercloud-werkplek.png">
   <meta property="og:locale" content="nl_NL">
@@ -41,7 +43,7 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="OpenAEC SuperCloud">
-  <meta name="twitter:description" content="OpenAEC SuperCloud: projectbestanden in ruimtes met leden en rollen, met versies, delen en versturen. Met de OpenAEC Desktop App synchroniseer je ruimtes met mappen op je computer en installeer je de OpenAEC-tools.">
+  <meta name="twitter:description" content="OpenAEC SuperCloud is een Common Data Environment (CDE) voor de bouw: ERPNext, IFCX en Docs in één Europese omgeving, met BIM, tekenen, rekenen en AI. Open source, met één account.">
   <meta name="twitter:image" content="https://open-aec.com/shared/assets/screenshots/openaec-supercloud-werkplek.png">
 
   <!-- AI / LLM discoverability -->
@@ -67,7 +69,7 @@
   "softwareVersion": "2026.44.10",
   "url": "https://open-aec.com/openaec-cloud/",
   "screenshot": "https://open-aec.com/shared/assets/screenshots/openaec-supercloud-werkplek.png",
-  "description": "OpenAEC SuperCloud: project files in spaces with members and roles, with versions, share links and transfers. The OpenAEC Desktop App syncs spaces with local folders, integrates with File Explorer on Windows, installs the OpenAEC tools and includes an AI assistant. In development.",
+  "description": "OpenAEC SuperCloud is a Common Data Environment (CDE) for construction: ERPNext, IFCX and Docs combined. Project files in spaces with members and roles, with versions, share links and transfers. The OpenAEC Desktop App syncs spaces with local folders, integrates with File Explorer on Windows, installs the OpenAEC tools and includes an AI assistant. In development.",
   "featureList": [
     "Two-way sync of spaces with local folders, delta uploads and server-side conflict handling",
     "Sharing with roles (view, edit, manage) and guest invitations",
@@ -160,6 +162,17 @@
   </script>
 
   <style>
+    .sc-cde { margin-top: var(--sp-8); padding: var(--sp-8); border-radius: var(--radius-lg); background: var(--deep-forge); color: #fff; text-align: center; }
+    .sc-cde h3 { margin: var(--sp-3) 0 var(--sp-2); color: #fff; font-size: 1.7rem; }
+    .sc-cde-sub { margin: 0 auto var(--sp-6); color: rgba(255,255,255,.86); }
+    .sc-cde-som { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); gap: var(--sp-4); align-items: center; }
+    .sc-cde-som > div { height: 100%; padding: var(--sp-5); border-radius: var(--radius-md); background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); }
+    .sc-cde-som strong { display: block; font-family: var(--font-heading); font-size: 1.35rem; color: #fff; }
+    .sc-cde-som span { display: block; margin-top: 6px; font-size: .9rem; line-height: 1.45; color: rgba(255,255,255,.86); }
+    .sc-cde-som i { font-style: normal; font-family: var(--font-heading); font-weight: 700; font-size: 1.8rem; color: var(--warm-gold); }
+    .sc-cde-som > .sc-cde-uit { background: var(--warm-gold); border-color: var(--warm-gold); }
+    .sc-cde-som > .sc-cde-uit strong, .sc-cde-som > .sc-cde-uit span { color: var(--night-build); }
+    @media (max-width: 768px) { .sc-cde-som { grid-template-columns: minmax(0,1fr); gap: var(--sp-2); } }
     .sc-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); margin-top: var(--sp-8); }
     .sc-card { overflow: hidden; border-radius: var(--radius-lg); background: #fff; border: 1px solid rgba(42,42,50,.1); box-shadow: var(--shadow-sm); }
     .sc-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; border-bottom: 1px solid rgba(42,42,50,.08); }
@@ -215,7 +228,7 @@
           "@id": "https://open-aec.com/#website"
         },
         "inLanguage": "nl",
-        "dateModified": "2026-11-12",
+        "dateModified": "2026-12-01",
         "breadcrumb": {
           "@id": "https://open-aec.com/openaec-cloud/#breadcrumb"
         }
@@ -283,8 +296,8 @@
     <div class="product-head-inner">
       <p class="pill-label" data-i18n="header.label">Binnenkort · projectbestanden en apps</p>
       <h1 data-i18n="header.title">OpenAEC <span class="accent">SuperCloud</span></h1>
-      <p class="pp-tagline" data-i18n="header.tagline">Alle software voor je bouwbedrijf op één plek</p>
-      <p class="lead" data-i18n="header.desc">De SuperCloud brengt ERP, projectbestanden, BIM, tekenen, rekenen en AI samen in één Europese omgeving, met één account. Alles is open source en je gegevens blijven in de EU.</p>
+      <p class="pp-tagline" data-i18n="header.tagline">De Common Data Environment (CDE) voor je bouwbedrijf</p>
+      <p class="lead" data-i18n="header.desc">De SuperCloud is een Common Data Environment (CDE): één gedeelde bron voor alle projectinformatie. ERPNext, IFCX en Docs werken erin samen, met BIM, tekenen, rekenen en AI eromheen. Alles is open source, je werkt met één account en je gegevens blijven in de EU.</p>
       <div class="btn-group">
         <a href="mailto:info@open-aec.com?subject=OpenAEC%20SuperCloud" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-mail"/></svg><span data-i18n="header.notifyBtn">Houd me op de hoogte</span></a>
         <a href="https://github.com/OpenAEC-Foundation/openaec-cloud-desktop" target="_blank" rel="noopener" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="header.sourceBtn">Broncode</span></a>
@@ -328,10 +341,24 @@
 
   <section class="section pp-anchor" id="overzicht"><div class="container">
     <div class="section-head"><p class="pill-label" data-i18n="overview.label">Wat is de SuperCloud?</p><h2 data-i18n="overview.heading">Eén omgeving voor het hele bouwbedrijf</h2><p data-i18n="overview.sub">Bouwbedrijven werken met losse programma's die elkaar niet verstaan. De SuperCloud vervangt dat door één samenhangende omgeving, waarin tekeningen, modellen, berekeningen, planning en administratie op dezelfde gegevens werken.</p></div>
+    <div class="sc-cde" id="cde">
+      <p class="pill-label" data-i18n="cde.label">Common Data Environment</p>
+      <h3 data-i18n="cde.heading">ERPNext + IFCX + Docs = één CDE</h3>
+      <p class="sc-cde-sub" data-i18n="cde.sub">Drie onderdelen, één bron van waarheid voor het hele project.</p>
+      <div class="sc-cde-som">
+        <div><strong>ERPNext</strong><span data-i18n="cde.erp">Projecten, relaties, inkoop, uren en kosten</span></div>
+        <i aria-hidden="true">+</i>
+        <div><strong>IFCX</strong><span data-i18n="cde.ifcx">Het bouwmodel en zijn gegevens, in een open formaat</span></div>
+        <i aria-hidden="true">+</i>
+        <div><strong>Docs</strong><span data-i18n="cde.docs">Tekeningen en documenten, met versies en rechten</span></div>
+        <i aria-hidden="true">=</i>
+        <div class="sc-cde-uit"><strong>CDE</strong><span data-i18n="cde.result">Eén gedeelde bron voor iedereen in het project</span></div>
+      </div>
+    </div>
     <div class="sc-cards">
       <article class="sc-card"><img loading="lazy" decoding="async" src="/presentatie/assets/supercloud-werkplek.webp" alt="" width="1280" height="800"><div><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg></div><h3 data-i18n="overview.work.title">Werken</h3><p data-i18n="overview.work.desc">ERPNext op het Frappe Framework: offertes, facturen, inkoop, voorraad, projecten, uren en boekhouding in één systeem, met een overzichtelijke werkplek.</p></div></article>
       <article class="sc-card"><img loading="lazy" decoding="async" src="/presentatie/assets/supercloud-app-center.webp" alt="" width="1280" height="800"><div><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-cube"/></svg></div><h3 data-i18n="overview.design.title">Ontwerpen en rekenen</h3><p data-i18n="overview.design.desc">CAD, BIM, PDF, constructie, geotechniek, energie, begroten en plannen. Zet aan wat je nodig hebt uit een catalogus van OpenAEC-tools en open-source apps.</p></div></article>
-      <article class="sc-card"><img loading="lazy" decoding="async" src="/presentatie/assets/supercloud-docs.webp" alt="" width="1280" height="800"><div><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg></div><h3 data-i18n="overview.files.title">Bestanden en documenten</h3><p data-i18n="overview.files.desc">Documentbeheer en een CDE: projectmappen met rollen, versies en status, synchroniseren met je computer en grote bestanden versturen via een link.</p></div></article>
+      <article class="sc-card"><img loading="lazy" decoding="async" src="/presentatie/assets/supercloud-docs.webp" alt="" width="1280" height="800"><div><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg></div><h3 data-i18n="overview.files.title">Bestanden en documenten</h3><p data-i18n="overview.files.desc">Docs, het documentbeheer van de CDE: projectmappen met rollen, versies en status, synchroniseren met je computer en grote bestanden versturen via een link.</p></div></article>
       <article class="sc-card"><img loading="lazy" decoding="async" src="/presentatie/assets/supercloud-bim-platform.webp" alt="" width="1280" height="800"><div><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div><h3 data-i18n="overview.bim.title">BIM-platform</h3><p data-i18n="overview.bim.desc">Modellen van alle disciplines samenvoegen, bekijken en bespreken, met BCF-issues, botsingscontrole en versies, op basis van Speckle Server en IFCX.</p></div></article>
       <article class="sc-card"><img loading="lazy" decoding="async" src="/presentatie/assets/supercloud-assistent.webp" alt="" width="1280" height="800"><div><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg></div><h3 data-i18n="overview.ai.title">Eén AI voor al je tools</h3><p data-i18n="overview.ai.desc">Een assistent die met je projecten en tools kan werken. Standaard draait hij op Europese modellen, zoals die van Mistral AI, en klantdata wordt niet gebruikt om modellen te trainen.</p></div></article>
       <article class="sc-card"><img loading="lazy" decoding="async" src="/presentatie/assets/supercloud-start.webp" alt="" width="1280" height="800"><div><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-shield"/></svg></div><h3 data-i18n="overview.own.title">Je eigen omgeving</h3><p data-i18n="overview.own.desc">Per klant een eigen database, opslag en sleutel, gehost bij AWS in Frankfurt, met back-ups in een tweede EU-regio. Inloggen met tweestapsverificatie of een passkey.</p></div></article>
@@ -436,7 +463,7 @@
     <div class="pp-faq-list">
       <details class="pp-faq-item">
         <summary><span data-i18n="faq.what.q">Wat is de OpenAEC SuperCloud?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="pp-faq-a"><p data-i18n="faq.what.a">Eén Europese omgeving voor een ingenieurs- of bouwbedrijf: ERP, documentbeheer, een CDE, BIM, de OpenAEC-tools en een AI-assistent, met één account. De OpenAEC Desktop App is de app waarmee je vanaf je computer met de bestanden werkt. De SuperCloud is nog in ontwikkeling.</p></div>
+        <div class="pp-faq-a"><p data-i18n="faq.what.a">Een Common Data Environment (CDE) voor een ingenieurs- of bouwbedrijf: ERPNext, IFCX en Docs vormen samen één gedeelde bron voor alle projectinformatie. Daarbij komen BIM, de OpenAEC-tools en een AI-assistent, met één account. De OpenAEC Desktop App is de app waarmee je vanaf je computer met de bestanden werkt. De SuperCloud is nog in ontwikkeling.</p></div>
       </details>
       <details class="pp-faq-item">
         <summary><span data-i18n="faq.start.q">Wat heb ik nodig om te beginnen?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>

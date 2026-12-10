@@ -1,6 +1,6 @@
 # OpenAEC SuperCloud
 
-> Own cloud, account and SSO platform on your own Nextcloud: desktop sync client, shared cloud storage for the tools, one account for every app.
+> Common Data Environment (CDE) for construction: ERPNext, IFCX and Docs combined in one open European environment, with one account for every app.
 
 **Status:** in development
 **License:** LGPL-3.0
