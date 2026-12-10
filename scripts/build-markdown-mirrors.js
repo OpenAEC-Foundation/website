@@ -710,7 +710,7 @@ const TOOLS = [
     license: 'LGPL-3.0',
     platforms: ['Windows', 'Self-hosted (Nextcloud)'],
     techStack: ['Nextcloud', 'Rust', 'Tauri 2', 'SolidJS', 'Python'],
-    description: 'Common Data Environment (CDE) for construction: ERPNext, IFCX and Docs combined in one open European environment, with one account for every app.',
+    description: 'Common Data Environment (CDE) for construction: ERPNext, XYZ and Docs combined in one open European environment, with one account for every app.',
     alternatives: ['Dropbox', 'OneDrive', 'Autodesk Construction Cloud'],
     features: [
       'Desktop sync client: two-way folder sync with Nextcloud',

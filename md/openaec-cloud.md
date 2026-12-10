@@ -1,6 +1,6 @@
 # OpenAEC SuperCloud
 
-> Common Data Environment (CDE) for construction: ERPNext, IFCX and Docs combined in one open European environment, with one account for every app.
+> Common Data Environment (CDE) for construction: ERPNext, XYZ and Docs combined in one open European environment, with one account for every app.
 
 **Status:** in development
 **License:** LGPL-3.0
