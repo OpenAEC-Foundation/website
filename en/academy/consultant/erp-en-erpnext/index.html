@@ -31,7 +31,7 @@
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261205a">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=20261210a">
   <!-- schema:start -->
   <!-- schema:end -->
 </head>
@@ -78,7 +78,7 @@
   <section class="section"><div class="container">
     <div class="cu-wrap">
       <div class="cu-intro">
-        <div><strong>Time</strong>One day: about 4.5 hours of reading and 2 hours of assignments</div>
+        <div><strong>Time</strong>One day: about 5 hours of reading and 2 hours of assignments</div>
         <div><strong>You learn</strong>What an ERP system is and why companies use it, how ERPNext is built up, and how documents in ERPNext together form the sales chain, the purchasing chain, projects and the general ledger.</div>
         <div><strong>You do</strong>You explore ERPNext in a trial environment or in the documentation, walk through the sales chain, describe five DocTypes, look at ERPNext on GitHub and draw the path from quotation to payment.</div>
         <div><strong>Assessment</strong>After each part a short check with the result straight away. At the end of the day the exam: multiple-choice questions and a few open questions, marked by an assessor. And the assignment of the day.</div>
@@ -658,6 +658,105 @@
   </section>
 </article>
 
+<article class="cu-lesson" id="les-6" data-readable>
+  <h2><span class="cu-num">Part 6</span> XYZ: ERPNext for construction</h2>
+  <p class="cu-time">About 40 minutes</p>
+  <aside class="lk" aria-label="Lesson card part 6">
+    <div class="lk-col"><p class="lk-kop">Learning goals</p><p class="lk-sub">After this part you can:</p><ul><li>explain what XYZ adds to ERPNext</li><li>say what the letters X, Y and Z stand for</li><li>name which parts of XYZ suit each kind of construction company</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">What you need to know</p><ul class="lk-begrippen"><li>XYZ</li><li>X: the model</li><li>Y: the workplace</li><li>Z: the contractor</li><li>module</li><li>profile</li><li>Wkb</li><li>weekly timesheet</li></ul></div>
+    <div class="lk-col"><p class="lk-kop">How we test it</p><ul class="lk-toets"><li data-ck-status="6">The check at the end of this part: 4 questions, marked straight away</li><li>The day exam at the end of the day</li></ul></div>
+  </aside>
+  <p>At the end of part 5 you saw how ERPNext fits construction. It fits well, but not completely. ERPNext is made for every kind of company, all over the world. A Dutch construction company needs a few things that are not in it by default. That is why OpenAEC Studio makes <strong>XYZ</strong>.</p>
+
+  <h3>36. What is still missing in ERPNext</h3>
+  <p>Think of yesterday's construction company. It invoices in instalments. It records hours per project, in a weekly timesheet. It has to deal with the Wkb, the Dutch law on quality assurance in building. The bookkeeper wants a Dutch chart of accounts and an audit file. And the carpenter mainly wants a simple screen, because for him the ERPNext desk is far too big.</p>
+  <p>You could set that up again for every client. It takes weeks, and every client gets something different. XYZ does it properly once, for everyone.</p>
+
+  <h3>37. One layer on ERPNext</h3>
+  <p>XYZ is <strong>one layer on ERPNext for the whole construction sector</strong>. ERPNext and Frappe HR, the part for staff, stay underneath as they are. What ERPNext already knows, such as a customer, a project or an invoice, XYZ simply uses. XYZ only adds what is missing. That is why it stays easy to update when a new version of ERPNext appears.</p>
+  <p>The name tells you which three parts it consists of:</p>
+  <ul>
+    <li><strong>X is the model.</strong> This holds all the data and the whole setup: the chart of accounts, the project types, the kinds of hours, the VAT.</li>
+    <li><strong>Y is the workplace for employees</strong>, also known as Y-Next. Projects, hours, calendar and email on one screen.</li>
+    <li><strong>Z is the screen for the contractor</strong>, also known as Z-Next. Planning, estimating, instalments and the work on site.</li>
+  </ul>
+  <p>Above all, remember this: <strong>there is only one model, and that is X</strong>. Y and Z have no data of their own. If a carpenter enters eight hours on a project in Y, the project manager sees those hours in Z straight away, and the bookkeeper sees them in ERPNext. It is the same idea as in part 1: enter it once.</p>
+
+  <h3>38. What is in it?</h3>
+  <p>XYZ is divided into branches. You do not need to know them by heart. You do need to know where to look when a client asks.</p>
+  <div class="table-wrapper"><table class="cu-table">
+    <thead><tr><th>Branch</th><th>What you find there</th><th>A client's question</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Projects</strong></td><td>Phases and templates, instalments and extra work, estimating, planning, permits, meeting reports, quality assurance (Wkb)</td><td>“How is project De Linde doing?”</td></tr>
+      <tr><td><strong>Finance</strong></td><td>Dutch chart of accounts with RGS, VAT, audit file, bank statements, payment files, e-invoices</td><td>“Can my bookkeeper work with this?”</td></tr>
+      <tr><td><strong>Staff</strong></td><td>Weekly timesheet, leave in hours, collective labour agreements, company calendar</td><td>“How do my people enter their hours?”</td></tr>
+      <tr><td><strong>Stock and purchasing</strong></td><td>Warehouse with a scanner on the phone, container on site, ordering, equipment</td><td>“Where did that batch of screws go?”</td></tr>
+      <tr><td><strong>Customers and portals</strong></td><td>Leads, reports, customer portal, website and intranet</td><td>“Can my customer see how far along their house is?”</td></tr>
+      <tr><td><strong>Real estate and maintenance</strong></td><td>Buildings, rooms and installations, linked to the IFC model, with inspections</td><td>“When is that boiler due for inspection?”</td></tr>
+      <tr><td><strong>Communication and AI</strong></td><td>Email with the project, chat, calls, knowledge base and an assistant</td><td>“Where is that email about the extra work?”</td></tr>
+    </tbody>
+  </table></div>
+  <p>Not everything is equally far along. XYZ is in full development and often gets a new version. Some parts, such as submitting the VAT return and much of the project monitoring, are still planned. So always check what works now before you promise anything.</p>
+
+  <h3>39. On or off: modules and profiles</h3>
+  <p>A self-employed builder and a contractor with a hundred staff work with the same XYZ. Yet they see something very different. That is because of <strong>modules</strong>: parts that you switch on or off for each environment. A <strong>profile</strong> is a list of modules that suits a kind of company.</p>
+  <ul>
+    <li><strong>Small company, up to ten people:</strong> projects, quotation, hours and invoices. The rest stays off.</li>
+    <li><strong>Medium-sized contractor:</strong> plus estimating, instalments, subcontractors and equipment.</li>
+    <li><strong>Installation company:</strong> service, breakdowns, inspections and the stock in the van.</li>
+    <li><strong>Engineering or architecture firm:</strong> phases, hours and fees.</li>
+  </ul>
+  <p>Start small. A client who sees everything on the first day gets lost. First switch on what he uses every day, and extend from there.</p>
+
+  <h3>40. XYZ and the rest of the SuperCloud</h3>
+  <p>XYZ does not stand alone. Together with ERPNext and Docs it forms the heart of the SuperCloud. How those three become one shared source, a Common Data Environment, you learn tomorrow on day 15.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>How do you recognise something from XYZ?</h3>
+  <p>What XYZ adds to a standard ERPNext screen gets a technical name starting with <code>xyz_</code>. If you see such a field, you know: this does not come from ERPNext but from XYZ. That saves searching when you cannot find something in the ERPNext documentation.</p></section>
+
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Read the source</h3>
+  <p>The source code of X is public, on GitHub under <a href="https://github.com/OpenAECStudio/openaec-xyz" target="_blank" rel="noopener">OpenAECStudio/openaec-xyz</a> (in Dutch). Open the file <code>apps/openaec_bouw/CHANGELOG.md</code> and look up what was added in the last three versions. That way you know what is new before every client meeting.</p></section>
+
+  <section class="ck" data-check="erp-en-erpnext" data-deel="6" aria-labelledby="ck-6">
+    <h3 id="ck-6">Check: part 6</h3>
+    <p class="ck-intro">See whether you have grasped the core of this part. The check does not count towards your exam; you can take it as often as you like.</p>
+    <fieldset class="ck-q" data-answer="b">
+      <legend>1. What is XYZ?</legend>
+      <label><input type="radio" name="ck-6-1" value="a"><span>A separate program that replaces ERPNext</span></label>
+      <label><input type="radio" name="ck-6-1" value="b"><span>One layer on top of ERPNext for construction</span></label>
+      <label><input type="radio" name="ck-6-1" value="c"><span>An app for making drawings</span></label>
+      <label><input type="radio" name="ck-6-1" value="d"><span>The name of the server</span></label>
+      <p class="ck-uitleg" hidden>XYZ uses ERPNext as it is and adds what a construction company still misses.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="a">
+      <legend>2. In which part of XYZ is all the data kept?</legend>
+      <label><input type="radio" name="ck-6-2" value="a"><span>In X</span></label>
+      <label><input type="radio" name="ck-6-2" value="b"><span>In Y</span></label>
+      <label><input type="radio" name="ck-6-2" value="c"><span>In Z</span></label>
+      <label><input type="radio" name="ck-6-2" value="d"><span>In all three, each with its own copy</span></label>
+      <p class="ck-uitleg" hidden>X is the model with all the data. Y and Z are screens that look at that model.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="d">
+      <legend>3. An employee wants to enter his hours and read his email. Where does he do that?</legend>
+      <label><input type="radio" name="ck-6-3" value="a"><span>On the ERPNext desk</span></label>
+      <label><input type="radio" name="ck-6-3" value="b"><span>In Z</span></label>
+      <label><input type="radio" name="ck-6-3" value="c"><span>In the audit file</span></label>
+      <label><input type="radio" name="ck-6-3" value="d"><span>In Y</span></label>
+      <p class="ck-uitleg" hidden>Y is the workplace for employees: projects, hours, calendar and email on one screen.</p>
+    </fieldset>
+    <fieldset class="ck-q" data-answer="c">
+      <legend>4. A small company has no warehouse. What do you do with the Stock part?</legend>
+      <label><input type="radio" name="ck-6-4" value="a"><span>Delete it from the source code</span></label>
+      <label><input type="radio" name="ck-6-4" value="b"><span>Leave it on, otherwise the rest does not work</span></label>
+      <label><input type="radio" name="ck-6-4" value="c"><span>Leave the module switched off</span></label>
+      <label><input type="radio" name="ck-6-4" value="d"><span>Buy another program</span></label>
+      <p class="ck-uitleg" hidden>XYZ consists of modules that are on or off for each environment. That keeps things calm.</p>
+    </fieldset>
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Check answers</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Try again</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
+</article>
+
 <article class="cu-lesson" id="opdracht" data-readable>
   <h2><span class="cu-num">Assignment</span> Getting to know ERPNext</h2>
   <p class="cu-time">About 2 hours</p>
@@ -747,6 +846,8 @@
     <dt>Cost Center</dt><dd>A part of the company whose costs and income you follow separately.</dd>
     <dt>Instalment</dt><dd>Part of the contract sum that is invoiced when a milestone has been reached.</dd>
     <dt>bench</dt><dd>The tool with which you install and update Frappe apps and make backups.</dd>
+    <dt>XYZ</dt><dd>One layer on ERPNext for the construction sector. X is the model with all the data, Y the workplace for employees, Z the screen for the contractor.</dd>
+    <dt>Module</dt><dd>A part that you switch on or off for each environment.</dd>
   </dl>
 </article>
 
@@ -812,8 +913,8 @@
 </footer>
 <!-- footer:end --></div>
 
-  <script src="/academy/account.js?v=20261205a"></script>
-  <script src="/academy/consultant/opleiding.js?v=20261205a"></script>
+  <script src="/academy/account.js?v=20261210a"></script>
+  <script src="/academy/consultant/opleiding.js?v=20261210a"></script>
   <script src="/shared/i18n.js?v=20261105"></script>
 </body>
 </html>

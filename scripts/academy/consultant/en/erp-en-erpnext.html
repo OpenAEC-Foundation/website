@@ -4,7 +4,7 @@
   "h1": "What an ERP system is, and <span class=\"accent\">ERPNext</span>",
   "lead": "Why companies use one system for sales, purchasing, stock, projects, hours and bookkeeping, what open source ERP is, and a tour of ERPNext using real screens.",
   "description": "Day 14 of the OpenAEC Consultant training: what an ERP system is, kinds of ERP, Frappe and ERPNext, DocTypes, the sales and purchasing chains, projects and the general ledger.",
-  "time": "One day: about 4.5 hours of reading and 2 hours of assignments",
+  "time": "One day: about 5 hours of reading and 2 hours of assignments",
   "learn": "What an ERP system is and why companies use it, how ERPNext is built up, and how documents in ERPNext together form the sales chain, the purchasing chain, projects and the general ledger.",
   "task": "You explore ERPNext in a trial environment or in the documentation, walk through the sales chain, describe five DocTypes, look at ERPNext on GitHub and draw the path from quotation to payment.",
   "next": "openaec-apps-en-supercloud"
@@ -684,6 +684,75 @@
   </section>
 </article>
 
+<article class="cu-lesson" id="les-6" data-readable>
+  <h2><span class="cu-num">Part 6</span> XYZ: ERPNext for construction</h2>
+  <p class="cu-time">About 40 minutes</p>
+  <!--leskaart {
+    "doelen": [
+      "explain what XYZ adds to ERPNext",
+      "say what the letters X, Y and Z stand for",
+      "name which parts of XYZ suit each kind of construction company"
+    ],
+    "weten": ["XYZ", "X: the model", "Y: the workplace", "Z: the contractor", "module", "profile", "Wkb", "weekly timesheet"],
+    "check": [
+      { "vraag": "What is XYZ?", "keuzes": { "a": "A separate program that replaces ERPNext", "b": "One layer on top of ERPNext for construction", "c": "An app for making drawings", "d": "The name of the server" }, "juist": "b", "uitleg": "XYZ uses ERPNext as it is and adds what a construction company still misses." },
+      { "vraag": "In which part of XYZ is all the data kept?", "keuzes": { "a": "In X", "b": "In Y", "c": "In Z", "d": "In all three, each with its own copy" }, "juist": "a", "uitleg": "X is the model with all the data. Y and Z are screens that look at that model." },
+      { "vraag": "An employee wants to enter his hours and read his email. Where does he do that?", "keuzes": { "a": "On the ERPNext desk", "b": "In Z", "c": "In the audit file", "d": "In Y" }, "juist": "d", "uitleg": "Y is the workplace for employees: projects, hours, calendar and email on one screen." },
+      { "vraag": "A small company has no warehouse. What do you do with the Stock part?", "keuzes": { "a": "Delete it from the source code", "b": "Leave it on, otherwise the rest does not work", "c": "Leave the module switched off", "d": "Buy another program" }, "juist": "c", "uitleg": "XYZ consists of modules that are on or off for each environment. That keeps things calm." }
+    ]
+  } -->
+  <p>At the end of part 5 you saw how ERPNext fits construction. It fits well, but not completely. ERPNext is made for every kind of company, all over the world. A Dutch construction company needs a few things that are not in it by default. That is why OpenAEC Studio makes <strong>XYZ</strong>.</p>
+
+  <h3>36. What is still missing in ERPNext</h3>
+  <p>Think of yesterday's construction company. It invoices in instalments. It records hours per project, in a weekly timesheet. It has to deal with the Wkb, the Dutch law on quality assurance in building. The bookkeeper wants a Dutch chart of accounts and an audit file. And the carpenter mainly wants a simple screen, because for him the ERPNext desk is far too big.</p>
+  <p>You could set that up again for every client. It takes weeks, and every client gets something different. XYZ does it properly once, for everyone.</p>
+
+  <h3>37. One layer on ERPNext</h3>
+  <p>XYZ is <strong>one layer on ERPNext for the whole construction sector</strong>. ERPNext and Frappe HR, the part for staff, stay underneath as they are. What ERPNext already knows, such as a customer, a project or an invoice, XYZ simply uses. XYZ only adds what is missing. That is why it stays easy to update when a new version of ERPNext appears.</p>
+  <p>The name tells you which three parts it consists of:</p>
+  <ul>
+    <li><strong>X is the model.</strong> This holds all the data and the whole setup: the chart of accounts, the project types, the kinds of hours, the VAT.</li>
+    <li><strong>Y is the workplace for employees</strong>, also known as Y-Next. Projects, hours, calendar and email on one screen.</li>
+    <li><strong>Z is the screen for the contractor</strong>, also known as Z-Next. Planning, estimating, instalments and the work on site.</li>
+  </ul>
+  <p>Above all, remember this: <strong>there is only one model, and that is X</strong>. Y and Z have no data of their own. If a carpenter enters eight hours on a project in Y, the project manager sees those hours in Z straight away, and the bookkeeper sees them in ERPNext. It is the same idea as in part 1: enter it once.</p>
+
+  <h3>38. What is in it?</h3>
+  <p>XYZ is divided into branches. You do not need to know them by heart. You do need to know where to look when a client asks.</p>
+  <div class="table-wrapper"><table class="cu-table">
+    <thead><tr><th>Branch</th><th>What you find there</th><th>A client's question</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Projects</strong></td><td>Phases and templates, instalments and extra work, estimating, planning, permits, meeting reports, quality assurance (Wkb)</td><td>“How is project De Linde doing?”</td></tr>
+      <tr><td><strong>Finance</strong></td><td>Dutch chart of accounts with RGS, VAT, audit file, bank statements, payment files, e-invoices</td><td>“Can my bookkeeper work with this?”</td></tr>
+      <tr><td><strong>Staff</strong></td><td>Weekly timesheet, leave in hours, collective labour agreements, company calendar</td><td>“How do my people enter their hours?”</td></tr>
+      <tr><td><strong>Stock and purchasing</strong></td><td>Warehouse with a scanner on the phone, container on site, ordering, equipment</td><td>“Where did that batch of screws go?”</td></tr>
+      <tr><td><strong>Customers and portals</strong></td><td>Leads, reports, customer portal, website and intranet</td><td>“Can my customer see how far along their house is?”</td></tr>
+      <tr><td><strong>Real estate and maintenance</strong></td><td>Buildings, rooms and installations, linked to the IFC model, with inspections</td><td>“When is that boiler due for inspection?”</td></tr>
+      <tr><td><strong>Communication and AI</strong></td><td>Email with the project, chat, calls, knowledge base and an assistant</td><td>“Where is that email about the extra work?”</td></tr>
+    </tbody>
+  </table></div>
+  <p>Not everything is equally far along. XYZ is in full development and often gets a new version. Some parts, such as submitting the VAT return and much of the project monitoring, are still planned. So always check what works now before you promise anything.</p>
+
+  <h3>39. On or off: modules and profiles</h3>
+  <p>A self-employed builder and a contractor with a hundred staff work with the same XYZ. Yet they see something very different. That is because of <strong>modules</strong>: parts that you switch on or off for each environment. A <strong>profile</strong> is a list of modules that suits a kind of company.</p>
+  <ul>
+    <li><strong>Small company, up to ten people:</strong> projects, quotation, hours and invoices. The rest stays off.</li>
+    <li><strong>Medium-sized contractor:</strong> plus estimating, instalments, subcontractors and equipment.</li>
+    <li><strong>Installation company:</strong> service, breakdowns, inspections and the stock in the van.</li>
+    <li><strong>Engineering or architecture firm:</strong> phases, hours and fees.</li>
+  </ul>
+  <p>Start small. A client who sees everything on the first day gets lost. First switch on what he uses every day, and extend from there.</p>
+
+  <h3>40. XYZ and the rest of the SuperCloud</h3>
+  <p>XYZ does not stand alone. Together with ERPNext and Docs it forms the heart of the SuperCloud. How those three become one shared source, a Common Data Environment, you learn tomorrow on day 15.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">In depth</p><h3>How do you recognise something from XYZ?</h3>
+  <p>What XYZ adds to a standard ERPNext screen gets a technical name starting with <code>xyz_</code>. If you see such a field, you know: this does not come from ERPNext but from XYZ. That saves searching when you cannot find something in the ERPNext documentation.</p></section>
+
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Read the source</h3>
+  <p>The source code of X is public, on GitHub under <a href="https://github.com/OpenAECStudio/openaec-xyz" target="_blank" rel="noopener">OpenAECStudio/openaec-xyz</a> (in Dutch). Open the file <code>apps/openaec_bouw/CHANGELOG.md</code> and look up what was added in the last three versions. That way you know what is new before every client meeting.</p></section>
+</article>
+
 <article class="cu-lesson" id="opdracht" data-readable>
   <h2><span class="cu-num">Assignment</span> Getting to know ERPNext</h2>
   <p class="cu-time">About 2 hours</p>
@@ -773,6 +842,8 @@
     <dt>Cost Center</dt><dd>A part of the company whose costs and income you follow separately.</dd>
     <dt>Instalment</dt><dd>Part of the contract sum that is invoiced when a milestone has been reached.</dd>
     <dt>bench</dt><dd>The tool with which you install and update Frappe apps and make backups.</dd>
+    <dt>XYZ</dt><dd>One layer on ERPNext for the construction sector. X is the model with all the data, Y the workplace for employees, Z the screen for the contractor.</dd>
+    <dt>Module</dt><dd>A part that you switch on or off for each environment.</dd>
   </dl>
 </article>
 <!--examen-->
@@ -888,6 +959,20 @@
   <label><input type="radio" name="erp-en-erpnext-16" value="c"><span>A sales invoice per instalment, linked to the sales order and the project.</span></label>
   <label><input type="radio" name="erp-en-erpnext-16" value="d"><span>Six purchase invoices in the client's name.</span></label>
 </fieldset>
-<div class="ex-open"><label for="erp-en-erpnext-open-1">17. The managing director of an installation company says: "We have a bookkeeping package, a time app and a few spreadsheets. Why should we get an ERP system?" Explain in your own words what an ERP system is and what it gives him. Use two examples from his company.</label><textarea id="erp-en-erpnext-open-1" name="erp-en-erpnext-open-1"></textarea></div>
-<div class="ex-open"><label for="erp-en-erpnext-open-2">18. Explain the difference between a DocType and a document, and between master data and transactions. Give an example from a construction company for each concept.</label><textarea id="erp-en-erpnext-open-2" name="erp-en-erpnext-open-2"></textarea></div>
-<div class="ex-open"><label for="erp-en-erpnext-open-3">19. Describe the path from quotation to payment in ERPNext for a construction project that is invoiced in instalments. Name the documents in order, when you submit them, and which documents make an entry in the general ledger.</label><textarea id="erp-en-erpnext-open-3" name="erp-en-erpnext-open-3"></textarea></div>
+<fieldset class="pq-q" data-answer="b">
+  <legend>17. What is XYZ?</legend>
+  <label><input type="radio" name="erp-en-erpnext-17" value="a"><span>A separate app that replaces ERPNext.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-17" value="b"><span>One layer on ERPNext with what construction needs.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-17" value="c"><span>Another word for the general ledger.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-17" value="d"><span>A program for making drawings.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>18. A carpenter enters eight hours on a project in Y. Which statement is right?</legend>
+  <label><input type="radio" name="erp-en-erpnext-18" value="a"><span>The project manager has to retype those hours in Z.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-18" value="b"><span>The hours are only on his phone.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-18" value="c"><span>The hours only reach ERPNext at the end of the year.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-18" value="d"><span>Everyone can see the hours straight away, because there is one model.</span></label>
+</fieldset>
+<div class="ex-open"><label for="erp-en-erpnext-open-1">19. The managing director of an installation company says: "We have a bookkeeping package, a time app and a few spreadsheets. Why should we get an ERP system?" Explain in your own words what an ERP system is and what it gives him. Use two examples from his company.</label><textarea id="erp-en-erpnext-open-1" name="erp-en-erpnext-open-1"></textarea></div>
+<div class="ex-open"><label for="erp-en-erpnext-open-2">20. Explain the difference between a DocType and a document, and between master data and transactions. Give an example from a construction company for each concept.</label><textarea id="erp-en-erpnext-open-2" name="erp-en-erpnext-open-2"></textarea></div>
+<div class="ex-open"><label for="erp-en-erpnext-open-3">21. Describe the path from quotation to payment in ERPNext for a construction project that is invoiced in instalments. Name the documents in order, when you submit them, and which documents make an entry in the general ledger.</label><textarea id="erp-en-erpnext-open-3" name="erp-en-erpnext-open-3"></textarea></div>

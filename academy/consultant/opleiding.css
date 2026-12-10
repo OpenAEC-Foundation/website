@@ -207,3 +207,21 @@ body[data-lv="1"] .lv[data-level="2"], body[data-lv="1"] .lv[data-level="3"], bo
 @media (max-width: 768px) {
   .lk { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); }
 }
+
+/* De verdeling van de vier weken en de speedcursussen */
+.vd-lijst { list-style: none; margin: var(--sp-4) 0 var(--sp-8); padding: 0; display: grid; gap: 10px; }
+.vd-lijst li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 8rem; gap: var(--sp-3); align-items: center; }
+.vd-naam { font-weight: 600; color: var(--deep-forge); }
+.vd-balk { height: 14px; border-radius: 4px; background: rgba(42,42,50,0.08); overflow: hidden; }
+.vd-balk i { display: block; height: 100%; background: var(--amber); }
+.vd-uur { font-size: 0.88rem; color: var(--text-on-light); text-align: right; white-space: nowrap; }
+.sp-kaarten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-4) 0 var(--sp-8); }
+.sp-kaart { display: grid; gap: 4px; padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-md); background: #fff; border: 1px solid rgba(42,42,50,0.12); border-left: 4px solid var(--amber); color: var(--deep-forge); text-decoration: none; }
+.sp-kaart:hover { border-color: var(--amber); }
+.sp-kaart span { font-size: 0.88rem; color: var(--text-on-light); }
+.sp-kern, .sp-demo { display: grid; gap: var(--sp-2); padding-left: 1.3em; line-height: 1.6; }
+.sp-kern li::marker, .sp-demo li::marker { color: #B45309; font-weight: 700; }
+.sp-vragen { margin: 0; }
+.sp-vragen dt { font-weight: 700; color: var(--deep-forge); margin-top: var(--sp-4); }
+.sp-vragen dd { margin: 4px 0 0; padding-left: var(--sp-4); border-left: 3px solid var(--amber); line-height: 1.6; }
+@media (max-width: 768px) { .vd-lijst li { grid-template-columns: minmax(0, 1fr) auto; } .vd-balk { grid-column: 1 / -1; grid-row: 2; } .sp-kaarten { grid-template-columns: minmax(0, 1fr); } }

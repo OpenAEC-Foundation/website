@@ -4,7 +4,7 @@
   "h1": "Wat is een ERP-systeem en <span class=\"accent\">ERPNext</span>",
   "lead": "Waarom bedrijven één systeem gebruiken voor verkoop, inkoop, voorraad, projecten, uren en boekhouding, wat open source ERP is, en een rondleiding door ERPNext aan de hand van echte schermen.",
   "description": "Dag 14 van de opleiding OpenAEC Consultant: wat een ERP-systeem is, soorten ERP, Frappe en ERPNext, DocTypes, de verkoop- en inkoopketen, projecten en het grootboek.",
-  "time": "Een dag: ongeveer 4,5 uur lezen en 2 uur opdrachten",
+  "time": "Een dag: ongeveer 5 uur lezen en 2 uur opdrachten",
   "learn": "Wat een ERP-systeem is en waarom bedrijven het gebruiken, hoe ERPNext is opgebouwd en hoe documenten in ERPNext samen de verkoopketen, de inkoopketen, projecten en het grootboek vormen.",
   "task": "Je verkent ERPNext in een proefomgeving of in de documentatie, loopt de verkoopketen na, beschrijft vijf DocTypes, bekijkt ERPNext op GitHub en tekent de weg van offerte tot betaling."
 } -->
@@ -683,6 +683,75 @@
   </section>
 </article>
 
+<article class="cu-lesson" id="les-6" data-readable>
+  <h2><span class="cu-num">Deel 6</span> XYZ: ERPNext voor de bouw</h2>
+  <p class="cu-time">Ongeveer 40 minuten</p>
+  <!--leskaart {
+    "doelen": [
+      "uitleggen wat XYZ toevoegt aan ERPNext",
+      "vertellen waar de letters X, Y en Z voor staan",
+      "per soort bouwbedrijf noemen welke onderdelen van XYZ passen"
+    ],
+    "weten": ["XYZ", "X: het model", "Y: de werkplek", "Z: de aannemer", "module", "profiel", "Wkb", "weekstaat"],
+    "check": [
+      { "vraag": "Wat is XYZ?", "keuzes": { "a": "Een los programma dat ERPNext vervangt", "b": "Eén laag bovenop ERPNext voor de bouw", "c": "Een app om tekeningen te maken", "d": "De naam van de server" }, "juist": "b", "uitleg": "XYZ gebruikt ERPNext zoals het is en voegt toe wat een bouwbedrijf nog mist." },
+      { "vraag": "In welk deel van XYZ staan alle gegevens?", "keuzes": { "a": "In X", "b": "In Y", "c": "In Z", "d": "In alle drie, elk een eigen kopie" }, "juist": "a", "uitleg": "X is het model met alle gegevens. Y en Z zijn schermen die op dat model kijken." },
+      { "vraag": "Een medewerker wil zijn uren schrijven en zijn mail lezen. Waar doet hij dat?", "keuzes": { "a": "In het bureaublad van ERPNext", "b": "In Z", "c": "In de auditfile", "d": "In Y" }, "juist": "d", "uitleg": "Y is de werkplek voor medewerkers: projecten, uren, agenda en mail in één scherm." },
+      { "vraag": "Een klein bedrijf heeft geen magazijn. Wat doe je met het onderdeel Voorraad?", "keuzes": { "a": "Verwijderen uit de broncode", "b": "Aan laten staan, anders werkt de rest niet", "c": "De module uit laten staan", "d": "Een ander programma kopen" }, "juist": "c", "uitleg": "XYZ bestaat uit modules die per omgeving aan of uit staan. Zo blijft het rustig." }
+    ]
+  } -->
+  <p>Aan het eind van deel 5 zag je hoe ERPNext in de bouw past. Het past goed, maar niet helemaal. ERPNext is gemaakt voor elk soort bedrijf, over de hele wereld. Een Nederlands bouwbedrijf heeft een paar dingen nodig die er niet vanzelf in zitten. Daarvoor maakt OpenAEC Studio <strong>XYZ</strong>.</p>
+
+  <h3>36. Wat er in ERPNext nog mist</h3>
+  <p>Denk aan het bouwbedrijf van gisteren. Het factureert in termijnen. Het schrijft uren per project, in een weekstaat. Het heeft te maken met de Wkb, de wet over kwaliteitsborging. De boekhouder wil een Nederlands rekeningschema en een auditfile. En de timmerman wil vooral een simpel scherm, want voor hem is het bureaublad van ERPNext veel te groot.</p>
+  <p>Je kunt dat bij elke klant opnieuw inrichten. Dat kost weken, en elke klant krijgt iets anders. XYZ doet het één keer goed, voor iedereen.</p>
+
+  <h3>37. Eén laag op ERPNext</h3>
+  <p>XYZ is <strong>één laag op ERPNext voor de hele bouwsector</strong>. ERPNext en Frappe HR, het onderdeel voor personeel, blijven eronder zoals ze zijn. Wat ERPNext al kent, zoals een klant, een project of een factuur, gebruikt XYZ gewoon. XYZ voegt alleen toe wat ontbreekt. Daarom blijft het goed bij te werken als er een nieuwe versie van ERPNext komt.</p>
+  <p>De naam zegt uit welke drie delen het bestaat:</p>
+  <ul>
+    <li><strong>X is het model.</strong> Hier staan alle gegevens en de hele inrichting: het rekeningschema, de projecttypes, de uursoorten, de btw.</li>
+    <li><strong>Y is de werkplek voor medewerkers</strong>, ook bekend als Y-Next. Projecten, uren, agenda en mail in één scherm.</li>
+    <li><strong>Z is het scherm voor de aannemer</strong>, ook bekend als Z-Next. Planning, calculatie, termijnen en het werk op de bouwplaats.</li>
+  </ul>
+  <p>Onthoud vooral dit: <strong>er is maar één model, en dat is X</strong>. Y en Z hebben geen eigen gegevens. Schrijft een timmerman in Y acht uur op een project, dan ziet de projectleider die uren meteen in Z en de boekhouder in ERPNext. Dat is dezelfde gedachte als in deel 1: één keer invoeren.</p>
+
+  <h3>38. Wat zit er allemaal in?</h3>
+  <p>XYZ is verdeeld in takken. Je hoeft ze niet uit je hoofd te kennen. Je moet wel weten waar je moet zoeken als een klant ernaar vraagt.</p>
+  <div class="table-wrapper"><table class="cu-table">
+    <thead><tr><th>Tak</th><th>Wat je er vindt</th><th>Vraag van een klant</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Projecten</strong></td><td>Fasen en sjablonen, termijnen en meerwerk, calculatie, planning, vergunningen, vergaderverslagen, kwaliteitsborging (Wkb)</td><td>“Hoe staat project De Linde ervoor?”</td></tr>
+      <tr><td><strong>Financiën</strong></td><td>Nederlands rekeningschema met RGS, btw, auditfile, bankafschriften, betaalbestanden, e-facturen</td><td>“Kan mijn boekhouder hiermee werken?”</td></tr>
+      <tr><td><strong>Personeel</strong></td><td>Weekstaat, verlof in uren, cao’s, bedrijfskalender</td><td>“Hoe schrijven mijn mensen hun uren?”</td></tr>
+      <tr><td><strong>Voorraad en inkoop</strong></td><td>Magazijn met een scanner op de telefoon, container op de bouwplaats, bestellen, materieel</td><td>“Waar is die partij schroeven gebleven?”</td></tr>
+      <tr><td><strong>Klanten en portalen</strong></td><td>Leads, meldingen, klantenportaal, website en intranet</td><td>“Kan mijn klant zien hoe ver zijn huis is?”</td></tr>
+      <tr><td><strong>Vastgoed en beheer</strong></td><td>Gebouwen, ruimten en installaties, gekoppeld aan het IFC-model, met keuringen</td><td>“Wanneer moet die ketel gekeurd?”</td></tr>
+      <tr><td><strong>Communicatie en AI</strong></td><td>Mail bij het project, chat, bellen, kennisbank en een assistent</td><td>“Waar staat die mail over het meerwerk?”</td></tr>
+    </tbody>
+  </table></div>
+  <p>Niet alles is even ver. XYZ is volop in ontwikkeling en krijgt vaak een nieuwe versie. Sommige onderdelen, zoals het indienen van de btw-aangifte en een groot deel van de projectbewaking, staan nog op de planning. Kijk dus altijd eerst wat er nu werkt, voordat je iets belooft.</p>
+
+  <h3>39. Aan of uit: modules en profielen</h3>
+  <p>Een zzp’er en een aannemer met honderd man werken met dezelfde XYZ. Toch zien ze iets heel anders. Dat komt door <strong>modules</strong>: onderdelen die je per omgeving aan of uit zet. Een <strong>profiel</strong> is een lijst modules die bij een soort bedrijf hoort.</p>
+  <ul>
+    <li><strong>Klein bedrijf, tot tien man:</strong> projecten, offerte, uren en facturen. De rest blijft uit.</li>
+    <li><strong>Middelgrote aannemer:</strong> daarbij calculatie, termijnen, onderaannemers en materieel.</li>
+    <li><strong>Installatiebedrijf:</strong> service, storingen, keuringen en de voorraad in de bus.</li>
+    <li><strong>Ingenieurs- of architectenbureau:</strong> fasen, uren en honorarium.</li>
+  </ul>
+  <p>Begin klein. Een klant die op de eerste dag alles ziet, raakt de weg kwijt. Zet eerst aan wat hij elke dag gebruikt, en bouw daarna uit.</p>
+
+  <h3>40. XYZ en de rest van de SuperCloud</h3>
+  <p>XYZ staat niet alleen. Samen met ERPNext en Docs vormt het het hart van de SuperCloud. Hoe die drie samen één gedeelde bron worden, een Common Data Environment, leer je morgen op dag 15.</p>
+
+  <section class="lv" data-level="2"><p class="lv-tag">Verdieping</p><h3>Hoe herken je iets van XYZ?</h3>
+  <p>Wat XYZ toevoegt aan een standaardscherm van ERPNext, krijgt een technische naam die begint met <code>xyz_</code>. Zie je zo’n veld, dan weet je: dit komt niet van ERPNext, maar van XYZ. Dat scheelt zoeken als je in de documentatie van ERPNext iets niet kunt vinden.</p></section>
+
+  <section class="lv" data-level="3"><p class="lv-tag">Expert</p><h3>Lees de bron</h3>
+  <p>De broncode van X is openbaar, op GitHub onder <a href="https://github.com/OpenAECStudio/openaec-xyz" target="_blank" rel="noopener">OpenAECStudio/openaec-xyz</a>. Open het bestand <code>apps/openaec_bouw/CHANGELOG.md</code> en zoek wat er in de laatste drie versies is bijgekomen. Zo weet je voor elk klantgesprek wat er nieuw is.</p></section>
+</article>
+
 <article class="cu-lesson" id="opdracht" data-readable>
   <h2><span class="cu-num">Opdracht</span> Kennismaken met ERPNext</h2>
   <p class="cu-time">Ongeveer 2 uur</p>
@@ -772,6 +841,8 @@
     <dt>Kostenplaats (Cost Center)</dt><dd>Onderdeel van het bedrijf waarvan je kosten en opbrengsten apart volgt.</dd>
     <dt>Termijn</dt><dd>Deel van de aanneemsom dat wordt gefactureerd als een mijlpaal is bereikt.</dd>
     <dt>bench</dt><dd>Hulpprogramma waarmee je Frappe-apps installeert, bijwerkt en back-ups maakt.</dd>
+    <dt>XYZ</dt><dd>Eén laag op ERPNext voor de bouwsector. X is het model met alle gegevens, Y de werkplek voor medewerkers, Z het scherm voor de aannemer.</dd>
+    <dt>Module</dt><dd>Een onderdeel dat je per omgeving aan of uit zet.</dd>
   </dl>
 </article>
 <!--examen-->
@@ -887,6 +958,20 @@
   <label><input type="radio" name="erp-en-erpnext-16" value="c"><span>Per termijn een verkoopfactuur, gekoppeld aan de verkooporder en het project.</span></label>
   <label><input type="radio" name="erp-en-erpnext-16" value="d"><span>Zes inkoopfacturen op naam van de klant.</span></label>
 </fieldset>
-<div class="ex-open"><label for="erp-en-erpnext-open-1">17. De directeur van een installatiebedrijf zegt: "We hebben een boekhoudpakket, een urenapp en een paar spreadsheets. Waarom zouden we een ERP-systeem nemen?" Leg in je eigen woorden uit wat een ERP-systeem is en wat het hem oplevert. Gebruik twee voorbeelden uit zijn bedrijf.</label><textarea id="erp-en-erpnext-open-1" name="erp-en-erpnext-open-1"></textarea></div>
-<div class="ex-open"><label for="erp-en-erpnext-open-2">18. Leg uit wat het verschil is tussen een DocType en een document, en tussen stamgegevens en transacties. Geef bij elk begrip een voorbeeld uit een bouwbedrijf.</label><textarea id="erp-en-erpnext-open-2" name="erp-en-erpnext-open-2"></textarea></div>
-<div class="ex-open"><label for="erp-en-erpnext-open-3">19. Beschrijf de weg van offerte tot betaling in ERPNext voor een bouwproject dat in termijnen wordt gefactureerd. Noem de documenten in volgorde, wanneer je ze indient, en welke documenten een boeking in het grootboek maken.</label><textarea id="erp-en-erpnext-open-3" name="erp-en-erpnext-open-3"></textarea></div>
+<fieldset class="pq-q" data-answer="b">
+  <legend>17. Wat is XYZ?</legend>
+  <label><input type="radio" name="erp-en-erpnext-17" value="a"><span>Een losse app die ERPNext vervangt.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-17" value="b"><span>Eén laag op ERPNext met wat de bouw nodig heeft.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-17" value="c"><span>Een ander woord voor het grootboek.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-17" value="d"><span>Een programma om tekeningen te maken.</span></label>
+</fieldset>
+<fieldset class="pq-q" data-answer="d">
+  <legend>18. Een timmerman schrijft in Y acht uur op een project. Wat klopt?</legend>
+  <label><input type="radio" name="erp-en-erpnext-18" value="a"><span>De projectleider moet die uren in Z overtypen.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-18" value="b"><span>De uren staan alleen op zijn telefoon.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-18" value="c"><span>De uren komen pas aan het eind van het jaar in ERPNext.</span></label>
+  <label><input type="radio" name="erp-en-erpnext-18" value="d"><span>De uren zijn meteen voor iedereen te zien, want er is één model.</span></label>
+</fieldset>
+<div class="ex-open"><label for="erp-en-erpnext-open-1">19. De directeur van een installatiebedrijf zegt: "We hebben een boekhoudpakket, een urenapp en een paar spreadsheets. Waarom zouden we een ERP-systeem nemen?" Leg in je eigen woorden uit wat een ERP-systeem is en wat het hem oplevert. Gebruik twee voorbeelden uit zijn bedrijf.</label><textarea id="erp-en-erpnext-open-1" name="erp-en-erpnext-open-1"></textarea></div>
+<div class="ex-open"><label for="erp-en-erpnext-open-2">20. Leg uit wat het verschil is tussen een DocType en een document, en tussen stamgegevens en transacties. Geef bij elk begrip een voorbeeld uit een bouwbedrijf.</label><textarea id="erp-en-erpnext-open-2" name="erp-en-erpnext-open-2"></textarea></div>
+<div class="ex-open"><label for="erp-en-erpnext-open-3">21. Beschrijf de weg van offerte tot betaling in ERPNext voor een bouwproject dat in termijnen wordt gefactureerd. Noem de documenten in volgorde, wanneer je ze indient, en welke documenten een boeking in het grootboek maken.</label><textarea id="erp-en-erpnext-open-3" name="erp-en-erpnext-open-3"></textarea></div>

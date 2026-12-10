@@ -28,7 +28,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SRC = path.join(__dirname, 'consultant');
-const V = '20261205a';
+const V = '20261210a';
 // De certificaten en welke examens onder toezicht gaan: de dagen van een certificaat en het eindexamen. De rest maak je
 // zelfstandig, zodat de opleiding vaart houdt. De cloud leest dezelfde lijst uit het opleidingsbestand.
 const CERTIFICATEN = [
@@ -241,6 +241,172 @@ ${vragen}
   return { html, delen };
 }
 
+/* ---------- De verdeling van de vier weken ---------- */
+// Waar de aandacht heen gaat: de minuten per deel (uit de tijdregel in de les), opgeteld per onderwerp volgens
+// _verdeling.json. Zo blijft de opleiding vier weken, ook als er stof bij komt.
+const VERD = JSON.parse(lees(path.join(SRC, '_verdeling.json')));
+const SPEED = JSON.parse(lees(path.join(SRC, '_speed.json')));
+let VERDELING = null;
+function minutenUit(tekst) {
+  const m = /(\d+)(?:,(\d))? (minuten|uur)/.exec(tekst || '');
+  return m ? (m[3] === 'uur' ? Number(`${m[1]}.${m[2] || 0}`) * 60 : Number(m[1])) : 0;
+}
+function verdeling(fragmenten) {
+  const som = {}, dagen = {};
+  const tel = (slug, deel, min) => {
+    const ow = (VERD.delen[slug] || {})[deel] || (VERD.delen[slug] || {})['*'];
+    if (!VERD.onderwerpen.some(o => o.id === ow)) throw new Error(`_verdeling.json: ${slug} deel ${deel} heeft geen onderwerp`);
+    som[ow] = (som[ow] || 0) + min;
+    dagen[slug] = (dagen[slug] || 0) + min;
+  };
+  for (const { meta, lesson } of fragmenten) {
+    for (const m of lesson.matchAll(/<article class="cu-lesson" id="(les-(\d+)|opdracht)"[^>]*>([\s\S]*?)<\/article>/g)) {
+      const deel = m[2] || 'opdracht';
+      const tijd = minutenUit((m[3].match(/<p class="cu-time">([\s\S]*?)<\/p>/) || [])[1]);
+      const min = VERD.minuten[`${meta.slug}/${deel}`] || tijd || (deel === 'opdracht' ? VERD.opdracht : 0);
+      if (!min) throw new Error(`${meta.slug} deel ${deel}: geen tijd in de regel cu-time`);
+      tel(meta.slug, deel, min);
+    }
+    tel(meta.slug, 'examen', VERD.minuten[`${meta.slug}/examen`] || VERD.examen);
+  }
+  const totaal = Object.values(som).reduce((a, b) => a + b, 0);
+  const rijen = VERD.onderwerpen.map(o => ({ ...o, min: som[o.id] || 0, pct: (som[o.id] || 0) / totaal * 100 }));
+  console.log(`Verdeling: ${(totaal / 60).toFixed(1)} van de ${VERD.uren} uur`);
+  for (const r of rijen) {
+    const af = r.pct - r.doel;
+    console.log(`  ${r.nl.padEnd(34)} ${(r.min / 60).toFixed(1).padStart(5)} uur  ${r.pct.toFixed(1).padStart(5)}%  doel ${r.doel}%${Math.abs(af) > VERD.marge ? '  <-- wijkt af' : ''}`);
+  }
+  for (const [slug, min] of Object.entries(dagen)) if (min > 510 && slug !== 'eindexamen') console.log(`  let op: ${slug} duurt ${(min / 60).toFixed(1)} uur`);
+  if (totaal > VERD.uren * 60) throw new Error(`De opleiding duurt ${(totaal / 60).toFixed(1)} uur en past niet meer in vier weken (${VERD.uren} uur). Kort iets in of verschuif het naar een speedcursus.`);
+  return { totaal, rijen };
+}
+function verdelingHtml(lang) {
+  const nl = lang === 'nl';
+  const uur = m => (Math.round(m / 30) / 2).toLocaleString(nl ? 'nl-NL' : 'en-GB');
+  const max = Math.max(...VERDELING.rijen.map(r => r.pct));
+  const rijen = [...VERDELING.rijen].sort((a, b) => b.min - a.min).map(r => `        <li><span class="vd-naam">${nl ? r.nl : r.en}</span><span class="vd-balk" aria-hidden="true"><i style="width:${(r.pct / max * 100).toFixed(1)}%"></i></span><span class="vd-uur">${uur(r.min)} ${nl ? 'uur' : 'hours'} · ${Math.max(1, Math.round(r.pct))}%</span></li>`).join('\n');
+  return `
+      <h2 id="verdeling">${nl ? 'Waar gaan je vier weken heen?' : 'Where do your four weeks go?'}</h2>
+      <p>${nl ? `De hele opleiding is ongeveer ${Math.round(VERDELING.totaal / 60)} uur: lessen, opdrachten en examens samen. Dat past in vier weken. Van elk onderwerp leer je de basis; met een speedcursus bouw je later uit.` : `The whole training takes about ${Math.round(VERDELING.totaal / 60)} hours: lessons, assignments and exams together. That fits in four weeks. You learn the basics of every topic; a speed course lets you build on them later.`}</p>
+      <ul class="vd-lijst">
+${rijen}
+      </ul>`;
+}
+
+/* ---------- Speedcursussen: snel opfrissen voor een klantbezoek ---------- */
+function speedLijstHtml(lang, base) {
+  const nl = lang === 'nl';
+  return `
+      <h2 id="speedcursus">${nl ? 'Speedcursussen' : 'Speed courses'}</h2>
+      <p>${nl ? 'Morgen naar een klant? Fris in een kwartier op wat je moet weten: de kern, de vragen die klanten stellen en een demo van vijf stappen.' : 'Seeing a client tomorrow? In fifteen minutes you refresh what you need: the essentials, the questions clients ask and a five-step demo.'}</p>
+      <div class="sp-kaarten">
+${SPEED.map(x => `        <a class="sp-kaart" href="${base}/academy/consultant/speedcursus/${x.slug}/"><strong>${x[lang].titel}</strong><span>${nl ? 'Ongeveer' : 'About'} ${x.minuten} ${nl ? 'minuten' : 'minutes'}</span></a>`).join('\n')}
+      </div>`;
+}
+function speedcursus(lang, taal, x) {
+  const t = T[lang], nl = lang === 'nl', base = taal.base, d = x[lang];
+  const pad = `/academy/consultant/speedcursus/${x.slug}/`;
+  const url = `https://open-aec.com${base}${pad}`;
+  const title = `${nl ? 'Speedcursus' : 'Speed course'} ${d.titel} — OpenAEC Academy`;
+  const nav = metTalen(DELEN[lang].nav, lang, pad, '/en' + pad);
+  const vragen = d.check.map((q, i) => `    <fieldset class="ck-q" data-answer="${q.juist}">
+      <legend>${i + 1}. ${q.vraag}</legend>
+${Object.entries(q.keuzes).map(([k, w]) => `      <label><input type="radio" name="sp-${i + 1}" value="${k}"><span>${w}</span></label>`).join('\n')}
+      <p class="ck-uitleg" hidden>${q.uitleg}</p>
+    </fieldset>`).join('\n');
+  const html = `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(d.lead)}">
+  <link rel="canonical" href="${url}">${alternatief(pad, '/en' + pad)}${nl ? '' : `\n  <meta name="i18n-static" content="${lang}">`}
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(d.lead)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:locale" content="${t.locale}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(d.lead)}">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">${nl ? naarEngels('/en' + pad) : ''}
+</head>
+<body>
+${nav}
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="${base}/academy/consultant/#speedcursus" style="color: inherit; text-decoration: none;">${nl ? 'Speedcursus' : 'Speed course'}</a> · ${x.minuten} ${nl ? 'minuten' : 'minutes'}</p>
+      <h1><span class="accent">${d.titel}</span></h1>
+      <p class="lead">${d.lead}</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="cu-wrap sp">
+      <article class="cu-lesson" data-readable>
+        <h2><span class="cu-num">1</span> ${nl ? 'De kern' : 'The essentials'}</h2>
+        <ul class="sp-kern">
+${d.kern.map(k => `          <li>${k}</li>`).join('\n')}
+        </ul>
+      </article>
+      <article class="cu-lesson" data-readable>
+        <h2><span class="cu-num">2</span> ${nl ? 'Wat klanten vragen' : 'What clients ask'}</h2>
+        <dl class="sp-vragen">
+${d.vragen.map(([v, a]) => `          <dt>“${v}”</dt><dd>${a}</dd>`).join('\n')}
+        </dl>
+      </article>
+      <article class="cu-lesson" data-readable>
+        <h2><span class="cu-num">3</span> ${nl ? 'Je demo in vijf stappen' : 'Your demo in five steps'}</h2>
+        <ol class="sp-demo">
+${d.demo.map(k => `          <li>${k}</li>`).join('\n')}
+        </ol>
+      </article>
+      <article class="cu-lesson">
+        <h2><span class="cu-num">4</span> ${nl ? 'Ben je er klaar voor?' : 'Are you ready?'}</h2>
+  <section class="ck" data-check="speed-${x.slug}" data-oefen>
+${vragen}
+    <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>${t.kijkNa}</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>${t.opnieuw}</button></div>
+    <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+  </section>
+      </article>
+      <article class="cu-lesson">
+        <h2>${nl ? 'Meer weten?' : 'Want to know more?'}</h2>
+        <ul>
+${x.verder.map(([s, anker]) => `          <li><a href="${base}/academy/consultant/${s}/${anker}">${t.dag(bySlug[s].dayNr, dagTitel(bySlug[s], lang))}</a></li>`).join('\n')}
+        </ul>
+      </article>
+      <div class="cu-next"><a class="btn btn-ghost" href="${base}/academy/consultant/#speedcursus">&larr; ${nl ? 'Alle speedcursussen' : 'All speed courses'}</a></div>
+    </div>
+  </div></section>
+  </main>
+
+${DELEN[lang].footer}
+  <script src="/academy/account.js?v=${V}"></script>
+  <script src="/academy/consultant/opleiding.js?v=${V}"></script>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>
+`;
+  const dir = path.join(taal.out, 'speedcursus', x.slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), html.replace(/\n/g, '\r\n'));
+  console.log(path.relative(ROOT, path.join(dir, 'index.html')).replace(/\\/g, '/'));
+}
+
 /* ---------- Pagina's per taal ---------- */
 const DELEN_PER_DAG = {};
 for (const [lang, taal] of Object.entries(TALEN)) {
@@ -435,8 +601,10 @@ ${exam.trim().replace(/ data-answer="[a-d]"/g, '')}
     console.log(path.relative(ROOT, path.join(dir, 'examen', 'index.html')).replace(/\\/g, '/'));
   }
 
+  if (lang === 'nl') VERDELING = verdeling(taal.fragmenten);
   if (only.length) continue;
   if (lang !== 'nl' && !taal.fragmenten.length) continue;
+  for (const sc of SPEED) speedcursus(lang, taal, sc);
   overzicht(lang, taal);
   mijn(lang, taal);
 }
@@ -492,7 +660,7 @@ ${items}
     route: 'De route',
     telling: `0 van de ${live} examens gehaald.`,
     worden: 'OpenAEC Consultant worden',
-    wordenP: `      <p>Implementatiepartners van OpenAEC zijn erkend in drie lagen. Hoe meer gecertificeerde consultants een partner heeft, hoe hoger de laag. Met deze opleiding telt je certificaat mee voor de erkenning van je werkgever. Wil je partner worden, neem dan contact op via <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>
+    wordenP: `      <p>Implementatiepartners van OpenAEC zijn erkend in drie lagen. Hoe meer gecertificeerde consultants een partner heeft, hoe hoger de laag. Met deze opleiding telt je certificaat mee voor de erkenning van je werkgever. Wil je partner worden, kijk dan op <a href="/partner/">Word OpenAEC-partner</a>.</p>
       <p>Al ervaring met de SuperCloud? Het korte profiel <a href="/academy/implementatie-supercloud/">Implementatie SuperCloud</a> staat ook open.</p>`
   } : {
     pill: 'Academy · training',
@@ -515,7 +683,7 @@ ${items}
     route: 'The route',
     telling: `0 of the ${live} exams passed.`,
     worden: 'Becoming an OpenAEC Consultant',
-    wordenP: `      <p>OpenAEC implementation partners are recognised in three tiers. The more certified consultants a partner has, the higher the tier. With this training your certificate counts towards your employer's recognition. Want to become a partner? Get in touch at <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>`
+    wordenP: `      <p>OpenAEC implementation partners are recognised in three tiers. The more certified consultants a partner has, the higher the tier. With this training your certificate counts towards your employer's recognition. Want to become a partner? See <a href="/en/partner/">Become an OpenAEC partner</a>.</p>`
   };
   const html = `<!DOCTYPE html>
 <html lang="${lang}">
@@ -581,6 +749,8 @@ ${tekst.punten}
       <div class="op-weeks">
 ${PLAN.weeks.map(week).join('\n')}
       </div>
+${verdelingHtml(lang)}
+${speedLijstHtml(lang, base)}
 
       <h2>${tekst.worden}</h2>
 ${tekst.wordenP}

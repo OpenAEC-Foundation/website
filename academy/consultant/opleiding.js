@@ -371,6 +371,7 @@
       uit.textContent = L.ckUitslag(goed, vragen.length);
       uit.classList.toggle('is-pass', goed === vragen.length);
       kijk.hidden = true; opnieuw.hidden = false;
+      if (ck.hasAttribute('data-oefen')) return; // speedcursus: alleen oefenen, niets bewaren
       zetCheckStatus(ck.dataset.deel, L.ckGedaan(goed, vragen.length));
       if (A && A.ingelogd()) {
         A.api('check_af', { opleiding: OPLEIDING, dag: ck.dataset.check, deel: ck.dataset.deel, score: goed, totaal: vragen.length }, true)
