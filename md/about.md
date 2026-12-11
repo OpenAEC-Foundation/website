@@ -77,7 +77,7 @@ Roadmap: https://open-aec.com/roadmap/ · Machine-readable catalog: https://open
 - [IFCCAD](https://open-aec.com/ifccad/) — Open CAD format using IFCX, with a native alpha, dimensions and DWG/DXF exchange through the Format Explorer (see below).
 - [Open Office Studio](https://open-aec.com/open-office-studio/) — Open-source office suite: documents, spreadsheets, presentations, notes, Access databases and email in one desktop app, without an account or telemetry. Development releases.
 - Open FEM Studio — Finite elements for frames and plates in 2D and 3D, with Eurocode checks. First release v2026.44.0. GitHub: https://github.com/OpenAEC-Foundation/open-fem-studio
-- [OpenAEC SuperCloud](https://open-aec.com/openaec-cloud/) — Own cloud, account and sign-in for the whole OpenAEC ecosystem. Self-hosted and open.
+- [OpenAEC SuperCloud](https://open-aec.com/openaec-cloud/) — Common Data Environment (CDE) for construction: ERPNext, XYZ and Docs combined in one open European environment, with one account for the whole OpenAEC ecosystem. In development.
 
 ### Planned (roadmap 2026)
 - IfcRoad Viewer & Editor — visualization and editing of IfcRoad models (IFC 4.3)
@@ -148,14 +148,14 @@ Most tools are LGPL-3.0 licensed; some are LGPL-2.1, MIT (Open Paint Studio) or 
 <!-- stats:start -->
 ## Key facts (generated, do not edit by hand)
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 - 98 public repositories on GitHub (98 total including private)
-- 44,809 commits by 140 contributors
-- 6,668 GitHub stars, 919 forks
-- 3,771 issues closed, 4,785 pull requests merged
+- 45,014 commits by 139 contributors
+- 6,686 GitHub stars, 928 forks
+- 3,798 issues closed, 4,822 pull requests merged
 - 27 tools in the catalog — machine-readable at https://open-aec.com/api/tools.json
-- 386,051 downloads across 27 released tools
+- 391,036 downloads across 27 released tools
 - Most tools LGPL-3.0 (some LGPL-2.1, MIT or MPL-2.0), built with Rust + Tauri 2 + TypeScript
 - Cross-platform: Windows, macOS, Linux, web
 

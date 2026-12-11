@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **111**
-- Commits: **12304**
+- Stars: **113**
+- Commits: **12317**
 - Forks: **41**
-- Open issues: **149**
+- Open issues: **147**
 - Releases: **28**
-- Total downloads: **9,083**
-- Downloads by platform: Windows (5842), Linux (AppImage) (1056), macOS (696), Linux (deb) (623), Archive (269), Linux (rpm) (254), Other (205), Linux (snap) (138)
+- Total downloads: **9,247**
+- Downloads by platform: Windows (5958), Linux (AppImage) (1064), macOS (706), Linux (deb) (636), Archive (276), Linux (rpm) (256), Other (213), Linux (snap) (138)
 
 ## Key features
 
@@ -87,8 +87,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Planner.Studio_2026.48.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.48.0/Open.Planner.Studio_2026.48.0_x64-setup.nsis.zip) (v2026.48.0 — 17.9 MB)
 - [Windows · Open.Planner.Studio_2026.47.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.47.0/Open.Planner.Studio_2026.47.0_x64-setup.nsis.zip) (v2026.47.0 — 17.5 MB)
 - [Windows · Open.Planner.Studio_2026.44.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.44.0/Open.Planner.Studio_2026.44.0_x64-setup.exe) (v2026.44.0 — 16.8 MB)
+- [Windows · Open.Planner.Studio_2026.50.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.50.0/Open.Planner.Studio_2026.50.0_x64-setup.nsis.zip) (v2026.50.0 — 18.5 MB)
 - [Linux (AppImage) · Open.Planner.Studio_2026.9.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.9.0/Open.Planner.Studio_2026.9.0_amd64.AppImage) (v2026.9.0 — 82.7 MB)
-- [Windows · Open.Planner.Studio_2026.45.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.45.0/Open.Planner.Studio_2026.45.0_x64-setup.nsis.zip) (v2026.45.0 — 16.8 MB)
 
 ---
 
