@@ -378,7 +378,7 @@ const TOOLS = [
       'Regional profiles for the Netherlands, the United States and International; 94 parametric NLCS objects; Dutch spatial plans',
       'LandXML 1.2 and IFC 4.3 export; import of QGIS server connections',
       '35 GIS commands for the ribbon, scripts and automation',
-      'Release 2026.45.1 and later need Open CAD Studio v2026.44 (plugin API 14)',
+      '[Find the Open Infra Studio release for your version of Open CAD Studio](https://open-aec.com/en/open-infra-studio/#versies)',
     ],
     whenToUse: 'Starting an infrastructure or civil drawing from the existing situation: the project location, aerial photos and maps as underlays, and the Dutch base registers (BGT, cadastre, KLIC) on NLCS layers with a finished drawing sheet. Outside the Netherlands, WMS, WFS, OpenStreetMap and any coordinate system. Conversion to RD New uses the 7-parameter transformation (about 0.2 m from RDNAPTRANS), so use data already supplied in RD for setting out. On macOS the ribbon buttons and commands work but the workbench window does not yet.',
     standards: ['NLCS 5.02', 'BGT', 'BRK', 'KLIC / IMKL 2.0', 'WMS', 'WFS', 'OGC API Features', 'EPSG:28992', 'DWG'],

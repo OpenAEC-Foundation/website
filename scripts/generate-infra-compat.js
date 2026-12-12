@@ -6,6 +6,7 @@
 // Een release verandert niet meer, dus wat al in het bestand staat wordt niet opnieuw opgehaald.
 // Lukt ophalen niet, dan blijft het bestaande bestand staan en stopt de dagelijkse update niet.
 
+const { execFileSync } = require('node:child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -24,25 +25,24 @@ async function json(url) {
   return r.json();
 }
 
-// De release-tekst noemt de versie waarvoor gebouwd is; latere alinea's noemen ook oudere versies.
-function hostFromBody(body) {
-  const text = String(body || '').replace(/\*/g, '');
-  const built = text.match(/built for Open CAD Studio v?(\d{4}\.\d+(?:\.\d+)?)/i);
-  const first = built || text.match(/Open CAD Studio v?(\d{4}\.\d+(?:\.\d+)?)/i);
-  return first ? `v${first[1]}` : null;
+// De releasenotities kunnen oudere releases beschrijven. Gebruik de revisie
+// waarmee de plugin is gebouwd. Een geannoteerde tag heeft ook een regel
+// met ^{} voor de commit zelf. Cargo kan naar beide verwijzen.
+function hostFromManifest(cargo, refs) {
+  const rev = cargo.match(/^\s*ocs_plugin_api\s*=\s*\{[^}]*\brev\s*=\s*"([0-9a-f]{40})"/m)?.[1];
+  if (!rev) return null;
+  for (const line of refs.split('\n')) {
+    const tag = line.match(/^([0-9a-f]+)\s+refs\/tags\/(v\d{4}\.\d+(?:\.\d+)?)(?:\^\{\})?$/);
+    if (tag && tag[1] === rev) return tag[2];
+  }
+  return null;
 }
 
-function apiFromBody(body) {
-  const m = String(body || '').match(/plugin[- ]API\s+(\d+)/i);
-  return m ? Number(m[1]) : null;
-}
-
-// plugin.toml bij de tag is leidend voor de plugin-API; de release-tekst is de terugval.
-async function apiFromManifest(tag) {
-  const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${encodeURIComponent(tag)}/plugin.toml`);
-  if (!r.ok) return null;
-  const m = (await r.text()).match(/^\s*api_version\s*=\s*(\d+)/m);
-  return m ? Number(m[1]) : null;
+async function manifest(tag, file) {
+  const url = `https://raw.githubusercontent.com/${REPO}/${encodeURIComponent(tag)}/${file}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return r.text();
 }
 
 async function main() {
@@ -53,11 +53,16 @@ async function main() {
   const usable = list.filter(r => !r.draft && !r.prerelease && /^v\d/.test(r.tag_name));
   if (!usable.length) throw new Error('geen releases gevonden');
 
+  let refs;
   for (const rel of usable) {
     if (byTag.has(rel.tag_name)) continue;
-    const ocs = hostFromBody(rel.body);
-    const api = (await apiFromManifest(rel.tag_name)) ?? apiFromBody(rel.body);
-    if (!ocs || api === null) {
+    refs ??= execFileSync('git', ['ls-remote', '--tags', `https://github.com/${HOST_REPO}.git`], {
+      encoding: 'utf8', timeout: 30000,
+    });
+    const ocs = hostFromManifest(await manifest(rel.tag_name, 'Cargo.toml'), refs);
+    const plugin = await manifest(rel.tag_name, 'plugin.toml');
+    const api = Number(plugin.match(/^\s*api_version\s*=\s*(\d+)/m)?.[1]);
+    if (!ocs || !Number.isInteger(api)) {
       console.warn(`  ${rel.tag_name}: geen Open CAD Studio-versie of plugin-API gevonden, overgeslagen`);
       continue;
     }
@@ -66,6 +71,7 @@ async function main() {
 
   const releases = [...byTag.values()].sort((a, b) =>
     (a.published + a.tag).localeCompare(b.published + b.tag, undefined, { numeric: true }));
+  if (!releases.length) throw new Error('geen releases met bekende Open CAD Studio-versie gevonden');
   const newest = releases[releases.length - 1];
   const newestRel = usable.find(r => r.tag_name === newest.tag);
   const host = await json(`https://api.github.com/repos/${HOST_REPO}/releases/latest`);
@@ -94,4 +100,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { hostFromBody, apiFromBody };
+module.exports = { hostFromManifest };
