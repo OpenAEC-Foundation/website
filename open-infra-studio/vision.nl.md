@@ -121,7 +121,7 @@ Daarom moet de gebruiker de volgende gegevens en situaties uit elkaar kunnen hou
 
 Bij nieuwe gegevens moet de gebruiker vooraf kunnen zien wat de gevolgen zijn voor zijn ontwerpen, berekeningen, hoeveelheden en tekeningen. Hij bepaalt wat wordt bijgewerkt en kan eerdere keuzes herstellen.
 
-Een automatisch proces mag nooit ongemerkt zijn eigen werk tenietdoen.
+Een automatisch proces mag nooit ongemerkt het werk van de gebruiker tenietdoen.
 
 ## 8. Professionele nauwkeurigheid en betrouwbaarheid
 
