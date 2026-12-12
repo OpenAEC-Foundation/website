@@ -41,7 +41,7 @@
 - Regional profiles for the Netherlands, the United States and International; 94 parametric NLCS objects; Dutch spatial plans
 - LandXML 1.2 and IFC 4.3 export; import of QGIS server connections
 - 35 GIS commands for the ribbon, scripts and automation
-- Release 2026.45.1 and later need Open CAD Studio v2026.44 (plugin API 14)
+- [Find the Open Infra Studio release for your version of Open CAD Studio](https://open-aec.com/en/open-infra-studio/#versies)
 
 ## Tech stack
 
