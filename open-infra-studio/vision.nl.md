@@ -28,6 +28,8 @@ Alle onderdelen van Open Infra Studio moeten met elkaar samenwerken.
 
 Een gegeven dat ergens beschikbaar is, moet overal gebruikt kunnen worden waar het relevant is. Een gebruiker moet zo min mogelijk informatie opnieuw hoeven invoeren, omzetten of kopiëren.
 
+Van het volledige gebiedsmodel tot het kleinste constructiedetail moet de ontwerper aan hetzelfde project kunnen doorwerken. Weg- en tunnelprofielen, prefab betonelementen en staalconstructies moeten we tot en met de wapening, verbindingen en productietekeningen kunnen uitwerken. Dat kan binnen Open Infra Studio of in gespecialiseerde software. In beide gevallen blijft duidelijk waar elk onderdeel thuishoort, welke versie is gebruikt en wat er bij een wijziging geraakt wordt.
+
 ## 2. Wereldwijd bruikbaar vanaf de basis
 
 Iemand in Nederland, de Verenigde Staten, Frankrijk of Kazachstan moet met dezelfde applicatie dezelfde soort werkzaamheden kunnen uitvoeren.
