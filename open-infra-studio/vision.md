@@ -28,6 +28,8 @@ Every part of Open Infra Studio must work with the others.
 
 Once information is available anywhere in the application, people should be able to use it wherever it matters. They should rarely have to enter it again, convert it or copy it.
 
+Designers must be able to work on the same project at every scale, from the model of the entire area down to the smallest structural detail. They must be able to develop road and tunnel cross sections, precast concrete elements and steel structures in full detail, including reinforcement, connections and fabrication drawings. They can do this in Open Infra Studio or in specialist software. In either case, it must be clear where each component belongs, which version was used and what a change affects.
+
 ## 2. Designed for worldwide use from the start
 
 People in the Netherlands, the United States, France and Kazakhstan should be able to do the same kinds of work in the same application.
