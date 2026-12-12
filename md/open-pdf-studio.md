@@ -6,19 +6,19 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux, Android
 **Category:** PDF / Document
-**Current version:** nightly (2026-12-10)
+**Current version:** nightly (2026-12-11)
 **Tool ID:** `open-pdf-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-pdf-studio`
 
 ## Live stats
 
-- Stars: **1509**
-- Commits: **2647**
+- Stars: **1513**
+- Commits: **2654**
 - Forks: **160**
-- Open issues: **117**
+- Open issues: **123**
 - Releases: **103**
-- Total downloads: **68,155**
-- Downloads by platform: Windows (40007), Android (8605), macOS (4659), Linux (deb) (4612), Linux (AppImage) (4576), Archive (3691), Other (1386), Linux (snap) (488), Linux (rpm) (75), Windows (MSI) (56)
+- Total downloads: **68,707**
+- Downloads by platform: Windows (40357), Android (8642), macOS (4692), Linux (deb) (4639), Linux (AppImage) (4606), Archive (3734), Other (1417), Linux (snap) (489), Linux (rpm) (75), Windows (MSI) (56)
 
 ## Key features
 

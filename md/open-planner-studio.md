@@ -13,12 +13,12 @@
 ## Live stats
 
 - Stars: **113**
-- Commits: **12317**
+- Commits: **12440**
 - Forks: **41**
-- Open issues: **147**
+- Open issues: **137**
 - Releases: **28**
-- Total downloads: **9,247**
-- Downloads by platform: Windows (5958), Linux (AppImage) (1064), macOS (706), Linux (deb) (636), Archive (276), Linux (rpm) (256), Other (213), Linux (snap) (138)
+- Total downloads: **9,496**
+- Downloads by platform: Windows (6093), Linux (AppImage) (1085), macOS (727), Linux (deb) (655), Archive (288), Linux (rpm) (271), Other (229), Linux (snap) (148)
 
 ## Key features
 
@@ -85,9 +85,9 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Planner.Studio_2026.48.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.48.0/Open.Planner.Studio_2026.48.0_x64-setup.exe) (v2026.48.0 — 18 MB)
 - [Windows · Open.Planner.Studio_2026.45.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.45.0/Open.Planner.Studio_2026.45.0_x64-setup.exe) (v2026.45.0 — 16.8 MB)
 - [Windows · Open.Planner.Studio_2026.48.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.48.0/Open.Planner.Studio_2026.48.0_x64-setup.nsis.zip) (v2026.48.0 — 17.9 MB)
+- [Windows · Open.Planner.Studio_2026.50.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.50.0/Open.Planner.Studio_2026.50.0_x64-setup.nsis.zip) (v2026.50.0 — 18.5 MB)
 - [Windows · Open.Planner.Studio_2026.47.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.47.0/Open.Planner.Studio_2026.47.0_x64-setup.nsis.zip) (v2026.47.0 — 17.5 MB)
 - [Windows · Open.Planner.Studio_2026.44.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.44.0/Open.Planner.Studio_2026.44.0_x64-setup.exe) (v2026.44.0 — 16.8 MB)
-- [Windows · Open.Planner.Studio_2026.50.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.50.0/Open.Planner.Studio_2026.50.0_x64-setup.nsis.zip) (v2026.50.0 — 18.5 MB)
 - [Linux (AppImage) · Open.Planner.Studio_2026.9.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.9.0/Open.Planner.Studio_2026.9.0_amd64.AppImage) (v2026.9.0 — 82.7 MB)
 
 ---
