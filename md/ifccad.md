@@ -15,7 +15,7 @@
 - Stars: **24**
 - Commits: **334**
 - Forks: **2**
-- Open issues: **15**
+- Open issues: **14**
 - Releases: **10**
 - Total downloads: **41**
 - Downloads by platform: Other (26), Archive (15)
