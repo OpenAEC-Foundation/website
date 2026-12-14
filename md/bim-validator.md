@@ -17,8 +17,8 @@
 - Forks: **2**
 - Open issues: **25**
 - Releases: **1**
-- Total downloads: **223**
-- Downloads by platform: Windows (196), Other (23), Archive (4)
+- Total downloads: **229**
+- Downloads by platform: Windows (200), Other (25), Archive (4)
 
 ## Key features
 
@@ -65,8 +65,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 ## Direct downloads (most popular)
 
 - [Windows · BIM.Validator_2026.45.5_x64-setup.exe](https://github.com/OpenAEC-Foundation/OpenAEC-BIM-validator/releases/download/v2026.45.5/BIM.Validator_2026.45.5_x64-setup.exe) (v2026.45.5 — 81.5 MB)
-- [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/OpenAEC-BIM-validator/releases/download/v2026.45.5/SHA256SUMS) (v2026.45.5)
 - [Other · ifc_validator-2026.45.5-py3-none-any.whl](https://github.com/OpenAEC-Foundation/OpenAEC-BIM-validator/releases/download/v2026.45.5/ifc_validator-2026.45.5-py3-none-any.whl) (v2026.45.5)
+- [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/OpenAEC-BIM-validator/releases/download/v2026.45.5/SHA256SUMS) (v2026.45.5)
 - [Windows · BIM.Validator_2026.45.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/OpenAEC-BIM-validator/releases/download/v2026.45.4/BIM.Validator_2026.45.4_x64-setup.exe) (v2026.45.4 — 79 MB)
 - [Archive · ifc_validator-2026.45.5.tar.gz](https://github.com/OpenAEC-Foundation/OpenAEC-BIM-validator/releases/download/v2026.45.5/ifc_validator-2026.45.5.tar.gz) (v2026.45.5 — 0.1 MB)
 - [Other · FRONTEND-RUST-NOTICES.txt](https://github.com/OpenAEC-Foundation/OpenAEC-BIM-validator/releases/download/v2026.45.5/FRONTEND-RUST-NOTICES.txt) (v2026.45.5 — 4.6 MB)

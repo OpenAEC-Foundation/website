@@ -17,8 +17,8 @@
 - Forks: **8**
 - Open issues: **6**
 - Releases: **18**
-- Total downloads: **1,728**
-- Downloads by platform: Windows (1073), Linux (AppImage) (211), macOS (116), Linux (deb) (108), Linux (rpm) (80), Windows (MSI) (70), Archive (52), Other (18)
+- Total downloads: **1,756**
+- Downloads by platform: Windows (1095), Linux (AppImage) (214), macOS (117), Linux (deb) (108), Linux (rpm) (80), Windows (MSI) (70), Archive (54), Other (18)
 
 ## Key features
 
@@ -60,8 +60,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 ## Direct downloads (most popular)
 
 - [Windows · Open.Frame.Studio_0.6.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_x64-setup.exe) (v0.6.0 — 4.6 MB)
-- [Windows · Open.Frame.Studio_0.6.0_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_x64_user-setup.exe) (v0.6.0 — 4.6 MB)
 - [Windows · Open.Frame.Studio_2026.48.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.48.4/Open.Frame.Studio_2026.48.4_x64-setup.exe) (v2026.48.4 — 6.4 MB)
+- [Windows · Open.Frame.Studio_0.6.0_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_x64_user-setup.exe) (v0.6.0 — 4.6 MB)
 - [Linux (AppImage) · Open.Frame.Studio_0.6.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_amd64.AppImage) (v0.6.0 — 80.6 MB)
 - [Windows · Open.Frame.Studio_2026.48.4_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.48.4/Open.Frame.Studio_2026.48.4_x64_user-setup.exe) (v2026.48.4 — 6.4 MB)
 - [Windows · Open.Frame.Studio_2026.46.2_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.46.2/Open.Frame.Studio_2026.46.2_x64_user-setup.exe) (v2026.46.2 — 4.7 MB)
