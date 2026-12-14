@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "IFCCAD — OpenAEC Foundation",
-    "description": "IFCCAD: open CAD drawings using IFCX. Open and save IFCX directly in Open CAD Studio, or explore the format with the Format Explorer."
+    "description": "Open CAD drawings built on IFCX. Open and save IFCCAD drawings in Open CAD Studio or view them in the Format Explorer."
   },
   "hero": {
     "label": "OpenAEC · open CAD format",
-    "intro": "An open CAD drawing format built on IFCX. <strong>You can now open and save IFCX drawings directly in Open CAD Studio itself.</strong> Usable on its own, with BIM integration as a further development goal.",
+    "intro": "An open CAD drawing format built on IFCX. <strong>You can open and save IFCCAD drawings directly in Open CAD Studio.</strong> The format also works for standalone drawings without a BIM model.",
     "explorer": "Explore IFCCAD in the Format Explorer",
     "note": "Open an IFCCAD, DWG or DXF file, or try the built-in examples. Inspect drawing structure and properties alongside the drawing in Open CAD Studio. Drawing files are processed locally in your browser.",
     "screenshotAlt": "IFCCAD Format Explorer showing drawing structure and a house floor plan in Open CAD Studio",
@@ -34,12 +34,12 @@
   "roundtrip": {
     "title": "Reliable round trips with DWG and DXF",
     "p1": "We are working towards a <strong>faithful roundtrip</strong>: converting DWG or DXF to IFCCAD, working with it and writing it back while preserving geometry, drawing structure, properties and relevant relationships. The aim is to preserve meaning and editability; internal file bytes or reassigned CAD handles do not need to be identical.",
-    "p2": "Current exchange uses the same shared drawing layer as Open CAD Studio. We check supported examples by reading exported DWG and DXF files back in. This qualifies bounded cases; it does not guarantee complete equality of geometry, properties, display and editability for every drawing. We also want to support other CAD formats later."
+    "p2": "We check supported examples by reading exported DWG and DXF files back in. This qualifies bounded cases; it does not guarantee complete equality of geometry, properties, display and editability for every drawing. We also want to support other CAD formats later."
   },
   "studio": {
-    "title": "Open and save IFCX in Open CAD Studio",
-    "p1": "<strong><a href=\"/open-cad-studio/\">Open CAD Studio</a> now supports opening and saving IFCX directly.</strong> You can work with drawings following the IFCCAD profile in the CAD application itself and save them as IFCX again. No intermediate DWG or DXF is needed.",
-    "p2": "The Explorer uses the same support to display the actual IFCX file in Open CAD Studio. Both share IFCCAD exchange through <a href=\"https://github.com/HakanSeven12/opencaddocument\">opencaddocument</a>; <a href=\"https://github.com/HakanSeven12/opencadcodec\">opencadcodec</a> also provides DWG/DXF exchange. This support is part of the CAD environment itself and is also available through the Explorer."
+    "title": "IFCCAD in Open CAD Studio and the Format Explorer",
+    "p1": "In <a href=\"/open-cad-studio/\">Open CAD Studio</a>, you can open, edit and save IFCCAD drawings directly. This uses <a href=\"https://github.com/HakanSeven12/opencaddocument\">opencaddocument</a>, the shared drawing layer that the Format Explorer also uses to display IFCCAD drawings in Studio.",
+    "p2": "The shared layer uses <a href=\"https://github.com/hakanaktt/acadrust\">acadrust</a> to read and write DWG and DXF files."
   },
   "profile": {
     "title": "A CAD profile within IFCX",
@@ -48,18 +48,18 @@
     "p3": "IFCCAD is currently an experimental OpenAEC profile. Both the profile and IFCX are in development; IFCCAD is not yet an official buildingSMART CAD standard."
   },
   "status": {
-    "label": "Development status · November 2026",
+    "label": "Development status · December 2026",
     "title": "What IFCCAD can already store",
     "intro": "IFCCAD has a dedicated drawing model, schemas, strict validation, readers and writers. The <a href=\"https://ifccad-explorer.open-aec.com\">Format Explorer</a> opens IFCCAD, DWG and DXF and includes an entity catalogue and house floor plan to try. The capabilities below describe native storage; CAD exchange and display support bounded profiles of that content.",
-    "limits": "Nine dimension kinds, polyline widths and extrusion thickness are part of the native model. This does not yet solve complete drawing display, general associative updates or regeneration. Conversion messages help reveal limitations, but do not yet cover every possible loss of information.",
-    "releaseTitle": "Native alpha 2026.45.0",
-    "release": "The <a href=\"https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.45.0\">current native alpha</a> provides the core, schemas and examples as a source package for developers. The Explorer is a separately published browser application. Both remain in development.",
+    "limits": "The shared DWG/DXF converter supports all nine dimension kinds. Which specific properties and source relationships survive depends on the variant. Automatic recalculation and rendering also depend on the CAD application.",
+    "releaseTitle": "Native alpha 2026.50.0",
+    "release": "The <a href=\"https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.50.0\">native alpha released on 7 December 2026</a> provides the core, schemas and examples as a source package. The Format Explorer is published separately as a browser application.",
     "compatibility": "Files may change between alpha releases. Compatibility with earlier IFCCAD files and automatic migration are not yet guaranteed; keep the original drawing files."
   },
   "capabilities": {
     "geometry": {
       "title": "Geometry",
-      "desc": "Points, lines, circles and arcs, full and partial ellipses, planar and spatial polylines, and native SOLID/TRACE faces."
+      "desc": "Points, lines, circles and arcs, full and partial ellipses, splines, planar and spatial polylines, and SOLID/TRACE faces."
     },
     "appearance": {
       "title": "Layers and presentation",
@@ -67,7 +67,7 @@
     },
     "blocks": {
       "title": "Blocks and text",
-      "desc": "Reusable and nested local blocks, insertion points, rotation and scale, plus text and multiline text within the supported formatting profiles."
+      "desc": "Reusable and nested blocks with insertion point, rotation and scale, block attributes, text and multiline text, leaders and multileaders, tolerances and tables."
     },
     "hatches": {
       "title": "Hatches",
@@ -83,29 +83,33 @@
     },
     "dimensions": {
       "title": "Dimensions",
-      "desc": "All nine ordinary dimension kinds, with measurement and formatting information, references to supported source geometry and optional stored dimension graphics. Automatic updates and fully identical display remain separate development topics."
+      "desc": "All nine ordinary dimension kinds, with measurement definitions, styles, supported source references and optional saved graphics. IFCCAD can also store annotation scale contexts with their own definition points and graphics."
     },
     "thickness": {
       "title": "Thickness and polyline widths",
       "desc": "Extrusion thickness for points, lines, circles, arcs and planar polylines. Polyline widths can be constant or vary by segment. These properties are separate from plotted lineweight."
+    },
+    "sources": {
+      "title": "External references and files",
+      "desc": "DWG, DXF and IFCCAD drawings as external references (XREFs), with Attach or Overlay. Block instances and external references can store a clip boundary. Fonts, SHX files, plot styles and linked table files can be recorded as external sources."
     }
   },
   "preservation": {
     "title": "Retaining additional source information",
-    "p1": "<strong>Preservation</strong> is a planned mechanism for retaining additional data from a source file and restoring it on conversion back, where relationships and context remain valid. Current CAD exchange does not yet offer this as a general guarantee.",
-    "limits": "When downloading an opened IFCX/JSON file again, the Explorer retains the original source. When converting to another format, data retention depends on the supported exchange route."
+    "p1": "<strong>Preservation</strong> retains source data that has no native representation in the drawing model. The shared CAD converter already uses this for selected MLINE objects. Restoration on export depends on the object type, target format and validity of the associated relationships.",
+    "limits": "When you download an opened IFCCAD JSON drawing again as JSON, the Explorer returns the original file. When converting to another format, data retention depends on the supported exchange route."
   },
   "storage": {
     "title": "Smaller files and efficient reading and writing",
-    "p1": "Alongside readable IFCX/JSON, IFCCAD can write and read experimental CBOR and CBOR with Zstd compression. The Explorer offers these binary variants as download options. This is binary storage of the IFCCAD drawing model, not a general binary IFCX format.",
+    "p1": "IFCCAD can store drawings as readable JSON or in experimental CBOR, with optional Zstd compression. The Explorer offers the binary variants as downloads.",
     "p2": "Binary output contains the supported drawing model; additional IFCX information outside that model is not automatically included. File size, memory use and efficient reading and writing remain development goals, without a general performance guarantee."
   },
   "bim": {
     "title": "From BIM to CAD, preserving manual drawing work",
-    "p1": "Our ambition goes beyond linking a drawing to a BIM object. We also want to generate CAD content from BIM and regenerate it when the model changes. Manually added drawing work must be preserved in the process.",
+    "p1": "Open CAD Studio can generate floor plans from IFC models and use them as linked IFC references in a drawing. <a href=\"https://github.com/OpenAEC-Foundation/open-bim-drawing\">Open BIM Drawing</a> is a new OpenAEC project developing a shared library for producing 2D drawings from BIM models, intended for applications including Open BIM Suite and Open CAD Studio.",
     "exampleTitle": "A wall moves, the drawing stays connected",
     "example": "Imagine a drafter adding dimensions and annotations to a floor plan generated from BIM, then placing it on a sheet with viewports. When a wall moves, we want to update the generated geometry, have the associated dimensions follow, and preserve the manual additions and sheet layout.",
-    "limits": "This requires stable identity, source relationships and reliable change processing. The next steps focus on shared annotation scale contexts and bounded associative updates. BIM integration and regeneration that preserves manual CAD work remain ambitions; this complete workflow has not yet been implemented."
+    "limits": "This workflow requires the CAD application to recognise changed BIM objects, update linked dimensions and retain manual drafting work. The complete workflow is still in development."
   },
   "cta": {
     "title": "Explore IFCCAD and contribute",

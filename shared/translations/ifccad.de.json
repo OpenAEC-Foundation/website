@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "IFCCAD — OpenAEC Foundation",
-    "description": "IFCCAD: offene CAD-Zeichnungen auf Basis von IFCX. Öffnen und speichern Sie IFCX direkt in Open CAD Studio oder erkunden Sie das Format mit dem Format Explorer."
+    "description": "Offene CAD-Zeichnungen auf Basis von IFCX. IFCCAD-Zeichnungen in Open CAD Studio öffnen und speichern oder im Format Explorer ansehen."
   },
   "hero": {
     "label": "OpenAEC · offenes CAD-Format",
-    "intro": "Ein offenes CAD-Zeichnungsformat auf Basis von IFCX. <strong>IFCX-Zeichnungen lassen sich jetzt direkt in Open CAD Studio selbst öffnen und speichern.</strong> Eigenständig nutzbar, mit der BIM-Integration als weiterem Entwicklungsziel.",
+    "intro": "Ein offenes CAD-Zeichnungsformat auf Basis von IFCX. <strong>Sie können IFCCAD-Zeichnungen direkt in Open CAD Studio öffnen und speichern.</strong> Das Format eignet sich auch für eigenständige Zeichnungen ohne BIM-Modell.",
     "explorer": "IFCCAD im Format Explorer erkunden",
     "note": "Öffnen Sie eine IFCCAD-, DWG- oder DXF-Datei oder probieren Sie die mitgelieferten Beispiele aus. Sehen Sie sich Zeichnungsstruktur und Eigenschaften neben der Zeichnung in Open CAD Studio an. Zeichnungsdateien werden lokal in Ihrem Browser verarbeitet.",
     "screenshotAlt": "Der IFCCAD Format Explorer mit der Zeichnungsstruktur und dem Grundriss eines Wohnhauses in Open CAD Studio",
@@ -34,12 +34,12 @@
   "roundtrip": {
     "title": "Zuverlässige Roundtrips mit DWG und DXF",
     "p1": "Wir arbeiten auf einen <strong>originalgetreuen Roundtrip</strong> hin: DWG oder DXF nach IFCCAD umwandeln, damit arbeiten und zurückschreiben, wobei Geometrie, Zeichnungsstruktur, Eigenschaften und relevante Beziehungen erhalten bleiben. Ziel ist es, Bedeutung und Bearbeitbarkeit zu bewahren; interne Dateibytes oder neu vergebene CAD-Handles müssen nicht identisch sein.",
-    "p2": "Der aktuelle Austausch nutzt dieselbe gemeinsame Zeichnungsschicht wie Open CAD Studio. Unterstützte Beispiele prüfen wir, indem wir exportierte DWG- und DXF-Dateien wieder einlesen. Das sichert abgegrenzte Fälle ab; es garantiert nicht für jede Zeichnung die vollständige Übereinstimmung von Geometrie, Eigenschaften, Darstellung und Bearbeitbarkeit. Später möchten wir auch weitere CAD-Formate unterstützen."
+    "p2": "Unterstützte Beispiele prüfen wir, indem wir exportierte DWG- und DXF-Dateien wieder einlesen. Das sichert abgegrenzte Fälle ab; es garantiert nicht für jede Zeichnung die vollständige Übereinstimmung von Geometrie, Eigenschaften, Darstellung und Bearbeitbarkeit. Später möchten wir auch weitere CAD-Formate unterstützen."
   },
   "studio": {
-    "title": "IFCX in Open CAD Studio öffnen und speichern",
-    "p1": "<strong><a href=\"/open-cad-studio/\">Open CAD Studio</a> unterstützt jetzt das direkte Öffnen und Speichern von IFCX.</strong> Sie können mit Zeichnungen nach dem IFCCAD-Profil in der CAD-Anwendung selbst arbeiten und sie wieder als IFCX speichern. Ein Zwischenschritt über DWG oder DXF ist nicht nötig.",
-    "p2": "Der Explorer nutzt dieselbe Unterstützung, um die tatsächliche IFCX-Datei in Open CAD Studio anzuzeigen. Beide teilen sich den IFCCAD-Austausch über <a href=\"https://github.com/HakanSeven12/opencaddocument\">opencaddocument</a>; <a href=\"https://github.com/HakanSeven12/opencadcodec\">opencadcodec</a> stellt außerdem den DWG/DXF-Austausch bereit. Diese Unterstützung ist Teil der CAD-Umgebung selbst und auch über den Explorer verfügbar."
+    "title": "IFCCAD in Open CAD Studio und im Format Explorer",
+    "p1": "In <a href=\"/open-cad-studio/\">Open CAD Studio</a> können Sie IFCCAD-Zeichnungen direkt öffnen, bearbeiten und speichern. Dafür nutzt Studio <a href=\"https://github.com/HakanSeven12/opencaddocument\">opencaddocument</a>, die gemeinsame Zeichnungsschicht, mit der auch der Format Explorer IFCCAD-Zeichnungen in Studio anzeigt.",
+    "p2": "Die gemeinsame Zeichnungsschicht verwendet <a href=\"https://github.com/hakanaktt/acadrust\">acadrust</a> zum Lesen und Schreiben von DWG- und DXF-Dateien."
   },
   "profile": {
     "title": "Ein CAD-Profil innerhalb von IFCX",
@@ -48,18 +48,18 @@
     "p3": "IFCCAD ist derzeit ein experimentelles OpenAEC-Profil. Sowohl das Profil als auch IFCX befinden sich in der Entwicklung; IFCCAD ist noch kein offizieller CAD-Standard von buildingSMART."
   },
   "status": {
-    "label": "Entwicklungsstand · November 2026",
+    "label": "Entwicklungsstand · Dezember 2026",
     "title": "Was IFCCAD bereits speichern kann",
     "intro": "IFCCAD verfügt über ein eigenes Zeichnungsmodell, Schemata, strenge Validierung sowie Lese- und Schreibmodule. Der <a href=\"https://ifccad-explorer.open-aec.com\">Format Explorer</a> öffnet IFCCAD, DWG und DXF und enthält zum Ausprobieren einen Objektkatalog und den Grundriss eines Wohnhauses. Die folgenden Fähigkeiten beschreiben die native Speicherung; CAD-Austausch und Darstellung unterstützen abgegrenzte Profile dieser Inhalte.",
-    "limits": "Neun Bemaßungsarten, Polylinienbreiten und Objekthöhe sind Teil des nativen Modells. Die vollständige Zeichnungsdarstellung, allgemeine assoziative Aktualisierungen oder die Regenerierung sind damit noch nicht gelöst. Konvertierungsmeldungen helfen, Einschränkungen sichtbar zu machen, decken aber noch nicht jeden möglichen Informationsverlust ab.",
-    "releaseTitle": "Native Alpha 2026.45.0",
-    "release": "Die <a href=\"https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.45.0\">aktuelle native Alpha</a> stellt Kern, Schemata und Beispiele als Quellpaket für Entwickler bereit. Der Explorer ist eine separat veröffentlichte Browseranwendung. Beide befinden sich weiterhin in der Entwicklung.",
+    "limits": "Der gemeinsame DWG/DXF-Konverter unterstützt alle neun Bemaßungsarten. Welche Eigenschaften und Quellbeziehungen erhalten bleiben, hängt von der jeweiligen Variante ab. Automatische Neuberechnung und Darstellung hängen auch von der CAD-Anwendung ab.",
+    "releaseTitle": "Native Alpha 2026.50.0",
+    "release": "Die <a href=\"https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.50.0\">native Alpha vom 7. Dezember 2026</a> enthält Kern, Schemata und Beispiele als Quellcodepaket. Der Format Explorer wird separat als Browseranwendung veröffentlicht.",
     "compatibility": "Dateien können sich zwischen Alpha-Releases ändern. Die Kompatibilität mit früheren IFCCAD-Dateien und eine automatische Migration sind noch nicht garantiert; bewahren Sie die ursprünglichen Zeichnungsdateien auf."
   },
   "capabilities": {
     "geometry": {
       "title": "Geometrie",
-      "desc": "Punkte, Linien, Kreise und Bögen, vollständige und teilweise Ellipsen, ebene und räumliche Polylinien sowie native SOLID/TRACE-Flächen."
+      "desc": "Punkte, Linien, Kreise und Bögen, vollständige und partielle Ellipsen, Splines, ebene und räumliche Polylinien sowie SOLID/TRACE-Flächen."
     },
     "appearance": {
       "title": "Layer und Darstellung",
@@ -67,7 +67,7 @@
     },
     "blocks": {
       "title": "Blöcke und Text",
-      "desc": "Wiederverwendbare und verschachtelte lokale Blöcke, Einfügepunkte, Drehung und Skalierung sowie Text und mehrzeiliger Text innerhalb der unterstützten Formatierungsprofile."
+      "desc": "Wiederverwendbare und verschachtelte Blöcke mit Einfügepunkt, Drehung und Maßstab, Blockattribute, ein- und mehrzeiliger Text, Führungslinien und Multiführungslinien, Toleranzen und Tabellen."
     },
     "hatches": {
       "title": "Schraffuren",
@@ -83,29 +83,33 @@
     },
     "dimensions": {
       "title": "Bemaßungen",
-      "desc": "Alle neun gängigen Bemaßungsarten, mit Mess- und Formatierungsinformationen, Verweisen auf unterstützte Quellgeometrie und optional gespeicherter Bemaßungsgrafik. Automatische Aktualisierungen und eine vollständig identische Darstellung bleiben eigene Entwicklungsthemen."
+      "desc": "Alle neun gängigen Bemaßungsarten mit Messdefinitionen, Stilen, unterstützten Quellverweisen und optional gespeicherten Grafiken. IFCCAD kann auch Beschriftungsmaßstabskontexte mit eigenen Definitionspunkten und Grafiken speichern."
     },
     "thickness": {
       "title": "Objekthöhe und Polylinienbreiten",
       "desc": "Objekthöhe (Extrusion) für Punkte, Linien, Kreise, Bögen und ebene Polylinien. Polylinienbreiten können konstant sein oder je Segment variieren. Diese Eigenschaften sind unabhängig von der geplotteten Linienstärke."
+    },
+    "sources": {
+      "title": "Externe Referenzen und Dateien",
+      "desc": "DWG-, DXF- und IFCCAD-Zeichnungen als externe Referenzen (XRefs), angehängt oder überlagert. Blockinstanzen und externe Referenzen können eine Zuschneidegrenze speichern. Schriftarten, SHX-Dateien, Plotstile und verknüpfte Tabellendateien lassen sich als externe Quellen erfassen."
     }
   },
   "preservation": {
     "title": "Zusätzliche Quellinformationen bewahren",
-    "p1": "<strong>Preservation</strong> ist ein geplanter Mechanismus, um zusätzliche Daten aus einer Quelldatei zu bewahren und bei der Rückkonvertierung wiederherzustellen, sofern Beziehungen und Kontext gültig bleiben. Der aktuelle CAD-Austausch bietet dies noch nicht als allgemeine Garantie.",
-    "limits": "Wenn Sie eine geöffnete IFCX/JSON-Datei erneut herunterladen, behält der Explorer die ursprüngliche Quelle bei. Bei der Konvertierung in ein anderes Format hängt der Datenerhalt vom unterstützten Austauschweg ab."
+    "p1": "Die <strong>Erhaltung von Quelldaten</strong> bewahrt Daten ohne native Entsprechung im Zeichnungsmodell. Der gemeinsame CAD-Konverter nutzt sie bereits für ausgewählte MLINE-Objekte. Die Wiederherstellung beim Export hängt vom Objekttyp, Zielformat und der Gültigkeit der zugehörigen Beziehungen ab.",
+    "limits": "Wenn Sie eine geöffnete IFCCAD-Zeichnung im JSON-Format wieder als JSON herunterladen, erhalten Sie die Originaldatei. Bei der Konvertierung in ein anderes Format hängt der Datenerhalt vom unterstützten Austauschweg ab."
   },
   "storage": {
     "title": "Kleinere Dateien und effizientes Lesen und Schreiben",
-    "p1": "Neben lesbarem IFCX/JSON kann IFCCAD experimentelles CBOR und CBOR mit Zstd-Komprimierung schreiben und lesen. Der Explorer bietet diese binären Varianten als Download-Optionen an. Dabei handelt es sich um die binäre Speicherung des IFCCAD-Zeichnungsmodells, nicht um ein allgemeines binäres IFCX-Format.",
+    "p1": "IFCCAD kann Zeichnungen als lesbares JSON oder im experimentellen CBOR-Format mit optionaler Zstd-Kompression speichern. Der Format Explorer bietet die binären Varianten zum Download an.",
     "p2": "Die binäre Ausgabe enthält das unterstützte Zeichnungsmodell; zusätzliche IFCX-Informationen außerhalb dieses Modells werden nicht automatisch übernommen. Dateigröße, Speicherbedarf und effizientes Lesen und Schreiben bleiben Entwicklungsziele, ohne allgemeine Leistungsgarantie."
   },
   "bim": {
     "title": "Von BIM zu CAD, unter Erhalt der manuellen Zeichenarbeit",
-    "p1": "Unser Anspruch geht über die Verknüpfung einer Zeichnung mit einem BIM-Objekt hinaus. Wir möchten CAD-Inhalte auch aus BIM generieren und neu erzeugen, wenn sich das Modell ändert. Manuell ergänzte Zeichenarbeit muss dabei erhalten bleiben.",
+    "p1": "Open CAD Studio kann Grundrisse aus IFC-Modellen erzeugen und sie als verknüpfte IFC-Referenzen in einer Zeichnung verwenden. <a href=\"https://github.com/OpenAEC-Foundation/open-bim-drawing\">Open BIM Drawing</a> ist ein neues OpenAEC-Projekt, das eine gemeinsame Bibliothek zur Erzeugung von 2D-Zeichnungen aus BIM-Modellen entwickelt, unter anderem für Open BIM Suite und Open CAD Studio.",
     "exampleTitle": "Eine Wand wandert, die Zeichnung bleibt verbunden",
     "example": "Stellen Sie sich vor, ein Zeichner ergänzt einen aus BIM generierten Grundriss um Bemaßungen und Beschriftungen und platziert ihn dann mit Ansichtsfenstern auf einem Planblatt. Wenn eine Wand verschoben wird, möchten wir die generierte Geometrie aktualisieren, die zugehörigen Bemaßungen mitführen und die manuellen Ergänzungen sowie das Blattlayout erhalten.",
-    "limits": "Das erfordert stabile Identität, Quellbeziehungen und eine zuverlässige Verarbeitung von Änderungen. Die nächsten Schritte konzentrieren sich auf gemeinsame Kontexte für Beschriftungsmaßstäbe und abgegrenzte assoziative Aktualisierungen. BIM-Integration und eine Regenerierung, die manuelle CAD-Arbeit erhält, bleiben Ziele; dieser vollständige Arbeitsablauf ist noch nicht umgesetzt."
+    "limits": "Die CAD-Anwendung muss geänderte BIM-Objekte erkennen, verknüpfte Bemaßungen aktualisieren und manuelle Ergänzungen erhalten. Dieser vollständige Arbeitsablauf befindet sich noch in der Entwicklung."
   },
   "cta": {
     "title": "IFCCAD erkunden und mitwirken",

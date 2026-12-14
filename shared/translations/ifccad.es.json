@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "IFCCAD — OpenAEC Foundation",
-    "description": "IFCCAD: dibujos CAD abiertos sobre IFCX. Abre y guarda IFCX directamente en Open CAD Studio, o explora el formato con el Format Explorer."
+    "description": "Dibujos CAD abiertos basados en IFCX. Abre y guarda dibujos IFCCAD en Open CAD Studio o consúltalos en Format Explorer."
   },
   "hero": {
     "label": "OpenAEC · formato CAD abierto",
-    "intro": "Un formato de dibujo CAD abierto basado en IFCX. <strong>Ya puedes abrir y guardar dibujos IFCX directamente en el propio Open CAD Studio.</strong> Utilizable de forma independiente, con la integración BIM como objetivo de desarrollo posterior.",
+    "intro": "Un formato abierto de dibujo CAD basado en IFCX. <strong>Puedes abrir y guardar dibujos IFCCAD directamente en Open CAD Studio.</strong> El formato también sirve para dibujos independientes sin un modelo BIM.",
     "explorer": "Explora IFCCAD en el Format Explorer",
     "note": "Abre un archivo IFCCAD, DWG o DXF, o prueba los ejemplos incluidos. Inspecciona la estructura y las propiedades junto al dibujo en Open CAD Studio. Los archivos de dibujo se procesan localmente en tu navegador.",
     "screenshotAlt": "IFCCAD Format Explorer con la estructura del dibujo y la planta de una vivienda en Open CAD Studio",
@@ -34,12 +34,12 @@
   "roundtrip": {
     "title": "Conversiones de ida y vuelta fiables con DWG y DXF",
     "p1": "Trabajamos para lograr una <strong>conversión de ida y vuelta fiel</strong>: convertir DWG o DXF a IFCCAD, trabajar con él y volver a exportarlo conservando la geometría, la estructura del dibujo, las propiedades y las relaciones pertinentes. Se trata de conservar el significado y la capacidad de edición; los bytes internos del archivo o los identificadores CAD reasignados no tienen por qué ser idénticos.",
-    "p2": "El intercambio actual utiliza la misma capa de dibujo compartida que Open CAD Studio. Comprobamos los ejemplos compatibles volviendo a leer los archivos DWG y DXF exportados. Esto valida casos delimitados; no garantiza la igualdad completa de geometría, propiedades, visualización y capacidad de edición para cualquier dibujo. Más adelante queremos admitir otros formatos CAD."
+    "p2": "Comprobamos los ejemplos compatibles volviendo a leer los archivos DWG y DXF exportados. Esto valida casos delimitados; no garantiza la igualdad completa de geometría, propiedades, visualización y capacidad de edición para cualquier dibujo. Más adelante queremos admitir otros formatos CAD."
   },
   "studio": {
-    "title": "Abrir y guardar IFCX en Open CAD Studio",
-    "p1": "<strong><a href=\"/open-cad-studio/\">Open CAD Studio</a> ya permite abrir y guardar IFCX directamente.</strong> Puedes trabajar con dibujos conformes al perfil IFCCAD en la propia aplicación CAD y volver a guardarlos como IFCX. No necesitas un DWG o DXF como formato intermedio.",
-    "p2": "El Explorer utiliza la misma compatibilidad para mostrar el archivo IFCX real en Open CAD Studio. Ambos comparten el intercambio IFCCAD mediante <a href=\"https://github.com/HakanSeven12/opencaddocument\">opencaddocument</a>; <a href=\"https://github.com/HakanSeven12/opencadcodec\">opencadcodec</a> también proporciona el intercambio DWG/DXF. Por tanto, esta compatibilidad forma parte del propio entorno CAD y también se puede utilizar desde el Explorer."
+    "title": "IFCCAD en Open CAD Studio y Format Explorer",
+    "p1": "En <a href=\"/open-cad-studio/\">Open CAD Studio</a> puedes abrir, editar y guardar dibujos IFCCAD directamente. Estas operaciones usan <a href=\"https://github.com/HakanSeven12/opencaddocument\">opencaddocument</a>, la capa de dibujo compartida que también permite a Format Explorer mostrar dibujos IFCCAD en Studio.",
+    "p2": "La capa compartida usa <a href=\"https://github.com/hakanaktt/acadrust\">acadrust</a> para leer y escribir archivos DWG y DXF."
   },
   "profile": {
     "title": "Un perfil CAD dentro de IFCX",
@@ -48,18 +48,18 @@
     "p3": "IFCCAD es actualmente un perfil experimental de OpenAEC. Tanto el perfil como IFCX están en desarrollo; IFCCAD todavía no es un estándar CAD oficial de buildingSMART."
   },
   "status": {
-    "label": "Estado del desarrollo · noviembre de 2026",
+    "label": "Estado del desarrollo · diciembre de 2026",
     "title": "Qué puede almacenar ya IFCCAD",
     "intro": "IFCCAD cuenta con un modelo de dibujo propio, esquemas, validación estricta, lectores y herramientas de escritura. El <a href=\"https://ifccad-explorer.open-aec.com\">Format Explorer</a> abre IFCCAD, DWG y DXF e incluye un catálogo de entidades y la planta de una vivienda. Las capacidades siguientes describen el almacenamiento nativo; el intercambio CAD y la visualización admiten perfiles delimitados de ese contenido.",
-    "limits": "Nueve tipos de cota, las anchuras de polilínea y el espesor de extrusión forman parte del modelo nativo. Esto todavía no resuelve la visualización completa, las actualizaciones asociativas generales ni la regeneración. Los mensajes de conversión ayudan a mostrar limitaciones, pero todavía no cubren todas las pérdidas de información posibles.",
-    "releaseTitle": "Alfa nativa 2026.45.0",
-    "release": "La <a href=\"https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.45.0\">alfa nativa actual</a> proporciona el núcleo, los esquemas y los ejemplos como paquete de código fuente para desarrolladores. El Explorer es una aplicación de navegador publicada por separado. Ambos siguen en desarrollo.",
+    "limits": "El conversor DWG/DXF compartido admite los nueve tipos de cota. Las propiedades y relaciones de origen que se conservan dependen de la variante. El recálculo automático y la visualización también dependen de la aplicación CAD.",
+    "releaseTitle": "Alfa nativa 2026.50.0",
+    "release": "La <a href=\"https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.50.0\">alfa nativa publicada el 7 de diciembre de 2026</a> ofrece el núcleo, los esquemas y ejemplos como un paquete de código fuente. Format Explorer se publica por separado como aplicación web.",
     "compatibility": "Los archivos pueden cambiar entre versiones alfa. La compatibilidad con archivos IFCCAD anteriores y la migración automática todavía no están garantizadas; conserva los archivos de dibujo originales."
   },
   "capabilities": {
     "geometry": {
       "title": "Geometría",
-      "desc": "Puntos, líneas, círculos y arcos, elipses completas y parciales, polilíneas planas y espaciales y caras SOLID/TRACE nativas."
+      "desc": "Puntos, líneas, círculos y arcos, elipses completas y parciales, splines, polilíneas planas y espaciales y caras SOLID/TRACE."
     },
     "appearance": {
       "title": "Capas y presentación",
@@ -67,7 +67,7 @@
     },
     "blocks": {
       "title": "Bloques y texto",
-      "desc": "Bloques locales reutilizables y anidados, puntos de inserción, rotación y escala, además de texto y texto multilínea dentro de los perfiles de formato compatibles."
+      "desc": "Bloques reutilizables y anidados con punto de inserción, rotación y escala, atributos de bloque, texto de una o varias líneas, directrices y directrices múltiples, tolerancias y tablas."
     },
     "hatches": {
       "title": "Sombreados",
@@ -83,29 +83,33 @@
     },
     "dimensions": {
       "title": "Cotas",
-      "desc": "Los nueve tipos de cota habituales, con información de medición y formato, referencias a la geometría de origen compatible y gráficos de cotas almacenados opcionales. Las actualizaciones automáticas y una visualización totalmente idéntica siguen siendo temas de desarrollo independientes."
+      "desc": "Los nueve tipos de cota habituales, con definiciones de medida, estilos, referencias de origen compatibles y gráficos guardados opcionales. IFCCAD también puede guardar contextos de escala de anotación con sus propios puntos de definición y gráficos."
     },
     "thickness": {
       "title": "Espesor y anchuras de polilínea",
       "desc": "Espesor de extrusión para puntos, líneas, círculos, arcos y polilíneas planas. Las anchuras de polilínea pueden ser constantes o variar por segmento. Estas propiedades son independientes del grosor de línea impreso."
+    },
+    "sources": {
+      "title": "Referencias y archivos externos",
+      "desc": "Dibujos DWG, DXF e IFCCAD como referencias externas (XREF), adjuntas o superpuestas. Las instancias de bloque y las referencias externas pueden guardar un límite de recorte. Las fuentes tipográficas, los archivos SHX, los estilos de trazado y los archivos vinculados a tablas pueden registrarse como fuentes externas."
     }
   },
   "preservation": {
     "title": "Conservar información de origen adicional",
-    "p1": "La <strong>preservación</strong> es un mecanismo previsto para conservar datos adicionales del archivo de origen y recuperarlos en la conversión de vuelta, cuando las relaciones y el contexto sigan siendo válidos. El intercambio CAD actual todavía no ofrece esta garantía general.",
-    "limits": "Al volver a descargar un archivo IFCX/JSON abierto, el Explorer conserva el origen original. Al convertir a otro formato, la conservación de datos depende de la vía de intercambio compatible."
+    "p1": "La <strong>preservación</strong> conserva datos de origen que carecen de representación nativa en el modelo de dibujo. El conversor CAD compartido ya la utiliza para determinados objetos MLINE. La recuperación al exportar depende del tipo de objeto, del formato de destino y de la validez de las relaciones asociadas.",
+    "limits": "Cuando vuelves a descargar como JSON un dibujo IFCCAD abierto en ese formato, Format Explorer devuelve el archivo original. Al convertir a otro formato, la conservación de datos depende de la vía de intercambio compatible."
   },
   "storage": {
     "title": "Archivos más compactos y lectura y escritura eficientes",
-    "p1": "Además de IFCX/JSON legible, IFCCAD puede escribir y leer CBOR experimental y CBOR con compresión Zstd. El Explorer ofrece estas variantes binarias como opciones de descarga. Es almacenamiento binario del modelo de dibujo IFCCAD, no un formato IFCX binario general.",
+    "p1": "IFCCAD puede guardar dibujos como JSON legible o como CBOR experimental, con compresión Zstd opcional. Format Explorer permite descargar las variantes binarias.",
     "p2": "La salida binaria contiene el modelo de dibujo compatible; la información IFCX adicional que quede fuera de él no se incluye automáticamente. El tamaño, la memoria y la lectura y escritura eficientes siguen siendo objetivos, sin una garantía general de rendimiento."
   },
   "bim": {
     "title": "Del BIM al CAD, conservando el trabajo de dibujo manual",
-    "p1": "Nuestra ambición va más allá de vincular un dibujo con un objeto BIM. También queremos generar contenido CAD a partir del BIM y regenerarlo cuando cambie el modelo. El trabajo de dibujo añadido manualmente debe conservarse durante ese proceso.",
+    "p1": "Open CAD Studio puede generar plantas a partir de modelos IFC y utilizarlas como referencias IFC vinculadas en un dibujo. <a href=\"https://github.com/OpenAEC-Foundation/open-bim-drawing\">Open BIM Drawing</a> es un nuevo proyecto de OpenAEC que desarrolla una biblioteca compartida para generar dibujos 2D a partir de modelos BIM, destinada, entre otras aplicaciones, a Open BIM Suite y Open CAD Studio.",
     "exampleTitle": "Una pared se desplaza y el dibujo sigue conectado",
     "example": "Imagina que un delineante añade cotas y anotaciones a una planta generada desde BIM y la coloca en una hoja con ventanas gráficas. Cuando una pared se desplaza, queremos actualizar la geometría generada, hacer que las cotas asociadas la sigan y conservar las adiciones manuales y la composición de la hoja.",
-    "limits": "Esto requiere identidad estable, relaciones con el origen y un procesamiento fiable de los cambios. Los próximos pasos se centran en contextos compartidos de escala de anotación y actualizaciones asociativas delimitadas. La integración BIM y la regeneración que conserva el trabajo CAD manual siguen siendo ambiciones; este flujo completo todavía no se ha implementado."
+    "limits": "La aplicación CAD debe reconocer los objetos BIM modificados, actualizar las cotas vinculadas y conservar el trabajo manual. El flujo completo sigue en desarrollo."
   },
   "cta": {
     "title": "Explora IFCCAD y contribuye",
