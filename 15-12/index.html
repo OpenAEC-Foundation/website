@@ -83,12 +83,33 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .tools img { width:64px; height:64px; border-radius:14px; background:#fff; }
 .blok .plaat { height:780px; margin-top:-24px; }
 .plan1 { columns:1; max-width:none; } .plan1 li { grid-template-columns:150px 1fr 640px; padding:10px 0; font-size:27px; line-height:1.3; } .plan1 .wie { color:var(--gold); font-family:var(--kop); }
+.plan2 li { padding:6px 0; font-size:24px; grid-template-columns:130px 1fr 360px; column-gap:24px; } .plan2 li span b { display:inline; margin-right:14px; }
 .vragen .kop { font-size:200px; }
 /* Bediening */
 .knoppen { position:fixed; right:16px; bottom:14px; display:flex; gap:8px; z-index:5; opacity:.25; transition:opacity .2s; }
 .knoppen:hover, .knoppen:focus-within { opacity:1; }
 .knoppen button { min-width:44px; height:44px; border:1px solid #555; border-radius:8px; background:#222229; font-size:18px; padding:0 12px; }
 body.stil .knoppen { display:none; }
+
+/* Tekenblad: kader met zones en een stempel rechtsonder */
+.blad { position:absolute; inset:36px; border:1.5px solid rgba(250,250,249,.38); pointer-events:none; z-index:3; }
+.zone { position:absolute; font-family:var(--kop); font-size:15px; color:rgba(250,250,249,.45); }
+.zone.x { top:-30px; transform:translateX(-50%); } .zone.xb { bottom:-30px; transform:translateX(-50%); }
+.zone.y { left:-26px; transform:translateY(-50%); } .zone.yr { right:-26px; transform:translateY(-50%); }
+.tik { position:absolute; background:rgba(250,250,249,.38); } .tik.x { top:0; width:1.5px; height:12px; } .tik.xb { bottom:0; width:1.5px; height:12px; } .tik.y { left:0; height:1.5px; width:12px; } .tik.yr { right:0; height:1.5px; width:12px; }
+.stempel { position:absolute; right:36px; bottom:36px; z-index:4; display:grid; grid-template-columns:230px 330px 170px 130px; height:92px; border-top:1.5px solid rgba(250,250,249,.38); border-left:1.5px solid rgba(250,250,249,.38); background:var(--night); }
+.stempel > div { border-right:1.5px solid rgba(250,250,249,.22); padding:12px 16px; display:flex; flex-direction:column; justify-content:center; }
+.stempel > div:last-child { border-right:0; }
+.stempel small { font-size:14px; color:var(--faint); margin-bottom:4px; } .stempel span { font-family:var(--kop); font-size:22px; font-weight:500; white-space:nowrap; }
+.stempel .merk2 { flex-direction:row; align-items:center; gap:12px; font-family:var(--kop); font-weight:700; font-size:26px; } .stempel .merk2 img { height:36px; } .stempel .merk2 b { color:var(--amber); }
+.label { font-family:var(--kop); font-weight:500; font-size:28px; letter-spacing:0; text-transform:none; color:var(--gold); margin-bottom:24px; }
+.dia { padding:110px 120px 170px; }
+.cijfers div { border-top:0; position:relative; padding-top:44px; }
+.cijfers div::before { content:""; position:absolute; left:0; right:0; top:10px; height:1.5px; background:var(--faint); }
+.cijfers div::after { content:""; position:absolute; left:0; right:0; top:0; height:22px; border-left:1.5px solid var(--faint); border-right:1.5px solid var(--faint); }
+.tekening { position:absolute; right:150px; top:70px; height:860px; width:auto; }
+.titel .kop { font-size:140px; }
+.plaat { border:1.5px solid rgba(250,250,249,.38); border-radius:4px; }
 @media (prefers-reduced-motion:reduce) { .dia, .balk { transition:none; } }
 </style>
 </head>
@@ -96,18 +117,25 @@ body.stil .knoppen { display:none; }
 <main id="podium" aria-live="polite">
 
 <section class="dia" aria-label="Part 1 schedule" style="padding-top:80px">
-  <p class="label">For Silvia and Hakan · 19:30–20:00</p>
+  <p class="label">For Silvia and Hakan, 19:30 to 20:00</p>
   <h2 class="kop2">Part 1: who does <b>what</b></h2>
-  <p class="lead" style="max-width:none;font-size:28px;margin:-24px 0 28px">Maarten leads. Silvia and Hakan add where they can.</p>
-  <ul class="agenda plan1"><li><time>19:30</time><span><b>Welcome</b>What you will see tonight</span><span class="wie">Maarten</span></li><li><time>19:33</time><span><b>Introductions</b>One sentence each: why we take part</span><span class="wie">Maarten · Silvia · Hakan</span></li><li><time>19:36</time><span><b>The ecosystem</b>Why open, the SuperCloud, IFCX, the last four weeks</span><span class="wie">Maarten · Silvia adds from practice and education</span></li><li><time>19:44</time><span><b>Open CAD Studio</b>A short demo</span><span class="wie">Maarten introduces · Hakan shows</span></li><li><time>19:49</time><span><b>Foundation news</b>Open source by 31 December, the Academy, weekly news</span><span class="wie">Maarten · Silvia on the Academy</span></li><li><time>19:55</time><span><b>Questions from the chat</b></span><span class="wie">Maarten reads · Hakan and Silvia answer</span></li><li><time>19:58</time><span><b>Wrap-up</b>On to part 2 at 20:00</span><span class="wie">Maarten</span></li></ul>
+  <p class="lead" style="max-width:none;font-size:28px;margin:-24px 0 28px">Silvia opens. Maarten leads. Silvia and Hakan add where they can.</p>
+  <ul class="agenda plan1"><li><time>19:30</time><span><b>Welcome</b>What you will see tonight</span><span class="wie">Silvia</span></li><li><time>19:33</time><span><b>Introductions</b>One sentence each: why we take part</span><span class="wie">Silvia introduces Maarten and Hakan</span></li><li><time>19:36</time><span><b>The ecosystem</b>Why open, the SuperCloud, IFCX, the last four weeks</span><span class="wie">Maarten, with Silvia from practice and education</span></li><li><time>19:44</time><span><b>Open CAD Studio</b>A short demo</span><span class="wie">Maarten introduces, Hakan shows</span></li><li><time>19:49</time><span><b>Foundation news</b>Open source by 31 December, the Academy, weekly news</span><span class="wie">Maarten, with Silvia on the Academy</span></li><li><time>19:55</time><span><b>Questions from the chat</b></span><span class="wie">Maarten reads, Hakan and Silvia answer</span></li><li><time>19:58</time><span><b>Wrap-up</b>On to part 2 at 20:00</span><span class="wie">Maarten</span></li></ul>
+</section>
+
+<section class="dia" aria-label="Part 2 schedule" style="padding-top:80px">
+  <p class="label">For Silvia and Hakan, 20:00 to 22:30</p>
+  <h2 class="kop2">Part 2: the rest of the <b>evening</b></h2>
+  <p class="lead" style="max-width:none;font-size:28px;margin:-24px 0 20px">One example project. Every tool gets 4 to 5 minutes: one problem, one demo, one new thing.</p>
+  <ul class="agenda plan1 plan2"><li><time>20:00</time><span><b>The example project</b>What we build, and how it sits in the SuperCloud</span><span class="wie">Maarten</span></li><li><time>20:05</time><span><b>The SuperCloud as a CDE</b>Workspace, Docs, ERPNext, XYZ, Open BIM Platform</span><span class="wie">Maarten</span></li><li><time>20:25</time><span><b>Drawing and design</b>Open CAD Studio, Open Infra Studio, IFCX, IFCCAD</span><span class="wie">Hakan</span></li><li><time>20:45</time><span><b>Calculation</b>CalcSheet (with a look at Requirements), FEM, Geotechniek, Pile Plan</span><span class="wie">Maarten</span></li><li><time>21:05</time><span><b>Short break</b>Collect questions from the chat</span><span class="wie">Silvia</span></li><li><time>21:10</time><span><b>Planning and estimating</b>Open Planner Studio, Open Calc Studio, Open PDF Studio</span><span class="wie">Maarten</span></li><li><time>21:30</time><span><b>Fabrication and precast</b>Open Stair Studio, Open Frame Studio, Open Precast Concrete Studio</span><span class="wie">Maarten</span></li><li><time>21:45</time><span><b>On site and in operation</b>Field, Pointcloud, 3D Viewer, BIM Validator</span><span class="wie">Maarten</span></li><li><time>22:00</time><span><b>At the office</b>Open Office Studio, Open Speech Studio, Open Paint Studio</span><span class="wie">Maarten</span></li><li><time>22:10</time><span><b>Get involved</b>The Academy, contributing on GitHub</span><span class="wie">Silvia</span></li><li><time>22:20</time><span><b>Questions and close</b></span><span class="wie">Maarten, Silvia and Hakan</span></li></ul>
 </section>
 
 <section class="dia titel" aria-label="Title">
-  <p class="wanneer"><b>Live</b>Tuesday 15 December 2026<br>19:30–22:30 CET</p>
-  <div style="margin-top:220px">
-    <p class="label">OpenAEC Ecosystem</p>
+  <img class="tekening" src="gebouw-bouw.svg" alt="">
+  <div style="margin-top:200px;max-width:900px">
+    <p class="label">Live on Tuesday 15 December, 19:30 to 22:30</p>
     <h1 class="kop">Build it <b>open.</b></h1>
-    <p class="lead">The SuperCloud, IFCX and 24 more tools for drawing, calculating, planning and managing your projects.</p>
+    <p class="lead">The OpenAEC Ecosystem: the SuperCloud, IFCX and 24 more tools for drawing, calculating, planning and managing your projects.</p>
   </div>
 </section>
 
@@ -177,7 +205,7 @@ body.stil .knoppen { display:none; }
 </section>
 
 <section class="dia" aria-label="The last four weeks">
-  <p class="label">16 November – 10 December</p>
+  <p class="label">16 November to 10 December</p>
   <h2 class="kop2">Four weeks of <b>building</b></h2>
   <div class="cijfers">
     <div><b>5,052</b><span>improvements made</span></div>
@@ -254,16 +282,17 @@ body.stil .knoppen { display:none; }
 </section>
 
 <section class="dia titel" aria-label="Thank you">
-  <div style="margin-top:200px">
+  <img class="tekening" src="gebouw-klaar.svg" alt="">
+  <div style="margin-top:200px;max-width:900px">
     <p class="label">Thank you for watching</p>
     <h2 class="kop">Thank <b>you.</b></h2>
-    <p class="lead" style="max-width:none">open-aec.com · info@open-aec.com</p>
+    <p class="lead" style="max-width:none">open-aec.com and info@open-aec.com</p>
   </div>
 </section>
 
-<div class="merk"><img src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt=""><span>Open<b>AEC</b></span></div>
-<p class="voet" id="teller"></p>
-<div class="balk" id="balk"></div>
+<div class="blad" aria-hidden="true" id="blad"></div>
+<div class="stempel"><div class="merk2"><img src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt=""><span>Open<b>AEC</b></span></div><div><small>Project</small><span>OpenAEC Ecosystem, live</span></div><div><small>Date</small><span>15-12-2026</span></div><div><small>Sheet</small><span id="teller"></span></div></div>
+<div class="balk" id="balk" hidden></div>
 </main>
 <div class="knoppen"><button type="button" id="terug" aria-label="Previous slide">←</button><button type="button" id="verder" aria-label="Next slide">→</button><button type="button" id="vol" aria-label="Full screen">⤢</button></div>
 <script>
@@ -287,11 +316,15 @@ body.stil .knoppen { display:none; }
   }).join('');
   m.innerHTML = m.innerHTML.replace('<!--BLOKKEN-->', h);
   var pauze = m.querySelector('[aria-label="Short break"]'), rek = m.querySelector('[aria-label="Calculation"]'); rek.after(pauze);
+  var blad = document.getElementById('blad'), z = '';
+  for (var c = 0; c < 8; c++) { var x = (c + .5) / 8 * 100; z += '<span class="zone x" style="left:' + x + '%">' + (c + 1) + '</span><span class="zone xb" style="left:' + x + '%">' + (c + 1) + '</span>'; if (c) z += '<i class="tik x" style="left:' + c / 8 * 100 + '%"></i><i class="tik xb" style="left:' + c / 8 * 100 + '%"></i>'; }
+  for (c = 0; c < 4; c++) { var y = (c + .5) / 4 * 100; z += '<span class="zone y" style="top:' + y + '%">' + 'ABCD'[c] + '</span><span class="zone yr" style="top:' + y + '%">' + 'ABCD'[c] + '</span>'; if (c) z += '<i class="tik y" style="top:' + c / 4 * 100 + '%"></i><i class="tik yr" style="top:' + c / 4 * 100 + '%"></i>'; }
+  blad.innerHTML = z;
   var dias = [].slice.call(document.querySelectorAll('.dia')), teller = document.getElementById('teller'), balk = document.getElementById('balk'), nu = 0;
   function toon(n) {
     nu = Math.max(0, Math.min(dias.length - 1, n));
     dias.forEach(function (d, i) { d.classList.toggle('aan', i === nu); d.setAttribute('aria-hidden', i === nu ? 'false' : 'true'); });
-    teller.textContent = (nu + 1) + ' / ' + dias.length; balk.style.width = ((nu + 1) / dias.length * 100) + '%';
+    teller.textContent = (nu + 1) + ' of ' + dias.length; balk.style.width = ((nu + 1) / dias.length * 100) + '%';
     if (location.hash !== '#' + (nu + 1)) history.replaceState(null, '', '#' + (nu + 1));
   }
   function pas() { var k = Math.min(innerWidth / 1920, innerHeight / 1080); m.style.transform = 'scale(' + k + ') translate(-50%,-50%)'; m.style.transform = 'translate(' + (-960 * k) + 'px,' + (-540 * k) + 'px) scale(' + k + ')'; }
