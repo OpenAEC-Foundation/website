@@ -98,7 +98,7 @@
     "large": {
       "kicker": "Öffnen und ansehen",
       "title": "Große Scans, sofort auf dem Bildschirm",
-      "desc": "LAS und LAZ werden anhand ihres Headers geöffnet, eine große E57-Datei zeigt zuerst eine Stichprobe, und ab einer Million Punkten legt die Anwendung einen Index auf der Festplatte an. Er liefert das Detail für den aktuellen Blickpunkt, bis zu zehn Millionen Punkte im Bild, und bleibt für das nächste Mal erhalten."
+      "desc": "LAS und LAZ werden anhand ihres Headers geöffnet, eine große E57-Datei zeigt zuerst eine Stichprobe, und ab einer Million Punkten legt die Anwendung einen Index auf der Festplatte an. Er liefert das Detail für den aktuellen Blickpunkt, bis zu 50 Millionen Punkte im Bild, und bleibt für das nächste Mal erhalten."
     },
     "section": {
       "kicker": "Schneiden und messen",
@@ -113,7 +113,7 @@
     "mesh": {
       "kicker": "Meshes",
       "title": "Ein geschlossenes Mesh, das Ihnen sagt, wie gut es ist",
-      "desc": "Legen Sie die Box um einen Raum und erzeugen Sie eine Oberfläche ohne Überlappungen, geschlossen überall dort, wo der Scan Punkte hat, und mit offen gelassenen Tür- und Fensteröffnungen. Anschließend sehen Sie den mittleren, den 95-%- und den größten Abstand zwischen den Punkten und dem Mesh. Exportieren Sie als OBJ, PLY, STL, DXF, DWG oder IFC."
+      "desc": "Legen Sie die Box um einen Raum und erzeugen Sie eine Oberfläche ohne Überlappungen, geschlossen überall dort, wo der Scan Punkte hat, und mit offen gelassenen Tür- und Fensteröffnungen. Anschließend sehen Sie den mittleren, den 95-%- und den größten Abstand zwischen den Punkten und dem Mesh. Exportieren Sie als OBJ, PLY, STL, GLB, DXF, DWG oder IFC."
     },
     "faces": {
       "kicker": "Flächen",
@@ -208,7 +208,7 @@
   },
   "download": {
     "label": "Download",
-    "title": "Download v2026.45.1",
+    "title": "Download v2026.48.0",
     "lead": "Kostenlos und ohne Konto. Jede Schaltfläche startet den Download sofort.",
     "primary": "Download für Ihren Computer",
     "guideBtn": "So installieren Sie es",
@@ -234,10 +234,10 @@
       "tag": "experimentell"
     },
     "note": {
-      "signed": "<strong>Windows und macOS:</strong> Der Installer installiert nur für Sie, ohne Administratorrechte, oder für alle Benutzer. Die Versionshinweise geben für jede Version an, ob die Dateien signiert sind; ist die Mac-App notarisiert, öffnet macOS sie ohne zusätzliche Schritte.",
+      "signed": "<strong>Windows:</strong> Der Installer und die Anwendung von v2026.48.0 tragen eine Authenticode-Signatur von Impertio Studio B.V. mit Zeitstempel. <strong>macOS:</strong> Die Anwendung und das Disk-Image sind mit Apple Developer ID signiert und notarisiert. Das Disk-Image enthält das Notarisierungsticket.",
       "linux": "<strong>Linux:</strong> Machen Sie das AppImage einmalig mit <code>chmod +x</code> ausführbar und starten Sie es dann; ohne FUSE starten Sie es mit <code>--appimage-extract-and-run</code> hinter dem Dateinamen. Das .deb-Paket installieren Sie mit <code>sudo apt install ./open-pointcloud-studio_*_amd64.deb</code>. Benötigt werden eine C-Bibliothek ab Version 2.35 und die C++-Laufzeit von GCC 12 oder neuer (Ubuntu 22.04, Debian 12, Fedora 36 oder neuer), X11 oder Wayland sowie ein Vulkan-Treiber oder OpenGL ES 3.",
       "arm": "<strong>Linux auf 64-Bit-ARM:</strong> experimentell. Diese Pakete werden nur auf Build-Rechnern mit Software-Rendering gebaut und getestet, noch nicht auf echten ARM-Boards oder ARM-Laptops.",
-      "sha": "Im Release liegt neben jeder Datei eine gleichnamige <code>.sha256</code>-Datei mit ihrer Prüfsumme: Hängen Sie <code>.sha256</code> an die Adresse eines Downloads an, um sie abzurufen. Die README beschreibt, <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio#checking-a-download\" target=\"_blank\" rel=\"noopener\">wie Sie einen Download damit prüfen</a>.",
+      "sha": "Zu jedem Paket gehört eine <code>.sha256</code>-Prüfsumme. Der OpenPGP-Fingerabdruck für das signierte SHA-256-Manifest lautet <code>13F6D414ADEE4ED4CD09AC60601D86C93C504D29</code>. Weitere Informationen stehen in der <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio#checking-a-download\" target=\"_blank\" rel=\"noopener\">Prüfanleitung</a> und im <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.48.0/open-pointcloud-studio_2026.48.0_verification.md\" target=\"_blank\" rel=\"noopener\">Prüfbericht für v2026.48.0</a>.",
       "dev": "<strong>Für Ihre eigene Software</strong> enthält dasselbe Release den Punktwolken-Kern als C-Bibliothek und, als Container-Image, die Cloud-API. Siehe <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio/blob/main/docs/library.md\" target=\"_blank\" rel=\"noopener\">library.md</a> und <a href=\"https://github.com/OpenAEC-Foundation/open-pointcloud-studio/blob/main/docs/cloud-api.md\" target=\"_blank\" rel=\"noopener\">cloud-api.md</a>."
     }
   },
@@ -247,7 +247,7 @@
     "showLess": "Nur die letzten drei anzeigen"
   },
   "whatsnew": {
-    "label": "Neu in v2026.45.1",
+    "label": "Neu in v2026.48.0",
     "title": "Fotos, <span>Registrierung</span> und Zusammenführen",
     "desc": "Veröffentlicht am 3. November 2026. E57-Fotos bleiben bei jeder Bearbeitung erhalten, und Sie können Scans jetzt in der Anwendung aufeinander ausrichten.",
     "ctaChangelog": "Vollständige Versionshinweise",
@@ -290,7 +290,7 @@
     },
     "size": {
       "q": "Wie groß darf ein Scan sein?",
-      "a": "Für Wolken ab einer Million Punkten legt die Anwendung einen Index auf der Festplatte an. Damit bleiben auch Scans mit mehr als hundert Millionen Punkten flüssig: Sie sehen das Detail des aktuellen Blickpunkts, bis zu einem einstellbaren Höchstwert von zehn Millionen Punkten im Bild. Ein solcher Index kann bei einer großen Vermessung mehrere Gigabyte belegen."
+      "a": "Für Wolken ab einer Million Punkten legt die Anwendung einen Index auf der Festplatte an. Sie können bis zu 50 Millionen Punkte gleichzeitig anzeigen. Zoomen Sie bei größeren Scans heran oder grenzen Sie einen Bereich mit einer Schnittbox ein, um dort mehr Details zu sehen. Ein solcher Index kann bei einer großen Vermessung mehrere Gigabyte belegen."
     },
     "cad": {
       "q": "Kann ich die Ergebnisse in meinem CAD- oder BIM-Programm verwenden?",
@@ -363,7 +363,8 @@
     "plyMeshName": "PLY als Mesh",
     "plyMesh": "Wird als Flächen dargestellt. Geschrieben als binäres PLY mit Koordinaten in doppelter Genauigkeit sowie mit Farben und Normalen, wo das Mesh sie hat",
     "stl": "Wird als Flächen dargestellt. Geschrieben als binäres STL: nur Dreiecke, ohne Farben. Ein Mesh, das mehr als 2.048 m vom Nullpunkt entfernt liegt, wird relativ zu einem Ursprung auf ganzen Metern geschrieben, den der Dateikopf nennt",
-    "off": "Wird als Flächen dargestellt; kann als OBJ, PLY, STL, DXF, DWG oder IFC gespeichert werden",
+    "glb": "Exportiert ein Dreiecksnetz als binäres glTF 2.0, einschließlich Vertexfarben und Normalen, sofern sie im Netz vorhanden sind.",
+    "off": "Wird als Flächen dargestellt; kann als OBJ, PLY, STL, GLB, DXF, DWG oder IFC gespeichert werden",
     "asDrawing": "ja, als Zeichnung und in 3D",
     "dxf": "Lesen: nur ASCII-DXF; POINT-Elemente werden als Punkte geöffnet, 3DFACE-Elemente als Flächen. Schreiben: die 2D-Zeichnung einer Schnittbox mit Punkten, gefüllten Flächen und Umrissen sowie in 3D erkannte Flächen und Meshes. Kein Format der Punktexporte",
     "dwg": "Wie bei DXF, in den Versionen R2004 bis R2018 (3D in R2013). DWG-Dateien werden nicht geöffnet",
