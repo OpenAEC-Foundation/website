@@ -17,8 +17,8 @@
 - Forks: **2**
 - Open issues: **2**
 - Releases: **29**
-- Total downloads: **412**
-- Downloads by platform: Windows (412)
+- Total downloads: **431**
+- Downloads by platform: Windows (431)
 
 ## Key features
 

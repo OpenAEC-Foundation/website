@@ -6,19 +6,19 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux, Web
 **Category:** Project Planning
-**Current version:** v2026.50.0 (2026-12-07)
+**Current version:** v2026.50.1 (2026-12-14)
 **Tool ID:** `open-planner-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-planner-studio`
 
 ## Live stats
 
-- Stars: **114**
-- Commits: **12497**
-- Forks: **42**
-- Open issues: **122**
-- Releases: **28**
-- Total downloads: **9,718**
-- Downloads by platform: Windows (6218), Linux (AppImage) (1107), macOS (750), Linux (deb) (675), Archive (298), Linux (rpm) (281), Other (237), Linux (snap) (152)
+- Stars: **116**
+- Commits: **12562**
+- Forks: **43**
+- Open issues: **115**
+- Releases: **29**
+- Total downloads: **10,004**
+- Downloads by platform: Windows (6394), Linux (AppImage) (1143), macOS (761), Linux (deb) (698), Archive (316), Linux (rpm) (293), Other (246), Linux (snap) (153)
 
 ## Key features
 
@@ -76,7 +76,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-planner-studio/
 - Live demo: https://open-planner-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-planner-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-planner-studio/releases/tag/v2026.50.0
+- Latest release: https://github.com/OpenAEC-Foundation/open-planner-studio/releases/tag/v2026.50.1
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-planner-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)

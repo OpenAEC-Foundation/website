@@ -17,8 +17,8 @@
 - Forks: **6**
 - Open issues: **58**
 - Releases: **3**
-- Total downloads: **810**
-- Downloads by platform: Archive (469), Other (341)
+- Total downloads: **828**
+- Downloads by platform: Archive (471), Other (357)
 
 ## Key features
 
@@ -63,8 +63,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Other · Open-BIM-Studio-2026.47.0-linux-x86_64.run](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/Open-BIM-Studio-2026.47.0-linux-x86_64.run) (v2026.47.0 — 5.9 MB)
 - [Archive · Open-BIM-Studio-0.1.1-source.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v0.1.1/Open-BIM-Studio-0.1.1-source.tar.gz) (v0.1.1 — 4.4 MB)
 - [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/SHA256SUMS) (v2026.47.0)
-- [Archive · Open-BIM-Studio-2026.47.0-source.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/Open-BIM-Studio-2026.47.0-source.tar.gz) (v2026.47.0 — 7.3 MB)
 - [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v0.1.1/SHA256SUMS) (v0.1.1)
+- [Archive · Open-BIM-Studio-2026.47.0-source.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/Open-BIM-Studio-2026.47.0-source.tar.gz) (v2026.47.0 — 7.3 MB)
 - [Other · RELEASE-NOTES.txt](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v0.1.1/RELEASE-NOTES.txt) (v0.1.1)
 
 ---

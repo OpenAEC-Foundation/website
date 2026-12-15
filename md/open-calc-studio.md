@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **40**
-- Commits: **525**
+- Stars: **41**
+- Commits: **536**
 - Forks: **14**
 - Open issues: **19**
 - Releases: **28**
-- Total downloads: **3,633**
-- Downloads by platform: Windows (2256), Linux (AppImage) (401), Linux (deb) (216), macOS (170), Other (163), Windows (MSI) (162), Archive (126), Linux (rpm) (72), Linux (snap) (67)
+- Total downloads: **3,669**
+- Downloads by platform: Windows (2282), Linux (AppImage) (407), Linux (deb) (220), macOS (170), Other (163), Windows (MSI) (162), Archive (126), Linux (rpm) (72), Linux (snap) (67)
 
 ## Key features
 
@@ -69,7 +69,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Calc.Studio_2026.45.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v2026.45.1/Open.Calc.Studio_2026.45.1_x64-setup.exe) (v2026.45.1 — 51.8 MB)
 - [Windows · Open.Calc.Studio_0.10.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v0.10.0/Open.Calc.Studio_0.10.0_x64-setup.exe) (v0.10.0 — 22.7 MB)
 - [Windows · Open.Calc.Studio_2026.45.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v2026.45.0/Open.Calc.Studio_2026.45.0_x64-setup.exe) (v2026.45.0 — 50.9 MB)
-- [Linux (AppImage) · Open.Calc.Studio_2026.46.1_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v2026.46.1/Open.Calc.Studio_2026.46.1_amd64.AppImage) (v2026.46.1 — 147.7 MB)
+- [Linux (AppImage) · Open.Calc.Studio_2026.48.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v2026.48.0/Open.Calc.Studio_2026.48.0_amd64.AppImage) (v2026.48.0 — 151.2 MB)
 
 ---
 
