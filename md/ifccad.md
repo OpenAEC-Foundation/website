@@ -12,7 +12,7 @@
 
 ## Live stats
 
-- Stars: **24**
+- Stars: **25**
 - Commits: **335**
 - Forks: **2**
 - Open issues: **15**

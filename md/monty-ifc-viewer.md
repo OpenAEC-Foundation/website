@@ -17,8 +17,8 @@
 - Forks: **2**
 - Open issues: **20**
 - Releases: **3**
-- Total downloads: **1,255**
-- Downloads by platform: Windows (841), Linux (AppImage) (215), Windows (MSI) (75), Linux (deb) (54), macOS (43), Linux (rpm) (11), Linux (snap) (8), Archive (7), Other (1)
+- Total downloads: **1,264**
+- Downloads by platform: Windows (849), Linux (AppImage) (215), Windows (MSI) (76), Linux (deb) (54), macOS (43), Linux (rpm) (11), Linux (snap) (8), Archive (7), Other (1)
 
 ## Key features
 
@@ -61,8 +61,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 
 ## Direct downloads (most popular)
 
-- [Windows · Monty.IFC.Viewer_1.0.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_x64-setup.exe) (v1.0.1 — 2.5 MB)
 - [Windows · Monty.IFC.Viewer_1.0.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.2/Monty.IFC.Viewer_1.0.2_x64-setup.exe) (v1.0.2 — 2.6 MB)
+- [Windows · Monty.IFC.Viewer_1.0.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_x64-setup.exe) (v1.0.1 — 2.5 MB)
 - [Linux (AppImage) · Monty.IFC.Viewer_1.0.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_amd64.AppImage) (v1.0.1 — 77.5 MB)
 - [Linux (AppImage) · Monty.IFC.Viewer_1.0.2_amd64.AppImage](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.2/Monty.IFC.Viewer_1.0.2_amd64.AppImage) (v1.0.2 — 78.1 MB)
 - [Windows (MSI) · Monty.IFC.Viewer_1.0.0_x64_en-US.msi](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_x64_en-US.msi) (v1.0.1 — 3.5 MB)

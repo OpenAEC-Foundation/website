@@ -6,19 +6,19 @@
 **License:** GPL-3.0-only
 **Platforms:** Windows, Linux, macOS
 **Category:** GIS
-**Current version:** v2026.51.0 (2026-12-14)
+**Current version:** v2026.51.1 (2026-12-15)
 **Tool ID:** `open-infra-studio`
 **GitHub repo:** `OpenAEC-Foundation/Open-Infra-Studio`
 
 ## Live stats
 
-- Stars: **42**
-- Commits: **1018**
+- Stars: **44**
+- Commits: **1137**
 - Forks: **13**
-- Open issues: **54**
-- Releases: **21**
-- Total downloads: **7,088**
-- Downloads by platform: Windows (5704), Other (777), Archive (607)
+- Open issues: **53**
+- Releases: **22**
+- Total downloads: **7,275**
+- Downloads by platform: Windows (5834), Other (808), Archive (633)
 
 ## Key features
 
@@ -67,7 +67,7 @@ Starting an infrastructure or civil drawing from the existing situation: the pro
 
 - Product page: https://open-aec.com/open-infra-studio/
 - GitHub repo: https://github.com/OpenAEC-Foundation/Open-Infra-Studio
-- Latest release: https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/tag/v2026.51.0
+- Latest release: https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/tag/v2026.51.1
 
 ## Direct downloads (most popular)
 
