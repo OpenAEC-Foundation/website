@@ -1,13 +1,13 @@
 # Vacature — Prompt Engineer met bouwkundige/constructieve achtergrond
 
 > Plak-klaar voor LinkedIn, de website (/vacatures/) of een vacaturebank.
-> Status stichting: i.o. (in oprichting). Werkplek: Dordrecht (hybride).
+> Status stichting: opgericht. Werkplek: Dordrecht (hybride).
 
 ---
 
 ## Prompt Engineer met bouwkundige of constructieve achtergrond
 
-**OpenAEC Foundation (i.o.) — Dordrecht (hybride) — 32-40 uur**
+**OpenAEC Foundation — Dordrecht (hybride) — 32-40 uur**
 
 ### Over deze rol
 
@@ -51,7 +51,6 @@ Daarom zoeken we een prompt engineer die niet alleen met taalmodellen overweg ka
 
 Geen motivatiebrief. Je sollicitatie bestaat uit een **gevibecode applicatie** — een klein appje dat je (met behulp van AI) zelf hebt gebouwd, het liefst iets met een bouwkundige of constructieve twist. Laat zien dat je vakkennis én AI kunt combineren. Stuur de link of code mee met je ervaring naar **info@open-aec.com**.
 
-*OpenAEC Foundation is een stichting in oprichting (i.o.).*
 
 ---
 

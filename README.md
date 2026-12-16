@@ -119,7 +119,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - **Initiator**: Maarten Vroegindeweij
 - **Location**: Dordrecht, The Netherlands
-- **Status**: in formation (stichting i.o.)
+- **Status**: established (stichting)
 
 ## Public feedback page
 

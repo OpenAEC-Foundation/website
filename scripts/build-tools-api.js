@@ -461,10 +461,10 @@ const output = {
   generated: new Date().toISOString(),
   foundation: {
     name: 'OpenAEC Foundation',
-    legalName: 'Stichting OpenAEC Foundation i.o.',
+    legalName: 'Stichting OpenAEC Foundation',
     description: 'Non-profit foundation developing open-source software for the entire Architecture, Engineering & Construction (AEC) industry — buildings, civil infrastructure (GWW), and civil engineering.',
     country: 'Netherlands',
-    status: 'in formation (stichting i.o.)',
+    status: 'established (stichting)',
     website: 'https://open-aec.com',
     github: 'https://github.com/OpenAEC-Foundation',
     linkedin: 'https://www.linkedin.com/company/openaec-foundation-io',

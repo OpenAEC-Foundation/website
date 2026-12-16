@@ -13,7 +13,7 @@
 
 ## What OpenAEC is
 
-OpenAEC Foundation is a Dutch non-profit foundation (Stichting i.o.) developing a complete open-source software ecosystem for the AEC industry. Most tools are LGPL-3.0 licensed, built with Rust + Tauri 2 + TypeScript, cross-platform (Windows, macOS, Linux, web), and communicate through a shared open data format (IFCX, based on IFC 4.3).
+OpenAEC Foundation is a Dutch non-profit foundation (stichting) developing a complete open-source software ecosystem for the AEC industry. Most tools are LGPL-3.0 licensed, built with Rust + Tauri 2 + TypeScript, cross-platform (Windows, macOS, Linux, web), and communicate through a shared open data format (IFCX, based on IFC 4.3).
 
 Key facts:
 - Active since January 2026

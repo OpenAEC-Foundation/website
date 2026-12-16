@@ -21,7 +21,7 @@ Computational Design Dag - Delft, 2026
 
 **Missie:** Het ontwikkelen, ondersteunen en promoten van open source software voor de volledige bouwketen.
 
-- Stichting in oprichting (opgericht 1 maart 2026)
+- Stichting (opgericht 1 maart 2026)
 - Gevestigd in Dordrecht
 - Geinitieerd door Maarten Vroegindeweij
 - Geinspireerd door de Blender Foundation

@@ -204,8 +204,7 @@ const OpenAECWebsite = () => {
               borderRadius: '50%',
               animation: 'pulse 2s infinite',
             }} />
-            Stichting in oprichting
-          </div>
+            Stichting          </div>
           
           <div style={{ marginBottom: '32px' }}>
             <Logo size="large" />
@@ -725,7 +724,7 @@ const OpenAECWebsite = () => {
             </div>
             
             <div>
-              <p style={{ fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>Stichting i.o.</p>
+              <p style={{ fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>Stichting</p>
               <p style={{ fontSize: '14px', opacity: 0.7, lineHeight: '1.8' }}>
                 Burgemeester de Raadtsingel 31<br/>
                 Dordrecht<br/>
@@ -751,7 +750,7 @@ const OpenAECWebsite = () => {
             gap: '16px',
           }}>
             <p style={{ fontSize: '13px', opacity: 0.5 }}>
-              © 2026 Open AEC Foundation i.o. — Open source voor een open bouwsector
+              © 2026 Open AEC Foundation — Open source voor een open bouwsector
             </p>
             <p style={{ fontSize: '13px', opacity: 0.5 }}>
               Geïnspireerd door de Blender Foundation

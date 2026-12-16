@@ -5,7 +5,7 @@
 
 ---
 
-🚀 De afgelopen weken bij de OpenAEC Foundation (i.o.) — **ruim 800 verbeteringen** door ons hele ecosysteem. Een greep uit de highlights:
+🚀 De afgelopen weken bij de OpenAEC Foundation — **ruim 800 verbeteringen** door ons hele ecosysteem. Een greep uit de highlights:
 
 🧮 **Open Calc Studio — v0.7.4**
 ➡️ **IBIS-TRAD import** — neem bestaande begrotingen rechtstreeks over
@@ -45,7 +45,7 @@ Alles open source. Alles gratis. Voor altijd.
 
 ## English version
 
-🚀 The past few weeks at the OpenAEC Foundation (in formation) — **over 800 improvements** across our whole ecosystem. A pick of the highlights:
+🚀 The past few weeks at the OpenAEC Foundation — **over 800 improvements** across our whole ecosystem. A pick of the highlights:
 
 🧮 **Open Calc Studio — v0.7.4**
 ➡️ **IBIS-TRAD import** — bring existing cost estimates straight in

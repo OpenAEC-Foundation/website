@@ -1,13 +1,13 @@
 # Vacature — Ervaren Systeembeheerder / DevOps
 
 > Plak-klaar voor LinkedIn, de website (/vacatures/) of een vacaturebank.
-> Status stichting: i.o. (in oprichting). Werkplek: Dordrecht.
+> Status stichting: opgericht. Werkplek: Dordrecht.
 
 ---
 
 ## Ervaren Systeembeheerder / DevOps (open source)
 
-**OpenAEC Foundation (i.o.) — Dordrecht — 32-40 uur**
+**OpenAEC Foundation — Dordrecht — 32-40 uur**
 
 ### Over ons
 
@@ -54,7 +54,6 @@ Je bouwt, beheert en beveiligt de infrastructuur waar het hele ecosysteem en onz
 
 Geen motivatiebrief. Je sollicitatie bestaat uit een **gevibecode applicatie** — een klein appje dat je (met behulp van AI) zelf hebt gebouwd. Laat ons zien wat je maakt. Stuur de link of code, samen met je CV of GitHub-profiel, naar **info@open-aec.com** — of neem contact op via https://www.open-aec.com/contact.
 
-*OpenAEC Foundation is een stichting in oprichting (i.o.).*
 
 ---
 
@@ -62,7 +61,7 @@ Geen motivatiebrief. Je sollicitatie bestaat uit een **gevibecode applicatie** �
 
 🛠️ **We zoeken een ervaren Systeembeheerder / DevOps — Dordrecht**
 
-De OpenAEC Foundation (i.o.) maakt de bouwsector open source. Achter onze 17 open-source tools draait een volledig self-hosted infra — en die zoekt een ervaren beheerder die er eigenaarschap over neemt.
+De OpenAEC Foundation maakt de bouwsector open source. Achter onze 17 open-source tools draait een volledig self-hosted infra — en die zoekt een ervaren beheerder die er eigenaarschap over neemt.
 
 Je gaat:
 ➡️ Linux-servers opzetten en beheren (Docker, reverse proxy, TLS)
