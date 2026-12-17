@@ -17,8 +17,8 @@
 - Forks: **1**
 - Open issues: **13**
 - Releases: **2**
-- Total downloads: **502**
-- Downloads by platform: Windows (357), Linux (AppImage) (67), macOS (28), Other (26), Linux (deb) (23), Archive (1)
+- Total downloads: **510**
+- Downloads by platform: Windows (363), Linux (AppImage) (68), macOS (29), Other (26), Linux (deb) (23), Archive (1)
 
 ## Key features
 
@@ -61,8 +61,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Pile.Plan.Studio_2026.48.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.48.0/Open.Pile.Plan.Studio_2026.48.0_x64-setup.exe) (v2026.48.0 — 12 MB)
 - [Windows · Open.Pile.Plan.Studio_2026.46.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.46.4/Open.Pile.Plan.Studio_2026.46.4_x64-setup.exe) (v2026.46.4 — 11.4 MB)
 - [Windows · Open.Pile.Plan.Studio_0.4.3_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v0.4.3-alpha/Open.Pile.Plan.Studio_0.4.3_x64-setup.exe) (v0.4.3-alpha — 7.2 MB)
-- [Linux (AppImage) · Open.Pile.Plan.Studio_2026.46.4_amd64.AppImage](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.46.4/Open.Pile.Plan.Studio_2026.46.4_amd64.AppImage) (v2026.46.4 — 89.6 MB)
 - [Linux (AppImage) · Open.Pile.Plan.Studio_2026.49.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.49.0/Open.Pile.Plan.Studio_2026.49.0_amd64.AppImage) (v2026.49.0 — 102.8 MB)
+- [Linux (AppImage) · Open.Pile.Plan.Studio_2026.46.4_amd64.AppImage](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.46.4/Open.Pile.Plan.Studio_2026.46.4_amd64.AppImage) (v2026.46.4 — 89.6 MB)
 - [Windows · Open.Pile.Plan.Studio_2026.47.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.47.0/Open.Pile.Plan.Studio_2026.47.0_x64-setup.exe) (v2026.47.0 — 11.9 MB)
 - [Linux (AppImage) · Open.Pile.Plan.Studio_2026.48.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.48.0/Open.Pile.Plan.Studio_2026.48.0_amd64.AppImage) (v2026.48.0 — 90.2 MB)
 

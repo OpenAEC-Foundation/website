@@ -17,8 +17,8 @@
 - Forks: **4**
 - Open issues: **21**
 - Releases: **26**
-- Total downloads: **6,546**
-- Downloads by platform: Windows (4472), Linux (AppImage) (1290), macOS (394), Linux (deb) (257), Windows (MSI) (95), Linux (snap) (37), Other (1)
+- Total downloads: **6,688**
+- Downloads by platform: Windows (4595), Linux (AppImage) (1302), macOS (400), Linux (deb) (257), Windows (MSI) (96), Linux (snap) (37), Other (1)
 
 ## Key features
 
@@ -56,8 +56,8 @@ Installing and keeping all OpenAEC tools up to date on one workstation without v
 - [Windows · OpenAEC.Installer_0.2.14_x64-setup.exe](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v0.2.14/OpenAEC.Installer_0.2.14_x64-setup.exe) (v0.2.14 — 4.9 MB)
 - [Windows · OpenAEC.Installer_2026.47.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v2026.47.1/OpenAEC.Installer_2026.47.1_x64-setup.exe) (v2026.47.1 — 5.7 MB)
 - [Linux (AppImage) · OpenAEC.Installer_0.2.2_amd64.AppImage](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v0.2.2/OpenAEC.Installer_0.2.2_amd64.AppImage) (v0.2.2 — 79.4 MB)
-- [Windows · OpenAEC.Installer_0.2.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v0.2.2/OpenAEC.Installer_0.2.2_x64-setup.exe) (v0.2.2 — 4.2 MB)
 - [Windows · OpenAEC.Installer_2026.51.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v2026.51.1/OpenAEC.Installer_2026.51.1_x64-setup.exe) (v2026.51.1 — 5.7 MB)
+- [Windows · OpenAEC.Installer_0.2.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v0.2.2/OpenAEC.Installer_0.2.2_x64-setup.exe) (v0.2.2 — 4.2 MB)
 - [Linux (AppImage) · OpenAEC.Installer_2026.48.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v2026.48.0/OpenAEC.Installer_2026.48.0_amd64.AppImage) (v2026.48.0 — 81.8 MB)
 - [Linux (AppImage) · OpenAEC.Installer_0.2.14_amd64.AppImage](https://github.com/OpenAEC-Foundation/openaec-installer/releases/download/v0.2.14/OpenAEC.Installer_0.2.14_amd64.AppImage) (v0.2.14 — 80.4 MB)
 
