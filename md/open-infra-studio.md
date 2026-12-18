@@ -14,11 +14,11 @@
 
 - Stars: **45**
 - Commits: **1226**
-- Forks: **13**
-- Open issues: **52**
+- Forks: **14**
+- Open issues: **53**
 - Releases: **22**
-- Total downloads: **7,446**
-- Downloads by platform: Windows (5976), Other (823), Archive (647)
+- Total downloads: **7,640**
+- Downloads by platform: Windows (6146), Other (836), Archive (658)
 
 ## Key features
 
