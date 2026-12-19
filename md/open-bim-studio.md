@@ -6,19 +6,19 @@
 **License:** MPL-2.0
 **Platforms:** Linux
 **Category:** BIM Modelling
-**Current version:** v2026.47.0 (2026-11-18)
+**Current version:** v2026.51.0 (2026-12-18)
 **Tool ID:** `open-bim-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-bim-studio`
 
 ## Live stats
 
-- Stars: **38**
-- Commits: **1412**
+- Stars: **39**
+- Commits: **1420**
 - Forks: **6**
-- Open issues: **58**
-- Releases: **3**
-- Total downloads: **861**
-- Downloads by platform: Archive (475), Other (386)
+- Open issues: **55**
+- Releases: **4**
+- Total downloads: **885**
+- Downloads by platform: Archive (477), Other (394), Windows (14)
 
 ## Key features
 
@@ -54,7 +54,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 
 - Product page: https://open-aec.com/open-bim-studio/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-bim-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-bim-studio/releases/tag/v2026.47.0
+- Latest release: https://github.com/OpenAEC-Foundation/open-bim-studio/releases/tag/v2026.51.0
 
 ## Direct downloads (most popular)
 

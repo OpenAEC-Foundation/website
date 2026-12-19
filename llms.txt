@@ -148,14 +148,14 @@ Most tools are LGPL-3.0 licensed; some are LGPL-2.1, MIT (Open Paint Studio) or 
 <!-- stats:start -->
 ## Key facts (generated, do not edit by hand)
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 - 98 public repositories on GitHub (98 total including private)
-- 47,978 commits by 149 contributors
-- 6,879 GitHub stars, 966 forks
-- 4,077 issues closed, 5,236 pull requests merged
+- 48,372 commits by 151 contributors
+- 6,908 GitHub stars, 973 forks
+- 4,131 issues closed, 5,309 pull requests merged
 - 27 tools in the catalog — machine-readable at https://open-aec.com/api/tools.json
-- 433,281 downloads across 27 released tools
+- 439,113 downloads across 27 released tools
 - Most tools LGPL-3.0 (some LGPL-2.1, MIT or MPL-2.0), built with Rust + Tauri 2 + TypeScript
 - Cross-platform: Windows, macOS, Linux, web
 
