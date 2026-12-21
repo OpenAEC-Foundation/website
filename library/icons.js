@@ -1,0 +1,41 @@
+// One line icon per kind of thing in the library, drawn on a 32 grid.
+// Each icon is a list of SVG path data; `fill` paths are filled, the rest stroked.
+const ICONS = {
+  all: ['M5 5h9v9H5z', 'M18 5h9v9h-9z', 'M5 18h9v9H5z', 'M18 18h9v9h-9z'],
+  profiles: ['M7 5h18v4h-7v14h7v4H7v-4h7V9H7z'],
+  beams: ['M3 12h26v8H3z', 'M3 15h26', 'M3 17h26', 'M7 20v5', 'M25 20v5', 'M4.5 25h5', 'M22.500 25h5'],
+  columns: ['M12 6h8v20h-8z', 'M9 26h14', 'M9 6h14', 'M7 28h18'],
+  sheetpiles: ['M3 22h4l3-12h5l3 12h4l3-12h4'],
+  floors: ['M3 12h26v9H3z', 'M8.500 16.500m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M16 16.500m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M23.500 16.500m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+  walls: ['M5 6h22v20H5z', 'M5 11h22', 'M5 16h22', 'M5 21h22', 'M12 6v5', 'M20 6v5', 'M16 11v5', 'M9 16v5', 'M23 16v5', 'M16 21v5'],
+  windows: ['M6 5h20v22H6z', 'M9 8h14v16H9z', 'M16 8v16', 'M9 16h14'],
+  reinforcement: ['M4 9h24', 'M4 16h24', 'M4 23h24', 'M9 5v22', 'M16 5v22', 'M23 5v22'],
+  materials: ['M16 4l11 6-11 6L5 10z', 'M5 16l11 6 11-6', 'M5 22l11 6 11-6'],
+  buildup: ['M4 6h24v5H4z', 'M4 11h24v10H4z', 'M4 21h24v5H4z', 'M7 21l3-10', 'M12 21l3-10', 'M17 21l3-10', 'M22 21l3-10'],
+  hatches: ['M5 5h22v22H5z', 'M5 13l8-8', 'M5 21L21 5', 'M7 27L27 7', 'M15 27l12-12', 'M23 27l4-4'],
+  standards: ['M5 8h22', 'M5 14h4m3 0h4m3 0h4m3 0h1', 'M5 20h8m3 0h1m3 0h7', 'M5 26h22'],
+  cad: ['M4 6h24v17H4z', 'M11 28h10', 'M16 23v5', 'M9 18l5-7 4 4 5-6'],
+  api: ['M12 8l-7 8 7 8', 'M20 8l7 8-7 8', 'M18 6l-4 20'],
+  techniques: ['M16 4v6', 'M6 10h20l-3 5H9z', 'M11 15v11', 'M21 15v11', 'M6 26h20', 'M16 15v6'],
+  specifications: ['M8 4h12l5 5v19H8z', 'M20 4v5h5', 'M12 14h9', 'M12 18h9', 'M12 22h6'],
+  norms: ['M6 9h20', 'M10 9c0 8-3 12-5 16', 'M22 9c0 9 1 14 4 16', 'M12 17h8'],
+};
+
+export function icon(name, title = '') {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 32 32');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.6');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  if (title) svg.setAttribute('aria-label', title); else svg.setAttribute('aria-hidden', 'true');
+  for (const d of ICONS[name] ?? ICONS.all) {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}

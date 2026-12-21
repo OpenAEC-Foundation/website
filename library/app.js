@@ -5,6 +5,7 @@ import { drawing } from './drawing.js';
 import { viewer } from './viewer.js';
 import { sectionStyle } from './core/hatch.js';
 import { swatch } from './swatch.js';
+import { icon } from './icons.js';
 
 const API = 'api/v1/';
 const COUNTRY = 'NL';
@@ -72,11 +73,12 @@ async function home(list) {
   const sizes = list.families.reduce((n, f) => n + f.types.length, 0);
   const hatches = await loadHatches(list);
   const materials = await loadMaterials(list);
-  const tile = ({ href, title, text, facts = [], soon = false }) => el('li', {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
+  const tile = ({ href, title, text, facts = [], soon = false, mark = 'all' }) => el('li', {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
+    el('div', { class: 'way-icon' }, icon(mark)),
     el('div', { class: 'tile-text' }, el('h3', {}, title), el('p', {}, text)),
     el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
   const group = (title, tiles) => el('section', { class: 'group' }, el('h2', {}, title), el('ul', { class: 'tiles ways' }, ...tiles.map(tile)));
-  const kind = (category, title, text) => ({ href: `#/onderdelen/${category}`, title, text, facts: [`${count(category)} ${count(category) === 1 ? 'familie' : 'families'}`] });
+  const kind = (category, title, text) => ({ href: `#/onderdelen/${category}`, title, text, mark: category, facts: [`${count(category)} ${count(category) === 1 ? 'familie' : 'families'}`] });
   app.replaceChildren(
     el('h1', {}, 'Bibliotheek voor de bouw'),
     el('p', { class: 'intro' }, 'Kies waar je heen wilt. Alles is open en te downloaden als IFCX.'),
@@ -92,19 +94,19 @@ async function home(list) {
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
     ].filter((t) => !t.href.includes('/onderdelen/') || t.facts[0][0] !== '0')),
     group('Materialen en tekenen', [
-      { href: 'materials/', title: 'Materialen', text: 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.', facts: [`${materials.size} materialen`] },
-      { href: 'materials/#buildup-title', title: 'Laagopbouw', text: 'Stel een wand, vloer of dak samen uit lagen en download die als IFCX.', facts: ['editor'] },
-      { href: '#/onderdelen/hatches', title: 'Arceringen', text: 'De arceringen van NEN 47, in zwart en in kleur.', facts: [`${hatches.size} arceringen`] },
-      { href: 'standards/', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
+      { href: 'materials/', mark: 'materials', title: 'Materialen', text: 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.', facts: [`${materials.size} materialen`] },
+      { href: 'materials/#buildup-title', mark: 'buildup', title: 'Laagopbouw', text: 'Stel een wand, vloer of dak samen uit lagen en download die als IFCX.', facts: ['editor'] },
+      { href: '#/onderdelen/hatches', mark: 'hatches', title: 'Arceringen', text: 'De arceringen van NEN 47, in zwart en in kleur.', facts: [`${hatches.size} arceringen`] },
+      { href: 'standards/', mark: 'standards', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
     ]),
     group('Gereedschap', [
-      { href: 'cad/', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
-      { href: 'api/', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
+      { href: 'cad/', mark: 'cad', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
+      { href: 'api/', mark: 'api', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
     ]),
     group('Uitvoeren, beschrijven en rekenen', [
-      { href: 'techniques/', title: 'Uitvoeringstechnieken', text: 'Hoe een bouwdeel wordt gemaakt en verwerkt, stap voor stap, met bronnen.', facts: ['2 technieken'] },
-      { href: 'specifications/', title: 'Bestekparagrafen', text: 'Eigen bestekteksten per bouwdeel, met invulvelden.', facts: ['59 paragrafen', '21 bepalingen'] },
-      { href: 'norms/', title: 'Normen en formules', text: 'Formules uit de Eurocodes en de mechanica, elk met het artikel van de norm.', facts: ['137 formules'] },
+      { href: 'techniques/', mark: 'techniques', title: 'Uitvoeringstechnieken', text: 'Hoe een bouwdeel wordt gemaakt en verwerkt, stap voor stap, met bronnen.', facts: ['2 technieken'] },
+      { href: 'specifications/', mark: 'specifications', title: 'Bestekparagrafen', text: 'Eigen bestekteksten per bouwdeel, met invulvelden.', facts: ['59 paragrafen', '21 bepalingen'] },
+      { href: 'norms/', mark: 'norms', title: 'Normen en formules', text: 'Formules uit de Eurocodes en de mechanica, elk met het artikel van de norm.', facts: ['137 formules'] },
     ]),
   );
   document.title = 'Library | OpenAEC';
@@ -163,7 +165,7 @@ async function overview(list, chosen) {
     const groups = new Map();
     for (const r of hits) groups.set(r.item.category, [...(groups.get(r.item.category) ?? []), r.row]);
     items.replaceChildren(...[...groups].map(([category, rows]) => el('section', { class: 'group' },
-      el('h2', {}, CATEGORIES[category] ?? category, el('small', {}, ` ${rows.length}`)),
+      el('h2', { class: 'with-icon' }, icon(category), CATEGORIES[category] ?? category, el('small', {}, ` ${rows.length}`)),
       el('ul', { class: 'tiles' }, ...rows))));
     found.textContent = hits.length ? `${hits.length} van ${rows.length} onderdelen` : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.';
   };
