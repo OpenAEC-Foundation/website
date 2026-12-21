@@ -209,7 +209,24 @@ async function component(list, id, typeId, current) {
 
   const choose = el('select', { onchange: (event) => { window.location.hash = `#/${id}/${event.target.value}`; } },
     ...family.types.map((t) => el('option', { value: t.id, selected: t === type }, t.status === 'review' ? `${t.name} (te controleren)` : t.name)));
+  // Search for a size by name or other name, in this series and in the others of its kind.
+  const hits = el('ul', { class: 'hits' });
+  const find = el('input', { type: 'search', autocomplete: 'off', placeholder: 'bijvoorbeeld IPE 200 of he200a' });
+  const open = (entry) => { window.location.hash = `#/${entry.family}/${entry.url.split('/').pop().replace(/\.json$/, '')}`; };
+  let found = [];
+  find.addEventListener('input', async () => {
+    const wanted = squash(find.value);
+    const index = wanted ? await load(`${API}${COUNTRY.toLowerCase()}/search.json`) : [];
+    const match = (entry, test) => [entry.name, ...entry.aliases].some((n) => test(squash(n)));
+    const same = index.filter((entry) => entry.category === item.category);
+    found = [...same.filter((e) => match(e, (n) => n === wanted)), ...same.filter((e) => !match(e, (n) => n === wanted) && match(e, (n) => n.includes(wanted)))].slice(0, 8);
+    hits.replaceChildren(...(wanted && !found.length ? [el('li', { class: 'small' }, 'Geen maat gevonden.')]
+      : found.map((entry) => el('li', {}, el('button', { type: 'button', onclick: () => open(entry) }, entry.name)))));
+  });
+  find.addEventListener('keydown', (event) => { if (event.key === 'Enter' && found.length) open(found[0]); });
   const form = el('form', { class: 'controls', oninput: (event) => { if (event.target !== choose) update(); }, onsubmit: (event) => event.preventDefault() },
+    el('label', {}, el('span', {}, 'Zoek een maat'), find),
+    hits,
     el('label', {}, el('span', {}, 'Standaardmaat'), choose),
     type.aliases.some((a) => a !== type.name) ? el('p', { class: 'small' }, `Ook bekend als ${type.aliases.filter((a) => a !== type.name).join(', ')}`) : null,
     type.status === 'review' ? el('p', { class: 'warning' }, 'Deze maten wijken af van gepubliceerde tabellen en worden nog gecontroleerd.') : null,
