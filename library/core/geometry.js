@@ -62,9 +62,10 @@ function prism(outline, length) {
 
 /** Mesh of one solid, in millimetres. */
 export function meshOf(solid) {
-  if (solid.kind === 'extrusion') return prism(solid.outline, solid.length);
-  const { x0, x1, y0, y1, z0, z1 } = solid;
-  const { points, faces } = prism([[y0, z0], [y1, z0], [y1, z1], [y0, z1]], x1 - x0);
+  const { x0 = 0, x1, y0, y1, z0, z1 } = solid;
+  const { points, faces } = solid.kind === 'extrusion'
+    ? prism(solid.outline, solid.length)
+    : prism([[y0, z0], [y1, z0], [y1, z1], [y0, z1]], x1 - x0);
   return { points: points.map(([x, y, z]) => [x + x0, y, z]), faces };
 }
 
@@ -92,6 +93,12 @@ export function lineworkOf(solids, profiles = []) {
   ];
   const boxes = solids.filter((s) => s.kind === 'box');
   if (!boxes.length) return lines;
+  // A member built from parts that all run its whole length is drawn as its cross-section.
+  const span = (s) => [s.x0 ?? 0, s.kind === 'box' ? s.x1 : (s.x0 ?? 0) + s.length];
+  const [from, to] = span(solids[0]);
+  if (solids.some((s) => s.part) && solids.every((s) => Math.abs(span(s)[0] - from) < 1e-6 && Math.abs(span(s)[1] - to) < 1e-6)) {
+    return [...lines, ...boxes.map((s) => ({ layer: 'section', outline: rectangle(s.y0, s.z0, s.y1, s.z1) }))];
+  }
   for (const s of boxes) {
     lines.push({ layer: s.material === 'glass' ? 'glass' : 'elevation', outline: rectangle(s.x0, s.z0, s.x1, s.z1) });
   }

@@ -40,6 +40,27 @@ export const NODE_TYPES = {
     inputs: { x0: 'number', x1: 'number', y0: 'number', y1: 'number', z0: 'number', z1: 'number', material: 'text' },
     run: (v, id) => ({ solids: [box(v, id)] }),
   },
+  // A steel plate: a box that is an element of its own.
+  'plate@1': {
+    inputs: { x0: 'number', x1: 'number', y0: 'number', y1: 'number', z0: 'number', z1: 'number', material: 'text' },
+    run: (v, id) => ({ solids: [{ ...box(v, id), part: { ifc: 'IfcPlate' } }] }),
+  },
+  // A fillet weld along x: a triangle in the corner (y, z) with legs dy and dz,
+  // whose signs say to which side the weld lies. The throat follows from the legs.
+  'weld@1': {
+    inputs: { x0: 'number', x1: 'number', y: 'number', z: 'number', dy: 'number', dz: 'number', material: 'text' },
+    run: ({ x0, x1, y, z, dy, dz, material }, id) => {
+      if (!(x1 > x0) || !dy || !dz) throw new Error(`Node "${id}": a weld needs a length and two legs`);
+      const corners = [[y, z, 0], [y + dy, z, 0], [y, z + dz, 0]];
+      const throat = Math.abs(dy * dz) / Math.hypot(dy, dz);
+      return {
+        solids: [{
+          kind: 'extrusion', id, material, x0, length: x1 - x0, outline: dy * dz > 0 ? corners : corners.reverse(),
+          part: { ifc: 'IfcFastener', predefinedType: 'WELD', weld: { kind: 'fillet', throat, legs: [Math.abs(dy), Math.abs(dz)], length: x1 - x0 } },
+        }],
+      };
+    },
+  },
   'divide@1': {
     inputs: { from: 'number', to: 'number', count: 'number', divider: 'number' },
     run: ({ from, to, count, divider }, id) => {

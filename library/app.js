@@ -7,7 +7,7 @@ import { viewer } from './viewer.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers' };
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
 const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m3': 'kg/m³', 1: '' };
@@ -264,6 +264,7 @@ async function component(list, id, typeId, current) {
       el('section', {}, el('h2', {}, 'Herkomst'),
         el('dl', { class: 'origin' },
           el('dt', {}, 'Versie'), el('dd', {}, `${family.identity.version} (proef)`),
+          ...(family.identity.lod ? [el('dt', {}, 'Detailniveau'), el('dd', {}, `LOD ${family.identity.lod}`)] : []),
           el('dt', {}, 'Bron'), el('dd', {}, provenance.source),
           el('dt', {}, 'Licentie'), el('dd', {}, family.identity.license === 'CC-BY-4.0'
             ? link('https://creativecommons.org/licenses/by/4.0/deed.nl', 'CC BY 4.0')
