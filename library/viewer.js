@@ -1,7 +1,8 @@
-// Small WebGL viewer: drag or use the arrow keys to turn the model.
+// Small WebGL viewer: drag or use the arrow keys to turn the model, scroll, pinch
+// or use + and - to zoom, and drag with Shift to move it.
 import { meshOf } from './core/geometry.js';
 
-const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; varying float light;
+const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; varying float light;
 vec3 rotate(vec3 p) {
   float a = turn.x, b = turn.y;
   vec3 q = vec3(cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y, p.z);
@@ -10,7 +11,7 @@ vec3 rotate(vec3 p) {
 void main() {
   vec3 p = rotate(position), n = rotate(normal);
   light = 0.5 + 0.5 * max(0.0, dot(n, normalize(vec3(-0.35, 0.65, 0.7))));
-  gl_Position = vec4(p.x * view.x, p.y * view.y, -p.z * view.z, 1.0);
+  gl_Position = vec4(p.x * view.x + shift.x, p.y * view.y + shift.y, -p.z * view.z, 1.0);
 }`;
 const FRAGMENT = `precision mediump float; uniform vec4 colour; varying float light;
 void main() { gl_FragColor = vec4(colour.rgb * light * colour.a, colour.a); }`;
@@ -40,11 +41,13 @@ export function viewer(canvas) {
     gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 24, offset);
   }
   const uniform = (name) => gl.getUniformLocation(program, name);
-  const [turnAt, viewAt, colourAt] = ['turn', 'view', 'colour'].map(uniform);
+  const [turnAt, viewAt, colourAt, shiftAt] = ['turn', 'view', 'colour', 'shift'].map(uniform);
 
   let groups = [];
   let radius = 1;
   const turn = [...start.turn];
+  let zoom = 1;
+  const shift = [0, 0];
 
   function draw() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -55,9 +58,10 @@ export function viewer(canvas) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const scale = 0.94 / radius;
+    const scale = (0.94 * zoom) / radius;
     const short = Math.min(width, height);
     gl.uniform2fv(turnAt, turn);
+    gl.uniform2fv(shiftAt, shift);
     gl.uniform4f(viewAt, (scale * short) / width, (scale * short) / height, 0.9 / radius, 1);
     for (const { colour, first, count } of groups) {
       const clear = colour[3] < 1;
@@ -101,16 +105,53 @@ export function viewer(canvas) {
     turn[1] = Math.max(-1.5, Math.min(1.5, turn[1] - dy));
     draw();
   };
-  canvas.addEventListener('pointerdown', (event) => canvas.setPointerCapture(event.pointerId));
-  canvas.addEventListener('pointermove', (event) => {
-    if (canvas.hasPointerCapture(event.pointerId)) rotate(event.movementX * 0.01, event.movementY * 0.01);
+  /** Zoom by a factor; what is under (x, y), in canvas pixels, stays in place. */
+  const zoomBy = (factor, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) => {
+    const next = Math.max(0.5, Math.min(40, zoom * factor));
+    const at = [(2 * x) / canvas.clientWidth - 1, 1 - (2 * y) / canvas.clientHeight];
+    for (const i of [0, 1]) shift[i] = at[i] - ((at[i] - shift[i]) * next) / zoom;
+    zoom = next;
+    draw();
+  };
+  const move = (dx, dy) => {
+    shift[0] += (2 * dx) / canvas.clientWidth;
+    shift[1] -= (2 * dy) / canvas.clientHeight;
+    draw();
+  };
+  const reset = () => { zoom = 1; shift[0] = 0; shift[1] = 0; turn[0] = start.turn[0]; turn[1] = start.turn[1]; draw(); };
+
+  const pointers = new Map();
+  const spread = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  canvas.addEventListener('pointerdown', (event) => {
+    canvas.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
   });
+  for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, (event) => pointers.delete(event.pointerId));
+  canvas.addEventListener('pointermove', (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    const before = pointers.size === 2 ? spread() : 0;
+    pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
+    if (pointers.size === 2) {
+      // Two fingers: pinch to zoom around the point between them.
+      const [a, b] = [...pointers.values()];
+      if (before > 0) zoomBy(spread() / before, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    } else if (event.shiftKey || event.buttons === 4) move(event.movementX, event.movementY);
+    else rotate(event.movementX * 0.01, event.movementY * 0.01);
+  });
+  canvas.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    zoomBy(Math.exp(-event.deltaY * (event.deltaMode ? 0.05 : 0.0015)), event.offsetX, event.offsetY);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', reset);
   canvas.addEventListener('keydown', (event) => {
     const step = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[event.key];
-    if (!step) return;
+    const factor = { '+': 1.25, '=': 1.25, '-': 0.8 }[event.key];
+    if (!step && !factor && event.key !== '0') return;
     event.preventDefault();
-    rotate(...step);
+    if (step) rotate(...step);
+    else if (factor) zoomBy(factor);
+    else reset();
   });
   new ResizeObserver(draw).observe(canvas);
-  return { show };
+  return { show, zoomBy, reset };
 }

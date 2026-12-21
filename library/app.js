@@ -61,6 +61,8 @@ async function overview(list) {
   const families = [...list.families].sort((a, b) => rank(a) - rank(b));
   const kinds = [...new Set(families.map((f) => f.category))];
   const kind = el('select', {}, el('option', { value: '' }, 'Alles'), ...kinds.map((k) => el('option', { value: k }, CATEGORIES[k] ?? k)));
+  const classes = [...new Set(families.flatMap((f) => f.ifcTypes))].sort();
+  const ifc = el('select', {}, el('option', { value: '' }, 'Alles'), ...classes.map((c) => el('option', { value: c }, c)));
   const found = el('p', { class: 'found', role: 'status' });
   const items = el('ul', { class: 'items' });
 
@@ -69,7 +71,7 @@ async function overview(list) {
     const first = family.types[Math.min(1, family.types.length - 1)];
     const words = [
       dutch(item.names), item.names.en, dutch(item.descriptions), CATEGORIES[item.category],
-      ...item.classification.map((c) => c.code), ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
+      ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
     const row = el('li', {}, el('a', { href: `#/${item.id}` },
       el('div', { class: 'thumb' }, drawing(resolve(family, first.path), { dimensions: false })),
@@ -79,7 +81,7 @@ async function overview(list) {
   }));
   const filter = () => {
     const wanted = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = rows.filter((r) => (!kind.value || r.item.category === kind.value) && wanted.every((w) => r.words.includes(w)));
+    const hits = rows.filter((r) => (!kind.value || r.item.category === kind.value) && (!ifc.value || r.item.ifcTypes.includes(ifc.value)) && wanted.every((w) => r.words.includes(w)));
     // A search for one exact size, such as "he200a", opens that size.
     const exact = squash(search.value);
     for (const r of hits) {
@@ -91,11 +93,12 @@ async function overview(list) {
   };
   search.addEventListener('input', filter);
   kind.addEventListener('change', filter);
+  ifc.addEventListener('change', filter);
   filter();
   app.replaceChildren(
     el('h1', {}, 'Bouwonderdelen voor Nederland'),
     el('p', { class: 'intro' }, 'Kies een onderdeel en bekijk maten, tekening en model. Alles is te downloaden als IFCX.'),
-    el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, maat of code'), search), el('label', {}, el('span', {}, 'Soort'), kind)),
+    el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, maat, code of IFC-type'), search), el('label', {}, el('span', {}, 'Soort'), kind), el('label', {}, el('span', {}, 'IFC-type'), ifc)),
     found,
     items,
     el('p', { class: 'small intro' }, `Uitgave ${list.edition}. `, el('a', { href: `${API}index.json` }, 'API voor programma’s')),
@@ -157,8 +160,12 @@ async function component(list, id, typeId, current) {
   };
 
   const sheet = el('div', { class: 'view' });
-  const canvas = el('canvas', { tabindex: '0', role: 'img', 'aria-label': `3D-model van ${name} ${type.name}. Draai met de pijltjestoetsen.` });
-  const model = has3d ? el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien')) : null;
+  const canvas = el('canvas', { tabindex: '0', role: 'img', 'aria-label': `3D-model van ${name} ${type.name}. Draai met de pijltjestoetsen, zoom met plus en min.` });
+  const model = has3d ? el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien, scrol om te zoomen'),
+    el('div', { class: 'zoom' },
+      el('button', { type: 'button', 'aria-label': 'Inzoomen', onclick: () => space?.zoomBy(1.4) }, '+'),
+      el('button', { type: 'button', 'aria-label': 'Uitzoomen', onclick: () => space?.zoomBy(1 / 1.4) }, '−'),
+      el('button', { type: 'button', 'aria-label': 'Hele model tonen', onclick: () => space?.reset() }, 'Alles'))) : null;
   const message = el('p', { class: 'message', role: 'status' });
   const computed = el('dl');
   const inputs = new Map();
