@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course: reading and making structural drawings — OpenAEC Academy</title>
+  <meta name="description" content="Free course in two one-hour lessons: reading a structural drawing and making one yourself. With a real example drawing, two tests and a final assignment with a checklist.">
+  <link rel="canonical" href="https://open-aec.com/en/academy/constructietekeningen/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/constructietekeningen/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/constructietekeningen/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/constructietekeningen/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Course: reading and making structural drawings — OpenAEC Academy">
+  <meta property="og:description" content="Free course in two one-hour lessons: reading a structural drawing and making one yourself. With a real example drawing, two tests and a final assignment with a checklist.">
+  <meta property="og:url" content="https://open-aec.com/en/academy/constructietekeningen/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Course: reading and making structural drawings — OpenAEC Academy">
+  <meta name="twitter:description" content="Free course in two one-hour lessons: reading a structural drawing and making one yourself. With a real example drawing, two tests and a final assignment with a checklist.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .cu-wrap { max-width: 860px; margin: 0 auto; }
+    .cu-wrap p, .cu-wrap li { color: var(--text-on-light); line-height: 1.65; }
+    .cu-wrap a { color: #B45309; font-weight: 600; }
+    .cu-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-6) 0 var(--sp-10); }
+    .cu-intro div { border-top: 3px solid var(--amber); padding-top: var(--sp-3); }
+    .cu-intro strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin-bottom: 4px; }
+    .cu-lesson { position: relative; background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-lg); padding: var(--sp-6) var(--sp-6) var(--sp-5); margin-bottom: var(--sp-5); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); scroll-margin-top: 96px; }
+    .cu-lesson h2 { font-size: 1.3rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); display: flex; gap: var(--sp-3); align-items: baseline; }
+    .cu-num { font-family: var(--font-code); font-size: 0.85rem; color: #B45309; }
+    .cu-lesson h3 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: var(--sp-4) 0 var(--sp-1); }
+    .cu-lesson ul, .cu-lesson ol { padding-left: 1.2rem; margin: 0; }
+    .cu-lesson li::marker { color: var(--amber); }
+    .cu-answer { margin-top: var(--sp-4); border: 1px solid rgba(217,119,6,0.3); border-radius: var(--radius-md); background: rgba(217,119,6,0.05); }
+    .cu-answer summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--deep-forge); }
+    .cu-answer > div { padding: 0 14px 12px; }
+    .cu-rules { display: grid; gap: var(--sp-2); }
+    .cu-rules strong { color: var(--deep-forge); }
+    .cu-hatch-group { font-family: var(--font-heading); font-size: 1rem; color: var(--deep-forge); margin: var(--sp-5) 0 var(--sp-2); }
+    .cu-lesson ul.cu-hatches { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--sp-3); }
+    .cu-hatch { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-3); }
+    .cu-hatch-swatches { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+    .cu-hatch-swatches figure { margin: 0; }
+    .cu-hatch-swatches figcaption { font-family: var(--font-code); font-size: 0.7rem; color: var(--text-on-light); margin-top: 3px; white-space: nowrap; }
+    .ts-swatch { display: block; background: #FFFFFF; }
+    .cu-wrap p.cu-hatch-name { margin: 0; font-weight: 600; color: var(--deep-forge); line-height: 1.35; }
+    .cu-hatch-name code { font-family: var(--font-code); font-size: 0.8rem; color: #B45309; margin-right: 4px; }
+    .cu-b { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1px solid var(--deep-forge); font-family: var(--font-code); font-size: 0.72rem; font-weight: 500; color: var(--deep-forge); vertical-align: 1px; margin-left: 4px; }
+    .cu-wrap p.cu-hatch-note { margin: 4px 0 0; font-size: 0.82rem; line-height: 1.45; }
+    .cu-figure { margin: var(--sp-3) 0 0; }
+    .cu-figure a { display: block; border: 1px solid rgba(42,42,50,0.15); border-radius: var(--radius-md); overflow: hidden; background: #FFFFFF; }
+    .cu-figure img { display: block; width: 100%; height: auto; }
+    .cu-figure figcaption { font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); }
+    .cu-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: var(--sp-2) 0 var(--sp-3); }
+    .cu-table th { text-align: left; font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; border-bottom: 2px solid rgba(217,119,6,0.35); padding: 6px 8px; }
+    .cu-table td { border-bottom: 1px solid rgba(42,42,50,0.08); padding: 6px 8px; vertical-align: top; color: var(--text-on-light); }
+    .cu-lesson code { font-family: var(--font-code); font-size: 0.85em; color: var(--deep-forge); background: rgba(217,119,6,0.08); padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+    .cu-time { font-family: var(--font-code); font-size: 0.78rem; color: #B45309; margin: -6px 0 var(--sp-3); }
+    .cu-figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
+    .cu-figs .cu-figure img, .cu-lesson > .cu-figure > img { border: 1px solid rgba(42,42,50,0.15); border-radius: var(--radius-md); background: #fff; max-width: 100%; height: auto; }
+    .cu-check { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #fff; padding: var(--sp-4); }
+    .cu-check h4 { font-family: var(--font-heading); font-size: 0.95rem; color: var(--deep-forge); margin: var(--sp-4) 0 var(--sp-2); }
+    .cu-check h4:first-child { margin-top: 0; }
+    .cu-check label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 4px 0; color: var(--text-on-light); line-height: 1.5; cursor: pointer; }
+    .cu-check input { margin-top: 4px; accent-color: var(--amber); width: 16px; height: 16px; }
+    .cu-check-score { font-weight: 600; color: var(--deep-forge); margin: var(--sp-3) 0 0; }
+    .cu-next { margin-top: var(--sp-10); }
+    @media (max-width: 768px) { .cu-intro { grid-template-columns: minmax(0, 1fr); } .cu-lesson { padding: var(--sp-5) var(--sp-4); } }
+  </style>
+
+
+
+
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/en/academy/constructietekeningen/#webpage",
+        "url": "https://open-aec.com/en/academy/constructietekeningen/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "en",
+        "dateModified": "2026-12-01",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/en/academy/constructietekeningen/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/en/academy/constructietekeningen/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Academy",
+            "item": "https://open-aec.com/en/academy/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Structural drawings",
+            "item": "https://open-aec.com/en/academy/constructietekeningen/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/academy/constructietekeningen/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/academy/constructietekeningen/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/en/academy/" style="color: inherit; text-decoration: none;">Academy</a> · course</p>
+      <h1>Structural drawings: <span class="accent">reading and making</span></h1>
+      <p class="lead">Two one-hour lessons on the structural engineer's drawings: pile plan, foundation, reinforcement, structural floor plans and details. With a real example drawing, two tests and a final assignment.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="cu-wrap">
+      <div class="cu-intro">
+        <div><strong>For whom</strong>Drafters and architecture or building engineering students who need to read or make structural drawings.</div>
+        <div><strong>Time</strong>Two one-hour lessons, and a final assignment of a few hours.</div>
+        <div><strong>Needed</strong>Basic knowledge of building drawings, for example from the course <a href="/en/academy/bouwtekeningen/">Reading and making building drawings</a>, and a CAD or BIM program for the final assignment.</div>
+      </div>
+
+      <article class="cu-lesson" id="les-1">
+        <h2><span class="cu-num">Lesson 1</span> Reading structural drawings</h2>
+        <p class="cu-time">About an hour · with a short test</p>
+        <p>A structural drawing shows only what carries or applies load: piles, foundation, floors, columns, beams and walls. In this lesson you learn to read such a drawing, using a real drawing of a house.</p>
+        <p class="cu-figure"><a href="/en/academy/constructietekeningen/voorbeeld/">Open the example: a structural drawing of a house, cut into separate parts &rarr;</a> Keep that page open next to this lesson.</p>
+
+        <h3>1. What is on a structural drawing</h3>
+        <ul class="cu-rules">
+          <li><strong>Yes:</strong> piles, foundation, reinforcement, structural floors, and insulation if it is part of a system floor.</li>
+          <li><strong>No:</strong> finishing floors and screeds, insulation, lightweight partition walls and stairs. You sometimes do draw a precast stair, if it connects to the structure. Anything architectural distracts from what this drawing is about.</li>
+          <li><strong>You look through the floor</strong> at what is below it. The cutting plane is about 50 mm above the floor. You see the loadbearing walls below the floor as dashed lines. That way you see what the floor bears on, and where there is no wall or beam, you know the floor has to span there.</li>
+          <li><strong>Better more drawings than one busy one.</strong> The foundation beams first carry masonry, and only then the ground floor. Everything on one sheet becomes unreadable. That is why the foundation (formwork), the foundation reinforcement and the ground floor are each a separate drawing.</li>
+        </ul>
+
+        <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/schema-snijvlak.svg" alt="On the left a section with the first floor, walls above and below it, a red dashed line 50 mm above the floor and an eye looking down through the floor. On the right the structural floor plan that results: walls above the floor solid, walls below the floor dashed, and a span arrow for the floor." width="820" height="380" loading="lazy"><figcaption>This is how a structural floor plan is made: you cut just above the floor and look down, through the floor. What you cut through, you draw solid; the walls below the floor are dashed.</figcaption></figure>
+
+        <h3>2. The pile plan</h3>
+        <p>Imagine cutting through the foundation just below the beams and looking up. You see the piles, each with a <strong>symbol</strong> for the type and a <strong>number</strong>. Next to the piles is the <strong>pile toe level</strong>: the depth at which the tip ends up, in metres relative to <strong>NAP</strong> (the Dutch ordnance datum). Not relative to the building's datum level, because the piling contractor works with NAP.</p>
+        <ul class="cu-rules">
+          <li><strong>CPTs</strong> (cone penetration tests) are shown on the pile plan. A CPT measures how firm the soil is at every depth; from that, the structural engineer decides how deep the piles must go.</li>
+          <li><strong>A different pile toe level</strong> gets its own zone, separated by a line (<code>16_puntniveau</code>).</li>
+          <li><strong>After driving, all piles are surveyed.</strong> If they are too far out, or piles are rejected, the structural engineer recalculates and sometimes piles are added. The drawing is updated to show how the piles actually stand.</li>
+        </ul>
+        <figure class="cu-figure"><a href="/shared/assets/academy/voorbeeldtekeningen/constructie/cp-palenplan.png" target="_blank" rel="noopener"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/cp-palenplan.png" alt="Pile plan at scale 1:50 with numbered piles, CPTs 1 to 4 and two zones with a different pile toe level" width="2000" height="2640" loading="lazy"></a><figcaption>The pile plan from the example. Find the piles with their numbers, the CPTs (triangles 1 to 4) and the dashed line between the pile toe levels -18.5 and -18.0 m NAP. Click for full size.</figcaption></figure>
+        <p>Now read the parts <a href="/en/academy/constructietekeningen/voorbeeld/#palenplan">Pile plan</a> and <a href="/en/academy/constructietekeningen/voorbeeld/#paalrenvooi">Pile legend and pile schedule</a> in the example.</p>
+
+        <h3>3. Foundation and reinforcement</h3>
+        <ul class="cu-rules">
+          <li><strong>The foundation plan</strong> gives the shape: beams, pile caps and openings with their dimensions and level marks. The contractor uses it to make the formwork.</li>
+          <li><strong>The reinforcement plan</strong> gives, for each length of beam, which cage goes in it. One cage is the standard (<em>use cage A unless stated otherwise</em>); only exceptions get a letter.</li>
+          <li><strong><code>3Ø12</code></strong> is three bars of 12 mm; <strong><code>bgls Ø8-250</code></strong> is stirrups of 8 mm at 250 mm centres.</li>
+          <li><strong>A real reinforcement drawing</strong> (which you do not have to make in this course) works with bar marks (flags). A flag shows where a bar lies and in which layer, so how deep in the section.</li>
+        </ul>
+        <p>So a structural drawing gives you insight into how a building is put together: what rests on what, and how the load travels to the piles.</p>
+        <p>In the example, read <a href="/en/academy/constructietekeningen/voorbeeld/#fundering">Foundation plan</a> and <a href="/en/academy/constructietekeningen/voorbeeld/#wapening">Foundation reinforcement</a>.</p>
+
+        <h3>4. Floor plans, details and general notes</h3>
+        <ul class="cu-rules">
+          <li><strong>A structural floor plan for each storey</strong> with the floors (type, thickness, span direction), the beams, columns, loadbearing walls and openings.</li>
+          <li><strong>A column label</strong> is a diagonal leader with a short horizontal line. If the section is <em>above</em> the line, the column stands above the floor: on the first floor plan, that means between the first and second floors. If the section is <em>below</em> the line, the column stands below the floor, between the ground floor and the first floor.</li>
+          <li><strong>Two dots at a floor:</strong> the first is the thickness, the second the top level relative to datum. <code>200</code> and <code>-70</code> is a floor 200 mm thick whose top is 70 mm below datum. A system floor, such as a lattice girder or hollow-core floor, also gets an arrow for the span direction.</li>
+          <li><strong>Details at 1:20</strong> show how elements connect.</li>
+          <li><strong>The general notes</strong> give the design assumptions and the requirements per material that apply to the whole drawing.</li>
+        </ul>
+
+        <h3>Test</h3>
+        <ol>
+          <li>Why is the pile toe level given relative to NAP and not relative to the datum level?</li>
+          <li>Name three things you do draw and three you do not draw on a structural floor plan.</li>
+          <li>What is a CPT, and why is it shown on the pile plan?</li>
+          <li>On the pile plan there is a dashed line with <code>-18,0 m NAP</code> on one side and <code>-18,5 m NAP</code> on the other. What does that mean?</li>
+          <li>What does <code>2Ø16</code> mean, and what does <code>bgls Ø8-250</code> mean?</li>
+          <li>A beam on the reinforcement plan has no cage letter. Which cage goes in it?</li>
+          <li>Why do you make the foundation, the foundation reinforcement and the ground floor as separate drawings?</li>
+          <li>After driving, three piles turn out to be rejected. What happens to the drawing?</li>
+          <li>On the first floor plan, a column has <code>HEA200</code> above the line and <code>HEA300</code> below it. Where is each column?</li>
+          <li>A floor has the dots <code>250</code> and <code>+2800</code>. What does that mean?</li>
+        </ol>
+        <details class="cu-answer"><summary>Check your answers</summary><div>
+          <ol>
+            <li>The piling contractor and the surveyor work with NAP. Datum level 0 is somewhere different for every building; NAP is the same everywhere.</li>
+            <li>Do draw: piles, foundation, reinforcement, structural floors, loadbearing walls, columns, beams. Do not draw: finishing floors, loose insulation, lightweight partition walls, stairs.</li>
+            <li>A CPT measures the resistance of the soil at every depth. Its position is shown on the pile plan, so you can see which measurements the pile length is based on.</li>
+            <li>The piles are in two zones with a different pile toe level. On the -18.5 side, the piles go half a metre deeper.</li>
+            <li>Two bars with a diameter of 16 mm; stirrups of 8 mm at 250 mm centres.</li>
+            <li>The standard cage, in the example cage A (<em>use cage A unless stated otherwise</em>).</li>
+            <li>On one drawing it gets so busy that nobody can make sense of it any more. Each drawing also has a different reader: the formwork carpenter, the steel fixer, the floor supplier.</li>
+            <li>The structural engineer decides where extra piles go. They are added to the pile plan with their own symbol, the pile schedule is updated, and the drawing gets a new revision.</li>
+            <li>The HEA200 stands above the floor, between the first and second floors. The HEA300 stands below the floor, between the ground floor and the first floor.</li>
+            <li>A floor 250 mm thick whose top is 2800 mm above datum.</li>
+          </ol>
+        </div></details>
+        <h3>Understanding questions</h3>
+        <p>No more facts, but explaining. Write down your answer or tell it to a colleague, and then compare it with the model answer.</p>
+        <ol>
+          <li>Explain in your own words how the load from a floor on the first floor finally ends up in the ground. Which drawings do you need to follow it?</li>
+          <li>Why is the pile toe level not the same everywhere, and who decides it?</li>
+          <li>On the first floor plan you see a part of the floor with no dashed wall below it. What does that tell you about that floor?</li>
+          <li>Why does it matter to the piling contractor whether you give the pile toe level relative to NAP or relative to datum? What can go wrong?</li>
+        </ol>
+        <details class="cu-answer"><summary>Model answers</summary><div>
+          <ol>
+            <li>The floor rests on the loadbearing walls or beams below it (dashed on the floor plan). Those stand on the floor or beams below, and so on down to the foundation beams. The foundation beams rest on the piles, and the piles carry the load via their tip and the soil along the shaft down to the bearing layer. You need the structural floor plans from top to bottom, the foundation plan and the pile plan.</li>
+            <li>The bearing sand layer is not at the same depth everywhere. The CPTs show for each location how deep it is. The structural engineer decides the pile toe level using the foundation advice, and the drafter marks the zones.</li>
+            <li>That floor has to span there by itself, from one support to the next. That determines the type and thickness of the floor, and the direction of the span arrow.</li>
+            <li>The piling contractor sets out levels relative to NAP. If you give a level relative to datum and they read it as NAP, the piles end up, for example, 1.31 m too high or too low: piles that do not carry enough, or are too long and too expensive.</li>
+          </ol>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-2">
+        <h2><span class="cu-num">Lesson 2</span> Making structural drawings</h2>
+        <p class="cu-time">About an hour · with a short test and a final assignment</p>
+        <p>Now the conventions for making a structural drawing yourself. A good drafter works with a fixed system: the same names, the same text size, labels in a fixed place. It takes no more time, but the drawing becomes calm, and a calm drawing is read well.</p>
+
+        <h3>How to go about it</h3>
+        <ol>
+          <li>You get a sketch from the structural engineer: by hand or in a program, showing schematically where which piles, beams, columns and floors go.</li>
+          <li>You use the architect's drawing as an underlay.</li>
+          <li>You first copy the grid: the framework that everything is tied to.</li>
+          <li>You draw the loadbearing elements: walls, columns, beams, steel sections and floors.</li>
+          <li>You add the labels, dimensions and level marks, and fill in the general notes.</li>
+          <li>You check the drawing against the sketch and against the rules below.</li>
+        </ol>
+
+        <h3>1. Text and status</h3>
+        <table class="cu-table">
+          <thead><tr><th>Drawing</th><th>Text size</th></tr></thead>
+          <tbody>
+            <tr><td>Scale 1:100</td><td>1.8 mm</td></tr>
+            <tr><td>Scale 1:50 and 1:20</td><td>2.5 mm</td></tr>
+          </tbody>
+        </table>
+        <ul class="cu-rules">
+          <li><strong>Text stands clear</strong>, never through a line or another element.</li>
+          <li><strong>One text size per scale</strong>, and labels neatly aligned at fixed distances.</li>
+          <li><strong>Anything not yet final, you put on HOLD</strong>, so nobody builds or orders on the basis of it.</li>
+        </ul>
+
+        <h3>2. Names of elements</h3>
+        <p>Capital letters, and no space between the section name and the size: <code>HEA100</code>, not <em>HEA 100</em>, <em>HE100A</em> or <em>hea100</em>. The abbreviations are those of the Dutch drawing standard.</p>
+        <div class="table-wrapper"><table class="cu-table">
+          <thead><tr><th>Element</th><th>Notation</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Steel</td><td>section name + size</td><td><code>HEA100</code>, <code>IPE100</code>, <code>UNP100</code>, <code>UPE80</code>, <code>K100/5</code>, <code>K120/80/5</code>, <code>B219/5</code> (tube), <code>S50x5</code> (flat strip), <code>R25</code> (round bar)</td></tr>
+            <tr><td>Camber</td><td>after the section</td><td><code>IPE500 (camber 25 mm)</code></td></tr>
+            <tr><td>Concrete column</td><td>BK</td><td><code>BK 400x400</code>, round: <code>BK Ø400</code></td></tr>
+            <tr><td>Concrete beam, cast in situ</td><td>BB</td><td><code>BB 400x600</code></td></tr>
+            <tr><td>Foundation beam</td><td>size, or BB + size</td><td><code>400x600</code>, <code>BB 400x500</code></td></tr>
+            <tr><td>Concrete beam, precast</td><td>PB</td><td><code>PB 400x600</code></td></tr>
+            <tr><td>Timber column / beam</td><td>HK / HB</td><td><code>HK 200x200</code>, <code>HB 71x196</code></td></tr>
+            <tr><td>Glulam beam</td><td>GL</td><td><code>GL 125x400</code></td></tr>
+            <tr><td>Lattice girder floor</td><td>BPV</td><td><code>BPV 240</code></td></tr>
+            <tr><td>Hollow-core slab</td><td>KPV</td><td><code>KPV 200</code>, <code>KPV 200 + topping 50</code>, insulated: <code>Geïs KPV 200 Rc 3.5</code></td></tr>
+            <tr><td>Rib-and-cassette floor, polystyrene composite floor</td><td>written in full</td><td><code>Rib-and-cassette floor</code>, <code>PS composite floor</code></td></tr>
+            <tr><td>Cast-in-situ floor</td><td>TPG</td><td><code>TPG 200</code></td></tr>
+            <tr><td>Calcium silicate / masonry</td><td>KZST / MW</td><td><code>KZST 100</code>, <code>MW 100</code></td></tr>
+            <tr><td>Concrete wall / precast concrete wall</td><td>BW / PBW</td><td><code>BW 200</code>, <code>PBW 200</code></td></tr>
+            <tr><td>Timber frame wall</td><td>with number</td><td><code>HSB-WALL 1</code></td></tr>
+            <tr><td>Upstand, pile cap</td><td>written in full</td><td><code>Upstand 200x200</code>, <code>Pile cap 200x200</code></td></tr>
+            <tr><td>Timber joist floor</td><td>joist + centres</td><td><code>HB 71x271 hoh 610</code>, <code>SLS 38x235 hoh 610</code></td></tr>
+            <tr><td>Vertical bracing</td><td>WVB</td><td><code>WVB S70/7</code></td></tr>
+            <tr><td>Sheet material</td><td>material + thickness</td><td><code>Plywood D 18 mm</code></td></tr>
+          </tbody>
+        </table></div>
+
+        <p>This is what those names look like on a real drawing (from the <a href="/en/academy/constructietekeningen/voorbeeld/">example</a>):</p>
+        <div class="cu-figs">
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-bb-400x500.png" alt="Label BB 400x500 along a foundation beam" width="450" height="270" loading="lazy"><figcaption><code>BB 400x500</code>: concrete beam 400 wide and 500 deep, here a foundation beam.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-heb140.png" alt="Label HEB140 at a steel column" width="450" height="330" loading="lazy"><figcaption><code>HEB140</code>: steel section, with a diagonal leader to the column.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-k80-5.png" alt="Label K80/5 at a hollow section column" width="450" height="330" loading="lazy"><figcaption><code>K80/5</code>: square hollow section of 80 mm, wall thickness 5 mm.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-unp240.png" alt="Label UNP240 at a facade support beam" width="450" height="330" loading="lazy"><figcaption><code>UNP240</code>: channel section, here as a facade support beam.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-bpv-280.png" alt="Label BPV 280 with span arrow and top level +2970" width="510" height="360" loading="lazy"><figcaption><code>BPV 280</code>: lattice girder floor of 280 mm, with the span arrow and the top level.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-ps-combinatievloer.png" alt="Label PS-combinatievloer (polystyrene composite floor) with span arrow and top level -125" width="570" height="360" loading="lazy"><figcaption><code>PS-combinatievloer</code> (polystyrene composite floor): system floor, written in full, with span arrow.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-clt-d-150-mm.png" alt="Label CLT D 150 mm along a span arrow" width="510" height="360" loading="lazy"><figcaption><code>CLT D 150 mm</code>: solid timber floor of 150 mm, with material and thickness.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-hk-114x114.png" alt="Label HK 114x114 at a timber column" width="450" height="330" loading="lazy"><figcaption><code>HK 114x114</code>: timber column of 114 by 114 mm.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-hb-200x200.png" alt="Label HB 200x200 at a timber beam" width="450" height="330" loading="lazy"><figcaption><code>HB 200x200</code>: timber beam of 200 by 200 mm.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/label-hsb-38x184-hoh-610.png" alt="Label HSB 38x184 hoh 610 along a timber frame wall" width="570" height="360" loading="lazy"><figcaption><code>HSB 38x184 hoh 610</code>: timber frame wall with studs of 38x184 at 610 mm centres.</figcaption></figure>
+        </div>
+        <p class="cu-note">Note: this drawing also has <em>HEB 140</em> once, with a space. That is wrong. Small inconsistencies like this make a drawing restless and hard to search.</p>
+
+        <h3>What is camber?</h3>
+        <p>A long steel beam deflects under its load. To compensate, you have it made with <strong>camber</strong>: the beam is bent slightly upwards in the factory, so that under the weight of the floor and its use it settles back to (almost) straight. You put the camber after the section: <code>IPE500 (camber 25 mm)</code>. The structural engineer calculates how much camber is needed.</p>
+        <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/schema-zeeg.svg" alt="On the left a steel beam bent 25 mm upwards beforehand; on the right the same beam under load, now straight" width="760" height="250" loading="lazy"><figcaption>Camber: bent upwards beforehand, straight under load.</figcaption></figure>
+
+        <h3>3. Structural floor plans</h3>
+        <table class="cu-table">
+          <thead><tr><th>Element</th><th>Rule</th></tr></thead>
+          <tbody>
+            <tr><td>Foundation beams</td><td>Label above or to the left, on the outside of the beam; inside only if the beam is in the middle of the building</td></tr>
+            <tr><td>Columns</td><td>Label at the top right, unless there is no room there</td></tr>
+            <tr><td>Non-loadbearing masonry</td><td>Do not draw</td></tr>
+            <tr><td>Beams under a system floor (hollow-core slab, rib-and-cassette floor)</td><td>Not dashed</td></tr>
+            <tr><td>Beams under a cast-in-situ floor</td><td>Concrete beams dashed, steel beams not</td></tr>
+            <tr><td>Steel beams at 1:100 and 1:50</td><td>Centre line</td></tr>
+            <tr><td>Steel beams at 1:20</td><td>Web as a dashed line</td></tr>
+            <tr><td>Existing situation</td><td>Hatched, with hidden edges</td></tr>
+            <tr><td>Vertical bracing</td><td>0.35 mm dashed line with text, for example <code>WVB S70/7</code></td></tr>
+          </tbody>
+        </table>
+        <div class="cu-figs">
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/regel-profiel-boven-vloer.png" alt="Steel column HEA200 with label at the top right" width="388" height="395" loading="lazy"><figcaption>A section above the floor: label at the top right.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/regel-profiel-boven-onder-vloer.png" alt="Steel column with two sections: HEA200 above the line and HEA300 below it" width="388" height="376" loading="lazy"><figcaption>A different section above and below the floor: the section above the floor above the line, the section below it below the line.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/regel-staal-hartlijn.png" alt="Steel beam as a centre line with label HEA300 bk. -250" width="436" height="122" loading="lazy"><figcaption>Steel beam at 1:50 and 1:100: centre line, with section and top level.</figcaption></figure>
+          <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/regel-staal-lijf-1-20.png" alt="Steel beam at 1:20 with the web as a dashed line" width="390" height="202" loading="lazy"><figcaption>At 1:20: the web as a dashed line.</figcaption></figure>
+        </div>
+        <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/regel-betonwanden-boven-onder-vloer.png" alt="Concrete walls: above the floor filled grey, below the floor hatched red, and both below and above the floor; column label with BK 300x300 above and BK 350x350 below; floor with dots for thickness 200 and level +2800" width="776" height="418" loading="lazy"><figcaption>Concrete walls above the floor in grey, below the floor hatched in red, and a wall that continues through, both. A column with a different size below the floor: <code>BK 300x300</code> above, <code>BK 350x350</code> below. The dots give the floor thickness and the level.</figcaption></figure>
+        <figure class="cu-figure"><img src="/shared/assets/academy/voorbeeldtekeningen/constructie/regel-systeemvloer.png" alt="System floors KPV 200 and rib-and-cassette floor with span arrow and top level -70, surrounded by foundation beams BB 350x500" width="656" height="600" loading="lazy"><figcaption>System floors: type and thickness with the top level (<code>KPV 200 bk. -70</code>) and an arrow for the span direction. The beams below are not dashed.</figcaption></figure>
+
+        <h3>4. Details</h3>
+        <ul class="cu-rules">
+          <li><strong>Scale 1:20</strong>; steel details at 1:10 if needed.</li>
+          <li><strong>Break line 700 mm</strong> from the centre of the detail.</li>
+          <li><strong>Level marks as text or label</strong> (<code>+6010 P</code>), not as a building level from the model.</li>
+          <li><strong>Non-loadbearing masonry</strong> in grey (halftone), as a filled area only in section.</li>
+          <li><strong>A label rather than loose text</strong>; the label sits next to the wall or floor, not inside it. A leader only when needed, with a dot at the end.</li>
+        </ul>
+
+        <h3>5. Making a pile plan</h3>
+        <ul class="cu-rules">
+          <li>Number the piles from top left to bottom right.</li>
+          <li>Show the CPTs, the datum level relative to NAP and the pile toe level on the pile plan. Separate zones with a different pile toe level with the line <code>16_puntniveau</code>.</li>
+          <li>Give the cut-off level for precast piles and for timber piles with a concrete extension.</li>
+          <li>If the piles are set out by hand, dimension them fully from one zero point.</li>
+          <li>In the model: piles at datum level 0 or the ground floor, on a work plane. Do not mirror or rotate them, or the pile symbol will no longer be correct.</li>
+        </ul>
+
+        <h3>6. Names of views and revisions</h3>
+        <div class="table-wrapper"><table class="cu-table">
+          <thead><tr><th>View</th><th>Rule</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Structural floor plans</td><td>Each word with a capital letter</td><td>Structure Ground Floor, Structure 1st Floor, Structure Roof, Pile Plan</td></tr>
+            <tr><td>Structural details</td><td>Storey, then sequence number; general details with X</td><td>-101, 001, 101, 201, X01</td></tr>
+            <tr><td>Architectural details</td><td>V (vertical) or H (horizontal), then sequence number</td><td>V01, H01</td></tr>
+          </tbody>
+        </table></div>
+        <p>Objects in the model follow the Dutch naming standard of your BIM program. Number revisions from low to high, and once a number is on the drawing, you never change it.</p>
+
+        <h3>Test</h3>
+        <ol>
+          <li>Write correctly: a steel beam HE 200 A, a round concrete column of 350 mm, a hollow-core slab of 260 mm with a 60 mm structural topping, and a timber joist floor of 71 x 246 mm at 600 mm centres.</li>
+          <li>How large is the text on a 1:100 floor plan, and on a 1:20 detail?</li>
+          <li>A steel beam lies under a hollow-core slab. Do you draw it dashed? And a concrete beam under a cast-in-situ floor?</li>
+          <li>Where do you put the label of a column, and that of a foundation beam at the facade?</li>
+          <li>A steel column is an HEA200 above the floor and an HEA300 below the floor. How do you show that in the label?</li>
+          <li>Where is the break line of a structural detail?</li>
+          <li>A colleague numbers the piles from bottom right to top left and only puts the pile toe levels in a separate list. What do you say?</li>
+          <li>A detail has revision B. Something changes. Which revision does it get, and may you change revision B afterwards?</li>
+        </ol>
+        <details class="cu-answer"><summary>Check your answers</summary><div>
+          <ol>
+            <li><code>HEA200</code>, <code>BK Ø350</code>, <code>KPV 260 + topping 60</code>, <code>HB 71x246 hoh 600</code>.</li>
+            <li>1.8 mm at 1:100, 2.5 mm at 1:20 (and at 1:50).</li>
+            <li>Under a system floor, not dashed. A concrete beam under a cast-in-situ floor is dashed (a steel beam there is not).</li>
+            <li>Column: top right, unless there is no room there. Foundation beam: above or to the left, on the outside of the beam.</li>
+            <li>One label with two lines: <code>HEA200</code> above the line, <code>HEA300</code> below it.</li>
+            <li>700 mm from the centre of the detail.</li>
+            <li>Number from top left to bottom right, put the pile toe level on the pile plan itself in m relative to NAP, and separate zones with a different pile toe level with the line <code>16_puntniveau</code>.</li>
+            <li>Revision C. Revision B stays as it was: once a number is on the drawing, you do not change it.</li>
+          </ol>
+        </div></details>
+        <h3>Understanding questions</h3>
+        <p>A junior structural drafter must not only know the rules, but understand why they exist. Answer these questions in your own words.</p>
+        <ol>
+          <li>Explain step by step how you make a pile plan, from the structural engineer's sketch to a drawing the piling contractor can use. What all has to be on it?</li>
+          <li>Why do you put a span arrow on a system floor? What goes wrong if the arrow points the wrong way?</li>
+          <li>Why may you not mirror or rotate a pile in the model?</li>
+          <li>Today the client wants a bigger extension, tomorrow a smaller one after all, and next week an extra window in a loadbearing wall. How do you deal with that, so that the drawing is correct and everyone knows what applies?</li>
+          <li>Why does a fixed system (labels aligned, one text size, never text through a line) make a drawing better, even though it costs you no extra time?</li>
+        </ol>
+        <details class="cu-answer"><summary>Model answers</summary><div>
+          <ol>
+            <li>Take the architect's underlay and copy the grid. Place the piles where the sketch puts them, with the right symbol for each type. Number them from top left to bottom right. Add the CPTs, the datum level relative to NAP and the pile toe level, and separate zones with a different pile toe level. Dimension the piles from one zero point if they are set out by hand. Make the pile schedule (shaft, number, length, driving level, underside of beam, cut-off level) and the pile legend, and check that the number in the pile schedule matches the plan.</li>
+            <li>A system floor spans in one direction only. The arrow tells the floor supplier and the contractor which walls or beams the floor rests on. If it points the wrong way, the floor is designed or laid wrongly and rests on something that was not designed for it.</li>
+            <li>The pile symbol says which type of pile it is. If you mirror or rotate the pile, the symbol turns with it and looks like a different type: then the drawing no longer matches the pile schedule.</li>
+            <li>Do not change anything in the structure on your own authority. Record every request and agree it with the structural engineer. Put anything not yet decided on HOLD, so nobody builds or orders on the basis of it. Only process a decision once it has been made, with a new revision and a clear description. That keeps things calm: the client can keep thinking, but the drawing only shows what applies.</li>
+            <li>On site, a reader quickly looks for one piece of information. If everything is in a fixed place in a fixed form, they find it straight away and do not misread it. A restless drawing leads to mistakes, and mistakes in the structure are expensive.</li>
+          </ol>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="eindopdracht">
+        <h2><span class="cu-num">Final assignment</span> Draw a structural drawing yourself</h2>
+        <p class="cu-time">A few hours · then you check your own work</p>
+        <p>Make the structural drawing of a detached shed. Use your own CAD or BIM program, or draw by hand.</p>
+        <h3>The building</h3>
+        <ul class="cu-rules">
+          <li><strong>Size:</strong> 6.0 × 4.0 m external dimensions, one storey, height to the top of the roof 2.80 m above datum.</li>
+          <li><strong>Datum:</strong> top of ground floor = datum level 0 = +0.60 m NAP.</li>
+          <li><strong>Piles:</strong> precast concrete piles 220 × 220, pile toe level -14.0 m NAP. One CPT at the top left corner, one at the bottom right corner.</li>
+          <li><strong>Foundation:</strong> foundation beams BB 400x500 all round, underside -800 P. Reinforcement: cage A (3Ø12 top and bottom, 2Ø8 at the sides, bgls Ø8-250).</li>
+          <li><strong>Ground floor:</strong> insulated hollow-core slab 200 mm, Rc 3.5, spanning in the short direction.</li>
+          <li><strong>Walls:</strong> loadbearing inner leaf KZST 100 (calcium silicate); outer leaf MW 100 (masonry, non-loadbearing).</li>
+          <li><strong>Door:</strong> in the long facade an opening 2.40 m wide, with a steel lintel HEA160 over the opening.</li>
+          <li><strong>Roof:</strong> flat roof with a timber joist floor HB 71x196 hoh 610 in the short direction, with plywood roof decking D 18 mm.</li>
+        </ul>
+        <h3>What you hand in</h3>
+        <ol>
+          <li>Pile plan, scale 1:50, with pile schedule and pile legend.</li>
+          <li>Foundation plan (formwork and reinforcement), scale 1:50, with the cage in section at 1:20.</li>
+          <li>Ground floor structural plan and roof structural plan, scale 1:50.</li>
+          <li>One detail at 1:20: the bearing of the hollow-core slab on the foundation beam.</li>
+          <li>General notes with the design assumptions and the abbreviations.</li>
+        </ol>
+
+        <h3>Check your work</h3>
+        <p>Go through the list and tick what is correct. If you cannot tick something, fix it before you hand in. Your browser remembers the ticks, so you can continue later.</p>
+        <div class="cu-check" data-check="constructie-eindopdracht">
+          <h4>All drawings</h4>
+          <label><input type="checkbox"> Text 2.5 mm at 1:50 and 1:20, 1.8 mm at 1:100; one text size per scale.</label>
+          <label><input type="checkbox"> No text through a line or element; labels aligned at fixed distances.</label>
+          <label><input type="checkbox"> Only loadbearing and load-applying elements drawn (no outer leaf, finishing floor or loose insulation).</label>
+          <label><input type="checkbox"> Names according to the table: <code>BB 400x500</code>, <code>Geïs KPV 200 Rc 3.5</code>, <code>KZST 100</code>, <code>HEA160</code>, <code>HB 71x196 hoh 610</code>, <code>Plywood D 18 mm</code>.</label>
+          <label><input type="checkbox"> Every sheet has a title block with drawing number, scale, date, status and revision.</label>
+          <h4>Pile plan</h4>
+          <label><input type="checkbox"> Piles numbered from top left to bottom right.</label>
+          <label><input type="checkbox"> Every pile has the right symbol; the symbol is also in the pile schedule.</label>
+          <label><input type="checkbox"> Pile toe level <code>-14,0 m NAP</code> and datum <code>+0,60 m NAP</code> are on the pile plan.</label>
+          <label><input type="checkbox"> The two CPTs are shown.</label>
+          <label><input type="checkbox"> Pile schedule with shaft, number, length, driving level, underside of beam and cut-off level; the number matches the plan.</label>
+          <label><input type="checkbox"> All piles fully dimensioned from one zero point.</label>
+          <h4>Foundation</h4>
+          <label><input type="checkbox"> Beam labels above or to the left, on the outside of the beam.</label>
+          <label><input type="checkbox"> Level marks for the underside of the beam (<code>-800 P</code>) are shown.</label>
+          <label><input type="checkbox"> Cage A in section at 1:20, with <em>use cage A unless stated otherwise</em>.</label>
+          <h4>Floor plans</h4>
+          <label><input type="checkbox"> Floor with type, thickness, top level and an arrow for the span direction.</label>
+          <label><input type="checkbox"> The lintel <code>HEA160</code> as a centre line at 1:50, with label.</label>
+          <label><input type="checkbox"> Roof joists with size and centres, and the direction of the joists.</label>
+          <label><input type="checkbox"> Non-loadbearing masonry not drawn.</label>
+          <h4>Detail</h4>
+          <label><input type="checkbox"> Scale 1:20, break line 700 mm from the centre.</label>
+          <label><input type="checkbox"> Level marks as text (<code>±0 P</code>, <code>-800 P</code>).</label>
+          <label><input type="checkbox"> Labels next to the elements, not inside them; leaders only where needed, with a dot.</label>
+          <label><input type="checkbox"> The outer leaf in grey (halftone), as a filled area.</label>
+          <p class="cu-check-score" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <p class="cu-next">Done? Look at the <a href="/en/academy/">other courses</a>, or help improve the <a href="/wiki/tekeningstandaard/">drawing standard</a> using the Feedback button at the top right.</p>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Foundation</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script>
+  (function () {
+    document.querySelectorAll('.cu-check[data-check]').forEach(function (box) {
+      var key = 'academy-' + box.dataset.check;
+      var inputs = Array.prototype.slice.call(box.querySelectorAll('input[type=checkbox]'));
+      var score = box.querySelector('.cu-check-score');
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+      inputs.forEach(function (inp, i) { inp.checked = saved.indexOf(i) !== -1; });
+      function update() {
+        var on = inputs.map(function (inp, i) { return inp.checked ? i : -1; }).filter(function (i) { return i >= 0; });
+        try { localStorage.setItem(key, JSON.stringify(on)); } catch (e) {}
+        if (score) score.textContent = on.length === inputs.length
+          ? 'All ticked: your drawing is ready to hand in.'
+          : on.length + ' of ' + inputs.length + ' items ticked.';
+      }
+      inputs.forEach(function (inp) { inp.addEventListener('change', update); });
+      update();
+    });
+  })();
+  </script>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

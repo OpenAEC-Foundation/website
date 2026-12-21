@@ -3,11 +3,48 @@
  * Houdt de voortgang bij in localStorage (alleen in deze browser), beoordeelt
  * de toetsen en maakt na de eindtoets een certificaat om te printen.
  * Er gaat niets naar een server: het certificaat is een eigen verklaring.
+ * Teksten in het Nederlands of Engels, naar <html lang>.
  */
 (function () {
   'use strict';
   var KEY = 'academy-supercloud';
   var STEPS = ['basis', 'omgeving-inrichten', 'erp-inrichten', 'hosting-en-beheer'];
+  var EN = (document.documentElement.lang || '').slice(0, 2) === 'en';
+  var L = EN ? {
+    locale: 'en-GB',
+    earlier: function (d, s, t, ok) { return 'Taken earlier on ' + d + ': ' + s + ' out of ' + t + (ok ? ' correct, passed.' : ' correct, not passed yet.'); },
+    result: function (g, t) { return g + ' out of ' + t + ' correct. '; },
+    passed: 'Passed.',
+    notPassed: function (n) { return 'Not passed yet: you need ' + n + '.'; },
+    unanswered: function (n) { return ' (' + n + (n === 1 ? ' question' : ' questions') + ' not answered.)'; },
+    allChecked: 'All ticked.',
+    checked: function (n, t) { return n + ' of ' + t + ' items ticked.'; },
+    stepPassed: 'Passed · ',
+    stepTest: 'Test: ',
+    stepTodo: 'Not done yet',
+    count: function (n, t, final) { return n + ' of the ' + t + ' parts passed' + (final ? ', final test passed.' : '.'); },
+    confirmReset: 'Clear your progress in this profile? This cannot be undone.',
+    stepNames: { 'basis': 'basics', 'omgeving-inrichten': 'setting up the environment', 'erp-inrichten': 'setting up the ERP', 'hosting-en-beheer': 'hosting and management' },
+    finalTest: 'the final test',
+    yourName: 'Your name'
+  } : {
+    locale: 'nl-NL',
+    earlier: function (d, s, t, ok) { return 'Eerder gemaakt op ' + d + ': ' + s + ' van de ' + t + (ok ? ' goed, gehaald.' : ' goed, nog niet gehaald.'); },
+    result: function (g, t) { return g + ' van de ' + t + ' goed. '; },
+    passed: 'Gehaald.',
+    notPassed: function (n) { return 'Nog niet gehaald: je hebt er ' + n + ' nodig.'; },
+    unanswered: function (n) { return ' (' + n + (n === 1 ? ' vraag' : ' vragen') + ' niet beantwoord.)'; },
+    allChecked: 'Alles afgevinkt.',
+    checked: function (n, t) { return n + ' van de ' + t + ' punten afgevinkt.'; },
+    stepPassed: 'Gehaald · ',
+    stepTest: 'Toets: ',
+    stepTodo: 'Nog niet gedaan',
+    count: function (n, t, final) { return n + ' van de ' + t + ' onderdelen gehaald' + (final ? ', eindtoets gehaald.' : '.'); },
+    confirmReset: 'Je voortgang in dit profiel wissen? Dit kan niet ongedaan worden gemaakt.',
+    stepNames: null,
+    finalTest: 'de eindtoets',
+    yourName: 'Je naam'
+  };
 
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -16,7 +53,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
   function today() {
-    return new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date().toLocaleDateString(L.locale, { day: 'numeric', month: 'long', year: 'numeric' });
   }
   function allStepsDone(state) {
     return STEPS.every(function (s) { return state[s] && state[s].passed; });
@@ -30,7 +67,7 @@
     var result = form.querySelector('.pq-result');
     var state = load();
     if (state[id] && result) {
-      result.textContent = 'Eerder gemaakt op ' + state[id].date + ': ' + state[id].score + ' van de ' + state[id].total + (state[id].passed ? ' goed, gehaald.' : ' goed, nog niet gehaald.');
+      result.textContent = L.earlier(state[id].date, state[id].score, state[id].total, state[id].passed);
       result.classList.toggle('is-pass', !!state[id].passed);
     }
 
@@ -60,9 +97,9 @@
         save(s);
       }
       if (result) {
-        result.textContent = good + ' van de ' + total + ' goed. ' +
-          (passed ? 'Gehaald.' : 'Nog niet gehaald: je hebt er ' + needed + ' nodig.') +
-          (open ? ' (' + open + (open === 1 ? ' vraag' : ' vragen') + ' niet beantwoord.)' : '');
+        result.textContent = L.result(good, total) +
+          (passed ? L.passed : L.notPassed(needed)) +
+          (open ? L.unanswered(open) : '');
         result.classList.toggle('is-pass', passed);
       }
       document.dispatchEvent(new CustomEvent('profiel:update'));
@@ -90,8 +127,8 @@
       var on = inputs.map(function (inp, i) { return inp.checked ? i : -1; }).filter(function (i) { return i >= 0; });
       try { localStorage.setItem(key, JSON.stringify(on)); } catch (e) {}
       if (score) score.textContent = on.length === inputs.length
-        ? 'Alles afgevinkt.'
-        : on.length + ' van de ' + inputs.length + ' punten afgevinkt.';
+        ? L.allChecked
+        : L.checked(on.length, inputs.length);
     }
     inputs.forEach(function (inp) { inp.addEventListener('change', update); });
     update();
@@ -105,14 +142,14 @@
       var label = el.querySelector('.pr-status');
       el.classList.toggle('is-done', !!(st && st.passed));
       if (!label) return;
-      if (st && st.passed) label.textContent = 'Gehaald · ' + st.score + '/' + st.total;
-      else if (st) label.textContent = 'Toets: ' + st.score + '/' + st.total;
-      else label.textContent = 'Nog niet gedaan';
+      if (st && st.passed) label.textContent = L.stepPassed + st.score + '/' + st.total;
+      else if (st) label.textContent = L.stepTest + st.score + '/' + st.total;
+      else label.textContent = L.stepTodo;
     });
     var count = document.querySelector('[data-route-count]');
     if (count) {
       var n = STEPS.filter(function (x) { return s[x] && s[x].passed; }).length;
-      count.textContent = n + ' van de ' + STEPS.length + ' onderdelen gehaald' + (s.eindtoets && s.eindtoets.passed ? ', eindtoets gehaald.' : '.');
+      count.textContent = L.count(n, STEPS.length, !!(s.eindtoets && s.eindtoets.passed));
     }
   }
   renderRoute();
@@ -120,7 +157,7 @@
 
   var reset = document.querySelector('[data-route-reset]');
   if (reset) reset.addEventListener('click', function () {
-    if (!window.confirm('Je voortgang in dit profiel wissen? Dit kan niet ongedaan worden gemaakt.')) return;
+    if (!window.confirm(L.confirmReset)) return;
     try { localStorage.removeItem(KEY); } catch (e) {}
     renderRoute();
     renderCert();
@@ -146,8 +183,8 @@
       var missing = STEPS.filter(function (x) { return !(s[x] && s[x].passed); });
       var list = locked.querySelector('[data-cert-missing]');
       if (list) {
-        var parts = missing.map(function (x) { return x.replace(/-/g, ' '); });
-        if (!(s.eindtoets && s.eindtoets.passed)) parts.push('de eindtoets');
+        var parts = missing.map(function (x) { return L.stepNames ? L.stepNames[x] : x.replace(/-/g, ' '); });
+        if (!(s.eindtoets && s.eindtoets.passed)) parts.push(L.finalTest);
         list.textContent = parts.join(', ');
       }
     }
@@ -163,7 +200,7 @@
     var input = box.querySelector('#pr-cert-naam');
     var name = (input && input.value.trim()) || '';
     var date = s.eindtoets ? s.eindtoets.date : today();
-    box.querySelector('[data-cert-name]').textContent = name || 'Je naam';
+    box.querySelector('[data-cert-name]').textContent = name || L.yourName;
     box.querySelector('[data-cert-date]').textContent = date;
     box.querySelector('[data-cert-score]').textContent = s.eindtoets ? s.eindtoets.score + ' / ' + s.eindtoets.total : '';
     box.querySelector('[data-cert-code]').textContent = name ? code(name, date) : '';
