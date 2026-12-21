@@ -101,9 +101,10 @@ async function home(list) {
       { href: 'cad/', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
       { href: 'api/', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
     ]),
-    group('Uitvoeren en beschrijven', [
+    group('Uitvoeren, beschrijven en rekenen', [
       { href: 'techniques/', title: 'Uitvoeringstechnieken', text: 'Hoe een bouwdeel wordt gemaakt en verwerkt, stap voor stap, met bronnen.', facts: ['2 technieken'] },
       { href: 'specifications/', title: 'Bestekparagrafen', text: 'Eigen bestekteksten per bouwdeel, met invulvelden.', facts: ['59 paragrafen', '21 bepalingen'] },
+      { href: 'norms/', title: 'Normen en formules', text: 'Formules uit de Eurocodes en de mechanica, elk met het artikel van de norm.', facts: ['137 formules'] },
     ]),
   );
   document.title = 'Library | OpenAEC';
