@@ -116,6 +116,25 @@ function explain(error, family) {
   return `${name}: vul een getal in.`;
 }
 
+/** The IFCX of one type: the header, the family node and the node of this type. */
+function codeView(item, typePath) {
+  const pre = el('pre', { class: 'code' });
+  const box = el('details', {
+    class: 'ifcx',
+    ontoggle: async () => {
+      if (!box.open || pre.textContent) return;
+      const document = await load(API + item.files.family.url);
+      // The family node lists only the chosen size among its children, to keep it short.
+      const nodes = document.data.filter((n) => n.path === item.path || n.path === typePath).map((n) => (n.path === item.path && n.children
+        ? { ...n, children: Object.fromEntries(Object.entries(n.children).filter(([, path]) => path === typePath)) }
+        : n));
+      pre.textContent = JSON.stringify({ header: document.header, imports: document.imports, data: nodes }, null, 2);
+    },
+  }, el('summary', {}, 'IFCX-code van deze maat'), pre,
+  el('p', { class: 'small' }, 'Het hele bestand, met alle maten: ', el('a', { href: API + item.files.family.url }, 'family.ifcx')));
+  return box;
+}
+
 async function component(list, id, typeId, current) {
   const item = list.families.find((f) => f.id === id);
   if (!item) {
@@ -218,6 +237,7 @@ async function component(list, id, typeId, current) {
     el('div', { class: 'details' },
       el('section', {}, el('h2', {}, 'Eigenschappen'), computed,
         area ? el('p', { class: 'small', style: 'margin-top:12px' }, `Oppervlakte en massa zijn uit de vorm berekend, met ${number(DENSITY, 0)} kg/m³.`) : null),
+      el('section', { class: 'wide' }, el('h2', {}, 'IFCX'), codeView(item, type.path)),
       el('section', {}, el('h2', {}, 'Downloaden'),
         el('ul', { class: 'files' },
           ...[['family', 'Parameters en maten'], ['2d', '2D-tekeningen (IFCCAD)'], ['3d', '3D-modellen']]
