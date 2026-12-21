@@ -8,10 +8,10 @@ import { sectionStyle } from './core/hatch.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen', sheetpiles: 'Damwanden' };
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
-const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m3': 'kg/m³', 1: '' };
+const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
 const DENSITY = 7850;
 const app = document.getElementById('app');
 

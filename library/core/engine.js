@@ -2,7 +2,7 @@
 // then nodes. Pure and dependency-free, so the build and the web page share it.
 import { evaluate } from './formula.js';
 import {
-  areaOf, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
+  areaOf, circleHollow, iShape, sheetPile, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
 } from './profiles.js';
 
 export const PARAMETRIC_VERSION = '0.1';
@@ -36,6 +36,11 @@ export const NODE_TYPES = {
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
   'circle@1': profileNode(solidCircle, 'd'),
+  // A sheet pile sketched from its catalogue sizes; the kind is U, Z, hat or straight.
+  'sheetPile@1': {
+    inputs: { kind: 'text', b: 'number', hp: 'number', tf: 'number', tw: 'number', f: 'number' },
+    run: (v) => ({ profile: sheetPile(v) }),
+  },
   // The fixed section that a type carries: regions of one material each, and loose lines.
   'typeShape@1': {
     inputs: {},

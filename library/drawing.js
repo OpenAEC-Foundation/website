@@ -1,6 +1,6 @@
 // 2D drawing as SVG: the shape, centre lines for a profile, and the overall sizes.
 import { flatten, lineworkOf } from './core/geometry.js';
-import { linesOver } from './core/hatch.js';
+import { familiesFor, linesOver } from './core/hatch.js';
 
 // Sections are drawn for a scale of 1:10; a hatch is given in millimetres on paper.
 const HATCH_SCALE = 10;
@@ -93,7 +93,7 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
       class: 'hatch',
       'clip-path': `url(#hatch-${clips})`,
       'vector-effect': 'non-scaling-stroke',
-      d: linesOver(hatch.families, bounds(group), HATCH_SCALE).map(([[x1, y1], [x2, y2]]) => `M${x1},${-y1}L${x2},${-y2}`).join(''),
+      d: linesOver(familiesFor(hatch, bounds(group), HATCH_SCALE), bounds(group)).map(([[x1, y1], [x2, y2]]) => `M${x1},${-y1}L${x2},${-y2}`).join(''),
     });
     svg.append(clip, lines);
   }
