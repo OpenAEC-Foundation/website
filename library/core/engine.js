@@ -26,6 +26,20 @@ export const NODE_TYPES = {
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
   'circle@1': profileNode(solidCircle, 'd'),
+  // The fixed section that a type carries: regions of one material each, and loose lines.
+  'typeShape@1': {
+    inputs: {},
+    run: (v, id, type) => {
+      if (!type.shape) throw new Error(`Node "${id}": this type has no shape`);
+      const bulged = (loop) => loop.map(([x, y]) => [x, y, 0]);
+      return {
+        profiles: [
+          ...type.shape.regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, loops: r.loops.map(bulged) })),
+          ...(type.shape.lines ?? []).map((line) => ({ layer: 'elevation', open: true, loops: [bulged(line)] })),
+        ],
+      };
+    },
+  },
   // A section moved to its place in a built-up section; the moved one replaces the original.
   'place@1': {
     inputs: { profile: 'port', dx: 'number', dy: 'number' },
@@ -110,6 +124,7 @@ export function readFamily(document) {
       return {
         path: n.path,
         id: type.id,
+        shape: n.attributes['openaec::library::shape'],
         status: type.status,
         name: n.attributes['openaec::label'],
         aliases: type.aliases ?? [],
@@ -197,7 +212,7 @@ function applyConstraints(family, values) {
   return { planes, hidden, look };
 }
 
-function runNodes(family, hidden, look) {
+function runNodes(family, hidden, look, type) {
   const outputs = new Map();
   const solids = [];
   const profiles = [];
@@ -234,10 +249,11 @@ function runNodes(family, hidden, look) {
         if (typeof input[name] !== 'number') fail(`input "${name}" needs a number`);
       }
     }
-    const result = skip ? null : definition.run(input, node.id);
+    const result = skip ? null : definition.run(input, node.id, type);
     outputs.set(node.id, result);
     if (result?.solids) solids.push(...result.solids);
     if (result?.profile) profiles.push({ id: node.id, loops: result.profile, area: areaOf(result.profile) });
+    for (const [i, p] of (result?.profiles ?? []).entries()) profiles.push({ id: `${node.id}-${i + 1}`, ...p, area: p.open ? 0 : areaOf(p.loops) });
   }
   return { solids, profiles: profiles.filter((p) => !replaced.has(p.id)) };
 }
@@ -249,5 +265,5 @@ export function resolve(family, typePath, overrides = {}) {
   if (!type) throw new Error(`Unknown type ${typePath}`);
   const values = resolveValues(family, type, overrides);
   const { planes, hidden, look } = applyConstraints(family, values);
-  return { type, values, planes, ...runNodes(family, hidden, look) };
+  return { type, values, planes, ...runNodes(family, hidden, look, type) };
 }

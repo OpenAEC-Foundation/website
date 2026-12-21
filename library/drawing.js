@@ -11,14 +11,14 @@ const make = (name, attributes, text) => {
 const size = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1, useGrouping: false });
 
 /** SVG path of a loop with real arcs; y points down on screen. */
-function pathOf(outline) {
+function pathOf(outline, open = false) {
   const [x0, y0] = outline[0];
-  return `M${x0},${-y0}${outline.map(([x1, y1, bulge = 0], i) => {
+  return `M${x0},${-y0}${(open ? outline.slice(0, -1) : outline).map(([x1, y1, bulge = 0], i) => {
     const [x2, y2] = outline[(i + 1) % outline.length];
     if (!bulge) return `L${x2},${-y2}`;
     const radius = Math.hypot(x2 - x1, y2 - y1) / (2 * Math.sin(2 * Math.atan(Math.abs(bulge))));
     return `A${radius},${radius} 0 ${Math.abs(bulge) > 1 ? 1 : 0} ${bulge > 0 ? 0 : 1} ${x2},${-y2}`;
-  }).join('')}Z`;
+  }).join('')}${open ? '' : 'Z'}`;
 }
 
 /** Centre of gravity of loops; holes run the other way and count negative. */
@@ -69,11 +69,11 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
     const { layer } = group[0];
     svg.append(make('path', {
       class: layer,
-      ...(fill && layer === 'section' ? { style: `fill:${fill}` } : {}),
+      ...(group[0].open ? { style: 'fill:none' } : fill && layer === 'section' ? { style: `fill:${fill}` } : {}),
       'fill-rule': 'evenodd',
       'vector-effect': 'non-scaling-stroke',
       'stroke-width': layer === 'section' ? 1.4 : 1,
-      d: group.map(({ outline }) => pathOf(outline)).join(''),
+      d: group.map(({ outline, open }) => pathOf(outline, open)).join(''),
     }));
   }
   if (!dimensions) return svg;

@@ -88,7 +88,7 @@ const rectangle = (x0, y0, x1, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x
  */
 export function lineworkOf(solids, profiles = []) {
   const lines = [
-    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: 'section', outline, group: p.id }))),
+    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}) }))),
     ...solids.filter((s) => s.kind === 'extrusion').map((s) => ({ layer: 'section', outline: s.outline })),
   ];
   const boxes = solids.filter((s) => s.kind === 'box');
