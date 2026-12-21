@@ -26,6 +26,12 @@ export const NODE_TYPES = {
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
   'circle@1': profileNode(solidCircle, 'd'),
+  // A section moved to its place in a built-up section; the moved one replaces the original.
+  'place@1': {
+    inputs: { profile: 'port', dx: 'number', dy: 'number' },
+    replaces: 'profile',
+    run: ({ profile, dx, dy }) => ({ profile: profile.map((loop) => loop.map(([x, y, bulge]) => [x + dx, y + dy, bulge])) }),
+  },
   // A free section: loops of corners, each corner an x and a y formula.
   'outline@1': { inputs: { loops: 'loops' }, run: (v) => ({ profile: outline(v.loops) }) },
   'extrude@1': {
@@ -195,6 +201,7 @@ function runNodes(family, hidden, look) {
   const outputs = new Map();
   const solids = [];
   const profiles = [];
+  const replaced = new Set();
   for (const node of family.graph.nodes) {
     const fail = (message) => { throw new Error(`Node "${node.id}": ${message}`); };
     const definition = own(NODE_TYPES, node.type) ? NODE_TYPES[node.type] : fail(`unknown type "${node.type}"`);
@@ -209,6 +216,7 @@ function runNodes(family, hidden, look) {
       if (kind === 'port') {
         const [from, port] = String(source.from).split('.');
         if (!outputs.has(from)) fail(`"${from}" must come first`);
+        if (definition.replaces === name) replaced.add(from);
         const result = outputs.get(from);
         if (result === null) { skip = true; continue; }
         if (!own(result, port)) fail(`"${from}" has no output "${port}"`);
@@ -231,7 +239,7 @@ function runNodes(family, hidden, look) {
     if (result?.solids) solids.push(...result.solids);
     if (result?.profile) profiles.push({ id: node.id, loops: result.profile, area: areaOf(result.profile) });
   }
-  return { solids, profiles };
+  return { solids, profiles: profiles.filter((p) => !replaced.has(p.id)) };
 }
 
 /** Work out one type, optionally with other values. */

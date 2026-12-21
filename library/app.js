@@ -273,6 +273,10 @@ async function component(list, id, typeId, current) {
           el('dt', {}, 'Versie'), el('dd', {}, `${family.identity.version} (proef)`),
           ...(family.identity.lod ? [el('dt', {}, 'Detailniveau'), el('dd', {}, `LOD ${family.identity.lod}`)] : []),
           el('dt', {}, 'Bron'), el('dd', {}, provenance.source),
+          ...(provenance.sources ?? []).flatMap((s) => [
+            el('dt', {}, s.use ?? 'Bron'),
+            el('dd', {}, link(s.url, s.name), `, geraadpleegd op ${new Date(`${s.consulted}T00:00:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}`),
+          ]),
           el('dt', {}, 'Licentie'), el('dd', {}, family.identity.license === 'CC-BY-4.0'
             ? link('https://creativecommons.org/licenses/by/4.0/deed.nl', 'CC BY 4.0')
             : `${family.identity.license}, wordt CC BY 4.0 na toestemming van de bijdragers`),
