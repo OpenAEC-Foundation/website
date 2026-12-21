@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Variable loads — OpenAEC Wiki</title>
+  <meta name="description" content="Explanation for starting structural engineers: variable loads to NEN-EN 1991-1-1 with the Dutch national annex. Categories of use, values for dwellings and roofs, partition walls, ψ factors, reduction over storeys and what you write in the calculation report.">
+  <link rel="canonical" href="https://open-aec.com/en/wiki/veranderlijke-belastingen/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/veranderlijke-belastingen/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/veranderlijke-belastingen/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/veranderlijke-belastingen/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Variable loads — OpenAEC Wiki">
+  <meta property="og:description" content="Explanation for starting structural engineers: variable loads to NEN-EN 1991-1-1 with the Dutch national annex. Categories of use, values for dwellings and roofs, partition walls, ψ factors, reduction over storeys and what you write in the calculation report.">
+  <meta property="og:url" content="https://open-aec.com/en/wiki/veranderlijke-belastingen/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Variable loads — OpenAEC Wiki">
+  <meta name="twitter:description" content="Explanation for starting structural engineers: variable loads to NEN-EN 1991-1-1 with the Dutch national annex. Categories of use, values for dwellings and roofs, partition walls, ψ factors, reduction over storeys and what you write in the calculation report.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/en/wiki/veranderlijke-belastingen/#webpage",
+        "url": "https://open-aec.com/en/wiki/veranderlijke-belastingen/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "en",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/en/wiki/veranderlijke-belastingen/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/en/wiki/veranderlijke-belastingen/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Variable loads",
+            "item": "https://open-aec.com/en/wiki/veranderlijke-belastingen/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/wiki/veranderlijke-belastingen/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/wiki/veranderlijke-belastingen/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · loads</p>
+      <h1>Variable <span class="accent">loads</span></h1>
+      <p class="lead">The load from the use of a building: people, furniture, goods and maintenance. How to choose the right value to NEN-EN 1991-1-1 with the Dutch national annex, what the ψ factors do and what you write in your calculation report.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Contents">
+        <strong>Contents</strong>
+        <a href="#wat">What it is</a>
+        <a href="#waarom">Why it matters</a>
+        <a href="#categorieen">Categories of use</a>
+        <a href="#qk-en-Qk">q<sub>k</sub> and Q<sub>k</sub></a>
+        <a href="#woningen">Dwellings</a>
+        <a href="#scheidingswanden">Partition walls</a>
+        <a href="#daken">Roofs (category H)</a>
+        <a href="#psi">The ψ factors</a>
+        <a href="#reductie">Several storeys</a>
+        <a href="#stappen">Step by step</a>
+        <a href="#voorbeeld">Example</a>
+        <a href="#rapport">In the report</a>
+        <a href="#fouten">Common mistakes</a>
+        <a href="#bronnen">Sources</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">This explanation belongs to the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a>, lesson 6 (loads). You can also read it on its own. Its counterpart is <a href="/en/wiki/blijvende-belastingen/">permanent loads</a>: the weight of the structure itself.</p>
+
+        <section class="wk-section" id="wat">
+          <h2>What are variable loads?</h2>
+          <p>A load is <strong>variable</strong> if it comes and goes over time, or becomes larger and smaller. The opposite is a <strong>permanent</strong> load: the self-weight of floors, walls and roofs. That is always there and hardly changes.</p>
+          <p>Variable loads come in kinds. Snow, wind and rainwater each have their own part of the Eurocode and their own wiki page. This page is about the <strong>load from use</strong>, called the <em>imposed load</em> in the standard. That is everything that comes onto a floor or roof from the use of a space:</p>
+          <ul>
+            <li>people walking, sitting or gathering there;</li>
+            <li>furniture, appliances, books and stock;</li>
+            <li>light internal walls that can be moved later;</li>
+            <li>on a roof: a maintenance worker with tools who maintains the roof.</li>
+          </ul>
+          <p>The standard for this is <strong>NEN-EN 1991-1-1</strong>, with the <strong>Dutch national annex</strong>. For many numbers, the Eurocode leaves a choice open. The national annex fixes that choice for the Netherlands. So always calculate with the values from the national annex, not with the recommended values from the European text. Through the Besluit bouwwerken leefomgeving (Bbl), the Dutch building regulations, these standards are mandatory in the Netherlands.</p>
+        </section>
+
+        <section class="wk-section" id="waarom">
+          <h2>Why it matters</h2>
+          <p>For floors, the load from use is often the largest variable load. If you choose a value that is too low, a floor may deflect too much, start to vibrate or, in the worst case, collapse. If you choose a value that is too high, everything becomes heavier and more expensive than necessary.</p>
+          <p>Moreover, a lot depends on it. The category also gives the <strong>ψ factors</strong> with which you combine the load with other loads, calculate the long-term deflection and determine the load in a fire. One choice in chapter 5 of your report therefore carries through into all calculations after it.</p>
+        </section>
+
+        <section class="wk-section" id="categorieen">
+          <h2>Categories of use</h2>
+          <p>The standard divides spaces by their use. Each category has a letter. You choose the category by the <strong>function of the space</strong>, not by the function of the whole building. An office building can have an archive, a residential building a bicycle store.</p>
+          <div class="table-scroll"><table class="wk-table">
+            <thead><tr><th>Category</th><th>Use</th><th>Examples</th></tr></thead>
+            <tbody>
+              <tr><td><strong>A</strong></td><td>Residential and domestic use</td><td>House, apartment, rooms in a hotel or care building</td></tr>
+              <tr><td><strong>B</strong></td><td>Office</td><td>Office space, consulting room</td></tr>
+              <tr><td><strong>C</strong></td><td>Assembly</td><td>Classroom, restaurant, church, sports hall, theatre. Subdivided into C1 to C5, from tables and chairs to large crowds.</td></tr>
+              <tr><td><strong>D</strong></td><td>Shopping</td><td>Shop and department store (D1 and D2)</td></tr>
+              <tr><td><strong>E</strong></td><td>Storage and industry</td><td>Warehouse, archive, library, workshop</td></tr>
+              <tr><td><strong>F and G</strong></td><td>Traffic and parking</td><td>Car park for light vehicles (F), heavier vehicles (G)</td></tr>
+              <tr><td><strong>H</strong></td><td>Roofs, not accessible</td><td>Roofs you only go onto for maintenance and repair</td></tr>
+              <tr><td><strong>I</strong></td><td>Roofs, accessible</td><td>Roof terrace or roof garden: you use the category of the use (A to G)</td></tr>
+              <tr><td><strong>K</strong></td><td>Roofs for special use</td><td>Helicopter landing pad</td></tr>
+            </tbody>
+          </table></div>
+          <p>The values per category are in the tables of chapter 6 of NEN-EN 1991-1-1 and the corresponding tables in the national annex. They increase from residential, via office, to assembly, shopping and storage. An office floor, for example, gets q<sub>k</sub> = 2.5 kN/m², against 1.75 kN/m² for a residential floor. Always look up the value for your own project in the national annex.</p>
+          <div class="wk-box">
+            <h4>In doubt between two categories?</h4>
+            <p>If a space is used in more than one way, you use the category that gives the largest load. That is also what the standard intends. An office with a meeting room for many people treats that room as an assembly space. An attic that could later become a bedroom is calculated as a residential floor, not as a lightly loaded storage attic.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="qk-en-Qk">
+          <h2>Two numbers: q<sub>k</sub> and Q<sub>k</sub></h2>
+          <p>Each category has two values. The subscript k stands for <strong>characteristic</strong>: the value before you apply a safety factor to it.</p>
+          <ul>
+            <li><strong>q<sub>k</sub></strong> in kN/m² is a <strong>uniformly distributed load</strong>. You use it for the behaviour of the whole: the moment in a beam, the force on a column, the deflection.</li>
+            <li><strong>Q<sub>k</sub></strong> in kN is a <strong>concentrated load</strong> on a small square area. You use it for local effects: can a thin board, a stair tread or one joist carry a heavy cupboard or a piano? Q<sub>k</sub> acts <strong>alone</strong>, so not at the same time as q<sub>k</sub>.</li>
+          </ul>
+          <p>So you check two cases and take the less favourable one. For a joisted floor with thin boarding, Q<sub>k</sub> often governs the boarding. For the joists themselves q<sub>k</sub> usually governs, but not always.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 270" role="img" aria-labelledby="fig-qQ-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-qQ-t">On the left a floor bay with a uniformly distributed load q_k over the whole area. On the right the same floor bay with one concentrated load Q_k on a small square, which may be placed anywhere.</title>
+              <defs>
+                <marker id="m-load" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,0 L5,10 z" fill="#D97706"/></marker>
+              </defs>
+              <text x="30" y="30" font-weight="700" fill="#36363E">q<tspan baseline-shift="sub" font-size="10">k</tspan> in kN/m²: for the whole</text>
+              <polygon points="40,190 300,190 360,140 100,140" fill="#FEF3C7" stroke="#36363E" stroke-width="2"/>
+              <g stroke="#D97706" stroke-width="2" marker-end="url(#m-load)">
+                <line x1="90" y1="70" x2="90" y2="160"/><line x1="140" y1="70" x2="140" y2="160"/><line x1="190" y1="70" x2="190" y2="160"/><line x1="240" y1="70" x2="240" y2="160"/><line x1="290" y1="70" x2="290" y2="160"/>
+              </g>
+              <line x1="90" y1="70" x2="290" y2="70" stroke="#D97706" stroke-width="2"/>
+              <text x="40" y="225" fill="#52525B" font-size="12">Everywhere at once, on the whole bay or its least favourable part.</text>
+              <text x="40" y="243" fill="#52525B" font-size="12">For moments, support reactions and deflection.</text>
+
+              <text x="420" y="30" font-weight="700" fill="#36363E">Q<tspan baseline-shift="sub" font-size="10">k</tspan> in kN: for local effects</text>
+              <polygon points="420,190 680,190 740,140 480,140" fill="#FFFFFF" stroke="#36363E" stroke-width="2"/>
+              <polygon points="585,168 605,168 612,162 592,162" fill="#D97706"/>
+              <line x1="598" y1="70" x2="598" y2="158" stroke="#D97706" stroke-width="3" marker-end="url(#m-load)"/>
+              <text x="608" y="90" fill="#B45309" font-weight="600">Q<tspan baseline-shift="sub" font-size="10">k</tspan></text>
+              <text x="620" y="178" fill="#52525B" font-size="11">small square</text>
+              <text x="420" y="225" fill="#52525B" font-size="12">One load, alone, in the least favourable place.</text>
+              <text x="420" y="243" fill="#52525B" font-size="12">For boarding, stair treads, one joist, punching.</text>
+            </svg>
+            <figcaption>q<sub>k</sub> and Q<sub>k</sub> are two separate load cases. You calculate both and take the less favourable one. The size of the square for Q<sub>k</sub> is given in the national annex.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="woningen">
+          <h2>Dwellings: floors, stairs and balconies</h2>
+          <p>For most starting structural engineers, category A is where it begins. The national annex gives three situations for dwellings:</p>
+          <div class="table-scroll"><table class="wk-table">
+            <thead><tr><th>Category A</th><th class="num">q<sub>k</sub> [kN/m²]</th><th class="num">Q<sub>k</sub> [kN]</th></tr></thead>
+            <tbody>
+              <tr><td>Floors</td><td class="num">1.75</td><td class="num">3.0</td></tr>
+              <tr><td>Stairs</td><td class="num">2.0</td><td class="num">3.0</td></tr>
+              <tr><td>Balconies</td><td class="num">2.5</td><td class="num">3.0</td></tr>
+            </tbody>
+          </table></div>
+          <p>Stairs and balconies get more than an ordinary floor. On a stair, people walk close together and carry heavy things, for example during a move. On a balcony, people sometimes stand close together, plus planters and furniture. Moreover, a balcony is often cantilevered: if it fails, there is no second path for the forces.</p>
+          <p>Watch out for <strong>communal areas</strong>. An access gallery, stairwell or corridor in an apartment building is an access route. For these, the national annex gives higher values than for the floor inside a dwelling. So do not treat an access gallery as a residential floor.</p>
+          <p>On a balcony or access gallery there is also a <strong>horizontal load</strong> on the balustrade, because people lean against it. It is in a separate clause on barriers and partition walls (section 6.4 of the standard). Do not forget it for the fixing of a railing.</p>
+        </section>
+
+        <section class="wk-section" id="scheidingswanden">
+          <h2>Light partition walls</h2>
+          <p>Light internal walls, such as metal stud or gypsum block walls, can be moved later. So at the design stage you do not know where they will go. The standard solves this with an <strong>allowance on the load from use</strong>: a uniformly distributed load that you add to q<sub>k</sub>. How large that allowance is depends on the weight of the wall per metre of wall length (NEN-EN 1991-1-1, 6.3.1.2(8)):</p>
+          <div class="table-scroll"><table class="wk-table">
+            <thead><tr><th>Self-weight of wall</th><th class="num">Allowance q<sub>k</sub> [kN/m²]</th></tr></thead>
+            <tbody>
+              <tr><td>up to and including 1.0 kN/m of wall length</td><td class="num">0.5</td></tr>
+              <tr><td>more than 1.0 up to and including 2.0 kN/m</td><td class="num">0.8</td></tr>
+              <tr><td>more than 2.0 up to and including 3.0 kN/m</td><td class="num">1.2</td></tr>
+            </tbody>
+          </table></div>
+          <p>Work out the weight per metre of wall: weight per m² of wall times the height. A metal stud wall with two layers of plasterboard on each side weighs about 0.5 kN/m². At a height of 2.6 m that is 1.3 kN/m. That falls in the middle class: 0.8 kN/m². This is why calculation reports for dwellings often show <strong>1.75 + 0.8 = 2.55 kN/m²</strong>.</p>
+          <p>Two conditions:</p>
+          <ul>
+            <li>The floor must be able to <strong>distribute the load laterally</strong>. A concrete floor or a joisted floor with stiff boarding can do that. A loose plank on two joists cannot.</li>
+            <li>Heavier walls, such as calcium silicate or masonry, are not covered. You calculate those as a permanent load in their actual position. See <a href="/en/wiki/blijvende-belastingen/">permanent loads</a>.</li>
+          </ul>
+          <p>On a roof that carries no internal walls, this allowance does not apply.</p>
+        </section>
+
+        <section class="wk-section" id="daken">
+          <h2>Roofs: category H</h2>
+          <p>A roof you only go onto for maintenance and repair falls in category H. The load represents a maintenance worker with their tools and materials. The national annex links the value to the <strong>roof pitch</strong> α:</p>
+          <ul>
+            <li>pitch less than 15°: q<sub>k</sub> = 1.0 kN/m²;</li>
+            <li>pitch from 15° to 20°: q<sub>k</sub> decreases linearly from 1.0 to 0;</li>
+            <li>pitch of 20° and more: q<sub>k</sub> = 0.</li>
+          </ul>
+          <p>The uniform load acts on an area of up to <strong>10 m²</strong>, in the least favourable place. So it is not a load on the whole roof at once. In addition there is a <strong>point load</strong> Q<sub>k</sub> of <strong>1.5 kN</strong> on a square of 0.1 × 0.1 m. It often governs for thin roof panels and the boarding, and it can also govern for a single roof joist.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 290" role="img" aria-labelledby="fig-H-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-H-t">Graph of the uniform load on a category H roof against the roof pitch. Up to 15 degrees 1.0 kN per square metre, between 15 and 20 degrees decreasing linearly to zero, from 20 degrees zero.</title>
+              <line x1="90" y1="230" x2="700" y2="230" stroke="#36363E" stroke-width="1.5"/>
+              <line x1="90" y1="230" x2="90" y2="40" stroke="#36363E" stroke-width="1.5"/>
+              <g stroke="rgba(42,42,50,0.12)" stroke-width="1">
+                <line x1="90" y1="80" x2="700" y2="80"/><line x1="90" y1="155" x2="700" y2="155"/>
+              </g>
+              <text x="80" y="234" text-anchor="end" fill="#52525B">0</text>
+              <text x="80" y="159" text-anchor="end" fill="#52525B">0.5</text>
+              <text x="80" y="84" text-anchor="end" fill="#52525B">1.0</text>
+              <text x="40" y="40" fill="#36363E" font-weight="600">q<tspan baseline-shift="sub" font-size="10">k</tspan> [kN/m²]</text>
+              <!-- x: 0..45 degrees over 90..690 -> 13.33 px/degree -->
+              <text x="90" y="250" text-anchor="middle" fill="#52525B">0°</text>
+              <text x="290" y="250" text-anchor="middle" fill="#52525B">15°</text>
+              <text x="357" y="250" text-anchor="middle" fill="#52525B">20°</text>
+              <text x="490" y="250" text-anchor="middle" fill="#52525B">30°</text>
+              <text x="690" y="250" text-anchor="middle" fill="#52525B">45°</text>
+              <text x="700" y="275" text-anchor="end" fill="#36363E" font-weight="600">roof pitch α</text>
+              <polyline points="90,80 290,80 357,230 690,230" fill="none" stroke="#D97706" stroke-width="4" stroke-linejoin="round"/>
+              <line x1="290" y1="80" x2="290" y2="230" stroke="#A1A1AA" stroke-dasharray="4 4"/>
+              <line x1="357" y1="80" x2="357" y2="230" stroke="#A1A1AA" stroke-dasharray="4 4"/>
+              <text x="110" y="70" fill="#B45309" font-size="12">flat and low-pitched roof: 1.0</text>
+              <text x="300" y="120" fill="#B45309" font-size="12">transition</text>
+              <text x="420" y="218" fill="#B45309" font-size="12">steep roof: 0 (but Q<tspan baseline-shift="sub" font-size="9">k</tspan> for local check)</text>
+            </svg>
+            <figcaption>The uniform load for category H depends on the roof pitch. Nobody walks around freely on a steep roof, so q<sub>k</sub> does not apply there.</figcaption>
+          </figure>
+          <div class="wk-box">
+            <h4>Why 1.0 kN/m² and no snow on top?</h4>
+            <p>A maintenance worker does not go onto the roof when there is a layer of snow or a storm. So you do not have to combine the category H roof load with snow or wind (NEN-EN 1991-1-1, 3.3.2(1)). You calculate the roof load and the snow each as the leading load, and take the less favourable. On a flat roof in the Netherlands, 1.0 kN/m² is usually more than the snow load of 0.56 kN/m², except where snow drifts, such as against a higher facade.</p>
+          </div>
+          <p>If a roof <strong>is used</strong>, as a roof terrace, roof garden or escape route, it is no longer category H. Then you use the category of the use, for example A for a roof terrace of a dwelling, plus the weight of tiles, soil and planting as a permanent load.</p>
+          <div class="wk-box wk-warn">
+            <h4>Check the point load in your own annex</h4>
+            <p>For the point load on a category H roof, you will find both 1.5 kN and 2.0 kN in calculation reports. Some clients prescribe a higher value themselves, and the example report of the course also uses 2.0 kN. A higher value is always safe. Check the version of the national annex you are working with, and write down which value you use and why.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="psi">
+          <h2>The ψ factors: how much is there at the same time?</h2>
+          <p>It is unlikely that all loads reach their maximum at the same time. A full meeting room during a heavy storm with a layer of snow on the roof: that almost never happens. The <strong>ψ factors</strong> (pronounced: psi) say what part of a load you include in a given situation. They are in NEN-EN 1990, annex A1, table A1.1, with the Dutch values in the national annex.</p>
+          <div class="wk-grid">
+            <div class="wk-box">
+              <h4>ψ<sub>0</sub> · combination value</h4>
+              <p>The part you include when the load <strong>accompanies</strong> another, leading load. For strength (ultimate limit state) and the characteristic deflection.</p>
+            </div>
+            <div class="wk-box">
+              <h4>ψ<sub>1</sub> · frequent value</h4>
+              <p>The part that is there <strong>often</strong>. For the load in a fire and for some serviceability checks, such as crack width and vibrations.</p>
+            </div>
+            <div class="wk-box">
+              <h4>ψ<sub>2</sub> · quasi-permanent value</h4>
+              <p>The part that is there <strong>almost always</strong>. For long-term effects: creep of concrete and timber, and the long-term deflection.</p>
+            </div>
+            <div class="wk-box">
+              <h4>Leading</h4>
+              <p>The load you build the case around is included <strong>in full</strong>. You try each variable load once as the leading load.</p>
+            </div>
+          </div>
+          <p>Some values from the Dutch annex that you will often need:</p>
+          <div class="table-scroll"><table class="wk-table">
+            <thead><tr><th>Load</th><th class="num">ψ<sub>0</sub></th><th class="num">ψ<sub>1</sub></th><th class="num">ψ<sub>2</sub></th></tr></thead>
+            <tbody>
+              <tr><td>Category A, residential</td><td class="num">0.4</td><td class="num">0.5</td><td class="num">0.3</td></tr>
+              <tr><td>Category B, office</td><td class="num">0.5</td><td class="num">0.5</td><td class="num">0.3</td></tr>
+              <tr><td>Category E, storage</td><td class="num">1.0</td><td class="num">0.9</td><td class="num">0.8</td></tr>
+              <tr><td>Category H, roofs</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+              <tr><td>Snow</td><td class="num">0</td><td class="num">0.2</td><td class="num">0</td></tr>
+              <tr><td>Wind</td><td class="num">0</td><td class="num">0.2</td><td class="num">0</td></tr>
+            </tbody>
+          </table></div>
+          <p>What does this tell you?</p>
+          <ul>
+            <li><strong>Storage</strong> has ψ factors close to 1: a full rack stays full. There you almost always calculate with the full load.</li>
+            <li><strong>Residential</strong> has ψ<sub>2</sub> = 0.3: in the long term, on average only a small part of the 1.75 kN/m² is on the floor. For the creep of a timber joisted floor you therefore include 0.3 × q<sub>k</sub>.</li>
+            <li><strong>Category H roofs</strong> have 0 everywhere. The maintenance worker is only there when they are the leading load. They never accompany snow or wind, and they cause no creep.</li>
+            <li>The Netherlands sets ψ<sub>0</sub> for <strong>snow and wind</strong> to 0. In the combinations they therefore only appear as the leading load.</li>
+          </ul>
+          <p>This is how you use them in the combinations for strength (ultimate limit state, equations 6.10a and 6.10b with the Dutch factors):</p>
+          <ul>
+            <li><strong>6.10a</strong>: the permanent load with the high factor, and <em>all</em> variable loads with their ψ<sub>0</sub> part.</li>
+            <li><strong>6.10b</strong>: the permanent load with a lower factor, <em>one</em> variable load in full (the leading one), the others with their ψ<sub>0</sub> part.</li>
+          </ul>
+          <p>The load factors themselves depend on the consequence class. In consequence class CC1, in 6.10b they are 1.08 for the permanent load and 1.35 for the variable load. See <a href="/en/wiki/gevolgklasse-en-betrouwbaarheid/">consequence class and reliability</a>.</p>
+        </section>
+
+        <section class="wk-section" id="reductie">
+          <h2>Reduction for several storeys</h2>
+          <p>A column or wall at the bottom of a block of flats carries the floors of all the storeys above it. The chance that all those floors carry their full load from use at the same time is small. The standard therefore lets you reduce the load from use on columns and walls by a factor <strong>α<sub>n</sub></strong> (NEN-EN 1991-1-1, 6.3.1.2(11)). This applies to categories A to D, for floors of the same category:</p>
+          <p class="wk-quote">α<sub>n</sub> = (2 + (n − 2) · ψ<sub>0</sub>) / n</p>
+          <p>Here n is the number of storeys above the element (more than 2) and ψ<sub>0</sub> the combination factor of the category. The idea behind it is simple: <strong>two floors fully loaded, the rest with ψ<sub>0</sub></strong>. That is also how the Dutch annex puts it: if there are more than two floors and the load from use is leading, you take the two floors with the largest effect in full and the others with ψ<sub>0</sub>.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 300" role="img" aria-labelledby="fig-an-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-an-t">Section through a building with four floors above a wall. Two floors are fully loaded, two floors with 0.4 times the load. Together this gives a factor of 0.70 on the total load.</title>
+              <defs>
+                <marker id="m-an" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,0 L5,10 z" fill="#D97706"/></marker>
+              </defs>
+              <line x1="60" y1="270" x2="420" y2="270" stroke="#36363E" stroke-width="2"/>
+              <rect x="230" y="60" width="14" height="210" fill="#A1A1AA" stroke="#36363E"/>
+              <g fill="#36363E">
+                <rect x="80" y="216" width="320" height="8"/><rect x="80" y="166" width="320" height="8"/><rect x="80" y="116" width="320" height="8"/><rect x="80" y="66" width="320" height="8"/>
+              </g>
+              <g stroke="#D97706" stroke-width="2" marker-end="url(#m-an)">
+                <line x1="110" y1="190" x2="110" y2="212"/><line x1="160" y1="190" x2="160" y2="212"/><line x1="310" y1="190" x2="310" y2="212"/><line x1="360" y1="190" x2="360" y2="212"/>
+                <line x1="110" y1="140" x2="110" y2="162"/><line x1="160" y1="140" x2="160" y2="162"/><line x1="310" y1="140" x2="310" y2="162"/><line x1="360" y1="140" x2="360" y2="162"/>
+              </g>
+              <g stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2">
+                <line x1="110" y1="100" x2="110" y2="112"/><line x1="160" y1="100" x2="160" y2="112"/><line x1="310" y1="100" x2="310" y2="112"/><line x1="360" y1="100" x2="360" y2="112"/>
+                <line x1="110" y1="50" x2="110" y2="62"/><line x1="160" y1="50" x2="160" y2="62"/><line x1="310" y1="50" x2="310" y2="62"/><line x1="360" y1="50" x2="360" y2="62"/>
+              </g>
+              <text x="250" y="292" text-anchor="middle" fill="#52525B" font-size="12">wall or column being checked</text>
+              <text x="440" y="74" fill="#52525B">floor 4: ψ<tspan baseline-shift="sub" font-size="9">0</tspan> · q<tspan baseline-shift="sub" font-size="9">k</tspan> = 0.4 q<tspan baseline-shift="sub" font-size="9">k</tspan></text>
+              <text x="440" y="124" fill="#52525B">floor 3: ψ<tspan baseline-shift="sub" font-size="9">0</tspan> · q<tspan baseline-shift="sub" font-size="9">k</tspan> = 0.4 q<tspan baseline-shift="sub" font-size="9">k</tspan></text>
+              <text x="440" y="174" fill="#B45309" font-weight="600">floor 2: in full, 1.0 q<tspan baseline-shift="sub" font-size="9">k</tspan></text>
+              <text x="440" y="224" fill="#B45309" font-weight="600">floor 1: in full, 1.0 q<tspan baseline-shift="sub" font-size="9">k</tspan></text>
+              <text x="440" y="262" fill="#36363E" font-weight="700">α<tspan baseline-shift="sub" font-size="9">n</tspan> = (2 + 2 × 0.4) / 4 = 0.70</text>
+            </svg>
+            <figcaption>Four residential floors above a wall: two in full, two with ψ<sub>0</sub> = 0.4. On average you take 70% of the full load from use.</figcaption>
+          </figure>
+          <p>Three rules to remember:</p>
+          <ul>
+            <li>With <strong>two storeys or fewer</strong> there is no reduction. For a single-family house with a first floor and an attic, α<sub>n</sub> therefore gains nothing.</li>
+            <li>Do <strong>not</strong> use α<sub>n</sub> <strong>at the same time</strong> as ψ<sub>0</sub> on the same load from use. If the load from use is an accompanying load, you choose one of the two (NEN-EN 1991-1-1, 3.3.2(2)).</li>
+            <li>The reduction is for columns and walls. For the floor itself and the beam directly under it, you use the full q<sub>k</sub>.</li>
+          </ul>
+          <p>The standard also has a reduction for a large loaded area, α<sub>A</sub>, for beams that carry a large floor bay (6.3.1.2(10)). The national annex may give its own method for this. Check in your annex whether and how you may apply it before you use it. In housing you usually do not: the gain is small.</p>
+        </section>
+
+        <section class="wk-section" id="stappen">
+          <h2>Step by step</h2>
+          <ol>
+            <li><strong>Make a list of all floors and roofs</strong> in your project, including those of the existing building you connect to.</li>
+            <li><strong>Determine the use of each space</strong> from the architect's drawings: living room, bathroom, storeroom, access gallery, flat roof, roof terrace. If in doubt, ask.</li>
+            <li><strong>Choose the category</strong>, and for a roof the pitch. If there is more than one use, take the heaviest.</li>
+            <li><strong>Look up q<sub>k</sub> and Q<sub>k</sub></strong> in the national annex to NEN-EN 1991-1-1.</li>
+            <li><strong>Add the allowance for light partition walls</strong> if the floor can carry movable internal walls.</li>
+            <li><strong>Look up ψ<sub>0</sub>, ψ<sub>1</sub> and ψ<sub>2</sub></strong> in the national annex to NEN-EN 1990.</li>
+            <li><strong>Consider whether α<sub>n</sub> makes sense</strong> for columns and walls below more than two storeys.</li>
+            <li><strong>Record it</strong> in chapter 5 of the report, with the source. After that, use only these values in the calculations.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Worked example: the extension</h2>
+          <p>The example project from the course: a single-storey extension at the back of a terraced house from 1994. The extension is 3.0 m deep and 5.4 m wide. The roof is flat, with timber joists <code>71x221 hoh 610</code> (71 × 221 mm at 610 mm centres) in C24 and a span of 3.0 m.</p>
+
+          <h3>The roof of the extension</h3>
+          <ul>
+            <li>Use: flat roof, for maintenance only. Pitch less than 15°. <strong>Category H.</strong></li>
+            <li>q<sub>k</sub> = 1.0 kN/m², Q<sub>k</sub> = 1.5 kN on 0.1 × 0.1 m.</li>
+            <li>ψ<sub>0</sub> = ψ<sub>1</sub> = ψ<sub>2</sub> = 0.</li>
+            <li>No allowance for partition walls: the roof carries no internal walls.</li>
+          </ul>
+          <p>Per joist, with a centre-to-centre spacing of 0.61 m:</p>
+          <ul>
+            <li>Uniform: q = 1.0 × 0.61 = <strong>0.61 kN/m</strong>.</li>
+            <li>Permanent, from the roof build-up: 0.45 kN/m² in the example report (see <a href="/en/wiki/blijvende-belastingen/#voorbeeld">permanent loads</a>): g = 0.45 × 0.61 = <strong>0.27 kN/m</strong>.</li>
+          </ul>
+          <p>Design values in consequence class CC1:</p>
+          <div class="table-scroll"><table class="wk-table">
+            <thead><tr><th>Case</th><th>Calculation</th><th class="num">Result</th></tr></thead>
+            <tbody>
+              <tr><td>6.10a</td><td>1.22 × 0.27 + 1.35 × 0 × 0.61</td><td class="num">0.33 kN/m</td></tr>
+              <tr><td>6.10b, q<sub>k</sub> leading</td><td>1.08 × 0.27 + 1.35 × 0.61</td><td class="num">1.12 kN/m</td></tr>
+              <tr><td>Moment from q</td><td>1.12 × 3.0² / 8</td><td class="num">1.26 kNm</td></tr>
+              <tr><td>Moment from Q<sub>k</sub> at midspan</td><td>1.08 × 0.27 × 3.0² / 8 + 1.35 × 1.5 × 3.0 / 4</td><td class="num">1.85 kNm</td></tr>
+            </tbody>
+          </table></div>
+          <p>Look at the last row. If you assume that one joist takes the whole point load, Q<sub>k</sub> gives a larger moment here than q<sub>k</sub>. In reality the roof boarding spreads the load over more joists, but you then have to justify that. That is why you always check both. The check of the joist (lesson 7 of the course) shows that the joisted roof passes comfortably.</p>
+          <p>For the long-term deflection the roof load does not count, because ψ<sub>2</sub> = 0. Only the self-weight creeps.</p>
+          <p>Watch the joist ends against the house: there the <a href="/en/wiki/sneeuwbelasting/">snow drift</a> gives 1.61 kN/m², more than q<sub>k</sub>. In the example report the point load governs the strength (UC 0.25) and the snow drift governs the deflection (UC 0.18).</p>
+
+          <h3>The floor of the existing house</h3>
+          <p>The upper floor of the house is a hollow-core slab floor. If you want to include that floor, for example because you change a wall that supports it, it is category A: q<sub>k</sub> = 1.75 + 0.8 = <strong>2.55 kN/m²</strong> with light partition walls, Q<sub>k</sub> = 3.0 kN, and ψ<sub>0</sub> = 0.4, ψ<sub>1</sub> = 0.5, ψ<sub>2</sub> = 0.3.</p>
+          <p>For the new steel beam in the rear facade, that floor is not needed. The hollow-core slabs span from party wall to party wall, parallel to the facade. So they do not bear on the beam. You get that from the archive drawing; see <a href="/en/wiki/verticale-belastingafdracht/">vertical load path</a>.</p>
+
+          <h3>Reduction over storeys</h3>
+          <p>The house has two floors above the ground floor: the first floor and the attic floor. Two or fewer, so α<sub>n</sub> = 1.0. Here the reduction gains nothing.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>What do you write in the report?</h2>
+          <p>In chapter 5 of the report you list the variable loads once, with their source. For each floor and roof you state the category, q<sub>k</sub>, Q<sub>k</sub>, any allowance and the ψ factors. The calculations in chapter 6 refer to it.</p>
+          <div class="wk-box">
+            <h4>Example text</h4>
+            <p class="wk-quote">5.4 Other variable loads<br>The imposed loads have been determined in accordance with NEN-EN 1991-1-1 with the Dutch national annex. The ψ factors follow from NEN-EN 1990, table A1.1, with the national annex.<br>Extension roof: category H, not accessible, pitch less than 15°. q<sub>k</sub> = 1.0 kN/m² on an area of up to 10 m²; Q<sub>k</sub> = 1.5 kN on 0.1 × 0.1 m, not simultaneous with q<sub>k</sub>. The roof load is not combined with snow or wind.<br>Upper floor of existing house: category A, floors. q<sub>k</sub> = 1.75 kN/m² plus 0.8 kN/m² for movable partition walls, total 2.55 kN/m²; Q<sub>k</sub> = 3.0 kN.</p>
+          </div>
+          <div class="table-scroll"><table class="wk-table">
+            <thead><tr><th>Element</th><th>Category</th><th class="num">q<sub>k</sub> [kN/m²]</th><th class="num">Q<sub>k</sub> [kN]</th><th class="num">ψ<sub>0</sub></th><th class="num">ψ<sub>1</sub></th><th class="num">ψ<sub>2</sub></th></tr></thead>
+            <tbody>
+              <tr><td>Extension roof</td><td>H, &lt; 15°</td><td class="num">1.0</td><td class="num">1.5</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+              <tr><td>Upper floor of house</td><td>A, floor + partition walls</td><td class="num">1.75 + 0.8</td><td class="num">3.0</td><td class="num">0.4</td><td class="num">0.5</td><td class="num">0.3</td></tr>
+            </tbody>
+          </table></div>
+          <p>If you deliberately depart from the table, for example because the client wants a higher load for an archive cabinet or a heavy wall of books, write that down with the reason. A value without a source is a question mark for a reviewer.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Common mistakes</h2>
+          <ul>
+            <li><strong>Using the European value instead of the Dutch one.</strong> The European text often gives a range or a recommended value. In the Netherlands the national annex applies, including for the ψ factors.</li>
+            <li><strong>Taking the category of the building instead of that of the space.</strong> An access gallery, archive or plant room in a residential building is not a residential floor.</li>
+            <li><strong>Forgetting Q<sub>k</sub>.</strong> Thin boarding, a stair tread or a single joist can fail under the point load while easily carrying the distributed load.</li>
+            <li><strong>Adding q<sub>k</sub> and Q<sub>k</sub> together.</strong> They are two separate cases.</li>
+            <li><strong>Forgetting the allowance for partition walls</strong>, or applying it to heavy masonry walls. You calculate those as a permanent load in their position.</li>
+            <li><strong>Adding roof load and snow together.</strong> For category H you do not have to. Calculate each as the leading load.</li>
+            <li><strong>Treating a roof terrace as category H.</strong> A roof that people go onto gets the load of its use.</li>
+            <li><strong>Applying α<sub>n</sub> and ψ<sub>0</sub> at the same time</strong>, or using α<sub>n</sub> for two storeys or fewer.</li>
+            <li><strong>The load cannot be traced in the report.</strong> A number that turns up in chapter 6 without a source in chapter 5 costs the reviewer time and you a question.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Sources and further reading</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN 1991-1-1, Eurocode 1, actions on structures, part 1-1: densities, self-weight and imposed loads for buildings. Chapter 6 and clauses 3.3.2, 6.3.1.2(8), (10) and (11).</li>
+            <li>The Dutch national annex to NEN-EN 1991-1-1: the values of q<sub>k</sub> and Q<sub>k</sub> per category, the roof load and the rule for several storeys.</li>
+            <li>NEN-EN 1990, Eurocode 0, basis of structural design, annex A1 with the national annex: the ψ factors (table A1.1) and the load combinations.</li>
+            <li>Besluit bouwwerken leefomgeving (Bbl): the legal basis for the use of the Eurocodes in the Netherlands.</li>
+            <li><a href="/en/wiki/blijvende-belastingen/">Permanent loads</a>: the self-weight of roofs, floors and walls per build-up.</li>
+            <li><a href="/en/wiki/gevolgklasse-en-betrouwbaarheid/">Consequence class and reliability</a>: where the load factors 1.08 and 1.35 come from.</li>
+            <li><a href="/en/academy/rekenrapport/">Course Making a structural calculation report</a>, lessons 6 and 7.</li>
+          </ul>
+          <p class="wk-disclaimer">This page explains; it does not replace the standard. Check the values in the version of the standard and the national annex that applies to your project.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Foundation</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

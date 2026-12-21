@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursus een constructief rekenrapport maken — OpenAEC Academy</title>
+  <meta name="description" content="Gratis cursus in zeven lessen voor startende constructeurs: van voorblad en inleiding tot uitgangspunten, belastingen en berekeningen, met één voorbeeldproject, een toets en een eindopdracht.">
+  <link rel="canonical" href="https://open-aec.com/academy/rekenrapport/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/rekenrapport/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/rekenrapport/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/rekenrapport/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Cursus een constructief rekenrapport maken — OpenAEC Academy">
+  <meta property="og:description" content="Gratis cursus in zeven lessen voor startende constructeurs: van voorblad en inleiding tot uitgangspunten, belastingen en berekeningen, met één voorbeeldproject, een toets en een eindopdracht.">
+  <meta property="og:url" content="https://open-aec.com/academy/rekenrapport/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cursus een constructief rekenrapport maken — OpenAEC Academy">
+  <meta name="twitter:description" content="Gratis cursus in zeven lessen voor startende constructeurs: van voorblad en inleiding tot uitgangspunten, belastingen en berekeningen, met één voorbeeldproject, een toets en een eindopdracht.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .cu-wrap { max-width: 860px; margin: 0 auto; }
+    .cu-wrap p, .cu-wrap li { color: var(--text-on-light); line-height: 1.65; }
+    .cu-wrap a { color: #B45309; font-weight: 600; }
+    .cu-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-6) 0 var(--sp-6); }
+    .cu-intro div { border-top: 3px solid var(--amber); padding-top: var(--sp-3); }
+    .cu-intro strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin-bottom: 4px; }
+    .cu-download { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0 0 var(--sp-3); }
+    .cu-download a { display: block; border: 1px solid rgba(217,119,6,0.35); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-3) var(--sp-4); text-decoration: none; }
+    .cu-download a span { display: block; font-family: var(--font-code); font-size: 0.72rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-on-light); margin-top: 2px; }
+    .cu-download-note { font-size: 0.9rem; margin: 0 0 var(--sp-10); }
+    .cu-toc { columns: 2; column-gap: var(--sp-6); margin: 0 0 var(--sp-8); padding-left: 1.2rem; }
+    .cu-toc li { break-inside: avoid; }
+    .cu-lesson { position: relative; background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-lg); padding: var(--sp-6) var(--sp-6) var(--sp-5); margin-bottom: var(--sp-5); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); scroll-margin-top: 96px; }
+    .cu-lesson h2 { font-size: 1.3rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); display: flex; gap: var(--sp-3); align-items: baseline; }
+    .cu-num { font-family: var(--font-code); font-size: 0.85rem; color: #B45309; }
+    .cu-lesson h3 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: var(--sp-5) 0 var(--sp-1); }
+    .cu-lesson h4 { font-family: var(--font-heading); font-size: 0.95rem; color: var(--deep-forge); margin: var(--sp-3) 0 var(--sp-1); }
+    .cu-lesson ul, .cu-lesson ol { padding-left: 1.2rem; margin: 0; }
+    .cu-lesson li::marker { color: var(--amber); }
+    .cu-answer { margin-top: var(--sp-4); border: 1px solid rgba(217,119,6,0.3); border-radius: var(--radius-md); background: rgba(217,119,6,0.05); }
+    .cu-answer summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--deep-forge); }
+    .cu-answer > div { padding: 0 14px 12px; }
+    .cu-rules { display: grid; gap: var(--sp-2); }
+    .cu-rules strong { color: var(--deep-forge); }
+    .cu-figure { margin: var(--sp-3) 0 0; }
+    .cu-figure svg { display: block; width: 100%; height: auto; border: 1px solid rgba(42,42,50,0.15); border-radius: var(--radius-md); background: #FFFFFF; }
+    .cu-figure figcaption { font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); }
+    .cu-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: var(--sp-2) 0 var(--sp-3); }
+    .cu-table th { text-align: left; font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; border-bottom: 2px solid rgba(217,119,6,0.35); padding: 6px 8px; }
+    .cu-table td { border-bottom: 1px solid rgba(42,42,50,0.08); padding: 6px 8px; vertical-align: top; color: var(--text-on-light); }
+    .cu-table td.num { text-align: right; white-space: nowrap; font-family: var(--font-code); font-size: 0.85rem; }
+    .cu-lesson code { font-family: var(--font-code); font-size: 0.85em; color: var(--deep-forge); background: rgba(217,119,6,0.08); padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+    .cu-time { font-family: var(--font-code); font-size: 0.78rem; color: #B45309; margin: -6px 0 var(--sp-3); }
+    .cu-example { border: 1px solid rgba(42,42,50,0.15); border-left: 4px solid var(--amber); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-4) var(--sp-5); margin: var(--sp-2) 0 var(--sp-3); }
+    .cu-example .cu-ex-label { font-family: var(--font-code); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .cu-example h5 { font-family: var(--font-heading); font-size: 1rem; color: var(--deep-forge); margin: var(--sp-3) 0 var(--sp-1); }
+    .cu-example h5:first-of-type { margin-top: 0; }
+    .cu-example p { margin: 0 0 var(--sp-2); }
+    .cu-example ul { margin: 0 0 var(--sp-2); }
+    .cu-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-2) 0 var(--sp-2); }
+    .cu-tool { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-3) var(--sp-4); }
+    .cu-tool h4 { margin-top: 0; }
+    .cu-tool p, .cu-tool li { font-size: 0.92rem; }
+    .cu-tool p:last-child { margin-bottom: 0; }
+    .cu-note { border-left: 3px solid var(--amber); padding-left: var(--sp-3); }
+    .cu-deeper { font-size: 0.92rem; background: rgba(217,119,6,0.06); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-3); }
+    .cu-check { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #fff; padding: var(--sp-4); }
+    .cu-check h4 { font-family: var(--font-heading); font-size: 0.95rem; color: var(--deep-forge); margin: var(--sp-4) 0 var(--sp-2); }
+    .cu-check h4:first-child { margin-top: 0; }
+    .cu-check label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 4px 0; color: var(--text-on-light); line-height: 1.5; cursor: pointer; }
+    .cu-check input { margin-top: 4px; accent-color: var(--amber); width: 16px; height: 16px; }
+    .cu-check-score { font-weight: 600; color: var(--deep-forge); margin: var(--sp-3) 0 0; }
+    .ck { margin-top: var(--sp-4); padding: var(--sp-4) var(--sp-5); border: 2px solid var(--amber); border-radius: var(--radius-md); background: #fff; }
+    .ck-intro { font-size: 0.92rem; margin-top: 0; }
+    .ck-q { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #fff; padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-3); }
+    .ck-q legend { font-weight: 600; color: var(--deep-forge); padding: 0 4px; line-height: 1.5; }
+    .ck-q label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 3px 0; line-height: 1.5; cursor: pointer; color: var(--text-on-light); }
+    .ck-q input { margin-top: 4px; accent-color: var(--amber); width: 16px; height: 16px; }
+    .ck-q.is-right { border-color: rgba(22,163,74,0.5); background: rgba(22,163,74,0.04); }
+    .ck-q.is-wrong { border-color: rgba(220,38,38,0.45); background: rgba(220,38,38,0.04); }
+    .ck-q label.is-answer { font-weight: 600; color: var(--deep-forge); }
+    .ck-uitleg { margin: var(--sp-2) 0 0; font-size: 0.92rem; border-left: 3px solid var(--amber); padding-left: var(--sp-3); }
+    .ck-acties { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+    .ck [hidden] { display: none !important; }
+    .ck-uitslag { font-weight: 600; margin: var(--sp-3) 0 0; color: var(--deep-forge); }
+    .ck-uitslag.is-pass { color: #15803D; }
+    .cu-next { margin-top: var(--sp-10); }
+    @media (max-width: 768px) { .cu-intro, .cu-download, .cu-tools { grid-template-columns: minmax(0, 1fr); } .cu-toc { columns: 1; } .cu-lesson { padding: var(--sp-5) var(--sp-4); } .cu-example { padding: var(--sp-3) var(--sp-4); } }
+  </style>
+
+
+
+
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/academy/rekenrapport/#webpage",
+        "url": "https://open-aec.com/academy/rekenrapport/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/academy/rekenrapport/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/academy/rekenrapport/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Academy",
+            "item": "https://open-aec.com/academy"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Rekenrapport",
+            "item": "https://open-aec.com/academy/rekenrapport/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+<div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/academy/rekenrapport/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/academy/rekenrapport/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/academy/" style="color: inherit; text-decoration: none;">Academy</a> · cursus</p>
+      <h1>Een constructief <span class="accent">rekenrapport maken</span></h1>
+      <p class="lead">Zeven lessen over hoe je van je berekeningen een rapport maakt dat een toetser, een aannemer en een collega meteen kunnen volgen. Met één voorbeeldproject dat door alle lessen loopt, een toets en een eindopdracht.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="cu-wrap">
+      <div class="cu-intro">
+        <div><strong>Voor wie</strong>Startende constructeurs. Je kunt rekenen, maar je hebt nog niet vaak een rapport gemaakt dat een toetser zonder vragen accepteert.</div>
+        <div><strong>Tijd</strong>Zeven lessen van 20 tot 40 minuten, een toets van 10 vragen en een eindopdracht van een middag.</div>
+        <div><strong>Nodig</strong>Basiskennis van de Eurocodes met de Nederlandse nationale bijlagen. Een rekenblad (LibreOffice Calc) of <a href="/open-calcsheet-studio/">Open CalcSheet Studio</a>.</div>
+      </div>
+
+      <div class="cu-download">
+        <a href="/academy/rekenrapport/voorbeeld/rekenrapport-voorbeeld.xlsx" download>Voorbeeldrapport (rekenblad)<span>Spreadsheet · .xlsx</span></a>
+        <a href="/academy/rekenrapport/voorbeeld/rekenrapport-voorbeeld.pdf">Voorbeeldrapport (PDF)<span>Document · .pdf</span></a>
+      </div>
+      <p class="cu-download-note">Een verzonnen rapport van een niet-bestaand project, om naast de lessen te leggen.</p>
+
+      <h2>Wat je leert</h2>
+      <ol class="cu-toc">
+        <li><a href="#les-1">Waarvoor een rapport</a></li>
+        <li><a href="#les-2">Voorblad, inhoud en inleiding</a></li>
+        <li><a href="#les-3">Projectgegevens en je rol</a></li>
+        <li><a href="#les-4">Toelichting op de constructie</a></li>
+        <li><a href="#les-5">Uitgangspunten</a></li>
+        <li><a href="#les-6">Belastingen</a></li>
+        <li><a href="#les-7">Berekeningen en bijlagen</a></li>
+        <li><a href="#toets">Toets</a> en <a href="#eindopdracht">eindopdracht</a></li>
+      </ol>
+
+      <article class="cu-lesson" id="voorbeeldproject">
+        <h2><span class="cu-num">Het voorbeeld</span> Aanbouw Lindelaan 14</h2>
+        <p>Alle lessen gebruiken hetzelfde verzonnen project. Het project, de opdrachtgever en het bureau bestaan niet.</p>
+        <table class="cu-table">
+          <tbody>
+            <tr><td>Project</td><td>2699 – Aanbouw Lindelaan 14, Voorbeeldstad</td></tr>
+            <tr><td>Opdrachtgever</td><td>Fam. Jansen, Lindelaan 14, 9999 XX Voorbeeldstad</td></tr>
+            <tr><td>Adviseur</td><td>Ingenieursbureau Voorbeeld B.V.; verantwoordelijk constructeur ing. A. Voorbeeld, uitvoerend constructeur ing. B. Voorbeeld</td></tr>
+            <tr><td>Bouwkundig ontwerp</td><td>Tekenbureau Voorbeeld, onderlegger d.d. 1 december 2026</td></tr>
+            <tr><td>Bestaand</td><td>Tussenwoning uit 1994. Dragende woningscheidende wanden van kalkzandsteen, een kanaalplaatvloer op de verdieping en een houten kap. De woning staat op palen; de archieftekeningen zijn er.</td></tr>
+            <tr><td>Nieuw</td><td>Een aanbouw van één bouwlaag aan de achterkant: 3,0 m diep en 5,4 m breed. In de achtergevel komt een opening van 5,1 m breed, met daarboven een stalen ligger <code>HEA 220</code> (S235). De ligger draagt via stalen kolommen af op de bestaande funderingsbalk. Plat dak met een houten balklaag <code>71x221 hoh 610</code> (C24), die afdraagt op de ligger en op de nieuwe achterwand. De nieuwe wanden staan op een strokenfundering op staal, op zand op 0,80 m onder maaiveld.</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="cu-lesson" id="les-1">
+        <h2><span class="cu-num">Les 1</span> Waarvoor een rapport</h2>
+        <p class="cu-time">Ongeveer 20 minuten</p>
+        <p>Een berekening die alleen jij kunt volgen, bewijst niets. Het rapport is het bewijs dat de constructie voldoet. Iemand anders moet het kunnen lezen, controleren en erop bouwen, ook als jij er niet bij bent.</p>
+
+        <h3>Er is geen voorgeschreven indeling</h3>
+        <p>De Eurocodes zeggen wat je moet aantonen, niet hoe je rapport eruitziet. In deze cursus leer je één logische, opbouwende en vaste indeling. Andere indelingen kunnen ook. Waar het om gaat: wie het rapport opent, ziet meteen wat het is en kan het van begin tot eind volgen.</p>
+        <p>Deze indeling werkt van algemeen naar bijzonder. Eerst wat het project is, dan hoe de constructie werkt, dan met welke uitgangspunten en belastingen je rekent, en pas daarna de berekeningen. Elke stap leunt op de vorige.</p>
+
+        <figure class="cu-figure">
+          <svg viewBox="0 0 760 230" role="img" aria-labelledby="fig1-t">
+            <title id="fig1-t">De opbouw van het rapport in zeven blokken, van voorblad tot bijlagen, met daaronder de vraag die elk deel beantwoordt</title>
+            <g font-family="Inter, sans-serif" font-size="12" fill="#36363E" text-anchor="middle">
+              <g stroke="#36363E" stroke-width="1.2" fill="#FFFFFF">
+                <rect x="10" y="30" width="98" height="70" rx="6"/>
+                <rect x="116" y="30" width="98" height="70" rx="6"/>
+                <rect x="222" y="30" width="98" height="70" rx="6"/>
+                <rect x="328" y="30" width="98" height="70" rx="6"/>
+                <rect x="434" y="30" width="98" height="70" rx="6"/>
+                <rect x="540" y="30" width="98" height="70" rx="6" stroke="#D97706" stroke-width="2"/>
+                <rect x="646" y="30" width="104" height="70" rx="6"/>
+              </g>
+              <text x="59" y="60">Voorblad</text><text x="59" y="76">en inhoud</text>
+              <text x="165" y="60">1</text><text x="165" y="76">Inleiding</text>
+              <text x="271" y="60">2</text><text x="271" y="76">Projectgegevens</text>
+              <text x="377" y="60">3</text><text x="377" y="76">Constructie</text>
+              <text x="483" y="54">4 en 5</text><text x="483" y="70">Uitgangspunten</text><text x="483" y="86">en belastingen</text>
+              <text x="589" y="60">6</text><text x="589" y="76">Berekeningen</text>
+              <text x="698" y="60">Bijlagen</text><text x="698" y="76">A, B, C</text>
+              <g stroke="#D97706" stroke-width="3" fill="none">
+                <path d="M14 125 H316"/><path d="M332 125 H424"/><path d="M438 125 H530"/><path d="M544 125 H746"/>
+              </g>
+              <g font-size="13" font-weight="600">
+                <text x="165" y="150">Wat is dit?</text>
+                <text x="378" y="150">Hoe werkt het?</text>
+                <text x="484" y="150">Waarmee</text>
+                <text x="484" y="166">reken je?</text>
+                <text x="645" y="150">Klopt het?</text>
+              </g>
+              <text x="165" y="170" font-size="11">project, rol, voorwaarden</text>
+              <text x="378" y="170" font-size="11">afdracht, stabiliteit</text>
+              <text x="484" y="184" font-size="11">normen, factoren, lasten</text>
+              <text x="645" y="170" font-size="11">toets per onderdeel, bewijs</text>
+              <text x="380" y="215" font-size="11" fill="#B45309">van algemeen naar bijzonder: elk deel leunt op het deel ervoor</text>
+            </g>
+          </svg>
+          <figcaption>De opbouw die in deze cursus centraal staat. Elk deel beantwoordt één vraag van de lezer.</figcaption>
+        </figure>
+
+        <h3>Wie leest het rapport</h3>
+        <ul class="cu-rules">
+          <li><strong>De toetser</strong> van de gemeente (of bij nieuwbouw in gevolgklasse 1 van de Wkb de kwaliteitsborger). Die wil zien dat je de juiste normen, uitgangspunten en belastingen gebruikt, en dat elke conclusie te volgen is.</li>
+          <li><strong>De aannemer en de uitvoerder.</strong> Die zoeken wat ze moeten bouwen en waar ze op moeten letten: profielen, materialen, volgorde, controles.</li>
+          <li><strong>De opdrachtgever.</strong> Die wil weten wat er onderzocht is en wat niet. Vaak leest die alleen de inleiding.</li>
+          <li><strong>Derden die verder rekenen</strong>, zoals een vloerleverancier of een staalbouwer. Die halen hun belastingen en uitgangspunten uit jouw rapport.</li>
+          <li><strong>Een collega, of jij over vijf jaar.</strong> Bij een verbouwing of een schade moet het rapport nog steeds uitleggen wat er bedacht is.</li>
+        </ul>
+
+        <h3>Hoofdberekening en detailberekening</h3>
+        <p>Jouw rapport bevat de <strong>hoofdberekening</strong>: de constructie als geheel. Je legt de uitgangspunten en belastingen vast, laat zien hoe de belasting naar de fundering gaat en hoe het gebouw stabiel blijft, en je rekent de dragende onderdelen door.</p>
+        <p>Een deel van het werk rekent een ander uit in een <strong>detailberekening</strong>. Denk aan een systeemvloer van de vloerleverancier, een prefab kap, de wapening van palen of de verbindingen van de staalbouwer. Die berekeningen bouwen voort op jouw uitgangspunten.</p>
+
+        <h3>De rol van de hoofdconstructeur</h3>
+        <p>De hoofdconstructeur is verantwoordelijk voor het geheel. Die legt de uitgangspunten vast en controleert de detailberekeningen van derden: rekenen ze met de juiste belastingen, en past hun onderdeel in het geheel? Daarom staat in het rapport welke rol je hebt, en wat derden nog berekenen. Een rapport zonder die afbakening laat open wie waarvoor verantwoordelijk is.</p>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Voorbeeld · Lindelaan 14</p>
+          <p>Ingenieursbureau Voorbeeld is hoofdconstructeur. Het rapport bevat de balklaag van het dak, de stalen ligger in de achtergevel en de fundering van de aanbouw. De staalbouwer maakt de werktekening en de berekening van de staalconstructie, en de leverancier berekent de kozijnen en de beglazing van de achtergevel. Wij controleren of zij met onze uitgangspunten en belastingen rekenen.</p>
+        </div>
+
+        <h3>In een rekenblad</h3>
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>Eén groot LibreOffice Calc-bestand</h4>
+            <p>Veel bureaus maken het rapport als één werkmap: een tabblad voor het voorblad, een voor de inhoud, en een tabblad per hoofdstuk. Afdrukbereiken en een kop- en voettekst per tabblad maken er een rapport van. Het voordeel: alles zit in één bestand. Het nadeel: je kopieert vaak de map van het vorige project, en oude gegevens blijven dan staan.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Een project bestaat uit projectgegevens, rekenbladen en een rapport. De projectgegevens (gevolgklasse, windgebied, terreincategorie, ontwerplevensduur, de kop) vul je één keer in; elk rekenblad gebruikt ze. Het rapport zet de bladen in volgorde en exporteert ze naar PDF.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Korte vraag: noem drie lezers van je rapport en wat elk zoekt.</summary><div>
+          <p>Bijvoorbeeld: de toetser zoekt of de normen, uitgangspunten en belastingen kloppen en of elke conclusie te volgen is. De aannemer zoekt wat hij moet bouwen en waar hij op moet letten. De vloerleverancier zoekt de belastingen waarmee hij zijn vloer moet rekenen.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-2">
+        <h2><span class="cu-num">Les 2</span> Voorblad, inhoud en inleiding</h2>
+        <p class="cu-time">Ongeveer 30 minuten</p>
+        <p>Het voorblad en de inleiding lezen de meeste mensen als eerste, en vaak als enige. Daar moet dus staan wat dit document is, van wie, voor wie, en hoe actueel.</p>
+
+        <h3>Het voorblad</h3>
+        <table class="cu-table">
+          <thead><tr><th>Gegeven</th><th>Waarom</th></tr></thead>
+          <tbody>
+            <tr><td>Projectnummer en projectnaam</td><td>Zo vind je het dossier terug, en weet de lezer over welk gebouw het gaat.</td></tr>
+            <tr><td>Opdrachtgever met adres</td><td>Voor wie het advies is. Het adres van het project staat in de projectnaam of in hoofdstuk 2.</td></tr>
+            <tr><td>Adviseur en verantwoordelijk constructeur</td><td>Wie het rapport heeft gemaakt en wie ervoor tekent. De toetser weet wie hij moet bellen.</td></tr>
+            <tr><td>Toegepaste normen</td><td>In één regel, bijvoorbeeld NEN-EN 1990 t/m 1997: de Eurocodes met de Nederlandse nationale bijlagen. De details volgen in hoofdstuk 4 en 5.</td></tr>
+            <tr><td>Datum rapport en datum wijziging</td><td>Een rapport verandert. De lezer moet zien welke versie hij heeft.</td></tr>
+            <tr><td>Fase in het bouwproces</td><td>Een rapport in het voorlopig ontwerp is grover dan een rapport voor de uitvoering.</td></tr>
+            <tr><td>Status</td><td>Concept, ter goedkeuring of definitief. Op een concept mag niemand bouwen.</td></tr>
+            <tr><td>Documentkenmerk</td><td>Een vaste code (bijvoorbeeld <code>CB-21</code>) zodat je naar dit rapport kunt verwijzen.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>De inhoudsopgave</h3>
+        <p>Een inhoudsopgave met paginanummers, tot op het tweede niveau (<code>4.1</code>, <code>4.2</code>). Ook de bijlagen staan erin. De toetser springt meteen naar wat hij zoekt, en ziet in één oogopslag of er iets ontbreekt.</p>
+
+        <h3>De inleiding: kort en krachtig</h3>
+        <p>De inleiding is een paar zinnen, geen pagina. Ze beantwoordt vier vragen:</p>
+        <ol>
+          <li><strong>Wat is dit?</strong> Een constructief advies voor dit project, in opdracht van deze opdrachtgever.</li>
+          <li><strong>Wat omvat het?</strong> De hoofdberekening van de constructie, gebaseerd op de stukken die in hoofdstuk 2 staan.</li>
+          <li><strong>Wat berekenen derden nog?</strong> Een lijst van de detailberekeningen die anderen maken en die jij controleert. Bijvoorbeeld de systeemvloeren, een prefab kap, het funderingsadvies of de paalwapening.</li>
+          <li><strong>Onder welke voorwaarden?</strong> Je algemene voorwaarden en De Nieuwe Regeling: <strong>DNR 2025</strong>.</li>
+        </ol>
+        <p class="cu-note"><strong>Let op bij oude sjablonen.</strong> Veel sjablonen noemen nog DNR 2011. Werk dat bij naar DNR 2025, de regeling waaronder je de opdracht hebt aangenomen. Een verkeerde regeling in je rapport kan bij een geschil tegen je werken. Wat de DNR 2025 regelt, lees je in de verdieping <a href="/wiki/dnr-2025/">DNR 2025</a>.</p>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Voorbeeld · voorblad en inleiding</p>
+          <h5>Voorblad</h5>
+          <ul>
+            <li>Constructieadvies en berekeningen · 2699 – Aanbouw Lindelaan 14, Voorbeeldstad</li>
+            <li>In opdracht van: Fam. Jansen, Lindelaan 14, 9999 XX Voorbeeldstad</li>
+            <li>Adviseur: Ingenieursbureau Voorbeeld B.V.</li>
+            <li>Verantwoordelijk constructeur: ing. A. Voorbeeld · Uitvoerend constructeur: ing. B. Voorbeeld</li>
+            <li>Toegepaste normen: NEN-EN 1990 t/m 1997</li>
+            <li>Datum rapport: 21-12-2026 · Datum wijziging: – · Fase: DO · Status: Ter goedkeuring · Documentkenmerk: CB-21</li>
+          </ul>
+          <h5>1 Inleiding</h5>
+          <p>In opdracht van Fam. Jansen brengt Ingenieursbureau Voorbeeld B.V. in dit rapport een constructief advies uit voor de aanbouw aan de achtergevel van de woning Lindelaan 14 in Voorbeeldstad.</p>
+          <p>Dit rapport bevat de hoofdberekening van de constructie. Het advies is gebaseerd op de stukken in hoofdstuk 2.</p>
+          <p>Door derden worden nog berekend, en door ons gecontroleerd:</p>
+          <ul>
+            <li>werktekening en berekening staalconstructie door de staalbouwer;</li>
+            <li>handsondering tijdens het ontgraven, ter bevestiging van de draagkrachtige zandlaag;</li>
+            <li>berekening kozijnen en beglazing achtergevel door de leverancier.</li>
+          </ul>
+          <p>Dit rapport valt onder onze algemene voorwaarden (op verzoek toegestuurd) en de DNR 2025.</p>
+        </div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In een rekenblad</h4>
+            <p>Het tabblad <em>Voorblad</em> heeft vaste cellen voor projectnummer, projectnaam, opdrachtgever, datum, fase en status. Geef die cellen een naam (bijvoorbeeld <code>Projectnr</code>) en verwijs ernaar in de kop- en voettekst en op elk ander tabblad. Dan staat het projectnummer overal goed als je het één keer aanpast. De inhoudsopgave is in Calc handwerk: controleer de paginanummers in het afdrukvoorbeeld voordat je de PDF maakt.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>De kop van het project (projectnummer, naam, opdrachtgever, adviseur) staat in de projectgegevens. Het rapport maakt daaruit het voorblad en de inhoudsopgave. De inleiding schrijf je als tekstblad vooraan in het rapport. Pas je de status of datum aan, dan verandert die op elke pagina van de PDF.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Korte vraag: je opent het sjabloon van een collega. De inleiding noemt DNR 2011 en een andere opdrachtgever. Wat doe je?</summary><div>
+          <p>Beide aanpassen: de opdrachtgever van dit project, en DNR 2025 als de regeling waaronder je de opdracht hebt aangenomen. Loop daarna het hele voorblad en de inleiding na op gegevens van het vorige project. En pas het sjabloon zelf ook aan, zodat de volgende het goed heeft.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-3">
+        <h2><span class="cu-num">Les 3</span> Projectgegevens en je rol</h2>
+        <p class="cu-time">Ongeveer 20 minuten</p>
+        <p>Hoofdstuk 2 legt vast waar het rapport over gaat en op welke stukken het rust. Dat lijkt administratie, maar het beschermt jou. Als de architect later iets verandert, kun je laten zien op welke versie je gerekend hebt.</p>
+
+        <h3>Wat erin hoort</h3>
+        <ul class="cu-rules">
+          <li><strong>2.1 Projectomschrijving.</strong> Wat er gebouwd wordt, waar, hoe groot, hoeveel bouwlagen en met welke functie. Een paar zinnen.</li>
+          <li><strong>2.2 Rol en bereik.</strong> Welke rol je hebt (meestal hoofdconstructeur), wie het bouwkundig ontwerp maakt, en wat wel en niet in dit rapport zit.</li>
+          <li><strong>Onderleggers met datum.</strong> Elke tekening of elk stuk waarop je rekent, met nummer, versie of datum. Ook archiefstukken, sonderingen en een funderingsadvies.</li>
+        </ul>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Voorbeeld · hoofdstuk 2</p>
+          <h5>2.1 Projectomschrijving</h5>
+          <p>Het project omvat het realiseren van een aanbouw van één bouwlaag aan de achtergevel van een bestaande tussenwoning.</p>
+          <h5>2.2 Rol binnen het project en bereik van het rapport</h5>
+          <ul>
+            <li>Rol van Ingenieursbureau Voorbeeld B.V.: hoofdconstructeur.</li>
+            <li>Bouwkundig adviseur/architect: Tekenbureau Voorbeeld.</li>
+            <li>Bouwkundige onderlegger: d.d. 01-12-2026.</li>
+          </ul>
+        </div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In een rekenblad</h4>
+            <p>Een tabblad <em>H2 Projectgegevens</em> met tekstcellen en een tabel van onderleggers (stuk, nummer, versie, datum). Houd de tabel bij als er een nieuwe tekening komt, en zet de oude regel niet weg maar streep hem door of geef hem een einddatum.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Hoofdstuk 2 is een tekstblad in het rapport. Ontvangen tekeningen of een sondering kun je als PDF-blad aan het project toevoegen, zodat de onderlegger zelf in het dossier zit, niet alleen de datum.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Korte vraag: waarom zet je de datum van de onderlegger in het rapport?</summary><div>
+          <p>Omdat tekeningen veranderen. Met de datum kun je aantonen op welke versie je gerekend hebt. Verandert de architect later een opening of een maat, dan is duidelijk dat je rapport daarover niets zegt en dat er een nieuwe versie nodig is.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-4">
+        <h2><span class="cu-num">Les 4</span> Toelichting op de constructie</h2>
+        <p class="cu-time">Ongeveer 40 minuten</p>
+        <p>Dit is het hoofdstuk dat de meeste starters overslaan, en het hoofdstuk waar een toetser het eerst naar kijkt. Hier leg je in woorden uit hoe de constructie werkt, voordat je één getal laat zien. Wie dit hoofdstuk gelezen heeft, snapt de berekeningen erna.</p>
+
+        <h3>3.1 Toelichting constructie: wat erin hoort</h3>
+        <ul class="cu-rules">
+          <li><strong>De bestaande situatie, alleen bij verbouw.</strong> Hoe het bestaande gebouw in elkaar zit, waar je dat vandaan hebt (archief, inmeting, opname), hoe je de bestaande constructie beoordeelt en wat je verandert. Bij nieuwbouw laat je dit weg. Verdieping: <a href="/wiki/bestaande-bouw/">bestaande bouw</a>.</li>
+          <li><strong>Het bouwsysteem.</strong> Waar het gebouw van gemaakt is: kanaalplaatvloeren, CLT, ter plaatse gestort beton, houtskeletbouw, kalkzandsteen, staal. Met de fundering: op staal of op palen.</li>
+          <li><strong>De verticale belastingafdracht.</strong> Hoe de belasting van dak en vloeren via balken, wanden en kolommen naar de fundering gaat. Van boven naar beneden, in een paar zinnen. Meer uitleg in de verdieping <a href="/wiki/verticale-belastingafdracht/">verticale belastingafdracht</a>.</li>
+          <li><strong>De stabiliteit.</strong> Hoe het gebouw blijft staan onder wind en scheefstand, in beide richtingen. Welke onderdelen dat doen: schijven (wanden en vloeren), windverbanden, schoren of portalen. En hoe de horizontale belasting van dak en vloeren daar komt. Meer uitleg in de verdieping <a href="/wiki/stabiliteit/">stabiliteit</a>.</li>
+        </ul>
+        <p>Een eenvoudige schets helpt hier meer dan een pagina tekst. Een doorsnede met de belastingafdracht en een plattegrond met de stabiliteitselementen is genoeg.</p>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Voorbeeld · 3.1 Toelichting constructie</p>
+          <h5>Bestaande situatie</h5>
+          <p><strong>Verticale belastingafdracht.</strong> De bestaande tussenwoning (bouwjaar 1994) heeft een kanaalplaatvloer als verdiepingsvloer en een houten kap. Vloer en kap dragen via de kalkzandstenen bouwmuren af naar de fundering.</p>
+          <p><strong>Stabiliteit.</strong> In de richting van de bouwmuren zorgen de bouwmuren voor de stabiliteit. Haaks daarop zorgen de gevelwanden van het woonblok ervoor, met de vloer als schijf.</p>
+          <p><strong>Fundatie.</strong> Volgens de archieftekeningen is de woning gefundeerd op prefab betonpalen met funderingsbalken.</p>
+          <p><strong>Beoordeling bestaande constructie.</strong> Er is geen aanleiding om te twijfelen aan de bestaande constructie. Bij de opname zijn geen scheuren of zakkingen gezien.</p>
+          <h5>Wijziging</h5>
+          <p>In de achtergevel komt een opening van 5,1 m breed. Boven de opening komt een stalen ligger <code>HEA 220</code>. De ligger draagt via stalen kolommen af op de bestaande funderingsbalk van de achtergevel. Het platte dak van de aanbouw bestaat uit houten balken <code>71x221 hoh 610</code>, die afdragen op de stalen ligger en op de nieuwe achterwand. De nieuwe wanden dragen af naar een nieuwe strokenfundering op staal. De stabiliteit van de aanbouw wordt verzorgd door de zijwanden en het dakbeschot als schijf.</p>
+          <h5>Belendingen</h5>
+          <p>De aanbouw blijft binnen de eigen kavel. Bij het ontgraven langs de bouwmuur geldt aandachtspunt 3.2.</p>
+        </div>
+
+        <figure class="cu-figure">
+          <svg viewBox="0 0 760 390" role="img" aria-labelledby="fig2-t">
+            <title id="fig2-t">Doorsnede van de woning met de aanbouw. Pijlen laten zien hoe de belasting van het dak via de balklaag naar de stalen ligger en de nieuwe achterwand gaat. De ligger draagt via stalen kolommen af op de bestaande funderingsbalk op palen, de achterwand op de strokenfundering op staal.</title>
+            <defs>
+              <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D97706"/></marker>
+            </defs>
+            <g font-family="Inter, sans-serif" font-size="12" fill="#36363E">
+              <path d="M20 300 H740" stroke="#36363E" stroke-width="1"/>
+              <path d="M20 338 H740" stroke="#36363E" stroke-width="1" stroke-dasharray="2 4"/>
+              <text x="736" y="354" text-anchor="end" font-size="11">zand</text>
+              <g stroke="#36363E" stroke-width="2.5" fill="none">
+                <path d="M40 300 V130"/>
+                <path d="M360 222 V130"/>
+                <path d="M40 210 H360"/>
+                <path d="M30 130 L200 55 L370 130"/>
+              </g>
+              <path d="M360 236 V300" stroke="#36363E" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="354" y="222" width="12" height="14" fill="#D97706"/>
+              <text x="347" y="248" text-anchor="end" font-weight="600">HEA 220</text>
+              <text x="200" y="110" text-anchor="middle">bestaande woning (1994)</text>
+              <text x="200" y="203" text-anchor="middle" font-size="11">kanaalplaatvloer</text>
+              <text x="200" y="268" text-anchor="middle" font-size="11">opening 5,1 m in de achtergevel</text>
+              <g fill="#E7E5E4" stroke="#36363E" stroke-width="1">
+                <rect x="28" y="300" width="24" height="22"/>
+                <rect x="348" y="300" width="24" height="22"/>
+              </g>
+              <g stroke="#36363E" stroke-width="2">
+                <path d="M40 322 V378"/><path d="M360 322 V378"/>
+              </g>
+              <text x="54" y="372" font-size="11">palen</text>
+              <rect x="366" y="205" width="234" height="12" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <path d="M595 217 V300" stroke="#36363E" stroke-width="5"/>
+              <rect x="575" y="300" width="40" height="38" fill="#E7E5E4" stroke="#36363E" stroke-width="1"/>
+              <text x="484" y="160" text-anchor="middle" font-size="11">dak aanbouw: balklaag 71x221 hoh 610</text>
+              <text x="484" y="270" text-anchor="middle">aanbouw</text>
+              <text x="560" y="372" text-anchor="middle" font-size="11">strook op staal, −0,80 m</text>
+              <g stroke="#D97706" stroke-width="2.2" fill="none" marker-end="url(#ar2)">
+                <path d="M420 170 V200"/><path d="M484 170 V200"/><path d="M548 170 V200"/>
+                <path d="M470 228 H378"/><path d="M500 228 H582"/>
+                <path d="M372 242 V292"/>
+                <path d="M622 228 V330"/>
+                <path d="M372 322 V380" stroke-dasharray="5 4"/>
+              </g>
+              <text x="384" y="288" font-size="11" fill="#B45309">ligger → kolommen</text>
+              <text x="630" y="270" font-size="11" fill="#B45309">achterwand</text>
+              <text x="630" y="284" font-size="11" fill="#B45309">→ strook</text>
+              <path d="M520 30 H556" stroke="#D97706" stroke-width="2.2" marker-end="url(#ar2)"/>
+              <text x="564" y="34" font-size="11">weg van de belasting</text>
+            </g>
+          </svg>
+          <figcaption>Verticale belastingafdracht in de aanbouw. De ligger draagt via stalen kolommen af op de bestaande funderingsbalk (op palen); de nieuwe achterwand op een strook op staal.</figcaption>
+        </figure>
+
+        <figure class="cu-figure">
+          <svg viewBox="0 0 760 360" role="img" aria-labelledby="fig3-t">
+            <title id="fig3-t">Plattegrond van de aanbouw met de stabiliteit. Wind op de achtergevel gaat via de dakschijf naar de twee zijwanden. Wind langs de gevel gaat via de dakschijf naar de woning.</title>
+            <defs>
+              <marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D97706"/></marker>
+            </defs>
+            <g font-family="Inter, sans-serif" font-size="12" fill="#36363E">
+              <rect x="160" y="20" width="440" height="110" fill="#F5F5F4" stroke="none"/>
+              <g stroke="#36363E" stroke-width="5">
+                <path d="M160 10 V130"/><path d="M600 10 V130"/>
+                <path d="M160 130 H180"/><path d="M580 130 H600"/>
+              </g>
+              <path d="M180 130 H580" stroke="#D97706" stroke-width="2" stroke-dasharray="8 5"/>
+              <rect x="179" y="125" width="10" height="10" fill="#D97706"/><rect x="571" y="125" width="10" height="10" fill="#D97706"/>
+              <text x="380" y="70" text-anchor="middle">bestaande woning</text>
+              <text x="380" y="122" text-anchor="middle" font-size="11" fill="#B45309">ligger HEA 220 op stalen kolommen</text>
+              <rect x="174" y="138" width="412" height="124" fill="rgba(217,119,6,0.08)" stroke="none"/>
+              <g stroke="#D97706" stroke-width="6">
+                <path d="M170 136 V270"/><path d="M590 136 V270"/>
+              </g>
+              <g stroke="#36363E" stroke-width="5">
+                <path d="M167 270 H232"/><path d="M528 270 H593"/>
+              </g>
+              <g stroke="#36363E" stroke-width="1.2">
+                <path d="M232 267 H528"/><path d="M232 273 H528"/>
+              </g>
+              <text x="380" y="254" text-anchor="middle">dakschijf: beschot op de balklaag</text>
+              <text x="380" y="290" text-anchor="middle" font-size="11">kozijnen en beglazing</text>
+              <text x="160" y="205" text-anchor="end" font-size="11" fill="#B45309">zijwand</text>
+              <text x="160" y="219" text-anchor="end" font-size="11" fill="#B45309">(schijf)</text>
+              <text x="600" y="205" font-size="11" fill="#B45309">zijwand</text>
+              <text x="600" y="219" font-size="11" fill="#B45309">(schijf)</text>
+              <g stroke="#D97706" stroke-width="2.2" fill="none" marker-end="url(#ar3)">
+                <path d="M300 340 V300"/><path d="M380 340 V300"/><path d="M460 340 V300"/>
+                <path d="M350 210 H184"/><path d="M410 210 H576"/>
+                <path d="M720 190 H640"/>
+                <path d="M300 188 V142"/>
+              </g>
+              <text x="540" y="352" font-size="11">wind op de achtergevel</text>
+              <text x="380" y="230" text-anchor="middle" font-size="11">naar de zijwanden</text>
+              <text x="720" y="180" text-anchor="end" font-size="11">wind langs</text>
+              <text x="308" y="156" font-size="11">verankering aan de woning</text>
+            </g>
+          </svg>
+          <figcaption>Stabiliteit van de aanbouw. De dakschijf verzamelt de wind en geeft die door aan de zijwanden (wind dwars) of aan de woning (wind langs). In het rapport staat dit in een paar zinnen, met deze schets erbij.</figcaption>
+        </figure>
+
+        <h3>3.2 Aandachtspunten bij de uitvoering</h3>
+        <p>Hier zet je wat de aannemer tijdens de bouw in de gaten moet houden. Het gaat om punten waar de berekening van afhangt, maar die pas op de bouwplaats blijken of gecontroleerd kunnen worden. Belendingen, de buurpercelen, zijn daarvan een typisch voorbeeld.</p>
+        <p>De lijst hangt af van het project. Kies wat van toepassing is; neem niet blind een standaardlijst over. Een lijst met punten die niet over dit gebouw gaan, leest niemand meer, en dan wordt ook het belangrijke punt gemist. Schrijf elk punt als opdracht: wie doet wat, en wanneer.</p>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Voorbeeld · 3.2 Aandachtspunten bij de uitvoering</p>
+          <h5>Bestaande situatie</h5>
+          <ul>
+            <li>Maatvoering is gebaseerd op archiefstukken en de tekening van het tekenbureau.</li>
+            <li>Maatvoering moet in het werk gecontroleerd worden.</li>
+          </ul>
+          <h5>Verbouw, renovatie</h5>
+          <ul>
+            <li>Bij het realiseren van nieuwe openingen in bestaand metselwerk, de wand en omliggende constructie voldoende stempelen.</li>
+            <li>Bij ontgraven langs de bestaande fundering niet dieper graven dan de onderkant van de funderingsbalk.</li>
+          </ul>
+          <h5>Nieuwbouw</h5>
+          <ul>
+            <li>Fundering op staal: draagkrachtige zandlaag vaststellen tijdens het ontgraven, met een handsondering.</li>
+            <li>Wapening van de strokenfundering laten controleren voordat er gestort wordt.</li>
+            <li>Werktekening van de staalconstructie ter controle naar de constructeur sturen.</li>
+          </ul>
+        </div>
+        <p>Waarom juist deze punten? De maten komen uit het archief, dus de aannemer meet na voordat de ligger besteld wordt. Het stempelen houdt het metselwerk en de verdiepingsvloer op hun plek zolang de ligger er nog niet is (zie <a href="/wiki/montage-en-bouwfase/">montage en bouwfase</a>). De bouwmuur is ook de muur van de buren: wie langs de bestaande fundering dieper graaft dan de funderingsbalk, kan die fundering ondergraven. De handsondering bevestigt het zand waar de strook op rekent, de wapeningscontrole vangt fouten op zolang ze nog te herstellen zijn, en de werktekening van de staalbouwer laat zien of de ligger en kolommen gemaakt worden zoals berekend.</p>
+
+        <h4>Een uitgebreidere lijst, uit een groter project</h4>
+        <p>Bij een groter project met palen en belendingen wordt de lijst langer. Hieronder een echte lijst, licht bewerkt, en waarom elk punt erop staat.</p>
+        <div class="table-wrapper"><table class="cu-table">
+          <thead><tr><th>Aandachtspunt</th><th>Wie doet er iets mee, en wat gaat er mis zonder</th></tr></thead>
+          <tbody>
+            <tr><td colspan="2"><strong>Bestaande situatie</strong></td></tr>
+            <tr><td>Bestaande paalposities vaststellen door inmeting.</td><td>De landmeter meet in, de constructeur zet de nieuwe palen ertussen. Zonder inmeting raakt een nieuwe paal een oude, of komt hij niet op de plek waar de berekening van uitgaat.</td></tr>
+            <tr><td>In overleg met de heier een heibaarheidsanalyse maken, uitgaande van prefab betonpalen.</td><td>De heier en de geotechnisch adviseur bepalen of de paal de diepte haalt zonder te breken. Zonder analyse blijft een paal te hoog steken of raakt hij beschadigd, en klopt het draagvermogen niet.</td></tr>
+            <tr><td>Opnames uitvoeren bij naburige percelen (belendingen) en werken met trillingsmeters, op basis van de trillingspredictie van de geotechnisch adviseur.</td><td>De aannemer laat de buurpanden vooraf vastleggen en meet tijdens het heien. Zonder opname kun je bij een schadeclaim niet laten zien wat er al was. Zonder meting merk je te laat dat de trillingen te groot zijn.</td></tr>
+            <tr><td colspan="2"><strong>Nieuwbouw</strong></td></tr>
+            <tr><td>Akoestische meting uitvoeren na het heiwerk.</td><td>Een meetbedrijf controleert of de palen heel zijn. Een gebroken paal draagt niet, en dat zie je van bovenaf niet.</td></tr>
+            <tr><td>Kalenderstaten opsturen naar de constructeur.</td><td>De heier noteert hoeveel slagen elke paal nodig had. De constructeur leest daaruit of elke paal de draagkrachtige laag heeft gehaald.</td></tr>
+            <tr><td>Paalafwijkingen opsturen naar de constructeur.</td><td>Na het heien worden de palen ingemeten. Staat een paal te ver uit het hart, dan krijgt de funderingsbalk extra moment en moet de constructeur opnieuw rekenen of een paal bijplaatsen.</td></tr>
+            <tr><td>Wapeningscontroles: de fundering, en alle storts op breedplaatvloeren.</td><td>De constructeur of een toezichthouder kijkt vóór het storten of de wapening klopt met de tekening. Na het storten is een fout niet meer te zien en nauwelijks te herstellen.</td></tr>
+            <tr><td>Fundering op staal: de draagkrachtige laag vaststellen tijdens het ontgraven, met een handsondering.</td><td>De aannemer controleert of de grond onder de strook draagt zoals aangenomen. Ligt de vaste laag dieper, dan zakt de fundering.</td></tr>
+          </tbody>
+        </table></div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In een rekenblad</h4>
+            <p>Een tabblad <em>H3 Constructie</em> met tekstvakken voor 3.1 en een lijst voor 3.2. Schetsen plak je als afbeelding in het tabblad. Let op: tekst in samengevoegde cellen breekt in Calc slecht af. Een tekstvak of een losse tekstcel per alinea werkt beter. Gooi bij elk nieuw project de aandachtspunten van het vorige project weg en kies opnieuw.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Hoofdstuk 3 is een tekstblad in het rapport, met de schetsen als afbeelding. De aandachtspunten schrijf je als lijst in hetzelfde blad. Omdat de berekeningen in losse bladen staan, kun je in de tekst per punt verwijzen naar het blad waar het uit volgt, bijvoorbeeld de ligger in 6.2.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Korte vraag: je maakt een rapport voor een nieuw vrijstaand huis op een lege kavel. Wat zet je onder "bestaande situatie", en welke drie dingen beschrijf je in 3.1 wel?</summary><div>
+          <p>Bestaande situatie: niets, die laat je weg (of je schrijft dat het nieuwbouw op een lege kavel is). Wel beschrijf je het bouwsysteem, de verticale belastingafdracht naar de fundering, en hoe de stabiliteit geregeld is in beide richtingen.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-5">
+        <h2><span class="cu-num">Les 5</span> Uitgangspunten</h2>
+        <p class="cu-time">Ongeveer 40 minuten</p>
+        <p>Hoofdstuk 4 legt vast met welke afspraken je rekent. Elk getal in de berekeningen moet je hier kunnen terugvinden. De toetser leest dit hoofdstuk naast de normen: klopt de gevolgklasse bij het gebouw, en horen de factoren bij die gevolgklasse?</p>
+        <p class="cu-note">In het voorbeeldrekenblad vul je alleen de blauwe invoervelden in: soort bouwwerk, ontwerplevensduur, bouwjaar en dergelijke. De rest volgt vanzelf: gevolgklasse, betrouwbaarheidsklasse, β, K<sub>FI</sub>, DSL, IL en de belastingfactoren. Zo kan een fout in één cel niet ongemerkt door het hele rapport lopen.</p>
+
+        <h3>Wat erin hoort</h3>
+        <ul class="cu-rules">
+          <li><strong>4.1 Constructieve uitgangspunten.</strong> Gevolgklasse (CC) en betrouwbaarheidsklasse (RC) volgens NEN-EN 1990 bijlage B met de nationale bijlage. Een woning is meestal CC1 met RC1. Daaruit volgen de betrouwbaarheidsindex β (3,3 bij RC1 en 50 jaar) en de factor K<sub>FI</sub> (0,9 bij RC1). DSL1 betekent zelfcontrole door wie de berekening maakt; IL1 zelfinspectie door de aannemer. Let op: de gevolgklasse van de Wkb is iets anders dan CC uit de Eurocode. Verdieping: <a href="/wiki/gevolgklasse-en-betrouwbaarheid/">gevolgklasse en betrouwbaarheid</a>.</li>
+          <li><strong>Ontwerplevensduur.</strong> Voor gebouwen meestal klasse 3, 50 jaar (tabel 2.1 van de nationale bijlage). Verdieping: <a href="/wiki/ontwerplevensduur/">ontwerplevensduur</a>.</li>
+          <li><strong>4.2 Bouwconstructies bij brand.</strong> De brandwerendheid in minuten van de hoofddraagconstructie, de brandscheidingen en de vluchtroutes. Haal de eisen uit het brandveiligheidsconcept van het bouwkundig ontwerp, met het artikel uit het Besluit bouwwerken leefomgeving (Bbl). Oude sjablonen verwijzen nog naar het Bouwbesluit 2012; dat is sinds 1 januari 2024 vervangen door het Bbl. Verdieping: <a href="/wiki/brandwerendheid/">brandwerendheid</a>.</li>
+          <li><strong>4.3 Materialen.</strong> Een tabel met elk materiaal en zijn sterkteklasse. Bij beton ook de milieuklasse, of een verwijzing naar de tekening. Zet erbij "tenzij anders aangegeven", zodat een afwijking per onderdeel mag. Verdieping: <a href="/wiki/materialen-in-de-constructie/">materialen in de constructie</a>.</li>
+          <li><strong>4.4 Conservering staalconstructie.</strong> Hoe het staal tegen roest beschermd wordt: buiten, in de spouw en binnen. Verdieping: <a href="/wiki/conservering-staal/">conservering van staal</a>.</li>
+          <li><strong>4.5 Belastingfactoren en belastingcombinaties.</strong> Een tabel met de factoren per combinatie. Voor de uiterste grenstoestand (UGT) vergelijking 6.10a en 6.10b; je rekent met de ongunstigste. Voor de bruikbaarheidsgrenstoestand (BGT) de karakteristieke combinatie 6.14b en de quasi-blijvende combinatie 6.16b. Combinaties die niet gelden, noem je met "niet van toepassing". Dan ziet de lezer dat je erover hebt nagedacht. Verdieping: <a href="/wiki/gevolgklasse-en-betrouwbaarheid/">gevolgklasse en betrouwbaarheid</a>.</li>
+          <li><strong>4.6 Bestaande situatie, alleen bij verbouw.</strong> Bouwjaar, de norm van toen, en of er tekeningen, berekeningen of materiaalgegevens zijn. Bestaande delen beoordeel je met NEN 8700. Verdieping: <a href="/wiki/historische-normen/">historische normen</a> en <a href="/wiki/bestaande-bouw/">bestaande bouw</a>.</li>
+          <li><strong>4.7 Trillingen.</strong> Welke onderdelen je op trillingen controleert, meestal de vloeren. Verdieping: <a href="/wiki/trillingen/">trillingen</a>.</li>
+          <li><strong>4.8 Vervormingen en horizontale verplaatsingen.</strong> De doorbuigingseisen per onderdeel, en de toegestane horizontale verplaatsing. Een ligger onder metselwerk krijgt een strengere eis dan een dakbalk, omdat metselwerk scheurt. Verdieping: <a href="/wiki/vervormingseisen/">vervormingseisen</a>.</li>
+          <li><strong>4.9 Montage en bouwfase.</strong> Of je de bouwfase meerekent, zoals stempels en tijdelijke toestanden. Meestal niet, en dan schrijf je dat op. Verdieping: <a href="/wiki/montage-en-bouwfase/">montage en bouwfase</a>.</li>
+          <li><strong>4.10 tot en met 4.12.</strong> De rekenprogramma's die je gebruikt (met hun versie in de bijlagen), en of temperatuur of aardbeving een rol spelen. Ook "niet van toepassing" is een antwoord.</li>
+        </ul>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Voorbeeld · hoofdstuk 4</p>
+          <h5>4.1 Constructieve uitgangspunten bouwwerk</h5>
+          <table class="cu-table">
+            <tbody>
+              <tr><td>Soort bouwwerk</td><td>Eengezinswoning</td></tr>
+              <tr><td>Constructiegevolgklasse</td><td>CC1</td></tr>
+              <tr><td>Betrouwbaarheidsklasse</td><td>RC1</td></tr>
+              <tr><td>Ontwerplevensduurklasse</td><td>3, ontwerplevensduur 50 jaar (tabel 2.1)</td></tr>
+              <tr><td>β</td><td>3,30 (tabel B2)</td></tr>
+              <tr><td>K<sub>FI</sub></td><td>0,90</td></tr>
+              <tr><td>Ontwerp- en berekeningssupervisie</td><td>DSL1 (tabel B4)</td></tr>
+              <tr><td>Inspectie tijdens de uitvoering</td><td>IL1 (tabel B5)</td></tr>
+            </tbody>
+          </table>
+          <h5>4.2 Bouwconstructies bij brand</h5>
+          <p>Brandwerendheid hoofddraagconstructie, brandscheiding en vluchtroute: volgens opgave van het bouwkundig ontwerp (Bbl).</p>
+          <h5>4.3 Toegepaste materialen</h5>
+          <table class="cu-table">
+            <tbody>
+              <tr><td>Beton, ter plaatse gestort</td><td>C20/25 (milieuklassen: zie berekening betononderdelen en tekening)</td></tr>
+              <tr><td>Wapeningsstaal</td><td>B500</td></tr>
+              <tr><td>Staal</td><td>S235JR</td></tr>
+              <tr><td>Ondervoeging staal</td><td>K50</td></tr>
+              <tr><td>Hout</td><td>C24</td></tr>
+              <tr><td>Plaatmateriaal</td><td>CE2+</td></tr>
+              <tr><td>Bouten · houtdraadbouten · chemische ankers</td><td>8.8 · 4.6 · 5.8</td></tr>
+              <tr><td colspan="2">(tenzij anders aangegeven)</td></tr>
+            </tbody>
+          </table>
+          <h5>4.4 Conservering staalconstructie</h5>
+          <p>Buitenconstructies: duplex of thermisch verzinkt. Constructies in de spouw: thermisch verzinkt. Staal binnen: verfsysteem. Dit geldt voor nieuw te plaatsen onderdelen.</p>
+          <h5>4.5 Belastingfactoren en belastingcombinaties (CC1)</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Combinatie</th><th>γ<sub>G</sub> gunstig</th><th>γ<sub>G</sub> ongunstig</th><th>γ<sub>Q</sub> overheersend</th><th>γ<sub>Q</sub> overige</th></tr></thead>
+            <tbody>
+              <tr><td>EQU 6.10</td><td class="num">0,90</td><td class="num">1,10</td><td class="num">1,5</td><td class="num">1,5 ψ<sub>0</sub></td></tr>
+              <tr><td>STR 6.10a</td><td class="num">0,90</td><td class="num">1,22</td><td class="num">1,35 ψ<sub>0</sub></td><td class="num">1,35 ψ<sub>0</sub></td></tr>
+              <tr><td>STR 6.10b</td><td class="num">0,90</td><td class="num">1,08</td><td class="num">1,35</td><td class="num">1,35 ψ<sub>0</sub></td></tr>
+              <tr><td>GEO, FAT, HYD</td><td colspan="4">niet van toepassing</td></tr>
+              <tr><td>Buitengewoon 6.11a/b</td><td colspan="4">niet gebruikt</td></tr>
+              <tr><td>Karakteristiek 6.14b</td><td class="num">1,00</td><td class="num">1,00</td><td class="num">1,00</td><td class="num">ψ<sub>0</sub></td></tr>
+              <tr><td>Frequent 6.15b</td><td class="num">1,00</td><td class="num">1,00</td><td class="num">ψ<sub>1</sub></td><td class="num">ψ<sub>2</sub></td></tr>
+              <tr><td>Quasi-blijvend 6.16b</td><td class="num">1,00</td><td class="num">1,00</td><td class="num">ψ<sub>2</sub></td><td class="num">ψ<sub>2</sub></td></tr>
+            </tbody>
+          </table></div>
+          <p>De factoren voor CC1 zijn die van CC2 maal K<sub>FI</sub> = 0,9: 1,35 × 0,9 ≈ 1,22, 1,2 × 0,9 = 1,08 en 1,5 × 0,9 = 1,35. Kies je de verkeerde gevolgklasse, dan rekent elk blad in het rapport fout.</p>
+          <h5>4.6 Bestaande situatie</h5>
+          <table class="cu-table">
+            <tbody>
+              <tr><td>Bouwjaar bouwwerk</td><td>1994 (bron: BAG-viewer)</td></tr>
+              <tr><td>Norm</td><td>TGB 1990 (afgeleid uit het bouwjaar)</td></tr>
+              <tr><td>Bestaande berekening beschikbaar</td><td>Nee (wel archieftekeningen)</td></tr>
+              <tr><td>Materiaalgegevens beschikbaar</td><td>Nee</td></tr>
+            </tbody>
+          </table>
+          <h5>4.7 Trillingen</h5>
+          <p>Bij vloerconstructies worden trillingsberekeningen uitgevoerd. Voor overige onderdelen worden trillingen niet beschouwd.</p>
+          <h5>4.8 Vervormingen en horizontale verplaatsingen</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Onderdeel</th><th>u<sub>eind</sub></th><th>u<sub>bij</sub></th><th>u<sub>hor</sub></th></tr></thead>
+            <tbody>
+              <tr><td>Verticale doorbuiging daken</td><td class="num">0,004 l<sub>rep</sub></td><td class="num">0,004 l<sub>rep</sub></td><td></td></tr>
+              <tr><td>Verticale doorbuiging vloeren</td><td class="num">0,004 l<sub>rep</sub></td><td class="num">0,003 l<sub>rep</sub></td><td></td></tr>
+              <tr><td>Vloer met steenachtige wanden</td><td></td><td class="num">0,002 l<sub>rep</sub></td><td></td></tr>
+              <tr><td>Horizontale verplaatsing bouwwerk</td><td></td><td></td><td class="num">H/300</td></tr>
+              <tr><td>Horizontale verplaatsing afscheiding</td><td></td><td></td><td class="num">&lt; 20 mm</td></tr>
+            </tbody>
+          </table></div>
+          <h5>4.9 tot en met 4.12</h5>
+          <p>De berekening gaat uit van de constructie in de eindfase; bouwfasen zoals onderstempeling zijn niet meegenomen. Rekenprogramma's: Open CalcSheet Studio, Open FEM Studio en LibreOffice Calc, met hun versie in de bijlagen. Geen bijzondere temperatuursinvloeden, en geen aardbevingsontwerpsituatie voorgeschreven.</p>
+        </div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In een rekenblad</h4>
+            <p>Je vult alleen de blauwe invoervelden in. Uit de soort bouwwerk volgen met formules de gevolgklasse en de betrouwbaarheidsklasse, en daaruit β, K<sub>FI</sub>, DSL, IL en de factoren in 4.5. Geef die cellen een naam (<code>CC</code>, <code>gG_610b</code>). Elk rekentabblad verwijst naar die cellen en typt de factoren nooit zelf over. Uit het bouwjaar volgt de norm van toen in 4.6.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Gevolgklasse en ontwerplevensduur zijn projectgegevens. Je zet ze één keer, en elk rekenblad haalt er zijn factoren uit. Verander je de gevolgklasse, dan rekent elk blad opnieuw. Hoofdstuk 4 in het rapport toont dezelfde waarden, dus tekst en berekening kunnen niet uit elkaar lopen.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Korte vraag: waarom staat de factor 1,08 in de tabel en niet 1,2?</summary><div>
+          <p>Omdat de woning in gevolgklasse CC1 valt, met K<sub>FI</sub> = 0,9. In 6.10b wordt de factor voor de blijvende belasting dan 1,2 × 0,9 = 1,08, en die voor de overheersende veranderlijke belasting 1,5 × 0,9 = 1,35.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-6">
+        <h2><span class="cu-num">Les 6</span> Belastingen</h2>
+        <p class="cu-time">Ongeveer 40 minuten</p>
+        <p>Hoofdstuk 5 zet alle belastingen op een rij, één keer, met hun bron. De berekeningen in hoofdstuk 6 halen hun belastingen hieruit. Zo hoeft de toetser elke belasting maar op één plek te controleren.</p>
+
+        <h3>Wat erin hoort</h3>
+        <ul class="cu-rules">
+          <li><strong>5.1 Sneeuw</strong> (NEN-EN 1991-1-3). De karakteristieke sneeuwbelasting op de grond s<sub>k</sub> = 0,7 kN/m², de vormfactor μ en de belasting op het dak. Ligt een dak tegen een hogere gevel, controleer dan of er sneeuw ophoopt, en reken die ophoping bij het onderdeel waar ze speelt. Verdieping: <a href="/wiki/sneeuwbelasting/">sneeuwbelasting</a>.</li>
+          <li><strong>5.2 Wind</strong> (NEN-EN 1991-1-4). Windgebied, terreincategorie (onbebouwd, bebouwd of kust), de hoogte, de basiswindsnelheid v<sub>b,0</sub> en de stuwdruk q<sub>p</sub>. Daarnaast de druk per vormfactor c, zodat je die bij de onderdelen direct kunt gebruiken. Verdieping: <a href="/wiki/windbelasting/">windbelasting</a>.</li>
+          <li><strong>5.3 Regenwateraccumulatie.</strong> Bij een plat dak met een opstaande rand: de waterhoogte als de afvoer verstopt is, tot de noodoverloop, plus het water dat zich verzamelt doordat het dak doorbuigt. Speelt het niet, schrijf dan "niet van toepassing". Verdieping: <a href="/wiki/regenwateraccumulatie/">regenwateraccumulatie</a>.</li>
+          <li><strong>5.4 Overige veranderlijke belastingen</strong> (NEN-EN 1991-1-1). De gebruiksbelasting per categorie, bijvoorbeeld A voor woningen en H voor daken, met de ψ-factoren. Verdieping: <a href="/wiki/veranderlijke-belastingen/">veranderlijke belastingen</a>.</li>
+          <li><strong>5.5 Blijvende belastingen per opbouw.</strong> Per dak, vloer en wand een tabel: laag, dikte, volumiek gewicht en belasting in kN/m². Optellen geeft het gewicht van de opbouw. Verdieping: <a href="/wiki/blijvende-belastingen/">blijvende belastingen</a>.</li>
+        </ul>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Voorbeeld · hoofdstuk 5</p>
+          <h5>5.1 Sneeuwbelasting</h5>
+          <p>Plat dak: 0,8 × 0,7 = 0,56 kN/m². ψ<sub>0</sub> = 0, ψ<sub>1</sub> = 0,2, ψ<sub>2</sub> = 0. Sneeuwophoping tegen de gevel van de woning: μ<sub>2</sub> = 2,3, dus 2,3 × 0,7 = 1,61 kN/m² aan de gevel. Sneeuwophoping en sneeuwbelasting op hellende daken worden bij de desbetreffende onderdelen berekend, indien van toepassing.</p>
+          <h5>5.2 Windbelastingen</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <tbody>
+              <tr><td>Windgebied en terreincategorie</td><td>2, onbebouwd</td></tr>
+              <tr><td>Gebouwhoogte</td><td>9 m</td></tr>
+              <tr><td>v<sub>b,0</sub> · z<sub>0</sub> · z<sub>min</sub></td><td>27,0 m/s · 0,2 m · 4 m</td></tr>
+              <tr><td>c<sub>s</sub>c<sub>d</sub></td><td>1,0</td></tr>
+              <tr><td>q<sub>p</sub></td><td>0,82 kN/m²</td></tr>
+              <tr><td>ψ<sub>0</sub> · ψ<sub>1</sub> · ψ<sub>2</sub></td><td>0 · 0,2 · 0</td></tr>
+            </tbody>
+          </table></div>
+          <p>Druk per vormfactor c: 0,04 → 0,03 kN/m² · 0,4 → 0,33 kN/m² · 0,8 → 0,66 kN/m² · 1,1 → 0,90 kN/m².</p>
+          <h5>5.3 Regenwateraccumulatie</h5>
+          <p>Plat dak met opstaande rand: waterstand tot en met de noodoverloop 0,80 kN/m². Niet maatgevend naast de sneeuwophoping.</p>
+          <h5>5.4 Overige veranderlijke belastingen</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Categorie</th><th>Belasting</th><th>ψ<sub>0</sub> · ψ<sub>1</sub> · ψ<sub>2</sub></th></tr></thead>
+            <tbody>
+              <tr><td>A: woon- en verblijfsruimtes</td><td>q<sub>k</sub> = 1,75 kN/m², plus 0,80 kN/m² voor lichte scheidingswanden = 2,55 kN/m²; Q<sub>k</sub> = 3,0 kN</td><td>0,4 · 0,5 · 0,3</td></tr>
+              <tr><td>H: daken</td><td>plat dak q<sub>k</sub> = 1,0 kN/m²; Q<sub>k</sub> = 2,0 kN</td><td>0 · 0 · 0</td></tr>
+            </tbody>
+          </table></div>
+          <h5>5.5 Blijvende belastingen</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Plat dak balklaag</th><th>d [m]</th><th>ρ [kN/m³]</th><th>p<sub>rep</sub> [kN/m²]</th></tr></thead>
+            <tbody>
+              <tr><td>Isolatie en dakbedekking</td><td class="num"></td><td class="num"></td><td class="num">0,15</td></tr>
+              <tr><td>Beschot</td><td class="num">0,02</td><td class="num">4,0</td><td class="num">0,08</td></tr>
+              <tr><td>Balklaag</td><td class="num"></td><td class="num"></td><td class="num">0,08</td></tr>
+              <tr><td>Gipsplafond</td><td class="num">0,015</td><td class="num">9,0</td><td class="num">0,14</td></tr>
+              <tr><td><strong>Totaal</strong></td><td class="num"></td><td class="num"></td><td class="num"><strong>0,45</strong></td></tr>
+            </tbody>
+          </table></div>
+          <p>Op dezelfde manier staan in 5.5 de wanden, zoals metselwerk van 100 mm: 0,10 × 20 = 2,0 kN/m².</p>
+        </div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In een rekenblad</h4>
+            <p>Een tabblad <em>H5 Belastingen</em> met een tabel per opbouw: dikte maal volumiek gewicht, en een somcel onderaan. Geef elke som een naam (<code>G_platdak</code>). Windgebied, terreincategorie en hoogte zijn invoer; v<sub>b,0</sub> en q<sub>p</sub> zoekt het blad op in de tabel van de nationale bijlage. Zet bij elk getal de bron in een kolom ernaast: de norm met artikel, de BAG, de archieftekening.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Windgebied en terreincategorie zijn projectgegevens: elk blad dat wind nodig heeft, gebruikt dezelfde waarden. De opbouwen maak je in een eigen blad, en de rekenbladen verwijzen ernaar. Het blad laat de formule met ingevulde waarden zien, zodat de toetser elke stap kan nalopen.</p>
+          </div>
+        </div>
+
+        <p class="cu-note"><strong>Neem hier de tijd voor.</strong> Liggen alle uitgangspunten en belastingen vast (wind, sneeuw, eigen gewicht, veiligheidsklasse), dan ben je klaar om de eerste berekening te maken. Sta bij elk uitgangspunt stil en zoek op wat je niet begrijpt. Begrijpen is belangrijker dan snelheid: een fout in hoofdstuk 4 of 5 zit straks in elke berekening.</p>
+
+        <details class="cu-answer"><summary>Korte vraag: in de berekening van de dakbalken staat Q = 1,0 kN/m². Waarom niet de sneeuw van 0,56 kN/m², of beide opgeteld?</summary><div>
+          <p>De dakbelasting van categorie H (1,0 kN/m²) is groter dan de sneeuw op een plat dak (0,56 kN/m²). Optellen hoeft niet: beide hebben ψ<sub>0</sub> = 0, dus naast een overheersende belasting telt de andere niet mee. Je rekent dus met de grootste, 1,0 kN/m². Let wel op de sneeuwophoping tegen de gevel: die is daar 1,61 kN/m², groter dan 1,0 kN/m². Daarom is in het voorbeeld de doorbuiging van de balken getoetst met de ophoping, en draagt de stalen ligger langs de gevel de ophoping als veranderlijke belasting.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-7">
+        <h2><span class="cu-num">Les 7</span> Berekeningen en bijlagen</h2>
+        <p class="cu-time">Ongeveer 40 minuten</p>
+        <p>Nu de uitgangspunten en belastingen vastliggen, maak je de eerste berekening. In hoofdstuk 6 reken je elk onderdeel door. Elk onderdeel volgt dezelfde vaste stappen, van belasting naar toets en conclusie. De lezer weet dan bij het tweede onderdeel al waar hij moet kijken.</p>
+
+        <h3>Volgorde</h3>
+        <p>Volg de belastingafdracht van boven naar beneden: dak, vloeren, liggers en kolommen, wanden, fundering. Zo gebruikt elk onderdeel de oplegreacties van het onderdeel erboven, en verwijs je altijd terug, nooit vooruit. In het voorbeeld: 6.1 de houten balklaag van het dak, 6.2 de stalen ligger in de achtergevel, 6.3 de fundering van de aanbouw.</p>
+
+        <h3>De vaste stappen per onderdeel</h3>
+        <ol>
+          <li><strong>Titel met positie.</strong> Wat het is en waar het zit, zodat je het op de tekening terugvindt: "Stalen ligger doorbraak achtergevel".</li>
+          <li><strong>Schema.</strong> Overspanning, opleggingen en belastingen in een schets.</li>
+          <li><strong>Belastingen.</strong> Uit hoofdstuk 5, met de belastingbreedte. Verwijs naar het artikel in hoofdstuk 5; typ niets opnieuw.</li>
+          <li><strong>Combinaties.</strong> De rekenwaarde volgens 6.10a en 6.10b; de ongunstigste is maatgevend. Voor de doorbuiging de BGT-combinatie met de eis uit 4.8.</li>
+          <li><strong>Toets.</strong> Sterkte, stabiliteit en doorbuiging, elk met een unity check: de belasting gedeeld door de capaciteit. Een UC van 1,0 of lager voldoet.</li>
+          <li><strong>Conclusie in één zin.</strong> Profiel, materiaal, de unity checks en waar de uitgebreide berekening staat.</li>
+        </ol>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Voorbeeld · hoofdstuk 6</p>
+          <h5>6.1 Houten balklaag dak aanbouw</h5>
+          <p>Balken <code>71x221</code> C24 hoh 610 mm, overspanning 3,0 m. Belasting: G = 0,45 kN/m², Q = 1,0 kN/m² (dak, categorie H).</p>
+          <p>Balklaag <code>71x221 hoh 610</code> voldoet: unity check sterkte 0,25 (puntlast op het dak maatgevend), doorbuiging 0,18 (met sneeuwophoping). Zie bijlage A.</p>
+          <h5>6.2 Stalen ligger doorbraak achtergevel</h5>
+          <p>Overspanning ligger 5,3 m (opening 5,1 m plus opleggingen).</p>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Belasting</th><th>b [m]</th><th>p<sub>rep</sub> [kN/m²]</th><th>G [kN/m]</th><th>Q [kN/m]</th></tr></thead>
+            <tbody>
+              <tr><td>Dak aanbouw, blijvend (5.5)</td><td class="num">1,50</td><td class="num">0,45</td><td class="num">0,7</td><td class="num"></td></tr>
+              <tr><td>Sneeuwophoping tegen de woning (5.1)</td><td class="num">1,50</td><td class="num">1,43</td><td class="num"></td><td class="num">2,2</td></tr>
+              <tr><td>Gevel boven de opening (5.5)</td><td class="num">2,60</td><td class="num">2,0</td><td class="num">5,2</td><td class="num"></td></tr>
+              <tr><td>Eigen gewicht <code>HEA 220</code></td><td class="num"></td><td class="num"></td><td class="num">0,5</td><td class="num"></td></tr>
+              <tr><td><strong>Σ</strong></td><td class="num"></td><td class="num"></td><td class="num"><strong>6,4</strong></td><td class="num"><strong>2,2</strong></td></tr>
+            </tbody>
+          </table></div>
+          <p>Q: de sneeuwophoping tegen de woning is maatgevend (gemiddeld 1,43 kN/m² over de halve dakdiepte van 1,5 m; 1,61 kN/m² aan de gevel). De dakbelasting categorie H (1,0 kN/m² → 1,5 kN/m) en het regenwater (0,80 kN/m² → 1,2 kN/m) zijn kleiner en worden niet met sneeuw gecombineerd (NEN-EN 1991-1-1, 3.3.2).</p>
+          <p>UGT 6.10b: 1,08 × 6,4 + 1,35 × 2,2 = 9,9 kN/m. M = 1/8 × 9,9 × 5,3² = 34,8 kNm. (6.10a geeft 1,22 × 6,4 = 7,8 kN/m en is dus niet maatgevend.)</p>
+          <p><strong>Conclusie:</strong> <code>HEA 220</code> S235 voldoet: unity check sterkte 0,26, doorbuiging 0,73 (eis 0,002 l bij steenachtige wand). Zie bijlage A.</p>
+          <h5>6.3 Fundering aanbouw</h5>
+          <p>Strokenfundering 600 × 400 mm, aanlegdiepte 0,80 m onder maaiveld op de zandlaag. Wapening onder en boven 3Ø12, beugels Ø8-300. Betonkwaliteit C20/25, milieuklasse XC2. De draagkracht van de zandlaag wordt tijdens het ontgraven bevestigd met een handsondering (zie 3.2).</p>
+        </div>
+        <p class="cu-note">Kijk welke toets maatgevend is. Bij de ligger is dat de doorbuiging (0,73), niet de sterkte (0,26). Een <code>HEA 200</code> zou met de sneeuwophoping niet voldoen (doorbuiging UC ≈ 1,06); daarom is het een <code>HEA 220</code> geworden. Bij een ligger onder metselwerk is dat vaak zo: metselwerk scheurt al bij een kleine doorbuiging, daarom is de eis 0,002 l in plaats van 0,004 l (zie 4.8 en <a href="/wiki/vervormingseisen/">vervormingseisen</a>).</p>
+
+        <h3>Bijlagen</h3>
+        <ul class="cu-rules">
+          <li><strong>Bijlage A: uitgebreide berekeningen.</strong> De volledige uitdraai per onderdeel. In hoofdstuk 6 staat de samenvatting, hier het hele bewijs.</li>
+          <li><strong>Bijlage B: constructieoverzicht.</strong> Plattegronden en doorsneden met de posities uit hoofdstuk 6 (6.1, 6.2, 6.3), zodat de lezer elk onderdeel kan vinden.</li>
+          <li><strong>Stukken van derden.</strong> Bijvoorbeeld de handsondering, de werktekening van de staalbouwer of een leveranciersberekening, met jouw controle erbij. Zet ze in een eigen bijlage.</li>
+        </ul>
+        <p>In het voorbeeldrapport zijn bijlage A en B niet opgenomen; in een echt rapport horen ze erbij.</p>
+
+        <h3>Controle en versies</h3>
+        <ul class="cu-rules">
+          <li><strong>Controleer voordat het rapport de deur uitgaat.</strong> Bij DSL1 is zelfcontrole het minimum. Laat bij twijfel of bij een eerste rapport een collega meekijken.</li>
+          <li><strong>Een versietabel.</strong> Versie, datum, wat er veranderd is, en wie het gedaan heeft. Pas de datum van wijziging op het voorblad aan.</li>
+          <li><strong>Een uitgegeven versie verander je niet stil.</strong> Een wijziging na uitgave geeft een nieuwe versie, ook als het om één getal gaat.</li>
+          <li><strong>De status volgt het proces.</strong> Concept, ter goedkeuring, definitief. Het voorbeeldrapport staat op "Ter goedkeuring": het ligt bij de toetser.</li>
+        </ul>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In een rekenblad</h4>
+            <p>Een tabblad of blok per onderdeel (6.1, 6.2, 6.3), met belastingen die verwijzen naar <em>H5</em> en factoren die verwijzen naar <em>H4</em>. Valkuilen: verborgen rijen met oude getallen, een getal dat ooit is overgetypt in plaats van gekoppeld, en eenheden die per kolom wisselen. Bijlage A is vaak een uitdraai uit een ander programma, die je als PDF achter het rapport voegt.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Elk onderdeel is een eigen rekenblad, vaak gemaakt uit een module zoals een stalen of houten ligger. Het blad toont de formules met ingevulde waarden en de UC per toets. Stukken van derden voeg je toe als PDF-blad. Het rapport zet voorblad, hoofdstukken, rekenbladen en bijlagen in volgorde en exporteert alles naar één PDF.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Korte vraag: een collega schrijft als conclusie "Ligger OK". Wat mist er?</summary><div>
+          <p>Welk profiel en welk materiaal, de unity checks en welke toets maatgevend is, en waar de uitgebreide berekening staat. Bijvoorbeeld: "<code>HEA 220</code> S235 voldoet: unity check sterkte 0,26, doorbuiging 0,73 (eis 0,002 l bij steenachtige wand). Zie bijlage A."</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="toets">
+        <h2><span class="cu-num">Toets</span> Tien vragen over het rekenrapport</h2>
+        <p class="cu-time">Ongeveer 15 minuten · meteen nagekeken</p>
+        <section class="ck" data-check="rekenrapport" aria-label="Toets rekenrapport">
+          <p class="ck-intro">Kies bij elke vraag één antwoord en klik op Kijk na. Je ziet meteen wat goed is, met uitleg. Je mag de toets zo vaak doen als je wilt.</p>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>1. Welke indeling van een rekenrapport schrijven de Eurocodes voor?</legend>
+            <label><input type="radio" name="rr-1" value="a"><span>De indeling van NEN-EN 1990 bijlage A</span></label>
+            <label><input type="radio" name="rr-1" value="b"><span>De indeling van de gemeente waar je bouwt</span></label>
+            <label><input type="radio" name="rr-1" value="c"><span>Geen; de indeling is vrij, zolang de lezer het rapport meteen begrijpt en kan volgen</span></label>
+            <label><input type="radio" name="rr-1" value="d"><span>De indeling uit deze cursus</span></label>
+            <p class="ck-uitleg" hidden>De normen zeggen wat je moet aantonen, niet hoe je rapport eruitziet. Deze cursus geeft één logische, opbouwende indeling. Andere kunnen ook.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="a">
+            <legend>2. Wat hoort in de inleiding?</legend>
+            <label><input type="radio" name="rr-2" value="a"><span>Wat het rapport is, wat het omvat, wat derden nog berekenen en onder welke voorwaarden</span></label>
+            <label><input type="radio" name="rr-2" value="b"><span>De belastingfactoren en de gevolgklasse</span></label>
+            <label><input type="radio" name="rr-2" value="c"><span>Een samenvatting van alle unity checks</span></label>
+            <label><input type="radio" name="rr-2" value="d"><span>De geschiedenis van het gebouw</span></label>
+            <p class="ck-uitleg" hidden>Kort en krachtig: wat is dit, wat omvat het, wat berekenen derden nog, en onder welke voorwaarden (DNR 2025). De factoren staan in hoofdstuk 4.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="d">
+            <legend>3. Je sjabloon noemt in de inleiding DNR 2011. Je opdracht is aangenomen onder DNR 2025. Wat doe je?</legend>
+            <label><input type="radio" name="rr-3" value="a"><span>Laten staan, de toetser kijkt daar niet naar</span></label>
+            <label><input type="radio" name="rr-3" value="b"><span>Weghalen, de voorwaarden horen niet in een rekenrapport</span></label>
+            <label><input type="radio" name="rr-3" value="c"><span>Beide regelingen noemen</span></label>
+            <label><input type="radio" name="rr-3" value="d"><span>Aanpassen naar DNR 2025, en ook het sjabloon bijwerken</span></label>
+            <p class="ck-uitleg" hidden>Het rapport moet de regeling noemen waaronder je de opdracht echt hebt aangenomen. Werk ook het sjabloon bij, zodat de fout niet terugkomt.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="b">
+            <legend>4. Je maakt het rapport voor een nieuw vrijstaand huis op een lege kavel. Wat doe je met "bestaande situatie"?</legend>
+            <label><input type="radio" name="rr-4" value="a"><span>Je beschrijft de grond en de bomen op de kavel</span></label>
+            <label><input type="radio" name="rr-4" value="b"><span>Weglaten; dat deel hoort alleen bij verbouw</span></label>
+            <label><input type="radio" name="rr-4" value="c"><span>Je neemt de tekst uit het vorige project over</span></label>
+            <label><input type="radio" name="rr-4" value="d"><span>Je zet er het bouwjaar 2027 in</span></label>
+            <p class="ck-uitleg" hidden>Bij nieuwbouw is er geen bestaande constructie. Je beschrijft wel het bouwsysteem, de verticale belastingafdracht en de stabiliteit.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>5. Waarom zet je de datum van de bouwkundige onderlegger in het rapport?</legend>
+            <label><input type="radio" name="rr-5" value="a"><span>Omdat de gemeente dat wil voor het archief</span></label>
+            <label><input type="radio" name="rr-5" value="b"><span>Om te laten zien hoe snel je gewerkt hebt</span></label>
+            <label><input type="radio" name="rr-5" value="c"><span>Zodat je kunt aantonen op welke versie van het ontwerp je gerekend hebt</span></label>
+            <label><input type="radio" name="rr-5" value="d"><span>Omdat de architect anders niet betaald wordt</span></label>
+            <p class="ck-uitleg" hidden>Tekeningen veranderen. Met de datum is duidelijk waar je rapport over gaat, en wanneer er een nieuwe versie nodig is.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="a">
+            <legend>6. Wat beschrijf je onder stabiliteit in de toelichting op de constructie?</legend>
+            <label><input type="radio" name="rr-6" value="a"><span>Hoe wind en scheefstand in beide richtingen via schijven, verbanden of portalen naar de fundering gaan</span></label>
+            <label><input type="radio" name="rr-6" value="b"><span>Hoe zwaar de vloeren zijn</span></label>
+            <label><input type="radio" name="rr-6" value="c"><span>Of de fundering op palen of op staal staat</span></label>
+            <label><input type="radio" name="rr-6" value="d"><span>Hoe groot de unity checks zijn</span></label>
+            <p class="ck-uitleg" hidden>Stabiliteit gaat over de horizontale belasting: welke onderdelen houden het gebouw overeind, en hoe komt de belasting daar. In het voorbeeld de dakschijf, de zijwanden en de woning.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="d">
+            <legend>7. Welke factor voor de blijvende belasting hoort bij vergelijking 6.10b in gevolgklasse CC1?</legend>
+            <label><input type="radio" name="rr-7" value="a"><span>1,35</span></label>
+            <label><input type="radio" name="rr-7" value="b"><span>1,20</span></label>
+            <label><input type="radio" name="rr-7" value="c"><span>0,90</span></label>
+            <label><input type="radio" name="rr-7" value="d"><span>1,08</span></label>
+            <p class="ck-uitleg" hidden>Bij CC1 is het 1,08 voor de blijvende belasting en 1,35 voor de overheersende veranderlijke belasting. 1,20 en 1,5 horen bij CC2; 0,90 is de factor voor een gunstige blijvende belasting.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="b">
+            <legend>8. Wat betekent DSL1?</legend>
+            <label><input type="radio" name="rr-8" value="a"><span>De berekening wordt gecontroleerd door een onafhankelijk bureau</span></label>
+            <label><input type="radio" name="rr-8" value="b"><span>Zelfcontrole door wie de berekening maakt</span></label>
+            <label><input type="radio" name="rr-8" value="c"><span>De aannemer inspecteert zelf tijdens de bouw</span></label>
+            <label><input type="radio" name="rr-8" value="d"><span>Er is geen controle nodig</span></label>
+            <p class="ck-uitleg" hidden>DSL gaat over de supervisie bij ontwerp en berekening. DSL1 hoort bij RC1: zelfcontrole. Inspectie door de aannemer is IL1.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>9. Waarom gaan de kalenderstaten van het heiwerk naar de constructeur?</legend>
+            <label><input type="radio" name="rr-9" value="a"><span>Voor de factuur van de heier</span></label>
+            <label><input type="radio" name="rr-9" value="b"><span>Om de planning van de bouw bij te houden</span></label>
+            <label><input type="radio" name="rr-9" value="c"><span>Om te controleren of elke paal de draagkrachtige laag heeft gehaald</span></label>
+            <label><input type="radio" name="rr-9" value="d"><span>Om te zien of de palen heel zijn</span></label>
+            <p class="ck-uitleg" hidden>Uit het aantal slagen per paal leest de constructeur of de paal draagt zoals berekend. Of een paal heel is, blijkt uit de akoestische meting.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="a">
+            <legend>10. Welke conclusie bij een onderdeel in hoofdstuk 6 is het best?</legend>
+            <label><input type="radio" name="rr-10" value="a"><span>HEA 220 S235 voldoet: unity check sterkte 0,26, doorbuiging 0,73. Zie bijlage A.</span></label>
+            <label><input type="radio" name="rr-10" value="b"><span>Ligger OK.</span></label>
+            <label><input type="radio" name="rr-10" value="c"><span>De ligger voldoet ruim, zie de berekening.</span></label>
+            <label><input type="radio" name="rr-10" value="d"><span>UC &lt; 1.</span></label>
+            <p class="ck-uitleg" hidden>Een goede conclusie noemt het profiel en het materiaal, de unity checks (zodat je ziet welke toets maatgevend is) en waar het bewijs staat.</p>
+          </fieldset>
+          <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+          <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+        </section>
+      </article>
+
+      <article class="cu-lesson" id="eindopdracht">
+        <h2><span class="cu-num">Eindopdracht</span> Maak de opzet en hoofdstuk 1 tot en met 4</h2>
+        <p class="cu-time">Een middag · daarna controleer je je eigen werk</p>
+        <p>Maak voor het project hieronder het voorblad, de inhoudsopgave en hoofdstuk 1 tot en met 4 van het rekenrapport. Gebruik een rekenblad of Open CalcSheet Studio. Je hoeft nog niets door te rekenen: het gaat om de opbouw, de tekst en de uitgangspunten.</p>
+        <h3>Het project (verzonnen)</h3>
+        <ul class="cu-rules">
+          <li><strong>Project:</strong> 2741 – Tuinkamer Beukenhof 3, Voorbeelddorp. Opdrachtgever: Fam. Voorbeeld, Beukenhof 3, 9999 YY Voorbeelddorp.</li>
+          <li><strong>Gebouw:</strong> een nieuwe, vrijstaande tuinkamer van 6,0 × 4,0 m, één bouwlaag, 2,8 m hoog, plat dak. Hij staat 1,0 m van de erfgrens, naast de schuur van de buren.</li>
+          <li><strong>Constructie:</strong> houtskeletbouwwanden met een beplating die als schijf werkt. Het dak bestaat uit prefab dakelementen die over 4,0 m overspannen; de timmerfabriek berekent die elementen zelf. Betonvloer op een strokenfundering op staal.</li>
+          <li><strong>Grond:</strong> zand op 0,60 m onder maaiveld, volgens een handsondering van een eerder project in de straat.</li>
+          <li><strong>Ontwerp:</strong> Tekenbureau Voorbeeld, tekeningen d.d. 10 januari 2027. Jouw rol: hoofdconstructeur.</li>
+          <li><strong>Wind:</strong> windgebied II, terreincategorie onbebouwd.</li>
+        </ul>
+        <h3>Wat je inlevert</h3>
+        <ol>
+          <li>Een voorblad en een inhoudsopgave tot en met hoofdstuk 6 en de bijlagen (de hoofdstukken 5 en 6 alleen als kop).</li>
+          <li>Hoofdstuk 1: de inleiding.</li>
+          <li>Hoofdstuk 2: projectomschrijving, rol en onderleggers.</li>
+          <li>Hoofdstuk 3: toelichting op de constructie, met een schets van de belastingafdracht en de stabiliteit, en de aandachtspunten bij de uitvoering.</li>
+          <li>Hoofdstuk 4: uitgangspunten, materialen en de tabel met belastingfactoren.</li>
+        </ol>
+
+        <h3>Controleer je werk</h3>
+        <p>Loop de lijst langs en vink af wat klopt. Kun je iets niet afvinken, pas het dan aan. De vinkjes bewaart je browser, zodat je later verder kunt.</p>
+        <div class="cu-check" data-check="rekenrapport-eindopdracht">
+          <h4>Voorblad en inhoud</h4>
+          <label><input type="checkbox"> Projectnummer, projectnaam, opdrachtgever met adres, adviseur en verantwoordelijk constructeur staan erop.</label>
+          <label><input type="checkbox"> Toegepaste normen: NEN-EN 1990 t/m 1997 met de Nederlandse nationale bijlagen.</label>
+          <label><input type="checkbox"> Datum rapport, datum wijziging, fase, status en documentkenmerk staan erop.</label>
+          <label><input type="checkbox"> De inhoudsopgave heeft paginanummers en noemt ook de bijlagen.</label>
+          <h4>Hoofdstuk 1 en 2</h4>
+          <label><input type="checkbox"> De inleiding is een paar zinnen: wat, wat het omvat, wat derden berekenen, welke voorwaarden.</label>
+          <label><input type="checkbox"> De prefab dakelementen staan bij wat derden berekenen, met de zin dat jij ze controleert.</label>
+          <label><input type="checkbox"> De voorwaarden zijn de algemene voorwaarden en de DNR 2025, niet DNR 2011.</label>
+          <label><input type="checkbox"> Je rol (hoofdconstructeur) en de onderleggers met datum staan in hoofdstuk 2.</label>
+          <h4>Hoofdstuk 3</h4>
+          <label><input type="checkbox"> Geen bestaande situatie: het is nieuwbouw.</label>
+          <label><input type="checkbox"> Het bouwsysteem is beschreven: houtskeletbouw, prefab dak, betonvloer, fundering op staal.</label>
+          <label><input type="checkbox"> De verticale belastingafdracht loopt in woorden van dak tot fundering.</label>
+          <label><input type="checkbox"> De stabiliteit is beschreven in beide richtingen: dakschijf, wandschijven, fundering.</label>
+          <label><input type="checkbox"> Er is een schets van de afdracht en de stabiliteit.</label>
+          <label><input type="checkbox"> De aandachtspunten passen bij dit project (bijvoorbeeld handsondering bij het ontgraven, wapeningscontrole, de schuur van de buren), zonder punten die hier niet spelen, zoals heiwerk.</label>
+          <h4>Hoofdstuk 4</h4>
+          <label><input type="checkbox"> Gevolgklasse, betrouwbaarheidsklasse met β, ontwerplevensduur, DSL en IL staan erin, met een verwijzing naar de norm.</label>
+          <label><input type="checkbox"> De brandwerendheid verwijst naar het Bbl, niet naar het Bouwbesluit.</label>
+          <label><input type="checkbox"> De materialen staan in een tabel met hun sterkteklasse.</label>
+          <label><input type="checkbox"> De belastingfactoren passen bij de gevolgklasse, en combinaties die niet gelden, staan als "niet van toepassing".</label>
+          <p class="cu-check-score" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <p class="cu-next">Klaar? Verdiep je in <a href="/wiki/stabiliteit/">stabiliteit</a>, <a href="/wiki/verticale-belastingafdracht/">verticale belastingafdracht</a> en <a href="/wiki/dnr-2025/">de DNR 2025</a>, of bekijk de <a href="/academy/">andere cursussen</a>. Mis je iets in deze cursus? Laat het weten via de knop Feedback rechtsboven.</p>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script>
+  (function () {
+    document.querySelectorAll('.cu-check[data-check]').forEach(function (box) {
+      var key = 'academy-' + box.dataset.check;
+      var inputs = Array.prototype.slice.call(box.querySelectorAll('input[type=checkbox]'));
+      var score = box.querySelector('.cu-check-score');
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+      inputs.forEach(function (inp, i) { inp.checked = saved.indexOf(i) !== -1; });
+      function update() {
+        var on = inputs.map(function (inp, i) { return inp.checked ? i : -1; }).filter(function (i) { return i >= 0; });
+        try { localStorage.setItem(key, JSON.stringify(on)); } catch (e) {}
+        if (score) score.textContent = on.length === inputs.length
+          ? 'Alles afgevinkt: je opzet is klaar om te laten controleren.'
+          : on.length + ' van de ' + inputs.length + ' punten afgevinkt.';
+      }
+      inputs.forEach(function (inp) { inp.addEventListener('change', update); });
+      update();
+    });
+
+    document.querySelectorAll('.ck[data-check]').forEach(function (ck) {
+      var vragen = Array.prototype.slice.call(ck.querySelectorAll('.ck-q'));
+      var kijk = ck.querySelector('[data-ck-kijk]'), opnieuw = ck.querySelector('[data-ck-opnieuw]');
+      var uit = ck.querySelector('[data-ck-uitslag]');
+      function wis() {
+        vragen.forEach(function (q) {
+          q.classList.remove('is-right', 'is-wrong');
+          q.querySelectorAll('label').forEach(function (l) { l.classList.remove('is-answer'); });
+          q.querySelectorAll('input').forEach(function (i) { i.checked = false; i.disabled = false; });
+          var u = q.querySelector('.ck-uitleg'); if (u) u.hidden = true;
+        });
+        uit.textContent = ''; uit.classList.remove('is-pass');
+        kijk.hidden = false; opnieuw.hidden = true;
+      }
+      kijk.addEventListener('click', function () {
+        var leeg = vragen.filter(function (q) { return !q.querySelector('input:checked'); });
+        if (leeg.length) { uit.textContent = 'Beantwoord eerst alle vragen (' + leeg.length + ' open).'; leeg[0].querySelector('input').focus(); return; }
+        var goed = 0;
+        vragen.forEach(function (q) {
+          var keuze = q.querySelector('input:checked').value, juist = q.dataset.answer;
+          var ok = keuze === juist; if (ok) goed++;
+          q.classList.add(ok ? 'is-right' : 'is-wrong');
+          q.querySelectorAll('input').forEach(function (i) {
+            i.disabled = true;
+            if (i.value === juist) i.closest('label').classList.add('is-answer');
+          });
+          var u = q.querySelector('.ck-uitleg'); if (u) u.hidden = false;
+        });
+        uit.textContent = goed + ' van de ' + vragen.length + ' goed.' + (goed === vragen.length ? ' Alles goed!' : ' Lees de uitleg bij de vragen die fout gingen, en kijk de les nog eens na.');
+        uit.classList.toggle('is-pass', goed === vragen.length);
+        kijk.hidden = true; opnieuw.hidden = false;
+      });
+      opnieuw.addEventListener('click', wis);
+    });
+  })();
+  </script>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

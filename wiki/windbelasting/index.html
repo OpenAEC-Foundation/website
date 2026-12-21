@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windbelasting — OpenAEC Wiki</title>
+  <meta name="description" content="Uitleg voor startende constructeurs: windbelasting volgens NEN-EN 1991-1-4 met de Nederlandse bijlage. Windgebieden I, II en III, terreincategorieën kust, onbebouwd en bebouwd, referentiehoogte, de stuwdruk q_p, drukcoëfficiënten, inwendige druk, wrijving en de weg van druk naar kracht op de stabiliteitselementen.">
+  <link rel="canonical" href="https://open-aec.com/wiki/windbelasting/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/windbelasting/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/windbelasting/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/windbelasting/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Windbelasting — OpenAEC Wiki">
+  <meta property="og:description" content="Uitleg voor startende constructeurs: windbelasting volgens NEN-EN 1991-1-4 met de Nederlandse bijlage. Windgebieden I, II en III, terreincategorieën kust, onbebouwd en bebouwd, referentiehoogte, de stuwdruk q_p, drukcoëfficiënten, inwendige druk, wrijving en de weg van druk naar kracht op de stabiliteitselementen.">
+  <meta property="og:url" content="https://open-aec.com/wiki/windbelasting/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Windbelasting — OpenAEC Wiki">
+  <meta name="twitter:description" content="Uitleg voor startende constructeurs: windbelasting volgens NEN-EN 1991-1-4 met de Nederlandse bijlage. Windgebieden I, II en III, terreincategorieën kust, onbebouwd en bebouwd, referentiehoogte, de stuwdruk q_p, drukcoëfficiënten, inwendige druk, wrijving en de weg van druk naar kracht op de stabiliteitselementen.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/wiki/windbelasting/#webpage",
+        "url": "https://open-aec.com/wiki/windbelasting/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/wiki/windbelasting/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/wiki/windbelasting/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Windbelasting",
+            "item": "https://open-aec.com/wiki/windbelasting/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/wiki/windbelasting/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/wiki/windbelasting/" hreflang="en">EN</a>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · belastingen</p>
+      <h1>Wind<span class="accent">belasting</span></h1>
+      <p class="lead">Wind duwt tegen de ene gevel, zuigt aan de andere en trekt aan het dak. Hier lees je hoe je de windbelasting op een gebouw in Nederland bepaalt: van windgebied en terrein tot de kracht op een stabiliteitswand.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Inhoud">
+        <strong>Inhoud</strong>
+        <a href="#waarom">Waarom het ertoe doet</a>
+        <a href="#keten">Van wind naar druk</a>
+        <a href="#windgebied">Windgebied</a>
+        <a href="#terrein">Terreincategorie</a>
+        <a href="#hoogte">Hoogte en referentiehoogte</a>
+        <a href="#stuwdruk">De stuwdruk q<sub>p</sub></a>
+        <a href="#cpe">Drukcoëfficiënten</a>
+        <a href="#cpi">Inwendige druk</a>
+        <a href="#wrijving">Wrijving</a>
+        <a href="#kracht">Van druk naar kracht</a>
+        <a href="#voorbeeld">Voorbeeld</a>
+        <a href="#rapport">Wat schrijf je op</a>
+        <a href="#fouten">Veelgemaakte fouten</a>
+        <a href="#bronnen">Bronnen</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">Deze uitleg hoort bij de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>, les 6 over belastingen. Je kunt hem ook los lezen. Lees hem samen met <a href="/wiki/stabiliteit/">stabiliteit</a>: daar staat hoe de windkracht door het gebouw naar de fundering gaat. Het voorbeeld is de woning met aanbouw van Lindelaan 14: windgebied II, onbebouwd, woning 9 m hoog, aanbouw 3 m hoog.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Waarom wind ertoe doet</h2>
+          <p>Wind is in Nederland de belangrijkste horizontale belasting. Hij bepaalt hoe zwaar de stabiliteitswanden, windverbanden en portalen moeten zijn. Maar wind doet meer dan duwen:</p>
+          <ul>
+            <li><strong>Zuiging aan daken.</strong> Over een plat dak ontstaat onderdruk. Bij een licht dak kan die groter zijn dan het eigen gewicht. Dan moet het dak verankerd worden, anders waait het eraf.</li>
+            <li><strong>Zuiging aan gevels en randen.</strong> Op de hoeken en randen van een gebouw is de zuiging het grootst. Daar laten gevelbekleding, dakbedekking en daktrimmen het eerst los.</li>
+            <li><strong>Belasting op onderdelen.</strong> Een schuifpui, een gevelkolom of een lateibalk krijgt de wind rechtstreeks. Een leverancier van een pui vraagt daarom om jouw windbelasting.</li>
+          </ul>
+          <p>Bij stormen gaat het vaak mis bij lichte delen: dakbedekking, dakplaten, gevelplaten, overkappingen. Niet omdat de wind onverwacht hard was, maar omdat de randzones of de verankering vergeten zijn.</p>
+        </section>
+
+        <section class="wk-section" id="keten">
+          <h2>De keten: van windsnelheid naar druk op je gevel</h2>
+          <p>De norm rekent in een vaste volgorde. Als je die keten begrijpt, snap je elke waarde in de tabel:</p>
+          <ol>
+            <li><strong>Fundamentele basiswindsnelheid v<sub>b,0</sub></strong>: de gemiddelde windsnelheid over 10 minuten, op 10 m hoogte in open terrein, die gemiddeld eens in de 50 jaar wordt overschreden. Die hangt af van het <strong>windgebied</strong>.</li>
+            <li><strong>Basiswindsnelheid v<sub>b</sub></strong> = c<sub>dir</sub> × c<sub>season</sub> × v<sub>b,0</sub>. In Nederland reken je met c<sub>dir</sub> = c<sub>season</sub> = 1,0, dus v<sub>b</sub> = v<sub>b,0</sub>.</li>
+            <li><strong>Gemiddelde windsnelheid op hoogte z</strong>, v<sub>m</sub>(z). Dicht bij de grond remt het terrein de wind af. Hoe ruwer het terrein (huizen, bomen), hoe meer. Dat hangt af van de <strong>terreincategorie</strong> en de <strong>hoogte</strong>.</li>
+            <li><strong>Turbulentie</strong>: wind komt in vlagen. De norm telt een toeslag op voor de pieken. In ruw terrein is de wind trager maar vlagerig.</li>
+            <li><strong>Stuwdruk q<sub>p</sub>(z)</strong>: de druk die bij die piekwindsnelheid hoort, in kN/m². Dit is het getal waar je mee verder rekent.</li>
+            <li><strong>Druk op een vlak</strong>: w = c<sub>pe</sub> × q<sub>p</sub>. De drukcoëfficiënt c<sub>pe</sub> zegt hoeveel van de stuwdruk op dat stukje gevel of dak terechtkomt, en of het druk is (+) of zuiging (−).</li>
+            <li><strong>Kracht</strong>: druk maal oppervlak, opgeteld over het gebouw, eventueel met de constructiefactor c<sub>s</sub>c<sub>d</sub>.</li>
+          </ol>
+          <p>Voor de stappen 1 tot en met 5 geeft de Nederlandse bijlage een tabel met de stuwdruk per windgebied, terreincategorie en hoogte (tabel NB.5). Meestal lees je q<sub>p</sub> daar gewoon af. Toch is het goed te weten waar de getallen vandaan komen.</p>
+        </section>
+
+        <section class="wk-section" id="windgebied">
+          <h2>Stap 1: het windgebied</h2>
+          <p>Nederland is verdeeld in drie windgebieden. Aan de kust waait het harder dan in het binnenland. De indeling staat op een kaart in de Nederlandse bijlage (figuur NB.1), de snelheden in tabel NB.1.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Windgebied</th><th class="num">v<sub>b,0</sub></th><th>Globaal welk deel van Nederland</th></tr></thead>
+              <tbody>
+                <tr><td>I</td><td class="num">29,5 m/s</td><td>De Waddeneilanden en Noord-Holland ten noorden van de lijn Heemskerk, Uitgeest, Wormerland, Purmerend en Edam-Volendam</td></tr>
+                <tr><td>II</td><td class="num">27,0 m/s</td><td>De rest van Noord-Holland, Zuid-Holland, Zeeland, Flevoland, Friesland en Groningen</td></tr>
+                <tr><td>III</td><td class="num">24,5 m/s</td><td>De rest van Nederland: Drenthe, Overijssel, Gelderland, Utrecht, Noord-Brabant en Limburg</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 570" role="img" aria-labelledby="fig-kaart-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-kaart-t">Indicatieve, vereenvoudigde kaart van Nederland met de drie windgebieden. Gebied I, het donkerst, is de kop van Noord-Holland en de Waddeneilanden. Gebied II is de westelijke en noordelijke kuststrook: de rest van Noord-Holland, Zuid-Holland, Zeeland, Flevoland, Friesland en Groningen. Gebied III, het lichtst, is de rest van het land.</title>
+              <path d="M169,215 L163,225 L147,265 L130,289 L113,313 L97,324 L83,343 L66,361 L38,397 L49,411 L32,424 L29,426 L49,450 L94,456 L123,426 L128,424 L144,428 L161,415 L185,402 L204,417 L223,415 L238,439 L268,441 L307,467 L296,495 L289,539 L326,539 L333,513 L312,485 L335,463 L348,426 L333,384 L320,361 L318,356 L329,334 L343,328 L378,336 L415,315 L404,297 L430,276 L441,263 L443,239 L438,223 L405,188 L441,191 L443,147 L458,80 L428,64 L419,41 L391,43 L346,51 L312,54 L279,64 L259,93 L254,130 L217,112 L184,132 L172,167 L169,195 Z" fill="#FDECC8" stroke="#36363E" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M169,215 L163,225 L147,265 L130,289 L113,313 L97,324 L83,343 L66,361 L38,397 L49,411 L32,424 L29,426 L49,450 L94,456 L123,426 L128,424 L122,380 L144,365 L172,361 L212,343 L206,324 L200,300 L189,273 L217,258 L234,254 L273,250 L301,221 L318,195 L318,162 L335,152 L363,115 L374,97 L402,102 L436,125 L443,147 L458,80 L428,64 L419,41 L391,43 L346,51 L312,54 L279,64 L259,93 L254,130 L217,112 L217,152 L223,189 L221,217 L206,217 L193,217 L179,212 Z" fill="#F59E0B" fill-opacity="0.55" stroke="#36363E" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M169,215 L169,195 L172,167 L184,132 L217,112 L217,152 L223,189 L221,217 L206,217 L193,217 L179,212 Z" fill="#B45309" fill-opacity="0.85" stroke="#36363E" stroke-width="1" stroke-linejoin="round"/>
+              <g fill="#B45309" fill-opacity="0.85" stroke="#36363E" stroke-width="1">
+                <ellipse cx="189" cy="110" rx="11" ry="13"/><ellipse cx="214" cy="75" rx="11" ry="6"/><ellipse cx="251" cy="51" rx="20" ry="6"/><ellipse cx="296" cy="40" rx="16" ry="6"/><ellipse cx="346" cy="34" rx="11" ry="5"/>
+              </g>
+              <g fill="#DBEAFE" stroke="#60A5FA" stroke-width="1">
+                <path d="M217,114 L254,130 L256,147 L290,154 L301,176 L273,195 L245,184 L223,189 L218,152 Z"/>
+                <path d="M223,199 L245,188 L265,212 L240,239 L217,232 L218,213 Z"/>
+              </g>
+              <g fill="#36363E" font-size="11">
+                <circle cx="200" cy="241" r="3"/><text x="160" y="254">Amsterdam</text>
+                <circle cx="153" cy="324" r="3"/><text x="160" y="328">Rotterdam</text>
+                <circle cx="56" cy="402" r="3"/><text x="62" y="398">Middelburg</text>
+                <circle cx="387" cy="84" r="3"/><text x="393" y="88">Groningen</text>
+                <circle cx="301" cy="88" r="3"/><text x="307" y="92">Leeuwarden</text>
+                <circle cx="225" cy="293" r="3"/><text x="231" y="297">Utrecht</text>
+                <circle cx="334" cy="215" r="3"/><text x="340" y="219">Zwolle</text>
+                <circle cx="312" cy="313" r="3"/><text x="318" y="317">Arnhem</text>
+                <circle cx="264" cy="413" r="3"/><text x="270" y="417">Eindhoven</text>
+                <circle cx="289" cy="522" r="3"/><text x="244" y="512">Maastricht</text>
+                <circle cx="423" cy="269" r="3"/><text x="380" y="283">Enschede</text>
+              </g>
+              <text x="118" y="190" font-size="12" font-weight="700" fill="#FFFFFF" stroke="#7C2D12" stroke-width="3" paint-order="stroke">I</text>
+              <text x="150" y="292" font-size="16" font-weight="700" fill="#7C2D12">II</text>
+              <text x="355" y="400" font-size="16" font-weight="700" fill="#7C2D12">III</text>
+              <line x1="130" y1="185" x2="172" y2="180" stroke="#7C2D12" stroke-width="1"/>
+              <g transform="translate(500,60)">
+                <text x="0" y="0" font-weight="700" fill="#36363E" font-size="15">Windgebieden</text>
+                <text x="0" y="22" fill="#B91C1C" font-weight="700" font-size="13">INDICATIEF</text>
+                <text x="0" y="40" fill="#52525B" font-size="12">vereenvoudigde kaart, niet op schaal</text>
+                <rect x="0" y="66" width="26" height="18" fill="#B45309" fill-opacity="0.85" stroke="#36363E"/>
+                <text x="36" y="80" fill="#36363E">I · v<tspan baseline-shift="sub" font-size="9">b,0</tspan> = 29,5 m/s</text>
+                <rect x="0" y="96" width="26" height="18" fill="#F59E0B" fill-opacity="0.55" stroke="#36363E"/>
+                <text x="36" y="110" fill="#36363E">II · v<tspan baseline-shift="sub" font-size="9">b,0</tspan> = 27,0 m/s</text>
+                <rect x="0" y="126" width="26" height="18" fill="#FDECC8" stroke="#36363E"/>
+                <text x="36" y="140" fill="#36363E">III · v<tspan baseline-shift="sub" font-size="9">b,0</tspan> = 24,5 m/s</text>
+                <rect x="0" y="156" width="26" height="18" fill="#DBEAFE" stroke="#60A5FA"/>
+                <text x="36" y="170" fill="#36363E">IJsselmeer en Markermeer</text>
+                <text x="0" y="214" fill="#52525B" font-size="12">De grenzen volgen in de nationale</text>
+                <text x="0" y="230" fill="#52525B" font-size="12">bijlage gemeente- en provinciegrenzen.</text>
+                <text x="0" y="246" fill="#52525B" font-size="12">Kijk bij een locatie dicht bij een grens</text>
+                <text x="0" y="262" fill="#52525B" font-size="12">altijd op figuur NB.1 zelf.</text>
+              </g>
+            </svg>
+            <figcaption>Indicatieve kaart van de windgebieden, met de hand vereenvoudigd. Gebruik hem om te begrijpen hoe de indeling werkt, niet om een grensgeval te beslissen. Het open water is niet ingedeeld in deze schets.</figcaption>
+          </figure>
+          <h3>Zo vind je het windgebied</h3>
+          <ol>
+            <li>Zoek de gemeente van de bouwlocatie op.</li>
+            <li>Kijk in welke provincie die ligt. Ligt hij in Drenthe, Overijssel, Gelderland, Utrecht, Noord-Brabant of Limburg, dan is het gebied III.</li>
+            <li>Ligt hij in Noord-Holland, kijk dan of hij ten noorden van de genoemde gemeenten ligt (gebied I) of niet (gebied II). Op de Waddeneilanden is het gebied I.</li>
+            <li>Twijfel je, bijvoorbeeld omdat gemeenten zijn samengevoegd sinds de bijlage verscheen? Kijk dan op de kaart in de bijlage. Kies bij echte twijfel het gebied met de hogere windsnelheid.</li>
+          </ol>
+          <p>Voorbeeld: Lindelaan 14 ligt in Voorbeeldstad. We nemen aan dat dat in Zuid-Holland ligt, dus <strong>windgebied II</strong>, v<sub>b,0</sub> = 27,0 m/s.</p>
+        </section>
+
+        <section class="wk-section" id="terrein">
+          <h2>Stap 2: de terreincategorie</h2>
+          <p>De Eurocode kent vijf terreincategorieën, van open zee tot hoogbouw in de stad. De Nederlandse bijlage werkt met drie:</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Nederlandse naam</th><th>Categorie</th><th class="num">z<sub>0</sub></th><th class="num">z<sub>min</sub></th><th>Wanneer</th></tr></thead>
+              <tbody>
+                <tr><td>Kust</td><td>0</td><td class="num">0,005 m</td><td class="num">1 m</td><td>Aan zee, met vrij zicht over het water. Alleen in windgebied I en II.</td></tr>
+                <tr><td>Onbebouwd</td><td>II</td><td class="num">0,2 m</td><td class="num">4 m</td><td>Open land met hier en daar een boerderij, boom of heg. Ook de rand van een dorp of wijk, en een gebouw dat ver boven zijn omgeving uitsteekt.</td></tr>
+                <tr><td>Bebouwd</td><td>III</td><td class="num">0,5 m</td><td class="num">7 m</td><td>Een wijk, dorp of stad met gelijkmatige bebouwing rondom, of bos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>z<sub>0</sub></strong> is de ruwheidslengte: een maat voor hoe ruw het terrein is. <strong>z<sub>min</sub></strong> is de minimumhoogte: onder die hoogte rekent de norm met de stuwdruk op z<sub>min</sub>, omdat de formule dicht bij de grond niet meer klopt. Let op: in de Nederlandse bijlage zijn z<sub>0</sub> en z<sub>min</sub> voor onbebouwd en bebouwd groter dan de aanbevolen waarden in de Europese tekst. Reken dus met de Nederlandse waarden.</p>
+          <h3>Hoe kies je?</h3>
+          <ul>
+            <li>Kijk naar het terrein <strong>bovenwinds</strong> van het gebouw, over een flinke afstand, niet alleen naar de buren. Een gebouw aan de rand van een wijk, met weilanden ervoor, staat voor wind uit die richting in onbebouwd terrein.</li>
+            <li>Het terrein kan per windrichting verschillen. Je mag per richting rekenen, maar de meeste constructeurs nemen voor het hele gebouw de ongunstigste categorie. Dat is eenvoudiger en veilig.</li>
+            <li>Gebouwen veranderen niet, hun omgeving wel. Een weiland naast een nieuwbouwwijk kan later bebouwd worden, maar een bestaande wijk kan ook gesloopt worden. Kies <strong>bebouwd</strong> alleen als je zeker weet dat de bebouwing er de hele levensduur staat.</li>
+            <li>Kust is meer dan een strandhuisje. Een gebouw vlak achter een duinenrij of zeedijk met vrij zicht op zee hoort erbij. Hoe ver de kuststrook landinwaarts loopt en of groot binnenwater ook meetelt, staat in de bijlage. Lees die na voor een locatie aan het water.</li>
+            <li>Bij twijfel: de gladdere categorie geeft meer wind. Kies die.</li>
+          </ul>
+          <p>Voorbeeld: Lindelaan 14 ligt aan de rand van een woonwijk, met open land achter de tuinen. De wind uit die richting komt over open terrein. We kiezen <strong>onbebouwd</strong>. Zo staat het ook in het voorbeeldrekenblad.</p>
+        </section>
+
+        <section class="wk-section" id="hoogte">
+          <h2>Stap 3: de hoogte en de referentiehoogte</h2>
+          <p>De wind neemt toe met de hoogte. Welke hoogte je neemt, heet de <strong>referentiehoogte z<sub>e</sub></strong>.</p>
+          <ul>
+            <li>Voor een gebouw dat lager is dan het breed is (h ≤ b) is z<sub>e</sub> = h: de hele gevel krijgt de stuwdruk van de top. Dat is iets te zwaar onderaan, maar eenvoudig en veilig. Bijna alle woningen en lage bedrijfsgebouwen vallen hieronder.</li>
+            <li>Bij hogere, slanke gebouwen deelt de norm de gevel in stroken op, met onderaan de stuwdruk op hoogte b en bovenaan die op hoogte h.</li>
+            <li>De hoogte h is de hoogte van het gebouw boven maaiveld: de nok, of de bovenkant van de dakrand bij een plat dak.</li>
+            <li>Is h kleiner dan z<sub>min</sub>, dan reken je met z<sub>min</sub>.</li>
+          </ul>
+          <p>Voor de woning van Lindelaan 14 is h = 9 m en de rij is veel breder, dus z<sub>e</sub> = 9 m. De aanbouw is 3,0 m hoog. Voor de gevel en het dak van de aanbouw zelf is z<sub>e</sub> = 3,0 m, maar dat is minder dan z<sub>min</sub> = 4 m in onbebouwd terrein. Dus rekenen we daar met 4 m.</p>
+        </section>
+
+        <section class="wk-section" id="stuwdruk">
+          <h2>Stap 4: de stuwdruk q<sub>p</sub></h2>
+          <p>Met windgebied, terreincategorie en hoogte lees je q<sub>p</sub> af uit tabel NB.5 van de Nederlandse bijlage. Wil je weten waar die tabel vandaan komt, dan is dit de berekening:</p>
+          <p class="wk-quote">k<sub>r</sub> = 0,19 × (z<sub>0</sub> / 0,05)<sup>0,07</sup><br>
+          c<sub>r</sub>(z) = k<sub>r</sub> × ln(z / z<sub>0</sub>)  (ruwheidsfactor)<br>
+          v<sub>m</sub>(z) = c<sub>r</sub>(z) × v<sub>b</sub>  (gemiddelde snelheid, vlak terrein)<br>
+          I<sub>v</sub>(z) = 1 / ln(z / z<sub>0</sub>)  (turbulentie-intensiteit)<br>
+          q<sub>p</sub>(z) = [1 + 7 I<sub>v</sub>(z)] × ½ × ρ × v<sub>m</sub>(z)²,  met ρ = 1,25 kg/m³</p>
+          <p>Uitgerekend voor de woning (gebied II, onbebouwd, z = 9 m):</p>
+          <p class="wk-quote">k<sub>r</sub> = 0,19 × (0,2 / 0,05)<sup>0,07</sup> = 0,209<br>
+          ln(9 / 0,2) = 3,81 → c<sub>r</sub> = 0,797; I<sub>v</sub> = 0,263<br>
+          v<sub>m</sub> = 0,797 × 27,0 = 21,5 m/s<br>
+          q<sub>p</sub> = (1 + 7 × 0,263) × 0,5 × 1,25 × 21,5² = 2,84 × 289 N/m² ≈ <strong>0,82 kN/m²</strong></p>
+          <p>Dat is precies de waarde in tabel NB.5 en in het voorbeeldrekenblad. Voor de aanbouw (z = z<sub>min</sub> = 4 m) geeft dezelfde berekening <strong>0,60 kN/m²</strong>.</p>
+          <p>Het voorbeeldrekenblad laat deze stappen zien met vijf invoervelden: <strong>v<sub>b,0</sub></strong> (27 m/s voor gebied II), <strong>z<sub>0</sub></strong> (0,2 m), <strong>z<sub>min</sub></strong> (4 m), <strong>c<sub>s</sub>c<sub>d</sub></strong> (1,0) en de uitkomst <strong>q<sub>p</sub></strong> (0,82 kN/m² bij 9 m). Het blad zoekt q<sub>p</sub> op in een tabel per gebied en terrein, net als de bijlage.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 720 380" role="img" aria-labelledby="fig-qp-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-qp-t">Grafiek van de stuwdruk tegen de hoogte in windgebied II voor drie terreincategorieën. Kust geeft de hoogste waarden, van 0,93 kN per vierkante meter op 2 meter tot 1,51 op 20 meter. Onbebouwd blijft 0,60 tot 4 meter en loopt op tot 1,07 op 20 meter. Bebouwd blijft 0,58 tot 7 meter en loopt op tot 0,90 op 20 meter. De woning op 9 meter onbebouwd heeft 0,82, de aanbouw 0,60.</title>
+              <line x1="80" y1="330" x2="660" y2="330" stroke="#36363E" stroke-width="1.5"/>
+              <line x1="80" y1="330" x2="80" y2="30" stroke="#36363E" stroke-width="1.5"/>
+              <g stroke="rgba(42,42,50,0.10)">
+                <line x1="80" y1="257" x2="640" y2="257"/><line x1="80" y1="185" x2="640" y2="185"/><line x1="80" y1="112" x2="640" y2="112"/><line x1="80" y1="40" x2="640" y2="40"/>
+                <line x1="255" y1="40" x2="255" y2="330"/><line x1="430" y1="40" x2="430" y2="330"/><line x1="605" y1="40" x2="605" y2="330"/>
+              </g>
+              <polyline fill="none" stroke="#2563EB" stroke-width="3" points="352,316 382,308 405,301 422,294 437,286 450,279 461,272 472,265 481,258 489,250 497,243 504,236 510,228 517,221 522,214 528,207 533,200 538,192 543,185 547,178 552,170 556,163 560,156 564,149 567,142 571,134 574,127 578,120 581,112 584,105 587,98 590,91 593,84 596,76 599,69 601,62 604,54 607,47 609,40"/>
+              <polyline fill="none" stroke="#D97706" stroke-width="3.5" points="289,316 289,308 289,301 289,294 289,286 289,279 289,272 300,265 310,258 319,250 327,243 335,236 342,228 349,221 356,214 362,207 368,200 373,192 378,185 383,178 388,170 393,163 398,156 402,149 406,142 410,134 414,127 418,120 422,112 425,105 429,98 432,91 435,84 439,76 442,69 445,62 448,54 451,47 454,40"/>
+              <polyline fill="none" stroke="#52525B" stroke-width="3" stroke-dasharray="7 4" points="282,316 282,308 282,301 282,294 282,286 282,279 282,272 282,265 282,258 282,250 282,243 282,236 282,228 289,221 295,214 301,207 307,200 313,192 318,185 323,178 328,170 333,163 337,156 341,149 346,142 350,134 354,127 357,120 361,112 365,105 368,98 372,91 375,84 378,76 381,69 384,62 387,54 390,47 393,40"/>
+              <circle cx="368" cy="200" r="6" fill="#FFFFFF" stroke="#B45309" stroke-width="2.5"/>
+              <text x="380" y="214" fill="#B45309" font-weight="700" font-size="12">woning 9 m: 0,82</text>
+              <circle cx="289" cy="272" r="6" fill="#FFFFFF" stroke="#B45309" stroke-width="2.5"/>
+              <text x="272" y="296" text-anchor="end" fill="#B45309" font-weight="700" font-size="12">aanbouw (z<tspan baseline-shift="sub" font-size="9">min</tspan> 4 m): 0,60</text>
+              <text x="614" y="48" fill="#2563EB" font-weight="700" font-size="12">kust</text>
+              <text x="458" y="56" fill="#B45309" font-weight="700" font-size="12">onbebouwd</text>
+              <text x="396" y="40" fill="#52525B" font-weight="700" font-size="12">bebouwd</text>
+              <g fill="#52525B" font-size="12" text-anchor="middle">
+                <text x="80" y="350">0</text><text x="255" y="350">0,5</text><text x="430" y="350">1,0</text><text x="605" y="350">1,5</text>
+                <text x="370" y="372" font-weight="600" fill="#36363E">q<tspan baseline-shift="sub" font-size="9">p</tspan> in kN/m² (windgebied II)</text>
+              </g>
+              <g fill="#52525B" font-size="12" text-anchor="end">
+                <text x="70" y="334">0</text><text x="70" y="261">5</text><text x="70" y="189">10</text><text x="70" y="116">15</text><text x="70" y="44">20</text>
+              </g>
+              <text x="30" y="190" fill="#36363E" font-weight="600" transform="rotate(-90 30 190)" text-anchor="middle">hoogte z in m</text>
+            </svg>
+            <figcaption>De stuwdruk in windgebied II, berekend met de formules hierboven. Onder z<sub>min</sub> blijft de lijn verticaal. Aan de kust is de stuwdruk op lage hoogte bijna twee keer zo groot als in bebouwd gebied.</figcaption>
+          </figure>
+          <h3>De constructiefactor c<sub>s</sub>c<sub>d</sub></h3>
+          <p>Deze factor houdt rekening met twee dingen: dat de windvlagen niet overal op een grote gevel tegelijk piekt (c<sub>s</sub>, verlaagt) en dat een slappe constructie kan gaan meetrillen (c<sub>d</sub>, verhoogt). Voor gebouwen lager dan 15 m mag je c<sub>s</sub>c<sub>d</sub> = 1,0 nemen. Voor woningen en lage gebouwen is hij dus altijd 1,0.</p>
+        </section>
+
+        <section class="wk-section" id="cpe">
+          <h2>Stap 5: drukcoëfficiënten c<sub>pe</sub></h2>
+          <p>De stuwdruk is niet de druk op je gevel. De wind stroomt om het gebouw heen. Aan de windzijde stuwt hij op (druk), langs de zijkanten en over het dak versnelt hij en zuigt hij (onderdruk), aan de achterkant blijft een zog met lichte zuiging. De <strong>uitwendige drukcoëfficiënt c<sub>pe</sub></strong> geeft per zone van het gebouw de verhouding tussen de druk daar en q<sub>p</sub>.</p>
+          <p class="wk-quote">w<sub>e</sub> = q<sub>p</sub>(z<sub>e</sub>) × c<sub>pe</sub></p>
+          <p>De norm deelt gevels en daken op in zones. De maat e bepaalt hoe groot de randzones zijn: <strong>e = de kleinste van b en 2h</strong>, met b de breedte dwars op de wind.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 330" role="img" aria-labelledby="fig-zones-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-zones-t">Links een plattegrond met de wind van links. De gevel aan de windzijde is zone D met druk. De zijgevels zijn verdeeld in zone A vlak bij de windzijde, dan B en C, allemaal zuiging. De gevel aan de lijzijde is zone E met zuiging. Rechts een plat dak van bovenaf: hoekvelden F aan de windzijde, daartussen G, dan een strook H en achteraan I.</title>
+              <defs>
+                <marker id="m-wz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+              </defs>
+              <text x="40" y="28" font-weight="700" fill="#36363E">Gevels (plattegrond)</text>
+              <rect x="110" y="90" width="220" height="150" fill="#F5F5F4" stroke="#36363E" stroke-width="2"/>
+              <g stroke="#DC2626" stroke-width="2" marker-end="url(#m-wz)">
+                <line x1="30" y1="120" x2="80" y2="120"/><line x1="30" y1="165" x2="80" y2="165"/><line x1="30" y1="210" x2="80" y2="210"/>
+              </g>
+              <rect x="98" y="90" width="12" height="150" fill="#D97706"/>
+              <text x="92" y="80" fill="#B45309" font-weight="700">D</text>
+              <text x="40" y="268" fill="#B45309" font-size="12">D: druk, ca. +0,7 à +0,8</text>
+              <rect x="330" y="90" width="12" height="150" fill="#93C5FD"/>
+              <text x="348" y="170" fill="#1D4ED8" font-weight="700">E</text>
+              <text x="230" y="300" fill="#1D4ED8" font-size="12">E: zuiging, ca. −0,3 à −0,5</text>
+              <rect x="110" y="78" width="44" height="12" fill="#1D4ED8"/><rect x="154" y="78" width="132" height="12" fill="#60A5FA"/><rect x="286" y="78" width="44" height="12" fill="#BFDBFE"/>
+              <rect x="110" y="240" width="44" height="12" fill="#1D4ED8"/><rect x="154" y="240" width="132" height="12" fill="#60A5FA"/><rect x="286" y="240" width="44" height="12" fill="#BFDBFE"/>
+              <text x="132" y="70" text-anchor="middle" fill="#1D4ED8" font-weight="700">A</text>
+              <text x="220" y="70" text-anchor="middle" fill="#1D4ED8" font-weight="700">B</text>
+              <text x="308" y="70" text-anchor="middle" fill="#1D4ED8" font-weight="700">C</text>
+              <text x="132" y="50" text-anchor="middle" fill="#52525B" font-size="11">e/5</text>
+              <text x="220" y="50" text-anchor="middle" fill="#52525B" font-size="11">tot e</text>
+              <text x="40" y="318" fill="#1D4ED8" font-size="12">zijgevels: A ca. −1,2 · B ca. −0,8 · C ca. −0,5</text>
+
+              <text x="440" y="28" font-weight="700" fill="#36363E">Plat dak (bovenaanzicht)</text>
+              <g stroke="#DC2626" stroke-width="2" marker-end="url(#m-wz)">
+                <line x1="410" y1="120" x2="452" y2="120"/><line x1="410" y1="165" x2="452" y2="165"/><line x1="410" y1="210" x2="452" y2="210"/>
+              </g>
+              <rect x="460" y="70" width="300" height="200" fill="#EFF6FF" stroke="#36363E" stroke-width="2"/>
+              <rect x="460" y="70" width="30" height="50" fill="#1D4ED8"/><rect x="460" y="220" width="30" height="50" fill="#1D4ED8"/>
+              <rect x="460" y="120" width="30" height="100" fill="#3B82F6"/>
+              <rect x="490" y="70" width="120" height="200" fill="#93C5FD"/>
+              <text x="475" y="100" text-anchor="middle" fill="#FFFFFF" font-weight="700">F</text>
+              <text x="475" y="250" text-anchor="middle" fill="#FFFFFF" font-weight="700">F</text>
+              <text x="475" y="175" text-anchor="middle" fill="#FFFFFF" font-weight="700">G</text>
+              <text x="550" y="175" text-anchor="middle" fill="#1E3A8A" font-weight="700">H</text>
+              <text x="690" y="175" text-anchor="middle" fill="#1E3A8A" font-weight="700">I</text>
+              <text x="475" y="292" text-anchor="middle" fill="#52525B" font-size="11">e/10</text>
+              <text x="550" y="292" text-anchor="middle" fill="#52525B" font-size="11">tot e/2</text>
+              <text x="440" y="318" fill="#1D4ED8" font-size="12">F ca. −1,8 · G ca. −1,2 · H ca. −0,7 · I ±0,2</text>
+              <text x="760" y="60" text-anchor="end" fill="#52525B" font-size="11">F: e/4 breed langs de rand</text>
+            </svg>
+            <figcaption>De zones voor wind van links, met afgeronde c<sub>pe,10</sub>-waarden voor een gebouw met scherpe dakrand. De randen en hoeken zuigen het hardst. De echte waarden hangen af van de verhouding h/d, de dakrand en de dakvorm; kijk in de tabellen van de norm.</figcaption>
+          </figure>
+          <h3>c<sub>pe,10</sub> en c<sub>pe,1</sub></h3>
+          <p>De norm geeft twee waarden per zone. <strong>c<sub>pe,10</sub></strong> geldt voor vlakken van 10 m² en groter: gebruik die voor de hoofddraagconstructie, zoals stabiliteitswanden, spanten en dakliggers. <strong>c<sub>pe,1</sub></strong> geldt voor kleine vlakken van 1 m², zoals een dakplaat, een bevestiging of een stuk gevelbekleding. Kleine vlakken krijgen hogere pieken, want een vlaag hoeft maar een klein stukje te raken. Tussen 1 en 10 m² interpoleer je.</p>
+          <h3>Waar vind je de waarden?</h3>
+          <p>In NEN-EN 1991-1-4, hoofdstuk 7: tabel 7.1 voor gevels, tabel 7.2 voor platte daken, en verdere tabellen voor lessenaarsdaken, zadeldaken en schilddaken. Bij daken met een helling krijg je vaak twee gevallen: druk en zuiging op hetzelfde dakvlak. Reken ze allebei.</p>
+          <p>Voor een laag gebouw (h/d ≤ 1) mag je de som van druk aan de voorkant en zuiging aan de achterkant voor de totale kracht met 0,85 vermenigvuldigen. Druk en zuiging pieken namelijk niet precies tegelijk. Voor de gevel zelf of een dakplaat geldt die reductie niet.</p>
+        </section>
+
+        <section class="wk-section" id="cpi">
+          <h2>Inwendige druk</h2>
+          <p>Ook binnen in een gebouw staat druk. Door kieren, ramen en deuren lekt de buitendruk naar binnen. Die <strong>inwendige druk</strong> werkt op de binnenkant van alle gevels en daken tegelijk:</p>
+          <p class="wk-quote">w<sub>i</sub> = q<sub>p</sub>(z<sub>i</sub>) × c<sub>pi</sub></p>
+          <ul>
+            <li>Weet je niet hoe de openingen verdeeld zijn, neem dan het ongunstigste van <strong>c<sub>pi</sub> = +0,2</strong> en <strong>c<sub>pi</sub> = −0,3</strong>.</li>
+            <li>Heeft één gevel een grote opening, zoals een open roldeur of een openstaande schuifpui, dan wordt de binnendruk veel groter. Zit die opening aan de windzijde, dan blaast de wind het gebouw op: overdruk binnen plus zuiging buiten geeft een grote opwaartse kracht op het dak.</li>
+          </ul>
+          <p>Voor de totale kracht op het gebouw heft de binnendruk zich op: hij duwt even hard tegen de voorgevel als tegen de achtergevel. Maar voor een dak, een gevelplaat of een bevestiging telt hij wel. Teken het netto: buitendruk min binnendruk, met de tekens goed.</p>
+        </section>
+
+        <section class="wk-section" id="wrijving">
+          <h2>Wrijving</h2>
+          <p>Wind die langs een gevel of over een dak strijkt, sleept er ook aan. Die <strong>wrijvingskracht</strong> werkt evenwijdig aan het vlak:</p>
+          <p class="wk-quote">F<sub>fr</sub> = c<sub>fr</sub> × q<sub>p</sub>(z<sub>e</sub>) × A<sub>fr</sub></p>
+          <p>De factor c<sub>fr</sub> is klein: ongeveer 0,01 voor een glad vlak, 0,02 voor een ruw vlak en 0,04 voor een vlak met ribbels of golven. Het voorbeeldrekenblad gebruikt 0,04. Bij gewone gebouwen mag je de wrijving weglaten als het oppervlak evenwijdig aan de wind niet groter is dan vier keer het oppervlak dwars op de wind. Bij lange, lage hallen telt hij wel, vooral in de langsrichting.</p>
+        </section>
+
+        <section class="wk-section" id="kracht">
+          <h2>Van druk naar kracht op de stabiliteitselementen</h2>
+          <p>Voor de stabiliteit wil je weten welke horizontale kracht er per verdieping op het gebouw komt, en hoe die over de stabiliteitselementen verdeelt.</p>
+          <ol>
+            <li><strong>Neem de netto druk in windrichting.</strong> Druk aan de windzijde (D) plus zuiging aan de lijzijde (E). Beide duwen het gebouw dezelfde kant op. Voor een laag gebouw mag je de som met 0,85 vermenigvuldigen.</li>
+            <li><strong>Vermenigvuldig met het oppervlak</strong> van de gevel, per verdieping. Een gevel overspant van vloer naar vloer, dus elke vloer krijgt de helft van de gevel erboven en de helft eronder.</li>
+            <li><strong>Vermenigvuldig met c<sub>s</sub>c<sub>d</sub></strong> (1,0 voor gebouwen onder 15 m).</li>
+            <li><strong>Tel de wrijving erbij</strong> als die meetelt.</li>
+            <li><strong>Verdeel per vloer over de stabiliteitselementen</strong>: met evenwicht als er twee of drie zijn, of naar stijfheid als het er meer zijn. Let op torsie als de wind niet door het stijfheidscentrum gaat. De Eurocode laat je ook een excentrische windbelasting controleren.</li>
+            <li><strong>Tel naar beneden op</strong>: de dwarskracht en het kantelend moment per element groeien naar de fundering toe.</li>
+          </ol>
+          <p>Er is ook een snellere route voor een heel gebouw: F<sub>w</sub> = c<sub>s</sub>c<sub>d</sub> × c<sub>f</sub> × q<sub>p</sub>(z<sub>e</sub>) × A<sub>ref</sub>, met c<sub>f</sub> een krachtcoëfficiënt voor het hele gebouw. Voor gebouwen gebruiken de meeste constructeurs de route met de c<sub>pe</sub>-zones, omdat je die toch al nodig hebt voor gevels en dak.</p>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Uitgewerkt voorbeeld: Lindelaan 14</h2>
+          <p>Uitgangspunten: windgebied II, terreincategorie onbebouwd, c<sub>s</sub>c<sub>d</sub> = 1,0. De woning is 5,4 m breed, 9,0 m diep en 9 m hoog tot de nok. De aanbouw is 3,0 m diep, 5,4 m breed en 3,0 m hoog.</p>
+
+          <h3>A. De woning: kracht op de woningscheidende wanden (vereenvoudigd)</h3>
+          <p>Wind op de achtergevel van de rij werkt evenwijdig aan de woningscheidende wanden. Die wanden zijn de stabiliteitswanden in deze richting. We rekenen grof en veilig: alsof de hele gevel 9 m hoog is, zonder de kap apart te rekenen.</p>
+          <p class="wk-quote">q<sub>p</sub>(9 m) = 0,82 kN/m²<br>
+          h/d = 9 / 9 = 1,0 → c<sub>pe,10</sub>: D = +0,8, E = −0,5 → samen 1,3<br>
+          laag gebouw: × 0,85 → 1,1<br>
+          kracht per woning: 1,1 × 0,82 × 5,4 × 9,0 ≈ 44 kN<br>
+          aangrijpend op ca. 4,5 m hoogte → kantelend moment ≈ 44 × 4,5 ≈ 200 kNm</p>
+          <p>Elke woningscheidende wand vangt de helft van de woning links en de helft van de woning rechts op, dus ongeveer de kracht van één woning. Voor kalkzandsteen wanden van 9 m lang is dat een bescheiden kracht. Zolang je die wanden niet aantast, hoef je de bestaande stabiliteit niet opnieuw door te rekenen. Bij de aanbouw gaat het erom dat de verbrede opening in de achtergevel de stabiliteit in de andere richting niet verzwakt. Zie <a href="/wiki/stabiliteit/">stabiliteit</a>.</p>
+
+          <h3>B. De aanbouw: wind op de achterwand naar de zijwanden</h3>
+          <p class="wk-quote">z<sub>e</sub> = 3,0 m &lt; z<sub>min</sub> = 4 m → q<sub>p</sub> = 0,60 kN/m²<br>
+          achterwand, druk (zone D): c<sub>pe,10</sub> = +0,8 → w = 0,8 × 0,60 = 0,48 kN/m²<br>
+          de wand overspant 3,0 m verticaal: de helft gaat naar het dak → 0,48 × 3,0 / 2 = 0,72 kN/m<br>
+          op de dakschijf: 0,72 × 5,4 = 3,9 kN<br>
+          per zijwand: 3,9 / 2 ≈ 1,9 kN (karakteristiek)</p>
+          <p>De dakschijf brengt die 1,9 kN naar elke zijwand, en de zijwand naar de fundering. Klein, maar de verbinding tussen dakbeschot, randbalk en zijwand moet het wel kunnen. In uiterste grenstoestand (CC1) vermenigvuldig je met 1,35: 2,6 kN per zijwand.</p>
+
+          <h3>C. Het dak van de aanbouw: opwaaien</h3>
+          <p class="wk-quote">randzone F: c<sub>pe,10</sub> = −1,8 → w<sub>e</sub> = −1,8 × 0,60 = −1,08 kN/m²<br>
+          met binnendruk c<sub>pi</sub> = +0,2: −1,08 − 0,2 × 0,60 = −1,20 kN/m² netto omhoog<br>
+          middengebied H: −0,7 × 0,60 − 0,12 = −0,54 kN/m²</p>
+          <p>Stel dat het houten dak met dakbedekking 0,5 kN/m² weegt. In de uiterste grenstoestand reken je het gewicht als gunstig met 0,9 en de wind met 1,35 (CC1):</p>
+          <p class="wk-quote">0,9 × 0,5 − 1,35 × 1,20 = 0,45 − 1,62 = −1,17 kN/m² → het dak wil omhoog</p>
+          <p>Het dak moet dus aan de randen verankerd worden aan de wanden: de balken met stalen hoekankers of beugels aan de muurplaat, en de muurplaat met ankers aan het metselwerk. Voor de bevestiging van dakbedekking en daktrim gebruik je c<sub>pe,1</sub>, die nog hoger is.</p>
+
+          <h3>D. De schuifpui</h3>
+          <p>De leverancier van de schuifpui in de achtergevel rekent het glas en de bevestiging zelf. Geef hem q<sub>p</sub> = 0,60 kN/m² met windgebied, terreincategorie en hoogte, en vraag hem met welke c<sub>pe</sub> en c<sub>pi</sub> hij rekent. Controleer dat het past bij jouw uitgangspunten.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>Wat schrijf je in het rapport?</h2>
+          <p>In het hoofdstuk belastingen zet je de windgegevens één keer op een rij. Zo kan iedereen, ook de leverancier van de pui, met dezelfde waarden rekenen.</p>
+          <div class="wk-box">
+            <h4>Voorbeeldtekst</h4>
+            <p class="wk-quote">5.2 Windbelasting (NEN-EN 1991-1-4 met nationale bijlage)<br>
+            Windgebied II (v<sub>b,0</sub> = 27,0 m/s); terreincategorie onbebouwd (z<sub>0</sub> = 0,2 m; z<sub>min</sub> = 4 m); c<sub>s</sub>c<sub>d</sub> = 1,0.<br>
+            Woning: h = 9 m → q<sub>p</sub> = 0,82 kN/m².<br>
+            Aanbouw: h = 3,0 m &lt; z<sub>min</sub> → q<sub>p</sub> = 0,60 kN/m².<br>
+            Drukcoëfficiënten volgens NEN-EN 1991-1-4 tabel 7.1 (gevels) en 7.2 (plat dak, scherpe rand); inwendige druk c<sub>pi</sub> = +0,2 / −0,3.<br>
+            ψ<sub>0</sub> = 0; ψ<sub>1</sub> = 0,2; ψ<sub>2</sub> = 0.</p>
+          </div>
+          <p>In de berekening van de onderdelen laat je de stap van q<sub>p</sub> naar kracht zien: welke zone, welke c<sub>pe</sub>, welk oppervlak. Bij de stabiliteit geef je per richting de totale windkracht en de verdeling over de elementen. Zet erbij waarom je die terreincategorie kiest, in één zin: ‘aan de rand van de wijk, met open land bovenwinds’.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Veelgemaakte fouten</h2>
+          <ul>
+            <li><strong>Bebouwd kiezen voor een huis aan de rand van de wijk.</strong> Wind uit het open land raakt het in onbebouwd terrein.</li>
+            <li><strong>De Europese z<sub>0</sub> en z<sub>min</sub> gebruiken</strong> in plaats van de Nederlandse. Dan klopt q<sub>p</sub> niet met tabel NB.5.</li>
+            <li><strong>Onder z<sub>min</sub> terugrekenen</strong> naar een lagere stuwdruk.</li>
+            <li><strong>Overal dezelfde c<sub>pe</sub></strong> gebruiken, en de randzones van dak en gevel vergeten.</li>
+            <li><strong>c<sub>pe,10</sub> gebruiken voor bevestigingen</strong> van dakbedekking, trim of gevelplaten. Daar hoort c<sub>pe,1</sub> bij.</li>
+            <li><strong>Opwaaien vergeten bij lichte daken.</strong> Houten en stalen daken kunnen netto omhoog willen; dan moet je verankeren.</li>
+            <li><strong>Binnendruk weglaten bij een dak of gevelplaat</strong>, of hem meetellen in de totale kracht op het gebouw.</li>
+            <li><strong>Wind combineren met sneeuw of gebruiksbelasting met volle waarden.</strong> Met ψ<sub>0</sub> = 0 is wind in Nederland niet begeleidend.</li>
+            <li><strong>Windgebied of terrein niet noemen.</strong> Zonder die twee kan niemand je stuwdruk controleren.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Bronnen en verder lezen</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN 1991-1-4 (Eurocode 1, windbelasting) met de Nederlandse nationale bijlage: figuur NB.1 (windgebieden), tabel NB.1 (v<sub>b,0</sub>), tabel NB.5 (q<sub>p</sub> per gebied, terrein en hoogte); hoofdstuk 7 voor de drukcoëfficiënten.</li>
+            <li>NEN-EN 1990 met de Nederlandse nationale bijlage: ψ-factoren en belastingcombinaties.</li>
+            <li>Gemeentelijke richtlijn constructieve toetsingscriteria bij evenementen, met uitleg van de windgebieden, tabel NB.1 en tabel NB.5: <a href="https://repository.officiele-overheidspublicaties.nl/CVDR/CVDR485796/1/xml/i304000.pdf">officiele-overheidspublicaties.nl (CVDR485796)</a>.</li>
+            <li>KNMI, uitleg over windmetingen: <a href="https://www.knmi.nl/kennis-en-datacentrum/uitleg/windmetingen">knmi.nl</a>.</li>
+            <li>Het voorbeeldrekenblad bij de cursus: <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>.</li>
+            <li><a href="/wiki/stabiliteit/">Stabiliteit van gebouwen</a>: hoe de windkracht naar de fundering gaat.</li>
+          </ul>
+          <p class="wk-disclaimer">De kaart op deze pagina is een indicatieve schets. Deze pagina legt uit in eigen woorden en vervangt de norm niet. Controleer waarden, grenzen en voorwaarden altijd in de geldende versie van de norm en de nationale bijlage.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fire resistance of the structure — OpenAEC Wiki</title>
+  <meta name="description" content="Explanation for starting structural engineers: how long the structure must stay standing in a fire under the Dutch building regulations (Bbl), which members fall under the requirement, fire separations (WBDBO), R versus EI, escape routes, demonstrating it per material and what you write in the calculation report.">
+  <link rel="canonical" href="https://open-aec.com/en/wiki/brandwerendheid/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/brandwerendheid/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/brandwerendheid/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/brandwerendheid/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Fire resistance of the structure — OpenAEC Wiki">
+  <meta property="og:description" content="Explanation for starting structural engineers: how long the structure must stay standing in a fire under the Dutch building regulations (Bbl), which members fall under the requirement, fire separations (WBDBO), R versus EI, escape routes, demonstrating it per material and what you write in the calculation report.">
+  <meta property="og:url" content="https://open-aec.com/en/wiki/brandwerendheid/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Fire resistance of the structure — OpenAEC Wiki">
+  <meta name="twitter:description" content="Explanation for starting structural engineers: how long the structure must stay standing in a fire under the Dutch building regulations (Bbl), which members fall under the requirement, fire separations (WBDBO), R versus EI, escape routes, demonstrating it per material and what you write in the calculation report.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/en/wiki/brandwerendheid/#webpage",
+        "url": "https://open-aec.com/en/wiki/brandwerendheid/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "en",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/en/wiki/brandwerendheid/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/en/wiki/brandwerendheid/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Fire resistance of the structure",
+            "item": "https://open-aec.com/en/wiki/brandwerendheid/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/wiki/brandwerendheid/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/wiki/brandwerendheid/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · structural design</p>
+      <h1>Fire resistance of the <span class="accent">structure</span></h1>
+      <p class="lead">How long must the structure stay standing in a fire? Where that requirement comes from, which members have to meet it, what fire separations and escape routes ask of the structure, and how you demonstrate it for each material.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Contents">
+        <strong>Contents</strong>
+        <a href="#waarom">Why it matters</a>
+        <a href="#regels">Where the requirements come from</a>
+        <a href="#begrippen">Terms</a>
+        <a href="#bezwijken">No collapse</a>
+        <a href="#onderdelen">Which members</a>
+        <a href="#minuten">How many minutes</a>
+        <a href="#verbouw">Alterations and existing buildings</a>
+        <a href="#scheiding">Fire separations</a>
+        <a href="#rei">R, E and I</a>
+        <a href="#vluchtroutes">Escape routes</a>
+        <a href="#aantonen">Demonstrating it</a>
+        <a href="#materialen">Per material</a>
+        <a href="#praktijk">In practice</a>
+        <a href="#voorbeeld">Example</a>
+        <a href="#rapport">In the report</a>
+        <a href="#fouten">Common mistakes</a>
+        <a href="#bronnen">Sources</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">This explanation belongs to the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a>, lesson 5 (design basis), the part ‘Bouwconstructies bij brand’ (structures in fire). You can also read it on its own. Read <a href="/en/wiki/verticale-belastingafdracht/">vertical load transfer</a> first if you are not yet sure how loads travel through a building: you will need it here.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Why it matters</h2>
+          <p>In a fire the structure gets hot. Above a few hundred degrees, steel quickly loses strength and stiffness. Timber chars. Concrete spalls and the reinforcement heats up. So every structure collapses if the fire lasts long enough.</p>
+          <p>The rules do not ask a building to survive a fire undamaged. They ask for something more modest, but very important:</p>
+          <ul>
+            <li>people must be able to leave the building safely;</li>
+            <li>the fire service must be able to search and extinguish without the building collapsing on them;</li>
+            <li>the fire must not spread to the neighbours, and neither must the collapse.</li>
+          </ul>
+          <p>As a structural engineer, you make sure the structure stays standing long enough for that. We express this in <strong>minutes of fire resistance</strong>: 30, 60, 90 or 120 minutes in a standardised fire. Sometimes the outcome is: there is no requirement. You must be able to justify that too.</p>
+          <p>Fire safety is teamwork. The architect or fire safety consultant makes the fire safety concept: where the fire compartments are, where the escape routes run and which separations are needed. You make sure the structure fits that concept and you check it by calculation. So you must be able to read and check the concept. This page helps you do that.</p>
+        </section>
+
+        <section class="wk-section" id="regels">
+          <h2>Where the requirements come from</h2>
+          <p>Since 1 January 2024 the technical building rules are in the <strong>Besluit bouwwerken leefomgeving (Bbl)</strong>, the Dutch building regulations. The Bbl is part of the Omgevingswet (the Dutch Environment and Planning Act) and replaced the Bouwbesluit 2012, the former building decree. The content of the fire rules stayed largely the same; the article numbers changed.</p>
+          <p>The Bbl is divided into chapters. Three matter to you:</p>
+          <ul>
+            <li><strong>Chapter 3, existing buildings.</strong> The minimum an existing building must always meet.</li>
+            <li><strong>Chapter 4, new buildings.</strong> The requirements for a new building.</li>
+            <li><strong>Chapter 5, alterations.</strong> What applies when you alter or extend an existing building. An extension falls under this.</li>
+          </ul>
+          <p>For new buildings, you find the topics of this page here:</p>
+          <div class="table-scroll">
+          <table class="wk-table">
+            <thead><tr><th>Topic</th><th>Bbl, new buildings</th><th>What it says (in short)</th></tr></thead>
+            <tbody>
+              <tr><td>Structural safety in fire</td><td>§ 4.2.2, art. 4.16 to 4.18</td><td>How long the structure must not collapse, and how you determine that.</td></tr>
+              <tr><td>Fire compartments and WBDBO</td><td>§ 4.2.8, art. 4.49 to 4.55</td><td>Division into fire compartments and the resistance to fire penetration and fire spread between them.</td></tr>
+              <tr><td>Fire sub-compartments and smoke</td><td>§ 4.2.9, art. 4.56 to 4.63</td><td>Further division, protected fire sub-compartments, smoke passage.</td></tr>
+              <tr><td>Escape routes</td><td>§ 4.2.10 and § 4.2.11</td><td>Layout, arrangement and capacity of escape routes.</td></tr>
+              <tr><td>Alterations, structural safety in fire</td><td>art. 5.10</td><td>Art. 4.17 and 4.18 apply, at the legally obtained level.</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p>Each section starts with a <strong>governing article</strong> and a table. That table states, for each use function, which paragraphs of the articles apply. So always look at that table first. Not every paragraph applies to every function.</p>
+          <p>The Bbl refers to standards for the methods of determination. The most important ones for this page:</p>
+          <ul>
+            <li><strong>NEN-EN 1990</strong> (Eurocode 0 with the Dutch national annex): the accidental load combination for fire. For alterations, that is NEN 8700.</li>
+            <li><strong>NEN-EN 1992 to 1996 and 1999</strong>: the Eurocodes per material, with their fire parts (1992-1-2 concrete, 1993-1-2 steel, 1994-1-2 composite steel and concrete, 1995-1-2 timber, 1996-1-2 masonry, 1999-1-2 aluminium). The fire action itself is in NEN-EN 1991-1-2.</li>
+            <li><strong>NEN 6069</strong>: the Dutch method for determining the fire resistance of building elements, mainly based on testing and classification.</li>
+            <li><strong>NEN 6068</strong>: determining the resistance to fire penetration and fire spread.</li>
+            <li><strong>NEN 6090</strong>: determining the fire load.</li>
+          </ul>
+          <div class="wk-box">
+            <h4>Old names in old reports</h4>
+            <p>In reports and templates from before 2024 you will come across the Bouwbesluit 2012. There the topic was called ‘sterkte bij brand’ (strength in fire; section 2.2, with art. 2.10 ‘tijdsduur bezwijken’, time to collapse) and the WBDBO was in art. 2.84. Even older documents refer to the Bouwbesluit 2003 and to NEN 6702 for the term ‘hoofddraagconstructie’ (main load-bearing structure). Do not use those references in a new report any more. They are only useful if you want to know what an existing building was checked against at the time.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="begrippen">
+          <h2>Terms you need to know</h2>
+          <p>The fire rules revolve around a few terms. Read them carefully. If you mix them up, you check the wrong members.</p>
+          <ul>
+            <li><strong>Fire compartment.</strong> The part of a building that may at most burn out in a fire. The fire must stay inside it, long enough to escape and to extinguish. Every dwelling is a fire compartment of its own, together with its storage rooms and the like. For other functions a fire compartment is usually at most 1,000 m².</li>
+            <li><strong>Fire sub-compartment.</strong> A smaller part within a fire compartment, in which the fire and smoke must be contained for somewhat longer. In a residential building each dwelling is usually a (protected) fire sub-compartment; the corridors and stairwells lie outside it.</li>
+            <li><strong>Occupiable area (verblijfsgebied).</strong> The part of a dwelling or building where people stay: living room, bedrooms, kitchen, office space. An attic used only for storage, a bathroom or a corridor is not.</li>
+            <li><strong>Reference level (meetniveau).</strong> The ground level at the entrance of the building. You measure the height of the highest floor of an occupiable area from here.</li>
+            <li><strong>Permanent fire load.</strong> The amount of combustible material that is a fixed part of the building: timber joists, floors, window and door frames, linings, combustible insulation. Furniture and belongings do not count here. The unit is MJ/m². 500 MJ/m² corresponds roughly to 25 kg of spruce per m² of floor.</li>
+            <li><strong>Collapse.</strong> An ultimate limit state is exceeded: the member can no longer carry its load.</li>
+            <li><strong>Protected escape route.</strong> The part of an escape route that lies outside a fire sub-compartment and only passes through circulation space, such as a corridor to the stairwell.</li>
+            <li><strong>Extra-protected escape route.</strong> The part of a protected escape route that lies outside a fire compartment. Think of a stairwell in an apartment building.</li>
+            <li><strong>WBDBO.</strong> Resistance to fire penetration and fire spread (weerstand tegen branddoorslag en brandoverslag): how long it takes before a fire in one space reaches another. Fire penetration goes <em>through</em> a wall or floor; fire spread goes round the outside, for example from window to window.</li>
+          </ul>
+          <p>The word <strong>hoofddraagconstructie</strong> (main load-bearing structure) is no longer in the Bbl, nor in the Bouwbesluit 2012. In practice everyone still uses it, also in calculation report templates. What it means: the part of the structure whose collapse in a fire leads to the collapse of structures in another fire compartment. That is exactly what the Bbl now describes in words. So you may use the word, as long as you know what it means.</p>
+        </section>
+
+        <section class="wk-section" id="bezwijken">
+          <h2>The structure must not collapse: but what exactly?</h2>
+          <p>This is the core of this page. In short, the Bbl says (art. 4.17, second paragraph): in a fire in <em>another</em> fire compartment, a structure must not collapse within a certain time because a structure in or adjoining that burning compartment collapses.</p>
+          <p>Read that sentence twice. It does not say that the structure in the burning compartment must stay standing. It says that the collapse must not <strong>spread</strong> to another compartment. The idea behind it: when the structure of a compartment collapses, it is already so hot there that nobody can still be alive, not even fire fighters. But the neighbours must stay safe. A building must not fold up like a house of cards. This is also called <strong>progressive collapse</strong>.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 330" role="img" aria-labelledby="fig-comp-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-comp-t">Section through three terraced houses A, B and C. House B is on fire. The floor and roof of B may collapse. The separating walls between the houses and houses A and C must stay standing for the required time.</title>
+              <defs>
+                <pattern id="p-ksz" width="30" height="14" patternUnits="userSpaceOnUse">
+                  <rect width="30" height="14" fill="#EFE9E1"/>
+                  <path d="M0,0.5 H30 M0,7.5 H30 M0.5,0 V7 M15.5,7 V14" stroke="#B8AFA4" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <line x1="20" y1="270" x2="760" y2="270" stroke="#36363E" stroke-width="2"/>
+              <!-- woning A -->
+              <rect x="40" y="70" width="200" height="200" fill="#F5F5F4" stroke="none"/>
+              <line x1="52" y1="170" x2="228" y2="170" stroke="#36363E" stroke-width="5"/>
+              <polyline points="40,70 140,20 240,70" fill="none" stroke="#36363E" stroke-width="3"/>
+              <!-- woning B -->
+              <rect x="252" y="70" width="236" height="200" fill="rgba(220,38,38,0.10)" stroke="none"/>
+              <line x1="264" y1="170" x2="360" y2="178" stroke="#36363E" stroke-width="5"/>
+              <line x1="385" y1="196" x2="476" y2="170" stroke="#36363E" stroke-width="5"/>
+              <polyline points="252,70 310,52" fill="none" stroke="#36363E" stroke-width="3"/>
+              <polyline points="430,52 488,70" fill="none" stroke="#36363E" stroke-width="3"/>
+              <polyline points="320,62 370,90" fill="none" stroke="#36363E" stroke-width="3" stroke-dasharray="6 4"/>
+              <path d="M330,268 C318,240 340,232 332,210 C352,226 356,200 350,186 C372,206 380,230 372,268 Z" fill="#EA580C" opacity="0.85"/>
+              <path d="M400,268 C392,246 410,240 404,222 C420,236 424,218 420,206 C438,224 442,248 434,268 Z" fill="#DC2626" opacity="0.8"/>
+              <path d="M300,158 C294,140 308,132 304,118 C318,130 320,116 318,106 C332,122 334,142 326,158 Z" fill="#EA580C" opacity="0.7"/>
+              <!-- woning C -->
+              <rect x="500" y="70" width="200" height="200" fill="#F5F5F4" stroke="none"/>
+              <line x1="512" y1="170" x2="688" y2="170" stroke="#36363E" stroke-width="5"/>
+              <polyline points="500,70 600,20 700,70" fill="none" stroke="#36363E" stroke-width="3"/>
+              <!-- wanden -->
+              <rect x="34" y="70" width="12" height="200" fill="url(#p-ksz)" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="240" y="70" width="12" height="200" fill="url(#p-ksz)" stroke="#D97706" stroke-width="3"/>
+              <rect x="488" y="70" width="12" height="200" fill="url(#p-ksz)" stroke="#D97706" stroke-width="3"/>
+              <rect x="700" y="70" width="12" height="200" fill="url(#p-ksz)" stroke="#36363E" stroke-width="1.5"/>
+              <text x="140" y="230" text-anchor="middle" font-weight="700" fill="#36363E">house A</text>
+              <text x="140" y="248" text-anchor="middle" fill="#166534" font-size="12">stays standing</text>
+              <text x="370" y="130" text-anchor="middle" font-weight="700" fill="#B91C1C">house B: fire</text>
+              <text x="600" y="230" text-anchor="middle" font-weight="700" fill="#36363E">house C</text>
+              <text x="600" y="248" text-anchor="middle" fill="#166534" font-size="12">stays standing</text>
+              <text x="370" y="296" text-anchor="middle" fill="#B91C1C" font-size="12">Within B the structure may collapse.</text>
+              <text x="246" y="316" text-anchor="middle" fill="#B45309" font-size="12" font-weight="600">fire separation</text>
+              <text x="494" y="316" text-anchor="middle" fill="#B45309" font-size="12" font-weight="600">fire separation</text>
+            </svg>
+            <figcaption>Each dwelling is a fire compartment of its own. If house B burns out, the floor and roof of B may collapse. The separating walls between the houses (orange) and everything that carries houses A and C must stay standing for the required time. That is the ‘no collapse’ requirement.</figcaption>
+          </figure>
+          <p>For dwellings there is one more refinement. If the burning compartment is a residential function, the requirement does not apply to a structure of an adjoining fire <em>sub</em>-compartment or an adjoining outdoor space. So a dwelling in a residential building may collapse, as long as the collapse does not go beyond the directly adjoining spaces. Be careful with this in large or tall buildings; get guidance from a fire safety consultant then.</p>
+          <p>In your calculation you do not have to include the dynamic impact of falling parts. You do have to include the weight of collapsed parts, as a static load on the floor below. If a roof falls down in a fire, the floor below must be able to carry that weight. If it cannot, there is progressive collapse after all and the roof is part of the main load-bearing structure.</p>
+        </section>
+
+        <section class="wk-section" id="onderdelen">
+          <h2>Which members must meet the requirement?</h2>
+          <p>For each member, work out what happens if it collapses in a fire. Follow the load path from top to bottom. Ask yourself three questions for each member:</p>
+          <ol>
+            <li><strong>Does this member carry anything in another fire compartment?</strong> A ground-floor column that carries the floors of the apartments above: yes. A roof beam above the top dwelling: usually not.</li>
+            <li><strong>Does this member hold up a fire separation?</strong> A wall or floor that separates two compartments must stay standing as long as the separation has to work. A fire separation that falls over no longer separates. The same applies to the beam or column that carries such a separation, and to whatever keeps that wall stable.</li>
+            <li><strong>Does an escape route run over or under this member?</strong> Then a separate requirement applies (see <a href="#vluchtroutes">escape routes</a>).</li>
+          </ol>
+          <p>If the answer to all three is no, there is no requirement for that member on fire resistance with respect to collapse (R). Typical examples of members that then often fall outside the requirement:</p>
+          <ul>
+            <li>the roof structure of the top storey, if the floor below can carry the debris;</li>
+            <li>secondary beams, purlins and roof sheets that only carry their own bay;</li>
+            <li>the structure of a detached house or of a hall that is a single fire compartment, provided the WBDBO to the neighbouring plots is in order;</li>
+            <li>an extension or conservatory whose structure is independent of the neighbouring houses.</li>
+          </ul>
+          <p>Conversely, more members often fall under the requirement than you think. A steel column in a separating wall between dwellings. A beam carrying a party wall. A floor that acts as a diaphragm supporting the neighbours' stability wall. A fire-separating wall that gets its stability from a roof that disappears in a fire. So also look at <a href="/en/wiki/stabiliteit/">stability</a> in fire.</p>
+          <div class="wk-box wk-warn">
+            <h4>Be careful with ‘no requirement’</h4>
+            <p>‘No requirement’ does not mean ‘no attention’. Always write down why a member falls outside the requirement. And check that your structure does not weaken a fire separation: a bearing in a party wall, an opening or a steel beam right through a fire separation can lower the WBDBO of the existing separation.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="minuten">
+          <h2>How many minutes?</h2>
+          <p>If a member falls under the requirement, you determine how long it must stay standing. That depends on two things: the <strong>use function</strong> and the <strong>height of the highest floor of an occupiable area</strong> above the reference level. The higher that floor, the longer the fire service needs and the longer escape takes.</p>
+          <p>Below is an overview for new buildings, summarised in our own words from art. 4.17 Bbl and tables 4.17a and 4.17b. On a real project, always check the current text and table 4.16 for your use function.</p>
+          <div class="table-scroll">
+          <table class="wk-table">
+            <thead><tr><th>Use function</th><th>Highest floor of occupiable area</th><th class="num">Basic</th><th class="num">With low fire load</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="3">Residential function</td><td>not higher than 7 m</td><td class="num">60 min</td><td class="num">30 min</td></tr>
+              <tr><td>higher than 7 m, not higher than 13 m</td><td class="num">90 min</td><td class="num">90 min</td></tr>
+              <tr><td>higher than 13 m</td><td class="num">120 min</td><td class="num">120 min</td></tr>
+              <tr><td rowspan="3">Functions with sleeping, such as lodging, cells, care with a bed area, childcare with a bed area</td><td>not higher than 5 m</td><td class="num">60 min</td><td class="num">30 min</td></tr>
+              <tr><td>higher than 5 m, not higher than 13 m</td><td class="num">90 min</td><td class="num">60 min</td></tr>
+              <tr><td>higher than 13 m</td><td class="num">120 min</td><td class="num">90 min</td></tr>
+              <tr><td rowspan="2">Other functions, such as office, shop, school, industry, assembly</td><td>no floor of a usable area more than 5 m above or more than 5 m below the reference level</td><td class="num">no requirement</td><td class="num">no requirement</td></tr>
+              <tr><td>with such a floor</td><td class="num">90 min</td><td class="num">60 min</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p>‘Low fire load’ means: a permanent fire load of the fire compartment of no more than 500 MJ/m², determined to NEN 6090. Then the time may go down by 30 minutes. For a residential function this is only allowed if no floor of an occupiable area is higher than 7 m. A dwelling with an ordinary masonry and concrete structure is usually below that. For timber frame construction and solid timber (CLT) it is not a given: the timber structure itself counts towards the permanent fire load. Have it calculated in that case.</p>
+          <p>Note the difference between <em>occupiable area</em> (verblijfsgebied) and <em>usable area</em> (gebruiksgebied) in the table. For a dwelling it is about the floor of an occupiable area; an attic used only for storage does not count. For an office, the top row is about every floor of a usable area, including a basement deeper than 5 m.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 520" role="img" aria-labelledby="fig-flow-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-flow-t">Six-step plan to determine the fire resistance requirement of the structure: use function, new building or alteration, height of the highest floor of an occupiable area, basic time, reduction for a low fire load, and for each member the question whether its collapse leads to collapse in another fire compartment or affects a fire separation or escape route.</title>
+              <defs>
+                <marker id="m-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D97706"/></marker>
+              </defs>
+              <g>
+                <rect x="40" y="16" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="44" r="13" fill="#36363E"/><text x="66" y="49" text-anchor="middle" fill="#FFFFFF" font-weight="700">1</text>
+                <text x="90" y="39" font-weight="700" fill="#36363E">Which use function?</text>
+                <text x="90" y="58" fill="#52525B" font-size="12">residential, lodging, office ... (several functions: per function)</text>
+              </g>
+              <line x1="300" y1="72" x2="300" y2="94" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="98" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="126" r="13" fill="#36363E"/><text x="66" y="131" text-anchor="middle" fill="#FFFFFF" font-weight="700">2</text>
+                <text x="90" y="121" font-weight="700" fill="#36363E">New building or alteration?</text>
+                <text x="90" y="140" fill="#52525B" font-size="12">alteration (also extending): legally obtained level, art. 5.10</text>
+              </g>
+              <line x1="300" y1="154" x2="300" y2="176" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="180" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="208" r="13" fill="#36363E"/><text x="66" y="213" text-anchor="middle" fill="#FFFFFF" font-weight="700">3</text>
+                <text x="90" y="203" font-weight="700" fill="#36363E">Height of the highest floor of an occupiable area</text>
+                <text x="90" y="222" fill="#52525B" font-size="12">above the reference level; limits 5, 7 and 13 m</text>
+              </g>
+              <line x1="300" y1="236" x2="300" y2="258" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="262" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="290" r="13" fill="#36363E"/><text x="66" y="295" text-anchor="middle" fill="#FFFFFF" font-weight="700">4</text>
+                <text x="90" y="285" font-weight="700" fill="#36363E">Basic time from the Bbl</text>
+                <text x="90" y="304" fill="#52525B" font-size="12">no requirement, 60, 90 or 120 minutes</text>
+              </g>
+              <line x1="300" y1="318" x2="300" y2="340" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="344" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="372" r="13" fill="#36363E"/><text x="66" y="377" text-anchor="middle" fill="#FFFFFF" font-weight="700">5</text>
+                <text x="90" y="367" font-weight="700" fill="#36363E">Permanent fire load ≤ 500 MJ/m²?</text>
+                <text x="90" y="386" fill="#52525B" font-size="12">yes (and for residential ≤ 7 m): 30 minutes less</text>
+              </g>
+              <line x1="300" y1="400" x2="300" y2="422" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="426" width="520" height="74" rx="8" fill="rgba(217,119,6,0.08)" stroke="#D97706" stroke-width="2"/>
+                <circle cx="66" cy="454" r="13" fill="#D97706"/><text x="66" y="459" text-anchor="middle" fill="#FFFFFF" font-weight="700">6</text>
+                <text x="90" y="449" font-weight="700" fill="#36363E">Per member: does the requirement apply?</text>
+                <text x="90" y="468" fill="#52525B" font-size="12">Does collapse lead to collapse in another fire compartment,</text>
+                <text x="90" y="486" fill="#52525B" font-size="12">does it carry a fire separation or is there an escape route on it?</text>
+              </g>
+              <line x1="560" y1="450" x2="600" y2="420" stroke="#166534" stroke-width="2"/>
+              <line x1="560" y1="476" x2="600" y2="500" stroke="#52525B" stroke-width="2"/>
+              <rect x="604" y="396" width="160" height="46" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.5"/>
+              <text x="684" y="415" text-anchor="middle" font-weight="700" fill="#166534" font-size="12">yes: it applies</text>
+              <text x="684" y="432" text-anchor="middle" fill="#166534" font-size="12">demonstrate per material</text>
+              <rect x="604" y="478" width="160" height="38" rx="8" fill="#FFFFFF" stroke="#52525B" stroke-width="1.5"/>
+              <text x="684" y="502" text-anchor="middle" font-weight="600" fill="#52525B" font-size="12">no: none, explain why</text>
+              <text x="604" y="40" fill="#B45309" font-size="12" font-weight="600">Steps 1 to 5 usually</text>
+              <text x="604" y="58" fill="#B45309" font-size="12" font-weight="600">come from the fire</text>
+              <text x="604" y="76" fill="#B45309" font-size="12" font-weight="600">safety concept.</text>
+              <text x="604" y="110" fill="#52525B" font-size="12">Step 6 is real work for</text>
+              <text x="604" y="128" fill="#52525B" font-size="12">the structural engineer.</text>
+            </svg>
+            <figcaption>This is how you determine the requirement. The time (steps 1 to 5) applies to the building. Whether a member must meet it (step 6) you decide per member, by following the load path.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="verbouw">
+          <h2>Alterations, extensions and existing buildings</h2>
+          <p>Much of a starting structural engineer's work is alteration: an extension, a roof extension, an opening in a load-bearing wall. The Bbl also counts extending as altering. Then the rules of chapter 5 apply:</p>
+          <ul>
+            <li>New-build articles 4.17 and 4.18 apply to the alteration, but at the <strong>legally obtained level</strong> (rechtens verkregen niveau, art. 5.10). For the load combination in fire you then use NEN 8700.</li>
+            <li>The legally obtained level is the level the building legally had before the alteration. It must not be lower after the alteration. It does not have to be higher than new build, and it is never lower than the level for existing buildings (art. 5.5).</li>
+            <li>The rules only apply to the part you renew, change or extend (art. 5.4).</li>
+          </ul>
+          <p>For an existing dwelling with no floor of an occupiable area above 7 m, chapter 3 gives no time for not collapsing. The new-build requirement is 60 minutes, or 30 minutes with a low permanent fire load. The legally obtained level lies in between. For a new extension it is common and sensible to use the new-build level as the upper limit and to show that you do not fall below it, or that the requirement does not apply to your members. If in doubt, consult the fire safety consultant or the competent authority.</p>
+          <p>The most important thing with alterations: <strong>do not make the existing situation worse.</strong> An existing separating wall between dwellings that separates for 60 minutes must still do so after the alteration. A new beam bearing on that wall, an opening for a pipe, or removing a floor that kept the wall stable: all of these affect the fire separation.</p>
+          <p>When you assess an existing building, you also look at the standards from the time it was built. See the pages on <a href="/en/wiki/bestaande-bouw/">existing buildings</a> and <a href="/en/wiki/historische-normen/">historical standards</a>.</p>
+        </section>
+
+        <section class="wk-section" id="scheiding">
+          <h2>Fire separations and WBDBO</h2>
+          <p>The architect or fire safety consultant defines the fire compartments themselves. Between two compartments there must be a <strong>resistance to fire penetration and fire spread (WBDBO)</strong>. For new buildings this is basically at least <strong>60 minutes</strong> (art. 4.53 Bbl). That also applies towards a space with an extra-protected escape route, such as a stairwell, and towards certain lift shafts.</p>
+          <p>There are exceptions. The most important ones:</p>
+          <ul>
+            <li><strong>30 minutes</strong> between a fire compartment and an enclosed space with an extra-protected escape route.</li>
+            <li><strong>30 minutes</strong> if the permanent fire load of the compartment is not more than 500 MJ/m² <em>and</em> no floor of an occupiable area in the building is higher than 7 m. This also applies to dwellings. That is why you often see 30 minutes between houses at ground level.</li>
+            <li>Within a fire compartment, at least <strong>30 minutes</strong> applies from a protected fire sub-compartment to another space in that compartment (art. 4.60). Think of the wall between an apartment and the shared corridor.</li>
+          </ul>
+          <p>WBDBO is a property of the <strong>route</strong> from one space to another, not of a single wall. The fire safety consultant checks all paths to NEN 6068: straight through the wall, via the floor, via a gap, round the outside from window to window. Also towards the neighbouring plot: then they calculate with a mirrored building on the other side of the plot boundary. The fire resistance of the walls and floors is an input to that calculation.</p>
+          <h3>What does that ask of the structure?</h3>
+          <ul>
+            <li><strong>Separating walls and floors</strong> must stay flame-tight and insulating for the required minutes (E and I, see below). That is often a matter of thickness and material: a concrete floor or calcium silicate wall of normal thickness usually achieves 60 minutes easily. A timber floor or a lightweight partition wall only does so with a suitable build-up, and that build-up has then been tested.</li>
+            <li><strong>If the separation also carries load</strong>, it must also keep carrying for that time (R). You then require REI 60, or REI 30.</li>
+            <li><strong>Everything that carries the separation or keeps it stable</strong> must last at least as long. A separating wall between dwellings on a steel beam, or a fire-separating wall that relies on a timber roof for support: those are the difficult spots.</li>
+            <li><strong>Penetrations and junctions</strong> are part of it. A beam passing through a fire separation, or a joint between wall and roof, can make the separation leak. Put such details on the drawings and agree them with the architect.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="rei">
+          <h2>R, E and I: carrying and separating are two different things</h2>
+          <p>We express the fire resistance of a building element with three letters from NEN-EN 13501-2, followed by the number of minutes:</p>
+          <ul>
+            <li><strong>R</strong> (résistance): <strong>load-bearing capacity</strong>. The member keeps carrying its load.</li>
+            <li><strong>E</strong> (étanchéité): <strong>integrity</strong>. No flames or hot gases get through.</li>
+            <li><strong>I</strong> (isolation): <strong>thermal insulation</strong>. The unexposed side does not get too hot, so that things there do not catch fire.</li>
+          </ul>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 290" role="img" aria-labelledby="fig-rei-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-rei-t">Three sketches. R: a column and beam in the fire that keep carrying the load. E: a wall through which no flames or hot gases pass. I: a wall whose unexposed side does not get too hot.</title>
+              <defs>
+                <marker id="m-ld" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#36363E"/></marker>
+                <marker id="m-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+              </defs>
+              <!-- R -->
+              <text x="130" y="30" text-anchor="middle" font-weight="700" fill="#36363E">R: load-bearing</text>
+              <line x1="30" y1="230" x2="230" y2="230" stroke="#36363E" stroke-width="2"/>
+              <rect x="60" y="100" width="140" height="10" fill="#36363E"/>
+              <rect x="70" y="110" width="10" height="120" fill="#36363E"/>
+              <rect x="180" y="110" width="10" height="120" fill="#36363E"/>
+              <g stroke="#36363E" stroke-width="2" marker-end="url(#m-ld)">
+                <line x1="90" y1="56" x2="90" y2="94"/><line x1="130" y1="56" x2="130" y2="94"/><line x1="170" y1="56" x2="170" y2="94"/>
+              </g>
+              <path d="M110,228 C100,206 118,198 112,178 C128,192 132,174 128,160 C146,180 150,206 142,228 Z" fill="#EA580C" opacity="0.85"/>
+              <text x="130" y="258" text-anchor="middle" fill="#52525B" font-size="12">keeps carrying the load</text>
+              <text x="130" y="276" text-anchor="middle" fill="#52525B" font-size="12">(column, beam, load-bearing floor)</text>
+              <!-- E -->
+              <text x="390" y="30" text-anchor="middle" font-weight="700" fill="#36363E">E: integrity</text>
+              <rect x="380" y="60" width="20" height="170" fill="#D4D4D8" stroke="#36363E" stroke-width="1.5"/>
+              <path d="M330,228 C318,200 338,190 330,166 C350,182 354,160 348,142 C370,166 374,200 364,228 Z" fill="#DC2626" opacity="0.8"/>
+              <line x1="340" y1="120" x2="374" y2="120" stroke="#DC2626" stroke-width="2.5" marker-end="url(#m-hot)"/>
+              <line x1="408" y1="120" x2="440" y2="120" stroke="#A1A1AA" stroke-width="2.5" stroke-dasharray="4 4"/>
+              <line x1="404" y1="110" x2="444" y2="130" stroke="#166534" stroke-width="3"/>
+              <line x1="404" y1="130" x2="444" y2="110" stroke="#166534" stroke-width="3"/>
+              <text x="390" y="258" text-anchor="middle" fill="#52525B" font-size="12">no flames or hot gases</text>
+              <text x="390" y="276" text-anchor="middle" fill="#52525B" font-size="12">through cracks or joints</text>
+              <!-- I -->
+              <text x="650" y="30" text-anchor="middle" font-weight="700" fill="#36363E">I: insulation</text>
+              <rect x="640" y="60" width="20" height="170" fill="#D4D4D8" stroke="#36363E" stroke-width="1.5"/>
+              <path d="M590,228 C578,200 598,190 590,166 C610,182 614,160 608,142 C630,166 634,200 624,228 Z" fill="#DC2626" opacity="0.8"/>
+              <rect x="700" y="90" width="14" height="90" rx="7" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="703" y="150" width="8" height="27" rx="4" fill="#D97706"/>
+              <circle cx="707" cy="186" r="11" fill="#D97706" stroke="#36363E" stroke-width="1.5"/>
+              <text x="650" y="258" text-anchor="middle" fill="#52525B" font-size="12">unexposed side stays cool enough</text>
+              <text x="650" y="276" text-anchor="middle" fill="#52525B" font-size="12">(rise ≤ 140 °C on average)</text>
+            </svg>
+            <figcaption>R is about carrying, E and I are about separating. A column only needs R. A non-load-bearing partition wall only needs EI. A load-bearing separating wall or floor between dwellings needs REI.</figcaption>
+          </figure>
+          <p>The difference matters because the requirements come from different directions:</p>
+          <div class="wk-grid">
+            <div class="wk-box">
+              <h4>Structure (R)</h4>
+              <p>Comes from ‘no collapse’ (art. 4.17). Applies to members whose collapse affects another compartment, a fire separation or an escape route. This is your calculation.</p>
+            </div>
+            <div class="wk-box">
+              <h4>Separation (EI)</h4>
+              <p>Comes from the WBDBO (art. 4.53 and 4.60) and from the requirements for escape routes. The fire safety concept states which walls and floors must separate for how many minutes.</p>
+            </div>
+          </div>
+          <p>So a member can need R 30 and no EI, or EI 60 and no R, or REI 60. Write it in your report exactly like that. ‘Fire-resistant 60 minutes’ without letters says too little.</p>
+        </section>
+
+        <section class="wk-section" id="vluchtroutes">
+          <h2>Escape routes</h2>
+          <p>An escape route is the way from a place in the building to the outside or to a safe place. The architect or fire safety consultant defines the escape routes. Two things matter for the structure.</p>
+          <h3>The floor or stair of the escape route must stay in place</h3>
+          <p>In new buildings, a floor, stair or ramp over or under which an escape route runs must not collapse within <strong>30 minutes</strong> in a fire in a fire sub-compartment where that escape route does not lie (art. 4.17, first paragraph). Example: in an apartment building a dwelling is on fire. The access gallery or corridor along it and the stair down must then stay usable for at least half an hour. The structure that carries that gallery or stair counts as well. For existing buildings it is 20 minutes.</p>
+          <p>Within a single-family house, the route to the front door usually lies in the same fire (sub-)compartment as the rest of the house. Then this requirement does nothing within the house itself.</p>
+          <h3>The enclosure of a protected route must separate</h3>
+          <p>A <strong>protected escape route</strong> lies outside the fire sub-compartments, for example a corridor. An <strong>extra-protected escape route</strong> also lies outside the fire compartments, for example a stairwell that serves the whole tower. The better protected, the stricter the separation: at least 30 minutes between a dwelling and a corridor, 60 minutes towards a stairwell with an extra-protected escape route, or 30 minutes in the cases the Bbl allows. In addition there are requirements on smoke passage (NEN 6075), mainly for doors and joints.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 300" role="img" aria-labelledby="fig-vlucht-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-vlucht-t">Floor plan of one storey of an apartment building. Four dwellings are each a protected fire sub-compartment. Between them is a corridor with a protected escape route, which leads to a stairwell with an extra-protected escape route. The wall between dwelling and corridor separates for 30 minutes, the wall of the stairwell for 60 minutes.</title>
+              <defs>
+                <marker id="m-vr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#166534"/></marker>
+              </defs>
+              <rect x="30" y="30" width="560" height="240" fill="#FFFFFF" stroke="#36363E" stroke-width="3"/>
+              <rect x="30" y="30" width="280" height="95" fill="rgba(217,119,6,0.08)" stroke="#36363E" stroke-width="2"/>
+              <rect x="310" y="30" width="280" height="95" fill="rgba(217,119,6,0.08)" stroke="#36363E" stroke-width="2"/>
+              <rect x="30" y="175" width="280" height="95" fill="rgba(217,119,6,0.08)" stroke="#36363E" stroke-width="2"/>
+              <rect x="310" y="175" width="280" height="95" fill="rgba(217,119,6,0.08)" stroke="#36363E" stroke-width="2"/>
+              <rect x="590" y="90" width="150" height="120" fill="rgba(22,101,52,0.08)" stroke="#D97706" stroke-width="4"/>
+              <line x1="30" y1="125" x2="590" y2="125" stroke="#D97706" stroke-width="3" stroke-dasharray="10 5"/>
+              <line x1="30" y1="175" x2="590" y2="175" stroke="#D97706" stroke-width="3" stroke-dasharray="10 5"/>
+              <text x="170" y="74" text-anchor="middle" font-weight="600" fill="#36363E">dwelling</text>
+              <text x="170" y="92" text-anchor="middle" fill="#52525B" font-size="11">protected fire sub-compartment</text>
+              <text x="450" y="74" text-anchor="middle" font-weight="600" fill="#36363E">dwelling</text>
+              <text x="450" y="92" text-anchor="middle" fill="#52525B" font-size="11">protected fire sub-compartment</text>
+              <text x="170" y="222" text-anchor="middle" font-weight="600" fill="#36363E">dwelling</text>
+              <text x="450" y="222" text-anchor="middle" font-weight="600" fill="#36363E">dwelling</text>
+              <line x1="120" y1="150" x2="580" y2="150" stroke="#166534" stroke-width="3" marker-end="url(#m-vr)"/>
+              <text x="300" y="144" text-anchor="middle" fill="#166534" font-size="12" font-weight="600">corridor: protected escape route</text>
+              <text x="665" y="140" text-anchor="middle" fill="#166534" font-weight="700" font-size="12">stairwell</text>
+              <text x="665" y="158" text-anchor="middle" fill="#166534" font-size="11">extra-protected</text>
+              <text x="665" y="174" text-anchor="middle" fill="#166534" font-size="11">escape route</text>
+              <text x="40" y="292" fill="#B45309" font-size="12">- - -  wall dwelling/corridor: separates ≥ 30 min</text>
+              <text x="380" y="292" fill="#B45309" font-size="12">━  stairwell wall: basically 60 min</text>
+              <text x="30" y="20" fill="#52525B" font-size="12">One fire compartment (the storey), divided into fire sub-compartments</text>
+            </svg>
+            <figcaption>A simplified example. The floors under the corridor and the stair must stay in place for at least 30 minutes in a fire in a dwelling. The walls along the route must separate. Always take the correct layout and times from the project's fire safety concept.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="aantonen">
+          <h2>How to demonstrate fire resistance</h2>
+          <p>The Bbl lets you choose: you calculate to the Eurocode for the material, or you use NEN 6069. In practice you usually combine them: you calculate beams, columns and floors yourself, and for protective linings and systems you use the supplier's data, which are based on testing.</p>
+          <h3>The fire: the standard fire curve</h3>
+          <p>The requirements in minutes assume an agreed fire: the <strong>standard fire curve</strong> from NEN-EN 1991-1-2. The gas temperature rises fast: after 30 minutes it is over 840 °C, after 60 minutes over 940 °C. It is not a real fire but a yardstick. ‘60 minutes fire-resistant’ means: 60 minutes in a furnace that follows this curve. There are also methods with a natural fire development. Those belong to the work of a fire safety engineering specialist.</p>
+          <h3>The load: the accidental combination</h3>
+          <p>In fire you calculate with the <strong>accidental load combination</strong> from NEN-EN 1990 (for alterations NEN 8700). You take the self-weight without a load factor and only part of the variable load, through the ψ factors. The material factors are also 1.0 in fire. As a result, the load in fire is often only about 60 to 70% of the design value in the normal ultimate limit state. That is good news: a member that is tight at ambient temperature has more reserve in fire than you think. And the other way round: a member that has been designed generously at ambient temperature can sometimes meet the requirement in fire without extra measures.</p>
+          <h3>Three levels of calculation</h3>
+          <ul>
+            <li><strong>Tables.</strong> For concrete, timber (partly) and masonry, the Eurocodes give tables with minimum dimensions. Quick and safe, but only within the limits of the table.</li>
+            <li><strong>Simple calculation models.</strong> For example the critical temperature of steel or the charred cross-section of timber. You do this yourself as a structural engineer.</li>
+            <li><strong>Advanced models.</strong> Heat transfer and structural analyses with temperature-dependent material behaviour. Work for specialists.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="materialen">
+          <h2>Per material</h2>
+
+          <h3>Steel</h3>
+          <p>Steel does not burn, but heats up quickly and then loses strength. Two things decide whether a steel member makes it:</p>
+          <ol>
+            <li><strong>How fast it heats up.</strong> That depends on the <strong>section factor</strong> A<sub>m</sub>/V: the heated surface per metre divided by the volume of steel per metre, in m⁻¹. A slender section (IPE, thin-walled hollow section) has a high section factor and heats up fast. A heavy section (HEB, HEM, thick-walled hollow section) has a low section factor and heats up slowly. It matters which sides are heated: a beam under a concrete floor is heated on three sides, not four.</li>
+            <li><strong>At what temperature it collapses.</strong> That is the <strong>critical steel temperature</strong>. It depends on the degree of utilisation μ<sub>0</sub>: the load in fire divided by the resistance at room temperature. NEN-EN 1993-1-2 gives a formula for it. A few orders of magnitude from that formula: at μ<sub>0</sub> = 0.7 about 525 °C, at 0.5 about 585 °C, at 0.3 about 665 °C. For thin-walled cross-sections (class 4) a fixed, low value of 350 °C applies. For columns and lateral torsional buckling, buckling can lower the limit; then you check that separately.</li>
+          </ol>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 260" role="img" aria-labelledby="fig-staal-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-staal-t">Three steel sections. A slender I-section with a high section factor that heats up fast. A heavy H-section with a low section factor that heats up slowly. And a section under a concrete floor with a box-shaped lining of fire-resistant board.</title>
+              <g>
+                <text x="130" y="28" text-anchor="middle" font-weight="700" fill="#36363E">Slender section</text>
+                <rect x="95" y="60" width="70" height="7" fill="#36363E"/>
+                <rect x="127" y="67" width="6" height="106" fill="#36363E"/>
+                <rect x="95" y="173" width="70" height="7" fill="#36363E"/>
+                <path d="M85,55 L85,190 M175,55 L175,190" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 4"/>
+                <text x="130" y="214" text-anchor="middle" fill="#B91C1C" font-size="12" font-weight="600">high A/V: heats up fast</text>
+                <text x="130" y="232" text-anchor="middle" fill="#52525B" font-size="12">much surface, little steel</text>
+              </g>
+              <g>
+                <text x="390" y="28" text-anchor="middle" font-weight="700" fill="#36363E">Heavy section</text>
+                <rect x="340" y="60" width="100" height="20" fill="#36363E"/>
+                <rect x="380" y="80" width="20" height="80" fill="#36363E"/>
+                <rect x="340" y="160" width="100" height="20" fill="#36363E"/>
+                <text x="390" y="214" text-anchor="middle" fill="#166534" font-size="12" font-weight="600">low A/V: heats up slowly</text>
+                <text x="390" y="232" text-anchor="middle" fill="#52525B" font-size="12">sometimes 30 min unprotected</text>
+              </g>
+              <g>
+                <text x="650" y="28" text-anchor="middle" font-weight="700" fill="#36363E">Lined, under a floor</text>
+                <rect x="560" y="44" width="180" height="22" fill="#D4D4D8" stroke="#36363E" stroke-width="1.5"/>
+                <text x="650" y="59" text-anchor="middle" fill="#36363E" font-size="11">concrete floor</text>
+                <rect x="615" y="66" width="70" height="8" fill="#36363E"/>
+                <rect x="647" y="74" width="6" height="90" fill="#36363E"/>
+                <rect x="615" y="164" width="70" height="8" fill="#36363E"/>
+                <path d="M603,66 L603,184 L697,184 L697,66" fill="none" stroke="#D97706" stroke-width="7"/>
+                <text x="650" y="214" text-anchor="middle" fill="#B45309" font-size="12" font-weight="600">board as a box, three sides</text>
+                <text x="650" y="232" text-anchor="middle" fill="#52525B" font-size="12">use A<tspan baseline-shift="sub" font-size="9">p</tspan>/V of the lining</text>
+              </g>
+            </svg>
+            <figcaption>The section factor determines how fast steel heats up. A box-shaped lining reduces the heated surface and insulates. For a beam under a floor, the top flange is protected: it is not heated.</figcaption>
+          </figure>
+          <p>How do you protect steel if it does not work unprotected?</p>
+          <ul>
+            <li><strong>Heavier section or lower utilisation.</strong> In practice in the Netherlands, unprotected steel only achieves 30 minutes, and then with heavy sections and/or a low degree of utilisation. Bouwen met Staal (the Dutch steel construction association) gives the example of an HEB 320 under a concrete floor: critical temperature 620 °C, but already about 700 °C after 30 minutes of standard fire. So that section must be protected or made much heavier. Galvanised steel heats up a little more slowly at first; at 30 minutes that can just make the difference.</li>
+            <li><strong>Board.</strong> Fire-resistant boards, for example based on gypsum, calcium silicate or stone wool, as a box around the section. Robust and easy to check. Takes up space.</li>
+            <li><strong>Sprayed material.</strong> Spray plaster or sprayed fibre. Cheap for large areas, especially in halls and car parks. Less attractive in view.</li>
+            <li><strong>Intumescent paint.</strong> A coating that foams up into an insulating layer when heated. Thin and neat in view. Often used for 30 or 60 minutes. The layer thickness depends on the section factor and the critical temperature and follows from the testing of the product.</li>
+            <li><strong>Integration.</strong> A beam within the floor depth, so that only the bottom flange is heated, or a tubular column filled with concrete.</li>
+          </ul>
+          <p>For linings the supplier gives tables: the required thickness for a given section factor and critical temperature. Those data are based on testing and assessment to NEN-EN 13381. You give the supplier or the steel fabricator the critical temperature per member, or the degree of utilisation. Put it in your report.</p>
+
+          <h3>Concrete</h3>
+          <p>Concrete conducts heat poorly and does not burn. The weak spot is the <strong>reinforcement</strong>: it must stay cool enough. That is why concrete is about two things: <strong>minimum dimensions</strong> (thickness of a floor or wall, width of a beam or column) and the <strong>axis distance</strong> a: the distance from the centre of the main reinforcement to the heated surface. Note: that is not the same as the concrete cover. The axis distance is the cover plus the stirrup plus half the bar diameter.</p>
+          <p>NEN-EN 1992-1-2 gives tables per member and per duration. For walls and floors with a separating function, the minimum thicknesses for EI are included. For precast elements, such as hollow-core slabs and lattice girder slabs, the supplier states the fire resistance. Also watch out for <strong>spalling</strong>: high strength, a lot of moisture and thin parts increase the chance that concrete spalls in a fire, and then the reinforcement is exposed sooner.</p>
+
+          <h3>Timber</h3>
+          <p>Timber burns, but slowly and predictably. A <strong>char layer</strong> forms on the outside that protects the wood behind it. You calculate with the <strong>charring rate</strong>. Under the current NEN-EN 1995-1-2 it is about 0.8 mm per minute for solid softwood and about 0.7 mm per minute for glued laminated timber, if you include the rounding of the corners. In the reduced cross-section method, you also remove a further layer of 7 mm that no longer has any strength.</p>
+          <p>This gives you a quick feel: after 30 minutes, about 0.8 × 30 + 7 = 31 mm of a solid softwood beam can no longer be used on each heated side. A 71 mm wide beam heated on both sides then keeps only 9 mm. So such a beam does not achieve 30 minutes without protection. A fire-resistant ceiling or a wider beam solves that. A ceiling delays the start of charring; the supplier states for how long.</p>
+          <p>With timber, pay extra attention to the <strong>connections</strong>: steel dowels, bolts and plates heat up quickly and conduct heat inwards. And remember that a timber structure counts towards the permanent fire load. In the new generation of Eurocodes the method for timber in fire changes. Check which version applies in your project.</p>
+
+          <h3>Masonry</h3>
+          <p>Masonry and calcium silicate usually perform well in fire. NEN-EN 1996-1-2 gives tables with minimum wall thicknesses per type of unit, per function (load-bearing or not, separating or not) and per duration. A load-bearing wall of normal thickness in a dwelling usually achieves well over 60 minutes. The weak spots are not the units, but the parts in or on the wall: steel lintels, beams bearing on the wall, ties and the junction with a timber floor or roof.</p>
+        </section>
+
+        <section class="wk-section" id="praktijk">
+          <h2>Working method in practice</h2>
+          <ol>
+            <li><strong>Ask for the fire safety concept.</strong> On a larger project, a fire safety consultant or the architect makes a drawing with fire compartments, fire sub-compartments, escape routes and the WBDBO requirements. On a small alteration it is often only in the architect's description. If there is nothing, ask for it. Do not decide it on your own, because the layout is tied to choices that are not yours to make.</li>
+            <li><strong>Check what you are given.</strong> Is the use function correct? Is the height of the highest floor of an occupiable area correct? Is the low fire load justified? Do not copy blindly what you do not understand.</li>
+            <li><strong>Record the requirement in your design basis.</strong> With the time, the letters (R, EI, REI) and the article from the Bbl.</li>
+            <li><strong>Go through the structure.</strong> Determine for each member whether the requirement applies, using the three questions from <a href="#onderdelen">which members</a>. Record which members fall outside the requirement and why.</li>
+            <li><strong>Demonstrate it per material.</strong> With the Eurocode, with tables or with supplier data. Pass on to others what they need, such as the critical temperature for the steel fabricator.</li>
+            <li><strong>Put it on the drawings.</strong> Which members are lined, with what fire resistance. And the details of junctions and penetrations in fire separations.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Worked example: the extension on the Lindelaan</h2>
+          <p>We use the example from the <a href="/en/academy/rekenrapport/">course</a>: a single-storey extension at the back of a 1994 terraced house. The house has separating walls between the dwellings of calcium silicate, a hollow-core slab floor and a timber roof. The rear façade gets a 5.1 m opening with a steel beam <code>HEA 220</code> above it on steel columns. The flat roof consists of timber joists <code>71x221 hoh 610</code> (at 610 mm centres). The new side walls and rear wall stand on their own strip foundation.</p>
+          <ol>
+            <li><strong>Use function.</strong> Residential function. The extension belongs to the house and lies in the same fire compartment.</li>
+            <li><strong>New building or alteration.</strong> An extension is extending, and therefore an alteration. Art. 5.10 Bbl refers to art. 4.17 and 4.18, at the legally obtained level. We use the new-build level as the upper limit.</li>
+            <li><strong>Height.</strong> The highest floor of an occupiable area is the first floor, about 2.7 m above the reference level. Even if the attic is used as a bedroom, that floor is around 5.5 m. So: not higher than 7 m.</li>
+            <li><strong>Basic time.</strong> Residential function, not higher than 7 m: 60 minutes.</li>
+            <li><strong>Fire load.</strong> A house of calcium silicate and concrete with a timber roof and timber roof joists. According to the architect's fire safety concept, the permanent fire load is not more than 500 MJ/m². Then the time may go down by 30 minutes: <strong>30 minutes</strong>. That is the requirement for members that fall under it.</li>
+            <li><strong>Which members?</strong> Follow the load path.
+              <ul>
+                <li><em>Roof joists of the extension.</em> They only carry the roof of the extension. If they collapse, the roof falls into the extension itself. No other fire compartment affected, no escape route, no fire separation. No requirement.</li>
+                <li><em>HEA 220 beam and columns.</em> They carry the roof of the extension and the piece of rear façade above the opening. The hollow-core slab floor spans from party wall to party wall and does not bear on the beam. If the beam collapses, façade masonry falls into the house itself. The separating walls between the dwellings stand independently on their own foundation. No requirement, provided the beam does not bear on the separating wall between the dwellings and the neighbours' façade masonry does not depend on this part.</li>
+                <li><em>Side walls of the extension.</em> They stand along the plot boundary. They form the fire separation to the neighbouring plots. The concept requires a WBDBO of 30 minutes. So the wall must stay standing and separating for 30 minutes, even if the timber roof drops away in that time. Check that the wall does not then lose its stability; see <a href="/en/wiki/stabiliteit/">stability</a>.</li>
+                <li><em>Existing separating walls between the dwellings.</em> Unchanged. Make sure the new structure does not weaken them: no openings, no bearings without consultation.</li>
+              </ul>
+            </li>
+          </ol>
+          <div class="wk-box">
+            <h4>And if 30 minutes is asked for anyway?</h4>
+            <p>Sometimes a client, a checker or the fire safety concept asks for R 30 for the beam and the roof anyway, for example because the structure continues further into the house. Then you quickly see what that means:</p>
+            <ul>
+              <li><strong>HEA 220.</strong> Perimeter about 1.26 m per metre, cross-section 64.3 cm². Heated on three sides (the top flange is under the masonry): A<sub>m</sub>/V ≈ (1.26 − 0.22) / 0.00643 ≈ 162 m⁻¹. That is a slender section. The Bouwen met Staal example shows that even a much heavier HEB 320 is already too hot after 30 minutes. The low utilisation of this beam does not help enough either: the critical temperature is around 740 °C, and unprotected the steel reaches about 750 °C after 30 minutes of standard fire. So this beam needs protection: a box of fire-resistant board or intumescent paint, chosen on the basis of the critical temperature you specify.</li>
+              <li><strong>Roof joists 71x221.</strong> After 30 minutes about 31 mm is gone on each heated side. Of the 71 mm width, almost nothing is left. A fire-resistant ceiling under the joists is then needed.</li>
+            </ul>
+          </div>
+          <p>This example shows why step 6 is so important. If you put ‘30 minutes’ in the design basis and leave it at that, the contractor will line a beam and fit a ceiling that the rules do not require. Or worse: a member that <em>does</em> fall under the requirement is overlooked.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>What do you write in the report?</h2>
+          <p>In the course this part is in the design basis, as ‘Bouwconstructies bij brand’ (structures in fire), with three headings: hoofddraagconstructie (main load-bearing structure), brandscheiding (fire separation) and vluchtroute (escape route). For each heading, write:</p>
+          <ul>
+            <li>the requirement in minutes, with the letters (R, EI or REI);</li>
+            <li>where the requirement comes from: the Bbl article and the fire safety concept with its date;</li>
+            <li>which members must meet it, and which do not and why;</li>
+            <li>how you demonstrate it, or who demonstrates it (for example the supplier of the lining);</li>
+            <li>the data others need, such as the critical temperature of steel members.</li>
+          </ul>
+          <div class="wk-box">
+            <h4>Example text</h4>
+            <p class="wk-quote">4.2 Bouwconstructies bij brand (structures in fire)<br><br>
+            Use function: residential function. The highest floor of an occupiable area is lower than 7 m above the reference level. This is an alteration (extension); it is checked to Bbl art. 5.10, with the new-build level of art. 4.17 as the upper limit. According to the fire safety concept by [architect], dated [date], the permanent fire load is not more than 500 MJ/m².<br><br>
+            Hoofddraagconstructie (main load-bearing structure): the house, including the extension, is one fire compartment. Collapse of the roof joists, the steel beam HEA 220 and the steel columns of the extension does not lead to collapse of a structure in another fire compartment. The beam does not bear on the separating walls between the dwellings. Therefore no requirement on fire resistance with respect to collapse (R) applies to these members.<br><br>
+            Brandscheiding (fire separation): the side walls of the extension are fire-separating towards the neighbouring plots, WBDBO 30 minutes according to the fire safety concept (Bbl art. 4.53). The walls stay standing independently if the roof collapses; see chapter 6. The existing separating walls between the dwellings are not changed.<br><br>
+            Vluchtroute (escape route): the escape route lies within the house. No additional requirement applies to the structure.</p>
+          </div>
+          <p>If a requirement does apply, you write for example: ‘The steel beam HEA 220 has a fire resistance of R 30. Critical steel temperature 740 °C (degree of utilisation 0.18, heated on three sides). The beam is lined with a fire-resistant box as specified by the supplier.’ Do calculate the degree of utilisation and the temperature for real; the numbers here only show the form.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Common mistakes</h2>
+          <ul>
+            <li><strong>Putting ‘60 minutes’ everywhere.</strong> A number in the design basis without determining which members fall under it. The result: unnecessary lining, or a forgotten member.</li>
+            <li><strong>Mixing up R and EI.</strong> The WBDBO between two dwellings is not a requirement on the columns inside the dwelling. And a column with R 60 is not a fire separation.</li>
+            <li><strong>Referring to the Bouwbesluit 2012.</strong> Since 1 January 2024 the Bbl applies. Old templates still have the old articles.</li>
+            <li><strong>Measuring the height wrongly.</strong> It is about the floor of the highest occupiable area, not the ridge and not a storage attic. And you measure from the reference level at the entrance.</li>
+            <li><strong>The 30-minute reduction without justification.</strong> In timber construction the permanent fire load can exceed 500 MJ/m². Have it calculated in that case.</li>
+            <li><strong>Forgetting what carries a fire separation or keeps it stable.</strong> A fire-separating wall that rests on an unprotected beam, or that gets its stability from a timber roof.</li>
+            <li><strong>Penetrations and bearings in a fire separation.</strong> A steel beam bearing on a separating wall between dwellings can weaken the separation.</li>
+            <li><strong>Calculating with the normal load combination.</strong> In fire the accidental combination applies. If you use the normal one, you are too conservative; if you leave out the variable load entirely, you are unsafe.</li>
+            <li><strong>Not passing on a critical temperature.</strong> The supplier of the fire-resistant lining cannot determine the thickness without that value. Without it, they often use a low default value and the lining becomes thicker than needed.</li>
+            <li><strong>The lining not on the drawings.</strong> What is not on the drawings does not get built.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Sources and further reading</h2>
+          <ul class="wk-sources">
+            <li><a href="https://wetten.overheid.nl/BWBR0041297/">Besluit bouwwerken leefomgeving (Bbl)</a>, wetten.overheid.nl (in Dutch). Used: art. 3.11 and 3.12 (existing buildings), art. 4.16 to 4.18 (structural safety in fire, tables 4.16, 4.17a and 4.17b), art. 4.49 to 4.54 (fire compartments and WBDBO), art. 4.57 to 4.62 (fire sub-compartments and smoke), art. 5.4, 5.5 and 5.10 (alterations), and the definitions in annex I. Consulted in the version in force from 2 December 2026.</li>
+            <li><a href="https://iplo.nl/regelgeving/regels-voor-activiteiten/technische-bouwactiviteit/nieuwbouw/rijksregels/brandcompartiment/">IPLO, Brandcompartiment</a> (in Dutch): the national government's explanation of fire compartments and WBDBO under the Bbl.</li>
+            <li><a href="https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2016-3968/1/bijlage/exb-2016-3968.pdf">A.F. Hamerlinck and N.P.M. Scholten, ‘Hoofddraagconstructie bij brand’ in NEN 6702 nu duidelijk omschreven</a> (in Dutch), Bouwen met Staal 189, April 2006. The background of the term hoofddraagconstructie (main load-bearing structure), the house-of-cards effect and examples for dwellings.</li>
+            <li><a href="https://www.zinkinfobenelux.com/wp-content/uploads/2025/11/271_v7_brand_v4.pdf">A.F. Hamerlinck and J-P. Vériter, Verzinkt staal warmt trager op</a> (in Dutch: galvanised steel heats up more slowly), Bouwen met Staal 271, October 2019. Section factor, heating and the limits of unprotected steel.</li>
+            <li><a href="https://www.brandveiligmetstaal.nl/">Brandveilig met staal</a> (in Dutch), the fire safety knowledge base of Bouwen met Staal, with requirements, calculation aids and publications on fire-safe construction in steel.</li>
+            <li><a href="https://zoek.officielebekendmakingen.nl/stb-2011-416.html">Bouwbesluit 2012, Staatsblad 2011, 416</a> (in Dutch): for history only (section 2.2, art. 2.10; WBDBO in art. 2.84).</li>
+            <li>Standards (available from NEN): NEN-EN 1990 and NEN 8700 (load combinations), NEN-EN 1991-1-2 (actions in fire), NEN-EN 1992-1-2, 1993-1-2, 1995-1-2 and 1996-1-2 (materials in fire), NEN-EN 13501-2 (classification R, E, I), NEN 6068 (WBDBO), NEN 6069 (fire resistance of building elements), NEN 6090 (fire load).</li>
+            <li>On this wiki: <a href="/en/wiki/verticale-belastingafdracht/">vertical load transfer</a>, <a href="/en/wiki/stabiliteit/">stability</a>, and the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a>.</li>
+          </ul>
+          <p class="wk-disclaimer">This page is a learning aid, not a substitute for the Bbl, the standards or fire safety advice. The rules change; on a project, always check the text in force. For buildings taller than a few storeys, for special functions and for fire safety engineering, a fire safety consultant belongs at the table.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Foundation</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

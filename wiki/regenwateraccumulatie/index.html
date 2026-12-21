@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regenwateraccumulatie — OpenAEC Wiki</title>
+  <meta name="description" content="Uitleg voor startende constructeurs: waarom platte daken bezwijken onder regenwater, noodafvoeren en noodoverlopen, de waterhoogte tot de overloop, het zichzelf versterkende effect van doorbuiging, welke regels in Nederland gelden, wanneer het niet van toepassing is en wat je in het rekenrapport schrijft.">
+  <link rel="canonical" href="https://open-aec.com/wiki/regenwateraccumulatie/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/regenwateraccumulatie/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/regenwateraccumulatie/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/regenwateraccumulatie/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Regenwateraccumulatie — OpenAEC Wiki">
+  <meta property="og:description" content="Uitleg voor startende constructeurs: waarom platte daken bezwijken onder regenwater, noodafvoeren en noodoverlopen, de waterhoogte tot de overloop, het zichzelf versterkende effect van doorbuiging, welke regels in Nederland gelden, wanneer het niet van toepassing is en wat je in het rekenrapport schrijft.">
+  <meta property="og:url" content="https://open-aec.com/wiki/regenwateraccumulatie/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Regenwateraccumulatie — OpenAEC Wiki">
+  <meta name="twitter:description" content="Uitleg voor startende constructeurs: waarom platte daken bezwijken onder regenwater, noodafvoeren en noodoverlopen, de waterhoogte tot de overloop, het zichzelf versterkende effect van doorbuiging, welke regels in Nederland gelden, wanneer het niet van toepassing is en wat je in het rekenrapport schrijft.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/wiki/regenwateraccumulatie/#webpage",
+        "url": "https://open-aec.com/wiki/regenwateraccumulatie/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/wiki/regenwateraccumulatie/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/wiki/regenwateraccumulatie/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Regenwateraccumulatie",
+            "item": "https://open-aec.com/wiki/regenwateraccumulatie/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/wiki/regenwateraccumulatie/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/wiki/regenwateraccumulatie/" hreflang="en">EN</a>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · belastingen</p>
+      <h1>Regenwater<span class="accent">accumulatie</span></h1>
+      <p class="lead">Een plat dak met een verstopte afvoer wordt een zwembad. Hoe hoog komt het water, wat doet de doorbuiging, en wanneer bezwijkt een dak? Hier lees je hoe je regenwater op een plat dak rekent en opschrijft.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Inhoud">
+        <strong>Inhoud</strong>
+        <a href="#waarom">Waarom het ertoe doet</a>
+        <a href="#afvoer">Afvoer en noodafvoer</a>
+        <a href="#regels">Welke regels gelden</a>
+        <a href="#waterhoogte">De waterhoogte</a>
+        <a href="#doorbuiging">Doorbuiging: de vicieuze cirkel</a>
+        <a href="#stappen">Stappenplan</a>
+        <a href="#nvt">Wanneer niet van toepassing</a>
+        <a href="#voorbeeld">Voorbeeld: de aanbouw</a>
+        <a href="#rapport">Wat schrijf je op</a>
+        <a href="#fouten">Veelgemaakte fouten</a>
+        <a href="#bronnen">Bronnen</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">Deze uitleg hoort bij de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>, les 6 over belastingen. Je kunt hem ook los lezen. In het voorbeeld rekenen we aan het platte houten dak van de aanbouw van Lindelaan 14: 3,0 bij 5,4 m, balken 71×221 hoh 610.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Waarom regenwater ertoe doet</h2>
+          <p>Water is zwaar. Elke millimeter water op een dak weegt 1 kg per vierkante meter, dus 10 N/m². Een laag van 5 cm is al 0,5 kN/m², bijna net zoveel als de sneeuw op een plat dak. Een laag van 15 cm is 1,5 kN/m². Dat is meer dan de meeste lichte daken kunnen dragen.</p>
+          <p>Normaal loopt regen via het afschot naar de hemelwaterafvoeren en blijft er weinig staan. Maar afvoeren raken verstopt door bladeren, grind, een tennisbal of een vogelnest. Dan stijgt het water tot het ergens over de rand kan. Hoe hoog dat is, bepaalt de belasting.</p>
+          <p>Het verraderlijke is dat een dak onder water doorbuigt. Waar het doorbuigt, ontstaat een kom. In die kom stroomt meer water, waardoor het dak verder doorbuigt. Bij een slap dak houdt dat niet meer op: het dak bezwijkt. In Nederland zijn zo meerdere lichte platte daken van hallen, winkels en sporthallen ingestort na een flinke bui. Daarom is dit een vast onderdeel van elke berekening van een plat dak.</p>
+        </section>
+
+        <section class="wk-section" id="afvoer">
+          <h2>Afvoer en noodafvoer</h2>
+          <p>Een plat dak heeft twee systemen voor water:</p>
+          <ul>
+            <li><strong>De gewone hemelwaterafvoer (HWA).</strong> Dakafvoeren met standleidingen, ontworpen door de installateur volgens NEN 3215. Die norm gaat uit van een regenintensiteit van 0,03 liter per seconde per m² dak.</li>
+            <li><strong>De noodafvoer of noodoverloop.</strong> Een tweede weg voor het water als de gewone afvoer verstopt is. Dat kan een opening in de dakrand zijn (een ‘brievenbus’ of spuwer), een verlaagd stuk dakrand, of een aparte noodafvoer die iets hoger zit dan de gewone afvoer. Die moet zichtbaar uitstromen, zodat iemand ziet dat de gewone afvoer verstopt is.</li>
+          </ul>
+          <p>Voor de constructeur is de noodafvoer het belangrijkst. Die bepaalt hoe hoog het water maximaal kan komen. De <strong>plaats, hoogte en afmeting</strong> van de noodafvoeren zijn dan ook een constructieve keuze. De constructeur stelt ze vast of controleert ze, en zet ze op de tekening. De installateur en de dakdekker voeren ze uit.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 320" role="img" aria-labelledby="fig-dak-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-dak-t">Doorsnede van een plat dak met afschot van links naar rechts. Rechts, op het laagste punt, zit een dakafvoer die verstopt is en een noodoverloop in de dakrand. De onderkant van de overloop ligt 50 millimeter boven de dakbedekking: de drempel. Het water stijgt daar nog een stukje boven uit om te kunnen wegstromen: de stuwhoogte. Het wateroppervlak is horizontaal, dus het water is rechts het diepst. Een stippellijn laat zien dat het doorbuigende dak in het midden een kom maakt waar extra water in staat.</title>
+              <defs>
+                <marker id="m-rw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker>
+              </defs>
+              <rect x="40" y="80" width="40" height="200" fill="#EFE9E1" stroke="#36363E" stroke-width="1.5"/>
+              <text x="60" y="300" text-anchor="middle" fill="#52525B" font-size="11">woning</text>
+              <rect x="640" y="180" width="30" height="100" fill="#EFE9E1" stroke="#36363E" stroke-width="1.5"/>
+              <text x="655" y="300" text-anchor="middle" fill="#52525B" font-size="11">achterwand</text>
+              <rect x="640" y="150" width="30" height="30" fill="#D4D4D8" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="640" y="160" width="30" height="12" fill="#FFFFFF" stroke="#36363E" stroke-width="1"/>
+              <path d="M80,155 L640,195" fill="none" stroke="#36363E" stroke-width="5"/>
+              <path d="M80,155 Q 360,215 640,195" fill="none" stroke="#36363E" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <polygon points="80,153 640,153 640,195 80,155" fill="rgba(37,99,235,0.18)"/>
+              <path d="M80,155 Q 360,215 640,195 L 640,195 L80,155 Z" fill="rgba(37,99,235,0.30)"/>
+              <line x1="80" y1="153" x2="640" y2="153" stroke="#2563EB" stroke-width="2.5"/>
+              <line x1="670" y1="166" x2="720" y2="166" stroke="#2563EB" stroke-width="2" marker-end="url(#m-rw)"/>
+              <text x="676" y="214" fill="#1D4ED8" font-size="11" font-weight="600">overloop</text>
+              <rect x="600" y="193" width="18" height="40" fill="#A1A1AA" stroke="#36363E"/>
+              <text x="594" y="228" text-anchor="end" fill="#B91C1C" font-size="11" font-weight="600">HWA verstopt</text>
+              <line x1="700" y1="172" x2="700" y2="195" stroke="#52525B"/><line x1="694" y1="172" x2="706" y2="172" stroke="#52525B"/><line x1="694" y1="195" x2="706" y2="195" stroke="#52525B"/>
+              <text x="712" y="190" fill="#36363E" font-size="11">drempel</text>
+              <line x1="740" y1="153" x2="740" y2="172" stroke="#52525B"/><line x1="734" y1="153" x2="746" y2="153" stroke="#52525B"/>
+              <text x="752" y="142" fill="#36363E" font-size="11" text-anchor="end">stuwhoogte</text>
+              <text x="420" y="140" text-anchor="middle" fill="#1D4ED8" font-weight="600">wateroppervlak is horizontaal</text>
+              <text x="340" y="232" text-anchor="middle" fill="#1D4ED8" font-size="12">kom door doorbuiging: extra water</text>
+              <line x1="340" y1="220" x2="340" y2="192" stroke="#1D4ED8" stroke-width="1"/>
+              <text x="160" y="140" fill="#52525B" font-size="12">afschot ↘</text>
+              <text x="60" y="40" fill="#36363E" font-weight="700">Doorsnede plat dak met verstopte afvoer</text>
+            </svg>
+            <figcaption>Als de dakafvoer verstopt is, stijgt het water tot de noodoverloop, en nog een stuk erboven om weg te kunnen stromen. Het water is het diepst bij het laagste punt. Buigt het dak door, dan stroomt er extra water in de kom. Niet op schaal.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="regels">
+          <h2>Welke regels gelden in Nederland?</h2>
+          <p>Het Besluit bouwwerken leefomgeving (Bbl) eist dat een bouwwerk constructief veilig is en verwijst daarvoor naar de Eurocodes met de Nederlandse nationale bijlagen. Voor regenwater komt dat neer op:</p>
+          <ul>
+            <li><strong>NEN-EN 1991-1-3 met de Nederlandse nationale bijlage.</strong> De Europese norm gaat over sneeuw. De Nederlandse bijlage heeft er een eigen deel over belasting door regenwater aan toegevoegd. Daarin staan de regels voor de waterhoogte bij noodafvoeren, de afvoercapaciteit van noodafvoeren en de manier waarop je de doorbuiging van het dak meeneemt. Dit is de norm waar je als constructeur mee rekent.</li>
+            <li><strong>NEN 3215</strong> gaat over de gewone binnenriolering en hemelwaterafvoer: hoeveel afvoeren, welke diameter. Dat is het werk van de installateur. <strong>NTR 3216</strong> is de praktijkrichtlijn erbij en noemt ook de noodafvoer.</li>
+            <li>Volgens de uitleg van de rijksoverheid (IPLO) moeten <strong>lichte platte daken met stalen dakplaten op een stalen draagconstructie</strong> naast de gewone afvoer een noodafvoersysteem hebben, en moet het dak berekend zijn op de waterlaag als de afvoer niet werkt, inclusief het extra water door doorbuiging.</li>
+          </ul>
+          <p>Vóór de Eurocodes stond dit in NEN 6702 (TGB 1990), in een artikel over belasting door regenwater. Kom je bij een bestaand gebouw een berekening uit die tijd tegen, dan zie je het daar terug. De rekenwijze is in de nationale bijlage grotendeels voortgezet.</p>
+          <div class="wk-box">
+            <h4>Regenintensiteit voor de noodafvoer</h4>
+            <p>Voor de gewone afvoer rekent NEN 3215 met 0,03 l/s per m². Voor noodafvoeren en overstorten wordt in de huidige praktijk met een hogere intensiteit gerekend, 0,05 l/s per m², omdat het om een zeldzamere, zwaardere bui gaat. Een werkgroep van de installatiebranche adviseerde in 2021 om met het oog op de klimaatverandering naar ongeveer 0,06 l/s per m² te gaan. Controleer welke waarde de geldende nationale bijlage voorschrijft.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="waterhoogte">
+          <h2>De waterhoogte bepalen</h2>
+          <p>Stel je voor dat alle gewone afvoeren verstopt zijn en het hard regent. Het water stijgt tot de noodafvoer, en dan nog verder, want om water door een opening te laten stromen moet het er een stukje boven staan. De hoogte van het wateroppervlak is:</p>
+          <p class="wk-quote">waterpeil = hoogte van de drempel van de noodafvoer + stuwhoogte</p>
+          <ul>
+            <li><strong>Drempel</strong>: de hoogte van de onderkant van de overloop boven de dakbedekking op het laagste punt. Die staat op de tekening of je meet hem in.</li>
+            <li><strong>Stuwhoogte</strong>: hoeveel het water boven de drempel moet staan om de regen af te voeren. Die hangt af van de hoeveelheid water en de breedte van de opening. Hoe smaller de opening, hoe hoger het water. Voor een rechte overlaat geldt bij benadering Q = 1,7 × b × h<sup>1,5</sup> (Q in m³/s, b en h in m). Voor ronde noodafvoeren geeft de nationale bijlage eigen formules.</li>
+          </ul>
+          <p>Het wateroppervlak is horizontaal. De diepte op een plek is dus het waterpeil min de hoogte van het dak op die plek. Bij het laagste punt is het water het diepst. Bij een dak met afschot staat er bij het hoogste punt minder of geen water. Je mag met die wisselende diepte rekenen, of veilig met de grootste diepte over het hele dak.</p>
+          <p>De waterbelasting is een <strong>veranderlijke belasting</strong>. Volgens de Nederlandse bijlage bij NEN-EN 1990 zijn de ψ-factoren voor regenwater alle drie <strong>0</strong>. Je combineert hem dus niet met sneeuw, wind of de dakbelasting, maar rekent hem als eigen hoofdbelasting.</p>
+        </section>
+
+        <section class="wk-section" id="doorbuiging">
+          <h2>Doorbuiging: de vicieuze cirkel</h2>
+          <p>Het water laat het dak doorbuigen. De doorbuiging maakt een kom. De kom vult zich met water. Dat water laat het dak verder doorbuigen. Dit heet <strong>wateraccumulatie</strong> of, in het Engels, ponding. Of het goed afloopt, hangt af van de stijfheid van het dak.</p>
+          <ul>
+            <li>Bij een <strong>stijf</strong> dak is de extra doorbuiging per ronde steeds kleiner. Het proces stopt bij een iets grotere belasting dan het water zonder doorbuiging.</li>
+            <li>Bij een <strong>slap</strong> dak wordt de extra doorbuiging per ronde niet kleiner. Het water blijft toenemen tot het dak bezwijkt. Dat kan al bij een paar centimeter water beginnen.</li>
+          </ul>
+          <p>Een eenvoudige maat voor die gevoeligheid is de <strong>accumulatiefactor</strong> C voor een ligger op twee steunpunten:</p>
+          <p class="wk-quote">C = γ<sub>w</sub> × s × L⁴ / (π⁴ × E × I)</p>
+          <p>Hierin is γ<sub>w</sub> = 10 kN/m³ het gewicht van water, s de hart-op-hartafstand (de breedte water die de ligger draagt), L de overspanning en EI de buigstijfheid. Het water vergroot de doorbuiging en de belasting met ongeveer een factor <strong>1 / (1 − C)</strong>. Is C 0,1, dan is dat 11% extra. Is C 0,5, dan verdubbelt het. Gaat C naar 1, dan wordt het oneindig: het dak bezwijkt.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 320" role="img" aria-labelledby="fig-pond-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-pond-t">Links een cirkel met vier stappen: water geeft belasting, belasting geeft doorbuiging, doorbuiging geeft een kom, de kom vangt meer water. Rechts een grafiek van de vergrotingsfactor 1 gedeeld door 1 min C tegen C. Bij C is 0 is de factor 1, bij 0,5 is hij 2 en bij C naar 1 wordt hij oneindig. Een houten balk van de aanbouw heeft C ongeveer 0,007. Een stalen ligger van 20 meter heeft C ongeveer 0,5.</title>
+              <defs>
+                <marker id="m-cy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D97706"/></marker>
+              </defs>
+              <text x="30" y="30" font-weight="700" fill="#36363E">De cirkel</text>
+              <g font-size="12" font-weight="600" fill="#36363E" text-anchor="middle">
+                <rect x="120" y="50" width="120" height="34" rx="8" fill="#DBEAFE" stroke="#2563EB"/><text x="180" y="72">meer water</text>
+                <rect x="250" y="140" width="120" height="34" rx="8" fill="#FFFFFF" stroke="#36363E"/><text x="310" y="162">meer belasting</text>
+                <rect x="120" y="230" width="120" height="34" rx="8" fill="#FFFFFF" stroke="#36363E"/><text x="180" y="252">meer doorbuiging</text>
+                <rect x="-10" y="140" width="120" height="34" rx="8" fill="#FFFFFF" stroke="#36363E" transform="translate(20,0)"/><text x="70" y="162">diepere kom</text>
+              </g>
+              <g fill="none" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-cy)">
+                <path d="M245,75 Q 300,90 310,132"/>
+                <path d="M310,180 Q 300,230 248,245"/>
+                <path d="M115,245 Q 70,230 70,182"/>
+                <path d="M70,135 Q 80,85 115,72"/>
+              </g>
+              <text x="180" y="300" text-anchor="middle" fill="#52525B" font-size="12">stijf dak: dooft uit · slap dak: blijft groeien</text>
+
+              <line x1="420" y1="260" x2="740" y2="260" stroke="#36363E" stroke-width="1.5"/>
+              <line x1="420" y1="260" x2="420" y2="30" stroke="#36363E" stroke-width="1.5"/>
+              <line x1="720" y1="30" x2="720" y2="260" stroke="#DC2626" stroke-dasharray="5 4"/>
+              <text x="712" y="250" text-anchor="end" fill="#B91C1C" font-size="12" font-weight="600">C = 1: bezwijken</text>
+              <polyline fill="none" stroke="#D97706" stroke-width="3.5" points="420,260 450,254 480,246 510,236 540,223 570,205 600,178 630,132 645,95 660,40"/>
+              <circle cx="422" cy="260" r="6" fill="#FFFFFF" stroke="#166534" stroke-width="2.5"/>
+              <line x1="424" y1="253" x2="436" y2="156" stroke="#166534" stroke-width="1"/><text x="434" y="150" fill="#166534" font-size="12" font-weight="600">houten balk: C ≈ 0,007</text>
+              <circle cx="570" cy="205" r="6" fill="#FFFFFF" stroke="#B45309" stroke-width="2.5"/>
+              <text x="582" y="222" fill="#B45309" font-size="12" font-weight="600">stalen ligger 20 m: C ≈ 0,5</text>
+              <g fill="#52525B" font-size="12" text-anchor="middle">
+                <text x="420" y="278">0</text><text x="570" y="278">0,5</text><text x="720" y="278">1,0</text>
+                <text x="580" y="300" font-weight="600" fill="#36363E">accumulatiefactor C</text>
+              </g>
+              <g fill="#52525B" font-size="12" text-anchor="end">
+                <text x="412" y="264">1</text><text x="412" y="209">2</text><text x="412" y="154">3</text><text x="412" y="99">4</text><text x="412" y="44">5</text>
+              </g>
+              <text x="440" y="24" fill="#36363E" font-weight="600" font-size="12">vergroting 1 / (1 − C)</text>
+            </svg>
+            <figcaption>Links de vicieuze cirkel van wateraccumulatie. Rechts hoeveel de waterbelasting groeit door de doorbuiging, voor een ligger op twee steunpunten. Bij C = 0,5 verdubbelt de belasting; bij C = 1 vindt het water geen evenwicht meer.</figcaption>
+          </figure>
+          <p>Dit is een vereenvoudiging. In een echt dak werken dakplaten, gordingen en hoofdliggers samen: hun doorbuigingen tellen op, en daarmee ook hun C-waarden. Daarom zijn lichte stalen daken met lange overspanningen zo gevoelig. De nationale bijlage beschrijft hoe je de doorbuiging meeneemt: je rekent met de waterdiepte inclusief de doorbuiging, en herhaalt dat tot de waterhoogte niet meer verandert. Dat kan met de hand in een paar rondes, of met een rekenprogramma dat de belasting bij elke ronde aanpast.</p>
+          <h3>Ook blijvende doorbuiging telt</h3>
+          <p>Een dak met 1,6% afschot heeft over 3 m maar 48 mm hoogteverschil. Buigt de balklaag op den duur 10 tot 15 mm door door kruip onder het eigen gewicht, dan is een flink deel van dat afschot verdwenen. Er blijven dan plassen staan en de afvoer werkt slechter. Bij houten daken reken je de doorbuiging op lange termijn daarom met kruip, en controleer je of het afschot daarna nog naar de afvoer loopt.</p>
+        </section>
+
+        <section class="wk-section" id="stappen">
+          <h2>Stappenplan</h2>
+          <ol>
+            <li><strong>Inventariseer het dak.</strong> Afmetingen, afschot en richting, laagste punten, plaats van de dakafvoeren, dakranden en opstanden.</li>
+            <li><strong>Leg de noodafvoeren vast.</strong> Per laagste punt of dakvak minstens één. Bepaal type (opening in de dakrand of noodafvoer), breedte of diameter en drempelhoogte. Heeft de architect of installateur ze al getekend, neem dan over en controleer.</li>
+            <li><strong>Bepaal de hoeveelheid water</strong> die per noodafvoer weg moet: dakoppervlak dat erop afwatert maal de regenintensiteit.</li>
+            <li><strong>Bereken de stuwhoogte</strong> en daarmee het waterpeil.</li>
+            <li><strong>Bepaal de waterdiepte</strong> over het dak, eerst zonder doorbuiging.</li>
+            <li><strong>Neem de doorbuiging mee.</strong> Schat de gevoeligheid met C. Is C klein (orde 0,05 of minder), dan is de extra belasting een paar procent; noem dat en reken met een kleine toeslag of één ronde. Is C groter, reken dan door tot evenwicht, of maak het dak stijver of de drempel lager.</li>
+            <li><strong>Toets de onderdelen</strong> op de waterbelasting als hoofdbelasting: dakplaten of beschot, balken of gordingen, liggers en opleggingen.</li>
+            <li><strong>Zet de noodafvoeren op de tekening</strong>, met maat en drempelhoogte, en schrijf in het rapport dat ze zo uitgevoerd moeten worden.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="nvt">
+          <h2>Wanneer is het ‘niet van toepassing’?</h2>
+          <p>In veel rapporten staat bij regenwater kortweg ‘niet van toepassing’. Dat mag, maar alleen als het klopt en je zegt waarom. Het is verdedigbaar als het water nergens hoger kan komen dan een verwaarloosbaar laagje:</p>
+          <ul>
+            <li>Een <strong>hellend dak</strong> waar het water vrij afloopt naar een goot, en de goot vrij kan overstromen zonder dat het water terugloopt op de constructie.</li>
+            <li>Een <strong>plat dak zonder opstaande rand aan de lage kant</strong>, waar het water over de rand kan wegstromen voordat er meer dan een paar millimeter staat, en waarvan de constructie stijf is (C zeer klein).</li>
+            <li>Een dak dat <strong>niet van jou is</strong>: bijvoorbeeld het dak van de bestaande woning, waar je niets aan verandert. Dan schrijf je dat het buiten de opdracht valt, niet dat het niet van toepassing is.</li>
+          </ul>
+          <p>Het is <strong>niet</strong> verdedigbaar bij een plat dak met dakranden rondom en één of twee afvoeren. Dat is bijna elk plat dak van een aanbouw, garage of uitbouw. Dan reken je het, ook als de uitkomst klein is. Een paar regels in het rapport zijn genoeg.</p>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Uitgewerkt voorbeeld: de aanbouw van Lindelaan 14</h2>
+          <p>Het dak van de aanbouw is 3,0 m diep en 5,4 m breed. Het heeft 1,6% afschot van de woning naar de achterwand. Langs de achterwand loopt een dakrand. In de hoek zit één hemelwaterafvoer. Naast de afvoer komt een noodoverloop in de dakrand: een opening van 100 mm breed, met de drempel 50 mm boven de dakbedekking.</p>
+
+          <h3>1. Hoeveel water moet er door de overloop?</h3>
+          <p class="wk-quote">A = 3,0 × 5,4 = 16,2 m²<br>
+          Q = 16,2 × 0,05 l/s per m² = 0,81 l/s = 0,00081 m³/s</p>
+
+          <h3>2. Stuwhoogte en waterpeil</h3>
+          <p class="wk-quote">h = (Q / (1,7 × b))<sup>2/3</sup> = (0,00081 / (1,7 × 0,10))<sup>2/3</sup> = 0,028 m ≈ 30 mm<br>
+          waterpeil boven het laagste punt: 50 + 30 = 80 mm<br>
+          waterbelasting bij de achterwand: 80 mm × 10 N/m² per mm = 0,80 kN/m²<br>
+          bij de woning (48 mm hoger): 80 − 48 = 32 mm → 0,32 kN/m²</p>
+          <p>We rekenen veilig met 0,80 kN/m² over het hele dak. Het voorbeeldrapport van de cursus rekent ook met deze 0,80 kN/m²: de waterstand tot en met de noodoverloop. Wie alleen de drempel van 50 mm neemt (0,5 kN/m²), vergeet de stuwhoogte. Een bredere overloop maakt de stuwhoogte kleiner.</p>
+
+          <h3>3. De doorbuiging van de balklaag</h3>
+          <p>Balk 71×221 C24, hoh 0,61 m, overspanning 3,0 m:</p>
+          <p class="wk-quote">I = 71 × 221³ / 12 = 63,9 × 10⁶ mm⁴; E<sub>mean</sub> = 11 000 N/mm²<br>
+          EI = 7,0 × 10¹¹ Nmm²<br>
+          C = γ<sub>w</sub> × s × L⁴ / (π⁴ × EI) = 10⁻⁵ × 610 × 3000⁴ / (97,4 × 7,0 × 10¹¹) ≈ 0,007<br>
+          vergroting 1 / (1 − 0,007) ≈ 1,01<br>
+          doorbuiging door 0,80 kN/m² water: 5 × 0,49 × 3000⁴ / (384 × 7,0 × 10¹¹) ≈ 0,7 mm</p>
+          <p>De balken buigen onder het water minder dan een millimeter door. Dat geeft nog geen millimeter extra water. Wateraccumulatie door doorbuiging is hier verwaarloosbaar. Dat komt door de korte overspanning: L staat tot de vierde macht in C. Dezelfde balk over 6 m zou een C van 0,11 hebben.</p>
+          <p>Ter vergelijking een hal: een stalen ligger IPE 600 over 20 m, met 6 m water op zich, heeft C ≈ 0,5. Daar verdubbelt het water zichzelf, en dan zijn de gordingen en dakplaten nog niet meegeteld. Zo'n dak moet je zorgvuldig doorrekenen.</p>
+
+          <h3>4. Conclusie voor de aanbouw</h3>
+          <p>De waterbelasting is 0,80 kN/m², als eigen belastinggeval met ψ = 0. De dakbelasting voor een niet-beloopbaar dak is 1,0 kN/m² en is dus zwaarder voor de balken. Tegen de gevel van de woning is de <a href="/wiki/sneeuwbelasting/">sneeuwophoping</a> nog groter: 1,61 kN/m². Op de stalen ligger geeft het water 0,80 × 1,5 = 1,2 kN/m, tegen 2,2 kN/m uit de sneeuwophoping. Regenwater is hier dus niet maatgevend, maar je hebt het aangetoond. De noodoverloop is nodig om dat waar te maken: zonder overloop stijgt het water tot de bovenkant van de dakrand.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>Wat schrijf je in het rapport?</h2>
+          <p>In het hoofdstuk belastingen schrijf je kort hoe hoog het water kan komen en waarom. Noem de noodafvoer met maat en drempelhoogte, want daar hangt de berekening van af. In de aandachtspunten voor de uitvoering herhaal je dat de overloop zo gemaakt moet worden.</p>
+          <div class="wk-box">
+            <h4>Voorbeeldtekst</h4>
+            <p class="wk-quote">5.3 Regenwateraccumulatie (NEN-EN 1991-1-3 met nationale bijlage)<br>
+            Plat dak aanbouw, afschot 1,6% naar de achterwand. Eén hemelwaterafvoer; noodoverloop in de dakrand, breedte 100 mm, drempel 50 mm boven de dakbedekking.<br>
+            Bij verstopte afvoer: Q = 16,2 m² × 0,05 l/s/m² = 0,81 l/s; stuwhoogte 30 mm; waterpeil 80 mm → q<sub>k</sub> = 0,80 kN/m² (veilig over het hele dak).<br>
+            Accumulatie door doorbuiging: balklaag 71×221 hoh 610, L = 3,0 m, C ≈ 0,007, verwaarloosbaar.<br>
+            ψ<sub>0</sub> = ψ<sub>1</sub> = ψ<sub>2</sub> = 0. Niet maatgevend naast de dakbelasting (1,0 kN/m²) en de sneeuwophoping (1,61 kN/m² aan de gevel).</p>
+          </div>
+          <div class="wk-box wk-warn">
+            <h4>Voorwaarde voor de uitvoering</h4>
+            <p>De noodoverloop is een constructieve voorziening. Schrijf in het rapport en op de tekening: ‘Noodoverloop 100 mm breed, onderkant 50 mm boven de dakbedekking, niet verhogen of afdichten.’ Een dakdekker die de opening later dichtzet, haalt je berekening onderuit.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Veelgemaakte fouten</h2>
+          <ul>
+            <li><strong>‘Niet van toepassing’ schrijven</strong> bij een plat dak met dakranden. Bijna elk plat dak moet je beschouwen.</li>
+            <li><strong>Alleen met de drempelhoogte rekenen</strong> en de stuwhoogte vergeten.</li>
+            <li><strong>Geen noodafvoer op de tekening.</strong> Dan is de waterhoogte de hoogte van de dakrand, en dat kan veel meer zijn.</li>
+            <li><strong>De doorbuiging niet meenemen</strong> bij een lang of licht dak. Juist daar gaat het mis.</li>
+            <li><strong>Alleen de hoofdligger rekenen</strong>, terwijl dakplaten, gordingen en liggers samen doorbuigen.</li>
+            <li><strong>Het afschot overschatten.</strong> Kruip, maattoleranties en zakking van de oplegging eten het afschot op.</li>
+            <li><strong>Extra gewicht later vergeten.</strong> Zonnepanelen, een groen dak of een nieuwe dakbedekking verhogen het eigen gewicht en laten minder ruimte voor water. Bij een bestaand dak dat je verzwaart, controleer je de wateraccumulatie opnieuw.</li>
+            <li><strong>Waterbelasting combineren met sneeuw of dakbelasting.</strong> Met ψ = 0 is het een eigen geval.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Bronnen en verder lezen</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN 1991-1-3 met de Nederlandse nationale bijlage: het Nederlandse deel over belasting door regenwater en noodafvoeren.</li>
+            <li>NEN-EN 1990 met de Nederlandse nationale bijlage: ψ-factoren en belastingcombinaties.</li>
+            <li>NEN 3215 (binnenriolering en hemelwaterafvoer) en NTR 3216 (praktijkrichtlijn, met noodafvoer en overstort).</li>
+            <li>IPLO, Noodafvoersysteem bij platte daken: <a href="https://iplo.nl/regelgeving/regels-voor-activiteiten/technische-bouwactiviteit/nieuwbouw/rijksregels/noodafvoersysteem-platte-daken/">iplo.nl</a>. Daar wordt ook verwezen naar de brochure ‘Risicobepaling lichte platte daken’ van de rijksoverheid.</li>
+            <li>TVVL / Techniek Nederland, rapport ST 49 ‘Waterlagen op platte daken en het veranderende klimaat’ (november 2021): <a href="https://technieknederland.nl/media/jsyldrao/rapport-tvvl-st-49.pdf">technieknederland.nl</a>.</li>
+            <li>NEN 6702 (TGB 1990), voor berekeningen van bestaande gebouwen uit die periode.</li>
+            <li><a href="/wiki/sneeuwbelasting/">Sneeuwbelasting</a>: de andere belasting die op een plat dak blijft liggen.</li>
+          </ul>
+          <p class="wk-disclaimer">De accumulatiefactor C op deze pagina is een hulpmiddel om de gevoeligheid in te schatten, geen vervanging van de rekenregels van de nationale bijlage. Controleer waarden en voorwaarden altijd in de geldende versie van de norm.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

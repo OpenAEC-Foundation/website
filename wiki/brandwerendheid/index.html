@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brandwerendheid van de constructie — OpenAEC Wiki</title>
+  <meta name="description" content="Uitleg voor startende constructeurs: hoe lang de constructie bij brand moet blijven staan volgens het Bbl, welke onderdelen onder de eis vallen, brandscheidingen (WBDBO), R tegenover EI, vluchtroutes, aantonen per materiaal en wat je in het rekenrapport schrijft.">
+  <link rel="canonical" href="https://open-aec.com/wiki/brandwerendheid/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/brandwerendheid/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/brandwerendheid/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/brandwerendheid/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Brandwerendheid van de constructie — OpenAEC Wiki">
+  <meta property="og:description" content="Uitleg voor startende constructeurs: hoe lang de constructie bij brand moet blijven staan volgens het Bbl, welke onderdelen onder de eis vallen, brandscheidingen (WBDBO), R tegenover EI, vluchtroutes, aantonen per materiaal en wat je in het rekenrapport schrijft.">
+  <meta property="og:url" content="https://open-aec.com/wiki/brandwerendheid/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Brandwerendheid van de constructie — OpenAEC Wiki">
+  <meta name="twitter:description" content="Uitleg voor startende constructeurs: hoe lang de constructie bij brand moet blijven staan volgens het Bbl, welke onderdelen onder de eis vallen, brandscheidingen (WBDBO), R tegenover EI, vluchtroutes, aantonen per materiaal en wat je in het rekenrapport schrijft.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/wiki/brandwerendheid/#webpage",
+        "url": "https://open-aec.com/wiki/brandwerendheid/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/wiki/brandwerendheid/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/wiki/brandwerendheid/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Brandwerendheid van de constructie",
+            "item": "https://open-aec.com/wiki/brandwerendheid/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/wiki/brandwerendheid/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/wiki/brandwerendheid/" hreflang="en">EN</a>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · constructief ontwerp</p>
+      <h1>Brandwerendheid van de <span class="accent">constructie</span></h1>
+      <p class="lead">Hoe lang moet de constructie blijven staan als het brandt? Waar die eis vandaan komt, welke onderdelen eraan moeten voldoen, wat brandscheidingen en vluchtroutes van de constructie vragen en hoe je het per materiaal aantoont.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Inhoud">
+        <strong>Inhoud</strong>
+        <a href="#waarom">Waarom het ertoe doet</a>
+        <a href="#regels">Waar de eisen vandaan komen</a>
+        <a href="#begrippen">Begrippen</a>
+        <a href="#bezwijken">Niet bezwijken</a>
+        <a href="#onderdelen">Welke onderdelen</a>
+        <a href="#minuten">Hoeveel minuten</a>
+        <a href="#verbouw">Verbouw en bestaande bouw</a>
+        <a href="#scheiding">Brandscheidingen</a>
+        <a href="#rei">R, E en I</a>
+        <a href="#vluchtroutes">Vluchtroutes</a>
+        <a href="#aantonen">Aantonen</a>
+        <a href="#materialen">Per materiaal</a>
+        <a href="#praktijk">In de praktijk</a>
+        <a href="#voorbeeld">Voorbeeld</a>
+        <a href="#rapport">In het rapport</a>
+        <a href="#fouten">Veelgemaakte fouten</a>
+        <a href="#bronnen">Bronnen</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">Deze uitleg hoort bij de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>, les 5 (uitgangspunten), onderdeel ‘Bouwconstructies bij brand’. Je kunt hem ook los lezen. Lees eerst <a href="/wiki/verticale-belastingafdracht/">verticale belastingafdracht</a> als je nog niet zeker weet hoe de belasting door een gebouw loopt: dat heb je hier nodig.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Waarom het ertoe doet</h2>
+          <p>Bij brand wordt de constructie heet. Staal verliest boven een paar honderd graden snel sterkte en stijfheid. Hout brandt in. Beton spat af en de wapening wordt warm. Elke constructie bezwijkt dus als de brand maar lang genoeg duurt.</p>
+          <p>De regels vragen niet dat een gebouw een brand onbeschadigd doorstaat. Ze vragen iets bescheidenders, maar wel iets heel belangrijks:</p>
+          <ul>
+            <li>mensen moeten het gebouw veilig kunnen verlaten;</li>
+            <li>de brandweer moet kunnen zoeken en blussen zonder dat het gebouw op hen instort;</li>
+            <li>de brand mag niet overslaan naar de buren, en de instorting ook niet.</li>
+          </ul>
+          <p>Als constructeur zorg je dat de constructie daarvoor lang genoeg blijft staan. Dat drukken we uit in <strong>minuten brandwerendheid</strong>: 30, 60, 90 of 120 minuten in een genormeerde brand. Soms is de uitkomst ook: er geldt geen eis. Ook dat moet je kunnen onderbouwen.</p>
+          <p>Brandveiligheid is teamwerk. De architect of brandadviseur maakt het brandveiligheidsconcept: waar de brandcompartimenten liggen, waar de vluchtroutes lopen en welke scheidingen er nodig zijn. Jij zorgt dat de constructie daarbij past en rekent het na. Je moet het concept dus kunnen lezen en controleren. Deze pagina helpt je daarbij.</p>
+        </section>
+
+        <section class="wk-section" id="regels">
+          <h2>Waar de eisen vandaan komen</h2>
+          <p>Sinds 1 januari 2024 staan de bouwtechnische regels in het <strong>Besluit bouwwerken leefomgeving (Bbl)</strong>. Het Bbl hoort bij de Omgevingswet en verving toen het Bouwbesluit 2012. De inhoud van de brandregels is grotendeels gelijk gebleven; de artikelnummers zijn veranderd.</p>
+          <p>Het Bbl is opgedeeld in hoofdstukken. Voor jou zijn er drie belangrijk:</p>
+          <ul>
+            <li><strong>Hoofdstuk 3, bestaande bouw.</strong> Het minimum dat een bestaand gebouw altijd moet halen.</li>
+            <li><strong>Hoofdstuk 4, nieuwbouw.</strong> De eisen voor een nieuw gebouw.</li>
+            <li><strong>Hoofdstuk 5, verbouw.</strong> Wat geldt als je een bestaand gebouw verbouwt of vergroot. Een aanbouw valt hieronder.</li>
+          </ul>
+          <p>Voor nieuwbouw vind je de onderwerpen van deze pagina hier:</p>
+          <div class="table-scroll">
+          <table class="wk-table">
+            <thead><tr><th>Onderwerp</th><th>Bbl, nieuwbouw</th><th>Wat staat er (in het kort)</th></tr></thead>
+            <tbody>
+              <tr><td>Constructieve veiligheid bij brand</td><td>§ 4.2.2, art. 4.16 t/m 4.18</td><td>Hoe lang de constructie niet mag bezwijken, en hoe je dat bepaalt.</td></tr>
+              <tr><td>Brandcompartimenten en WBDBO</td><td>§ 4.2.8, art. 4.49 t/m 4.55</td><td>Indeling in brandcompartimenten en de weerstand tegen branddoorslag en brandoverslag daartussen.</td></tr>
+              <tr><td>Subbrandcompartimenten en rook</td><td>§ 4.2.9, art. 4.56 t/m 4.63</td><td>Verdere indeling, beschermde subbrandcompartimenten, rookdoorgang.</td></tr>
+              <tr><td>Vluchtroutes</td><td>§ 4.2.10 en § 4.2.11</td><td>Verloop, inrichting en capaciteit van vluchtroutes.</td></tr>
+              <tr><td>Verbouw, constructieve veiligheid bij brand</td><td>art. 5.10</td><td>Art. 4.17 en 4.18 gelden, op het rechtens verkregen niveau.</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p>Elke paragraaf begint met een <strong>aansturingsartikel</strong> en een tabel. Die tabel zegt per gebruiksfunctie welke leden van de artikelen gelden. Kijk dus altijd eerst in die tabel. Niet elk lid geldt voor elke functie.</p>
+          <p>Het Bbl verwijst naar normen voor de bepalingsmethoden. De belangrijkste voor deze pagina:</p>
+          <ul>
+            <li><strong>NEN-EN 1990</strong>: de buitengewone belastingscombinatie bij brand. Bij verbouw is dat NEN 8700.</li>
+            <li><strong>NEN-EN 1992 t/m 1996 en 1999</strong>: de Eurocodes per materiaal, met hun brandgedeelten (1992-1-2 beton, 1993-1-2 staal, 1994-1-2 staal-beton, 1995-1-2 hout, 1996-1-2 metselwerk, 1999-1-2 aluminium). De brandbelasting zelf staat in NEN-EN 1991-1-2.</li>
+            <li><strong>NEN 6069</strong>: de Nederlandse bepalingsmethode voor de brandwerendheid van bouwdelen, vooral op basis van beproeving en klassering.</li>
+            <li><strong>NEN 6068</strong>: de bepaling van de weerstand tegen branddoorslag en brandoverslag.</li>
+            <li><strong>NEN 6090</strong>: de bepaling van de vuurbelasting.</li>
+          </ul>
+          <div class="wk-box">
+            <h4>Oude namen in oude rapporten</h4>
+            <p>In rapporten en sjablonen van vóór 2024 kom je het Bouwbesluit 2012 tegen. Daar heette het onderwerp ‘sterkte bij brand’ (afdeling 2.2, met art. 2.10 ‘tijdsduur bezwijken’) en stond de WBDBO in art. 2.84. Nog oudere stukken verwijzen naar het Bouwbesluit 2003 en naar NEN 6702 voor het begrip ‘hoofddraagconstructie’. Gebruik die verwijzingen niet meer in een nieuw rapport. Ze zijn alleen nog nuttig als je wilt weten waarop een bestaand gebouw destijds is getoetst.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="begrippen">
+          <h2>Begrippen die je moet kennen</h2>
+          <p>De brandregels draaien om een paar begrippen. Lees ze rustig. Wie ze door elkaar haalt, rekent de verkeerde onderdelen na.</p>
+          <ul>
+            <li><strong>Brandcompartiment.</strong> Het deel van een gebouw dat bij brand maximaal mag uitbranden. De brand moet erbinnen blijven, lang genoeg om te vluchten en te blussen. Elke woning is een eigen brandcompartiment, met de bijbehorende bergingen en dergelijke. Bij andere functies is een brandcompartiment meestal hoogstens 1.000 m² groot.</li>
+            <li><strong>Subbrandcompartiment.</strong> Een kleiner deel binnen een brandcompartiment, waarin de brand en de rook nog iets langer beperkt moeten blijven. In een woongebouw is elke woning meestal een (beschermd) subbrandcompartiment; de gangen en trappenhuizen liggen erbuiten.</li>
+            <li><strong>Verblijfsgebied.</strong> Het deel van een woning of gebouw waar mensen verblijven: woonkamer, slaapkamers, keuken, kantoorruimte. Een zolder alleen voor opslag, een badkamer of een gang zijn het niet.</li>
+            <li><strong>Meetniveau.</strong> De hoogte van het terrein bij de toegang van het gebouw. De hoogte van de hoogste vloer van een verblijfsgebied meet je vanaf hier.</li>
+            <li><strong>Permanente vuurbelasting.</strong> De hoeveelheid brandbaar materiaal die vast in het gebouw zit: houten balken, vloeren, kozijnen, betimmeringen, isolatie die kan branden. Meubels en spullen tellen hier niet mee. De eenheid is MJ/m². 500 MJ/m² komt ongeveer overeen met 25 kg vurenhout per m² vloer.</li>
+            <li><strong>Bezwijken.</strong> Een uiterste grenstoestand wordt overschreden: het onderdeel kan zijn belasting niet meer dragen.</li>
+            <li><strong>Beschermde vluchtroute.</strong> Het deel van een vluchtroute dat buiten een subbrandcompartiment ligt en alleen door verkeersruimte gaat, zoals een gang naar het trappenhuis.</li>
+            <li><strong>Extra beschermde vluchtroute.</strong> Het deel van een beschermde vluchtroute dat buiten een brandcompartiment ligt. Denk aan een trappenhuis in een appartementengebouw.</li>
+            <li><strong>WBDBO.</strong> Weerstand tegen branddoorslag en brandoverslag: hoe lang het duurt voordat een brand van de ene ruimte de andere bereikt. Branddoorslag gaat dóór een wand of vloer heen, brandoverslag gaat buitenlangs, bijvoorbeeld van raam naar raam.</li>
+          </ul>
+          <p>Het woord <strong>hoofddraagconstructie</strong> staat niet meer in het Bbl, en ook niet in het Bouwbesluit 2012. In de praktijk gebruikt iedereen het nog wel, ook in de rekenrapportsjablonen. Bedoeld wordt: het deel van de constructie waarvan het bezwijken bij brand leidt tot bezwijken van constructies in een ander brandcompartiment. Dat is precies wat het Bbl nu in woorden beschrijft. Je mag het woord dus gebruiken, als je maar weet wat het betekent.</p>
+        </section>
+
+        <section class="wk-section" id="bezwijken">
+          <h2>De constructie mag niet bezwijken: maar wat precies?</h2>
+          <p>Hier zit de kern van deze pagina. Het Bbl zegt in het kort (art. 4.17, tweede lid): een bouwconstructie mag bij brand in een <em>ander</em> brandcompartiment niet binnen een bepaalde tijd bezwijken doordat een constructie in of grenzend aan dat brandende compartiment bezwijkt.</p>
+          <p>Lees die zin twee keer. Er staat niet dat de constructie in het brandende compartiment moet blijven staan. Er staat dat de instorting zich niet mag <strong>uitbreiden</strong> naar een ander compartiment. Het idee erachter: als de constructie van een compartiment bezwijkt, is het daar al zo heet dat er niemand meer levend kan zijn, ook geen brandweer. Maar de buren moeten veilig blijven. Een gebouw mag niet als een kaartenhuis in elkaar zakken. Dat heet ook wel <strong>voortschrijdende instorting</strong>.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 330" role="img" aria-labelledby="fig-comp-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-comp-t">Doorsnede door drie rijwoningen A, B en C. In woning B brandt het. De vloer en kap van B mogen bezwijken. De woningscheidende wanden en de woningen A en C moeten blijven staan gedurende de vereiste tijd.</title>
+              <defs>
+                <pattern id="p-ksz" width="30" height="14" patternUnits="userSpaceOnUse">
+                  <rect width="30" height="14" fill="#EFE9E1"/>
+                  <path d="M0,0.5 H30 M0,7.5 H30 M0.5,0 V7 M15.5,7 V14" stroke="#B8AFA4" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <line x1="20" y1="270" x2="760" y2="270" stroke="#36363E" stroke-width="2"/>
+              <!-- woning A -->
+              <rect x="40" y="70" width="200" height="200" fill="#F5F5F4" stroke="none"/>
+              <line x1="52" y1="170" x2="228" y2="170" stroke="#36363E" stroke-width="5"/>
+              <polyline points="40,70 140,20 240,70" fill="none" stroke="#36363E" stroke-width="3"/>
+              <!-- woning B -->
+              <rect x="252" y="70" width="236" height="200" fill="rgba(220,38,38,0.10)" stroke="none"/>
+              <line x1="264" y1="170" x2="360" y2="178" stroke="#36363E" stroke-width="5"/>
+              <line x1="385" y1="196" x2="476" y2="170" stroke="#36363E" stroke-width="5"/>
+              <polyline points="252,70 310,52" fill="none" stroke="#36363E" stroke-width="3"/>
+              <polyline points="430,52 488,70" fill="none" stroke="#36363E" stroke-width="3"/>
+              <polyline points="320,62 370,90" fill="none" stroke="#36363E" stroke-width="3" stroke-dasharray="6 4"/>
+              <path d="M330,268 C318,240 340,232 332,210 C352,226 356,200 350,186 C372,206 380,230 372,268 Z" fill="#EA580C" opacity="0.85"/>
+              <path d="M400,268 C392,246 410,240 404,222 C420,236 424,218 420,206 C438,224 442,248 434,268 Z" fill="#DC2626" opacity="0.8"/>
+              <path d="M300,158 C294,140 308,132 304,118 C318,130 320,116 318,106 C332,122 334,142 326,158 Z" fill="#EA580C" opacity="0.7"/>
+              <!-- woning C -->
+              <rect x="500" y="70" width="200" height="200" fill="#F5F5F4" stroke="none"/>
+              <line x1="512" y1="170" x2="688" y2="170" stroke="#36363E" stroke-width="5"/>
+              <polyline points="500,70 600,20 700,70" fill="none" stroke="#36363E" stroke-width="3"/>
+              <!-- wanden -->
+              <rect x="34" y="70" width="12" height="200" fill="url(#p-ksz)" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="240" y="70" width="12" height="200" fill="url(#p-ksz)" stroke="#D97706" stroke-width="3"/>
+              <rect x="488" y="70" width="12" height="200" fill="url(#p-ksz)" stroke="#D97706" stroke-width="3"/>
+              <rect x="700" y="70" width="12" height="200" fill="url(#p-ksz)" stroke="#36363E" stroke-width="1.5"/>
+              <text x="140" y="230" text-anchor="middle" font-weight="700" fill="#36363E">woning A</text>
+              <text x="140" y="248" text-anchor="middle" fill="#166534" font-size="12">blijft staan</text>
+              <text x="370" y="130" text-anchor="middle" font-weight="700" fill="#B91C1C">woning B: brand</text>
+              <text x="600" y="230" text-anchor="middle" font-weight="700" fill="#36363E">woning C</text>
+              <text x="600" y="248" text-anchor="middle" fill="#166534" font-size="12">blijft staan</text>
+              <text x="370" y="296" text-anchor="middle" fill="#B91C1C" font-size="12">Binnen B mag de constructie bezwijken.</text>
+              <text x="246" y="316" text-anchor="middle" fill="#B45309" font-size="12" font-weight="600">brandscheiding</text>
+              <text x="494" y="316" text-anchor="middle" fill="#B45309" font-size="12" font-weight="600">brandscheiding</text>
+            </svg>
+            <figcaption>Elke woning is een eigen brandcompartiment. Brandt woning B uit, dan mogen vloer en kap van B bezwijken. De woningscheidende wanden (oranje) en alles wat de woningen A en C draagt, moeten de vereiste tijd blijven staan. Dat is de eis ‘niet bezwijken’.</figcaption>
+          </figure>
+          <p>Bij woningen geldt nog een verfijning. Als het brandende compartiment een woonfunctie is, geldt de eis niet voor een constructie van een aangrenzend <em>sub</em>brandcompartiment of een aangrenzende buitenruimte. Een woning in een woongebouw mag dus bezwijken, zolang de instorting niet verder gaat dan de direct aangrenzende ruimten. Bij grote of hoge gebouwen moet je hier zorgvuldig mee zijn; laat je dan begeleiden door een brandadviseur.</p>
+          <p>Bij het rekenen hoef je de dynamische klap van vallende delen niet mee te nemen. Het gewicht van ingestorte delen wel, als statische belasting op de vloer eronder. Valt een dak bij brand naar beneden, dan moet de vloer eronder dat gewicht kunnen dragen. Lukt dat niet, dan is er toch voortschrijdende instorting en hoort het dak bij de hoofddraagconstructie.</p>
+        </section>
+
+        <section class="wk-section" id="onderdelen">
+          <h2>Welke onderdelen moeten aan de eis voldoen?</h2>
+          <p>Ga voor elk onderdeel na wat er gebeurt als het bij brand bezwijkt. Volg daarbij de belastingafdracht van boven naar beneden. Stel jezelf per onderdeel drie vragen:</p>
+          <ol>
+            <li><strong>Draagt dit onderdeel iets in een ander brandcompartiment?</strong> Een kolom op de begane grond die de vloeren van de appartementen erboven draagt: ja. Een dakligger boven de bovenste woning: meestal niet.</li>
+            <li><strong>Houdt dit onderdeel een brandscheiding overeind?</strong> Een wand of vloer die twee compartimenten scheidt, moet blijven staan zolang de scheiding moet werken. Een brandscheiding die omvalt, scheidt niet meer. Hetzelfde geldt voor de balk of kolom die zo'n scheiding draagt, en voor wat die wand stabiel houdt.</li>
+            <li><strong>Loopt er een vluchtroute over of onder dit onderdeel?</strong> Dan geldt een aparte eis (zie <a href="#vluchtroutes">vluchtroutes</a>).</li>
+          </ol>
+          <p>Is het antwoord op alle drie nee, dan geldt voor dat onderdeel geen eis aan de brandwerendheid met betrekking tot bezwijken. Typische voorbeelden van onderdelen die dan vaak buiten de eis vallen:</p>
+          <ul>
+            <li>de kap of het dak van de bovenste bouwlaag, als de vloer eronder het puin kan dragen;</li>
+            <li>secundaire liggers, gordingen en dakplaten die alleen hun eigen veld dragen;</li>
+            <li>de constructie van een vrijstaande woning of van een hal die één brandcompartiment is, mits de WBDBO naar de buurpercelen in orde is;</li>
+            <li>een aanbouw of serre waarvan de constructie los staat van de buurwoningen.</li>
+          </ul>
+          <p>Andersom vallen er vaak meer onderdelen onder de eis dan je denkt. Een stalen kolom in een woningscheidende wand. Een ligger waarop een bouwmuur staat. Een vloer die als schijf de stabiliteitswand van de buren steunt. Een brandscheidende wand die zijn stabiliteit krijgt van een dak dat bij brand verdwijnt. Kijk dus ook naar de <a href="/wiki/stabiliteit/">stabiliteit</a> bij brand.</p>
+          <div class="wk-box wk-warn">
+            <h4>Pas op met ‘geen eis’</h4>
+            <p>‘Geen eis’ betekent niet ‘geen aandacht’. Schrijf altijd op waarom een onderdeel buiten de eis valt. En controleer of je constructie geen brandscheiding verzwakt: een oplegging in een bouwmuur, een sparing of een stalen ligger dwars door een brandscheiding kan de WBDBO van de bestaande scheiding verlagen.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="minuten">
+          <h2>Hoeveel minuten?</h2>
+          <p>Als een onderdeel onder de eis valt, bepaal je hoe lang het moet blijven staan. Dat hangt af van twee dingen: de <strong>gebruiksfunctie</strong> en de <strong>hoogte van de hoogste vloer van een verblijfsgebied</strong> boven het meetniveau. Hoe hoger die vloer, hoe langer de brandweer nodig heeft en hoe langer vluchten duurt.</p>
+          <p>Hieronder een overzicht voor nieuwbouw, in eigen woorden samengevat uit art. 4.17 Bbl en tabel 4.17a en 4.17b. Controleer bij een echt project altijd de actuele tekst en de tabel 4.16 voor jouw gebruiksfunctie.</p>
+          <div class="table-scroll">
+          <table class="wk-table">
+            <thead><tr><th>Gebruiksfunctie</th><th>Hoogste vloer verblijfsgebied</th><th class="num">Basis</th><th class="num">Met lage vuurbelasting</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="3">Woonfunctie</td><td>niet hoger dan 7 m</td><td class="num">60 min</td><td class="num">30 min</td></tr>
+              <tr><td>hoger dan 7 m, niet hoger dan 13 m</td><td class="num">90 min</td><td class="num">90 min</td></tr>
+              <tr><td>hoger dan 13 m</td><td class="num">120 min</td><td class="num">120 min</td></tr>
+              <tr><td rowspan="3">Functies met slapen, zoals logies, cel, zorg met bedgebied, kinderopvang met bedgebied</td><td>niet hoger dan 5 m</td><td class="num">60 min</td><td class="num">30 min</td></tr>
+              <tr><td>hoger dan 5 m, niet hoger dan 13 m</td><td class="num">90 min</td><td class="num">60 min</td></tr>
+              <tr><td>hoger dan 13 m</td><td class="num">120 min</td><td class="num">90 min</td></tr>
+              <tr><td rowspan="2">Andere functies, zoals kantoor, winkel, school, industrie, bijeenkomst</td><td>geen vloer van een gebruiksgebied hoger dan 5 m boven of lager dan 5 m onder het meetniveau</td><td class="num">geen eis</td><td class="num">geen eis</td></tr>
+              <tr><td>wel zo'n vloer</td><td class="num">90 min</td><td class="num">60 min</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p>‘Lage vuurbelasting’ betekent: een permanente vuurbelasting van het brandcompartiment van niet meer dan 500 MJ/m², bepaald volgens NEN 6090. Dan mag de tijd met 30 minuten omlaag. Bij een woonfunctie mag dat alleen als geen vloer van een verblijfsgebied hoger ligt dan 7 m. Een woning met een gewone steenachtige constructie zit daar meestal onder. Bij houtskeletbouw en massief hout (CLT) is het niet vanzelfsprekend: de houten constructie telt zelf mee in de permanente vuurbelasting. Laat het dan uitrekenen.</p>
+          <p>Let op het verschil tussen <em>verblijfsgebied</em> en <em>gebruiksgebied</em> in de tabel. Bij een woning gaat het om de vloer van een verblijfsgebied; een zolder die alleen berging is, telt niet. Bij een kantoor gaat het in de bovenste rij om elke vloer van een gebruiksgebied, ook een kelder dieper dan 5 m.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 520" role="img" aria-labelledby="fig-flow-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-flow-t">Stappenplan in zes stappen om de brandwerendheidseis van de constructie te bepalen: gebruiksfunctie, nieuwbouw of verbouw, hoogte hoogste vloer verblijfsgebied, basistijd, verlaging bij lage vuurbelasting, en per onderdeel de vraag of bezwijken leidt tot bezwijken in een ander brandcompartiment of een brandscheiding of vluchtroute raakt.</title>
+              <defs>
+                <marker id="m-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D97706"/></marker>
+              </defs>
+              <g>
+                <rect x="40" y="16" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="44" r="13" fill="#36363E"/><text x="66" y="49" text-anchor="middle" fill="#FFFFFF" font-weight="700">1</text>
+                <text x="90" y="39" font-weight="700" fill="#36363E">Welke gebruiksfunctie?</text>
+                <text x="90" y="58" fill="#52525B" font-size="12">woonfunctie, logies, kantoor ... (bij meer functies: per functie)</text>
+              </g>
+              <line x1="300" y1="72" x2="300" y2="94" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="98" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="126" r="13" fill="#36363E"/><text x="66" y="131" text-anchor="middle" fill="#FFFFFF" font-weight="700">2</text>
+                <text x="90" y="121" font-weight="700" fill="#36363E">Nieuwbouw of verbouw?</text>
+                <text x="90" y="140" fill="#52525B" font-size="12">verbouw (ook vergroten): rechtens verkregen niveau, art. 5.10</text>
+              </g>
+              <line x1="300" y1="154" x2="300" y2="176" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="180" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="208" r="13" fill="#36363E"/><text x="66" y="213" text-anchor="middle" fill="#FFFFFF" font-weight="700">3</text>
+                <text x="90" y="203" font-weight="700" fill="#36363E">Hoogte hoogste vloer van een verblijfsgebied</text>
+                <text x="90" y="222" fill="#52525B" font-size="12">boven het meetniveau; grenzen 5, 7 en 13 m</text>
+              </g>
+              <line x1="300" y1="236" x2="300" y2="258" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="262" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="290" r="13" fill="#36363E"/><text x="66" y="295" text-anchor="middle" fill="#FFFFFF" font-weight="700">4</text>
+                <text x="90" y="285" font-weight="700" fill="#36363E">Basistijd uit het Bbl</text>
+                <text x="90" y="304" fill="#52525B" font-size="12">geen eis, 60, 90 of 120 minuten</text>
+              </g>
+              <line x1="300" y1="318" x2="300" y2="340" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="344" width="520" height="56" rx="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+                <circle cx="66" cy="372" r="13" fill="#36363E"/><text x="66" y="377" text-anchor="middle" fill="#FFFFFF" font-weight="700">5</text>
+                <text x="90" y="367" font-weight="700" fill="#36363E">Permanente vuurbelasting ≤ 500 MJ/m²?</text>
+                <text x="90" y="386" fill="#52525B" font-size="12">ja (en bij wonen ≤ 7 m): 30 minuten minder</text>
+              </g>
+              <line x1="300" y1="400" x2="300" y2="422" stroke="#D97706" stroke-width="2.5" marker-end="url(#m-fl)"/>
+              <g>
+                <rect x="40" y="426" width="520" height="74" rx="8" fill="rgba(217,119,6,0.08)" stroke="#D97706" stroke-width="2"/>
+                <circle cx="66" cy="454" r="13" fill="#D97706"/><text x="66" y="459" text-anchor="middle" fill="#FFFFFF" font-weight="700">6</text>
+                <text x="90" y="449" font-weight="700" fill="#36363E">Per onderdeel: geldt de eis?</text>
+                <text x="90" y="468" fill="#52525B" font-size="12">Leidt bezwijken tot bezwijken in een ander brandcompartiment,</text>
+                <text x="90" y="486" fill="#52525B" font-size="12">draagt het een brandscheiding of ligt er een vluchtroute op?</text>
+              </g>
+              <line x1="560" y1="450" x2="600" y2="420" stroke="#166534" stroke-width="2"/>
+              <line x1="560" y1="476" x2="600" y2="500" stroke="#52525B" stroke-width="2"/>
+              <rect x="604" y="396" width="160" height="46" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.5"/>
+              <text x="684" y="415" text-anchor="middle" font-weight="700" fill="#166534" font-size="12">ja: eis geldt</text>
+              <text x="684" y="432" text-anchor="middle" fill="#166534" font-size="12">aantonen per materiaal</text>
+              <rect x="604" y="478" width="160" height="38" rx="8" fill="#FFFFFF" stroke="#52525B" stroke-width="1.5"/>
+              <text x="684" y="502" text-anchor="middle" font-weight="600" fill="#52525B" font-size="12">nee: geen eis, motiveer</text>
+              <text x="604" y="40" fill="#B45309" font-size="12" font-weight="600">Stap 1 t/m 5 komen</text>
+              <text x="604" y="58" fill="#B45309" font-size="12" font-weight="600">meestal uit het</text>
+              <text x="604" y="76" fill="#B45309" font-size="12" font-weight="600">brandveiligheidsconcept.</text>
+              <text x="604" y="110" fill="#52525B" font-size="12">Stap 6 is echt werk</text>
+              <text x="604" y="128" fill="#52525B" font-size="12">van de constructeur.</text>
+            </svg>
+            <figcaption>Zo bepaal je de eis. De tijdsduur (stap 1 tot en met 5) geldt voor het gebouw. Of een onderdeel eraan moet voldoen (stap 6) beslis je per onderdeel, door de belastingafdracht te volgen.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="verbouw">
+          <h2>Verbouw, aanbouw en bestaande bouw</h2>
+          <p>Veel werk van een startende constructeur is verbouw: een aanbouw, een dakopbouw, een doorbraak in een draagmuur. Het Bbl noemt vergroten ook verbouwen. Dan gelden de regels van hoofdstuk 5:</p>
+          <ul>
+            <li>Op het verbouwen zijn de nieuwbouwartikelen 4.17 en 4.18 van toepassing, maar op het <strong>rechtens verkregen niveau</strong> (art. 5.10). Voor de belastingscombinatie bij brand gebruik je dan NEN 8700.</li>
+            <li>Het rechtens verkregen niveau is het niveau dat het gebouw vóór de verbouwing legaal had. Het mag na de verbouwing niet lager zijn. Het hoeft niet hoger te zijn dan nieuwbouw, en het is nooit lager dan het niveau voor bestaande bouw (art. 5.5).</li>
+            <li>De regels gelden alleen voor het deel dat je vernieuwt, verandert of vergroot (art. 5.4).</li>
+          </ul>
+          <p>Voor een bestaande woning met geen vloer van een verblijfsgebied boven 7 m geeft hoofdstuk 3 geen tijdsduur voor het niet-bezwijken. De nieuwbouweis is 60 minuten, of 30 minuten bij een lage permanente vuurbelasting. Het rechtens verkregen niveau ligt daartussen. Bij een nieuwe aanbouw is het gebruikelijk en verstandig om het nieuwbouwniveau als bovengrens aan te houden en te laten zien dat je daar niet onder komt, of dat de eis voor jouw onderdelen niet geldt. Twijfel je, overleg dan met de brandadviseur of het bevoegd gezag.</p>
+          <p>Het belangrijkste bij verbouw: <strong>maak het bestaande niet slechter.</strong> Een bestaande woningscheidende wand die 60 minuten scheidt, moet dat na de verbouwing nog doen. Een nieuwe ligger die in die wand wordt opgelegd, een sparing voor een leiding of het weghalen van een vloer die de wand stabiel hield: dat raakt allemaal de brandscheiding.</p>
+          <p>Bij het beoordelen van een bestaand gebouw kijk je ook naar de normen uit de bouwtijd. Zie de pagina's over <a href="/wiki/bestaande-bouw/">bestaande bouw</a> en <a href="/wiki/historische-normen/">historische normen</a>.</p>
+        </section>
+
+        <section class="wk-section" id="scheiding">
+          <h2>Brandscheidingen en WBDBO</h2>
+          <p>De brandcompartimenten zelf legt de architect of brandadviseur vast. Tussen twee compartimenten moet een <strong>weerstand tegen branddoorslag en brandoverslag (WBDBO)</strong> zitten. Voor nieuwbouw is dat in de basis ten minste <strong>60 minuten</strong> (art. 4.53 Bbl). Dat geldt ook naar een ruimte met een extra beschermde vluchtroute, zoals een trappenhuis, en naar bepaalde liftschachten.</p>
+          <p>Er zijn uitzonderingen. De belangrijkste:</p>
+          <ul>
+            <li><strong>30 minuten</strong> tussen een brandcompartiment en een besloten ruimte met een extra beschermde vluchtroute.</li>
+            <li><strong>30 minuten</strong> als de permanente vuurbelasting van het compartiment niet groter is dan 500 MJ/m² én in het gebouw geen vloer van een verblijfsgebied hoger ligt dan 7 m. Dit geldt ook voor woningen. Daarom zie je bij grondgebonden woningen vaak 30 minuten tussen de woningen.</li>
+            <li>Binnen een brandcompartiment geldt van een beschermd subbrandcompartiment naar een andere ruimte in dat compartiment ten minste <strong>30 minuten</strong> (art. 4.60). Denk aan de wand tussen een appartement en de gemeenschappelijke gang.</li>
+          </ul>
+          <p>WBDBO is een eigenschap van de <strong>route</strong> van de ene ruimte naar de andere, niet van één wand. De brandadviseur rekent volgens NEN 6068 alle wegen na: dwars door de wand, via de vloer, via een kier, buitenlangs van raam naar raam. Ook naar het buurperceel: dan rekent hij met een gespiegeld gebouw aan de andere kant van de perceelsgrens. De brandwerendheid van de wanden en vloeren is een invoer van die berekening.</p>
+          <h3>Wat vraagt dat van de constructie?</h3>
+          <ul>
+            <li><strong>Scheidende wanden en vloeren</strong> moeten de vereiste minuten vlamdicht en isolerend blijven (E en I, zie hierna). Dat is vaak een zaak van dikte en materiaal: een betonvloer of kalkzandsteenwand van gangbare dikte haalt 60 minuten meestal ruim. Een houten vloer of een lichte scheidingswand doet dat alleen met een geschikte opbouw, en die is dan beproefd.</li>
+            <li><strong>Als de scheiding ook draagt</strong>, moet ze ook die tijd blijven dragen (R). Je eist dan REI 60, of REI 30.</li>
+            <li><strong>Alles wat de scheiding draagt of stabiel houdt</strong>, moet minstens even lang meegaan. Een woningscheidende wand op een stalen ligger, of een brandscheidende wand die steun zoekt bij een houten dak: dat zijn de lastige plekken.</li>
+            <li><strong>Doorvoeringen en aansluitingen</strong> horen erbij. Een ligger die door een brandscheiding steekt, of een naad tussen wand en dak, kan de scheiding lek maken. Zet zulke details op tekening en stem ze af met de architect.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="rei">
+          <h2>R, E en I: dragen en scheiden zijn twee verschillende dingen</h2>
+          <p>Brandwerendheid van een bouwdeel drukken we uit met drie letters uit NEN-EN 13501-2, gevolgd door het aantal minuten:</p>
+          <ul>
+            <li><strong>R</strong> (résistance): <strong>draagvermogen</strong>. Het onderdeel blijft zijn belasting dragen.</li>
+            <li><strong>E</strong> (étanchéité): <strong>vlamdichtheid</strong>. Er komen geen vlammen of hete gassen doorheen.</li>
+            <li><strong>I</strong> (isolation): <strong>thermische isolatie</strong>. De koude kant wordt niet te heet, zodat spullen daar niet vlam vatten.</li>
+          </ul>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 290" role="img" aria-labelledby="fig-rei-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-rei-t">Drie schetsen. R: een kolom en ligger in de brand die de belasting blijven dragen. E: een wand waar geen vlammen of hete gassen doorheen komen. I: een wand waarvan de koude kant niet te warm wordt.</title>
+              <defs>
+                <marker id="m-ld" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#36363E"/></marker>
+                <marker id="m-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+              </defs>
+              <!-- R -->
+              <text x="130" y="30" text-anchor="middle" font-weight="700" fill="#36363E">R: draagvermogen</text>
+              <line x1="30" y1="230" x2="230" y2="230" stroke="#36363E" stroke-width="2"/>
+              <rect x="60" y="100" width="140" height="10" fill="#36363E"/>
+              <rect x="70" y="110" width="10" height="120" fill="#36363E"/>
+              <rect x="180" y="110" width="10" height="120" fill="#36363E"/>
+              <g stroke="#36363E" stroke-width="2" marker-end="url(#m-ld)">
+                <line x1="90" y1="56" x2="90" y2="94"/><line x1="130" y1="56" x2="130" y2="94"/><line x1="170" y1="56" x2="170" y2="94"/>
+              </g>
+              <path d="M110,228 C100,206 118,198 112,178 C128,192 132,174 128,160 C146,180 150,206 142,228 Z" fill="#EA580C" opacity="0.85"/>
+              <text x="130" y="258" text-anchor="middle" fill="#52525B" font-size="12">blijft de belasting dragen</text>
+              <text x="130" y="276" text-anchor="middle" fill="#52525B" font-size="12">(kolom, ligger, draagvloer)</text>
+              <!-- E -->
+              <text x="390" y="30" text-anchor="middle" font-weight="700" fill="#36363E">E: vlamdicht</text>
+              <rect x="380" y="60" width="20" height="170" fill="#D4D4D8" stroke="#36363E" stroke-width="1.5"/>
+              <path d="M330,228 C318,200 338,190 330,166 C350,182 354,160 348,142 C370,166 374,200 364,228 Z" fill="#DC2626" opacity="0.8"/>
+              <line x1="340" y1="120" x2="374" y2="120" stroke="#DC2626" stroke-width="2.5" marker-end="url(#m-hot)"/>
+              <line x1="408" y1="120" x2="440" y2="120" stroke="#A1A1AA" stroke-width="2.5" stroke-dasharray="4 4"/>
+              <line x1="404" y1="110" x2="444" y2="130" stroke="#166534" stroke-width="3"/>
+              <line x1="404" y1="130" x2="444" y2="110" stroke="#166534" stroke-width="3"/>
+              <text x="390" y="258" text-anchor="middle" fill="#52525B" font-size="12">geen vlammen of hete gassen</text>
+              <text x="390" y="276" text-anchor="middle" fill="#52525B" font-size="12">door scheuren of naden</text>
+              <!-- I -->
+              <text x="650" y="30" text-anchor="middle" font-weight="700" fill="#36363E">I: isolerend</text>
+              <rect x="640" y="60" width="20" height="170" fill="#D4D4D8" stroke="#36363E" stroke-width="1.5"/>
+              <path d="M590,228 C578,200 598,190 590,166 C610,182 614,160 608,142 C630,166 634,200 624,228 Z" fill="#DC2626" opacity="0.8"/>
+              <rect x="700" y="90" width="14" height="90" rx="7" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="703" y="150" width="8" height="27" rx="4" fill="#D97706"/>
+              <circle cx="707" cy="186" r="11" fill="#D97706" stroke="#36363E" stroke-width="1.5"/>
+              <text x="650" y="258" text-anchor="middle" fill="#52525B" font-size="12">koude kant blijft koel genoeg</text>
+              <text x="650" y="276" text-anchor="middle" fill="#52525B" font-size="12">(gemiddeld ≤ 140 °C erbij)</text>
+            </svg>
+            <figcaption>R gaat over dragen, E en I over scheiden. Een kolom heeft alleen R nodig. Een niet-dragende scheidingswand alleen EI. Een dragende woningscheidende wand of vloer heeft REI nodig.</figcaption>
+          </figure>
+          <p>Het verschil is belangrijk omdat de eisen uit verschillende hoeken komen:</p>
+          <div class="wk-grid">
+            <div class="wk-box">
+              <h4>Constructie (R)</h4>
+              <p>Komt uit ‘niet bezwijken’ (art. 4.17). Geldt voor onderdelen waarvan het bezwijken een ander compartiment, een brandscheiding of een vluchtroute raakt. Dit is jouw berekening.</p>
+            </div>
+            <div class="wk-box">
+              <h4>Scheiding (EI)</h4>
+              <p>Komt uit de WBDBO (art. 4.53 en 4.60) en uit de eisen aan vluchtroutes. Het brandveiligheidsconcept zegt welke wanden en vloeren hoeveel minuten moeten scheiden.</p>
+            </div>
+          </div>
+          <p>Een onderdeel kan dus R 30 nodig hebben en geen EI, of EI 60 en geen R, of REI 60. Schrijf het in je rapport precies zo op. ‘Brandwerend 60 minuten’ zonder letters zegt te weinig.</p>
+        </section>
+
+        <section class="wk-section" id="vluchtroutes">
+          <h2>Vluchtroutes</h2>
+          <p>Een vluchtroute is de weg van een plek in het gebouw naar buiten of naar een veilige plaats. De architect of brandadviseur legt de vluchtroutes vast. Voor de constructie zijn twee dingen van belang.</p>
+          <h3>De vloer of trap van de vluchtroute moet blijven liggen</h3>
+          <p>Een vloer, trap of hellingbaan waarover of waaronder een vluchtroute loopt, mag bij nieuwbouw niet binnen <strong>30 minuten</strong> bezwijken bij brand in een subbrandcompartiment waar die vluchtroute niet ligt (art. 4.17, eerste lid). Voorbeeld: in een appartementengebouw brandt een woning. De galerij of de gang erlangs en de trap naar beneden moeten dan minstens een half uur bruikbaar blijven. Ook de constructie die die galerij of trap draagt, telt mee. Voor bestaande bouw is dat 20 minuten.</p>
+          <p>Binnen een eengezinswoning ligt de route naar de voordeur meestal in hetzelfde (sub)brandcompartiment als de rest van de woning. Dan doet deze eis in de woning zelf niets.</p>
+          <h3>De omhulling van een beschermde route moet scheiden</h3>
+          <p>Een <strong>beschermde vluchtroute</strong> ligt buiten de subbrandcompartimenten, bijvoorbeeld een gang. Een <strong>extra beschermde vluchtroute</strong> ligt ook buiten de brandcompartimenten, bijvoorbeeld een trappenhuis dat de hele toren bedient. Hoe beter beschermd, hoe strenger de scheiding: tussen een woning en een gang ten minste 30 minuten, naar een trappenhuis met een extra beschermde vluchtroute 60 minuten, of 30 minuten in de gevallen die het Bbl toestaat. Daarnaast gelden eisen aan rookdoorgang (NEN 6075), vooral voor deuren en naden.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 300" role="img" aria-labelledby="fig-vlucht-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-vlucht-t">Plattegrond van een verdieping van een appartementengebouw. Vier woningen zijn elk een beschermd subbrandcompartiment. Ertussen een gang met een beschermde vluchtroute, die uitkomt in een trappenhuis met een extra beschermde vluchtroute. De wand tussen woning en gang scheidt 30 minuten, de wand van het trappenhuis 60 minuten.</title>
+              <defs>
+                <marker id="m-vr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#166534"/></marker>
+              </defs>
+              <rect x="30" y="30" width="560" height="240" fill="#FFFFFF" stroke="#36363E" stroke-width="3"/>
+              <rect x="30" y="30" width="280" height="95" fill="rgba(217,119,6,0.08)" stroke="#36363E" stroke-width="2"/>
+              <rect x="310" y="30" width="280" height="95" fill="rgba(217,119,6,0.08)" stroke="#36363E" stroke-width="2"/>
+              <rect x="30" y="175" width="280" height="95" fill="rgba(217,119,6,0.08)" stroke="#36363E" stroke-width="2"/>
+              <rect x="310" y="175" width="280" height="95" fill="rgba(217,119,6,0.08)" stroke="#36363E" stroke-width="2"/>
+              <rect x="590" y="90" width="150" height="120" fill="rgba(22,101,52,0.08)" stroke="#D97706" stroke-width="4"/>
+              <line x1="30" y1="125" x2="590" y2="125" stroke="#D97706" stroke-width="3" stroke-dasharray="10 5"/>
+              <line x1="30" y1="175" x2="590" y2="175" stroke="#D97706" stroke-width="3" stroke-dasharray="10 5"/>
+              <text x="170" y="74" text-anchor="middle" font-weight="600" fill="#36363E">woning</text>
+              <text x="170" y="92" text-anchor="middle" fill="#52525B" font-size="11">beschermd subbrandcompartiment</text>
+              <text x="450" y="74" text-anchor="middle" font-weight="600" fill="#36363E">woning</text>
+              <text x="450" y="92" text-anchor="middle" fill="#52525B" font-size="11">beschermd subbrandcompartiment</text>
+              <text x="170" y="222" text-anchor="middle" font-weight="600" fill="#36363E">woning</text>
+              <text x="450" y="222" text-anchor="middle" font-weight="600" fill="#36363E">woning</text>
+              <line x1="120" y1="150" x2="580" y2="150" stroke="#166534" stroke-width="3" marker-end="url(#m-vr)"/>
+              <text x="300" y="144" text-anchor="middle" fill="#166534" font-size="12" font-weight="600">gang: beschermde vluchtroute</text>
+              <text x="665" y="140" text-anchor="middle" fill="#166534" font-weight="700" font-size="12">trappenhuis</text>
+              <text x="665" y="158" text-anchor="middle" fill="#166534" font-size="11">extra beschermde</text>
+              <text x="665" y="174" text-anchor="middle" fill="#166534" font-size="11">vluchtroute</text>
+              <text x="40" y="292" fill="#B45309" font-size="12">- - -  wand woning/gang: scheidt ≥ 30 min</text>
+              <text x="380" y="292" fill="#B45309" font-size="12">━  wand trappenhuis: in de basis 60 min</text>
+              <text x="30" y="20" fill="#52525B" font-size="12">Eén brandcompartiment (de verdieping), ingedeeld in subbrandcompartimenten</text>
+            </svg>
+            <figcaption>Een vereenvoudigd voorbeeld. De vloeren onder de gang en de trap moeten bij brand in een woning minstens 30 minuten blijven liggen. De wanden langs de route moeten scheiden. De juiste indeling en tijden haal je altijd uit het brandveiligheidsconcept van het project.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="aantonen">
+          <h2>Hoe je de brandwerendheid aantoont</h2>
+          <p>Het Bbl laat je kiezen: je rekent volgens de Eurocode van het materiaal, of je gebruikt NEN 6069. In de praktijk doe je meestal een combinatie: zelf rekenen aan balken, kolommen en vloeren, en voor beschermende bekledingen en systemen de gegevens van de leverancier, die op beproeving berusten.</p>
+          <h3>De brand: de standaardbrandkromme</h3>
+          <p>De eisen in minuten gaan uit van een afgesproken brand: de <strong>standaardbrandkromme</strong> uit NEN-EN 1991-1-2. De gastemperatuur stijgt snel: na 30 minuten is het ruim 840 °C, na 60 minuten ruim 940 °C. Het is geen echte brand, maar een maatstaf. ‘60 minuten brandwerend’ betekent: 60 minuten in een oven die deze kromme volgt. Er bestaan ook methoden met een natuurlijk brandverloop. Die horen bij het werk van een specialist in brandveiligheidsengineering.</p>
+          <h3>De belasting: de buitengewone combinatie</h3>
+          <p>Bij brand reken je met de <strong>buitengewone belastingscombinatie</strong> uit NEN-EN 1990 (bij verbouw NEN 8700). Je neemt het eigen gewicht zonder belastingfactor en maar een deel van de veranderlijke belasting, via de ψ-factoren. Ook de materiaalfactoren zijn bij brand 1,0. Daardoor is de belasting bij brand vaak maar ongeveer 60 à 70% van de rekenwaarde in de gewone uiterste grenstoestand. Dat is goed nieuws: een onderdeel dat koud krap is, heeft bij brand meer reserve dan je denkt. En andersom: een onderdeel dat koud ruim is uitgevoerd, kan bij brand soms zonder extra maatregelen voldoen.</p>
+          <h3>Drie niveaus van rekenen</h3>
+          <ul>
+            <li><strong>Tabellen.</strong> Voor beton, hout (deels) en metselwerk geven de Eurocodes tabellen met minimale afmetingen. Snel en veilig, maar alleen binnen de grenzen van de tabel.</li>
+            <li><strong>Eenvoudige rekenmodellen.</strong> Bijvoorbeeld de kritieke temperatuur van staal of de ingebrande doorsnede van hout. Dit doe je als constructeur zelf.</li>
+            <li><strong>Geavanceerde modellen.</strong> Warmtestroom- en constructieberekeningen met temperatuurafhankelijk materiaalgedrag. Werk voor specialisten.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="materialen">
+          <h2>Per materiaal</h2>
+
+          <h3>Staal</h3>
+          <p>Staal brandt niet, maar wordt snel heet en verliest dan sterkte. Twee dingen bepalen of een stalen onderdeel het haalt:</p>
+          <ol>
+            <li><strong>Hoe snel het opwarmt.</strong> Dat hangt af van de <strong>profielfactor</strong> A<sub>m</sub>/V: het verhitte oppervlak per meter gedeeld door het volume staal per meter, in m⁻¹. Een slank profiel (IPE, dunwandige koker) heeft een hoge profielfactor en warmt snel op. Een zwaar profiel (HEB, HEM, dikwandige koker) heeft een lage profielfactor en warmt langzaam op. Het telt welke zijden verhit worden: een ligger onder een betonvloer wordt aan drie zijden verhit, niet aan vier.</li>
+            <li><strong>Bij welke temperatuur het bezwijkt.</strong> Dat is de <strong>kritieke staaltemperatuur</strong>. Die hangt af van de benuttingsgraad μ<sub>0</sub>: de belasting bij brand gedeeld door de sterkte bij kamertemperatuur. NEN-EN 1993-1-2 geeft er een formule voor. Een paar orde-groottes uit die formule: bij μ<sub>0</sub> = 0,7 ongeveer 525 °C, bij 0,5 ongeveer 585 °C, bij 0,3 ongeveer 665 °C. Voor dunwandige doorsneden (klasse 4) geldt een vaste, lage waarde van 350 °C. Bij kolommen en kip kan knik de grens verlagen; dan reken je dat apart na.</li>
+          </ol>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 260" role="img" aria-labelledby="fig-staal-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-staal-t">Drie stalen profielen. Een slank I-profiel met een hoge profielfactor dat snel opwarmt. Een zwaar H-profiel met een lage profielfactor dat langzaam opwarmt. En een profiel onder een betonvloer met een kokervormige bekleding van brandwerende plaat.</title>
+              <g>
+                <text x="130" y="28" text-anchor="middle" font-weight="700" fill="#36363E">Slank profiel</text>
+                <rect x="95" y="60" width="70" height="7" fill="#36363E"/>
+                <rect x="127" y="67" width="6" height="106" fill="#36363E"/>
+                <rect x="95" y="173" width="70" height="7" fill="#36363E"/>
+                <path d="M85,55 L85,190 M175,55 L175,190" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 4"/>
+                <text x="130" y="214" text-anchor="middle" fill="#B91C1C" font-size="12" font-weight="600">A/V groot: warmt snel op</text>
+                <text x="130" y="232" text-anchor="middle" fill="#52525B" font-size="12">veel oppervlak, weinig staal</text>
+              </g>
+              <g>
+                <text x="390" y="28" text-anchor="middle" font-weight="700" fill="#36363E">Zwaar profiel</text>
+                <rect x="340" y="60" width="100" height="20" fill="#36363E"/>
+                <rect x="380" y="80" width="20" height="80" fill="#36363E"/>
+                <rect x="340" y="160" width="100" height="20" fill="#36363E"/>
+                <text x="390" y="214" text-anchor="middle" fill="#166534" font-size="12" font-weight="600">A/V klein: warmt langzaam op</text>
+                <text x="390" y="232" text-anchor="middle" fill="#52525B" font-size="12">soms 30 min zonder bescherming</text>
+              </g>
+              <g>
+                <text x="650" y="28" text-anchor="middle" font-weight="700" fill="#36363E">Bekleed, onder vloer</text>
+                <rect x="560" y="44" width="180" height="22" fill="#D4D4D8" stroke="#36363E" stroke-width="1.5"/>
+                <text x="650" y="59" text-anchor="middle" fill="#36363E" font-size="11">betonvloer</text>
+                <rect x="615" y="66" width="70" height="8" fill="#36363E"/>
+                <rect x="647" y="74" width="6" height="90" fill="#36363E"/>
+                <rect x="615" y="164" width="70" height="8" fill="#36363E"/>
+                <path d="M603,66 L603,184 L697,184 L697,66" fill="none" stroke="#D97706" stroke-width="7"/>
+                <text x="650" y="214" text-anchor="middle" fill="#B45309" font-size="12" font-weight="600">plaat als koker, drie zijden</text>
+                <text x="650" y="232" text-anchor="middle" fill="#52525B" font-size="12">rekenen met A<tspan baseline-shift="sub" font-size="9">p</tspan>/V van de bekleding</text>
+              </g>
+            </svg>
+            <figcaption>De profielfactor bepaalt hoe snel staal opwarmt. Een kokervormige bekleding verkleint het verhitte oppervlak en isoleert. Bij een ligger onder een vloer is de bovenflens beschermd: die wordt niet verhit.</figcaption>
+          </figure>
+          <p>Hoe bescherm je staal als het onbeschermd niet lukt?</p>
+          <ul>
+            <li><strong>Zwaarder profiel of lagere benutting.</strong> Onbeschermd staal haalt in Nederland in de praktijk alleen 30 minuten, en dan bij zware profielen en/of een lage benuttingsgraad. Bouwen met Staal geeft als voorbeeld een HEB 320 onder een betonvloer: kritieke temperatuur 620 °C, maar na 30 minuten standaardbrand al ongeveer 700 °C. Dat profiel moet dus worden beschermd of veel zwaarder worden. Verzinkt staal warmt in het begin iets trager op; dat kan bij 30 minuten net het verschil maken.</li>
+            <li><strong>Plaatmateriaal.</strong> Brandwerende platen, bijvoorbeeld op basis van gips, calciumsilicaat of steenwol, als koker om het profiel. Robuust en goed te controleren. Neemt ruimte in.</li>
+            <li><strong>Spuitmateriaal.</strong> Spuitpleister of spuitvezel. Goedkoop bij grote oppervlakken, vooral in hallen en parkeergarages. Minder mooi in zicht.</li>
+            <li><strong>Brandwerende verf.</strong> Een coating die bij verhitting opschuimt tot een isolerende laag. Dun en strak in het zicht. Vaak gebruikt voor 30 of 60 minuten. De laagdikte hangt af van de profielfactor en de kritieke temperatuur en volgt uit de beproeving van het product.</li>
+            <li><strong>Integreren.</strong> Een ligger in de vloer, zodat alleen de onderflens verhit wordt, of een buiskolom gevuld met beton.</li>
+          </ul>
+          <p>Voor bekledingen geeft de leverancier tabellen: bij een gegeven profielfactor en kritieke temperatuur de benodigde dikte. Die gegevens berusten op beproeving en beoordeling volgens NEN-EN 13381. Jij levert de leverancier of de staalbouwer de kritieke temperatuur per onderdeel, of de benuttingsgraad. Zet die in je rapport.</p>
+
+          <h3>Beton</h3>
+          <p>Beton geleidt warmte slecht en brandt niet. De zwakke plek is de <strong>wapening</strong>: die moet koel genoeg blijven. Daarom draait het bij beton om twee dingen: <strong>minimale afmetingen</strong> (dikte van een vloer of wand, breedte van een balk of kolom) en de <strong>asafstand</strong> a: de afstand van het hart van de hoofdwapening tot het verhitte oppervlak. Let op: dat is niet hetzelfde als de betondekking. De asafstand is de dekking plus de beugel plus de halve staafdiameter.</p>
+          <p>NEN-EN 1992-1-2 geeft tabellen per onderdeel en per tijdsduur. Bij wanden en vloeren met een scheidende functie staan de minimale dikten voor EI erbij. Voor prefab elementen, zoals kanaalplaten en breedplaten, geeft de leverancier de brandwerendheid op. Let ook op <strong>afspatten</strong>: hoge sterkte, veel vocht en dunne delen vergroten de kans dat beton bij brand afspat, en dan ligt de wapening sneller bloot.</p>
+
+          <h3>Hout</h3>
+          <p>Hout brandt, maar langzaam en voorspelbaar. Aan de buitenkant ontstaat een <strong>koollaag</strong> die het hout erachter beschermt. Je rekent met de <strong>inbrandsnelheid</strong>. Volgens de huidige NEN-EN 1995-1-2 is die voor massief naaldhout ongeveer 0,8 mm per minuut en voor gelamineerd hout ongeveer 0,7 mm per minuut, als je de afronding van de hoeken meeneemt. Bij de methode met de gereduceerde doorsnede haal je daarnaast nog een laag van 7 mm af die geen sterkte meer heeft.</p>
+          <p>Zo voel je het snel aan: na 30 minuten is van een massieve naaldhouten balk aan elke verhitte zijde ongeveer 0,8 × 30 + 7 = 31 mm niet meer bruikbaar. Een balk van 71 mm breed die aan beide zijkanten verhit wordt, houdt dan maar 9 mm over. Zo'n balk haalt 30 minuten dus niet zonder bescherming. Een brandwerend plafond of een bredere balk lost dat op. Een plafond vertraagt het begin van het inbranden; de leverancier geeft op hoe lang.</p>
+          <p>Let bij hout extra op de <strong>verbindingen</strong>: stalen deuvels, bouten en platen worden snel heet en geleiden warmte naar binnen. En onthoud dat een houten constructie meetelt in de permanente vuurbelasting. In de nieuwe generatie Eurocodes verandert de methode voor hout bij brand. Controleer welke versie in jouw project geldt.</p>
+
+          <h3>Metselwerk</h3>
+          <p>Metselwerk en kalkzandsteen doen het bij brand meestal goed. NEN-EN 1996-1-2 geeft tabellen met minimale wanddikten per steensoort, per functie (dragend of niet, scheidend of niet) en per tijdsduur. Een dragende wand van gangbare dikte haalt in een woning meestal ruim 60 minuten. Zwakke plekken zijn niet de stenen, maar de onderdelen die erin of erop zitten: stalen lateien, liggers die op de wand rusten, ankers en de aansluiting met een houten vloer of dak.</p>
+        </section>
+
+        <section class="wk-section" id="praktijk">
+          <h2>Werkwijze in de praktijk</h2>
+          <ol>
+            <li><strong>Vraag het brandveiligheidsconcept op.</strong> Bij een groter project maakt een brandadviseur of de architect een tekening met brandcompartimenten, subbrandcompartimenten, vluchtroutes en de WBDBO-eisen. Bij een kleine verbouwing staat het vaak alleen in de omschrijving van de architect. Is er niets, vraag er dan om. Bepaal het niet in je eentje, want de indeling hangt samen met keuzes die niet bij jou liggen.</li>
+            <li><strong>Controleer de opgave.</strong> Klopt de gebruiksfunctie? Klopt de hoogte van de hoogste vloer van een verblijfsgebied? Is de lage vuurbelasting onderbouwd? Een opgave die je niet begrijpt, neem je niet blind over.</li>
+            <li><strong>Leg de eis vast in je uitgangspunten.</strong> Met de tijdsduur, de letters (R, EI, REI) en het artikel uit het Bbl.</li>
+            <li><strong>Loop de constructie door.</strong> Bepaal per onderdeel of de eis geldt, met de drie vragen uit <a href="#onderdelen">welke onderdelen</a>. Leg vast welke onderdelen buiten de eis vallen en waarom.</li>
+            <li><strong>Toon het aan per materiaal.</strong> Met de Eurocode, met tabellen of met leveranciersgegevens. Geef aan derden door wat zij nodig hebben, zoals de kritieke temperatuur voor de staalbouwer.</li>
+            <li><strong>Zet het op tekening.</strong> Welke onderdelen bekleed worden, met welke brandwerendheid. En de details van aansluitingen en doorvoeringen in brandscheidingen.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Uitgewerkt voorbeeld: de aanbouw aan de Lindelaan</h2>
+          <p>We gebruiken het voorbeeld uit de <a href="/academy/rekenrapport/">cursus</a>: een aanbouw van één bouwlaag aan de achterkant van een tussenwoning uit 1994. De woning heeft woningscheidende wanden van kalkzandsteen, een kanaalplaatvloer en een houten kap. In de achtergevel komt een opening van 5,1 m met daarboven een stalen ligger <code>HEA 220</code> op stalen kolommen. Het platte dak bestaat uit houten balken <code>71x221 hoh 610</code>. De nieuwe zijwanden en achterwand staan op een eigen strokenfundering.</p>
+          <ol>
+            <li><strong>Gebruiksfunctie.</strong> Woonfunctie. De aanbouw hoort bij de woning en ligt in hetzelfde brandcompartiment.</li>
+            <li><strong>Nieuwbouw of verbouw.</strong> Een aanbouw is vergroten, en dus verbouw. Art. 5.10 Bbl verwijst naar art. 4.17 en 4.18, op het rechtens verkregen niveau. We houden het nieuwbouwniveau aan als bovengrens.</li>
+            <li><strong>Hoogte.</strong> De hoogste vloer van een verblijfsgebied is de verdiepingsvloer, op ongeveer 2,7 m boven het meetniveau. Ook als de zolder als slaapkamer wordt gebruikt, ligt die vloer rond 5,5 m. Dus: niet hoger dan 7 m.</li>
+            <li><strong>Basistijd.</strong> Woonfunctie, niet hoger dan 7 m: 60 minuten.</li>
+            <li><strong>Vuurbelasting.</strong> Een woning van kalkzandsteen en beton met een houten kap en houten dakbalken. Volgens het brandveiligheidsconcept van de architect is de permanente vuurbelasting niet groter dan 500 MJ/m². Dan mag de tijd 30 minuten omlaag: <strong>30 minuten</strong>. Dat is de eis voor onderdelen die eronder vallen.</li>
+            <li><strong>Welke onderdelen?</strong> Volg de belastingafdracht.
+              <ul>
+                <li><em>Dakbalken van de aanbouw.</em> Ze dragen alleen het dak van de aanbouw. Bezwijken ze, dan valt het dak in de aanbouw zelf. Geen ander brandcompartiment geraakt, geen vluchtroute, geen brandscheiding. Geen eis.</li>
+                <li><em>Ligger HEA 220 en kolommen.</em> Ze dragen het dak van de aanbouw en het stuk achtergevel boven de opening. De kanaalplaatvloer overspant van bouwmuur naar bouwmuur en rust niet op de ligger. Bezwijkt de ligger, dan valt er gevelwerk in de eigen woning. De woningscheidende wanden staan los op hun eigen fundering. Geen eis, mits de ligger niet in de woningscheidende wand is opgelegd en het gevelwerk van de buren niet afhangt van dit deel.</li>
+                <li><em>Zijwanden van de aanbouw.</em> Die staan langs de perceelsgrens. Ze vormen de brandscheiding naar de buurpercelen. Het concept vraagt een WBDBO van 30 minuten. De wand moet dus 30 minuten blijven staan en scheiden, ook als het houten dak in die tijd wegvalt. Controleer dat de wand zijn stabiliteit dan niet verliest; zie <a href="/wiki/stabiliteit/">stabiliteit</a>.</li>
+                <li><em>Bestaande woningscheidende wanden.</em> Ongewijzigd. Let erop dat de nieuwe constructie ze niet verzwakt: geen sparingen, geen opleggingen zonder overleg.</li>
+              </ul>
+            </li>
+          </ol>
+          <div class="wk-box">
+            <h4>En als er toch 30 minuten wordt gevraagd?</h4>
+            <p>Soms vraagt een opdrachtgever, toetser of het brandveiligheidsconcept toch R 30 voor de ligger en het dak, bijvoorbeeld omdat de constructie verder in de woning doorloopt. Dan zie je snel wat dat betekent:</p>
+            <ul>
+              <li><strong>HEA 220.</strong> Omtrek ongeveer 1,26 m per meter, doorsnede 64,3 cm². Driezijdig verhit (de bovenflens zit onder het metselwerk): A<sub>m</sub>/V ≈ (1,26 − 0,22) / 0,00643 ≈ 162 m⁻¹. Dat is een slank profiel. Het voorbeeld van Bouwen met Staal laat zien dat zelfs een veel zwaarder HEB 320 na 30 minuten al te heet is. Ook de lage benutting van deze ligger helpt niet genoeg: de kritieke temperatuur ligt rond 740 °C, en onbeschermd is het staal na 30 minuten standaardbrand ongeveer 750 °C. Deze ligger heeft dus bescherming nodig: een koker van brandwerende plaat of brandwerende verf, gekozen op basis van de kritieke temperatuur die jij opgeeft.</li>
+              <li><strong>Dakbalken 71x221.</strong> Na 30 minuten is aan elke verhitte zijkant ongeveer 31 mm weg. Van 71 mm breedte blijft vrijwel niets over. Een brandwerend plafond onder de balken is dan nodig.</li>
+            </ul>
+          </div>
+          <p>Dit voorbeeld laat zien waarom stap 6 zo belangrijk is. Wie ‘30 minuten’ in de uitgangspunten zet en het daarbij laat, laat de aannemer een ligger bekleden en een plafond aanbrengen die volgens de regels niet nodig zijn. Of, erger: een onderdeel dat wél onder de eis valt, wordt over het hoofd gezien.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>Wat schrijf je in het rapport?</h2>
+          <p>In de cursus staat dit onderdeel bij de uitgangspunten, als ‘Bouwconstructies bij brand’, met drie kopjes: hoofddraagconstructie, brandscheiding en vluchtroute. Schrijf per kopje:</p>
+          <ul>
+            <li>de eis in minuten, met de letters (R, EI of REI);</li>
+            <li>waar de eis vandaan komt: het artikel uit het Bbl en het brandveiligheidsconcept met datum;</li>
+            <li>welke onderdelen eraan moeten voldoen, en welke niet en waarom;</li>
+            <li>hoe je het aantoont, of wie het aantoont (bijvoorbeeld de leverancier van de bekleding);</li>
+            <li>de gegevens die derden nodig hebben, zoals de kritieke temperatuur van stalen onderdelen.</li>
+          </ul>
+          <div class="wk-box">
+            <h4>Voorbeeldtekst</h4>
+            <p class="wk-quote">4.2 Bouwconstructies bij brand<br><br>
+            Gebruiksfunctie: woonfunctie. De hoogste vloer van een verblijfsgebied ligt lager dan 7 m boven het meetniveau. Het betreft verbouw (vergroten); getoetst wordt volgens Bbl art. 5.10, met als bovengrens het nieuwbouwniveau van art. 4.17. Volgens het brandveiligheidsconcept van [architect], d.d. [datum], is de permanente vuurbelasting niet groter dan 500 MJ/m².<br><br>
+            Hoofddraagconstructie: de woning, inclusief de aanbouw, is één brandcompartiment. Bezwijken van de dakbalklaag, de stalen ligger HEA 220 en de stalen kolommen van de aanbouw leidt niet tot bezwijken van een bouwconstructie in een ander brandcompartiment. De ligger is niet opgelegd in de woningscheidende wanden. Voor deze onderdelen geldt daarom geen eis aan de brandwerendheid met betrekking tot bezwijken.<br><br>
+            Brandscheiding: de zijwanden van de aanbouw zijn brandscheidend naar de buurpercelen, WBDBO 30 minuten volgens het brandveiligheidsconcept (Bbl art. 4.53). De wanden blijven bij bezwijken van het dak zelfstandig staan; zie hoofdstuk 6. De bestaande woningscheidende wanden worden niet gewijzigd.<br><br>
+            Vluchtroute: de vluchtroute ligt binnen de woning. Er geldt geen aanvullende eis aan de constructie.</p>
+          </div>
+          <p>Als er wel een eis geldt, schrijf je bijvoorbeeld: ‘De stalen ligger HEA 220 heeft een brandwerendheid R 30. Kritieke staaltemperatuur 740 °C (benuttingsgraad 0,18, driezijdig verhit). De ligger wordt bekleed met een brandwerende koker volgens opgave van de leverancier.’ Reken de benuttingsgraad en de temperatuur dan wel echt uit; de getallen hier zijn een voorbeeld van de vorm.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Veelgemaakte fouten</h2>
+          <ul>
+            <li><strong>Overal ‘60 minuten’ zetten.</strong> Een getal in de uitgangspunten zonder te bepalen welke onderdelen eronder vallen. Het gevolg: onnodige bekleding, of juist een vergeten onderdeel.</li>
+            <li><strong>R en EI door elkaar halen.</strong> De WBDBO tussen twee woningen is geen eis aan de kolommen in de woning. En een kolom met R 60 is geen brandscheiding.</li>
+            <li><strong>Verwijzen naar het Bouwbesluit 2012.</strong> Sinds 1 januari 2024 geldt het Bbl. Oude sjablonen hebben nog de oude artikelen.</li>
+            <li><strong>De hoogte verkeerd meten.</strong> Het gaat om de vloer van het hoogste verblijfsgebied, niet om de nok en niet om een bergzolder. En je meet vanaf het meetniveau bij de toegang.</li>
+            <li><strong>De 30 minuten korting zonder onderbouwing.</strong> Bij houtbouw kan de permanente vuurbelasting boven 500 MJ/m² komen. Laat het dan uitrekenen.</li>
+            <li><strong>Vergeten wat een brandscheiding draagt of stabiel houdt.</strong> Een brandscheidende wand die steunt op een onbeschermde ligger, of die zijn stabiliteit van een houten dak krijgt.</li>
+            <li><strong>Doorvoeringen en opleggingen in een brandscheiding.</strong> Een stalen ligger die in een woningscheidende wand wordt opgelegd, kan de scheiding verzwakken.</li>
+            <li><strong>Rekenen met de gewone belastingcombinatie.</strong> Bij brand geldt de buitengewone combinatie. Wie met de gewone rekent, zit te veilig; wie de veranderlijke belasting helemaal weglaat, zit onveilig.</li>
+            <li><strong>Geen kritieke temperatuur doorgeven.</strong> De leverancier van de brandwerende bekleding kan de dikte niet bepalen zonder die waarde. Zonder opgave rekent hij vaak met een lage standaardwaarde en wordt de bekleding dikker dan nodig.</li>
+            <li><strong>De bekleding niet op tekening.</strong> Wat niet op tekening staat, wordt niet gebouwd.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Bronnen en verder lezen</h2>
+          <ul class="wk-sources">
+            <li><a href="https://wetten.overheid.nl/BWBR0041297/">Besluit bouwwerken leefomgeving (Bbl)</a>, wetten.overheid.nl. Gebruikt: art. 3.11 en 3.12 (bestaande bouw), art. 4.16 t/m 4.18 (constructieve veiligheid bij brand, tabel 4.16, 4.17a en 4.17b), art. 4.49 t/m 4.54 (brandcompartimenten en WBDBO), art. 4.57 t/m 4.62 (subbrandcompartimenten en rook), art. 5.4, 5.5 en 5.10 (verbouw), en de begrippen in bijlage I. Geraadpleegd in de versie geldend vanaf 2 december 2026.</li>
+            <li><a href="https://iplo.nl/regelgeving/regels-voor-activiteiten/technische-bouwactiviteit/nieuwbouw/rijksregels/brandcompartiment/">IPLO, Brandcompartiment</a>: uitleg van de rijksoverheid over brandcompartimenten en WBDBO onder het Bbl.</li>
+            <li><a href="https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2016-3968/1/bijlage/exb-2016-3968.pdf">A.F. Hamerlinck en N.P.M. Scholten, ‘Hoofddraagconstructie bij brand’ in NEN 6702 nu duidelijk omschreven</a>, Bouwen met Staal 189, april 2006. De achtergrond van het begrip hoofddraagconstructie, het kaartenhuiseffect en voorbeelden voor woningen.</li>
+            <li><a href="https://www.zinkinfobenelux.com/wp-content/uploads/2025/11/271_v7_brand_v4.pdf">A.F. Hamerlinck en J-P. Vériter, Verzinkt staal warmt trager op</a>, Bouwen met Staal 271, oktober 2019. Profielfactor, opwarming en de grenzen van onbeschermd staal.</li>
+            <li><a href="https://www.brandveiligmetstaal.nl/">Brandveilig met staal</a>, de kennisbank brandveiligheid van Bouwen met Staal, met eisen, rekenhulpmiddelen en publicaties over brandveilig bouwen met staal.</li>
+            <li><a href="https://zoek.officielebekendmakingen.nl/stb-2011-416.html">Bouwbesluit 2012, Staatsblad 2011, 416</a>: alleen voor de geschiedenis (afdeling 2.2, art. 2.10; WBDBO in art. 2.84).</li>
+            <li>Normen (verkrijgbaar bij NEN): NEN-EN 1990 en NEN 8700 (belastingcombinaties), NEN-EN 1991-1-2 (belasting bij brand), NEN-EN 1992-1-2, 1993-1-2, 1995-1-2 en 1996-1-2 (materialen bij brand), NEN-EN 13501-2 (klassering R, E, I), NEN 6068 (WBDBO), NEN 6069 (brandwerendheid van bouwdelen), NEN 6090 (vuurbelasting).</li>
+            <li>Op deze wiki: <a href="/wiki/verticale-belastingafdracht/">verticale belastingafdracht</a>, <a href="/wiki/stabiliteit/">stabiliteit</a>, en de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>.</li>
+          </ul>
+          <p class="wk-disclaimer">Deze pagina is een leerhulp, geen vervanging van het Bbl, de normen of een brandveiligheidsadvies. De regels veranderen; controleer bij een project altijd de geldende tekst. Bij gebouwen hoger dan een paar bouwlagen, bij bijzondere functies en bij brandveiligheidsengineering hoort een brandadviseur aan tafel.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

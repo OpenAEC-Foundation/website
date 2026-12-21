@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buoyancy and draught of a houseboat (woonark) — OpenAEC Wiki</title>
+  <meta name="description" content="Explanation for starting structural engineers: why a houseboat floats, 1 m³ of water is 1 tonne, Archimedes’ principle, the weight of the concrete hull and the superstructure, draught and freeboard, centre of gravity, metacentre and stability, with practice exercises.">
+  <link rel="canonical" href="https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/drijfvermogen-en-diepgang/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Buoyancy and draught of a houseboat (woonark) — OpenAEC Wiki">
+  <meta property="og:description" content="Explanation for starting structural engineers: why a houseboat floats, 1 m³ of water is 1 tonne, Archimedes’ principle, the weight of the concrete hull and the superstructure, draught and freeboard, centre of gravity, metacentre and stability, with practice exercises.">
+  <meta property="og:url" content="https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Buoyancy and draught of a houseboat (woonark) — OpenAEC Wiki">
+  <meta name="twitter:description" content="Explanation for starting structural engineers: why a houseboat floats, 1 m³ of water is 1 tonne, Archimedes’ principle, the weight of the concrete hull and the superstructure, draught and freeboard, centre of gravity, metacentre and stability, with practice exercises.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/#webpage",
+        "url": "https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "en",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Buoyancy and draught of a houseboat (woonark)",
+            "item": "https://open-aec.com/en/wiki/drijfvermogen-en-diepgang/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/wiki/drijfvermogen-en-diepgang/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/wiki/drijfvermogen-en-diepgang/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · floating construction</p>
+      <h1>Buoyancy and draught of a <span class="accent">houseboat</span></h1>
+      <p class="lead">Why a concrete hull of hundreds of tonnes stays afloat, how deep it sits in the water and how you calculate that. First the feel, then the method.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Contents">
+        <strong>Contents</strong>
+        <a href="#idee">The idea in one minute</a>
+        <a href="#kubieke-meter">A cubic metre of water</a>
+        <a href="#archimedes">Why a hull floats</a>
+        <a href="#rekenregel">The rule of calculation</a>
+        <a href="#voorbeeld">The example houseboat</a>
+        <a href="#bak">Step 1: the concrete hull</a>
+        <a href="#opbouw">Step 2: the superstructure</a>
+        <a href="#diepgang">Step 3: draught and freeboard</a>
+        <a href="#variabel">Step 4: people and belongings</a>
+        <a href="#zwaartepunt">Centre of gravity and tilt</a>
+        <a href="#stabiliteit">Stability and metacentre</a>
+        <a href="#water">Fresh, salt and water in the hull</a>
+        <a href="#eisen">Which requirements apply</a>
+        <a href="#oefenen">Practice</a>
+        <a href="#rapport">In the calculation report</a>
+        <a href="#fouten">Common mistakes</a>
+        <a href="#verder">Further reading</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">This explanation belongs to the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a> and is the basis for a later course on houseboats. You can also read it on its own. You only need mental arithmetic.</p>
+
+        <section class="wk-section" id="idee">
+          <h2>The idea in one minute</h2>
+          <p>A houseboat (woonark) is a home on a floating hull. Usually that is a concrete hull: a large, open box with a floor and four walls. The hull lies in the water. The water pushes the hull upwards. The heavier the houseboat, the deeper it sinks.</p>
+          <p>You only need to remember three things:</p>
+          <ol>
+            <li><strong>1 m³ of water weighs 1 tonne.</strong> A cube of 1 by 1 by 1 metre is 1000 litres. That weighs 1000 kg.</li>
+            <li><strong>A floating object displaces exactly its own weight in water.</strong> That is Archimedes’ principle.</li>
+            <li><strong>Draught = weight divided by the area of the hull.</strong> If the houseboat weighs 50 tonnes and the hull is 10 by 10 metres, it sinks 0.50 m.</li>
+          </ol>
+          <p>The rest of this page works out those three sentences. First calmly, with the feel for it. Then the way you do it in a calculation.</p>
+        </section>
+
+        <section class="wk-section" id="kubieke-meter">
+          <h2>A cubic metre of water</h2>
+          <p>Imagine a box 1 metre long, 1 metre wide and 1 metre high. That is 1 cubic metre (1 m³). If you fill that box with water, it holds 1000 litres. One litre of water weighs 1 kilo. So the box of water weighs 1000 kg. That is 1 tonne.</p>
+          <p>In structural mechanics we calculate with forces, in kilonewtons (kN). The force of gravity on 1 kg is about 10 newtons (exactly 9.81). So:</p>
+          <ul>
+            <li>1 kg ≈ 10 N</li>
+            <li>100 kg ≈ 1 kN</li>
+            <li>1 tonne = 1000 kg ≈ 10 kN</li>
+            <li>1 m³ of water ≈ 10 kN. That is called the <strong>unit weight</strong> of water: 10 kN/m³.</li>
+          </ul>
+          <p>For comparison: reinforced concrete weighs about 25 kN/m³. So a cubic metre of concrete is about two and a half times as heavy as a cubic metre of water.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 800 300" role="img" aria-labelledby="fig-kracht-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-kracht-t">Left, a cube of 1 by 1 by 1 metre of water that weighs 1 tonne. Right, a hull in the water: the weight pushes down at the centre of gravity G, the water pushes up just as hard through the centre of buoyancy B.</title>
+              <defs>
+                <marker id="m-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+                <marker id="m-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker>
+              </defs>
+              <text x="20" y="28" font-weight="700" fill="#36363E">1 m³ of water</text>
+              <polygon points="60,120 180,120 210,90 90,90" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+              <polygon points="180,120 210,90 210,210 180,240" fill="#BFDBFE" stroke="#2563EB" stroke-width="1.5"/>
+              <rect x="60" y="120" width="120" height="120" fill="#BFDBFE" stroke="#2563EB" stroke-width="1.5"/>
+              <text x="120" y="258" text-anchor="middle" fill="#52525B" font-size="12">1 m</text>
+              <text x="218" y="170" fill="#52525B" font-size="12">1 m</text>
+              <text x="206" y="82" fill="#52525B" font-size="12">1 m</text>
+              <text x="120" y="185" text-anchor="middle" fill="#1E3A8A" font-weight="600">1000 litres</text>
+              <text x="20" y="280" fill="#36363E" font-size="12">= 1000 kg = 1 tonne ≈ 10 kN</text>
+
+              <text x="300" y="28" font-weight="700" fill="#36363E">Weight and buoyancy</text>
+              <rect x="390" y="100" width="300" height="120" fill="#D4D4D8" stroke="#36363E" stroke-width="2"/>
+              <rect x="402" y="100" width="276" height="106" fill="#FFFFFF" stroke="#36363E" stroke-width="1"/>
+              <rect x="300" y="160" width="480" height="125" fill="#93C5FD" fill-opacity="0.45"/>
+              <path d="M300,160 Q320,154 340,160 T380,160 M700,160 Q720,154 740,160 T780,160" fill="none" stroke="#2563EB" stroke-width="2"/>
+              <line x1="390" y1="160" x2="690" y2="160" stroke="#2563EB" stroke-width="1" stroke-dasharray="4 3"/>
+              <line x1="540" y1="42" x2="540" y2="126" stroke="#DC2626" stroke-width="3" marker-end="url(#m-down)"/>
+              <circle cx="540" cy="134" r="6" fill="#DC2626"/>
+              <text x="552" y="62" fill="#B91C1C" font-weight="600">weight</text>
+              <text x="552" y="138" fill="#B91C1C" font-weight="700">G</text>
+              <circle cx="540" cy="190" r="6" fill="#2563EB"/>
+              <text x="552" y="195" fill="#1E40AF" font-weight="700">B</text>
+              <line x1="420" y1="270" x2="420" y2="228" stroke="#2563EB" stroke-width="2.5" marker-end="url(#m-up)"/>
+              <line x1="480" y1="270" x2="480" y2="228" stroke="#2563EB" stroke-width="2.5" marker-end="url(#m-up)"/>
+              <line x1="540" y1="270" x2="540" y2="228" stroke="#2563EB" stroke-width="2.5" marker-end="url(#m-up)"/>
+              <line x1="600" y1="270" x2="600" y2="228" stroke="#2563EB" stroke-width="2.5" marker-end="url(#m-up)"/>
+              <line x1="660" y1="270" x2="660" y2="228" stroke="#2563EB" stroke-width="2.5" marker-end="url(#m-up)"/>
+              <text x="540" y="292" text-anchor="middle" fill="#1E40AF" font-weight="600">buoyancy = weight of the displaced water</text>
+            </svg>
+            <figcaption>Left: this is how heavy a cubic metre of water is. Right: the weight of the houseboat pushes down. The water pushes up just as hard, with the weight of the water that the hull has pushed aside. B, the centre of buoyancy, lies in the middle of the part of the hull under water.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="archimedes">
+          <h2>Why a concrete hull floats</h2>
+          <p>If you throw a block of concrete into the water, it sinks. Concrete is heavier than water. But a concrete <em>hull</em> floats. That is because the hull is hollow. It pushes a lot of water aside, while there is only a little concrete in it.</p>
+          <p>That is Archimedes’ principle: <strong>an object in water receives an upward force equal to the weight of the water it pushes aside.</strong> A floating object sinks exactly until that upward force equals its own weight. Then there is equilibrium.</p>
+          <p>For a houseboat this means: if the houseboat weighs 150 tonnes, it pushes 150 m³ of water aside. No more and no less. If you add 1 tonne, it sinks just far enough extra to push 1 m³ more water aside.</p>
+          <p>Can it go wrong? Yes, if the water comes over the edge of the hull. Then the hull fills up, no longer displaces extra water and sinks. That is why the distance between the water and the edge, the <strong>freeboard</strong>, is so important.</p>
+        </section>
+
+        <section class="wk-section" id="rekenregel">
+          <h2>The rule for calculating draught</h2>
+          <p>A houseboat hull almost always has straight walls and a flat bottom. The part under water is then a rectangular slab. Its volume is length × width × draught. That volume must weigh as much as the houseboat:</p>
+          <p class="wk-quote">volume under water = weight of houseboat ÷ weight of 1 m³ of water<br>draught = volume under water ÷ (length × width)</p>
+          <p>Or in one line, with forces in kN:</p>
+          <p class="wk-quote">d = G ÷ (10 kN/m³ × A)<br>d = draught [m], G = total weight [kN], A = length × width of the hull [m²]</p>
+          <div class="wk-box">
+            <h4>The example in your head</h4>
+            <p>A hull of 10 by 10 metres has an area of 100 m². If it lies 1 metre deep, it pushes 100 m³ of water aside. That is 100 tonnes. If the hull weighs only 50 tonnes, it pushes 50 m³ aside. That is half, so it lies 0.50 m deep.</p>
+            <p>Useful to remember: with a 100 m² hull, each tonne costs 1 cm of draught.</p>
+          </div>
+          <p>You can also put it the other way round: <strong>for 1 cm of extra draught you need A × 10 kg.</strong> A hull of 112 m² sinks 1 cm further if you put 1120 kg on it. This quickly gives you a feel for what a piano, a full bathtub or a birthday party with thirty guests does.</p>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>The example houseboat</h2>
+          <p>For the rest of this page we calculate with one made-up houseboat. It is not a real project; the numbers are chosen round so you can check them.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Element</th><th>Choice</th></tr></thead>
+              <tbody>
+                <tr><td>Concrete hull, outside dimensions</td><td>16.00 m long × 7.00 m wide × 2.00 m high</td></tr>
+                <tr><td>Walls</td><td>0.20 m thick, reinforced concrete</td></tr>
+                <tr><td>Bottom</td><td>0.25 m thick, reinforced concrete</td></tr>
+                <tr><td>Unit weight of concrete</td><td>25 kN/m³</td></tr>
+                <tr><td>In the hull</td><td>basement with bedrooms and plant room</td></tr>
+                <tr><td>On the hull</td><td>one storey in timber frame construction with a flat roof</td></tr>
+                <tr><td>Water</td><td>fresh water, 10 kN/m³</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 800 320" role="img" aria-labelledby="fig-bak-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-bak-t">Cross-section of the example houseboat: a concrete hull 2.00 m high and 7.00 m wide lies 1.50 m deep in the water. 0.50 m of the hull edge sticks out above the water: the freeboard.</title>
+              <defs>
+                <marker id="m-dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#36363E"/></marker>
+              </defs>
+              <rect x="175" y="40" width="420" height="72" fill="#FFFFFF" stroke="#A1A1AA" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <text x="385" y="82" text-anchor="middle" fill="#71717A">superstructure (timber frame)</text>
+              <rect x="140" y="112" width="490" height="140" fill="#D4D4D8" stroke="#36363E" stroke-width="2"/>
+              <rect x="154" y="112" width="462" height="122" fill="#FFFFFF" stroke="#36363E" stroke-width="1"/>
+              <line x1="140" y1="112" x2="630" y2="112" stroke="#36363E" stroke-width="4"/>
+              <text x="385" y="200" text-anchor="middle" fill="#52525B">basement</text>
+              <rect x="0" y="147" width="800" height="173" fill="#93C5FD" fill-opacity="0.45"/>
+              <path d="M0,147 Q20,141 40,147 T80,147 T120,147 M650,147 Q670,141 690,147 T730,147 T770,147 T800,147" fill="none" stroke="#2563EB" stroke-width="2"/>
+              <text x="20" y="138" fill="#1E40AF" font-weight="600" font-size="12">waterline</text>
+              <line x1="110" y1="112" x2="110" y2="252" stroke="#36363E" stroke-width="1.2" marker-start="url(#m-dim)" marker-end="url(#m-dim)"/>
+              <text x="20" y="196" fill="#36363E" font-size="12">hull height</text>
+              <text x="20" y="212" fill="#36363E" font-weight="700" font-size="12">2.00 m</text>
+              <line x1="660" y1="112" x2="660" y2="147" stroke="#B45309" stroke-width="1.5" marker-start="url(#m-dim)" marker-end="url(#m-dim)"/>
+              <text x="672" y="124" fill="#B45309" font-size="12">freeboard</text>
+              <text x="672" y="140" fill="#B45309" font-weight="700" font-size="12">0.50 m</text>
+              <line x1="660" y1="147" x2="660" y2="252" stroke="#1E40AF" stroke-width="1.5" marker-start="url(#m-dim)" marker-end="url(#m-dim)"/>
+              <text x="672" y="196" fill="#1E40AF" font-size="12">draught</text>
+              <text x="672" y="212" fill="#1E40AF" font-weight="700" font-size="12">1.50 m</text>
+              <line x1="140" y1="282" x2="630" y2="282" stroke="#36363E" stroke-width="1.2" marker-start="url(#m-dim)" marker-end="url(#m-dim)"/>
+              <text x="385" y="304" text-anchor="middle" fill="#36363E" font-size="12">hull width 7.00 m (length 16.00 m)</text>
+            </svg>
+            <figcaption>The example houseboat in cross-section. Draught plus freeboard together make up the height of the hull. The freeboard is what is left before the water comes over the edge.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="bak">
+          <h2>Step 1: the weight of the concrete hull</h2>
+          <p>You always start with the hull, because it is the heaviest element. You split it into a bottom and four walls and calculate the volume of each piece. Volume × 25 kN/m³ is the weight.</p>
+          <ul>
+            <li>The <strong>bottom</strong> runs over the full outside dimensions.</li>
+            <li>The <strong>walls</strong> stand on the bottom. So their height is the hull height minus the bottom thickness: 2.00 − 0.25 = 1.75 m.</li>
+            <li>You count the two <strong>side walls</strong> over the full length. The two <strong>end walls</strong> sit between them. So they are two wall thicknesses shorter: 7.00 − 2 × 0.20 = 6.60 m. That way you do not count the corners twice.</li>
+            <li>You subtract openings in the wall (basement windows, service penetrations) again.</li>
+          </ul>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Element</th><th>Calculation</th><th class="num">Volume</th><th class="num">Weight</th></tr></thead>
+              <tbody>
+                <tr><td>Bottom</td><td>16.00 × 7.00 × 0.25</td><td class="num">28.0 m³</td><td class="num">700 kN</td></tr>
+                <tr><td>2 side walls</td><td>2 × 16.00 × 1.75 × 0.20</td><td class="num">11.2 m³</td><td class="num">280 kN</td></tr>
+                <tr><td>2 end walls</td><td>2 × 6.60 × 1.75 × 0.20</td><td class="num">4.6 m³</td><td class="num">116 kN</td></tr>
+                <tr class="sum"><td>Hull</td><td></td><td class="num">43.8 m³</td><td class="num">1096 kN</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>So the empty hull weighs about 110 tonnes. With the area of 16 × 7 = 112 m² you can immediately calculate the draught of the empty hull:</p>
+          <p class="wk-quote">d = 1096 ÷ (10 × 112) = 0.98 m &nbsp;&nbsp; freeboard = 2.00 − 0.98 = 1.02 m</p>
+          <p>That is the situation during <strong>transport</strong>: the hull is cast at a yard, launched and towed to its location. Then you want to know how deep it lies, because the waterway must be deep enough. A calculation sheet for houseboats therefore gives this intermediate step separately.</p>
+        </section>
+
+        <section class="wk-section" id="opbouw">
+          <h2>Step 2: everything that goes on and in it</h2>
+          <p>Next you add up everything that belongs to the houseboat. For a house on land you may take the self-weight a little generously: that is safe. For a houseboat it does not work that way. If you calculate too heavy, the houseboat will later float higher than you thought, with a different centre of gravity and a threshold that no longer fits. So you want to know the weight as <strong>precisely</strong> as possible.</p>
+          <p>Work through it per layer and per type, just as with <a href="/en/wiki/verticale-belastingafdracht/">the load transfer of a building</a>:</p>
+          <ul>
+            <li><strong>Finishes in the hull</strong>: screed, internal walls, stairs in the basement.</li>
+            <li><strong>Floor on the hull</strong>: the ground floor, area × weight per m² of the build-up.</li>
+            <li><strong>Facades and walls</strong> of the superstructure, with frames and glass.</li>
+            <li><strong>Roof</strong>: structure, insulation, roof covering, possibly solar panels or a green roof.</li>
+            <li><strong>Building services and sanitary fittings</strong>: kitchen, bathrooms, toilets, heat pump, water heater. A bathroom with tiles and a bath easily weighs a tonne.</li>
+            <li><strong>Furnishings</strong>: furniture, cupboards, books.</li>
+            <li><strong>Outside</strong>: railings, gangway, terrace, jetty attached to the houseboat.</li>
+            <li><strong>Ballast</strong>: extra weight to level the houseboat (see further on).</li>
+          </ul>
+          <p>You subtract stair openings and openings in floors again. For the example houseboat it looks like this:</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Element</th><th class="num">Weight</th><th class="num">Height z</th><th class="num">G × z</th></tr></thead>
+              <tbody>
+                <tr><td>Hull bottom</td><td class="num">700 kN</td><td class="num">0.13 m</td><td class="num">88 kNm</td></tr>
+                <tr><td>Hull walls</td><td class="num">396 kN</td><td class="num">1.13 m</td><td class="num">445 kNm</td></tr>
+                <tr><td>Basement finishes</td><td class="num">150 kN</td><td class="num">0.50 m</td><td class="num">75 kNm</td></tr>
+                <tr><td>Ground floor</td><td class="num">112 kN</td><td class="num">2.00 m</td><td class="num">224 kNm</td></tr>
+                <tr><td>Facades and walls of superstructure</td><td class="num">120 kN</td><td class="num">3.50 m</td><td class="num">420 kNm</td></tr>
+                <tr><td>Roof</td><td class="num">80 kN</td><td class="num">5.00 m</td><td class="num">400 kNm</td></tr>
+                <tr><td>Kitchen, bathrooms, building services</td><td class="num">60 kN</td><td class="num">1.50 m</td><td class="num">90 kNm</td></tr>
+                <tr><td>Furnishings</td><td class="num">40 kN</td><td class="num">1.50 m</td><td class="num">60 kNm</td></tr>
+                <tr><td>Railings, gangway, other</td><td class="num">22 kN</td><td class="num">2.50 m</td><td class="num">55 kNm</td></tr>
+                <tr class="sum"><td>Total</td><td class="num">1680 kN</td><td class="num"></td><td class="num">1857 kNm</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The column <em>height z</em> is the height of the centre of gravity of each element, measured from the underside of the hull. You will need it later for the stability. A good calculation sheet also tracks the position in the length and width directions (x and y). Then you can see whether the houseboat will tilt.</p>
+        </section>
+
+        <section class="wk-section" id="diepgang">
+          <h2>Step 3: draught and freeboard</h2>
+          <p>Now it is one division:</p>
+          <p class="wk-quote">d = 1680 ÷ (10 × 112) = 1.50 m<br>freeboard = hull height − draught = 2.00 − 1.50 = 0.50 m</p>
+          <p>The houseboat weighs 168 tonnes and lies 1.50 m deep. 0.50 m of the hull still sticks out above the water.</p>
+          <p>Watch out for two things:</p>
+          <ul>
+            <li><strong>The lowest leak counts.</strong> If there is a window, door or ventilation grille in the hull wall or just above the hull edge, the distance from the water to its underside is the real freeboard. If a basement window lies 0.30 m below the hull edge, this houseboat has only 0.20 m left to that window. That window must then be watertight, or higher.</li>
+            <li><strong>Draught also has a limit on the other side.</strong> There must still be water under the hull at the lowest water level. If the hull rests on the bottom, it may tilt or be damaged.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="variabel">
+          <h2>Step 4: people and belongings</h2>
+          <p>So far we have calculated with the self-weight. A home also has people, visitors and belongings. That is the variable load. For a home it is 1.75 kN/m² on the floor.</p>
+          <p>Not all floors are full at the same time. So you take one floor fully and the other floors with a smaller factor, the combination factor ψ<sub>0</sub> (0.4 for homes). In the example houseboat:</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Floor</th><th>Calculation</th><th class="num">Load</th></tr></thead>
+              <tbody>
+                <tr><td>Basement (full)</td><td>100 m² × 1.75</td><td class="num">175 kN</td></tr>
+                <tr><td>Ground floor (× 0.4)</td><td>100 m² × 1.75 × 0.4</td><td class="num">70 kN</td></tr>
+                <tr class="sum"><td>Extra</td><td></td><td class="num">245 kN</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="wk-quote">extra draught = 245 ÷ (10 × 112) = 0.22 m<br>total draught = 1.50 + 0.22 = 1.72 m &nbsp;&nbsp; freeboard = 0.28 m</p>
+          <p>Have you already included something in the weight table that is actually variable, such as furnishings or ballast? Then subtract it again here, otherwise you count it twice.</p>
+          <p>As you can see, 22 cm is a lot. A full houseboat lies noticeably deeper than an empty one. For the example houseboat the freeboard becomes tight. Further on you will see why 0.28 m may be too little.</p>
+        </section>
+
+        <section class="wk-section" id="zwaartepunt">
+          <h2>Centre of gravity and tilt</h2>
+          <p>The weight of a houseboat is never distributed exactly symmetrically. The kitchen and the bathroom are on one side. The terrace is at the front. A heavy bookcase stands against one wall. Every weight that is off-centre gives a small overturning moment: weight × distance to the centre.</p>
+          <p>A houseboat then lies slightly tilted:</p>
+          <ul>
+            <li><strong>List</strong>: tilted across the width, towards one long side.</li>
+            <li><strong>Trim</strong>: tilted along the length, with the front or back deeper.</li>
+          </ul>
+          <p>That is why you also calculate the position (x, y) for each element. The combined centre of gravity is then:</p>
+          <p class="wk-quote">x<sub>G</sub> = Σ(G × x) ÷ ΣG &nbsp;&nbsp; y<sub>G</sub> = Σ(G × y) ÷ ΣG &nbsp;&nbsp; z<sub>G</sub> = Σ(G × z) ÷ ΣG</p>
+          <p>If x<sub>G</sub> or y<sub>G</sub> is not at the centre of the hull, you level the houseboat with <strong>ballast</strong>: concrete blocks or steel plates in the basement, on the light side. After construction you measure the draught at the four corners and adjust the trim where needed.</p>
+          <p>For the height of the example houseboat: z<sub>G</sub> = 1857 ÷ 1680 = 1.10 m above the underside of the hull. That is the centre of gravity <strong>G</strong>. The heavy concrete bottom pulls it down. That is favourable, as you will see next.</p>
+          <div class="wk-box">
+            <h4>A free weighing scale</h4>
+            <p>A houseboat is the only building that weighs itself. If you measure the draught after construction, you know the real weight: draught × area × 10 kN/m³. Compare that with your calculation. That way you find mistakes, and you learn a lot from it for the next houseboat.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="stabiliteit">
+          <h2>Stability and the metacentre</h2>
+          <p>A houseboat must not only float, it must also stay upright. When the wind pushes against the facade, or when twenty people stand on the terrace on one side, the houseboat heels a little. Then it must come back upright by itself.</p>
+          <p>This is how it works. The weight acts at the centre of gravity <strong>G</strong>. The upward force acts in the middle of the part of the hull under water: the centre of buoyancy <strong>B</strong>. For a straight hull with a flat bottom, B lies at half the draught: 1.50 ÷ 2 = 0.75 m above the bottom.</p>
+          <p>If the hull heels, more of the hull goes under water on the low side and less on the high side. B therefore shifts towards the low side. The upward force now pushes up on the low side and the weight pulls down in the middle. Together they give a moment that turns the houseboat back: the <strong>righting moment</strong>.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 800 330" role="img" aria-labelledby="fig-helling-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-helling-t">A heeling hull. The centre of buoyancy B shifts to the low side. The vertical through B intersects the centre line of the hull at the metacentre M, above the centre of gravity G. Weight and buoyancy together form a righting moment.</title>
+              <defs>
+                <marker id="m-down3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+                <marker id="m-up3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker>
+                <marker id="m-arc3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B45309"/></marker>
+                <marker id="m-dim3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#36363E"/></marker>
+              </defs>
+              <g transform="rotate(10 380 200)">
+                <rect x="240" y="130" width="280" height="120" fill="#D4D4D8" stroke="#36363E" stroke-width="2"/>
+                <rect x="250" y="130" width="260" height="110" fill="#FFFFFF" stroke="#36363E" stroke-width="1"/>
+                <line x1="380" y1="40" x2="380" y2="262" stroke="#71717A" stroke-width="1.2" stroke-dasharray="6 4"/>
+              </g>
+              <rect x="0" y="200" width="800" height="130" fill="#93C5FD" fill-opacity="0.45"/>
+              <line x1="0" y1="200" x2="800" y2="200" stroke="#2563EB" stroke-width="2"/>
+              <line x1="402.6" y1="72" x2="402.6" y2="232" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <circle cx="402.6" cy="72" r="6" fill="#36363E"/>
+              <text x="414" y="70" fill="#36363E" font-weight="700">M</text>
+              <text x="414" y="86" fill="#52525B" font-size="12">metacentre</text>
+              <line x1="377.4" y1="214.8" x2="377.4" y2="300" stroke="#DC2626" stroke-width="3" marker-end="url(#m-down3)"/>
+              <circle cx="377.4" cy="214.8" r="6" fill="#DC2626"/>
+              <text x="352" y="212" fill="#B91C1C" font-weight="700">G</text>
+              <line x1="402.6" y1="315" x2="402.6" y2="242" stroke="#2563EB" stroke-width="3" marker-end="url(#m-up3)"/>
+              <circle cx="402.6" cy="232" r="6" fill="#2563EB"/>
+              <text x="412" y="246" fill="#1E40AF" font-weight="700">B</text>
+              <line x1="377.4" y1="322" x2="402.6" y2="322" stroke="#36363E" stroke-width="1.2" marker-start="url(#m-dim3)" marker-end="url(#m-dim3)"/>
+              <text x="300" y="326" fill="#36363E" font-size="12">arm GZ</text>
+              <path d="M610,120 A60,60 0 0,0 560,62" fill="none" stroke="#B45309" stroke-width="2" marker-end="url(#m-arc3)"/>
+              <text x="575" y="50" fill="#B45309" font-weight="600">righting moment</text>
+              <text x="590" y="178" fill="#B91C1C" font-size="12">low side:</text>
+              <text x="590" y="194" fill="#B91C1C" font-size="12">less freeboard</text>
+              <text x="40" y="100" fill="#36363E" font-size="12">angle of heel φ</text>
+              <text x="40" y="116" fill="#52525B" font-size="12">(exaggerated here)</text>
+            </svg>
+            <figcaption>When the houseboat heels, B shifts to the low side. If the metacentre M lies above the centre of gravity G, weight and buoyancy turn the houseboat back. The greater the distance GM, the stiffer the houseboat.</figcaption>
+          </figure>
+          <p>If you draw a vertical line through the shifted point B, it intersects the centre line of the hull at a point called the <strong>metacentre M</strong>. The rule is simple:</p>
+          <ul>
+            <li><strong>M above G</strong>: the houseboat rights itself. Stable.</li>
+            <li><strong>M below G</strong>: the houseboat heels further and may capsize. Unstable.</li>
+          </ul>
+          <p>For a rectangular hull with straight walls, the distance from B to M is:</p>
+          <p class="wk-quote">BM = b² ÷ (12 × d) &nbsp;&nbsp; (b = hull width, d = draught)<br>GM = BM − (z<sub>G</sub> − z<sub>B</sub>)</p>
+          <p>For the example houseboat:</p>
+          <p class="wk-quote">BM = 7.00² ÷ (12 × 1.50) = 49 ÷ 18 = 2.72 m<br>z<sub>B</sub> = 0.75 m, z<sub>G</sub> = 1.10 m, so BG = 0.35 m<br>GM = 2.72 − 0.35 = 2.37 m</p>
+          <p>The formula shows where stability comes from. <strong>Width helps enormously</strong>: the width is squared. A hull twice as wide is four times as stable. A <strong>low centre of gravity</strong> also helps: a heavy concrete bottom and a light superstructure make BG small. That is why a tall, narrow houseboat with a heavy upper storey is sensitive.</p>
+          <h3>How far does it tilt, then?</h3>
+          <p>For small angles the righting moment is about weight × GM × angle (in radians). For the example houseboat that is 1680 × 2.37 ≈ 3980 kNm per radian. One radian is 57.3°, so:</p>
+          <p class="wk-quote">stiffness ≈ 3980 ÷ 57.3 ≈ 70 kNm per degree of heel</p>
+          <p>Now you can convert any overturning moment into an angle:</p>
+          <ul>
+            <li><strong>Wind</strong>: say 40 kN on the facade, 3 m above the point where the houseboat is moored. That is 120 kNm, so about 120 ÷ 70 = 1.7°.</li>
+            <li><strong>People on one side</strong>: 20 people of 75 kg is 15 kN, at 3 m from the centre. That is 45 kNm, so about 0.6°.</li>
+          </ul>
+          <p>When heeling, the low edge sinks extra: angle (in radians) × half the width. At 1.7° (0.030 rad) that is 0.030 × 3.50 ≈ 0.10 m. On that side you then have 0.50 − 0.10 = 0.40 m of freeboard left. You must check that too.</p>
+          <div class="wk-box wk-warn">
+            <h4>Limits of this rule</h4>
+            <p>The formulas apply to a rectangular hull with straight walls, a flat bottom and small angles, as long as the edge does not go under water and the bottom does not come out of the water. If the hull has sloping walls, a projecting edge, a walkway around it that floats along, or several hulls side by side, you have to do it differently. If in doubt, have it checked by someone experienced in floating structures.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="water">
+          <h2>Fresh, salt and water in the hull</h2>
+          <h3>Fresh or salt water</h3>
+          <p>Salt water is heavier than fresh water. Seawater weighs about 1025 kg/m³, fresh water 1000 kg/m³. Brackish water is in between. In heavier water the houseboat needs to push less water aside, so it floats higher:</p>
+          <p class="wk-quote">draught in seawater ≈ draught in fresh water ÷ 1.025</p>
+          <p>For the example houseboat that is 1.50 ÷ 1.025 = 1.46 m: about 4 cm less. Small, but in the right direction. If you calculate with fresh water while the houseboat later lies in salt water, you are on the safe side. Not the other way round: a houseboat built in a salt-water harbour that then moves to fresh water sinks further.</p>
+          <h3>Water in the hull</h3>
+          <p>A houseboat does not sink because of its weight, but because water gets in. Think of:</p>
+          <ul>
+            <li>waves or the bow wave of a passing ship washing over the edge;</li>
+            <li>a leaking service penetration, a broken pipe or a gap at a basement window;</li>
+            <li>rainwater that stays in an open hull;</li>
+            <li>firefighting water during a fire;</li>
+            <li>snow and ice: a layer of ice makes the houseboat heavier and drifting ice can damage the hull. Keep the area around the hull free of ice.</li>
+          </ul>
+          <p>That is why you want enough freeboard, a watertight hull and penetrations high in the wall. On houseboats a <strong>water level alarm</strong> in the basement is common. For larger floating buildings you divide the hull into <strong>compartments</strong>: if one fills up, the rest still floats.</p>
+        </section>
+
+        <section class="wk-section" id="eisen">
+          <h2>Which requirements apply</h2>
+          <p>For the strength of the structure you simply use the Eurocodes, as for any structure. For the floating itself (draught, freeboard, stability) in the Netherlands you usually use <strong>NTA 8111 Drijvende bouwwerken</strong> (floating structures). That is a Dutch technical agreement, not a law. The 2011 version includes these requirements, here in our own words:</p>
+          <ul>
+            <li>The metacentre lies at least <strong>0.25 m above the centre of gravity</strong> (GM ≥ 0.25 m).</li>
+            <li>A hull with a hollow space has, when level, at least <strong>300 mm</strong> between the water and the lowest point where water can get in. When the houseboat heels, at least <strong>150 mm</strong> of that must remain.</li>
+            <li>If the waves at the location are higher than a certain limit, those distances become larger. A nautical study or a wave calculation gives the wave height.</li>
+            <li>The heel from wind, waves or people on one side is at most <strong>4°</strong>.</li>
+            <li>At low water and full load there is still at least 0.20 m of water under the hull.</li>
+          </ul>
+          <p>For the example houseboat this means: GM = 2.37 m is ample, a heel of 1.7° is fine. But with people and belongings the houseboat has 0.28 m left, and that is less than 300 mm. So the hull must be higher, or the houseboat lighter. See exercise 8.</p>
+          <div class="wk-box wk-warn">
+            <h4>Check which version and which limit applies</h4>
+            <p>Calculation sheets do not always use the same limits. You may come across 5° instead of 4°, for example, or a smaller minimum distance. For each project, check which version of the NTA, which agreements with the municipality and which wave height apply, and write that in your design assumptions.</p>
+          </div>
+          <p>The <strong>mooring system</strong> is part of it too: the piles or brackets that keep the houseboat in place. They take up the wind and the waves. The point where the houseboat is moored also determines the lever arm of the wind moment. That is a separate topic for the houseboat course.</p>
+        </section>
+
+        <section class="wk-section" id="oefenen">
+          <h2>Practice</h2>
+          <p>Calculate in your head. Use 1 m³ of water = 1 tonne = 10 kN. Click on a question for the answer.</p>
+          <div class="wk-box">
+            <h4>Exercise 1</h4>
+            <p>How much does the water in a 200-litre bath weigh? And in a small pool of 2 × 3 m, 0.5 m deep?</p>
+            <details><summary>Answer</summary><p>200 litres = 200 kg. The small pool is 2 × 3 × 0.5 = 3 m³, so 3 tonnes (30 kN).</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 2</h4>
+            <p>A hull of 10 × 10 m weighs 80 tonnes. How deep does it lie?</p>
+            <details><summary>Answer</summary><p>Area 100 m². 80 tonnes = 80 m³ of water. 80 ÷ 100 = 0.80 m.</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 3</h4>
+            <p>A houseboat of 6 × 15 m weighs 135 tonnes. How deep does it lie? The hull is 2.00 m high. How much freeboard do you have?</p>
+            <details><summary>Answer</summary><p>Area 90 m². 135 ÷ 90 = 1.50 m draught. Freeboard 2.00 − 1.50 = 0.50 m.</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 4</h4>
+            <p>A party with 30 guests averaging 75 kg takes place on a houseboat of 100 m². How much does the houseboat sink?</p>
+            <details><summary>Answer</summary><p>30 × 75 = 2250 kg ≈ 2.25 tonnes. At 100 m², 1 tonne is 1 cm. So just over 2 cm.</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 5</h4>
+            <p>A hull of 10 × 10 m is 2.00 m high. You want at least 0.30 m of freeboard. What is the maximum weight of the houseboat with everything on it?</p>
+            <details><summary>Answer</summary><p>Maximum draught 2.00 − 0.30 = 1.70 m. Volume 100 × 1.70 = 170 m³. So 170 tonnes (1700 kN).</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 6</h4>
+            <p>A side wall of the example houseboat is 16 m long, 1.75 m high and 0.20 m thick. How much does it weigh? How much draught does it cost on a hull of 112 m²?</p>
+            <details><summary>Answer</summary><p>16 × 1.75 × 0.20 = 5.6 m³. Concrete is 2.5 tonnes per m³, so 14 tonnes (140 kN). 14 ÷ 112 ≈ 0.125 m, so just over 12 cm.</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 7</h4>
+            <p>A houseboat of 100 m² weighs 150 tonnes. How deep does it lie in fresh water, and how deep in seawater?</p>
+            <details><summary>Answer</summary><p>Fresh: 150 ÷ 100 = 1.50 m. Salt: 1.50 ÷ 1.025 ≈ 1.46 m. About 4 cm higher.</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 8</h4>
+            <p>With people and belongings the example houseboat has 0.28 m of freeboard left. You make the hull 0.10 m higher. The walls then become heavier. Roughly how much freeboard do you then have?</p>
+            <details><summary>Answer</summary><p>Extra wall: perimeter about 2 × 16 + 2 × 6.6 = 45 m, × 0.10 × 0.20 = 0.9 m³ of concrete, which is just over 2 tonnes. On 112 m² that is 2 cm of extra draught. Freeboard: 0.28 + 0.10 − 0.02 = 0.36 m. That is more than 300 mm.</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 9</h4>
+            <p>The example houseboat has a stiffness of about 70 kNm per degree. In a storm the wind gives an overturning moment of 210 kNm. How far does it tilt? Is that allowed under the 4° limit?</p>
+            <details><summary>Answer</summary><p>210 ÷ 70 = 3°. That is less than 4°, so it is allowed. Do check the freeboard on the low side: 3° is about 0.052 rad, × 3.50 m = 0.18 m of extra sinking.</p></details>
+          </div>
+          <div class="wk-box">
+            <h4>Exercise 10</h4>
+            <p>You make the example houseboat 1 m narrower (6.00 m wide, same weight and length). What happens to the draught and to BM?</p>
+            <details><summary>Answer</summary><p>Area 16 × 6 = 96 m². Draught 1680 ÷ 960 = 1.75 m. BM = 6² ÷ (12 × 1.75) = 36 ÷ 21 = 1.71 m instead of 2.72 m. The houseboat lies deeper and is much less stable. Width is worth its weight in gold.</p></details>
+          </div>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>What do you write in the calculation report?</h2>
+          <p>For a houseboat, the calculation of weight, draught and stability is a standard part of the main calculation. A checker wants to be able to follow it step by step. A logical order:</p>
+          <ol>
+            <li><strong>Design assumptions</strong>: which guideline you use for the floating (for example NTA 8111), fresh or salt water, water levels, wave height, maximum number of people on board, limits for freeboard and heel.</li>
+            <li><strong>Weight of the hull</strong>, with dimensions and unit weight, and the draught during transport.</li>
+            <li><strong>Weight of the complete houseboat</strong>, per element, with the position of each centre of gravity. State what is permanent and what is variable.</li>
+            <li><strong>Draught and freeboard</strong>: empty, with self-weight, with variable load. To the hull edge and to the lowest window or the lowest opening.</li>
+            <li><strong>Centre of gravity and trim</strong>: where G lies, whether ballast is needed and where it goes.</li>
+            <li><strong>Stability</strong>: B, M, G, GM, the overturning moments (wind, people, waves), the angle of heel and the freeboard on the low side.</li>
+            <li><strong>Check and conclusion</strong>: for each requirement the value, the limit and whether it complies.</li>
+          </ol>
+          <div class="wk-box">
+            <h4>Example text</h4>
+            <p class="wk-quote">The houseboat floats on a concrete hull of 16.00 × 7.00 × 2.00 m. The total self-weight is 1680 kN; the draught is 1.50 m and the freeboard 0.50 m. With variable load the draught increases to 1.72 m. The centre of gravity lies 1.10 m above the underside of the hull, the metacentre 2.37 m above it. The heel due to wind is 1.7°. After completion the draught is measured at the four corners and the houseboat is trimmed with ballast where necessary.</p>
+          </div>
+          <p>Also put the calculated draught on the drawing, with a mark on the hull. Then the builder can see right after launching whether it is correct.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Common mistakes</h2>
+          <ul>
+            <li><strong>Counting corners twice.</strong> Calculating side walls and end walls over the full outside dimensions, so that the corners count twice.</li>
+            <li><strong>Calculating too heavy "to be safe".</strong> For a houseboat that is not safe: the houseboat then floats higher, with a different centre of gravity and different threshold heights. Calculate as precisely as possible.</li>
+            <li><strong>Only checking the hull edge.</strong> The lowest window, the lowest door or penetration determines the real freeboard.</li>
+            <li><strong>Checking freeboard without heel or without variable load.</strong> Check the freeboard in the most unfavourable situation, including on the low side when the houseboat heels.</li>
+            <li><strong>Mixing up degrees and radians.</strong> A heel of 0.02 in radians is just over 1°. Always add a unit.</li>
+            <li><strong>Leaving template values in place.</strong> A calculation sheet copied from a previous project still contains old dimensions and loads. Check every block.</li>
+            <li><strong>Using formulas outside their range.</strong> BM = b² ÷ 12d only applies to a rectangular hull with straight walls and small angles.</li>
+            <li><strong>Forgetting that the hull is hollow.</strong> Water that gets in makes the houseboat heavier and less stable. Think of alarms, pumps and compartments.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="verder">
+          <h2>Further reading</h2>
+          <ul>
+            <li><a href="/en/wiki/verticale-belastingafdracht/">Vertical load transfer</a>: how the weight of a building travels down. For a houseboat it does not end in the ground, but in the water.</li>
+            <li><a href="/en/wiki/stabiliteit/">Stability of buildings</a>: the stability of the superstructure itself, with walls and diaphragms.</li>
+            <li><a href="/en/academy/rekenrapport/">Course: Making a structural calculation report</a>: where this calculation goes in your report.</li>
+            <li>NTA 8111 Drijvende bouwwerken (2011): the Dutch technical agreement for floating construction, with definitions, requirements for stability, safety distance and mooring systems.</li>
+            <li>NEN-EN 1990 and NEN-EN 1991 with the Dutch national annexes: for the loads and the strength of the structure.</li>
+          </ul>
+          <p class="wk-disclaimer">This page is an explanation, not a replacement for the standard. The example houseboat is made up. Check the requirements and values for your own project in the applicable version of the standards and agreements.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Foundation</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

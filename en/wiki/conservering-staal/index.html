@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrosion protection of steel structures — OpenAEC Wiki</title>
+  <meta name="description" content="Explanation for starting structural engineers: protecting steel against rust indoors, outdoors and in the cavity, corrosivity categories C1 to CX, hot-dip galvanizing, paint systems and duplex, and what you write in the calculation report.">
+  <link rel="canonical" href="https://open-aec.com/en/wiki/conservering-staal/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/conservering-staal/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/conservering-staal/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/conservering-staal/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Corrosion protection of steel structures — OpenAEC Wiki">
+  <meta property="og:description" content="Explanation for starting structural engineers: protecting steel against rust indoors, outdoors and in the cavity, corrosivity categories C1 to CX, hot-dip galvanizing, paint systems and duplex, and what you write in the calculation report.">
+  <meta property="og:url" content="https://open-aec.com/en/wiki/conservering-staal/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Corrosion protection of steel structures — OpenAEC Wiki">
+  <meta name="twitter:description" content="Explanation for starting structural engineers: protecting steel against rust indoors, outdoors and in the cavity, corrosivity categories C1 to CX, hot-dip galvanizing, paint systems and duplex, and what you write in the calculation report.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/en/wiki/conservering-staal/#webpage",
+        "url": "https://open-aec.com/en/wiki/conservering-staal/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "en",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/en/wiki/conservering-staal/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/en/wiki/conservering-staal/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Corrosion protection of steel structures",
+            "item": "https://open-aec.com/en/wiki/conservering-staal/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/wiki/conservering-staal/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/wiki/conservering-staal/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · design basis</p>
+      <h1>Corrosion protection of <span class="accent">steel structures</span></h1>
+      <p class="lead">How to protect steel against rust. Indoors, outdoors and in the cavity, corrosivity categories, hot-dip galvanizing, paint systems and duplex, and what you write about it in the calculation report.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Contents">
+        <strong>Contents</strong>
+        <a href="#waarom">Why it matters</a>
+        <a href="#corrosie">How steel rusts</a>
+        <a href="#categorieen">Corrosivity categories</a>
+        <a href="#plek">Indoors, outdoors, cavity</a>
+        <a href="#systemen">Three systems</a>
+        <a href="#duurzaamheid">How long it must last</a>
+        <a href="#detaillering">Detailing</a>
+        <a href="#exc">Execution class</a>
+        <a href="#stappen">Step-by-step plan</a>
+        <a href="#voorbeeld">Example</a>
+        <a href="#rapport">In the report</a>
+        <a href="#fouten">Common mistakes</a>
+        <a href="#verder">Sources</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">This explanation belongs to the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a>, lesson 5 on the design basis. You can also read it on its own. The choice of the steel grade itself is on the page <a href="/en/wiki/materialen-in-de-constructie/">Materials in the structure</a>.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Why it matters</h2>
+          <p>Unprotected steel rusts when it gets damp. Rust is not just ugly. The steel gets thinner, and a thinner section carries less. Moreover, rust takes up more space than the steel it forms from. A rusting beam in masonry therefore pushes the masonry apart. You see this in old houses as cracks and lifted bricks above windows.</p>
+          <p>You design a beam with the full dimensions of the section. That only holds if the section keeps those dimensions for the whole design working life. That is why corrosion protection belongs to the design basis of your calculation. It is not a finish that you leave to the painter.</p>
+          <p>There is another reason. A lot of steel in houses is <strong>concealed</strong> after construction: in the cavity, behind a ceiling, in a wall. Nobody can inspect or repaint it there. The protection of that steel must therefore be right first time, for the whole life of the building.</p>
+        </section>
+
+        <section class="wk-section" id="corrosie">
+          <h2>How steel rusts</h2>
+          <p>Rust needs two things: <strong>water and oxygen</strong>. There is almost always air. Water, then, is not always there. That is why steel hardly rusts in a dry, heated house, and very quickly outdoors by the sea. Salt, sulphur dioxide from polluted air and staying wet for a long time make it worse.</p>
+          <p>So it is not about indoors or outdoors, but about <strong>how often and how long the steel is wet</strong>. A beam in a dry house stays dry. A beam in an unheated barn gets condensation. A beam lying against wet masonry is sometimes damp for months, even though it is inside the facade.</p>
+          <p>There are two ways to protect steel:</p>
+          <ul>
+            <li><strong>Sealing.</strong> A paint layer keeps water and oxygen away from the steel. That works as long as the layer stays intact. A scratch or a thin spot on an edge is a weak point.</li>
+            <li><strong>Sacrificing.</strong> A zinc layer corrodes itself, very slowly, and so protects the steel underneath. Even at a small damaged spot, the surrounding zinc still protects the steel. The steel only rusts when the zinc is used up.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="categorieen">
+          <h2>Corrosivity categories</h2>
+          <p>You record how aggressive an environment is with a <strong>corrosivity category</strong> to NEN-EN-ISO 12944-2. The classification is based on how much steel or zinc is lost in the first year. In practice you choose the category on the basis of examples.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Category</th><th>Corrosivity</th><th>Indoors, examples</th><th>Outdoors, examples</th><th class="num">Zinc loss 1st year [µm]</th></tr></thead>
+              <tbody>
+                <tr><td>C1</td><td>Very low</td><td>Heated buildings with clean air: houses, offices, schools.</td><td>No outdoor examples.</td><td class="num">≤ 0.1</td></tr>
+                <tr><td>C2</td><td>Low</td><td>Unheated spaces where condensation may occur: storage, sports hall, crawl space, dry ventilated cavity.</td><td>Low-polluted air, mainly rural.</td><td class="num">0.1–0.7</td></tr>
+                <tr><td>C3</td><td>Medium</td><td>Spaces with high humidity, such as some production areas.</td><td>Urban and industrial air, coast with little salt. The ordinary outdoor climate in much of the Netherlands.</td><td class="num">0.7–2.1</td></tr>
+                <tr><td>C4</td><td>High</td><td>Swimming pools, chemical plants.</td><td>Industry, coast with moderate salt.</td><td class="num">2.1–4.2</td></tr>
+                <tr><td>C5</td><td>Very high</td><td>Spaces with almost permanent condensation and heavy pollution.</td><td>Industry with high humidity, coast with a lot of salt.</td><td class="num">4.2–8.4</td></tr>
+                <tr><td>CX</td><td>Extreme</td><td>Extreme industrial conditions.</td><td>Offshore, extreme coastal and tropical conditions.</td><td class="num">8.4–25</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Two things stand out. First, the biggest difference is not between indoors and outdoors, but between dry and wet. Second, it goes fast: in C5 up to eighty times as much zinc is lost per year as in C1.</p>
+          <p>Also look at the <strong>microclimate</strong>: the place where this one element is. A beam in a dry building (C1) that lies with one side against a wet outer leaf is locally in a much more severe category. A brochure by Bouwen met Staal (the Dutch steel construction association) and partners on designing for corrosion protection explicitly names steel in rain-exposed outer masonry as a notorious example. According to that brochure it is exposed to category C4, and steel of the main load-bearing structure that lies against wet masonry for long periods must even withstand C5.</p>
+        </section>
+
+        <section class="wk-section" id="plek">
+          <h2>Indoors, outdoors and in the cavity</h2>
+          <p>In housing, steel roughly occurs in three places. For each of those places a usual choice has developed. The course example report records them like this:</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 420" role="img" aria-labelledby="fig-spouw-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-spouw-t">Schematic section through a cavity wall. Left, outdoors: a canopy beam, duplex or hot-dip galvanized. Middle, in the cavity: a lintel against the outer leaf, hot-dip galvanized. Right, indoors: a beam in the house, paint system.</title>
+              <defs>
+                <pattern id="p-steen" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#FCA5A5" fill-opacity="0.35"/><path d="M0,10 L16,10 M8,0 L8,10" stroke="#B91C1C" stroke-opacity="0.35" stroke-width="1"/></pattern>
+                <pattern id="p-iso" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#FEF9C3"/><path d="M0,10 Q5,0 10,10" fill="none" stroke="#CA8A04" stroke-opacity="0.5"/></pattern>
+                <marker id="m-rain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker>
+              </defs>
+              <rect x="0" y="0" width="250" height="300" fill="#EFF6FF"/>
+              <rect x="420" y="0" width="340" height="300" fill="#FFFBEB"/>
+              <text x="20" y="26" font-weight="700" fill="#1D4ED8">Outdoors</text>
+              <text x="20" y="44" fill="#52525B">rain, wind, often C3</text>
+              <text x="440" y="26" font-weight="700" fill="#B45309">Indoors, heated</text>
+              <text x="440" y="44" fill="#52525B">dry, C1</text>
+              <rect x="250" y="0" width="60" height="300" fill="url(#p-steen)" stroke="#36363E" stroke-width="1.5"/>
+              <text x="280" y="320" text-anchor="middle" fill="#36363E">outer leaf</text>
+              <rect x="310" y="0" width="30" height="300" fill="#FFFFFF" stroke="#A1A1AA" stroke-dasharray="4 3"/>
+              <text x="325" y="338" text-anchor="middle" fill="#36363E">cavity</text>
+              <rect x="340" y="0" width="40" height="300" fill="url(#p-iso)" stroke="#A1A1AA"/>
+              <text x="360" y="320" text-anchor="middle" fill="#36363E">insulation</text>
+              <rect x="380" y="0" width="40" height="300" fill="#E7E5E4" stroke="#36363E" stroke-width="1.5"/>
+              <text x="400" y="338" text-anchor="middle" fill="#36363E">inner leaf</text>
+
+              <line x1="40" y1="70" x2="90" y2="110" stroke="#2563EB" stroke-width="2" marker-end="url(#m-rain)"/>
+              <line x1="80" y1="60" x2="130" y2="100" stroke="#2563EB" stroke-width="2" marker-end="url(#m-rain)"/>
+              <line x1="170" y1="70" x2="240" y2="126" stroke="#2563EB" stroke-width="2" marker-end="url(#m-rain)"/>
+
+              <rect x="90" y="190" width="120" height="16" fill="#71717A" stroke="#36363E"/>
+              <text x="20" y="230" font-weight="700" fill="#36363E">1. Outdoor structure</text>
+              <text x="20" y="248" fill="#52525B">duplex or hot-dip galvanized</text>
+
+              <path d="M286,150 L286,166 L322,166" fill="none" stroke="#71717A" stroke-width="5"/>
+              <line x1="300" y1="140" x2="300" y2="166" stroke="#2563EB" stroke-width="2" stroke-dasharray="3 3"/>
+              <line x1="322" y1="168" x2="470" y2="300" stroke="#B45309" stroke-width="1"/>
+              <line x1="470" y1="300" x2="470" y2="352" stroke="#B45309" stroke-width="1"/>
+              <text x="478" y="362" font-weight="700" fill="#36363E">2. In the cavity, against the outer leaf</text>
+              <text x="478" y="380" fill="#52525B">hot-dip galvanized</text>
+
+              <rect x="520" y="140" width="14" height="80" fill="#71717A" stroke="#36363E"/>
+              <rect x="506" y="140" width="42" height="8" fill="#71717A" stroke="#36363E"/>
+              <rect x="506" y="212" width="42" height="8" fill="#71717A" stroke="#36363E"/>
+              <text x="570" y="174" font-weight="700" fill="#36363E">3. Steel indoors</text>
+              <text x="570" y="192" fill="#52525B">paint system</text>
+
+              <text x="20" y="408" fill="#52525B" font-size="11">Schematic. The outer leaf is not watertight: rainwater soaks in and can come out on the cavity side.</text>
+            </svg>
+            <figcaption>The three places in a cavity wall and the usual choice for each. A lintel carrying the outer leaf lies against wet masonry, even though it is inside the facade.</figcaption>
+          </figure>
+
+          <h3>1. Outdoors: duplex or hot-dip galvanized</h3>
+          <p>Steel outdoors, such as a canopy, a balcony, an external stair or a column under a carport roof, stands in the rain. In the Netherlands that is usually C3, more severe on the coast or near industry. Hot-dip galvanizing is the basis here. The zinc gives long protection without maintenance and resists damage during transport and erection well. If the architect wants a colour, or the environment is severe, paint goes over the zinc: a duplex system.</p>
+
+          <h3>2. In the cavity: hot-dip galvanized</h3>
+          <p>Steel in the cavity is, for example, a lintel or a steel angle carrying the outer leaf above a window frame, or a beam with a bottom plate that runs on under the outer leaf. This steel is the most difficult group, for three reasons:</p>
+          <ul>
+            <li>A masonry outer leaf is <strong>not watertight</strong>. Rain soaks in and runs down on the cavity side. That water collects on the lintel.</li>
+            <li>The steel lies <strong>against wet masonry</strong> and dries out poorly. Locally it is therefore C4 or more severe, even though the building is dry inside.</li>
+            <li>The steel can <strong>no longer be reached</strong>. Repainting is impossible without demolishing the masonry.</li>
+          </ul>
+          <p>Paint alone is too vulnerable here: one damaged spot during bricklaying and it rusts through there unseen. Hot-dip galvanizing is the usual choice. A Belgian guide to corrosion protection by Infosteel (the Belgian steel construction association) and partners considers hot-dip galvanizing suitable for steel lying against the outer leaf directly or via a non-watertight intermediate layer. If the steel is really separated from the outer leaf, with an air gap of at least 40 mm or a watertight layer in between, that guide says you may assume the indoor climate.</p>
+
+          <h3>3. Indoors: paint system</h3>
+          <p>Steel in a heated house is in C1. There, steel rusts so slowly that it hardly matters for its strength. Still, it usually gets a paint system, and there are good reasons for that:</p>
+          <ul>
+            <li><strong>The construction phase.</strong> The steel is installed while the building is still open. It stands in rain and damp for weeks or months. Untreated steel then looks rusty at handover.</li>
+            <li><strong>Appearance.</strong> You want visible steel in a neat colour.</li>
+            <li><strong>Finish and fire.</strong> A fire-protective coating or a finishing coat needs a good, compatible primer.</li>
+          </ul>
+          <p>Note: "indoors" must really be indoors. An unheated garage, a crawl space or a space with a lot of moisture, such as a bathroom or an indoor swimming pool, falls into a more severe category.</p>
+        </section>
+
+        <section class="wk-section" id="systemen">
+          <h2>Three systems</h2>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 260" role="img" aria-labelledby="fig-lagen-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-lagen-t">Build-up of three corrosion protection systems in section. Paint system: blast-cleaned steel with primer, intermediate coat and top coat. Hot-dip galvanized: steel with zinc-iron layers and an outer layer of zinc. Duplex: hot-dip galvanized steel with a paint system over it.</title>
+              <text x="125" y="26" text-anchor="middle" font-weight="700" fill="#36363E">Paint system</text>
+              <text x="380" y="26" text-anchor="middle" font-weight="700" fill="#36363E">Hot-dip galvanized</text>
+              <text x="635" y="26" text-anchor="middle" font-weight="700" fill="#36363E">Duplex</text>
+
+              <rect x="40" y="150" width="170" height="70" fill="#A1A1AA" stroke="#36363E"/>
+              <text x="125" y="190" text-anchor="middle" fill="#FFFFFF" font-weight="600">steel, blast-cleaned</text>
+              <rect x="40" y="132" width="170" height="18" fill="#F87171" stroke="#36363E"/>
+              <text x="218" y="145" fill="#52525B">primer</text>
+              <rect x="40" y="114" width="170" height="18" fill="#FCA5A5" stroke="#36363E"/>
+              <text x="218" y="127" fill="#52525B">intermediate</text>
+              <rect x="40" y="96" width="170" height="18" fill="#D97706" stroke="#36363E"/>
+              <text x="218" y="109" fill="#52525B">top coat</text>
+              <text x="40" y="244" fill="#52525B">Seals. Vulnerable to a scratch.</text>
+
+              <rect x="295" y="150" width="170" height="70" fill="#A1A1AA" stroke="#36363E"/>
+              <text x="380" y="190" text-anchor="middle" fill="#FFFFFF" font-weight="600">steel</text>
+              <rect x="295" y="132" width="170" height="18" fill="#94A3B8" stroke="#36363E"/>
+              <text x="473" y="145" fill="#52525B">zinc-iron</text>
+              <rect x="295" y="114" width="170" height="18" fill="#CBD5E1" stroke="#36363E"/>
+              <text x="473" y="127" fill="#52525B">zinc</text>
+              <text x="295" y="244" fill="#52525B">Sacrifices itself. Firmly bonded.</text>
+
+              <rect x="550" y="150" width="170" height="70" fill="#A1A1AA" stroke="#36363E"/>
+              <text x="635" y="190" text-anchor="middle" fill="#FFFFFF" font-weight="600">steel</text>
+              <rect x="550" y="132" width="170" height="18" fill="#94A3B8" stroke="#36363E"/>
+              <rect x="550" y="114" width="170" height="18" fill="#CBD5E1" stroke="#36363E"/>
+              <text x="728" y="127" fill="#52525B">zinc</text>
+              <rect x="550" y="96" width="170" height="18" fill="#F87171" stroke="#36363E"/>
+              <rect x="550" y="78" width="170" height="18" fill="#D97706" stroke="#36363E"/>
+              <text x="728" y="91" fill="#52525B">paint</text>
+              <text x="550" y="244" fill="#52525B">Zinc and paint protect each other.</text>
+            </svg>
+            <figcaption>Schematic build-up of the three systems. Layer thicknesses not to scale: a zinc layer on a section is usually less than a tenth of a millimetre thick, a paint system a few tenths of a millimetre or less.</figcaption>
+          </figure>
+
+          <h3>Paint system</h3>
+          <p>A paint system consists of one or more coats: a primer that adheres well and inhibits rust, sometimes an intermediate coat for thickness, and a top coat for colour and weather resistance. How well it works depends strongly on the <strong>surface preparation</strong>. The steel is usually blast-cleaned to cleanliness grade Sa 2½ to NEN-EN-ISO 8501-1: practically all mill scale, rust and dirt is gone. Paint on rusty or greasy steel soon comes loose.</p>
+          <p>The standard NEN-EN-ISO 12944-5 gives examples of paint systems per corrosivity category and durability. As a structural engineer you do not choose the product. You record the category and the required durability. The steel fabricator or the coating applicator puts the system together on that basis.</p>
+
+          <h3>Hot-dip galvanizing</h3>
+          <p>In hot-dip galvanizing, the whole element is dipped, after welding and drilling, into a bath of molten zinc at about 450 °C. The zinc reacts with the steel. Layers of zinc and iron form, with a layer of pure zinc on top, firmly bonded to the steel. The standard is NEN-EN-ISO 1461.</p>
+          <p>The coating thickness depends on the thickness of the steel. For steel thicker than 6 mm, the standard requires an average of at least 85 µm of zinc. Thinner parts get a thinner layer. Advantages:</p>
+          <ul>
+            <li>The whole element is covered, including the inside of hollow sections and the corners that are hard to reach with a brush.</li>
+            <li>The layer is hard and resists knocks during transport and erection.</li>
+            <li>At a small damaged spot, the surrounding zinc still protects the steel.</li>
+          </ul>
+          <p>But there are also limitations:</p>
+          <ul>
+            <li><strong>The bath has a maximum size.</strong> A very long beam or a large frame does not always fit. Ask about it for long elements.</li>
+            <li><strong>Distortion.</strong> Because of the heat, thin plates and unevenly welded elements can warp.</li>
+            <li><strong>Holes.</strong> Hollow sections and enclosed spaces need vent and drain holes. Without holes the zinc cannot get in, and trapped air or moisture can expand dangerously at that temperature.</li>
+            <li><strong>No more welding after galvanizing.</strong> Welding burns off the zinc. Anything that is welded on site anyway must be properly touched up.</li>
+            <li><strong>The steel composition.</strong> Some steels give a thick, brittle or dull grey zinc layer. That matters for appearance and for paint adhesion.</li>
+          </ul>
+
+          <h3>Duplex</h3>
+          <p>A duplex system is hot-dip galvanizing with a paint system over it. The two help each other. The paint protects the zinc, so that the zinc is used up much more slowly. The zinc prevents rust from creeping under the paint at a damaged spot. A duplex system therefore lasts longer than zinc and paint added together.</p>
+          <p>Paint does not simply adhere to zinc. The zinc layer must be pretreated, for example by sweep blasting or chemical treatment, and a paint suitable for zinc must be applied. For wet paint on galvanized steel the Netherlands has NEN 5254; for powder coating on galvanized steel, NEN-EN 15773.</p>
+          <p>You choose duplex if the steel is outdoors and the architect wants a colour, if the environment is severe, such as on the coast, or if maintenance is difficult and expensive.</p>
+        </section>
+
+        <section class="wk-section" id="duurzaamheid">
+          <h2>How long must it last?</h2>
+          <p>NEN-EN-ISO 12944-1 has four durability ranges for a paint system. The range says how long it takes before the first major maintenance is needed. It is not a guarantee period.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Durability</th><th>Until the first major maintenance</th></tr></thead>
+              <tbody>
+                <tr><td>L (low)</td><td>up to 7 years</td></tr>
+                <tr><td>M (medium)</td><td>7 to 15 years</td></tr>
+                <tr><td>H (high)</td><td>15 to 25 years</td></tr>
+                <tr><td>VH (very high)</td><td>more than 25 years</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Note the difference from the <strong>design working life</strong> of the building. You design a house for 50 years. A paint system outdoors that needs maintenance after 15 years is fine, if someone can and will carry out that maintenance. For steel you can no longer reach, such as in the cavity, the protection must last the whole design working life.</p>
+          <p>For hot-dip galvanizing you can make a rough estimate with the zinc loss from the table of categories. Take 85 µm of zinc:</p>
+          <ul>
+            <li>In C2 (0.1 to 0.7 µm per year) that is well over a hundred years.</li>
+            <li>In C3 (0.7 to 2.1 µm per year) that is about 40 years or more.</li>
+            <li>In C4 (2.1 to 4.2 µm per year) that is about 20 to 40 years.</li>
+            <li>In C5 (4.2 to 8.4 µm per year) that is about 10 to 20 years.</li>
+          </ul>
+          <p>This is a rough estimate using the first-year values. After the first year it usually goes more slowly. But it shows clearly why the location matters so much. In a dry, ventilated cavity, galvanized steel easily lasts. Against permanently wet masonry, even a zinc layer cannot last 50 years. Then you must also improve the detailing.</p>
+        </section>
+
+        <section class="wk-section" id="detaillering">
+          <h2>Detailing: the best corrosion protection starts on the drawing</h2>
+          <p>Corrosion almost always starts at connections, edges and places where water stands. Good detailing prevents a lot. The most important rules:</p>
+          <ul>
+            <li><strong>Let water drain away.</strong> No trays where rain stays standing. If necessary, put a hole in a stiffener or choose a section that opens downwards.</li>
+            <li><strong>Keep steel away from wet masonry.</strong> The brochure by Bouwen met Staal and partners recommends keeping steel 40 mm clear of wet masonry and other capillary material where possible. That brochure compares a dry, ventilated cavity to C2.</li>
+            <li><strong>Lead water out of the cavity.</strong> Above a lintel there should be a cavity tray with open perpend joints below it, so that water running down the cavity goes outside and does not stay on the steel.</li>
+            <li><strong>Avoid narrow gaps.</strong> Two plates lying against each other without a continuous weld hold moisture. Seal the joint with a weld or keep it wide enough to protect.</li>
+            <li><strong>Round off cut edges.</strong> Paint stays thin on a sharp sawn or flame-cut edge. The brochure mentions a radius of about 2 mm.</li>
+            <li><strong>Use fasteners that suit the system.</strong> Galvanized steel needs hot-dip galvanized bolts, nuts and washers.</li>
+            <li><strong>Design for galvanizing.</strong> Vent and drain holes in hollow sections and enclosed spaces, and elements that fit in the bath.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="exc">
+          <h2>Execution class, in brief</h2>
+          <p>The execution of steel structures is covered by NEN-EN 1090-2. It contains the <strong>execution class</strong>, EXC1 to EXC4. It determines how strictly the steel fabricator works and inspects. If nothing is specified, that standard applies EXC2. For a house that is the usual class.</p>
+          <p>NEN-EN 1090-2 also covers the preparation of the steel for corrosion protection, such as dressing welds and edges. You record the corrosion protection itself with the categories and systems on this page. State the execution class in the design basis with the structural steel. See also <a href="/en/wiki/materialen-in-de-constructie/">Materials in the structure</a>.</p>
+        </section>
+
+        <section class="wk-section" id="stappen">
+          <h2>How to choose the corrosion protection: steps</h2>
+          <ol>
+            <li><strong>Make a list of all new steel elements</strong> and note for each where it is: indoors, outdoors, in the cavity, in the ground, against masonry.</li>
+            <li><strong>Determine the corrosivity category for each location.</strong> Start with the climate of the building and the surroundings, then look at the microclimate of the element. Wet masonry, condensation or salt make it more severe.</li>
+            <li><strong>Determine whether the element stays accessible.</strong> What you cannot inspect must last the whole design working life.</li>
+            <li><strong>Choose the system.</strong> Indoors, dry and accessible: paint system. In the cavity or against masonry: hot-dip galvanized. Outdoors: hot-dip galvanized, or duplex if a colour is needed or the environment is severe.</li>
+            <li><strong>Check the detailing.</strong> Can water drain away? Does the steel lie against wet masonry? Does the element fit in the zinc bath? Are there holes in hollow sections?</li>
+            <li><strong>Record it</strong> in the report and on the drawing, per location. Name special elements separately.</li>
+            <li><strong>Existing steel</strong> is not covered by this. Assess it separately: is it affected, and does it need to be treated or replaced?</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Worked example: the beam above the opening</h2>
+          <p>In the course example project, a mid-terrace house from 1994 gets a single-storey extension at the rear. The opening in the rear facade is widened. Above the new opening goes a steel beam <code>HEA 220</code> in S235JR. It carries the masonry above and the roof joists of the extension.</p>
+          <p>The rear facade is a cavity wall. After the renovation, the part under the roof of the extension is indoors. But above the roof of the extension, the outer leaf simply continues as facade, in the rain. Water that soaks into the masonry there runs down the cavity, to the beam.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 360" role="img" aria-labelledby="fig-hea-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-hea-t">Vertical section through the rear facade with the new beam HEA 220 above the opening. The outer leaf above the roof of the extension stands in the rain. Water runs down the cavity to the beam. A cavity tray above the beam with open perpend joints drains the water away. The beam is hot-dip galvanized.</title>
+              <defs>
+                <pattern id="p-steen2" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#FCA5A5" fill-opacity="0.35"/><path d="M0,10 L16,10 M8,0 L8,10" stroke="#B91C1C" stroke-opacity="0.35" stroke-width="1"/></pattern>
+                <marker id="m-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker>
+              </defs>
+              <rect x="0" y="0" width="300" height="120" fill="#EFF6FF"/>
+              <text x="20" y="26" font-weight="700" fill="#1D4ED8">Outdoors, above the roof</text>
+              <text x="20" y="44" fill="#52525B">outer leaf in the rain</text>
+              <rect x="0" y="140" width="300" height="200" fill="#FFFBEB"/>
+              <text x="20" y="300" font-weight="700" fill="#B45309">Indoors: the extension</text>
+              <rect x="0" y="120" width="300" height="20" fill="#E7E5E4" stroke="#36363E"/>
+              <text x="20" y="134" fill="#36363E" font-size="11">roof of the extension</text>
+              <rect x="300" y="0" width="60" height="190" fill="url(#p-steen2)" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="360" y="0" width="50" height="190" fill="#FFFFFF" stroke="#A1A1AA" stroke-dasharray="4 3"/>
+              <rect x="410" y="0" width="60" height="190" fill="#E7E5E4" stroke="#36363E" stroke-width="1.5"/>
+              <text x="440" y="96" text-anchor="middle" fill="#36363E" transform="rotate(-90 440 96)">inner leaf</text>
+              <text x="330" y="96" text-anchor="middle" fill="#36363E" transform="rotate(-90 330 96)">outer leaf</text>
+              <line x1="385" y1="20" x2="385" y2="176" stroke="#2563EB" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#m-w)"/>
+              <path d="M410,182 L372,182 L330,196" fill="none" stroke="#1D4ED8" stroke-width="3"/>
+              <rect x="300" y="190" width="170" height="10" fill="#71717A" stroke="#36363E"/>
+              <rect x="380" y="200" width="10" height="56" fill="#71717A" stroke="#36363E"/>
+              <rect x="350" y="256" width="120" height="10" fill="#71717A" stroke="#36363E"/>
+              <text x="300" y="300" fill="#36363E" font-weight="700">opening, widened</text>
+              <text x="536" y="320" fill="#52525B">right: the existing house</text>
+              <line x1="470" y1="228" x2="530" y2="228" stroke="#B45309"/>
+              <text x="536" y="222" font-weight="700" fill="#36363E">HEA 220 S235JR, with plate</text>
+              <text x="536" y="238" font-weight="700" fill="#36363E">under the outer leaf:</text>
+              <text x="536" y="254" font-weight="700" fill="#B45309">hot-dip galvanized</text>
+              <line x1="410" y1="182" x2="530" y2="160" stroke="#B45309"/>
+              <text x="536" y="150" fill="#36363E">cavity tray above the beam,</text>
+              <text x="536" y="166" fill="#36363E">open perpend joints below</text>
+              <line x1="385" y1="60" x2="530" y2="60" stroke="#B45309"/>
+              <text x="536" y="56" fill="#36363E">water from the outer leaf</text>
+              <text x="536" y="72" fill="#36363E">runs down the cavity</text>
+            </svg>
+            <figcaption>Schematic section. The beam is drawn here with a plate that runs on under the outer leaf. Whether the outer leaf rests on the beam or on a separate lintel follows from the design; you reason about the corrosion protection in the same way.</figcaption>
+          </figure>
+          <p>We go through the steps.</p>
+          <ol>
+            <li><strong>Where is the steel?</strong> In the facade, partly in the cavity. The outer leaf rests on the beam, or on a plate fixed to it. The underside of the beam is visible in the extension.</li>
+            <li><strong>Which category?</strong> The extension itself is heated and dry: C1. But the part against the outer leaf gets water from the masonry above the roof. Locally that is C4, or more severe if it stays wet for long.</li>
+            <li><strong>Accessible?</strong> No. The beam is built into the masonry. It must achieve the design working life of 50 years without maintenance.</li>
+            <li><strong>System:</strong> <strong>hot-dip galvanized</strong>, to NEN-EN-ISO 1461. The flange of an <code>HEA 220</code> is 11 mm and the web 7 mm, so both are thicker than 6 mm: an average of at least 85 µm of zinc.</li>
+            <li><strong>Detailing:</strong> 85 µm of zinc does not last 50 years against permanently wet masonry. That is why the water must be removed. Above the beam goes a cavity tray that leads the water outside through open perpend joints. That way the beam stays largely dry. Where possible, you keep space between the steel and the wet masonry.</li>
+            <li><strong>Finish indoors:</strong> if the client wants the underside of the beam in a colour, paint goes over the zinc in the extension. That is then a duplex system, with a pretreatment of the zinc. Otherwise the beam is concealed behind the finish.</li>
+          </ol>
+          <p>The steel bearing plates on the piers are also in the facade and get the same treatment. Also specify the bolts and anchors: hot-dip galvanized, or stainless steel.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>What do you write in the report?</h2>
+          <p>The design basis gets a short section on corrosion protection, next to the materials. Record the choice per location, not per section. State that it concerns new elements, and name special elements separately. For a larger project you also add the corrosivity category and the durability, so that the coating applicator can put a system together.</p>
+          <div class="wk-box">
+            <h4>Example text (in Dutch, as in the report)</h4>
+            <p class="wk-quote">4.4 Conservering staalconstructie<br>
+            Buitenconstructies: duplex of thermisch verzinkt.<br>
+            Constructies in de spouw: thermisch verzinkt.<br>
+            Staal binnen: verfsysteem.<br>
+            Thermisch verzinken volgens NEN-EN-ISO 1461. Verbindingsmiddelen in verzinkte constructies zijn thermisch verzinkt.<br>
+            De ligger HEA 220 boven de opening in de achtergevel ligt deels in de spouw en wordt thermisch verzinkt.<br>
+            Conservering wordt toegepast op nieuw te plaatsen constructieonderdelen.</p>
+            <p>In English: 4.4 Corrosion protection of the steel structure. Outdoor structures: duplex or hot-dip galvanized. Structures in the cavity: hot-dip galvanized. Steel indoors: paint system. Hot-dip galvanizing to NEN-EN-ISO 1461. Fasteners in galvanized structures are hot-dip galvanized. The beam HEA 220 above the opening in the rear facade lies partly in the cavity and is hot-dip galvanized. Corrosion protection is applied to newly installed structural elements.</p>
+          </div>
+          <p>Why each line:</p>
+          <ul>
+            <li><strong>Outdoors duplex or hot-dip galvanized</strong>: the steel stands in the rain. Zinc gives long protection without maintenance. The option of duplex leaves room for a colour or a more severe environment.</li>
+            <li><strong>Cavity hot-dip galvanized</strong>: wet masonry and not accessible. Paint alone is too vulnerable.</li>
+            <li><strong>Indoors paint system</strong>: no strength problem, but protection during construction and a neat finish.</li>
+            <li><strong>New elements</strong>: this makes clear that existing steel is not treated automatically, and must be assessed separately.</li>
+          </ul>
+          <p>Also put the corrosion protection on the <strong>drawing</strong>, with the steel elements or in the general notes, and show the vent holes for galvanized hollow sections.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Common mistakes</h2>
+          <ul>
+            <li><strong>Treating steel in the cavity as "indoors".</strong> The building is dry, but the outer leaf is not.</li>
+            <li><strong>Only a primer on a lintel.</strong> One damaged spot during bricklaying and it rusts through unseen.</li>
+            <li><strong>Specifying galvanizing and then having it welded on site.</strong> The zinc burns off around the weld. Design the connections so that bolted connections are made on site.</li>
+            <li><strong>Galvanizing closed hollow sections without holes.</strong> The zinc cannot get in, and trapped air or moisture can expand dangerously at that temperature.</li>
+            <li><strong>Paint on galvanized steel without pretreatment.</strong> The paint flakes off within a few years.</li>
+            <li><strong>Ordinary bolts in a galvanized structure.</strong> The bolt rusts through first, and the connection is exactly the weak point.</li>
+            <li><strong>Taking the corrosivity category of the building instead of the element.</strong> Condensation, wet masonry or an unheated space make it locally more severe.</li>
+            <li><strong>Elements that are too long.</strong> A beam that does not fit in the zinc bath must be split or protected differently. Ask in advance.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section wk-next" id="verder">
+          <h2>Sources and further reading</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN-ISO 12944, part 1 (durability), part 2 (corrosivity categories), part 3 (design and detailing) and part 5 (paint systems).</li>
+            <li>NEN-EN-ISO 9223: corrosivity of atmospheres, with the material loss per category.</li>
+            <li>NEN-EN-ISO 1461: hot-dip galvanizing of steel.</li>
+            <li>NEN 5254 and NEN-EN 15773: paint and powder coating on hot-dip galvanized steel (duplex systems).</li>
+            <li>NEN-EN-ISO 8501-1: cleanliness of steel before applying paint.</li>
+            <li>NEN-EN 1090-2: execution of steel structures, execution classes.</li>
+            <li><a href="https://open.rijkswaterstaat.nl/@118661/ontwerpspecificatie-staalconstructie">Ontwerpspecificatie staalconstructie: conservering en onderhoud als uitgangspunt voor ontwerp</a> (design specification for steel structures: corrosion protection and maintenance as a starting point for design; PSIBouw, published by Bouwen met Staal, 2008). Source for steel in rain-exposed masonry, the 40 mm clearance and the ventilated cavity as C2.</li>
+            <li><a href="https://www.infoacier.be/images/publicaties/gids-voor-bescherming-van-staal-tegen-corrosie-extract.pdf">Gids voor bescherming van staal tegen corrosie, binnen- en buitenconstructies</a> (guide to protecting steel against corrosion, indoor and outdoor structures; Infosteel and partners, 2012). Source for steel in the cavity against a non-watertight outer leaf.</li>
+            <li><a href="https://open.rijkswaterstaat.nl/@188161/handreiking-duurzaamheid">Handreiking Duurzaamheid Staalconservering</a> (guidance on the durability of steel corrosion protection; Rijkswaterstaat, the Dutch public works agency): paint systems, metallic coatings and duplex compared.</li>
+            <li><a href="/en/wiki/materialen-in-de-constructie/">Materials in the structure</a> and the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a>.</li>
+          </ul>
+          <p class="wk-disclaimer">This page is an explanation in our own words. The standards themselves are leading. Check the version in force before you use a value in a report, and have the corrosion protection system put together by an expert coating applicator or the steel fabricator.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Foundation</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

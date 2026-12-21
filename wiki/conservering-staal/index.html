@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conservering van staalconstructies — OpenAEC Wiki</title>
+  <meta name="description" content="Uitleg voor startende constructeurs: staal beschermen tegen roest binnen, buiten en in de spouw, corrosiviteitscategorieën C1 tot CX, thermisch verzinken, verfsystemen en duplex, en wat je in het rekenrapport schrijft.">
+  <link rel="canonical" href="https://open-aec.com/wiki/conservering-staal/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/conservering-staal/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/conservering-staal/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/conservering-staal/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Conservering van staalconstructies — OpenAEC Wiki">
+  <meta property="og:description" content="Uitleg voor startende constructeurs: staal beschermen tegen roest binnen, buiten en in de spouw, corrosiviteitscategorieën C1 tot CX, thermisch verzinken, verfsystemen en duplex, en wat je in het rekenrapport schrijft.">
+  <meta property="og:url" content="https://open-aec.com/wiki/conservering-staal/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Conservering van staalconstructies — OpenAEC Wiki">
+  <meta name="twitter:description" content="Uitleg voor startende constructeurs: staal beschermen tegen roest binnen, buiten en in de spouw, corrosiviteitscategorieën C1 tot CX, thermisch verzinken, verfsystemen en duplex, en wat je in het rekenrapport schrijft.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/wiki/conservering-staal/#webpage",
+        "url": "https://open-aec.com/wiki/conservering-staal/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/wiki/conservering-staal/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/wiki/conservering-staal/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Conservering van staalconstructies",
+            "item": "https://open-aec.com/wiki/conservering-staal/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/wiki/conservering-staal/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/wiki/conservering-staal/" hreflang="en">EN</a>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · uitgangspunten</p>
+      <h1>Conservering van <span class="accent">staalconstructies</span></h1>
+      <p class="lead">Hoe je staal beschermt tegen roest. Binnen, buiten en in de spouw, corrosiviteitscategorieën, thermisch verzinken, verfsystemen en duplex, en wat je erover in het rekenrapport schrijft.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Inhoud">
+        <strong>Inhoud</strong>
+        <a href="#waarom">Waarom het ertoe doet</a>
+        <a href="#corrosie">Hoe staal roest</a>
+        <a href="#categorieen">Corrosiviteitscategorieën</a>
+        <a href="#plek">Binnen, buiten, spouw</a>
+        <a href="#systemen">Drie systemen</a>
+        <a href="#duurzaamheid">Hoe lang moet het mee</a>
+        <a href="#detaillering">Detaillering</a>
+        <a href="#exc">Uitvoeringsklasse</a>
+        <a href="#stappen">Stappenplan</a>
+        <a href="#voorbeeld">Voorbeeld</a>
+        <a href="#rapport">In het rapport</a>
+        <a href="#fouten">Veelgemaakte fouten</a>
+        <a href="#verder">Bronnen</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">Deze uitleg hoort bij de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>, les 5 over de uitgangspunten. Je kunt hem ook los lezen. De keuze van de staalsoort zelf staat op de pagina <a href="/wiki/materialen-in-de-constructie/">Materialen in de constructie</a>.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Waarom het ertoe doet</h2>
+          <p>Onbeschermd staal roest als het vochtig wordt. Roest is niet alleen lelijk. Het staal wordt dunner, en een dunner profiel draagt minder. Bovendien neemt roest meer ruimte in dan het staal waaruit het ontstaat. Een roestende ligger in metselwerk drukt het metselwerk daardoor kapot. Dat zie je bij oude woningen als scheuren en opgedrukte stenen boven ramen.</p>
+          <p>Jij rekent een ligger uit met de volle afmetingen van het profiel. Dat klopt alleen als het profiel die afmetingen houdt, de hele ontwerplevensduur lang. Daarom hoort de conservering bij de uitgangspunten van je berekening. Het is geen afwerking die je aan de schilder overlaat.</p>
+          <p>Er is nog een reden. Veel staal in woningen zit na de bouw <strong>weggewerkt</strong>: in de spouw, achter een plafond, in een wand. Daar kan niemand het inspecteren of overschilderen. De conservering van dat staal moet dus in één keer goed zijn, voor de hele levensduur van het gebouw.</p>
+        </section>
+
+        <section class="wk-section" id="corrosie">
+          <h2>Hoe staal roest</h2>
+          <p>Voor roest zijn twee dingen nodig: <strong>water en zuurstof</strong>. Lucht is er bijna altijd. Water dus niet altijd. Daarom roest staal in een droog, verwarmd huis nauwelijks, en buiten aan zee heel snel. Zout, zwaveldioxide uit vervuilde lucht en lang nat blijven maken het erger.</p>
+          <p>Het gaat dus niet om binnen of buiten, maar om <strong>hoe vaak en hoe lang het staal nat is</strong>. Een ligger in een droog woonhuis blijft droog. Een ligger in een onverwarmde schuur krijgt condens. Een ligger die tegen nat metselwerk ligt, is soms maandenlang vochtig, ook al zit hij binnen de gevel.</p>
+          <p>Er zijn twee manieren om staal te beschermen:</p>
+          <ul>
+            <li><strong>Afsluiten.</strong> Een verflaag houdt water en zuurstof weg van het staal. Dat werkt zolang de laag dicht blijft. Een kras of een dunne plek op een rand is een zwakke plek.</li>
+            <li><strong>Opofferen.</strong> Een zinklaag corrodeert zelf, heel langzaam, en beschermt zo het staal eronder. Ook bij een kleine beschadiging beschermt het zink rondom het staal nog. Het staal roest pas als het zink op is.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="categorieen">
+          <h2>Corrosiviteitscategorieën</h2>
+          <p>Hoe agressief een omgeving is, leg je vast met een <strong>corrosiviteitscategorie</strong> volgens NEN-EN-ISO 12944-2. De indeling is gebaseerd op hoeveel staal of zink er in het eerste jaar verdwijnt. In de praktijk kies je de categorie aan de hand van voorbeelden.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Categorie</th><th>Agressiviteit</th><th>Binnen, voorbeelden</th><th>Buiten, voorbeelden</th><th class="num">Zinkverlies 1e jaar [µm]</th></tr></thead>
+              <tbody>
+                <tr><td>C1</td><td>Zeer laag</td><td>Verwarmde gebouwen met schone lucht: woningen, kantoren, scholen.</td><td>Geen buitenvoorbeelden.</td><td class="num">≤ 0,1</td></tr>
+                <tr><td>C2</td><td>Laag</td><td>Onverwarmde ruimten met kans op condens: opslag, sporthal, kruipruimte, droge geventileerde spouw.</td><td>Weinig vervuilde lucht, vooral landelijk.</td><td class="num">0,1–0,7</td></tr>
+                <tr><td>C3</td><td>Matig</td><td>Ruimten met hoge luchtvochtigheid, zoals sommige productieruimten.</td><td>Stedelijke en industriële lucht, kust met weinig zout. Het gewone buitenklimaat in een groot deel van Nederland.</td><td class="num">0,7–2,1</td></tr>
+                <tr><td>C4</td><td>Hoog</td><td>Zwembaden, chemische bedrijven.</td><td>Industrie, kust met matig zout.</td><td class="num">2,1–4,2</td></tr>
+                <tr><td>C5</td><td>Zeer hoog</td><td>Ruimten met bijna altijd condens en veel vervuiling.</td><td>Industrie met hoge vochtigheid, kust met veel zout.</td><td class="num">4,2–8,4</td></tr>
+                <tr><td>CX</td><td>Extreem</td><td>Extreme industriële omstandigheden.</td><td>Offshore, extreme kust- en tropische omstandigheden.</td><td class="num">8,4–25</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Twee dingen vallen op. Ten eerste zit het grootste verschil niet tussen binnen en buiten, maar tussen droog en nat. Ten tweede gaat het hard: in C5 verdwijnt per jaar tot tachtig keer zoveel zink als in C1.</p>
+          <p>Kijk ook naar het <strong>microklimaat</strong>: de plek waar dit ene onderdeel zit. Een ligger in een droog gebouw (C1) die met één kant tegen een nat buitenblad ligt, zit plaatselijk in een veel zwaardere categorie. Een folder van Bouwen met Staal en partners over het ontwerpen voor conservering noemt staal in beregend buitenmetselwerk uitdrukkelijk als berucht voorbeeld. Het staat volgens die folder bloot aan categorie C4, en staal van de hoofddraagconstructie dat langdurig tegen nat metselwerk ligt, moet zelfs tegen C5 bestand zijn.</p>
+        </section>
+
+        <section class="wk-section" id="plek">
+          <h2>Binnen, buiten en in de spouw</h2>
+          <p>In de woningbouw komt staal grofweg op drie plekken voor. Voor elk van die plekken is een gewone keuze ontstaan. Het voorbeeldrapport van de cursus legt ze zo vast:</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 420" role="img" aria-labelledby="fig-spouw-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-spouw-t">Schematische doorsnede door een spouwmuur. Links buiten: een luifelligger, duplex of thermisch verzinkt. Midden in de spouw: een latei tegen het buitenblad, thermisch verzinkt. Rechts binnen: een ligger in de woning, verfsysteem.</title>
+              <defs>
+                <pattern id="p-steen" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#FCA5A5" fill-opacity="0.35"/><path d="M0,10 L16,10 M8,0 L8,10" stroke="#B91C1C" stroke-opacity="0.35" stroke-width="1"/></pattern>
+                <pattern id="p-iso" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#FEF9C3"/><path d="M0,10 Q5,0 10,10" fill="none" stroke="#CA8A04" stroke-opacity="0.5"/></pattern>
+                <marker id="m-rain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker>
+              </defs>
+              <rect x="0" y="0" width="250" height="300" fill="#EFF6FF"/>
+              <rect x="420" y="0" width="340" height="300" fill="#FFFBEB"/>
+              <text x="20" y="26" font-weight="700" fill="#1D4ED8">Buiten</text>
+              <text x="20" y="44" fill="#52525B">regen, wind, vaak C3</text>
+              <text x="440" y="26" font-weight="700" fill="#B45309">Binnen, verwarmd</text>
+              <text x="440" y="44" fill="#52525B">droog, C1</text>
+              <rect x="250" y="0" width="60" height="300" fill="url(#p-steen)" stroke="#36363E" stroke-width="1.5"/>
+              <text x="280" y="320" text-anchor="middle" fill="#36363E">buitenblad</text>
+              <rect x="310" y="0" width="30" height="300" fill="#FFFFFF" stroke="#A1A1AA" stroke-dasharray="4 3"/>
+              <text x="325" y="338" text-anchor="middle" fill="#36363E">spouw</text>
+              <rect x="340" y="0" width="40" height="300" fill="url(#p-iso)" stroke="#A1A1AA"/>
+              <text x="360" y="320" text-anchor="middle" fill="#36363E">isolatie</text>
+              <rect x="380" y="0" width="40" height="300" fill="#E7E5E4" stroke="#36363E" stroke-width="1.5"/>
+              <text x="400" y="338" text-anchor="middle" fill="#36363E">binnenblad</text>
+
+              <line x1="40" y1="70" x2="90" y2="110" stroke="#2563EB" stroke-width="2" marker-end="url(#m-rain)"/>
+              <line x1="80" y1="60" x2="130" y2="100" stroke="#2563EB" stroke-width="2" marker-end="url(#m-rain)"/>
+              <line x1="170" y1="70" x2="240" y2="126" stroke="#2563EB" stroke-width="2" marker-end="url(#m-rain)"/>
+
+              <rect x="90" y="190" width="120" height="16" fill="#71717A" stroke="#36363E"/>
+              <text x="20" y="230" font-weight="700" fill="#36363E">1. Buitenconstructie</text>
+              <text x="20" y="248" fill="#52525B">duplex of thermisch verzinkt</text>
+
+              <path d="M286,150 L286,166 L322,166" fill="none" stroke="#71717A" stroke-width="5"/>
+              <line x1="300" y1="140" x2="300" y2="166" stroke="#2563EB" stroke-width="2" stroke-dasharray="3 3"/>
+              <line x1="322" y1="168" x2="470" y2="300" stroke="#B45309" stroke-width="1"/>
+              <line x1="470" y1="300" x2="470" y2="352" stroke="#B45309" stroke-width="1"/>
+              <text x="478" y="362" font-weight="700" fill="#36363E">2. In de spouw, tegen het buitenblad</text>
+              <text x="478" y="380" fill="#52525B">thermisch verzinkt</text>
+
+              <rect x="520" y="140" width="14" height="80" fill="#71717A" stroke="#36363E"/>
+              <rect x="506" y="140" width="42" height="8" fill="#71717A" stroke="#36363E"/>
+              <rect x="506" y="212" width="42" height="8" fill="#71717A" stroke="#36363E"/>
+              <text x="570" y="174" font-weight="700" fill="#36363E">3. Staal binnen</text>
+              <text x="570" y="192" fill="#52525B">verfsysteem</text>
+
+              <text x="20" y="408" fill="#52525B" font-size="11">Schematisch. Het buitenblad is niet waterdicht: regenwater trekt erin en kan aan de spouwzijde uittreden.</text>
+            </svg>
+            <figcaption>De drie plekken in een spouwmuur en de gewone keuze voor elk ervan. Een latei die het buitenblad draagt, ligt tegen nat metselwerk, ook al zit hij binnen de gevel.</figcaption>
+          </figure>
+
+          <h3>1. Buiten: duplex of thermisch verzinkt</h3>
+          <p>Staal buiten, zoals een luifel, een balkon, een buitentrap of een kolom onder een overkapping, staat in de regen. In Nederland is dat meestal C3, aan de kust of bij industrie zwaarder. Thermisch verzinken is hier de basis. Het zink geeft lang bescherming zonder onderhoud en is goed bestand tegen beschadiging tijdens transport en montage. Wil de architect een kleur, of is de omgeving zwaar, dan komt er verf over het zink: een duplexsysteem.</p>
+
+          <h3>2. In de spouw: thermisch verzinkt</h3>
+          <p>Staal in de spouw is bijvoorbeeld een latei of een stalen hoeklijn die het buitenblad boven een kozijn draagt, of een ligger die met een onderplaat onder het buitenblad doorloopt. Dit staal is de lastigste groep, om drie redenen:</p>
+          <ul>
+            <li>Een buitenblad van metselwerk is <strong>niet waterdicht</strong>. Regen trekt erin en loopt aan de spouwkant naar beneden. Op de latei komt dat water samen.</li>
+            <li>Het staal ligt <strong>tegen nat metselwerk</strong> en droogt slecht op. Plaatselijk is het daar dus C4 of zwaarder, ook al is het gebouw binnen droog.</li>
+            <li>Het staal is <strong>niet meer te bereiken</strong>. Overschilderen kan niet zonder het metselwerk te slopen.</li>
+          </ul>
+          <p>Verf alleen is hier te kwetsbaar: één beschadiging bij het metselen en het roest daar onzichtbaar door. Thermisch verzinken is de gewone keuze. Een Belgische gids voor corrosiebescherming van Infosteel en partners noemt thermisch verzinken passend voor staal dat direct of via een niet-waterdichte tussenlaag tegen het buitenblad ligt. Is het staal echt los van het buitenblad, met een luchtspouw van minstens 40 mm of een waterdichte laag ertussen, dan mag je volgens die gids uitgaan van het binnenklimaat.</p>
+
+          <h3>3. Binnen: verfsysteem</h3>
+          <p>Staal in een verwarmde woning zit in C1. Daar roest staal zo langzaam dat het voor de sterkte nauwelijks uitmaakt. Toch krijgt het meestal een verfsysteem, en daar zijn goede redenen voor:</p>
+          <ul>
+            <li><strong>De bouwfase.</strong> Het staal wordt geplaatst als het gebouw nog open is. Het staat weken of maanden in regen en vocht. Onbehandeld staal ziet er dan bij oplevering verroest uit.</li>
+            <li><strong>Het uiterlijk.</strong> Zichtbaar staal wil je in een nette kleur.</li>
+            <li><strong>Afwerking en brand.</strong> Een brandwerende coating of een afwerklaag heeft een goede grondlaag nodig die daarbij past.</li>
+          </ul>
+          <p>Let op: "binnen" moet ook echt binnen zijn. Een onverwarmde garage, een kruipruimte of een ruimte met veel vocht, zoals een badkamer of een binnenzwembad, valt in een zwaardere categorie.</p>
+        </section>
+
+        <section class="wk-section" id="systemen">
+          <h2>Drie systemen</h2>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 260" role="img" aria-labelledby="fig-lagen-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-lagen-t">Opbouw van drie conserveringssystemen in doorsnede. Verfsysteem: gestraald staal met grondlaag, tussenlaag en aflak. Thermisch verzinkt: staal met zink-ijzerlagen en een buitenlaag van zink. Duplex: thermisch verzinkt staal met daarover een verfsysteem.</title>
+              <text x="125" y="26" text-anchor="middle" font-weight="700" fill="#36363E">Verfsysteem</text>
+              <text x="380" y="26" text-anchor="middle" font-weight="700" fill="#36363E">Thermisch verzinkt</text>
+              <text x="635" y="26" text-anchor="middle" font-weight="700" fill="#36363E">Duplex</text>
+
+              <rect x="40" y="150" width="170" height="70" fill="#A1A1AA" stroke="#36363E"/>
+              <text x="125" y="190" text-anchor="middle" fill="#FFFFFF" font-weight="600">staal, gestraald</text>
+              <rect x="40" y="132" width="170" height="18" fill="#F87171" stroke="#36363E"/>
+              <text x="218" y="145" fill="#52525B">grondlaag</text>
+              <rect x="40" y="114" width="170" height="18" fill="#FCA5A5" stroke="#36363E"/>
+              <text x="218" y="127" fill="#52525B">tussenlaag</text>
+              <rect x="40" y="96" width="170" height="18" fill="#D97706" stroke="#36363E"/>
+              <text x="218" y="109" fill="#52525B">aflak</text>
+              <text x="40" y="244" fill="#52525B">Sluit af. Kwetsbaar bij een kras.</text>
+
+              <rect x="295" y="150" width="170" height="70" fill="#A1A1AA" stroke="#36363E"/>
+              <text x="380" y="190" text-anchor="middle" fill="#FFFFFF" font-weight="600">staal</text>
+              <rect x="295" y="132" width="170" height="18" fill="#94A3B8" stroke="#36363E"/>
+              <text x="473" y="145" fill="#52525B">zink-ijzer</text>
+              <rect x="295" y="114" width="170" height="18" fill="#CBD5E1" stroke="#36363E"/>
+              <text x="473" y="127" fill="#52525B">zink</text>
+              <text x="295" y="244" fill="#52525B">Offert zichzelf op. Vast verbonden.</text>
+
+              <rect x="550" y="150" width="170" height="70" fill="#A1A1AA" stroke="#36363E"/>
+              <text x="635" y="190" text-anchor="middle" fill="#FFFFFF" font-weight="600">staal</text>
+              <rect x="550" y="132" width="170" height="18" fill="#94A3B8" stroke="#36363E"/>
+              <rect x="550" y="114" width="170" height="18" fill="#CBD5E1" stroke="#36363E"/>
+              <text x="728" y="127" fill="#52525B">zink</text>
+              <rect x="550" y="96" width="170" height="18" fill="#F87171" stroke="#36363E"/>
+              <rect x="550" y="78" width="170" height="18" fill="#D97706" stroke="#36363E"/>
+              <text x="728" y="91" fill="#52525B">verf</text>
+              <text x="550" y="244" fill="#52525B">Zink en verf beschermen elkaar.</text>
+            </svg>
+            <figcaption>Schematische opbouw van de drie systemen. Laagdikten niet op schaal: een zinklaag op een profiel is meestal minder dan een tiende millimeter dik, een verfsysteem enkele tienden van een millimeter of minder.</figcaption>
+          </figure>
+
+          <h3>Verfsysteem</h3>
+          <p>Een verfsysteem bestaat uit een of meer lagen: een grondlaag die goed hecht en roest remt, soms een tussenlaag voor de dikte, en een aflak voor de kleur en de weerbestendigheid. Hoe goed het werkt, hangt sterk af van de <strong>voorbehandeling</strong>. Het staal wordt meestal gestraald tot de reinheid Sa 2½ volgens NEN-EN-ISO 8501-1: vrijwel alle walshuid, roest en vuil is weg. Verf op roestig of vettig staal laat snel los.</p>
+          <p>De norm NEN-EN-ISO 12944-5 geeft voorbeelden van verfsystemen per corrosiviteitscategorie en duurzaamheid. Als constructeur kies je niet het product. Je legt de categorie en de gewenste duurzaamheid vast. De staalbouwer of de conserveerder stelt het systeem daarop samen.</p>
+
+          <h3>Thermisch verzinken</h3>
+          <p>Bij thermisch verzinken (ook wel vuurverzinken of dompelverzinken) wordt het hele onderdeel na het lassen en boren ondergedompeld in een bad met vloeibaar zink van ongeveer 450 °C. Het zink reageert met het staal. Er ontstaan lagen van zink en ijzer met een laag zuiver zink erop, vast verbonden met het staal. De norm is NEN-EN-ISO 1461.</p>
+          <p>De laagdikte hangt af van de dikte van het staal. Voor staal dikker dan 6 mm vraagt de norm gemiddeld minstens 85 µm zink. Dunnere delen krijgen een dunnere laag. Voordelen:</p>
+          <ul>
+            <li>Het hele onderdeel is bedekt, ook de binnenkant van kokers en de hoeken die je met een kwast slecht bereikt.</li>
+            <li>De laag is hard en bestand tegen stoten bij transport en montage.</li>
+            <li>Bij een kleine beschadiging beschermt het zink rondom het staal nog.</li>
+          </ul>
+          <p>Maar er zijn ook beperkingen:</p>
+          <ul>
+            <li><strong>Het bad heeft een maximale maat.</strong> Een heel lange ligger of een groot frame past niet altijd. Vraag het na bij lange onderdelen.</li>
+            <li><strong>Vervorming.</strong> Door de hitte kunnen dunne platen en ongelijk gelaste onderdelen kromtrekken.</li>
+            <li><strong>Gaten.</strong> Kokers en gesloten ruimten hebben ontluchtings- en uitloopgaten nodig. Zonder gaten kan het zink er niet in, en ingesloten lucht of vocht kan bij die temperatuur gevaarlijk uitzetten.</li>
+            <li><strong>Na het verzinken niet meer lassen.</strong> Lassen verbrandt het zink. Wat toch op de bouw gelast wordt, moet je goed nabehandelen.</li>
+            <li><strong>De staalsamenstelling.</strong> Sommige staalsoorten geven een dikke, brosse of grauwe zinklaag. Voor het uiterlijk en de hechting van verf maakt dat uit.</li>
+          </ul>
+
+          <h3>Duplex</h3>
+          <p>Een duplexsysteem is thermisch verzinken met daarover een verfsysteem. De twee helpen elkaar. De verf beschermt het zink, zodat het zink veel langzamer opraakt. Het zink voorkomt dat roest onder de verf doorkruipt bij een beschadiging. Een duplexsysteem gaat daardoor langer mee dan zink en verf elk apart bij elkaar opgeteld.</p>
+          <p>Verf hecht niet zomaar op zink. De zinklaag moet worden voorbehandeld, bijvoorbeeld licht aangestraald of chemisch behandeld, en er moet een verf op komen die voor zink geschikt is. Voor natte verf op verzinkt staal is er in Nederland NEN 5254, voor poedercoating op verzinkt staal NEN-EN 15773.</p>
+          <p>Je kiest duplex als het staal buiten staat en de architect een kleur wil, als de omgeving zwaar is, zoals aan de kust, of als onderhoud lastig en duur is.</p>
+        </section>
+
+        <section class="wk-section" id="duurzaamheid">
+          <h2>Hoe lang moet het meegaan?</h2>
+          <p>NEN-EN-ISO 12944-1 kent vier duurzaamheidsklassen voor een verfsysteem. De klasse zegt hoe lang het duurt voor het eerste grote onderhoud nodig is. Het is geen garantietermijn.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Duurzaamheid</th><th>Tot het eerste grote onderhoud</th></tr></thead>
+              <tbody>
+                <tr><td>L (laag)</td><td>tot 7 jaar</td></tr>
+                <tr><td>M (gemiddeld)</td><td>7 tot 15 jaar</td></tr>
+                <tr><td>H (hoog)</td><td>15 tot 25 jaar</td></tr>
+                <tr><td>VH (zeer hoog)</td><td>meer dan 25 jaar</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Let op het verschil met de <strong>ontwerplevensduur</strong> van het gebouw. Een woning ontwerp je voor 50 jaar. Een verfsysteem dat buiten na 15 jaar onderhoud nodig heeft, is prima, als iemand dat onderhoud kan en zal doen. Voor staal dat je niet meer kunt bereiken, zoals in de spouw, moet de bescherming de hele ontwerplevensduur volhouden.</p>
+          <p>Bij thermisch verzinken kun je een grove schatting maken met het zinkverlies uit de tabel van de categorieën. Neem 85 µm zink:</p>
+          <ul>
+            <li>In C2 (0,1 tot 0,7 µm per jaar) is dat ruim honderd jaar.</li>
+            <li>In C3 (0,7 tot 2,1 µm per jaar) is dat ongeveer 40 jaar of meer.</li>
+            <li>In C4 (2,1 tot 4,2 µm per jaar) is dat ongeveer 20 tot 40 jaar.</li>
+            <li>In C5 (4,2 tot 8,4 µm per jaar) is dat ongeveer 10 tot 20 jaar.</li>
+          </ul>
+          <p>Dit is een ruwe schatting met de waarden voor het eerste jaar. Na het eerste jaar gaat het meestal langzamer. Maar het laat goed zien waarom de plek zo belangrijk is. In een droge, geventileerde spouw houdt verzinkt staal het ruim. Tegen permanent nat metselwerk kan zelfs een zinklaag het niet 50 jaar volhouden. Dan moet je ook de detaillering verbeteren.</p>
+        </section>
+
+        <section class="wk-section" id="detaillering">
+          <h2>Detaillering: de beste conservering begint op de tekening</h2>
+          <p>Corrosie begint bijna altijd bij verbindingen, randen en plekken waar water blijft staan. Met een goede detaillering voorkom je veel. De belangrijkste regels:</p>
+          <ul>
+            <li><strong>Laat water weglopen.</strong> Geen bakjes waar regen in blijft staan. Zet zo nodig een gat in een schot of kies een profiel dat open naar beneden ligt.</li>
+            <li><strong>Houd staal los van nat metselwerk.</strong> De folder van Bouwen met Staal en partners raadt aan om staal zo mogelijk 40 mm vrij te houden van nat metselwerk en ander capillair materiaal. Een droge, geventileerde spouw vergelijkt die folder met C2.</li>
+            <li><strong>Leid water de spouw uit.</strong> Boven een latei hoort een waterkerende laag met open stootvoegen eronder, zodat water dat in de spouw loopt naar buiten gaat en niet op het staal blijft staan.</li>
+            <li><strong>Vermijd smalle kieren.</strong> Twee platen die tegen elkaar liggen zonder doorgaande las, houden vocht vast. Las de naad dicht of houd hem ruim genoeg om te conserveren.</li>
+            <li><strong>Rond bewerkte randen af.</strong> Op een scherpe gezaagde of gebrande rand blijft verf dun. De folder noemt een straal van ongeveer 2 mm.</li>
+            <li><strong>Gebruik verbindingsmiddelen die bij het systeem passen.</strong> Op verzinkt staal horen thermisch verzinkte bouten, moeren en ringen.</li>
+            <li><strong>Ontwerp voor verzinken.</strong> Ontluchtings- en uitloopgaten in kokers en gesloten ruimten, en onderdelen die in het bad passen.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="exc">
+          <h2>Uitvoeringsklasse, in het kort</h2>
+          <p>De uitvoering van staalconstructies is geregeld in NEN-EN 1090-2. Daarin staat de <strong>uitvoeringsklasse</strong>, EXC1 tot en met EXC4. Die bepaalt hoe streng de staalbouwer werkt en controleert. Als er niets is voorgeschreven, geldt volgens die norm EXC2. Voor een woning is dat de gewone klasse.</p>
+          <p>NEN-EN 1090-2 gaat ook over de voorbereiding van het staal voor de conservering, zoals het bijwerken van lassen en randen. De conservering zelf legt je vast met de categorieën en systemen op deze pagina. Noem de uitvoeringsklasse in de uitgangspunten bij het constructiestaal. Zie ook <a href="/wiki/materialen-in-de-constructie/">Materialen in de constructie</a>.</p>
+        </section>
+
+        <section class="wk-section" id="stappen">
+          <h2>Hoe je de conservering kiest: stappen</h2>
+          <ol>
+            <li><strong>Maak een lijst van alle nieuwe staalonderdelen</strong> en zet bij elk waar het zit: binnen, buiten, in de spouw, in de grond, tegen metselwerk.</li>
+            <li><strong>Bepaal per plek de corrosiviteitscategorie.</strong> Begin bij het klimaat van het gebouw en de omgeving, en kijk dan naar het microklimaat van het onderdeel. Nat metselwerk, condens of zout maken het zwaarder.</li>
+            <li><strong>Bepaal of het onderdeel bereikbaar blijft.</strong> Wat je niet kunt inspecteren, moet de hele ontwerplevensduur mee.</li>
+            <li><strong>Kies het systeem.</strong> Binnen, droog en bereikbaar: verfsysteem. In de spouw of tegen metselwerk: thermisch verzinkt. Buiten: thermisch verzinkt, of duplex als er een kleur nodig is of de omgeving zwaar is.</li>
+            <li><strong>Controleer de detaillering.</strong> Kan water weg? Ligt het staal tegen nat metselwerk? Past het onderdeel in het zinkbad? Zitten er gaten in kokers?</li>
+            <li><strong>Leg het vast</strong> in het rapport en op de tekening, per plek. Bijzondere onderdelen benoem je apart.</li>
+            <li><strong>Bestaand staal</strong> valt hier niet onder. Beoordeel dat apart: is het aangetast, en moet het worden behandeld of vervangen?</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Uitgewerkt voorbeeld: de ligger boven de opening</h2>
+          <p>In het voorbeeldproject van de cursus krijgt een tussenwoning uit 1994 een aanbouw van één bouwlaag aan de achterkant. De opening in de achtergevel wordt verbreed. Boven de nieuwe opening komt een stalen ligger <code>HEA 220</code> in S235JR. Die draagt het metselwerk erboven en de dakbalken van de aanbouw.</p>
+          <p>De achtergevel is een spouwmuur. Na de verbouw zit het deel onder het dak van de aanbouw binnen. Maar boven het dak van de aanbouw loopt het buitenblad gewoon door als gevel, in de regen. Water dat daar in het metselwerk trekt, loopt in de spouw naar beneden, naar de ligger.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 360" role="img" aria-labelledby="fig-hea-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-hea-t">Verticale doorsnede door de achtergevel met de nieuwe ligger HEA 220 boven de opening. Het buitenblad boven het dak van de aanbouw staat in de regen. Water loopt door de spouw naar de ligger. Een waterkering boven de ligger met open stootvoegen voert het water af. De ligger is thermisch verzinkt.</title>
+              <defs>
+                <pattern id="p-steen2" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#FCA5A5" fill-opacity="0.35"/><path d="M0,10 L16,10 M8,0 L8,10" stroke="#B91C1C" stroke-opacity="0.35" stroke-width="1"/></pattern>
+                <marker id="m-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker>
+              </defs>
+              <rect x="0" y="0" width="300" height="120" fill="#EFF6FF"/>
+              <text x="20" y="26" font-weight="700" fill="#1D4ED8">Buiten, boven het dak</text>
+              <text x="20" y="44" fill="#52525B">buitenblad in de regen</text>
+              <rect x="0" y="140" width="300" height="200" fill="#FFFBEB"/>
+              <text x="20" y="300" font-weight="700" fill="#B45309">Binnen: de aanbouw</text>
+              <rect x="0" y="120" width="300" height="20" fill="#E7E5E4" stroke="#36363E"/>
+              <text x="20" y="134" fill="#36363E" font-size="11">dak van de aanbouw</text>
+              <rect x="300" y="0" width="60" height="190" fill="url(#p-steen2)" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="360" y="0" width="50" height="190" fill="#FFFFFF" stroke="#A1A1AA" stroke-dasharray="4 3"/>
+              <rect x="410" y="0" width="60" height="190" fill="#E7E5E4" stroke="#36363E" stroke-width="1.5"/>
+              <text x="440" y="96" text-anchor="middle" fill="#36363E" transform="rotate(-90 440 96)">binnenblad</text>
+              <text x="330" y="96" text-anchor="middle" fill="#36363E" transform="rotate(-90 330 96)">buitenblad</text>
+              <line x1="385" y1="20" x2="385" y2="176" stroke="#2563EB" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#m-w)"/>
+              <path d="M410,182 L372,182 L330,196" fill="none" stroke="#1D4ED8" stroke-width="3"/>
+              <rect x="300" y="190" width="170" height="10" fill="#71717A" stroke="#36363E"/>
+              <rect x="380" y="200" width="10" height="56" fill="#71717A" stroke="#36363E"/>
+              <rect x="350" y="256" width="120" height="10" fill="#71717A" stroke="#36363E"/>
+              <text x="300" y="300" fill="#36363E" font-weight="700">opening, breder gemaakt</text>
+              <text x="536" y="320" fill="#52525B">rechts: de bestaande woning</text>
+              <line x1="470" y1="228" x2="530" y2="228" stroke="#B45309"/>
+              <text x="536" y="222" font-weight="700" fill="#36363E">HEA 220 S235JR, met plaat</text>
+              <text x="536" y="238" font-weight="700" fill="#36363E">onder het buitenblad:</text>
+              <text x="536" y="254" font-weight="700" fill="#B45309">thermisch verzinkt</text>
+              <line x1="410" y1="182" x2="530" y2="160" stroke="#B45309"/>
+              <text x="536" y="150" fill="#36363E">waterkering boven de ligger,</text>
+              <text x="536" y="166" fill="#36363E">open stootvoegen eronder</text>
+              <line x1="385" y1="60" x2="530" y2="60" stroke="#B45309"/>
+              <text x="536" y="56" fill="#36363E">water uit het buitenblad</text>
+              <text x="536" y="72" fill="#36363E">loopt door de spouw omlaag</text>
+            </svg>
+            <figcaption>Schematische doorsnede. De ligger is hier getekend met een plaat die onder het buitenblad doorloopt. Of het buitenblad op de ligger of op een aparte latei rust, volgt uit het ontwerp; de conservering redeneer je op dezelfde manier.</figcaption>
+          </figure>
+          <p>We lopen de stappen langs.</p>
+          <ol>
+            <li><strong>Waar zit het staal?</strong> In de gevel, deels in de spouw. Het buitenblad ligt op de ligger, of op een plaat die eraan vast zit. De onderkant van de ligger is zichtbaar in de aanbouw.</li>
+            <li><strong>Welke categorie?</strong> De aanbouw zelf is verwarmd en droog: C1. Maar het deel tegen het buitenblad krijgt water uit het metselwerk boven het dak. Plaatselijk is dat C4, of zwaarder als het lang nat blijft.</li>
+            <li><strong>Bereikbaar?</strong> Nee. De ligger zit ingemetseld. Hij moet de ontwerplevensduur van 50 jaar halen zonder onderhoud.</li>
+            <li><strong>Systeem:</strong> <strong>thermisch verzinkt</strong>, volgens NEN-EN-ISO 1461. De flens van een <code>HEA 220</code> is 11 mm en het lijf 7 mm, dus beide dikker dan 6 mm: gemiddeld minstens 85 µm zink.</li>
+            <li><strong>Detaillering:</strong> 85 µm zink haalt tegen permanent nat metselwerk geen 50 jaar. Daarom moet het water weg. Boven de ligger komt een waterkering die het water via open stootvoegen naar buiten leidt. Zo blijft de ligger grotendeels droog. Waar het kan, houd je ruimte tussen het staal en het natte metselwerk.</li>
+            <li><strong>Afwerking binnen:</strong> wil de opdrachtgever de onderkant van de ligger in een kleur, dan komt er in de aanbouw verf over het zink. Dat is dan een duplexsysteem, met een voorbehandeling van het zink. Anders wordt de ligger weggewerkt achter de afwerking.</li>
+          </ol>
+          <p>De stalen oplegplaten op de penanten zitten ook in de gevel en krijgen dezelfde behandeling. Zet ook de bouten en ankers erbij: thermisch verzinkt, of roestvast staal.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>Wat schrijf je in het rapport?</h2>
+          <p>In de uitgangspunten komt een korte paragraaf over de conservering, naast de materialen. Leg de keuze vast per plek, niet per profiel. Zet erbij dat het om nieuwe onderdelen gaat, en noem bijzondere onderdelen apart. Bij een groter project zet je ook de corrosiviteitscategorie en de duurzaamheid erbij, zodat de conserveerder een systeem kan samenstellen.</p>
+          <div class="wk-box">
+            <h4>Voorbeeldtekst</h4>
+            <p class="wk-quote">4.4 Conservering staalconstructie<br>
+            Buitenconstructies: duplex of thermisch verzinkt.<br>
+            Constructies in de spouw: thermisch verzinkt.<br>
+            Staal binnen: verfsysteem.<br>
+            Thermisch verzinken volgens NEN-EN-ISO 1461. Verbindingsmiddelen in verzinkte constructies zijn thermisch verzinkt.<br>
+            De ligger HEA 220 boven de opening in de achtergevel ligt deels in de spouw en wordt thermisch verzinkt.<br>
+            Conservering wordt toegepast op nieuw te plaatsen constructieonderdelen.</p>
+          </div>
+          <p>Waarom elke regel:</p>
+          <ul>
+            <li><strong>Buiten duplex of thermisch verzinkt</strong>: het staal staat in de regen. Zink geeft een lange bescherming zonder onderhoud. De keuze voor duplex laat ruimte voor een kleur of een zwaardere omgeving.</li>
+            <li><strong>Spouw thermisch verzinkt</strong>: nat metselwerk en niet bereikbaar. Verf alleen is te kwetsbaar.</li>
+            <li><strong>Binnen verfsysteem</strong>: geen sterkteprobleem, wel bescherming tijdens de bouw en een nette afwerking.</li>
+            <li><strong>Nieuwe onderdelen</strong>: zo is duidelijk dat bestaand staal niet automatisch wordt behandeld, en apart beoordeeld moet worden.</li>
+          </ul>
+          <p>Zet de conservering ook op de <strong>tekening</strong>, bij de staalonderdelen of in de algemene notities, en geef bij verzinkte kokers de ontluchtingsgaten aan.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Veelgemaakte fouten</h2>
+          <ul>
+            <li><strong>Staal in de spouw als "binnen" behandelen.</strong> Het gebouw is droog, maar het buitenblad niet.</li>
+            <li><strong>Alleen een grondlaag op een latei.</strong> Eén beschadiging bij het metselen en het roest onzichtbaar door.</li>
+            <li><strong>Verzinken voorschrijven en daarna op de bouw laten lassen.</strong> Het zink verbrandt rond de las. Ontwerp de verbindingen zo dat er op de bouw geboute verbindingen komen.</li>
+            <li><strong>Gesloten kokers zonder gaten laten verzinken.</strong> Het zink komt niet binnen, en ingesloten lucht of vocht kan bij die temperatuur gevaarlijk uitzetten.</li>
+            <li><strong>Verf op verzinkt staal zonder voorbehandeling.</strong> De verf bladdert binnen een paar jaar af.</li>
+            <li><strong>Gewone bouten in een verzinkte constructie.</strong> De bout roest als eerste door, en juist de verbinding is het zwakke punt.</li>
+            <li><strong>De corrosiviteitscategorie van het gebouw nemen en niet van het onderdeel.</strong> Condens, nat metselwerk of een onverwarmde ruimte maken het plaatselijk zwaarder.</li>
+            <li><strong>Te lange onderdelen.</strong> Een ligger die niet in het zinkbad past, moet worden gedeeld of anders worden beschermd. Vraag het vooraf na.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section wk-next" id="verder">
+          <h2>Bronnen en verder lezen</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN-ISO 12944, deel 1 (duurzaamheid), deel 2 (corrosiviteitscategorieën), deel 3 (ontwerp en detaillering) en deel 5 (verfsystemen).</li>
+            <li>NEN-EN-ISO 9223: corrosiviteit van de atmosfeer, met het materiaalverlies per categorie.</li>
+            <li>NEN-EN-ISO 1461: thermisch verzinken van staal.</li>
+            <li>NEN 5254 en NEN-EN 15773: verf en poedercoating op thermisch verzinkt staal (duplexsystemen).</li>
+            <li>NEN-EN-ISO 8501-1: reinheid van staal voor het aanbrengen van verf.</li>
+            <li>NEN-EN 1090-2: uitvoering van staalconstructies, uitvoeringsklassen.</li>
+            <li><a href="https://open.rijkswaterstaat.nl/@118661/ontwerpspecificatie-staalconstructie">Ontwerpspecificatie staalconstructie: conservering en onderhoud als uitgangspunt voor ontwerp</a> (PSIBouw, uitgave Bouwen met Staal, 2008). Bron voor staal in beregend metselwerk, de 40 mm vrije ruimte en de geventileerde spouw als C2.</li>
+            <li><a href="https://www.infoacier.be/images/publicaties/gids-voor-bescherming-van-staal-tegen-corrosie-extract.pdf">Gids voor bescherming van staal tegen corrosie, binnen- en buitenconstructies</a> (Infosteel en partners, 2012). Bron voor staal in de spouw tegen een niet-waterdicht buitenblad.</li>
+            <li><a href="https://open.rijkswaterstaat.nl/@188161/handreiking-duurzaamheid">Handreiking Duurzaamheid Staalconservering</a> (Rijkswaterstaat): verfsystemen, metallische lagen en duplex vergeleken.</li>
+            <li><a href="/wiki/materialen-in-de-constructie/">Materialen in de constructie</a> en de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>.</li>
+          </ul>
+          <p class="wk-disclaimer">Deze pagina is een uitleg in eigen woorden. De normen zelf zijn leidend. Controleer de geldende versie voordat je een waarde in een rapport gebruikt, en laat het conserveringssysteem samenstellen door een deskundige conserveerder of de staalbouwer.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

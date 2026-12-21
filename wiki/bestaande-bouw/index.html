@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Een bestaand bouwwerk beoordelen — OpenAEC Wiki</title>
+  <meta name="description" content="Hoe je een bestaand gebouw constructief beoordeelt bij verbouw, uitbreiding of functiewijziging: NEN 8700 en het verbouw- en afkeurniveau, de Bbl-regels, het bouwjaar in de BAG, archiefonderzoek, de opname en wat je in het rapport schrijft.">
+  <link rel="canonical" href="https://open-aec.com/wiki/bestaande-bouw/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/bestaande-bouw/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/bestaande-bouw/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/bestaande-bouw/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Een bestaand bouwwerk beoordelen — OpenAEC Wiki">
+  <meta property="og:description" content="Hoe je een bestaand gebouw constructief beoordeelt bij verbouw, uitbreiding of functiewijziging: NEN 8700 en het verbouw- en afkeurniveau, de Bbl-regels, het bouwjaar in de BAG, archiefonderzoek, de opname en wat je in het rapport schrijft.">
+  <meta property="og:url" content="https://open-aec.com/wiki/bestaande-bouw/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Een bestaand bouwwerk beoordelen — OpenAEC Wiki">
+  <meta name="twitter:description" content="Hoe je een bestaand gebouw constructief beoordeelt bij verbouw, uitbreiding of functiewijziging: NEN 8700 en het verbouw- en afkeurniveau, de Bbl-regels, het bouwjaar in de BAG, archiefonderzoek, de opname en wat je in het rapport schrijft.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/wiki/bestaande-bouw/#webpage",
+        "url": "https://open-aec.com/wiki/bestaande-bouw/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/wiki/bestaande-bouw/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/wiki/bestaande-bouw/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Een bestaand bouwwerk beoordelen",
+            "item": "https://open-aec.com/wiki/bestaande-bouw/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/wiki/bestaande-bouw/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/wiki/bestaande-bouw/" hreflang="en">EN</a>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · bestaande bouw</p>
+      <h1>Een bestaand bouwwerk <span class="accent">beoordelen</span></h1>
+      <p class="lead">Je verbouwt, breidt uit of geeft een gebouw een andere functie. Wat mag het bestaande gebouw, hoe kom je aan de gegevens, en wat schrijf je in je rapport? Over NEN 8700, het Bbl, archiefonderzoek en de opname.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Inhoud">
+        <strong>Inhoud</strong>
+        <a href="#waarom">Waarom dit ertoe doet</a>
+        <a href="#wanneer">Wanneer is het bestaande bouw</a>
+        <a href="#bbl">De regels in het Bbl</a>
+        <a href="#niveaus">NEN 8700 en de drie niveaus</a>
+        <a href="#bouwjaar">Het bouwjaar vinden</a>
+        <a href="#archief">Archiefonderzoek</a>
+        <a href="#geen-info">Als er niets is</a>
+        <a href="#staat">De staat beoordelen</a>
+        <a href="#stappen">Stappenplan</a>
+        <a href="#voorbeeld">Uitgewerkt voorbeeld</a>
+        <a href="#rapport">In het rapport</a>
+        <a href="#fouten">Veelgemaakte fouten</a>
+        <a href="#onzeker">Wat niet zeker is</a>
+        <a href="#bronnen">Bronnen</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">Deze uitleg hoort bij de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>, bij het onderdeel ‘Bestaande situatie’. Je kunt hem ook los lezen. Lees hem samen met <a href="/wiki/historische-normen/">historische constructienormen</a>: daar zoek je op met welke norm het gebouw waarschijnlijk is ontworpen.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Waarom dit ertoe doet</h2>
+          <p>Bij nieuwbouw ontwerp je alles zelf. Bij een bestaand gebouw werk je met iets dat er al staat, vaak tientallen jaren. Je weet niet precies hoe het gemaakt is, welk materiaal erin zit en in welke staat het is. Toch moet je kunnen zeggen of het de nieuwe situatie aankan.</p>
+          <p>Twee dingen maken bestaande bouw anders:</p>
+          <ul>
+            <li><strong>Er gelden andere eisen.</strong> Een bestaand gebouw hoeft niet altijd aan het nieuwbouwniveau te voldoen. De wet en NEN 8700 geven lagere, maar wel begrensde niveaus.</li>
+            <li><strong>Je informatie is onzeker.</strong> Afmetingen, materialen en de staat moet je achterhalen. Wat je niet weet, moet je aannemen of laten onderzoeken. Dat schrijf je allemaal op.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="wanneer">
+          <h2>Wanneer werk je aan bestaande bouw?</h2>
+          <p>Bijna elke ingreep in een bestaand gebouw raakt de constructie. Voorbeelden:</p>
+          <ul>
+            <li><strong>Verbouw</strong>: een muur eruit, een grotere opening in een gevel, een nieuw trapgat.</li>
+            <li><strong>Uitbreiding</strong>: een aanbouw, een dakopbouw of een extra verdieping (optoppen).</li>
+            <li><strong>Functiewijziging</strong>: een kantoor wordt woningen, een kerk wordt een bibliotheek, een zolder wordt een slaapkamer.</li>
+            <li><strong>Zwaarder gebruik</strong>: een archief, een zwembad op een dak, installaties op een bestaande vloer.</li>
+            <li><strong>Twijfel aan de veiligheid</strong>: scheuren, een gemeente die vraagt om een beoordeling, of een periodieke controle.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bbl">
+          <h2>De regels in het Bbl, kort</h2>
+          <p>Sinds 1 januari 2024 staan de bouwtechnische regels in het <strong>Besluit bouwwerken leefomgeving (Bbl)</strong>. Het Bbl heeft drie hoofdstukken die hier belangrijk zijn:</p>
+          <ul>
+            <li><strong>Hoofdstuk 3, bestaande bouwwerken.</strong> Het minimum voor elk gebouw dat er staat. De eigenaar moet ervoor zorgen dat het gebouw daar niet onder zakt. Voor de constructie is dat paragraaf 3.2.1.</li>
+            <li><strong>Hoofdstuk 4, nieuwbouw.</strong> De eisen voor een nieuw gebouw. Voor de constructie verwijzen de artikelen 4.12 tot en met 4.14 naar de Eurocodes.</li>
+            <li><strong>Hoofdstuk 5, verbouw en functiewijziging.</strong> Wat geldt als je iets verandert.</li>
+          </ul>
+          <h3>Rechtens verkregen niveau</h3>
+          <p>De hoofdregel bij verbouw (artikel 5.4) is het <strong>rechtens verkregen niveau</strong>: na de verbouw mag de kwaliteit niet slechter zijn dan de rechtmatige kwaliteit van vóór de verbouw. Hoger hoeft niet. Dit niveau ligt altijd tussen twee grenzen (artikel 5.5): het niveau voor bestaande bouw als ondergrens en het nieuwbouwniveau als bovengrens.</p>
+          <h3>Voor de constructie: het verbouwniveau van NEN 8700</h3>
+          <p>Voor de draagconstructie maakt het Bbl een uitzondering. Volgens artikel 5.9 lid 1 gelden bij verbouw de nieuwbouwartikelen 4.12 tot en met 4.14, maar met het <strong>verbouwniveau uit NEN 8700</strong> in plaats van het nieuwbouwniveau. Wat je nieuw maakt of verandert, toets je dus minimaal op verbouwniveau.</p>
+          <h3>Wat je niet verandert</h3>
+          <p>De verbouwregels gelden alleen voor wat je fysiek verandert (artikel 5.4 lid 4). Het ministerie geeft als voorbeeld een extra bouwlaag op een woongebouw. Het bestaande gebouw eronder wordt zwaarder belast, maar zelf niet veranderd. Het moet dan voldoen aan paragraaf 3.2.1, het niveau voor bestaande bouw, <strong>met</strong> de extra belasting van de opbouw erbij. De opbouw zelf valt onder artikel 5.9: verbouwniveau van NEN 8700.</p>
+          <h3>Andere gevallen</h3>
+          <ul>
+            <li><strong>Alles vernieuwen tot op de fundering</strong> geldt als nieuwbouw (artikel 4.1 lid 1).</li>
+            <li><strong>Functiewijziging zonder verbouw</strong>: het gebouw moet voldoen aan de regels voor bestaande bouw die horen bij de nieuwe functie (artikel 5.7 lid 1). Verbouw je daarnaast, dan gelden voor die ingreep de verbouwregels.</li>
+            <li><strong>Periodieke beoordeling</strong>: voor sommige gebouwen waar veel mensen komen, moet de constructie regelmatig worden beoordeeld (artikel 3.6a Bbl met de Omgevingsregeling). Voor een gewone woning speelt dat niet.</li>
+          </ul>
+          <div class="wk-box">
+            <h4>Advies</h4>
+            <p>Het verbouwniveau is een ondergrens, geen doel. Een artikel in Cement raadt aan om bij verbouw uit te gaan van het nieuwbouwniveau als dat redelijk kan, en pas naar het verbouwniveau te gaan als nieuwbouwniveau onevenredig duur wordt. Nieuwe onderdelen, zoals een stalen ligger, reken je in de praktijk gewoon volgens de Eurocodes.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="niveaus">
+          <h2>NEN 8700 en de drie niveaus</h2>
+          <p><strong>NEN 8700</strong> heet voluit ‘Beoordeling van de constructieve veiligheid van een bestaand bouwwerk bij verbouw en afkeuren – Grondslagen’. Hij is uit 2011 en kreeg in 2020 een wijzigingsblad (A1). Je gebruikt hem altijd samen met de Eurocodes. De belastingen staan in <strong>NEN 8701</strong>, die op NEN-EN 1991 aansluit.</p>
+          <p>NEN 8700 werkt met drie veiligheidsniveaus:</p>
+          <ul>
+            <li><strong>Nieuwbouwniveau</strong>: het niveau van de Eurocodes.</li>
+            <li><strong>Verbouwniveau</strong>: iets lager. Het minimum voor wat je bij een verbouwing maakt of verandert. Je rekent met een restlevensduur van ten minste 15 jaar.</li>
+            <li><strong>Afkeurniveau</strong>: het wettelijke minimum voor een bestaand gebouw. Zakt een gebouw daaronder, dan kan de gemeente ingrijpen. Hier hoort een restlevensduur van minimaal 1 jaar bij. Gebruik dit niveau niet om op te ontwerpen; het is bedoeld om te beslissen of een gebouw nog veilig genoeg is.</li>
+          </ul>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 270" role="img" aria-labelledby="fig-niveau-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-niveau-t">Staafdiagram van de betrouwbaarheidsindex bèta voor gevolgklasse 1. Nieuwbouw 3,3, verbouw 2,8, afkeur 1,8. Hoe hoger de staaf, hoe kleiner de kans op bezwijken.</title>
+              <line x1="80" y1="220" x2="720" y2="220" stroke="#36363E" stroke-width="1.5"/>
+              <line x1="80" y1="30" x2="80" y2="220" stroke="#36363E" stroke-width="1.5"/>
+              <g fill="#52525B" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">
+                <text x="72" y="224">0</text><text x="72" y="174">1</text><text x="72" y="124">2</text><text x="72" y="74">3</text>
+              </g>
+              <g stroke="#E4E4E7"><line x1="80" y1="170" x2="720" y2="170"/><line x1="80" y1="120" x2="720" y2="120"/><line x1="80" y1="70" x2="720" y2="70"/></g>
+              <text x="24" y="130" fill="#52525B" font-size="11" transform="rotate(-90 24 130)" text-anchor="middle">bèta</text>
+              <rect x="130" y="55" width="140" height="165" fill="#36363E"/>
+              <rect x="310" y="80" width="140" height="140" fill="#D97706"/>
+              <rect x="490" y="130" width="140" height="90" fill="#DC2626"/>
+              <g text-anchor="middle" font-weight="700">
+                <text x="200" y="47" fill="#36363E">3,3</text><text x="380" y="72" fill="#B45309">2,8</text><text x="560" y="122" fill="#B91C1C">1,8</text>
+              </g>
+              <g text-anchor="middle" fill="#36363E" font-weight="600">
+                <text x="200" y="240">Nieuwbouw</text><text x="380" y="240">Verbouw</text><text x="560" y="240">Afkeur</text>
+              </g>
+              <g text-anchor="middle" fill="#52525B" font-size="11">
+                <text x="200" y="257">Eurocodes</text><text x="380" y="257">minimaal bij verbouw</text><text x="560" y="257">wettelijk minimum</text>
+              </g>
+              <text x="720" y="24" text-anchor="end" fill="#52525B" font-size="11">gevolgklasse CC1, zoals een woning</text>
+            </svg>
+            <figcaption>De betrouwbaarheidsindex β per niveau voor gevolgklasse CC1, zoals toegelicht in Cement bij NEN 8700:2011. Een hogere β betekent een kleinere kans op bezwijken. Controleer de waarden en de bijbehorende factoren in de norm zelf.</figcaption>
+          </figure>
+          <p>Lagere niveaus betekenen vooral <strong>lagere belastingfactoren</strong>. De materiaalfactoren blijven volgens de toelichting in Cement gelijk aan die voor nieuwbouw. Daarnaast mag je bij bestaande bouw uitgaan van gemeten gegevens: de werkelijke afmetingen en de werkelijke sterkte van het materiaal, als je die goed hebt bepaald.</p>
+          <p>Voor het rekenen aan oude betonconstructies wordt gewerkt aan een aanvullende norm, NEN 8702. Of die inmiddels is verschenen, hebben we niet kunnen bevestigen.</p>
+        </section>
+
+        <section class="wk-section" id="bouwjaar">
+          <h2>Het bouwjaar vinden</h2>
+          <p>Het bouwjaar vertelt je met welke norm het gebouw waarschijnlijk is ontworpen. Zie daarvoor de <a href="/wiki/historische-normen/#opzoektabel">tabel van bouwjaar naar norm</a>.</p>
+          <ol>
+            <li>Open de <strong>BAG-viewer</strong> van het Kadaster en zoek het adres. Klik op het pand. Het veld ‘oorspronkelijk bouwjaar’ is het jaar waarin het gebouw bouwkundig gereed was.</li>
+            <li>Wees kritisch. Een latere verbouwing verandert het bouwjaar in de BAG niet. En de registratie bevat fouten: er staan bijvoorbeeld panden in met een onwaarschijnlijk vroeg bouwjaar. Kijk of het jaartal past bij wat je ziet.</li>
+            <li>Bevestig het bouwjaar met het archief. De datum van de bouwvergunning zegt meer over de norm dan de oplevering.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="archief">
+          <h2>Archiefonderzoek</h2>
+          <p>Van de meeste gebouwen bewaart de gemeente een <strong>bouwdossier</strong>: de stukken van de vergunningen die ooit zijn verleend. Je vraagt het op bij de gemeente; veel gemeenten hebben een digitaal bouwarchief of een formulier om stukken op te vragen. Reken op wat wachttijd.</p>
+          <p>Wat je kunt vinden:</p>
+          <ul>
+            <li><strong>Bouwtekeningen</strong>: plattegronden, gevels en doorsneden met maten.</li>
+            <li><strong>Constructietekeningen</strong>: funderingsplan, palenplan, wapening, staalprofielen, balklagen.</li>
+            <li><strong>De constructieve berekening</strong>: met de gebruikte norm, belastingen, materialen en de paaldraagkracht.</li>
+            <li><strong>Grondonderzoek</strong>: sonderingen en boringen.</li>
+            <li><strong>Latere vergunningen</strong>: eerdere verbouwingen die de constructie al hebben veranderd.</li>
+          </ul>
+          <p>Kijk ook breder: de vorige eigenaar, de VvE, de oorspronkelijke aannemer of de fabrikant van prefab onderdelen hebben soms tekeningen. Bij monumenten kan een bouwhistorisch onderzoek bestaan.</p>
+          <div class="wk-box wk-warn">
+            <h4>Tekening is niet werkelijkheid</h4>
+            <p>Een archieftekening laat zien wat er bedoeld was, niet wat er gebouwd is. Tijdens de bouw werd soms afgeweken, en latere verbouwingen staan er niet op. Controleer belangrijke maten ter plaatse en laat de aannemer de maten innemen voordat er iets besteld wordt.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="geen-info">
+          <h2>Als er geen informatie is</h2>
+          <p>Soms is het dossier leeg of onvolledig. Dan heb je drie middelen, meestal in combinatie:</p>
+          <ul>
+            <li><strong>Aannames.</strong> Neem een veilige waarde aan op basis van het bouwjaar, de bouwwijze en wat gebruikelijk was. Bijvoorbeeld de laagste betonkwaliteit die toen gangbaar was. Schrijf elke aanname op, met de reden.</li>
+            <li><strong>Opname en inmeting.</strong> Ga kijken en meet op: wanddikten, overspanningen, balkafmetingen, richting van de balklaag. Een klein gat of het wegnemen van een plafondplaat zegt vaak veel.</li>
+            <li><strong>Onderzoek en proeven.</strong> Als het verschil ertoe doet, laat je meten: een wapeningsscan, het boren van betonkernen voor de druksterkte, het bepalen van de houtsoort en het vochtgehalte, een funderingsinspectie met een proefsleuf, of een sondering.</li>
+          </ul>
+          <p>Onderzoek kost geld. Bepaal daarom eerst met een grove berekening of het onderdeel kritisch is. Heeft het met een voorzichtige aanname al ruim voldoende capaciteit, dan hoef je niet verder te zoeken. Zit het krap, dan loont het om de werkelijke waarden te meten.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 250" role="img" aria-labelledby="fig-stappen-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-stappen-t">Stroomschema: bouwjaar zoeken, archief opvragen, opname ter plaatse. Daarna de vraag of de gegevens volstaan. Zo ja: beoordelen met NEN 8700 en de Eurocodes. Zo nee: aannames doen en zo nodig onderzoek laten doen, en dan beoordelen. Tot slot het rapport.</title>
+              <defs><marker id="m-st" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#36363E"/></marker></defs>
+              <g stroke="#36363E" stroke-width="1.5">
+                <rect x="10" y="30" width="130" height="50" rx="8" fill="#FFFFFF"/>
+                <rect x="170" y="30" width="130" height="50" rx="8" fill="#FFFFFF"/>
+                <rect x="330" y="30" width="130" height="50" rx="8" fill="#FFFFFF"/>
+                <polygon points="560,15 640,55 560,95 480,55" fill="#FFFBEB" stroke="#D97706"/>
+                <rect x="660" y="30" width="110" height="50" rx="8" fill="#F4F4F5"/>
+                <rect x="480" y="150" width="160" height="60" rx="8" fill="#FFF7ED" stroke="#EA580C"/>
+                <rect x="660" y="150" width="110" height="60" rx="8" fill="#36363E"/>
+              </g>
+              <g text-anchor="middle" fill="#36363E">
+                <text x="75" y="52" font-weight="600">1. Bouwjaar</text><text x="75" y="68" font-size="11">BAG-viewer</text>
+                <text x="235" y="52" font-weight="600">2. Archief</text><text x="235" y="68" font-size="11">bouwdossier gemeente</text>
+                <text x="395" y="52" font-weight="600">3. Opname</text><text x="395" y="68" font-size="11">kijken en inmeten</text>
+                <text x="560" y="52" font-weight="600" font-size="11">Genoeg</text><text x="560" y="66" font-weight="600" font-size="11">gegevens?</text>
+                <text x="715" y="52" font-weight="600">4. Beoordelen</text><text x="715" y="68" font-size="11">NEN 8700 + EC</text>
+                <text x="560" y="176" font-weight="600">Aannames</text><text x="560" y="194" font-size="11">en zo nodig onderzoek</text>
+                <text x="715" y="176" font-weight="600" fill="#FFFFFF">5. Rapport</text><text x="715" y="194" font-size="11" fill="#FFFFFF">bestaande situatie</text>
+              </g>
+              <g stroke="#36363E" stroke-width="1.5" fill="none" marker-end="url(#m-st)">
+                <line x1="140" y1="55" x2="166" y2="55"/><line x1="300" y1="55" x2="326" y2="55"/><line x1="460" y1="55" x2="476" y2="55"/>
+                <line x1="640" y1="55" x2="656" y2="55"/>
+                <line x1="560" y1="95" x2="560" y2="146"/>
+                <path d="M640,170 L700,170 L700,84"/>
+                <line x1="715" y1="80" x2="715" y2="146"/>
+              </g>
+              <text x="646" y="47" fill="#166534" font-size="11" font-weight="600">ja</text>
+              <text x="568" y="122" fill="#B91C1C" font-size="11" font-weight="600">nee</text>
+            </svg>
+            <figcaption>De route van gegevens naar oordeel. Ontbreekt er iets, dan vul je het aan met aannames en onderzoek voordat je beoordeelt.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="staat">
+          <h2>De staat van het gebouw beoordelen</h2>
+          <p>Een gebouw dat op tekening goed is, kan in werkelijkheid zijn aangetast. Kijk bij de opname naar:</p>
+          <ul>
+            <li><strong>Scheuren.</strong> Waar zitten ze, hoe lopen ze en zijn ze nog in beweging? Schuine scheuren bij hoeken van openingen of trapsgewijze scheuren in metselwerk wijzen vaak op ongelijke zetting. Een scheur in beton langs een wapeningsstaaf wijst op corrosie.</li>
+            <li><strong>Zakkingen en scheefstand.</strong> Scheve vloeren, klemmende deuren, een gevel die uit het lood staat. Bij een fundering op houten palen of op staal is dit een reden om de fundering te laten onderzoeken.</li>
+            <li><strong>Houtrot en insecten.</strong> Vooral bij balkkoppen in buitenmuren, onder lekkages en in kruipruimten. Prik met een schroevendraaier: zacht hout is verdacht.</li>
+            <li><strong>Corrosie.</strong> Roestend staal, afgedrukt beton boven roestende wapening, roestende lateien en spouwankers.</li>
+            <li><strong>Doorbuiging.</strong> Een vloer of balk die zichtbaar doorhangt, kan overbelast zijn of kruip hebben.</li>
+            <li><strong>Eerdere ingrepen.</strong> Weggehaalde muren, sparingen, extra belastingen zoals een zware badkamer of een dakterras die niet op de tekening staan.</li>
+            <li><strong>Bekende risico’s per bouwwijze.</strong> Voor gebouwen met breedplaatvloeren heeft de Rijksoverheid in 2022 een stappenplan gepubliceerd voor de beoordeling van de aansluiting tussen de vloerdelen.</li>
+          </ul>
+          <p>Leg wat je ziet vast met foto’s, datum en plek. Zie je iets ernstigs, zoals grote of groeiende scheuren of verrotte dragende delen, meld het dan direct aan je opdrachtgever. Dat gaat voor op het rekenen.</p>
+        </section>
+
+        <section class="wk-section" id="stappen">
+          <h2>Stappenplan</h2>
+          <ol>
+            <li><strong>Bepaal wat er verandert.</strong> Welke delen maak je nieuw, welke verander je, welke worden alleen zwaarder belast? Dat bepaalt welk niveau je per deel toepast.</li>
+            <li><strong>Zoek het bouwjaar</strong> en de waarschijnlijke norm van toen.</li>
+            <li><strong>Vraag het bouwdossier op</strong> en lees het door.</li>
+            <li><strong>Doe een opname</strong>: controleer de maten en beoordeel de staat.</li>
+            <li><strong>Vul aan</strong> met aannames en, waar nodig, onderzoek.</li>
+            <li><strong>Kies de niveaus</strong>: nieuwe delen bij voorkeur op nieuwbouwniveau, veranderde delen minimaal op verbouwniveau, ongewijzigde delen minimaal op het niveau bestaande bouw met de nieuwe belasting erbij.</li>
+            <li><strong>Reken</strong> met NEN 8700 en de Eurocodes.</li>
+            <li><strong>Schrijf het op</strong> in de paragraaf ‘Bestaande situatie’ van je rapport.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Uitgewerkt voorbeeld: aanbouw aan een tussenwoning uit 1994</h2>
+          <p>In de cursus komt een aanbouw van één laag aan de achterkant van een tussenwoning. In de achtergevel komt een opening van 5,1 m breed met een stalen ligger erboven. De ligger draagt via stalen kolommen af op de bestaande funderingsbalk.</p>
+          <ol>
+            <li><strong>Wat verandert er?</strong> Nieuw: de ligger, de kolommen, de wanden, de strokenfundering en het dak van de aanbouw. Veranderd: de achtergevel, want daar komt een grote opening in. Zwaarder belast: de bestaande funderingsbalk en de palen onder de achtergevel.</li>
+            <li><strong>Bouwjaar en norm.</strong> De BAG-viewer geeft 1994. Dat wijst op de TGB 1990, die sinds het Bouwbesluit van 1 oktober 1992 landelijk gold.</li>
+            <li><strong>Archief.</strong> De archieftekeningen zijn er. Daar haal je de maten van de funderingsbalk, de paalposities en de opbouw van vloer en kap uit. Kijk of er ook een berekening bij zit, met de paaldraagkracht.</li>
+            <li><strong>Opname.</strong> Geen scheuren of zakkingen gezien. De funderingsbalk is niet zichtbaar; de maten komen uit het archief en worden voor de bestelling van de ligger nagemeten.</li>
+            <li><strong>Niveaus.</strong> De nieuwe delen reken je op nieuwbouwniveau met de Eurocodes. Voor de funderingsbalk en de palen, die meer last krijgen, controleer je met NEN 8700 of ze de extra belasting kunnen dragen. Lukt dat al op nieuwbouwniveau, dan ben je klaar. Lukt het niet, dan kijk je of het op verbouwniveau voldoet, of je zoekt een andere oplossing, zoals een eigen fundering voor de kolommen.</li>
+            <li><strong>Uitvoering.</strong> Tijdens het maken van de opening moet het metselwerk erboven en de verdiepingsvloer gestempeld worden.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>Wat schrijf je in het rapport?</h2>
+          <p>In de paragraaf ‘Bestaande situatie’ zet je in elk geval:</p>
+          <ul>
+            <li>het <strong>bouwjaar</strong> en waar je het vandaan hebt;</li>
+            <li>de <strong>norm van toen</strong>, en of je die uit het bouwjaar afleidt of in een berekening hebt gezien;</li>
+            <li>welke <strong>gegevens er zijn</strong>: tekeningen, berekening, materiaalgegevens, grondonderzoek;</li>
+            <li>wat je bij de <strong>opname</strong> hebt gezien;</li>
+            <li>welke <strong>aannames</strong> je doet en welk <strong>onderzoek</strong> nog moet gebeuren;</li>
+            <li>met welk <strong>niveau</strong> je welke delen beoordeelt.</li>
+          </ul>
+          <div class="wk-box">
+            <h4>Voorbeeldtekst</h4>
+            <p class="wk-quote">Bouwjaar: 1994 (bron: BAG-viewer Kadaster). Norm ten tijde van de bouw: TGB 1990, afgeleid uit het bouwjaar. Uit het gemeentelijk bouwarchief zijn de bouwtekeningen beschikbaar; daaruit zijn de afmetingen van de funderingsbalk en de paalposities overgenomen. Materiaalgegevens zijn ontleend aan de tekeningen. Bij de opname op [datum] zijn geen scheuren of zakkingen waargenomen. De nieuwe onderdelen zijn berekend volgens de Eurocodes (nieuwbouwniveau). De bestaande funderingsbalk en palen zijn met de extra belasting uit de aanbouw beoordeeld volgens NEN 8700 in combinatie met de Eurocodes. De maten uit het archief worden voor de uitvoering ter plaatse gecontroleerd.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Veelgemaakte fouten</h2>
+          <ul>
+            <li><strong>Archiefmaten blind vertrouwen.</strong> Wat gebouwd is, kan afwijken van de tekening.</li>
+            <li><strong>Alleen het nieuwe deel rekenen.</strong> De bestaande fundering, wand of vloer die meer last krijgt, vergeten te controleren.</li>
+            <li><strong>Het afkeurniveau als ontwerpniveau gebruiken.</strong> Dat is een ondergrens om af te keuren, niet om op te ontwerpen.</li>
+            <li><strong>Lagere belastingfactoren én lagere materiaalfactoren nemen.</strong> Bij NEN 8700 gaan de belastingfactoren omlaag; de materiaalfactoren niet.</li>
+            <li><strong>De staat niet bekijken.</strong> Een berekening op tekening zegt niets over een rotte balkkop of een verzakte fundering.</li>
+            <li><strong>Aannames niet opschrijven.</strong> Een ander kan dan niet controleren waar je getallen vandaan komen.</li>
+            <li><strong>Een functiewijziging over het hoofd zien.</strong> Een zolder die slaapkamer wordt, of een kantoor dat archief wordt, krijgt een andere belasting, ook zonder verbouwing.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="onzeker">
+          <h2>Wat niet zeker is</h2>
+          <ul>
+            <li><strong>De bètawaarden en factoren.</strong> De waarden in de figuur komen uit een toelichting in Cement op NEN 8700:2011. NEN 8700 onderscheidt bij CC1 nog twee subklassen met een andere referentieperiode. Controleer de waarden in de norm, ook omdat er in 2020 een wijzigingsblad is verschenen.</li>
+            <li><strong>NEN 8702.</strong> We konden niet bevestigen of deze norm voor bestaande betonconstructies al is verschenen.</li>
+            <li><strong>De tekst van het Bbl.</strong> De artikelnummers op deze pagina komen uit de brochure van het ministerie over verbouw en uit een vakpublicatie. De wettekst zelf konden we niet online openen. Controleer de actuele tekst op wetten.overheid.nl.</li>
+            <li><strong>Welk niveau voor de funderingsbalk.</strong> Of de funderingsbalk in het voorbeeld als ‘veranderd’ of als ‘alleen zwaarder belast’ geldt, hangt af van hoe de kolommen erop aansluiten. Wij kiezen in het voorbeeld voor een strengere toets; overleg bij twijfel met de gemeente.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Bronnen</h2>
+          <ul class="wk-sources">
+            <li><strong>Bbl, verbouw en functiewijziging (artikelen 4.1, 5.4, 5.5, 5.7, 5.9, paragraaf 3.2.1, het voorbeeld van optoppen):</strong> Ministerie van VRO, brochure ‘Het Besluit bouwwerken leefomgeving (Bbl) – Verbouw en gebruiksfunctiewijziging’ (2025), via open.overheid.nl; Omgevingsweb, ‘Hoe werken de regels van het Bbl bij verbouw, optoppen en wijziging van gebruiksfunctie’; IPLO, ‘Rechtens verkregen niveau in het Bbl’.</li>
+            <li><strong>Periodieke beoordeling van de constructie:</strong> IPLO, ‘Constructie bouwwerk na het bouwen regelmatig beoordelen’ (artikel 3.6a Bbl en artikel 5.62 Omgevingsregeling).</li>
+            <li><strong>NEN 8700 en NEN 8701 (versies, titel, gebruik met de Eurocodes):</strong> NEN, themapagina ‘Constructieve veiligheid bestaande bouw en verbouw’ (nen.nl).</li>
+            <li><strong>Niveaus, bètawaarden, restlevensduur, materiaalfactoren, advies om nieuwbouwniveau te kiezen:</strong> Cement, ‘NEN 8700 nader belicht’; Cement, ‘Toepassing en interpretatie NEN 8700’; Cement, ‘Constructies vaak sterker dan aanvankelijk gedacht’ (ook over NEN 8702 in voorbereiding).</li>
+            <li><strong>BAG-bouwjaar (definitie en fouten):</strong> data.overheid.nl, dataset ‘Bouwjaar panden (BAG)’; CBS, beschrijving van de BAG-microdata; TNO-rapport 2022 P11596 over de BAG als bron.</li>
+            <li><strong>Breedplaatvloeren:</strong> Rijksoverheid, ‘Stappenplan beoordeling bestaande gebouwen met breedplaatvloeren 2022’.</li>
+            <li><strong>Normen van toen:</strong> zie de bronnen bij <a href="/wiki/historische-normen/#bronnen">historische constructienormen</a>.</li>
+          </ul>
+          <p class="wk-disclaimer">Deze pagina legt de aanpak uit. Hij vervangt NEN 8700, de Eurocodes en de tekst van het Bbl niet.</p>
+        </section>
+
+        <section class="wk-next" id="verder">
+          <h2>Verder lezen</h2>
+          <ul>
+            <li><a href="/wiki/historische-normen/">Historische constructienormen in Nederland</a>: van bouwjaar naar de norm van toen.</li>
+            <li><a href="/academy/rekenrapport/">Cursus Een constructief rekenrapport maken</a>: de paragraaf ‘Bestaande situatie’ in het rapport.</li>
+            <li><a href="/wiki/verticale-belastingafdracht/">Verticale belastingafdracht</a>: volg de extra last van de aanbouw tot in de palen.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

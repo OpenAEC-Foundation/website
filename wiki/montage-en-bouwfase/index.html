@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Montage en bouwfase — OpenAEC Wiki</title>
+  <meta name="description" content="Uitleg voor startende constructeurs: het verschil tussen eindfase en bouwfase, tijdelijke stabiliteit, stempelen en onderstempelen, wie verantwoordelijk is, wanneer je de bouwfase zelf rekent en wat je in het rekenrapport schrijft.">
+  <link rel="canonical" href="https://open-aec.com/wiki/montage-en-bouwfase/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/montage-en-bouwfase/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/montage-en-bouwfase/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/montage-en-bouwfase/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Montage en bouwfase — OpenAEC Wiki">
+  <meta property="og:description" content="Uitleg voor startende constructeurs: het verschil tussen eindfase en bouwfase, tijdelijke stabiliteit, stempelen en onderstempelen, wie verantwoordelijk is, wanneer je de bouwfase zelf rekent en wat je in het rekenrapport schrijft.">
+  <meta property="og:url" content="https://open-aec.com/wiki/montage-en-bouwfase/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Montage en bouwfase — OpenAEC Wiki">
+  <meta name="twitter:description" content="Uitleg voor startende constructeurs: het verschil tussen eindfase en bouwfase, tijdelijke stabiliteit, stempelen en onderstempelen, wie verantwoordelijk is, wanneer je de bouwfase zelf rekent en wat je in het rekenrapport schrijft.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/wiki/montage-en-bouwfase/#webpage",
+        "url": "https://open-aec.com/wiki/montage-en-bouwfase/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/wiki/montage-en-bouwfase/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/wiki/montage-en-bouwfase/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Montage en bouwfase",
+            "item": "https://open-aec.com/wiki/montage-en-bouwfase/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/wiki/montage-en-bouwfase/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/wiki/montage-en-bouwfase/" hreflang="en">EN</a>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · constructief ontwerp</p>
+      <h1>Montage en <span class="accent">bouwfase</span></h1>
+      <p class="lead">Je rekent een gebouw zoals het straks klaar is. Maar tijdens de bouw is het nog niet af, en dan gelden andere regels. Wat het verschil is, wie waarvoor verantwoordelijk is, en wanneer je de bouwfase zelf moet rekenen.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Inhoud">
+        <strong>Inhoud</strong>
+        <a href="#verschil">Eindfase en bouwfase</a>
+        <a href="#anders">Wat er anders is</a>
+        <a href="#stabiliteit">Tijdelijke stabiliteit</a>
+        <a href="#stempelen">Stempelen en onderstempelen</a>
+        <a href="#wie">Wie is verantwoordelijk</a>
+        <a href="#wanneer">Wanneer reken je het wel</a>
+        <a href="#stappen">Zo pak je het aan</a>
+        <a href="#voorbeeld">Voorbeeld</a>
+        <a href="#rapport">In het rapport</a>
+        <a href="#fouten">Veelgemaakte fouten</a>
+        <a href="#bronnen">Bronnen</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">Deze uitleg hoort bij de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>, les 4 (aandachtspunten bij de uitvoering) en les 5 (uitgangspunten). Je kunt hem ook los lezen.</p>
+
+        <section class="wk-section" id="verschil">
+          <h2>Eindfase en bouwfase</h2>
+          <p>Een rekenrapport gaat normaal over de <strong>eindfase</strong>: het gebouw zoals het klaar is en gebruikt wordt. Alle verbindingen zitten vast, de vloeren werken als schijf, het beton is hard, de stabiliteitswanden staan. Zo is het gebouw ontworpen, en zo heb je het gerekend.</p>
+          <p>Tijdens de bouw is dat nog niet zo. Dat is de <strong>bouwfase</strong>, en bij het plaatsen van onderdelen spreek je van de <strong>montagefase</strong>. Een gebouw dat in de eindfase stevig staat, kan in de bouwfase kwetsbaar zijn. Veel ongelukken in de bouw gebeuren juist in deze fase: een wand die omwaait voordat het dak erop zit, een vloer die bezwijkt tijdens het storten, een gevel die zakt als een opening wordt gemaakt.</p>
+          <p>NEN-EN 1990 maakt dit onderscheid ook. Hij spreekt van <strong>ontwerpsituaties</strong> (artikel 3.2): de blijvende situatie (normaal gebruik), de tijdelijke situatie (zoals de bouw of een reparatie), de buitengewone situatie (zoals brand of een aanrijding) en de aardbevingssituatie. De bouwfase is een tijdelijke ontwerpsituatie. Voor de belastingen tijdens de uitvoering is er een eigen norm: <strong>NEN-EN 1991-1-6</strong>.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 270" role="img" aria-labelledby="fig-fase-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-fase-t">Links de aanbouw in de eindfase: het dak werkt als schijf en brengt de wind naar de zijwanden. Rechts de bouwfase: de zijwanden staan nog los zonder dak, en worden met tijdelijke schoren overeind gehouden.</title>
+              <defs>
+                <marker id="m-wf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+              </defs>
+              <text x="40" y="30" font-weight="700" fill="#36363E">Eindfase</text>
+              <line x1="30" y1="220" x2="350" y2="220" stroke="#36363E" stroke-width="2"/>
+              <rect x="80" y="90" width="12" height="130" fill="#36363E"/>
+              <rect x="290" y="90" width="12" height="130" fill="#36363E"/>
+              <rect x="74" y="78" width="234" height="12" fill="#D97706"/>
+              <line x1="20" y1="120" x2="72" y2="120" stroke="#DC2626" stroke-width="2.5" marker-end="url(#m-wf)"/>
+              <text x="22" y="110" fill="#DC2626" font-weight="600">wind</text>
+              <text x="190" y="70" text-anchor="middle" fill="#B45309" font-size="12" font-weight="600">dak werkt als schijf</text>
+              <text x="40" y="250" fill="#166534" font-size="12">Alles zit vast: het gebouw is stabiel.</text>
+
+              <text x="420" y="30" font-weight="700" fill="#36363E">Bouwfase</text>
+              <line x1="410" y1="220" x2="760" y2="220" stroke="#36363E" stroke-width="2"/>
+              <rect x="480" y="90" width="12" height="130" fill="#36363E"/>
+              <rect x="690" y="90" width="12" height="130" fill="#36363E"/>
+              <line x1="492" y1="120" x2="560" y2="220" stroke="#D97706" stroke-width="3" stroke-dasharray="7 4"/>
+              <line x1="690" y1="120" x2="622" y2="220" stroke="#D97706" stroke-width="3" stroke-dasharray="7 4"/>
+              <line x1="420" y1="120" x2="472" y2="120" stroke="#DC2626" stroke-width="2.5" marker-end="url(#m-wf)"/>
+              <text x="422" y="110" fill="#DC2626" font-weight="600">wind</text>
+              <text x="591" y="150" text-anchor="middle" fill="#B45309" font-size="12" font-weight="600">tijdelijke schoren</text>
+              <text x="591" y="80" text-anchor="middle" fill="#52525B" font-size="12">nog geen dak</text>
+              <text x="420" y="250" fill="#B91C1C" font-size="12">Zonder schoren staan de wanden los en kunnen ze omwaaien.</text>
+            </svg>
+            <figcaption>In de eindfase houdt het dak de wanden bovenin vast. Tijdens de bouw is dat dak er nog niet. Dan moeten tijdelijke schoren het overnemen.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="anders">
+          <h2>Wat er in de bouwfase anders is</h2>
+          <ul>
+            <li><strong>Onderdelen zijn nog niet verbonden.</strong> Een vloer van losse platen werkt pas als schijf als de voegen gevuld zijn en het ringanker gestort is. Een staalskelet is pas stabiel als de verbanden erin zitten. Een houtskeletwand werkt pas als schijf als de beplating vastzit.</li>
+            <li><strong>Materialen zijn nog niet op sterkte.</strong> Vers beton draagt nog niets. Lijm en mortel moeten uitharden.</li>
+            <li><strong>Er zijn andere belastingen.</strong> Nat beton dat gestort wordt, opgestapelde stenen en platen, werklieden met gereedschap, een kraan die een element laat zakken. NEN-EN 1991-1-6 geeft hiervoor belastingen.</li>
+            <li><strong>Wind komt anders aan.</strong> Een losse wand vangt wind van twee kanten. Een gebouw zonder gevelbekleding vangt minder wind, maar de onderdelen die er staan, zijn nog niet gekoppeld. NEN-EN 1991-1-6 staat toe dat je voor een korte bouwfase met een lagere wind rekent, afhankelijk van hoe lang die fase duurt.</li>
+            <li><strong>Belastingen staan anders.</strong> Een element hangt aan een kraan, staat tijdelijk scheef of ligt op tijdelijke steunpunten. Een balk die in de eindfase aan twee kanten vastzit, kan tijdens de montage aan één kant vrij hangen.</li>
+            <li><strong>Bij verbouw wordt er iets weggehaald.</strong> Een dragende wand of een stuk gevel verdwijnt even. De belasting die erop stond, moet tijdelijk ergens anders heen.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="stabiliteit">
+          <h2>Tijdelijke stabiliteit</h2>
+          <p>In de eindfase is een gebouw stabiel door schijven, verbanden of portalen, met de vloeren en het dak als verbinding. Zie de pagina <a href="/wiki/stabiliteit/">stabiliteit</a>. In de bouwfase ontbreken een of meer schakels van die keten. Tot ze er zijn, zorgen <strong>tijdelijke voorzieningen</strong> voor de stabiliteit:</p>
+          <ul>
+            <li><strong>Schoren</strong> tegen prefab wanden van beton of kalkzandsteen, en tegen houtskeletwanden en CLT-wanden, tot de vloer of het dak erop ligt.</li>
+            <li><strong>Tijdelijke verbanden</strong> in een staalskelet, tot de definitieve verbanden of de vloerschijf werken.</li>
+            <li><strong>Een vaste montagevolgorde</strong>: eerst het stabiele vak, dan de rest eraan vast. Bij een staalhal begin je meestal in het vak met het windverband.</li>
+          </ul>
+          <p>Het helpt de aannemer enorm als je in het rapport en op de tekening zegt <strong>wat pas stabiel is als het af is</strong>. Bijvoorbeeld: ‘De zijwanden zijn pas stabiel als het dakbeschot is aangebracht en vastgezet. Tot dat moment de wanden tijdelijk schoren.’</p>
+        </section>
+
+        <section class="wk-section" id="stempelen">
+          <h2>Stempelen en onderstempelen</h2>
+          <p>Een <strong>stempel</strong> is een tijdelijke verticale steun, meestal een stalen buis die je met een schroefdraad op lengte zet. Er zijn twee situaties waarin je ze vaak ziet.</p>
+          <h3>Stempelen bij een verbouw</h3>
+          <p>Je wilt een opening maken in een bestaande muur. Het metselwerk boven de opening moet blijven hangen terwijl de muur eronder weg gaat en de nieuwe ligger erin komt. Daarvoor steek je stalen balken, <strong>naalden</strong>, door gaten in de muur boven de toekomstige ligger. Onder elk uiteinde van een naald komt een stempel: één binnen, één buiten. Zo draagt de muur tijdelijk op de naalden en stempels.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 300" role="img" aria-labelledby="fig-naald-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-naald-t">Doorsnede door een muur met een naald door het metselwerk boven de nieuwe ligger. Onder beide uiteinden van de naald staat een stempel, binnen op de vloer en buiten op een stevige ondergrond, elk met een spreidplaat.</title>
+              <defs>
+                <pattern id="p-mw-n" width="40" height="20" patternUnits="userSpaceOnUse">
+                  <rect width="40" height="20" fill="#EFE9E1"/>
+                  <path d="M0,0.5 H40 M0,10.5 H40 M0.5,0 V10 M20.5,10 V20" stroke="#B8AFA4" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect x="340" y="20" width="80" height="140" fill="url(#p-mw-n)" stroke="#36363E"/>
+              <rect x="350" y="160" width="60" height="18" fill="#52525B"/>
+              <text x="438" y="174" fill="#36363E" font-size="12">nieuwe ligger</text>
+              <rect x="340" y="178" width="80" height="62" fill="none" stroke="#A1A1AA" stroke-dasharray="5 4"/>
+              <text x="380" y="214" text-anchor="middle" fill="#52525B" font-size="12">opening</text>
+              <rect x="180" y="96" width="400" height="14" fill="#D97706"/>
+              <text x="590" y="108" fill="#B45309" font-weight="600" font-size="12">naald</text>
+              <rect x="215" y="110" width="10" height="130" fill="#A1A1AA" stroke="#36363E"/>
+              <rect x="535" y="110" width="10" height="160" fill="#A1A1AA" stroke="#36363E"/>
+              <rect x="195" y="240" width="50" height="8" fill="#36363E"/>
+              <rect x="515" y="270" width="50" height="8" fill="#36363E"/>
+              <line x1="40" y1="248" x2="340" y2="248" stroke="#36363E" stroke-width="3"/>
+              <text x="60" y="268" fill="#52525B" font-size="12">vloer binnen</text>
+              <rect x="420" y="278" width="340" height="18" fill="#F3EDE4"/>
+              <line x1="420" y1="278" x2="760" y2="278" stroke="#36363E" stroke-width="2"/>
+              <text x="600" y="294" fill="#52525B" font-size="12">tuin, stevig gemaakt</text>
+              <text x="120" y="175" fill="#36363E" font-size="12">stempel</text>
+              <text x="40" y="30" fill="#36363E" font-weight="700">binnen</text>
+              <text x="700" y="30" fill="#36363E" font-weight="700">buiten</text>
+              <text x="250" y="236" fill="#52525B" font-size="11">spreidplaat</text>
+            </svg>
+            <figcaption>Een naald met twee stempels. De belasting van het metselwerk gaat via de naald naar de stempels, en van daar naar de vloer binnen en de grond buiten. Ook die moeten het kunnen dragen.</figcaption>
+          </figure>
+          <p>De belasting loopt dus via de stempels naar de vloer en de grond. Vergeet die niet. Een stempel op een houten vloer of op losse tuingrond zakt weg. Zet hem op een <strong>spreidplaat</strong> of een balk, en controleer of de vloer eronder de puntlast kan dragen. Soms moet je ook de verdieping eronder stempelen. Dat heet <strong>doorstempelen</strong>.</p>
+          <h3>Onderstempelen van een vloer</h3>
+          <p>Bij een vloer die in het werk gestort wordt, zoals een breedplaatvloer met een druklaag, draagt de breedplaat tijdens het storten het natte beton, de wapening en de werklieden. Hij kan dat alleen als hij op tussensteunpunten ligt. Die <strong>onderstempeling</strong> staat er tot het beton sterk genoeg is. De leverancier van de vloer geeft op hoe groot de stempelafstand mag zijn. Ook bij een vloer die volledig ter plaatse gestort wordt, staat de bekisting op stempels. Die ondersteuningsconstructie is een vak apart, met eigen richtlijnen en normen (zie de bronnen).</p>
+        </section>
+
+        <section class="wk-section" id="wie">
+          <h2>Wie is verantwoordelijk?</h2>
+          <p>De hoofdregel in de Nederlandse bouw: <strong>de aannemer is verantwoordelijk voor de bouwmethode en voor de tijdelijke constructies</strong>, zoals stempels, schoren, bekisting, steigers en bouwputten. Die tijdelijke constructies heten <strong>hulpconstructies</strong>. De aannemer laat ze zo nodig door een eigen constructeur ontwerpen en rekenen.</p>
+          <p>De constructeur van het gebouw, in de Nederlandse praktijk vaak de hoofdconstructeur of coördinerend constructeur, is verantwoordelijk voor de constructie in de eindfase en voor de samenhang. Die kijkt wel mee: past de bouwmethode bij wat in de berekening is aangenomen? Het Kennisportaal Constructieve Veiligheid raadt bij ingewikkelde hulpconstructies aan om een aparte constructeur voor de hulpconstructies aan te wijzen, en de stukken te laten toetsen door de coördinerend constructeur.</p>
+          <p>Dit is een hoofdregel. In het contract kan iets anders staan. Soms vraagt de opdrachtgever de constructeur juist om de bouwfase te rekenen of een stempelplan te maken. Leg vast wat er is afgesproken, in de opdracht en in het rapport. Zie ook <a href="/wiki/dnr-2025/">DNR 2025</a> voor de afspraken in je opdracht.</p>
+          <div class="wk-box">
+            <h4>Waarom je het toch moet snappen</h4>
+            <p>Ook als de aannemer verantwoordelijk is, ontwerp jij iets dat gebouwd moet kunnen worden. Een ontwerp dat alleen te maken is met een ingewikkeld en riskant stempelplan, is geen goed ontwerp. En als jouw ontwerp uitgaat van een bepaalde volgorde of een tijdelijke maatregel, moet je dat zeggen. De aannemer kan dat niet raden.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="wanneer">
+          <h2>Wanneer reken je de bouwfase wel?</h2>
+          <p>Meestal schrijf je dat je rekent in de eindfase. Toch zijn er situaties waarin jij de bouwfase moet rekenen, of minimaal de gegevens moet aanleveren:</p>
+          <ul>
+            <li><strong>Je ontwerp hangt af van de bouwvolgorde.</strong> Bijvoorbeeld een stalen ligger die pas samenwerkt met de betonvloer als die hard is, of een gebouw dat pas stabiel is als een bepaalde vloer gestort is. Reken dan ook de tussenstand, en schrijf de volgorde voor.</li>
+            <li><strong>Nieuwe openingen in dragende of zware muren.</strong> Geef op welke belasting tijdelijk opgevangen moet worden en in welke volgorde gewerkt wordt. Bij een kleine verbouw is dat vaak een belasting per meter en een korte stappenlijst.</li>
+            <li><strong>Prefab montage.</strong> Prefab elementen worden opgehesen, tijdelijk geschoord en daarna pas gekoppeld. De leverancier rekent meestal zijn eigen elementen voor transport en hijsen. Jij levert de eisen voor de eindfase en controleert of de elementen in de tussenstand passen bij jouw stabiliteitsconcept.</li>
+            <li><strong>Storten op breedplaatvloeren en andere vloeren die tijdens de bouw meedragen.</strong> De leverancier geeft de onderstempeling, maar jij geeft de belastingen en controleert de doorbuiging en de wapening die erbij hoort.</li>
+            <li><strong>Ontgraven langs bestaande funderingen.</strong> Een bouwput of sleuf naast een bestaande fundering kan die fundering ondermijnen. Geef aan hoe diep er gegraven mag worden.</li>
+            <li><strong>Hoge losse wanden en lange vrije kolommen</strong>, die lang zonder dak of vloer blijven staan.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="stappen">
+          <h2>Zo pak je het aan</h2>
+          <ol>
+            <li><strong>Loop het bouwproces in gedachten door.</strong> Wat staat er als eerste? Wat zit wanneer vast? Wat wordt er weggehaald?</li>
+            <li><strong>Zoek de zwakke momenten.</strong> Waar ontbreekt een schakel in de belastingafdracht of de stabiliteit?</li>
+            <li><strong>Beslis wie wat doet.</strong> Hoort het bij de hulpconstructies van de aannemer, of hangt jouw ontwerp ervan af?</li>
+            <li><strong>Geef de gegevens die de aannemer nodig heeft</strong>: belastingen voor het stempelen, een verplichte volgorde, wat pas stabiel is als het af is.</li>
+            <li><strong>Reken zelf wat jouw ontwerp bepaalt</strong>, als tijdelijke ontwerpsituatie met de belastingen uit NEN-EN 1991-1-6.</li>
+            <li><strong>Schrijf het op</strong> in de uitgangspunten en in de aandachtspunten bij de uitvoering, en zet het op de tekening.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Uitgewerkt voorbeeld: Aanbouw Lindelaan 14</h2>
+          <p>In de achtergevel van de tussenwoning uit 1994 komt een opening van 5,1 m breed, met daarboven een stalen ligger HEA 220 over 5,3 m. Volgens de archieftekening dragen de verdiepingsvloer en de kap af op de woningscheidende wanden. De achtergevel draagt alleen zijn eigen gewicht.</p>
+          <h3>Welke belasting moet tijdelijk worden opgevangen?</h3>
+          <ul>
+            <li>Metselwerk boven de opening: 2,6 m hoog, 2,0 kN/m² (het buitenblad; het binnenblad krijgt zijn eigen naalden of ligger). Dat is 5,2 kN/m.</li>
+            <li>Over de breedte van de ligger, 5,3 m: 5,2 · 5,3 ≈ 28 kN in totaal.</li>
+            <li>Met een naald om de 1,0 m komen er zes naalden. Per naald ongeveer 28 / 6 ≈ 4,6 kN. Elke naald staat op twee stempels: ongeveer 2,3 kN per stempel, representatief. Met een belastingfactor van ongeveer 1,3 is dat ruim 3 kN per stempel.</li>
+          </ul>
+          <p>Dat is weinig voor een gewone stalen stempel, maar controleer de opgave van de leverancier bij de lengte waarop hij staat. Belangrijker is waar de stempels op staan. Binnen op de begane grondvloer: op een spreidplaat. Buiten in de tuin: op een stevige ondergrond, en niet op de plek waar straks de sleuf voor de nieuwe strokenfundering komt.</p>
+          <h3>De volgorde</h3>
+          <ol>
+            <li>Naalden en stempels plaatsen, boven de plek van de nieuwe ligger.</li>
+            <li>De sparingen voor de ligger en de kolommen maken.</li>
+            <li>Kolommen en ligger plaatsen, de ruimte tussen ligger en metselwerk vol onderstoppen met krimpvrije mortel.</li>
+            <li>De mortel laten uitharden.</li>
+            <li>De stempels en naalden weghalen. Nu buigt de ligger door onder het metselwerk; zie de pagina <a href="/wiki/vervormingseisen/">vervormingseisen</a> over waarom die doorbuiging hier helemaal meetelt.</li>
+            <li>Het metselwerk onder de ligger slopen.</li>
+          </ol>
+          <h3>De nieuwe aanbouw</h3>
+          <p>De zijwanden van de aanbouw zijn in de eindfase stabiel door het dakbeschot, dat als schijf werkt. Zolang het dak er niet op ligt, staan de wanden los. Die moet de aannemer tijdelijk schoren. Dat zet je in het rapport.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>Wat schrijf je in het rapport?</h2>
+          <p>In de uitgangspunten zet je een korte paragraaf over de bouwfase. Het voorbeeldrapport doet dat zo:</p>
+          <div class="wk-box">
+            <h4>Voorbeeldtekst uit het voorbeeldrapport · 4.9 Montage en bouwfase</h4>
+            <p class="wk-quote">Deze statische berekening gaat uit van de constructie in de eindfase. De berekening van de diverse bouwfasen zoals onderstempeling e.d. is niet meegenomen.</p>
+          </div>
+          <p>Dat is een goede basis, maar de lezer weet nog niet wie de bouwfase dan wel rekent, en waar hij op moet letten. Beter is het om de verantwoordelijkheid te noemen en de punten die bij dit project horen:</p>
+          <div class="wk-box">
+            <h4>Uitgebreidere voorbeeldtekst</h4>
+            <p class="wk-quote">Deze statische berekening gaat uit van de constructie in de eindfase. De sterkte en stabiliteit tijdens de bouw, inclusief tijdelijke voorzieningen zoals stempels, naalden en schoren, vallen onder de verantwoordelijkheid van de aannemer. Voor het stempelen van het metselwerk boven de nieuwe opening in de achtergevel geldt een representatieve belasting van 5,2 kN/m over 5,3 m. Stempels en naalden pas verwijderen als de mortel onder de ligger is uitgehard. De zijwanden van de aanbouw zijn pas stabiel als het dakbeschot is aangebracht en bevestigd; tot dat moment worden de wanden tijdelijk geschoord.</p>
+          </div>
+          <p>Zet de punten voor de aannemer ook in de lijst met aandachtspunten bij de uitvoering, en op de tekening. Een rapport wordt op de bouwplaats minder gelezen dan een tekening.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Veelgemaakte fouten</h2>
+          <ul>
+            <li><strong>Niets zeggen over de bouwfase.</strong> Dan weet niemand wie er verantwoordelijk is.</li>
+            <li><strong>‘Eindfase’ opschrijven terwijl het ontwerp toch van een bouwvolgorde afhangt.</strong> Dan moet je de volgorde voorschrijven en de tussenstand rekenen.</li>
+            <li><strong>De ondergrond van stempels vergeten.</strong> De belasting moet ergens heen: een vloer, een balk, de grond.</li>
+            <li><strong>Stempels te vroeg weghalen</strong>, voordat beton of mortel sterk genoeg is.</li>
+            <li><strong>Stabiliteit tijdens de bouw vergeten.</strong> Wanden zonder dak, een staalskelet zonder verbanden.</li>
+            <li><strong>Een standaardtekst gebruiken</strong> zonder te kijken of er in dit project iets bijzonders is, zoals een nieuwe opening of een prefab montage.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Bronnen en verder lezen</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN 1990, artikel 3.2 (ontwerpsituaties).</li>
+            <li>NEN-EN 1991-1-6, belastingen tijdens de uitvoering, met de nationale bijlage.</li>
+            <li>NEN-EN 12812, ondersteuningsconstructies (eisen en ontwerp), en NEN-EN 1065, verstelbare stalen stempels.</li>
+            <li>Kennisportaal Constructieve Veiligheid, <a href="https://kpcv.nl/borgingsactie/constructieve-veiligheid-van-hulpconstructies/">Constructieve veiligheid van hulpconstructies</a>, met verwijzingen naar de Richtlijn Betonbekistingen en Ondersteuningsconstructies en de Richtlijn Bouw- en Sloopveiligheid.</li>
+            <li><a href="/wiki/stabiliteit/">Stabiliteit van gebouwen</a> en <a href="/wiki/verticale-belastingafdracht/">verticale belastingafdracht</a>.</li>
+            <li><a href="/academy/rekenrapport/">Cursus Een constructief rekenrapport maken</a>, les 4: aandachtspunten bij de uitvoering.</li>
+          </ul>
+          <p class="wk-disclaimer">Deze pagina is een uitleg, geen vervanging van de norm of van de afspraken in je contract.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

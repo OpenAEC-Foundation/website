@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trillingen van vloeren — OpenAEC Wiki</title>
+  <meta name="description" content="Uitleg voor startende constructeurs: eigenfrequentie, lopen als bron van trillingen, de trillingstoets voor houten woonvloeren volgens NEN-EN 1995-1-1, staal- en betonvloeren, wanneer je de toets overslaat en trillingen van buitenaf.">
+  <link rel="canonical" href="https://open-aec.com/wiki/trillingen/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/trillingen/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/trillingen/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/trillingen/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Trillingen van vloeren — OpenAEC Wiki">
+  <meta property="og:description" content="Uitleg voor startende constructeurs: eigenfrequentie, lopen als bron van trillingen, de trillingstoets voor houten woonvloeren volgens NEN-EN 1995-1-1, staal- en betonvloeren, wanneer je de toets overslaat en trillingen van buitenaf.">
+  <meta property="og:url" content="https://open-aec.com/wiki/trillingen/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Trillingen van vloeren — OpenAEC Wiki">
+  <meta name="twitter:description" content="Uitleg voor startende constructeurs: eigenfrequentie, lopen als bron van trillingen, de trillingstoets voor houten woonvloeren volgens NEN-EN 1995-1-1, staal- en betonvloeren, wanneer je de toets overslaat en trillingen van buitenaf.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/wiki/trillingen/#webpage",
+        "url": "https://open-aec.com/wiki/trillingen/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/wiki/trillingen/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/wiki/trillingen/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Trillingen van vloeren",
+            "item": "https://open-aec.com/wiki/trillingen/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/wiki/trillingen/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/wiki/trillingen/" hreflang="en">EN</a>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · constructief ontwerp</p>
+      <h1>Trillingen van <span class="accent">vloeren</span></h1>
+      <p class="lead">Een vloer kan sterk en stijf genoeg zijn en toch onprettig verend aanvoelen. Waarom dat gebeurt, wanneer je het toetst, hoe je dat doet bij hout, staal en beton, en wat je doet met trillingen van buitenaf.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Inhoud">
+        <strong>Inhoud</strong>
+        <a href="#waarom">Waarom het ertoe doet</a>
+        <a href="#begrippen">Frequentie, massa, demping</a>
+        <a href="#lopen">Lopen als bron</a>
+        <a href="#hout">Houten vloeren</a>
+        <a href="#staal-beton">Staal en beton</a>
+        <a href="#overslaan">Wanneer je het overslaat</a>
+        <a href="#buiten">Trillingen van buitenaf</a>
+        <a href="#voorbeeld">Voorbeeld</a>
+        <a href="#rapport">In het rapport</a>
+        <a href="#fouten">Veelgemaakte fouten</a>
+        <a href="#bronnen">Bronnen</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">Deze uitleg hoort bij de cursus <a href="/academy/rekenrapport/">Een constructief rekenrapport maken</a>, les 5 (uitgangspunten). Je kunt hem ook los lezen. Lees hem samen met <a href="/wiki/vervormingseisen/">vervormingseisen</a>: stijfheid en trillingen hangen nauw samen.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Waarom trillingen ertoe doen</h2>
+          <p>Bij trillingen van vloeren gaat het bijna nooit om veiligheid. Het gaat om <strong>comfort</strong>. Iemand loopt door de kamer en de glazen in de kast rinkelen. Een kind springt op de verdieping en de bank beneden trilt mee. De vloer is niet onveilig, maar de bewoner is ontevreden. En achteraf is een trillende vloer lastig te verbeteren.</p>
+          <p>Trillingen horen bij de <strong>bruikbaarheidsgrenstoestand</strong>. NEN-EN 1990 vraagt in bijlage A1 (artikel A1.4.4) om trillingen te beschouwen, en laat de eisen over aan de materiaal-Eurocodes en aan afspraken met de opdrachtgever. Het Besluit bouwwerken leefomgeving (Bbl) stelt geen eis aan het trillen van vloeren door lopen. Het is dus een vakinhoudelijke keuze van de constructeur, en die schrijf je op.</p>
+          <p>Er zijn twee soorten trillingen waar je als constructeur mee te maken krijgt:</p>
+          <ul>
+            <li><strong>Van binnenuit</strong>: mensen die lopen, springen of dansen, en machines in het gebouw. Daar gaat het grootste deel van deze pagina over.</li>
+            <li><strong>Van buitenaf</strong>: heien, trillend damwanden aanbrengen, sloopwerk, zwaar verkeer en treinen. Die komen aan het eind kort aan bod.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="begrippen">
+          <h2>Eigenfrequentie, massa en demping</h2>
+          <p>Elke vloer heeft een <strong>eigenfrequentie</strong>: het aantal keer per seconde dat hij op en neer gaat als je hem één tik geeft en loslaat. Je meet het in hertz (Hz). Denk aan een duikplank: een lange, slappe plank gaat langzaam op en neer, een korte, stijve plank snel.</p>
+          <ul>
+            <li><strong>Stijfheid</strong> verhoogt de eigenfrequentie. Een hogere balk of een kortere overspanning maakt de vloer ‘strakker’.</li>
+            <li><strong>Massa</strong> verlaagt de eigenfrequentie, maar maakt de vloer ook trager: een zware vloer is moeilijker in beweging te krijgen. Daarom voelen betonvloeren rustig aan.</li>
+            <li><strong>Demping</strong> bepaalt hoe snel een trilling uitsterft. Afwerkvloeren, plafonds, wanden en meubels dempen. Een kale vloer dempt weinig.</li>
+          </ul>
+          <p>Een handige vuistregel voor een balk of vloer op twee steunpunten: <strong>f<sub>1</sub> ≈ 18 / √δ</strong>, met δ de doorbuiging in millimeters door het eigen gewicht en de blijvende belasting (zonder kruip). Een vloer die 1 mm doorbuigt onder zijn eigen gewicht heeft een eigenfrequentie van ongeveer 18 Hz; bij 4 mm is dat ongeveer 9 Hz. Je ziet meteen: stijfheid en trillingen hangen samen.</p>
+        </section>
+
+        <section class="wk-section" id="lopen">
+          <h2>Lopen als bron van trillingen</h2>
+          <p>Een wandelaar zet ongeveer 1,6 tot 2,4 stappen per seconde. Elke stap is een duw op de vloer. Die duw bevat niet alleen de staptempo-frequentie, maar ook veelvouden daarvan: twee, drie en vier keer zo snel. Samen loopt dat door tot ongeveer 8 à 10 Hz.</p>
+          <p>Valt de eigenfrequentie van de vloer in dat gebied, dan kan de vloer gaan <strong>meeresoneren</strong>: elke stap duwt op het goede moment, en de trilling bouwt op. Ligt de eigenfrequentie er ruim boven, dan geeft elke stap alleen een korte tik die snel uitsterft. Dat is een groot verschil in beleving.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 250" role="img" aria-labelledby="fig-freq-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-freq-t">Een frequentieas van 0 tot 30 hertz. Het staptempo ligt tussen 1,6 en 2,4 hertz, de veelvouden lopen door tot ongeveer 10 hertz. Een vloer met een eigenfrequentie in dat gebied kan meeresoneren. Boven 8 hertz geeft elke stap alleen een korte tik.</title>
+              <line x1="40" y1="170" x2="740" y2="170" stroke="#36363E" stroke-width="2"/>
+              <g fill="#52525B" font-size="12" text-anchor="middle">
+                <line x1="40" y1="165" x2="40" y2="175" stroke="#36363E"/><text x="40" y="192">0</text>
+                <line x1="156.7" y1="165" x2="156.7" y2="175" stroke="#36363E"/><text x="156.7" y="192">5</text>
+                <line x1="273.3" y1="165" x2="273.3" y2="175" stroke="#36363E"/><text x="273.3" y="192">10</text>
+                <line x1="390" y1="165" x2="390" y2="175" stroke="#36363E"/><text x="390" y="192">15</text>
+                <line x1="506.7" y1="165" x2="506.7" y2="175" stroke="#36363E"/><text x="506.7" y="192">20</text>
+                <line x1="623.3" y1="165" x2="623.3" y2="175" stroke="#36363E"/><text x="623.3" y="192">25</text>
+                <line x1="740" y1="165" x2="740" y2="175" stroke="#36363E"/><text x="740" y="192">30 Hz</text>
+              </g>
+              <rect x="40" y="60" width="226" height="110" fill="rgba(220,38,38,0.10)"/>
+              <rect x="266" y="60" width="474" height="110" fill="rgba(22,101,52,0.08)"/>
+              <line x1="226.7" y1="50" x2="226.7" y2="170" stroke="#B45309" stroke-width="2" stroke-dasharray="5 4"/>
+              <text x="230" y="46" fill="#B45309" font-weight="700" font-size="12">8 Hz</text>
+              <g fill="#DC2626">
+                <rect x="77" y="120" width="19" height="50" opacity="0.85"/>
+                <rect x="115" y="135" width="37" height="35" opacity="0.7"/>
+                <rect x="152" y="145" width="56" height="25" opacity="0.55"/>
+                <rect x="190" y="152" width="75" height="18" opacity="0.4"/>
+              </g>
+              <text x="86" y="112" text-anchor="middle" fill="#B91C1C" font-size="12">staptempo</text>
+              <text x="60" y="84" fill="#B91C1C" font-weight="600" font-size="12">resonantie mogelijk</text>
+              <text x="420" y="84" fill="#166534" font-weight="600" font-size="12">alleen korte tikken per stap</text>
+              <circle cx="660" cy="130" r="7" fill="#166534"/>
+              <text x="660" y="116" text-anchor="middle" fill="#166534" font-size="12">houten vloer voorbeeld, 26 Hz</text>
+              <text x="40" y="232" fill="#52525B" font-size="12">De rode balkjes zijn het staptempo en zijn veelvouden. Hoe hoger het veelvoud, hoe kleiner de duw.</text>
+            </svg>
+            <figcaption>Lopen duwt de vloer met het staptempo en met veelvouden daarvan. Een vloer met een eigenfrequentie in het rode gebied kan meeresoneren. Daarom vraagt de Eurocode voor houten woonvloeren een eigenfrequentie boven 8 Hz.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="hout">
+          <h2>Houten vloeren</h2>
+          <p>Houten vloeren zijn licht en hebben weinig demping. Daarom voelt een houten vloer eerder verend aan dan een betonvloer, ook als hij aan de doorbuigingseis voldoet. NEN-EN 1995-1-1 geeft in artikel 7.3 een aparte toets voor <strong>woonvloeren</strong>. Die toets zit ook in het rekenblad van het voorbeeldrapport.</p>
+          <h3>De stappen</h3>
+          <ol>
+            <li><strong>Eigenfrequentie.</strong> Reken f<sub>1</sub> uit met formule 7.5 van de norm: f<sub>1</sub> = π / (2 · l²) · √((EI)<sub>l</sub> / m). Hierin is l de overspanning in m, (EI)<sub>l</sub> de buigstijfheid van de vloer in de draagrichting per meter breedte (Nm²/m) en m de massa per oppervlak (kg/m²), zonder de veranderlijke belasting.</li>
+            <li><strong>Is f<sub>1</sub> kleiner dan 8 Hz?</strong> Dan valt de vloer buiten de eenvoudige toets en is een nader onderzoek nodig. Meestal is het verstandiger om de vloer stijver te maken.</li>
+            <li><strong>Doorbuiging onder een puntlast.</strong> Is f<sub>1</sub> groter dan 8 Hz, dan toets je de doorbuiging w onder een puntlast F van 1 kN in het midden: w/F ≤ a, in mm/kN. Dit gaat over de tik van een voetstap.</li>
+            <li><strong>Snelheid door een stoot.</strong> Daarnaast toets je de trillingssnelheid v door een stoot van 1 Ns (formules 7.6 en 7.7) aan een grens die afhangt van f<sub>1</sub>, de demping ζ en de factor b. Voor de demping neem je ζ = 0,01, tenzij je kunt aantonen dat hij hoger is.</li>
+          </ol>
+          <p>De grenswaarden <strong>a</strong> en <strong>b</strong> staan in de nationale bijlage. In Nederlandse rekenvoorbeelden zie je a = 1 mm/kN en b = 120. Controleer die waarden in de versie die voor je project geldt.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 240" role="img" aria-labelledby="fig-pl-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-pl-t">Doorsnede van een houten balklaag met beplating. In het midden staat een puntlast van 1 kilonewton. De balk onder de last buigt door, de beplating spreidt de last naar de buurbalken.</title>
+              <defs>
+                <marker id="m-pl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+              </defs>
+              <text x="40" y="30" font-weight="700" fill="#36363E">Langsdoorsnede</text>
+              <line x1="60" y1="110" x2="340" y2="110" stroke="#A1A1AA" stroke-dasharray="6 4"/>
+              <path d="M60,110 L200,128 L340,110" fill="none" stroke="#36363E" stroke-width="5" stroke-linejoin="round"/>
+              <polygon points="60,110 49,128 71,128" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <polygon points="340,110 329,128 351,128" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <line x1="200" y1="50" x2="200" y2="118" stroke="#DC2626" stroke-width="3" marker-end="url(#m-pl)"/>
+              <text x="210" y="62" fill="#B91C1C" font-weight="700">F = 1 kN</text>
+              <line x1="215" y1="110" x2="215" y2="128" stroke="#B45309" stroke-width="1.5"/>
+              <text x="222" y="146" fill="#B45309" font-weight="600">w</text>
+              <text x="60" y="180" fill="#52525B" font-size="12">Toets: w / F ≤ a</text>
+
+              <text x="430" y="30" font-weight="700" fill="#36363E">Dwarsdoorsnede</text>
+              <rect x="430" y="96" width="320" height="10" fill="#E7C9A0" stroke="#36363E"/>
+              <g fill="#F5DEB3" stroke="#36363E">
+                <rect x="450" y="106" width="16" height="50"/><rect x="530" y="106" width="16" height="50"/>
+                <rect x="610" y="106" width="16" height="50"/><rect x="690" y="106" width="16" height="50"/>
+              </g>
+              <line x1="578" y1="50" x2="578" y2="92" stroke="#DC2626" stroke-width="3" marker-end="url(#m-pl)"/>
+              <path d="M538,170 q40,-14 80,0" fill="none" stroke="#B45309" stroke-width="2"/>
+              <text x="578" y="196" text-anchor="middle" fill="#B45309" font-size="12">beplating spreidt de last</text>
+              <text x="578" y="214" text-anchor="middle" fill="#B45309" font-size="12">over meer balken</text>
+            </svg>
+            <figcaption>De puntlasttoets. Hoe stijver de balken en hoe beter de beplating de last spreidt, hoe kleiner w. Reken je de spreiding niet mee en zet je de hele 1 kN op één balk, dan zit je aan de veilige kant.</figcaption>
+          </figure>
+          <h3>Wat helpt bij een houten vloer</h3>
+          <ul>
+            <li>Een <strong>hogere balk</strong> helpt het meest: de stijfheid groeit met de hoogte tot de derde macht.</li>
+            <li><strong>Kleinere hart-op-hartafstand</strong> of een kortere overspanning.</li>
+            <li><strong>Geschroefde en gelijmde beplating</strong> en <strong>klossen of schoren</strong> tussen de balken, zodat meer balken samen een voetstap opvangen.</li>
+            <li><strong>Massa toevoegen</strong>, zoals een zwevende dekvloer. Dat helpt bij de stoottoets, maar verlaagt de eigenfrequentie. Reken dus opnieuw.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="staal-beton">
+          <h2>Staal- en betonvloeren</h2>
+          <h3>Staal</h3>
+          <p>Vloeren met stalen liggers, zoals staalplaat-betonvloeren of houten of prefab vloeren op stalen balken, kunnen gevoelig zijn. De liggers overspannen vaak ver en zijn slank. Er is geen vaste toets in NEN-EN 1993-1-1 voor gebruikers van gebouwen. Een veelgebruikte methode komt uit de Europese ontwerprichtlijn <strong>‘Trillingen van vloeren’</strong> (HiVoSS). Daarin reken je de eigenfrequentie en de modale massa uit, en lees je in een grafiek af in welke klasse de vloer valt. Per gebruik, zoals wonen of kantoor, geeft de richtlijn welke klassen aan te bevelen zijn.</p>
+          <p>Voor een snelle eerste indruk gebruik je de vuistregel f<sub>1</sub> ≈ 18 / √δ. Komt die onder ongeveer 8 à 10 Hz, kijk dan beter.</p>
+          <h3>Beton</h3>
+          <p>Betonvloeren zijn zwaar. Gewone woningvloeren, zoals een breedplaatvloer of een kanaalplaatvloer met normale overspanningen, geven bijna nooit klachten. Kijk wel beter bij:</p>
+          <ul>
+            <li>lange overspanningen met slanke platen, zoals kanaalplaten over 10 m of meer;</li>
+            <li>lichte vloersystemen, zoals combinaties van staal en beton of hout en beton;</li>
+            <li>ruimtes waar mensen in de maat bewegen: sportzalen, dansvloeren, tribunes. Daar kan ook een zware vloer aan het trillen raken.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="overslaan">
+          <h2>Wanneer je de toets kunt overslaan</h2>
+          <p>Je hoeft niet elk onderdeel op trillingen te toetsen. Je kunt het overslaan bij:</p>
+          <ul>
+            <li><strong>Daken die niet beloopbaar zijn</strong>, behalve voor onderhoud (categorie H). Daar loopt niemand die het voelt.</li>
+            <li><strong>Liggers en kolommen</strong> die geen vloer dragen waar mensen op lopen, zoals een latei in een gevel.</li>
+            <li><strong>Zware betonvloeren met normale overspanningen</strong> in woningen en kantoren. Laat met de vuistregel zien dat de eigenfrequentie hoog genoeg is.</li>
+          </ul>
+          <p>Sla je het over, <strong>schrijf dan op waarom</strong>. Een toetser die geen trillingstoets ziet, weet anders niet of je het vergeten bent of bewust hebt weggelaten. In het voorbeeldrapport staat het zo: bij vloerconstructies worden trillingsberekeningen gemaakt, bij de andere onderdelen niet.</p>
+          <div class="wk-box wk-warn">
+            <h4>Let op bij verbouw</h4>
+            <p>Een bestaande houten vloer die eerst prima voelde, kan na een verbouw gaan trillen. Bijvoorbeeld omdat er een dragende wand onder weg is gehaald en de overspanning groter is geworden, of omdat er een zware badkamer op komt. Toets dan de nieuwe situatie.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="buiten">
+          <h2>Trillingen van buitenaf</h2>
+          <p>Trillingen van buiten het gebouw zijn een ander vak. Het gaat dan vooral om <strong>schade aan belendende panden</strong> door de bouw, en om <strong>hinder</strong> voor mensen. Bronnen zijn heien, het intrillen van damwanden, sloopwerk, verdichten, en verkeer of treinen.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 220" role="img" aria-labelledby="fig-hei-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-hei-t">Een heistelling slaat een paal in de grond. Golven gaan door de bodem naar de fundering van een buurwoning. Op de buurwoning staat een trillingsmeter.</title>
+              <rect x="0" y="150" width="780" height="70" fill="#F3EDE4"/>
+              <line x1="0" y1="150" x2="780" y2="150" stroke="#36363E" stroke-width="2"/>
+              <rect x="120" y="30" width="10" height="120" fill="#52525B"/>
+              <rect x="100" y="30" width="50" height="16" fill="#D97706"/>
+              <rect x="121" y="150" width="8" height="50" fill="#A1A1AA"/>
+              <g fill="none" stroke="#DC2626" stroke-width="1.5" opacity="0.8">
+                <path d="M165,150 a40,40 0 0 1 -40,40"/>
+                <path d="M205,150 a80,80 0 0 1 -80,80"/>
+                <path d="M245,150 a120,120 0 0 1 -60,104"/>
+                <path d="M285,150 a160,160 0 0 1 -40,155"/>
+              </g>
+              <rect x="520" y="70" width="180" height="80" fill="#EFE9E1" stroke="#36363E"/>
+              <polygon points="510,70 610,20 710,70" fill="#D4D4D8" stroke="#36363E"/>
+              <rect x="520" y="150" width="180" height="14" fill="#A1A1AA" stroke="#36363E"/>
+              <rect x="532" y="102" width="22" height="16" fill="#166534"/>
+              <text x="560" y="114" fill="#166534" font-size="12" font-weight="600">trillingsmeter</text>
+              <text x="100" y="20" fill="#36363E" font-weight="700">heien</text>
+              <text x="320" y="140" fill="#B91C1C" font-size="12">trillingen door de bodem</text>
+              <text x="610" y="190" text-anchor="middle" fill="#52525B" font-size="12">buurwoning (belending)</text>
+            </svg>
+            <figcaption>Bij heien en intrillen gaan trillingen door de bodem naar de buren. Een geotechnisch adviseur voorspelt hoe groot ze worden; tijdens het werk meet je ze.</figcaption>
+          </figure>
+          <p>In Nederland worden zulke trillingen beoordeeld met de <strong>SBR-trillingsrichtlijnen</strong>: deel A over schade aan gebouwen (herzien in 2017), deel B over hinder voor personen in gebouwen en deel C over storing aan apparatuur. Een geotechnisch of trillingsadviseur maakt vooraf een <strong>trillingspredictie</strong>. De aannemer legt de staat van de buurpanden vast (een opname belendingen) en meet tijdens het werk.</p>
+          <p>Als constructeur reken je die trillingen meestal niet zelf uit. Wel kies je de funderingsmethode, en die bepaalt de trillingen. Een geboorde of geschroefde paal trilt minder dan een geheide. En je zet de maatregelen in je rapport bij de <a href="/academy/rekenrapport/#les-4">aandachtspunten bij de uitvoering</a> in de cursus.</p>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Uitgewerkt voorbeeld: Aanbouw Lindelaan 14</h2>
+          <h3>Het dak: geen trillingstoets</h3>
+          <p>De aanbouw heeft een plat dak met houten balken 71x221 hoh 610 over 3,0 m. Het dak is niet beloopbaar (categorie H). Er lopen geen mensen op die trillingen voelen, dus je toetst het dak niet op trillingen. De stalen ligger HEA 220 in de achtergevel draagt geen vloer. Ook daar geen trillingstoets. Dat schrijf je zo op.</p>
+          <h3>Stel: de balklaag wordt een vloer</h3>
+          <p>De opdrachtgever wil later misschien een verdieping op de aanbouw. Wat als dezelfde balken een woonvloer worden? Een goede oefening.</p>
+          <ul>
+            <li><strong>Gegevens.</strong> Balken 71x221 C24 hoh 610, l = 3,0 m, vloerbreedte b = 5,4 m. E<sub>0,mean</sub> = 11 000 N/mm², I = 63,9 · 10<sup>6</sup> mm⁴ per balk. Beplating 18 mm met E ≈ 4000 N/mm². Massa met balken, beplating, afwerking en plafond: ongeveer m = 50 kg/m².</li>
+            <li><strong>Stijfheid per meter.</strong> (EI)<sub>l</sub> = 11 000 · 63,9 · 10<sup>6</sup> / 0,61 = 1,15 · 10<sup>12</sup> Nmm²/m = 1,15 · 10<sup>6</sup> Nm²/m.</li>
+            <li><strong>Eigenfrequentie.</strong> f<sub>1</sub> = π / (2 · 3,0²) · √(1,15 · 10<sup>6</sup> / 50) = 0,175 · 152 = <strong>26,5 Hz</strong>. Ruim boven 8 Hz. Controle met de vuistregel: de doorbuiging door 50 kg/m² is 0,45 mm, en 18 / √0,45 = 27 Hz.</li>
+            <li><strong>Puntlast.</strong> 1 kN in het midden op één balk, zonder spreiding: w = F · l³ / (48 · E · I) = 1000 · 3000³ / (48 · 11 000 · 63,9 · 10<sup>6</sup>) = <strong>0,80 mm</strong>. Met a = 1 mm/kN: w/F = 0,80 ≤ 1,0. Voldoet, en met spreiding over de buurbalken wordt het nog minder.</li>
+            <li><strong>Stoot.</strong> Met (EI)<sub>b</sub> van de beplating ≈ 1944 Nm²/m geeft formule 7.7 n<sub>40</sub> ≈ 9,4 en formule 7.6 v ≈ 0,024 m/(Ns²). De grens is b<sup>(f<sub>1</sub>·ζ − 1)</sup> = 120<sup>(26,5 · 0,01 − 1)</sup> ≈ 0,030. Voldoet.</li>
+          </ul>
+          <p>Deze balken zijn voor een vloer van 3,0 m dus stijf genoeg. Let wel op: als vloer krijgen ze ook een hogere belasting, en de sterkte en doorbuiging moet je dan opnieuw toetsen. En zou de overspanning 4,5 m worden, dan zakt f<sub>1</sub> naar ongeveer 12 Hz en wordt w ongeveer 3,4 keer zo groot. Dan voldoet de puntlasttoets op één balk niet meer.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>Wat schrijf je in het rapport?</h2>
+          <p>In de uitgangspunten zet je een korte paragraaf over trillingen: welke onderdelen je toetst, met welke methode, en welke je bewust niet toetst. Bij de berekening van een vloer noem je f<sub>1</sub>, w/F en v met hun grenzen.</p>
+          <div class="wk-box">
+            <h4>Voorbeeldtekst · 4.7 Trillingen</h4>
+            <p class="wk-quote">Houten vloeren worden getoetst op trillingen door lopen volgens NEN-EN 1995-1-1, artikel 7.3, met de waarden uit de nationale bijlage. Het dak van de aanbouw is niet beloopbaar en wordt niet op trillingen getoetst. De stalen ligger in de achtergevel draagt geen vloer. Trillingen door het bouwproces (heien, intrillen) zijn bij dit project niet aan de orde: de aanbouw krijgt een fundering op staal.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Veelgemaakte fouten</h2>
+          <ul>
+            <li><strong>Denken dat een vloer die aan de doorbuigingseis voldoet, ook niet trilt.</strong> Bij lichte vloeren is dat niet zo.</li>
+            <li><strong>De veranderlijke belasting meetellen in de massa</strong> bij het uitrekenen van de eigenfrequentie. Gebruik de blijvende massa.</li>
+            <li><strong>Eenheden door elkaar halen.</strong> In formule 7.5 staat l in meters, (EI)<sub>l</sub> in Nm² per meter breedte en m in kg/m².</li>
+            <li><strong>De toets weglaten zonder het op te schrijven.</strong></li>
+            <li><strong>Massa toevoegen en niet opnieuw rekenen.</strong> Een zwaardere dekvloer verlaagt de eigenfrequentie.</li>
+            <li><strong>Vergeten dat een verbouw de overspanning verandert.</strong></li>
+            <li><strong>Trillingen van het heiwerk vergeten</strong> bij een project met belendingen. Dat hoort bij de aandachtspunten voor de uitvoering.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Bronnen en verder lezen</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN 1990 met de nationale bijlage, bijlage A1, artikel A1.4.4 (trillingen).</li>
+            <li>NEN-EN 1995-1-1 met de nationale bijlage, artikel 7.3 (trillingen van woonvloeren, formules 7.3 tot en met 7.7).</li>
+            <li>Europese ontwerprichtlijn ‘Trillingen van vloeren’ (HiVoSS), met achtergronddocument, in het Nederlands beschikbaar via <a href="https://www.stahlbau.stb.rwth-aachen.de/projekte/2007/HIVOSS/docs/Floor_Guideline_NL03.pdf">RWTH Aachen</a>.</li>
+            <li>SBR-trillingsrichtlijnen A (schade aan gebouwen), B (hinder voor personen in gebouwen) en C (storing aan apparatuur).</li>
+            <li><a href="/wiki/vervormingseisen/">Vervormingseisen</a>: stijfheid, doorbuiging en kruip.</li>
+            <li><a href="/academy/rekenrapport/">Cursus Een constructief rekenrapport maken</a>.</li>
+          </ul>
+          <p class="wk-disclaimer">Deze pagina is een uitleg, geen vervanging van de norm. Controleer de getallen in de versie van de norm en de nationale bijlage die voor je project geldt.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

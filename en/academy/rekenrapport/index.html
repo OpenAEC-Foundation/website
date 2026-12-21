@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course: making a structural calculation report — OpenAEC Academy</title>
+  <meta name="description" content="Free course in seven lessons for starting structural engineers: from cover page and introduction to design basis, loads and calculations, with one example project, a test and a final assignment.">
+  <link rel="canonical" href="https://open-aec.com/en/academy/rekenrapport/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/rekenrapport/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/rekenrapport/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/rekenrapport/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Course: making a structural calculation report — OpenAEC Academy">
+  <meta property="og:description" content="Free course in seven lessons for starting structural engineers: from cover page and introduction to design basis, loads and calculations, with one example project, a test and a final assignment.">
+  <meta property="og:url" content="https://open-aec.com/en/academy/rekenrapport/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Course: making a structural calculation report — OpenAEC Academy">
+  <meta name="twitter:description" content="Free course in seven lessons for starting structural engineers: from cover page and introduction to design basis, loads and calculations, with one example project, a test and a final assignment.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .cu-wrap { max-width: 860px; margin: 0 auto; }
+    .cu-wrap p, .cu-wrap li { color: var(--text-on-light); line-height: 1.65; }
+    .cu-wrap a { color: #B45309; font-weight: 600; }
+    .cu-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-6) 0 var(--sp-6); }
+    .cu-intro div { border-top: 3px solid var(--amber); padding-top: var(--sp-3); }
+    .cu-intro strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin-bottom: 4px; }
+    .cu-download { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0 0 var(--sp-3); }
+    .cu-download a { display: block; border: 1px solid rgba(217,119,6,0.35); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-3) var(--sp-4); text-decoration: none; }
+    .cu-download a span { display: block; font-family: var(--font-code); font-size: 0.72rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-on-light); margin-top: 2px; }
+    .cu-download-note { font-size: 0.9rem; margin: 0 0 var(--sp-10); }
+    .cu-toc { columns: 2; column-gap: var(--sp-6); margin: 0 0 var(--sp-8); padding-left: 1.2rem; }
+    .cu-toc li { break-inside: avoid; }
+    .cu-lesson { position: relative; background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-lg); padding: var(--sp-6) var(--sp-6) var(--sp-5); margin-bottom: var(--sp-5); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); scroll-margin-top: 96px; }
+    .cu-lesson h2 { font-size: 1.3rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); display: flex; gap: var(--sp-3); align-items: baseline; }
+    .cu-num { font-family: var(--font-code); font-size: 0.85rem; color: #B45309; }
+    .cu-lesson h3 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: var(--sp-5) 0 var(--sp-1); }
+    .cu-lesson h4 { font-family: var(--font-heading); font-size: 0.95rem; color: var(--deep-forge); margin: var(--sp-3) 0 var(--sp-1); }
+    .cu-lesson ul, .cu-lesson ol { padding-left: 1.2rem; margin: 0; }
+    .cu-lesson li::marker { color: var(--amber); }
+    .cu-answer { margin-top: var(--sp-4); border: 1px solid rgba(217,119,6,0.3); border-radius: var(--radius-md); background: rgba(217,119,6,0.05); }
+    .cu-answer summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--deep-forge); }
+    .cu-answer > div { padding: 0 14px 12px; }
+    .cu-rules { display: grid; gap: var(--sp-2); }
+    .cu-rules strong { color: var(--deep-forge); }
+    .cu-figure { margin: var(--sp-3) 0 0; }
+    .cu-figure svg { display: block; width: 100%; height: auto; border: 1px solid rgba(42,42,50,0.15); border-radius: var(--radius-md); background: #FFFFFF; }
+    .cu-figure figcaption { font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); }
+    .cu-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: var(--sp-2) 0 var(--sp-3); }
+    .cu-table th { text-align: left; font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; border-bottom: 2px solid rgba(217,119,6,0.35); padding: 6px 8px; }
+    .cu-table td { border-bottom: 1px solid rgba(42,42,50,0.08); padding: 6px 8px; vertical-align: top; color: var(--text-on-light); }
+    .cu-table td.num { text-align: right; white-space: nowrap; font-family: var(--font-code); font-size: 0.85rem; }
+    .cu-lesson code { font-family: var(--font-code); font-size: 0.85em; color: var(--deep-forge); background: rgba(217,119,6,0.08); padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+    .cu-time { font-family: var(--font-code); font-size: 0.78rem; color: #B45309; margin: -6px 0 var(--sp-3); }
+    .cu-example { border: 1px solid rgba(42,42,50,0.15); border-left: 4px solid var(--amber); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-4) var(--sp-5); margin: var(--sp-2) 0 var(--sp-3); }
+    .cu-example .cu-ex-label { font-family: var(--font-code); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .cu-example h5 { font-family: var(--font-heading); font-size: 1rem; color: var(--deep-forge); margin: var(--sp-3) 0 var(--sp-1); }
+    .cu-example h5:first-of-type { margin-top: 0; }
+    .cu-example p { margin: 0 0 var(--sp-2); }
+    .cu-example ul { margin: 0 0 var(--sp-2); }
+    .cu-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-2) 0 var(--sp-2); }
+    .cu-tool { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-3) var(--sp-4); }
+    .cu-tool h4 { margin-top: 0; }
+    .cu-tool p, .cu-tool li { font-size: 0.92rem; }
+    .cu-tool p:last-child { margin-bottom: 0; }
+    .cu-note { border-left: 3px solid var(--amber); padding-left: var(--sp-3); }
+    .cu-deeper { font-size: 0.92rem; background: rgba(217,119,6,0.06); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-3); }
+    .cu-check { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #fff; padding: var(--sp-4); }
+    .cu-check h4 { font-family: var(--font-heading); font-size: 0.95rem; color: var(--deep-forge); margin: var(--sp-4) 0 var(--sp-2); }
+    .cu-check h4:first-child { margin-top: 0; }
+    .cu-check label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 4px 0; color: var(--text-on-light); line-height: 1.5; cursor: pointer; }
+    .cu-check input { margin-top: 4px; accent-color: var(--amber); width: 16px; height: 16px; }
+    .cu-check-score { font-weight: 600; color: var(--deep-forge); margin: var(--sp-3) 0 0; }
+    .ck { margin-top: var(--sp-4); padding: var(--sp-4) var(--sp-5); border: 2px solid var(--amber); border-radius: var(--radius-md); background: #fff; }
+    .ck-intro { font-size: 0.92rem; margin-top: 0; }
+    .ck-q { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #fff; padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-3); }
+    .ck-q legend { font-weight: 600; color: var(--deep-forge); padding: 0 4px; line-height: 1.5; }
+    .ck-q label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 3px 0; line-height: 1.5; cursor: pointer; color: var(--text-on-light); }
+    .ck-q input { margin-top: 4px; accent-color: var(--amber); width: 16px; height: 16px; }
+    .ck-q.is-right { border-color: rgba(22,163,74,0.5); background: rgba(22,163,74,0.04); }
+    .ck-q.is-wrong { border-color: rgba(220,38,38,0.45); background: rgba(220,38,38,0.04); }
+    .ck-q label.is-answer { font-weight: 600; color: var(--deep-forge); }
+    .ck-uitleg { margin: var(--sp-2) 0 0; font-size: 0.92rem; border-left: 3px solid var(--amber); padding-left: var(--sp-3); }
+    .ck-acties { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+    .ck [hidden] { display: none !important; }
+    .ck-uitslag { font-weight: 600; margin: var(--sp-3) 0 0; color: var(--deep-forge); }
+    .ck-uitslag.is-pass { color: #15803D; }
+    .cu-next { margin-top: var(--sp-10); }
+    @media (max-width: 768px) { .cu-intro, .cu-download, .cu-tools { grid-template-columns: minmax(0, 1fr); } .cu-toc { columns: 1; } .cu-lesson { padding: var(--sp-5) var(--sp-4); } .cu-example { padding: var(--sp-3) var(--sp-4); } }
+  </style>
+
+
+
+
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/en/academy/rekenrapport/#webpage",
+        "url": "https://open-aec.com/en/academy/rekenrapport/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "en",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/en/academy/rekenrapport/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/en/academy/rekenrapport/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Academy",
+            "item": "https://open-aec.com/en/academy/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Calculation report",
+            "item": "https://open-aec.com/en/academy/rekenrapport/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/academy/rekenrapport/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/academy/rekenrapport/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/en/academy/" style="color: inherit; text-decoration: none;">Academy</a> · course</p>
+      <h1>Making a structural <span class="accent">calculation report</span></h1>
+      <p class="lead">Seven lessons on turning your calculations into a report that a reviewer, a contractor and a colleague can follow straight away. With one example project that runs through all the lessons, a test and a final assignment.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="cu-wrap">
+      <div class="cu-intro">
+        <div><strong>For whom</strong>Starting structural engineers. You can do the calculations, but you have not often made a report that a reviewer accepts without questions.</div>
+        <div><strong>Time</strong>Seven lessons of 20 to 40 minutes, a test of 10 questions and a final assignment of one afternoon.</div>
+        <div><strong>You need</strong>Basic knowledge of the Eurocodes with the Dutch national annexes. A spreadsheet (LibreOffice Calc) or <a href="/en/open-calcsheet-studio/">Open CalcSheet Studio</a>.</div>
+      </div>
+
+      <div class="cu-download">
+        <a href="/academy/rekenrapport/voorbeeld/rekenrapport-voorbeeld.xlsx" download>Example report (spreadsheet, in Dutch)<span>Spreadsheet · .xlsx</span></a>
+        <a href="/academy/rekenrapport/voorbeeld/rekenrapport-voorbeeld.pdf">Example report (PDF, in Dutch)<span>Document · .pdf</span></a>
+      </div>
+      <p class="cu-download-note">A made-up report for a project that does not exist, to keep next to the lessons.</p>
+
+      <h2>What you will learn</h2>
+      <ol class="cu-toc">
+        <li><a href="#les-1">What a report is for</a></li>
+        <li><a href="#les-2">Cover page, contents and introduction</a></li>
+        <li><a href="#les-3">Project data and your role</a></li>
+        <li><a href="#les-4">Description of the structure</a></li>
+        <li><a href="#les-5">Design basis</a></li>
+        <li><a href="#les-6">Loads</a></li>
+        <li><a href="#les-7">Calculations and appendices</a></li>
+        <li><a href="#toets">Test</a> and <a href="#eindopdracht">final assignment</a></li>
+      </ol>
+
+      <article class="cu-lesson" id="voorbeeldproject">
+        <h2><span class="cu-num">The example</span> Extension Lindelaan 14</h2>
+        <p>All lessons use the same made-up project. The project, the client and the firm do not exist.</p>
+        <table class="cu-table">
+          <tbody>
+            <tr><td>Project</td><td>2699 – Aanbouw Lindelaan 14 (extension), Voorbeeldstad</td></tr>
+            <tr><td>Client</td><td>The Jansen family, Lindelaan 14, 9999 XX Voorbeeldstad</td></tr>
+            <tr><td>Consultant</td><td>Ingenieursbureau Voorbeeld B.V.; responsible structural engineer ing. A. Voorbeeld, executing structural engineer ing. B. Voorbeeld</td></tr>
+            <tr><td>Architectural design</td><td>Tekenbureau Voorbeeld, base drawing dated 1 December 2026</td></tr>
+            <tr><td>Existing</td><td>Terraced house from 1994. Load-bearing party walls of calcium silicate masonry, a hollow-core slab floor at first-floor level and a timber roof. The house stands on piles; the archive drawings are available.</td></tr>
+            <tr><td>New</td><td>A single-storey extension at the back: 3.0 m deep and 5.4 m wide. The rear facade gets an opening 5.1 m wide, with a steel beam <code>HEA 220</code> (S235) above it. The beam bears through steel columns on the existing foundation beam. Flat roof with timber joists <code>71x221 hoh 610</code> (C24; hoh = centre to centre, in mm), bearing on the beam and on the new rear wall. The new walls stand on a shallow strip foundation, on sand at 0.80 m below ground level.</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="cu-lesson" id="les-1">
+        <h2><span class="cu-num">Lesson 1</span> What a report is for</h2>
+        <p class="cu-time">About 20 minutes</p>
+        <p>A calculation that only you can follow proves nothing. The report is the proof that the structure complies. Someone else must be able to read it, check it and build on it, even when you are not there.</p>
+
+        <h3>There is no prescribed layout</h3>
+        <p>The Eurocodes say what you must demonstrate, not what your report looks like. In this course you learn one logical, step-by-step, fixed layout. Other layouts can work too. What matters: whoever opens the report sees straight away what it is and can follow it from start to finish.</p>
+        <p>This layout works from general to specific. First what the project is, then how the structure works, then which design basis and loads you use, and only then the calculations. Each step builds on the one before.</p>
+
+        <figure class="cu-figure">
+          <svg viewBox="0 0 760 230" role="img" aria-labelledby="fig1-t">
+            <title id="fig1-t">The structure of the report in seven blocks, from cover page to appendices, with below it the question each part answers</title>
+            <g font-family="Inter, sans-serif" font-size="12" fill="#36363E" text-anchor="middle">
+              <g stroke="#36363E" stroke-width="1.2" fill="#FFFFFF">
+                <rect x="10" y="30" width="98" height="70" rx="6"/>
+                <rect x="116" y="30" width="98" height="70" rx="6"/>
+                <rect x="222" y="30" width="98" height="70" rx="6"/>
+                <rect x="328" y="30" width="98" height="70" rx="6"/>
+                <rect x="434" y="30" width="98" height="70" rx="6"/>
+                <rect x="540" y="30" width="98" height="70" rx="6" stroke="#D97706" stroke-width="2"/>
+                <rect x="646" y="30" width="104" height="70" rx="6"/>
+              </g>
+              <text x="59" y="60">Cover page</text><text x="59" y="76">and contents</text>
+              <text x="165" y="60">1</text><text x="165" y="76">Introduction</text>
+              <text x="271" y="60">2</text><text x="271" y="76">Project data</text>
+              <text x="377" y="60">3</text><text x="377" y="76">Structure</text>
+              <text x="483" y="54">4 and 5</text><text x="483" y="70">Design basis</text><text x="483" y="86">and loads</text>
+              <text x="589" y="60">6</text><text x="589" y="76">Calculations</text>
+              <text x="698" y="60">Appendices</text><text x="698" y="76">A, B, C</text>
+              <g stroke="#D97706" stroke-width="3" fill="none">
+                <path d="M14 125 H316"/><path d="M332 125 H424"/><path d="M438 125 H530"/><path d="M544 125 H746"/>
+              </g>
+              <g font-size="13" font-weight="600">
+                <text x="165" y="150">What is this?</text>
+                <text x="378" y="150">How does it work?</text>
+                <text x="484" y="150">What do you</text>
+                <text x="484" y="166">calculate with?</text>
+                <text x="645" y="150">Is it right?</text>
+              </g>
+              <text x="165" y="170" font-size="11">project, role, conditions</text>
+              <text x="378" y="170" font-size="11">load path, stability</text>
+              <text x="484" y="184" font-size="11">standards, factors, loads</text>
+              <text x="645" y="170" font-size="11">check per element, proof</text>
+              <text x="380" y="215" font-size="11" fill="#B45309">from general to specific: each part builds on the part before it</text>
+            </g>
+          </svg>
+          <figcaption>The structure this course is built around. Each part answers one question from the reader.</figcaption>
+        </figure>
+
+        <h3>Who reads the report</h3>
+        <ul class="cu-rules">
+          <li><strong>The reviewer</strong> at the municipality (or, for new buildings in consequence class 1 of the Wkb, the Dutch Quality Assurance for Building Act, the quality assurance provider). They want to see that you use the right standards, design basis and loads, and that every conclusion can be followed.</li>
+          <li><strong>The contractor and the site manager.</strong> They look for what they have to build and what to watch out for: sections, materials, sequence, checks.</li>
+          <li><strong>The client.</strong> They want to know what was investigated and what was not. Often they only read the introduction.</li>
+          <li><strong>Third parties who calculate further</strong>, such as a floor supplier or a steel fabricator. They take their loads and design basis from your report.</li>
+          <li><strong>A colleague, or you in five years' time.</strong> After a renovation or damage, the report must still explain what was designed.</li>
+        </ul>
+
+        <h3>Main calculation and detailed calculation</h3>
+        <p>Your report contains the <strong>main calculation</strong>: the structure as a whole. You set the design basis and loads, show how the load goes to the foundation and how the building stays stable, and you calculate the load-bearing elements.</p>
+        <p>Part of the work is calculated by someone else in a <strong>detailed calculation</strong>. Think of a system floor by the floor supplier, a prefabricated roof, the reinforcement of piles or the connections by the steel fabricator. Those calculations build on your design basis.</p>
+
+        <h3>The role of the lead structural engineer</h3>
+        <p>The lead structural engineer is responsible for the whole. They set the design basis and check the detailed calculations of third parties: do they use the right loads, and does their element fit into the whole? That is why the report states your role, and what third parties still calculate. A report without that boundary leaves open who is responsible for what.</p>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Example · Lindelaan 14</p>
+          <p>Ingenieursbureau Voorbeeld is the lead structural engineer. The report covers the roof joists, the steel beam in the rear facade and the foundation of the extension. The steel fabricator makes the shop drawing and the calculation of the steel structure, and the supplier calculates the window frames and the glazing of the rear facade. We check that they use our design basis and loads.</p>
+        </div>
+
+        <h3>In a spreadsheet</h3>
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>One large LibreOffice Calc file</h4>
+            <p>Many firms make the report as one workbook: a tab for the cover page, one for the contents, and one tab per chapter. Print ranges and a header and footer per tab turn it into a report. The advantage: everything is in one file. The disadvantage: you often copy the workbook of the previous project, and old data then stays in it.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>A project consists of project data, calculation sheets and a report. You enter the project data (consequence class, wind region, terrain category, design working life, the header) once; every calculation sheet uses them. The report puts the sheets in order and exports them to PDF.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Quick question: name three readers of your report and what each one looks for.</summary><div>
+          <p>For example: the reviewer looks at whether the standards, design basis and loads are right and whether every conclusion can be followed. The contractor looks for what they have to build and what to watch out for. The floor supplier looks for the loads they must use for their floor.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-2">
+        <h2><span class="cu-num">Lesson 2</span> Cover page, contents and introduction</h2>
+        <p class="cu-time">About 30 minutes</p>
+        <p>Most people read the cover page and the introduction first, and often only those. So they must say what this document is, who made it, who it is for, and how up to date it is.</p>
+
+        <h3>The cover page</h3>
+        <table class="cu-table">
+          <thead><tr><th>Item</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Project number and project name</td><td>So you can find the file again, and the reader knows which building it is about.</td></tr>
+            <tr><td>Client with address</td><td>Who the advice is for. The project address is in the project name or in chapter 2.</td></tr>
+            <tr><td>Consultant and responsible structural engineer</td><td>Who made the report and who signs for it. The reviewer knows who to call.</td></tr>
+            <tr><td>Standards applied</td><td>In one line, for example NEN-EN 1990 to 1997: the Eurocodes with the Dutch national annexes. The details follow in chapters 4 and 5.</td></tr>
+            <tr><td>Report date and revision date</td><td>A report changes. The reader must see which version they have.</td></tr>
+            <tr><td>Stage in the building process</td><td>A report in the preliminary design is coarser than a report for construction.</td></tr>
+            <tr><td>Status</td><td>Draft, for approval or final. Nobody may build on a draft.</td></tr>
+            <tr><td>Document reference</td><td>A fixed code (for example <code>CB-21</code>) so you can refer to this report.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>The table of contents</h3>
+        <p>A table of contents with page numbers, down to the second level (<code>4.1</code>, <code>4.2</code>). The appendices are in it too. The reviewer jumps straight to what they are looking for, and sees at a glance whether anything is missing.</p>
+
+        <h3>The introduction: short and to the point</h3>
+        <p>The introduction is a few sentences, not a page. It answers four questions:</p>
+        <ol>
+          <li><strong>What is this?</strong> Structural advice for this project, commissioned by this client.</li>
+          <li><strong>What does it cover?</strong> The main calculation of the structure, based on the documents listed in chapter 2.</li>
+          <li><strong>What do third parties still calculate?</strong> A list of the detailed calculations that others make and that you check. For example the system floors, a prefabricated roof, the foundation advice or the pile reinforcement.</li>
+          <li><strong>Under which conditions?</strong> Your general terms and conditions and De Nieuwe Regeling: <strong>DNR 2025</strong>, the standard terms for Dutch consultants and engineers.</li>
+        </ol>
+        <p class="cu-note"><strong>Watch out with old templates.</strong> Many templates still mention DNR 2011. Update that to DNR 2025, the terms under which you accepted the assignment. The wrong terms in your report can work against you in a dispute. What DNR 2025 covers is explained in the in-depth article <a href="/en/wiki/dnr-2025/">DNR 2025</a>.</p>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Example · cover page and introduction</p>
+          <h5>Cover page</h5>
+          <ul>
+            <li>Structural advice and calculations · 2699 – Aanbouw Lindelaan 14, Voorbeeldstad</li>
+            <li>Commissioned by: the Jansen family, Lindelaan 14, 9999 XX Voorbeeldstad</li>
+            <li>Consultant: Ingenieursbureau Voorbeeld B.V.</li>
+            <li>Responsible structural engineer: ing. A. Voorbeeld · Executing structural engineer: ing. B. Voorbeeld</li>
+            <li>Standards applied: NEN-EN 1990 to 1997</li>
+            <li>Report date: 21-12-2026 · Revision date: – · Stage: DO (final design) · Status: Ter goedkeuring (for approval) · Document reference: CB-21</li>
+          </ul>
+          <h5>1 Introduction</h5>
+          <p>Commissioned by the Jansen family, Ingenieursbureau Voorbeeld B.V. gives in this report structural advice for the extension at the rear facade of the house at Lindelaan 14 in Voorbeeldstad.</p>
+          <p>This report contains the main calculation of the structure. The advice is based on the documents in chapter 2.</p>
+          <p>Still to be calculated by third parties, and checked by us:</p>
+          <ul>
+            <li>shop drawing and calculation of the steel structure by the steel fabricator;</li>
+            <li>hand penetration test during excavation, to confirm the load-bearing sand layer;</li>
+            <li>calculation of the window frames and glazing of the rear facade by the supplier.</li>
+          </ul>
+          <p>This report is subject to our general terms and conditions (sent on request) and DNR 2025.</p>
+        </div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In a spreadsheet</h4>
+            <p>The <em>Voorblad</em> (cover page) tab has fixed cells for project number, project name, client, date, stage and status. Give those cells a name (for example <code>Projectnr</code>) and refer to them in the header and footer and on every other tab. Then the project number is right everywhere when you change it once. The table of contents is manual work in Calc: check the page numbers in the print preview before you make the PDF.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>The project header (project number, name, client, consultant) is in the project data. The report builds the cover page and the table of contents from it. You write the introduction as a text sheet at the front of the report. If you change the status or date, it changes on every page of the PDF.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Quick question: you open a colleague's template. The introduction mentions DNR 2011 and a different client. What do you do?</summary><div>
+          <p>Change both: the client of this project, and DNR 2025 as the terms under which you accepted the assignment. Then go through the whole cover page and introduction for data from the previous project. And update the template itself too, so the next person gets it right.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-3">
+        <h2><span class="cu-num">Lesson 3</span> Project data and your role</h2>
+        <p class="cu-time">About 20 minutes</p>
+        <p>Chapter 2 records what the report is about and which documents it rests on. That looks like paperwork, but it protects you. If the architect changes something later, you can show which version you calculated on.</p>
+
+        <h3>What goes in it</h3>
+        <ul class="cu-rules">
+          <li><strong>2.1 Project description.</strong> What is being built, where, how large, how many storeys and with what use. A few sentences.</li>
+          <li><strong>2.2 Role and scope.</strong> Which role you have (usually lead structural engineer), who makes the architectural design, and what is and is not in this report.</li>
+          <li><strong>Base documents with their date.</strong> Every drawing or document you calculate on, with number, version or date. Also archive documents, cone penetration tests and a foundation advice.</li>
+        </ul>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Example · chapter 2</p>
+          <h5>2.1 Project description</h5>
+          <p>The project comprises the construction of a single-storey extension at the rear facade of an existing terraced house.</p>
+          <h5>2.2 Role within the project and scope of the report</h5>
+          <ul>
+            <li>Role of Ingenieursbureau Voorbeeld B.V.: lead structural engineer.</li>
+            <li>Architectural consultant/architect: Tekenbureau Voorbeeld.</li>
+            <li>Architectural base drawing: dated 01-12-2026.</li>
+          </ul>
+        </div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In a spreadsheet</h4>
+            <p>A tab <em>H2 Projectgegevens</em> (chapter 2, project data) with text cells and a table of base documents (document, number, version, date). Keep the table up to date when a new drawing comes in, and do not remove the old line but strike it through or give it an end date.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Chapter 2 is a text sheet in the report. You can add received drawings or a cone penetration test to the project as a PDF sheet, so the base document itself is in the file, not just its date.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Quick question: why do you put the date of the base drawing in the report?</summary><div>
+          <p>Because drawings change. With the date you can show which version you calculated on. If the architect later changes an opening or a dimension, it is clear that your report says nothing about that and that a new version is needed.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-4">
+        <h2><span class="cu-num">Lesson 4</span> Description of the structure</h2>
+        <p class="cu-time">About 40 minutes</p>
+        <p>This is the chapter most beginners skip, and the chapter a reviewer looks at first. Here you explain in words how the structure works, before you show a single number. Whoever has read this chapter understands the calculations that follow.</p>
+
+        <h3>3.1 Description of the structure: what goes in it</h3>
+        <ul class="cu-rules">
+          <li><strong>The existing situation, only for alterations.</strong> How the existing building is put together, where you got that from (archive, survey, inspection), how you assess the existing structure and what you change. For a new building you leave this out. In depth: <a href="/en/wiki/bestaande-bouw/">existing buildings</a>.</li>
+          <li><strong>The building system.</strong> What the building is made of: hollow-core slabs, CLT, cast-in-situ concrete, timber frame, calcium silicate masonry, steel. With the foundation: shallow or on piles.</li>
+          <li><strong>The vertical load path.</strong> How the load from the roof and floors goes through beams, walls and columns to the foundation. From top to bottom, in a few sentences. More in the in-depth article <a href="/en/wiki/verticale-belastingafdracht/">vertical load path</a>.</li>
+          <li><strong>Stability.</strong> How the building stays upright under wind and out-of-plumb, in both directions. Which elements do that: diaphragms and shear walls, wind bracing, struts or frames. And how the horizontal load from the roof and floors gets there. More in the in-depth article <a href="/en/wiki/stabiliteit/">stability</a>.</li>
+        </ul>
+        <p>A simple sketch helps more here than a page of text. A section with the load path and a plan with the stability elements is enough.</p>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Example · 3.1 Description of the structure</p>
+          <h5>Existing situation</h5>
+          <p><strong>Vertical load path.</strong> The existing terraced house (built in 1994) has a hollow-core slab as first floor and a timber roof. Floor and roof bear through the calcium silicate party walls to the foundation.</p>
+          <p><strong>Stability.</strong> In the direction of the party walls, the party walls provide stability. Perpendicular to them, the facade walls of the terrace provide it, with the floor acting as a diaphragm.</p>
+          <p><strong>Foundation.</strong> According to the archive drawings, the house is founded on precast concrete piles with foundation beams.</p>
+          <p><strong>Assessment of the existing structure.</strong> There is no reason to doubt the existing structure. No cracks or settlement were seen during the inspection.</p>
+          <h5>Alteration</h5>
+          <p>The rear facade gets an opening 5.1 m wide. A steel beam <code>HEA 220</code> is placed above the opening. The beam bears through steel columns on the existing foundation beam of the rear facade. The flat roof of the extension consists of timber joists <code>71x221 hoh 610</code>, which bear on the steel beam and on the new rear wall. The new walls bear on a new shallow strip foundation. The stability of the extension is provided by the side walls and the roof boarding acting as a diaphragm.</p>
+          <h5>Adjacent properties</h5>
+          <p>The extension stays within the own plot. When excavating along the party wall, point 3.2 applies.</p>
+        </div>
+
+        <figure class="cu-figure">
+          <svg viewBox="0 0 760 390" role="img" aria-labelledby="fig2-t">
+            <title id="fig2-t">Section through the house with the extension. Arrows show how the load from the roof goes through the joists to the steel beam and the new rear wall. The beam bears through steel columns on the existing foundation beam on piles, the rear wall on the shallow strip foundation.</title>
+            <defs>
+              <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D97706"/></marker>
+            </defs>
+            <g font-family="Inter, sans-serif" font-size="12" fill="#36363E">
+              <path d="M20 300 H740" stroke="#36363E" stroke-width="1"/>
+              <path d="M20 338 H740" stroke="#36363E" stroke-width="1" stroke-dasharray="2 4"/>
+              <text x="736" y="354" text-anchor="end" font-size="11">sand</text>
+              <g stroke="#36363E" stroke-width="2.5" fill="none">
+                <path d="M40 300 V130"/>
+                <path d="M360 222 V130"/>
+                <path d="M40 210 H360"/>
+                <path d="M30 130 L200 55 L370 130"/>
+              </g>
+              <path d="M360 236 V300" stroke="#36363E" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="354" y="222" width="12" height="14" fill="#D97706"/>
+              <text x="347" y="248" text-anchor="end" font-weight="600">HEA 220</text>
+              <text x="200" y="110" text-anchor="middle">existing house (1994)</text>
+              <text x="200" y="203" text-anchor="middle" font-size="11">hollow-core slab</text>
+              <text x="200" y="268" text-anchor="middle" font-size="11">5.1 m opening in the rear facade</text>
+              <g fill="#E7E5E4" stroke="#36363E" stroke-width="1">
+                <rect x="28" y="300" width="24" height="22"/>
+                <rect x="348" y="300" width="24" height="22"/>
+              </g>
+              <g stroke="#36363E" stroke-width="2">
+                <path d="M40 322 V378"/><path d="M360 322 V378"/>
+              </g>
+              <text x="54" y="372" font-size="11">piles</text>
+              <rect x="366" y="205" width="234" height="12" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <path d="M595 217 V300" stroke="#36363E" stroke-width="5"/>
+              <rect x="575" y="300" width="40" height="38" fill="#E7E5E4" stroke="#36363E" stroke-width="1"/>
+              <text x="484" y="160" text-anchor="middle" font-size="11">extension roof: joists 71x221 hoh 610</text>
+              <text x="484" y="270" text-anchor="middle">extension</text>
+              <text x="560" y="372" text-anchor="middle" font-size="11">shallow strip footing, −0.80 m</text>
+              <g stroke="#D97706" stroke-width="2.2" fill="none" marker-end="url(#ar2)">
+                <path d="M420 170 V200"/><path d="M484 170 V200"/><path d="M548 170 V200"/>
+                <path d="M470 228 H378"/><path d="M500 228 H582"/>
+                <path d="M372 242 V292"/>
+                <path d="M622 228 V330"/>
+                <path d="M372 322 V380" stroke-dasharray="5 4"/>
+              </g>
+              <text x="384" y="288" font-size="11" fill="#B45309">beam → columns</text>
+              <text x="630" y="270" font-size="11" fill="#B45309">rear wall</text>
+              <text x="630" y="284" font-size="11" fill="#B45309">→ footing</text>
+              <path d="M520 30 H556" stroke="#D97706" stroke-width="2.2" marker-end="url(#ar2)"/>
+              <text x="564" y="34" font-size="11">load path</text>
+            </g>
+          </svg>
+          <figcaption>Vertical load path in the extension. The beam bears through steel columns on the existing foundation beam (on piles); the new rear wall on a shallow strip footing.</figcaption>
+        </figure>
+
+        <figure class="cu-figure">
+          <svg viewBox="0 0 760 360" role="img" aria-labelledby="fig3-t">
+            <title id="fig3-t">Plan of the extension with the stability. Wind on the rear facade goes through the roof diaphragm to the two side walls. Wind along the facade goes through the roof diaphragm to the house.</title>
+            <defs>
+              <marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D97706"/></marker>
+            </defs>
+            <g font-family="Inter, sans-serif" font-size="12" fill="#36363E">
+              <rect x="160" y="20" width="440" height="110" fill="#F5F5F4" stroke="none"/>
+              <g stroke="#36363E" stroke-width="5">
+                <path d="M160 10 V130"/><path d="M600 10 V130"/>
+                <path d="M160 130 H180"/><path d="M580 130 H600"/>
+              </g>
+              <path d="M180 130 H580" stroke="#D97706" stroke-width="2" stroke-dasharray="8 5"/>
+              <rect x="179" y="125" width="10" height="10" fill="#D97706"/><rect x="571" y="125" width="10" height="10" fill="#D97706"/>
+              <text x="380" y="70" text-anchor="middle">existing house</text>
+              <text x="380" y="122" text-anchor="middle" font-size="11" fill="#B45309">beam HEA 220 on steel columns</text>
+              <rect x="174" y="138" width="412" height="124" fill="rgba(217,119,6,0.08)" stroke="none"/>
+              <g stroke="#D97706" stroke-width="6">
+                <path d="M170 136 V270"/><path d="M590 136 V270"/>
+              </g>
+              <g stroke="#36363E" stroke-width="5">
+                <path d="M167 270 H232"/><path d="M528 270 H593"/>
+              </g>
+              <g stroke="#36363E" stroke-width="1.2">
+                <path d="M232 267 H528"/><path d="M232 273 H528"/>
+              </g>
+              <text x="380" y="254" text-anchor="middle">roof diaphragm: boarding on the joists</text>
+              <text x="380" y="290" text-anchor="middle" font-size="11">window frames and glazing</text>
+              <text x="160" y="205" text-anchor="end" font-size="11" fill="#B45309">side wall</text>
+              <text x="160" y="219" text-anchor="end" font-size="11" fill="#B45309">(shear wall)</text>
+              <text x="600" y="205" font-size="11" fill="#B45309">side wall</text>
+              <text x="600" y="219" font-size="11" fill="#B45309">(shear wall)</text>
+              <g stroke="#D97706" stroke-width="2.2" fill="none" marker-end="url(#ar3)">
+                <path d="M300 340 V300"/><path d="M380 340 V300"/><path d="M460 340 V300"/>
+                <path d="M350 210 H184"/><path d="M410 210 H576"/>
+                <path d="M720 190 H640"/>
+                <path d="M300 188 V142"/>
+              </g>
+              <text x="540" y="352" font-size="11">wind on the rear facade</text>
+              <text x="380" y="230" text-anchor="middle" font-size="11">to the side walls</text>
+              <text x="720" y="180" text-anchor="end" font-size="11">wind along</text>
+              <text x="308" y="156" font-size="11">anchored to the house</text>
+            </g>
+          </svg>
+          <figcaption>Stability of the extension. The roof diaphragm collects the wind and passes it on to the side walls (wind across) or to the house (wind along). In the report this takes a few sentences, with this sketch.</figcaption>
+        </figure>
+
+        <h3>3.2 Points of attention during construction</h3>
+        <p>Here you list what the contractor must keep an eye on during construction. These are points the calculation depends on, but which only become clear or can only be checked on site. Adjacent properties, the neighbouring plots, are a typical example.</p>
+        <p>The list depends on the project. Choose what applies; do not blindly copy a standard list. Nobody reads a list full of points that are not about this building, and then the important point gets missed too. Write each point as an instruction: who does what, and when.</p>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Example · 3.2 Points of attention during construction</p>
+          <h5>Existing situation</h5>
+          <ul>
+            <li>Dimensions are based on archive documents and the drawing by the drawing office.</li>
+            <li>Dimensions must be checked on site.</li>
+          </ul>
+          <h5>Alteration, renovation</h5>
+          <ul>
+            <li>When making new openings in existing masonry, prop the wall and the surrounding structure adequately.</li>
+            <li>When excavating along the existing foundation, do not dig deeper than the underside of the foundation beam.</li>
+          </ul>
+          <h5>New construction</h5>
+          <ul>
+            <li>Shallow foundation: establish the load-bearing sand layer during excavation, with a hand penetration test.</li>
+            <li>Have the reinforcement of the strip foundation checked before concreting.</li>
+            <li>Send the shop drawing of the steel structure to the structural engineer for checking.</li>
+          </ul>
+        </div>
+        <p>Why these points in particular? The dimensions come from the archive, so the contractor measures before the beam is ordered. The propping keeps the masonry and the first floor in place while the beam is not there yet (see <a href="/en/wiki/montage-en-bouwfase/">erection and construction stage</a>). The party wall is also the neighbours' wall: whoever digs deeper than the foundation beam along the existing foundation can undermine that foundation. The hand penetration test confirms the sand the footing relies on, the reinforcement check catches mistakes while they can still be put right, and the steel fabricator's shop drawing shows whether the beam and columns are made as calculated.</p>
+
+        <h4>A longer list, from a larger project</h4>
+        <p>For a larger project with piles and adjacent buildings, the list gets longer. Below is a real list, lightly edited, and why each point is on it.</p>
+        <div class="table-wrapper"><table class="cu-table">
+          <thead><tr><th>Point of attention</th><th>Who acts on it, and what goes wrong without it</th></tr></thead>
+          <tbody>
+            <tr><td colspan="2"><strong>Existing situation</strong></td></tr>
+            <tr><td>Establish existing pile positions by survey.</td><td>The surveyor measures them, the structural engineer places the new piles in between. Without a survey a new pile hits an old one, or does not end up where the calculation assumes.</td></tr>
+            <tr><td>Make a pile drivability analysis in consultation with the piling contractor, assuming precast concrete piles.</td><td>The piling contractor and the geotechnical consultant determine whether the pile reaches the depth without breaking. Without an analysis a pile stops too high or gets damaged, and the bearing capacity is not right.</td></tr>
+            <tr><td>Carry out condition surveys of neighbouring properties and use vibration monitors, based on the vibration prediction of the geotechnical consultant.</td><td>The contractor has the neighbouring buildings recorded beforehand and measures during piling. Without a survey you cannot show what was already there when a damage claim comes in. Without measurements you notice too late that the vibrations are too large.</td></tr>
+            <tr><td colspan="2"><strong>New construction</strong></td></tr>
+            <tr><td>Carry out an acoustic test after piling.</td><td>A testing company checks whether the piles are intact. A broken pile does not carry load, and you cannot see that from above.</td></tr>
+            <tr><td>Send the driving records to the structural engineer.</td><td>The piling contractor records how many blows each pile needed. From that the structural engineer reads whether each pile has reached the load-bearing layer.</td></tr>
+            <tr><td>Send pile deviations to the structural engineer.</td><td>After piling, the piles are surveyed. If a pile is too far off centre, the foundation beam gets an extra moment and the structural engineer must recalculate or add a pile.</td></tr>
+            <tr><td>Reinforcement checks: the foundation, and all pours on lattice girder floor slabs.</td><td>The structural engineer or an inspector checks before concreting whether the reinforcement matches the drawing. After concreting a mistake can no longer be seen and can hardly be repaired.</td></tr>
+            <tr><td>Shallow foundation: establish the load-bearing layer during excavation, with a hand penetration test.</td><td>The contractor checks whether the soil under the footing carries as assumed. If the firm layer is deeper, the foundation settles.</td></tr>
+          </tbody>
+        </table></div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In a spreadsheet</h4>
+            <p>A tab <em>H3 Constructie</em> (chapter 3, structure) with text boxes for 3.1 and a list for 3.2. You paste sketches into the tab as images. Watch out: text in merged cells wraps badly in Calc. A text box or a separate text cell per paragraph works better. For every new project, throw away the points of attention of the previous project and choose again.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Chapter 3 is a text sheet in the report, with the sketches as images. You write the points of attention as a list in the same sheet. Because the calculations are in separate sheets, you can refer in the text, per point, to the sheet it follows from, for example the beam in 6.2.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Quick question: you are making a report for a new detached house on an empty plot. What do you put under "existing situation", and which three things do you describe in 3.1?</summary><div>
+          <p>Existing situation: nothing, you leave it out (or you write that it is a new building on an empty plot). You do describe the building system, the vertical load path to the foundation, and how stability is provided in both directions.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-5">
+        <h2><span class="cu-num">Lesson 5</span> Design basis</h2>
+        <p class="cu-time">About 40 minutes</p>
+        <p>Chapter 4 records the agreements you calculate with. You must be able to find every number in the calculations back here. The reviewer reads this chapter next to the standards: does the consequence class fit the building, and do the factors belong to that consequence class?</p>
+        <p class="cu-note">In the example spreadsheet you only fill in the blue input fields: type of structure, design working life, year of construction and so on. The rest follows automatically: consequence class, reliability class, β, K<sub>FI</sub>, DSL, IL and the load factors. That way a mistake in one cell cannot run through the whole report unnoticed.</p>
+
+        <h3>What goes in it</h3>
+        <ul class="cu-rules">
+          <li><strong>4.1 Structural design basis.</strong> Consequence class (CC) and reliability class (RC) according to NEN-EN 1990 annex B with the Dutch national annex. A house is usually CC1 with RC1. From that follow the reliability index β (3.3 for RC1 and 50 years) and the factor K<sub>FI</sub> (0.9 for RC1). DSL1 means self-checking by whoever makes the calculation; IL1 self-inspection by the contractor. Note: the consequence class of the Wkb is something different from CC in the Eurocode. In depth: <a href="/en/wiki/gevolgklasse-en-betrouwbaarheid/">consequence class and reliability</a>.</li>
+          <li><strong>Design working life.</strong> For buildings usually category 3, 50 years (table 2.1 of the national annex). In depth: <a href="/en/wiki/ontwerplevensduur/">design working life</a>.</li>
+          <li><strong>4.2 Structures in fire.</strong> The fire resistance in minutes of the main load-bearing structure, the fire separations and the escape routes. Take the requirements from the fire safety concept of the architectural design, with the article from the Besluit bouwwerken leefomgeving (Bbl), the Dutch building regulations. Old templates still refer to the Bouwbesluit 2012, the former Dutch Building Decree; since 1 January 2024 it has been replaced by the Bbl. In depth: <a href="/en/wiki/brandwerendheid/">fire resistance</a>.</li>
+          <li><strong>4.3 Materials.</strong> A table with each material and its strength class. For concrete also the exposure class, or a reference to the drawing. Add "unless stated otherwise", so a deviation per element is allowed. In depth: <a href="/en/wiki/materialen-in-de-constructie/">materials in the structure</a>.</li>
+          <li><strong>4.4 Corrosion protection of the steel structure.</strong> How the steel is protected against rust: outside, in the cavity and inside. In depth: <a href="/en/wiki/conservering-staal/">corrosion protection of steel</a>.</li>
+          <li><strong>4.5 Load factors and load combinations.</strong> A table with the factors per combination. For the ultimate limit state (ULS) equations 6.10a and 6.10b; you use the less favourable one. For the serviceability limit state (SLS) the characteristic combination 6.14b and the quasi-permanent combination 6.16b. Combinations that do not apply, you list as "not applicable". Then the reader sees that you have thought about them. In depth: <a href="/en/wiki/gevolgklasse-en-betrouwbaarheid/">consequence class and reliability</a>.</li>
+          <li><strong>4.6 Existing situation, only for alterations.</strong> Year of construction, the standard of that time, and whether drawings, calculations or material data exist. You assess existing parts with NEN 8700, the Dutch standard for existing structures. In depth: <a href="/en/wiki/historische-normen/">historical standards</a> and <a href="/en/wiki/bestaande-bouw/">existing buildings</a>.</li>
+          <li><strong>4.7 Vibrations.</strong> Which elements you check for vibrations, usually the floors. In depth: <a href="/en/wiki/trillingen/">vibrations</a>.</li>
+          <li><strong>4.8 Deformations and horizontal displacements.</strong> The deflection limits per element, and the allowed horizontal displacement. A beam under masonry gets a stricter limit than a roof joist, because masonry cracks. In depth: <a href="/en/wiki/vervormingseisen/">deformation limits</a>.</li>
+          <li><strong>4.9 Erection and construction stage.</strong> Whether you include the construction stage in the calculation, such as props and temporary states. Usually not, and then you write that down. In depth: <a href="/en/wiki/montage-en-bouwfase/">erection and construction stage</a>.</li>
+          <li><strong>4.10 to 4.12.</strong> The calculation programs you use (with their version in the appendices), and whether temperature or earthquakes play a role. "Not applicable" is an answer too.</li>
+        </ul>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Example · chapter 4</p>
+          <h5>4.1 Structural design basis of the building</h5>
+          <table class="cu-table">
+            <tbody>
+              <tr><td>Type of structure</td><td>Single-family house</td></tr>
+              <tr><td>Consequence class</td><td>CC1</td></tr>
+              <tr><td>Reliability class</td><td>RC1</td></tr>
+              <tr><td>Design working life category</td><td>3, design working life 50 years (table 2.1)</td></tr>
+              <tr><td>β</td><td>3.30 (table B2)</td></tr>
+              <tr><td>K<sub>FI</sub></td><td>0.90</td></tr>
+              <tr><td>Design and calculation supervision</td><td>DSL1 (table B4)</td></tr>
+              <tr><td>Inspection during execution</td><td>IL1 (table B5)</td></tr>
+            </tbody>
+          </table>
+          <h5>4.2 Structures in fire</h5>
+          <p>Fire resistance of the main load-bearing structure, fire separation and escape route: as specified by the architectural design (Bbl).</p>
+          <h5>4.3 Materials applied</h5>
+          <table class="cu-table">
+            <tbody>
+              <tr><td>Concrete, cast in situ</td><td>C20/25 (exposure classes: see calculation of concrete elements and drawing)</td></tr>
+              <tr><td>Reinforcing steel</td><td>B500</td></tr>
+              <tr><td>Steel</td><td>S235JR</td></tr>
+              <tr><td>Grout under steel</td><td>K50</td></tr>
+              <tr><td>Timber</td><td>C24</td></tr>
+              <tr><td>Board material</td><td>CE2+</td></tr>
+              <tr><td>Bolts · coach screws · chemical anchors</td><td>8.8 · 4.6 · 5.8</td></tr>
+              <tr><td colspan="2">(unless stated otherwise)</td></tr>
+            </tbody>
+          </table>
+          <h5>4.4 Corrosion protection of the steel structure</h5>
+          <p>External structures: duplex system or hot-dip galvanised. Structures in the cavity: hot-dip galvanised. Steel inside: paint system. This applies to newly installed elements.</p>
+          <h5>4.5 Load factors and load combinations (CC1)</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Combination</th><th>γ<sub>G</sub> favourable</th><th>γ<sub>G</sub> unfavourable</th><th>γ<sub>Q</sub> leading</th><th>γ<sub>Q</sub> others</th></tr></thead>
+            <tbody>
+              <tr><td>EQU 6.10</td><td class="num">0.90</td><td class="num">1.10</td><td class="num">1.5</td><td class="num">1.5 ψ<sub>0</sub></td></tr>
+              <tr><td>STR 6.10a</td><td class="num">0.90</td><td class="num">1.22</td><td class="num">1.35 ψ<sub>0</sub></td><td class="num">1.35 ψ<sub>0</sub></td></tr>
+              <tr><td>STR 6.10b</td><td class="num">0.90</td><td class="num">1.08</td><td class="num">1.35</td><td class="num">1.35 ψ<sub>0</sub></td></tr>
+              <tr><td>GEO, FAT, HYD</td><td colspan="4">not applicable</td></tr>
+              <tr><td>Accidental 6.11a/b</td><td colspan="4">not used</td></tr>
+              <tr><td>Characteristic 6.14b</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">ψ<sub>0</sub></td></tr>
+              <tr><td>Frequent 6.15b</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">ψ<sub>1</sub></td><td class="num">ψ<sub>2</sub></td></tr>
+              <tr><td>Quasi-permanent 6.16b</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">ψ<sub>2</sub></td><td class="num">ψ<sub>2</sub></td></tr>
+            </tbody>
+          </table></div>
+          <p>The factors for CC1 are those for CC2 times K<sub>FI</sub> = 0.9: 1.35 × 0.9 ≈ 1.22, 1.2 × 0.9 = 1.08 and 1.5 × 0.9 = 1.35. If you choose the wrong consequence class, every sheet in the report calculates wrongly.</p>
+          <h5>4.6 Existing situation</h5>
+          <table class="cu-table">
+            <tbody>
+              <tr><td>Year of construction</td><td>1994 (source: BAG-viewer, the Dutch national register of addresses and buildings)</td></tr>
+              <tr><td>Standard</td><td>TGB 1990, the Dutch structural standards of that time (derived from the year of construction)</td></tr>
+              <tr><td>Existing calculation available</td><td>No (archive drawings are)</td></tr>
+              <tr><td>Material data available</td><td>No</td></tr>
+            </tbody>
+          </table>
+          <h5>4.7 Vibrations</h5>
+          <p>Vibration calculations are carried out for floor structures. For other elements, vibrations are not considered.</p>
+          <h5>4.8 Deformations and horizontal displacements</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Element</th><th>u<sub>eind</sub> (final)</th><th>u<sub>bij</sub> (additional)</th><th>u<sub>hor</sub> (horizontal)</th></tr></thead>
+            <tbody>
+              <tr><td>Vertical deflection of roofs</td><td class="num">0.004 l<sub>rep</sub></td><td class="num">0.004 l<sub>rep</sub></td><td></td></tr>
+              <tr><td>Vertical deflection of floors</td><td class="num">0.004 l<sub>rep</sub></td><td class="num">0.003 l<sub>rep</sub></td><td></td></tr>
+              <tr><td>Floor with masonry walls</td><td></td><td class="num">0.002 l<sub>rep</sub></td><td></td></tr>
+              <tr><td>Horizontal displacement of the building</td><td></td><td></td><td class="num">H/300</td></tr>
+              <tr><td>Horizontal displacement of a barrier</td><td></td><td></td><td class="num">&lt; 20 mm</td></tr>
+            </tbody>
+          </table></div>
+          <h5>4.9 to 4.12</h5>
+          <p>The calculation assumes the structure in its final stage; construction stages such as propping are not included. Calculation programs: Open CalcSheet Studio, Open FEM Studio and LibreOffice Calc, with their version in the appendices. No special temperature effects, and no seismic design situation required.</p>
+        </div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In a spreadsheet</h4>
+            <p>You only fill in the blue input fields. Formulas derive the consequence class and the reliability class from the type of structure, and from those β, K<sub>FI</sub>, DSL, IL and the factors in 4.5. Give those cells a name (<code>CC</code>, <code>gG_610b</code>). Every calculation tab refers to those cells and never retypes the factors. The standard of that time in 4.6 follows from the year of construction.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Consequence class and design working life are project data. You set them once, and every calculation sheet takes its factors from them. If you change the consequence class, every sheet recalculates. Chapter 4 in the report shows the same values, so text and calculation cannot drift apart.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Quick question: why does the table say 1.08 and not 1.2?</summary><div>
+          <p>Because the house is in consequence class CC1, with K<sub>FI</sub> = 0.9. In 6.10b the factor for the permanent load then becomes 1.2 × 0.9 = 1.08, and the one for the leading variable load 1.5 × 0.9 = 1.35.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-6">
+        <h2><span class="cu-num">Lesson 6</span> Loads</h2>
+        <p class="cu-time">About 40 minutes</p>
+        <p>Chapter 5 lists all loads, once, with their source. The calculations in chapter 6 take their loads from here. That way the reviewer only has to check each load in one place.</p>
+
+        <h3>What goes in it</h3>
+        <ul class="cu-rules">
+          <li><strong>5.1 Snow</strong> (NEN-EN 1991-1-3). The characteristic snow load on the ground s<sub>k</sub> = 0.7 kN/m², the shape coefficient μ and the load on the roof. If a roof lies against a higher wall, check whether snow drifts, and include that drift in the calculation of the element where it occurs. In depth: <a href="/en/wiki/sneeuwbelasting/">snow load</a>.</li>
+          <li><strong>5.2 Wind</strong> (NEN-EN 1991-1-4). Wind region, terrain category (open country, built-up or coastal), the height, the basic wind velocity v<sub>b,0</sub> and the peak velocity pressure q<sub>p</sub>. Also the pressure per pressure coefficient c, so you can use it directly for the elements. In depth: <a href="/en/wiki/windbelasting/">wind load</a>.</li>
+          <li><strong>5.3 Rainwater ponding.</strong> For a flat roof with an upstand: the water depth when the drain is blocked, up to the emergency overflow, plus the water that collects because the roof deflects. If it does not apply, write "not applicable". In depth: <a href="/en/wiki/regenwateraccumulatie/">rainwater ponding</a>.</li>
+          <li><strong>5.4 Other variable loads</strong> (NEN-EN 1991-1-1). The imposed load per category, for example A for dwellings and H for roofs, with the ψ factors. In depth: <a href="/en/wiki/veranderlijke-belastingen/">variable loads</a>.</li>
+          <li><strong>5.5 Permanent loads per build-up.</strong> For each roof, floor and wall a table: layer, thickness, unit weight and load in kN/m². Adding them up gives the weight of the build-up. In depth: <a href="/en/wiki/blijvende-belastingen/">permanent loads</a>.</li>
+        </ul>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Example · chapter 5</p>
+          <h5>5.1 Snow load</h5>
+          <p>Flat roof: 0.8 × 0.7 = 0.56 kN/m². ψ<sub>0</sub> = 0, ψ<sub>1</sub> = 0.2, ψ<sub>2</sub> = 0. Snow drift against the facade of the house: μ<sub>2</sub> = 2.3, so 2.3 × 0.7 = 1.61 kN/m² at the facade. Snow drift and snow load on pitched roofs are calculated for the elements concerned, where applicable.</p>
+          <h5>5.2 Wind loads</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <tbody>
+              <tr><td>Wind region and terrain category</td><td>2, open country</td></tr>
+              <tr><td>Building height</td><td>9 m</td></tr>
+              <tr><td>v<sub>b,0</sub> · z<sub>0</sub> · z<sub>min</sub></td><td>27.0 m/s · 0.2 m · 4 m</td></tr>
+              <tr><td>c<sub>s</sub>c<sub>d</sub></td><td>1.0</td></tr>
+              <tr><td>q<sub>p</sub></td><td>0.82 kN/m²</td></tr>
+              <tr><td>ψ<sub>0</sub> · ψ<sub>1</sub> · ψ<sub>2</sub></td><td>0 · 0.2 · 0</td></tr>
+            </tbody>
+          </table></div>
+          <p>Pressure per pressure coefficient c: 0.04 → 0.03 kN/m² · 0.4 → 0.33 kN/m² · 0.8 → 0.66 kN/m² · 1.1 → 0.90 kN/m².</p>
+          <h5>5.3 Rainwater ponding</h5>
+          <p>Flat roof with an upstand: water level up to the emergency overflow 0.80 kN/m². Not governing next to the snow drift.</p>
+          <h5>5.4 Other variable loads</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Category</th><th>Load</th><th>ψ<sub>0</sub> · ψ<sub>1</sub> · ψ<sub>2</sub></th></tr></thead>
+            <tbody>
+              <tr><td>A: residential areas</td><td>q<sub>k</sub> = 1.75 kN/m², plus 0.80 kN/m² for light partitions = 2.55 kN/m²; Q<sub>k</sub> = 3.0 kN</td><td>0.4 · 0.5 · 0.3</td></tr>
+              <tr><td>H: roofs</td><td>flat roof q<sub>k</sub> = 1.0 kN/m²; Q<sub>k</sub> = 2.0 kN</td><td>0 · 0 · 0</td></tr>
+            </tbody>
+          </table></div>
+          <h5>5.5 Permanent loads</h5>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Flat roof on joists</th><th>d [m]</th><th>ρ [kN/m³]</th><th>p<sub>rep</sub> [kN/m²]</th></tr></thead>
+            <tbody>
+              <tr><td>Insulation and roofing</td><td class="num"></td><td class="num"></td><td class="num">0.15</td></tr>
+              <tr><td>Boarding</td><td class="num">0.02</td><td class="num">4.0</td><td class="num">0.08</td></tr>
+              <tr><td>Joists</td><td class="num"></td><td class="num"></td><td class="num">0.08</td></tr>
+              <tr><td>Plasterboard ceiling</td><td class="num">0.015</td><td class="num">9.0</td><td class="num">0.14</td></tr>
+              <tr><td><strong>Total</strong></td><td class="num"></td><td class="num"></td><td class="num"><strong>0.45</strong></td></tr>
+            </tbody>
+          </table></div>
+          <p>In the same way, 5.5 lists the walls, such as 100 mm masonry: 0.10 × 20 = 2.0 kN/m².</p>
+        </div>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In a spreadsheet</h4>
+            <p>A tab <em>H5 Belastingen</em> (chapter 5, loads) with a table per build-up: thickness times unit weight, and a sum cell at the bottom. Give each sum a name (<code>G_platdak</code>). Wind region, terrain category and height are input; the sheet looks up v<sub>b,0</sub> and q<sub>p</sub> in the table of the national annex. Put the source next to every number in a separate column: the standard with its clause, the BAG, the archive drawing.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Wind region and terrain category are project data: every sheet that needs wind uses the same values. You make the build-ups in a sheet of their own, and the calculation sheets refer to it. The sheet shows the formula with the values filled in, so the reviewer can follow every step.</p>
+          </div>
+        </div>
+
+        <p class="cu-note"><strong>Take your time here.</strong> Once all the design basis and loads are settled (wind, snow, self-weight, reliability class), you are ready to make the first calculation. Stop at each item of the design basis and look up what you do not understand. Understanding matters more than speed: a mistake in chapter 4 or 5 will end up in every calculation.</p>
+
+        <details class="cu-answer"><summary>Quick question: the calculation of the roof joists uses Q = 1.0 kN/m². Why not the snow of 0.56 kN/m², or both added together?</summary><div>
+          <p>The roof load of category H (1.0 kN/m²) is larger than the snow on a flat roof (0.56 kN/m²). There is no need to add them: both have ψ<sub>0</sub> = 0, so next to a leading load the other one does not count. So you use the larger one, 1.0 kN/m². Do watch the snow drift against the facade, though: there it is 1.61 kN/m², more than 1.0 kN/m². That is why in the example the deflection of the joists is checked with the drift, and why the steel beam along the facade carries the drift as its variable load.</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="les-7">
+        <h2><span class="cu-num">Lesson 7</span> Calculations and appendices</h2>
+        <p class="cu-time">About 40 minutes</p>
+        <p>Now that the design basis and loads are settled, you make the first calculation. In chapter 6 you calculate each element. Each element follows the same fixed steps, from load to check and conclusion. By the second element the reader already knows where to look.</p>
+
+        <h3>Order</h3>
+        <p>Follow the load path from top to bottom: roof, floors, beams and columns, walls, foundation. That way each element uses the support reactions of the element above it, and you always refer back, never forward. In the example: 6.1 the timber roof joists, 6.2 the steel beam in the rear facade, 6.3 the foundation of the extension.</p>
+
+        <h3>The fixed steps per element</h3>
+        <ol>
+          <li><strong>Title with position.</strong> What it is and where it is, so you can find it on the drawing: "Steel beam for the opening in the rear facade".</li>
+          <li><strong>Diagram.</strong> Span, supports and loads in a sketch.</li>
+          <li><strong>Loads.</strong> From chapter 5, with the loaded width. Refer to the section in chapter 5; do not retype anything.</li>
+          <li><strong>Combinations.</strong> The design value according to 6.10a and 6.10b; the less favourable one governs. For the deflection, the SLS combination with the limit from 4.8.</li>
+          <li><strong>Check.</strong> Strength, stability and deflection, each with a unity check: the load divided by the capacity. A UC of 1.0 or lower passes.</li>
+          <li><strong>Conclusion in one sentence.</strong> Section, material, the unity checks and where the full calculation is.</li>
+        </ol>
+
+        <div class="cu-example">
+          <p class="cu-ex-label">Example · chapter 6</p>
+          <h5>6.1 Timber joists of the extension roof</h5>
+          <p>Joists <code>71x221</code> C24 at 610 mm centres, span 3.0 m. Load: G = 0.45 kN/m², Q = 1.0 kN/m² (roof, category H).</p>
+          <p>Joists <code>71x221 hoh 610</code> pass: unity check strength 0.25 (point load on the roof governs), deflection 0.18 (with snow drift). See appendix A.</p>
+          <h5>6.2 Steel beam for the opening in the rear facade</h5>
+          <p>Beam span 5.3 m (opening 5.1 m plus bearings).</p>
+          <div class="table-wrapper"><table class="cu-table">
+            <thead><tr><th>Load</th><th>b [m]</th><th>p<sub>rep</sub> [kN/m²]</th><th>G [kN/m]</th><th>Q [kN/m]</th></tr></thead>
+            <tbody>
+              <tr><td>Extension roof, permanent (5.5)</td><td class="num">1.50</td><td class="num">0.45</td><td class="num">0.7</td><td class="num"></td></tr>
+              <tr><td>Snow drift against the house (5.1)</td><td class="num">1.50</td><td class="num">1.43</td><td class="num"></td><td class="num">2.2</td></tr>
+              <tr><td>Facade above the opening (5.5)</td><td class="num">2.60</td><td class="num">2.0</td><td class="num">5.2</td><td class="num"></td></tr>
+              <tr><td>Self-weight <code>HEA 220</code></td><td class="num"></td><td class="num"></td><td class="num">0.5</td><td class="num"></td></tr>
+              <tr><td><strong>Σ</strong></td><td class="num"></td><td class="num"></td><td class="num"><strong>6.4</strong></td><td class="num"><strong>2.2</strong></td></tr>
+            </tbody>
+          </table></div>
+          <p>Q: the snow drift against the house governs (on average 1.43 kN/m² over half the roof depth of 1.5 m; 1.61 kN/m² at the facade). The roof load category H (1.0 kN/m² → 1.5 kN/m) and the rainwater (0.80 kN/m² → 1.2 kN/m) are smaller and are not combined with snow (NEN-EN 1991-1-1, 3.3.2).</p>
+          <p>ULS 6.10b: 1.08 × 6.4 + 1.35 × 2.2 = 9.9 kN/m. M = 1/8 × 9.9 × 5.3² = 34.8 kNm. (6.10a gives 1.22 × 6.4 = 7.8 kN/m and therefore does not govern.)</p>
+          <p><strong>Conclusion:</strong> <code>HEA 220</code> S235 passes: unity check strength 0.26, deflection 0.73 (limit 0.002 l under a masonry wall). See appendix A.</p>
+          <h5>6.3 Foundation of the extension</h5>
+          <p>Strip foundation 600 × 400 mm, founding depth 0.80 m below ground level on the sand layer. Reinforcement bottom and top 3Ø12, stirrups Ø8-300. Concrete strength class C20/25, exposure class XC2. The bearing capacity of the sand layer is confirmed during excavation with a hand penetration test (see 3.2).</p>
+        </div>
+        <p class="cu-note">Look at which check governs. For the beam it is the deflection (0.73), not the strength (0.26). An <code>HEA 200</code> would not pass with the snow drift (deflection UC ≈ 1.06); that is why it became an <code>HEA 220</code>. For a beam under masonry that is often the case: masonry cracks even at a small deflection, which is why the limit is 0.002 l instead of 0.004 l (see 4.8 and <a href="/en/wiki/vervormingseisen/">deformation limits</a>).</p>
+
+        <h3>Appendices</h3>
+        <ul class="cu-rules">
+          <li><strong>Appendix A: full calculations.</strong> The complete printout per element. Chapter 6 has the summary, this has the full proof.</li>
+          <li><strong>Appendix B: structural overview.</strong> Plans and sections with the positions from chapter 6 (6.1, 6.2, 6.3), so the reader can find each element.</li>
+          <li><strong>Documents from third parties.</strong> For example the hand penetration test, the steel fabricator's shop drawing or a supplier's calculation, with your check. Put them in an appendix of their own.</li>
+        </ul>
+        <p>Appendices A and B are not included in the example report; in a real report they belong in it.</p>
+
+        <h3>Checking and versions</h3>
+        <ul class="cu-rules">
+          <li><strong>Check before the report goes out.</strong> With DSL1, self-checking is the minimum. If in doubt, or for a first report, have a colleague look at it.</li>
+          <li><strong>A version table.</strong> Version, date, what changed, and who did it. Update the revision date on the cover page.</li>
+          <li><strong>You do not quietly change an issued version.</strong> A change after issue gives a new version, even if it concerns a single number.</li>
+          <li><strong>The status follows the process.</strong> Draft, for approval, final. The example report has the status "Ter goedkeuring" (for approval): it is with the reviewer.</li>
+        </ul>
+
+        <div class="cu-tools">
+          <div class="cu-tool">
+            <h4>In a spreadsheet</h4>
+            <p>A tab or block per element (6.1, 6.2, 6.3), with loads that refer to <em>H5</em> and factors that refer to <em>H4</em>. Pitfalls: hidden rows with old numbers, a number that was once retyped instead of linked, and units that change per column. Appendix A is often a printout from another program, which you add behind the report as a PDF.</p>
+          </div>
+          <div class="cu-tool">
+            <h4>In Open CalcSheet Studio</h4>
+            <p>Each element is a calculation sheet of its own, often made from a module such as a steel or timber beam. The sheet shows the formulas with the values filled in and the UC per check. You add documents from third parties as a PDF sheet. The report puts cover page, chapters, calculation sheets and appendices in order and exports everything to one PDF.</p>
+          </div>
+        </div>
+
+        <details class="cu-answer"><summary>Quick question: a colleague writes "Beam OK" as the conclusion. What is missing?</summary><div>
+          <p>Which section and which material, the unity checks and which check governs, and where the full calculation is. For example: "<code>HEA 220</code> S235 passes: unity check strength 0.26, deflection 0.73 (limit 0.002 l under a masonry wall). See appendix A."</p>
+        </div></details>
+      </article>
+
+      <article class="cu-lesson" id="toets">
+        <h2><span class="cu-num">Test</span> Ten questions on the calculation report</h2>
+        <p class="cu-time">About 15 minutes · checked straight away</p>
+        <section class="ck" data-check="rekenrapport" aria-label="Test calculation report">
+          <p class="ck-intro">Choose one answer for each question and click Check. You see straight away what is right, with an explanation. You can take the test as often as you like.</p>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>1. Which layout of a calculation report do the Eurocodes prescribe?</legend>
+            <label><input type="radio" name="rr-1" value="a"><span>The layout of NEN-EN 1990 annex A</span></label>
+            <label><input type="radio" name="rr-1" value="b"><span>The layout of the municipality where you build</span></label>
+            <label><input type="radio" name="rr-1" value="c"><span>None; the layout is free, as long as the reader understands the report straight away and can follow it</span></label>
+            <label><input type="radio" name="rr-1" value="d"><span>The layout from this course</span></label>
+            <p class="ck-uitleg" hidden>The standards say what you must demonstrate, not what your report looks like. This course gives one logical, step-by-step layout. Others can work too.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="a">
+            <legend>2. What goes in the introduction?</legend>
+            <label><input type="radio" name="rr-2" value="a"><span>What the report is, what it covers, what third parties still calculate and under which conditions</span></label>
+            <label><input type="radio" name="rr-2" value="b"><span>The load factors and the consequence class</span></label>
+            <label><input type="radio" name="rr-2" value="c"><span>A summary of all unity checks</span></label>
+            <label><input type="radio" name="rr-2" value="d"><span>The history of the building</span></label>
+            <p class="ck-uitleg" hidden>Short and to the point: what is this, what does it cover, what do third parties still calculate, and under which conditions (DNR 2025). The factors are in chapter 4.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="d">
+            <legend>3. Your template mentions DNR 2011 in the introduction. You accepted the assignment under DNR 2025. What do you do?</legend>
+            <label><input type="radio" name="rr-3" value="a"><span>Leave it, the reviewer does not look at that</span></label>
+            <label><input type="radio" name="rr-3" value="b"><span>Remove it, the conditions do not belong in a calculation report</span></label>
+            <label><input type="radio" name="rr-3" value="c"><span>Mention both sets of terms</span></label>
+            <label><input type="radio" name="rr-3" value="d"><span>Change it to DNR 2025, and update the template too</span></label>
+            <p class="ck-uitleg" hidden>The report must mention the terms under which you actually accepted the assignment. Update the template too, so the mistake does not come back.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="b">
+            <legend>4. You are making the report for a new detached house on an empty plot. What do you do with "existing situation"?</legend>
+            <label><input type="radio" name="rr-4" value="a"><span>You describe the soil and the trees on the plot</span></label>
+            <label><input type="radio" name="rr-4" value="b"><span>Leave it out; that part only belongs to alterations</span></label>
+            <label><input type="radio" name="rr-4" value="c"><span>You copy the text from the previous project</span></label>
+            <label><input type="radio" name="rr-4" value="d"><span>You enter 2027 as the year of construction</span></label>
+            <p class="ck-uitleg" hidden>For a new building there is no existing structure. You do describe the building system, the vertical load path and the stability.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>5. Why do you put the date of the architectural base drawing in the report?</legend>
+            <label><input type="radio" name="rr-5" value="a"><span>Because the municipality wants it for the archive</span></label>
+            <label><input type="radio" name="rr-5" value="b"><span>To show how fast you worked</span></label>
+            <label><input type="radio" name="rr-5" value="c"><span>So you can show which version of the design you calculated on</span></label>
+            <label><input type="radio" name="rr-5" value="d"><span>Because otherwise the architect does not get paid</span></label>
+            <p class="ck-uitleg" hidden>Drawings change. With the date it is clear what your report covers, and when a new version is needed.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="a">
+            <legend>6. What do you describe under stability in the description of the structure?</legend>
+            <label><input type="radio" name="rr-6" value="a"><span>How wind and out-of-plumb in both directions go to the foundation through diaphragms, bracing or frames</span></label>
+            <label><input type="radio" name="rr-6" value="b"><span>How heavy the floors are</span></label>
+            <label><input type="radio" name="rr-6" value="c"><span>Whether the foundation is on piles or shallow</span></label>
+            <label><input type="radio" name="rr-6" value="d"><span>How large the unity checks are</span></label>
+            <p class="ck-uitleg" hidden>Stability is about the horizontal load: which elements keep the building upright, and how the load gets there. In the example: the roof diaphragm, the side walls and the house.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="d">
+            <legend>7. Which factor for the permanent load belongs to equation 6.10b in consequence class CC1?</legend>
+            <label><input type="radio" name="rr-7" value="a"><span>1.35</span></label>
+            <label><input type="radio" name="rr-7" value="b"><span>1.20</span></label>
+            <label><input type="radio" name="rr-7" value="c"><span>0.90</span></label>
+            <label><input type="radio" name="rr-7" value="d"><span>1.08</span></label>
+            <p class="ck-uitleg" hidden>For CC1 it is 1.08 for the permanent load and 1.35 for the leading variable load. 1.20 and 1.5 belong to CC2; 0.90 is the factor for a favourable permanent load.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="b">
+            <legend>8. What does DSL1 mean?</legend>
+            <label><input type="radio" name="rr-8" value="a"><span>The calculation is checked by an independent firm</span></label>
+            <label><input type="radio" name="rr-8" value="b"><span>Self-checking by whoever makes the calculation</span></label>
+            <label><input type="radio" name="rr-8" value="c"><span>The contractor inspects their own work during construction</span></label>
+            <label><input type="radio" name="rr-8" value="d"><span>No checking is needed</span></label>
+            <p class="ck-uitleg" hidden>DSL is about supervision of design and calculation. DSL1 belongs to RC1: self-checking. Inspection by the contractor is IL1.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>9. Why do the driving records of the piling go to the structural engineer?</legend>
+            <label><input type="radio" name="rr-9" value="a"><span>For the piling contractor's invoice</span></label>
+            <label><input type="radio" name="rr-9" value="b"><span>To keep track of the construction schedule</span></label>
+            <label><input type="radio" name="rr-9" value="c"><span>To check whether each pile has reached the load-bearing layer</span></label>
+            <label><input type="radio" name="rr-9" value="d"><span>To see whether the piles are intact</span></label>
+            <p class="ck-uitleg" hidden>From the number of blows per pile, the structural engineer reads whether the pile carries as calculated. Whether a pile is intact follows from the acoustic test.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="a">
+            <legend>10. Which conclusion for an element in chapter 6 is best?</legend>
+            <label><input type="radio" name="rr-10" value="a"><span>HEA 220 S235 passes: unity check strength 0.26, deflection 0.73. See appendix A.</span></label>
+            <label><input type="radio" name="rr-10" value="b"><span>Beam OK.</span></label>
+            <label><input type="radio" name="rr-10" value="c"><span>The beam passes comfortably, see the calculation.</span></label>
+            <label><input type="radio" name="rr-10" value="d"><span>UC &lt; 1.</span></label>
+            <p class="ck-uitleg" hidden>A good conclusion names the section and the material, the unity checks (so you can see which check governs) and where the proof is.</p>
+          </fieldset>
+          <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Check</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Try again</button></div>
+          <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+        </section>
+      </article>
+
+      <article class="cu-lesson" id="eindopdracht">
+        <h2><span class="cu-num">Final assignment</span> Make the outline and chapters 1 to 4</h2>
+        <p class="cu-time">One afternoon · then you check your own work</p>
+        <p>For the project below, make the cover page, the table of contents and chapters 1 to 4 of the calculation report. Use a spreadsheet or Open CalcSheet Studio. You do not have to calculate anything yet: this is about the structure, the text and the design basis.</p>
+        <h3>The project (made up)</h3>
+        <ul class="cu-rules">
+          <li><strong>Project:</strong> 2741 – Tuinkamer Beukenhof 3 (garden room), Voorbeelddorp. Client: the Voorbeeld family, Beukenhof 3, 9999 YY Voorbeelddorp.</li>
+          <li><strong>Building:</strong> a new, detached garden room of 6.0 × 4.0 m, one storey, 2.8 m high, flat roof. It stands 1.0 m from the boundary, next to the neighbours' shed.</li>
+          <li><strong>Structure:</strong> timber-frame walls with sheathing that acts as a shear wall. The roof consists of prefabricated roof elements spanning 4.0 m; the joinery factory calculates those elements itself. Concrete floor on a shallow strip foundation.</li>
+          <li><strong>Soil:</strong> sand at 0.60 m below ground level, according to a hand penetration test from an earlier project in the street.</li>
+          <li><strong>Design:</strong> Tekenbureau Voorbeeld, drawings dated 10 January 2027. Your role: lead structural engineer.</li>
+          <li><strong>Wind:</strong> wind region II, terrain category open country.</li>
+        </ul>
+        <h3>What you hand in</h3>
+        <ol>
+          <li>A cover page and a table of contents up to and including chapter 6 and the appendices (chapters 5 and 6 only as headings).</li>
+          <li>Chapter 1: the introduction.</li>
+          <li>Chapter 2: project description, role and base documents.</li>
+          <li>Chapter 3: description of the structure, with a sketch of the load path and the stability, and the points of attention during construction.</li>
+          <li>Chapter 4: design basis, materials and the table of load factors.</li>
+        </ol>
+
+        <h3>Check your work</h3>
+        <p>Go through the list and tick off what is right. If you cannot tick something off, change it. Your browser saves the ticks, so you can continue later.</p>
+        <div class="cu-check" data-check="rekenrapport-eindopdracht">
+          <h4>Cover page and contents</h4>
+          <label><input type="checkbox"> Project number, project name, client with address, consultant and responsible structural engineer are on it.</label>
+          <label><input type="checkbox"> Standards applied: NEN-EN 1990 to 1997 with the Dutch national annexes.</label>
+          <label><input type="checkbox"> Report date, revision date, stage, status and document reference are on it.</label>
+          <label><input type="checkbox"> The table of contents has page numbers and also lists the appendices.</label>
+          <h4>Chapters 1 and 2</h4>
+          <label><input type="checkbox"> The introduction is a few sentences: what, what it covers, what third parties calculate, which conditions.</label>
+          <label><input type="checkbox"> The prefabricated roof elements are listed under what third parties calculate, with the sentence that you check them.</label>
+          <label><input type="checkbox"> The conditions are the general terms and conditions and DNR 2025, not DNR 2011.</label>
+          <label><input type="checkbox"> Your role (lead structural engineer) and the base documents with their date are in chapter 2.</label>
+          <h4>Chapter 3</h4>
+          <label><input type="checkbox"> No existing situation: it is a new building.</label>
+          <label><input type="checkbox"> The building system is described: timber frame, prefabricated roof, concrete floor, shallow foundation.</label>
+          <label><input type="checkbox"> The vertical load path runs in words from roof to foundation.</label>
+          <label><input type="checkbox"> Stability is described in both directions: roof diaphragm, shear walls, foundation.</label>
+          <label><input type="checkbox"> There is a sketch of the load path and the stability.</label>
+          <label><input type="checkbox"> The points of attention fit this project (for example a hand penetration test during excavation, a reinforcement check, the neighbours' shed), without points that do not apply here, such as piling.</label>
+          <h4>Chapter 4</h4>
+          <label><input type="checkbox"> Consequence class, reliability class with β, design working life, DSL and IL are in it, with a reference to the standard.</label>
+          <label><input type="checkbox"> The fire resistance refers to the Bbl, not to the Bouwbesluit.</label>
+          <label><input type="checkbox"> The materials are in a table with their strength class.</label>
+          <label><input type="checkbox"> The load factors match the consequence class, and combinations that do not apply are listed as "not applicable".</label>
+          <p class="cu-check-score" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <p class="cu-next">Done? Go deeper into <a href="/en/wiki/stabiliteit/">stability</a>, <a href="/en/wiki/verticale-belastingafdracht/">vertical load path</a> and <a href="/en/wiki/dnr-2025/">DNR 2025</a>, or see the <a href="/en/academy/">other courses</a>. Is something missing from this course? Let us know with the Feedback button at the top right.</p>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Foundation</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script>
+  (function () {
+    document.querySelectorAll('.cu-check[data-check]').forEach(function (box) {
+      var key = 'academy-' + box.dataset.check;
+      var inputs = Array.prototype.slice.call(box.querySelectorAll('input[type=checkbox]'));
+      var score = box.querySelector('.cu-check-score');
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+      inputs.forEach(function (inp, i) { inp.checked = saved.indexOf(i) !== -1; });
+      function update() {
+        var on = inputs.map(function (inp, i) { return inp.checked ? i : -1; }).filter(function (i) { return i >= 0; });
+        try { localStorage.setItem(key, JSON.stringify(on)); } catch (e) {}
+        if (score) score.textContent = on.length === inputs.length
+          ? 'All ticked: your outline is ready to be checked.'
+          : on.length + ' of ' + inputs.length + ' points ticked.';
+      }
+      inputs.forEach(function (inp) { inp.addEventListener('change', update); });
+      update();
+    });
+
+    document.querySelectorAll('.ck[data-check]').forEach(function (ck) {
+      var vragen = Array.prototype.slice.call(ck.querySelectorAll('.ck-q'));
+      var kijk = ck.querySelector('[data-ck-kijk]'), opnieuw = ck.querySelector('[data-ck-opnieuw]');
+      var uit = ck.querySelector('[data-ck-uitslag]');
+      function wis() {
+        vragen.forEach(function (q) {
+          q.classList.remove('is-right', 'is-wrong');
+          q.querySelectorAll('label').forEach(function (l) { l.classList.remove('is-answer'); });
+          q.querySelectorAll('input').forEach(function (i) { i.checked = false; i.disabled = false; });
+          var u = q.querySelector('.ck-uitleg'); if (u) u.hidden = true;
+        });
+        uit.textContent = ''; uit.classList.remove('is-pass');
+        kijk.hidden = false; opnieuw.hidden = true;
+      }
+      kijk.addEventListener('click', function () {
+        var leeg = vragen.filter(function (q) { return !q.querySelector('input:checked'); });
+        if (leeg.length) { uit.textContent = 'Answer all questions first (' + leeg.length + ' open).'; leeg[0].querySelector('input').focus(); return; }
+        var goed = 0;
+        vragen.forEach(function (q) {
+          var keuze = q.querySelector('input:checked').value, juist = q.dataset.answer;
+          var ok = keuze === juist; if (ok) goed++;
+          q.classList.add(ok ? 'is-right' : 'is-wrong');
+          q.querySelectorAll('input').forEach(function (i) {
+            i.disabled = true;
+            if (i.value === juist) i.closest('label').classList.add('is-answer');
+          });
+          var u = q.querySelector('.ck-uitleg'); if (u) u.hidden = false;
+        });
+        uit.textContent = goed + ' of ' + vragen.length + ' correct.' + (goed === vragen.length ? ' All correct!' : ' Read the explanation for the questions you got wrong, and look at the lesson again.');
+        uit.classList.toggle('is-pass', goed === vragen.length);
+        kijk.hidden = true; opnieuw.hidden = false;
+      });
+      opnieuw.addEventListener('click', wis);
+    });
+  })();
+  </script>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

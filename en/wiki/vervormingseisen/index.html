@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deformation requirements — OpenAEC Wiki</title>
+  <meta name="description" content="Explanation for starting structural engineers: additional and final deflection (u_bij and u_eind), creep in timber and concrete, the limit values from the Dutch national annex, which load combination you use, cantilevers and what you write in the calculation report.">
+  <link rel="canonical" href="https://open-aec.com/en/wiki/vervormingseisen/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/vervormingseisen/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/vervormingseisen/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/vervormingseisen/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Deformation requirements — OpenAEC Wiki">
+  <meta property="og:description" content="Explanation for starting structural engineers: additional and final deflection (u_bij and u_eind), creep in timber and concrete, the limit values from the Dutch national annex, which load combination you use, cantilevers and what you write in the calculation report.">
+  <meta property="og:url" content="https://open-aec.com/en/wiki/vervormingseisen/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Deformation requirements — OpenAEC Wiki">
+  <meta name="twitter:description" content="Explanation for starting structural engineers: additional and final deflection (u_bij and u_eind), creep in timber and concrete, the limit values from the Dutch national annex, which load combination you use, cantilevers and what you write in the calculation report.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/en/wiki/vervormingseisen/#webpage",
+        "url": "https://open-aec.com/en/wiki/vervormingseisen/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "en",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/en/wiki/vervormingseisen/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/en/wiki/vervormingseisen/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Deformation requirements",
+            "item": "https://open-aec.com/en/wiki/vervormingseisen/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/wiki/vervormingseisen/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/wiki/vervormingseisen/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · structural design</p>
+      <h1>Deformation <span class="accent">requirements</span></h1>
+      <p class="lead">A beam can be strong enough and still too flexible. What u<sub>bij</sub> and u<sub>eind</sub> are, where the limit values come from, which combination you use and how you record it in your calculation report.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Contents">
+        <strong>Contents</strong>
+        <a href="#waarom">Why it matters</a>
+        <a href="#begrippen">u<sub>bij</sub> and u<sub>eind</sub></a>
+        <a href="#kruip">Creep</a>
+        <a href="#grenswaarden">Limit values</a>
+        <a href="#combinaties">Which combination</a>
+        <a href="#uitkraging">Cantilevers</a>
+        <a href="#strenger">Agreeing stricter requirements</a>
+        <a href="#stappen">How to check it</a>
+        <a href="#voorbeeld">Example</a>
+        <a href="#rapport">In the report</a>
+        <a href="#fouten">Common mistakes</a>
+        <a href="#bronnen">Sources</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">This explanation belongs to the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a>, lesson 5 (design basis) and lesson 7 (calculations). You can also read it on its own.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Why deformation matters</h2>
+          <p>Every structure deforms under load. A beam deflects, a building sways a little in the wind. That is fine, as long as it stays within limits. For strength you check whether something fails. For deformation you check whether the building <strong>keeps working properly</strong>. This is called the <strong>serviceability limit state</strong> (SLS; in Dutch reports BGT).</p>
+          <p>Too much deformation causes problems such as:</p>
+          <ul>
+            <li><strong>Damage to what sits on or under the structure.</strong> Cracks in masonry and calcium silicate, loose tiles, cracked plaster ceilings.</li>
+            <li><strong>Things that no longer work.</strong> Doors and sliding doors that jam, glass that breaks because the frame is pushed in.</li>
+            <li><strong>Water on the roof.</strong> A flat roof that deflects collects water. That water makes the roof heavier, the roof deflects further, and so on. See also rainwater ponding in <a href="/en/academy/rekenrapport/#les-6">lesson 6 of the course</a>.</li>
+            <li><strong>A bad feeling.</strong> A floor that visibly sags, or a building that noticeably moves. People no longer trust it, even if it is safe.</li>
+          </ul>
+          <p>A beam that is just strong enough is often too flexible. Especially for timber and steel, deflection is therefore regularly the check that decides the section. So always calculate both.</p>
+        </section>
+
+        <section class="wk-section" id="begrippen">
+          <h2>Additional and final deflection</h2>
+          <p>The deflection of a beam does not happen all at once. NEN-EN 1990 splits it into parts (annex A1, figure A1.1). In the Netherlands you use those parts to make two quantities: <strong>u<sub>bij</sub></strong> (additional deflection) and <strong>u<sub>eind</sub></strong> (final deflection). In the Eurocode the deflections are called w; in Dutch reports you often see u. It is the same thing.</p>
+          <ul>
+            <li><strong>w<sub>c</sub></strong>: the precamber. A beam that you deliberately make slightly curved upwards, so that it hangs straight after loading. Usually there is no precamber and w<sub>c</sub> = 0.</li>
+            <li><strong>w<sub>1</sub></strong>: the instantaneous deflection from the permanent load, such as self-weight and finishes.</li>
+            <li><strong>w<sub>2</sub></strong>: the part that is added over time by that permanent load. That is <strong>creep</strong>.</li>
+            <li><strong>w<sub>3</sub></strong>: the deflection from the variable load, such as people, furniture and snow.</li>
+          </ul>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 260" role="img" aria-labelledby="fig-w-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-w-t">A simply supported beam with three deflection lines: instantaneous from permanent load w1, plus creep w2, plus variable load w3. On the right a bar showing that u_bij equals w2 plus w3 and u_eind equals w1 plus w2 plus w3.</title>
+              <line x1="80" y1="60" x2="520" y2="60" stroke="#A1A1AA" stroke-width="2" stroke-dasharray="6 4"/>
+              <polygon points="80,60 68,80 92,80" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <polygon points="520,60 508,80 532,80" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <path d="M80,60 Q300,140 520,60" fill="none" stroke="#52525B" stroke-width="2.5"/>
+              <path d="M80,60 Q300,200 520,60" fill="none" stroke="#D97706" stroke-width="2.5"/>
+              <path d="M80,60 Q300,280 520,60" fill="none" stroke="#DC2626" stroke-width="3"/>
+              <text x="300" y="117" text-anchor="middle" fill="#52525B" font-size="12">instantaneous, permanent load</text>
+              <text x="300" y="150" text-anchor="middle" fill="#B45309" font-size="12">+ creep</text>
+              <text x="300" y="190" text-anchor="middle" fill="#B91C1C" font-size="12">+ variable load</text>
+              <text x="80" y="40" fill="#36363E" font-weight="700">Simply supported beam</text>
+              <rect x="590" y="60" width="40" height="40" fill="#D4D4D8" stroke="#36363E"/>
+              <rect x="590" y="100" width="40" height="30" fill="#FCD9A8" stroke="#36363E"/>
+              <rect x="590" y="130" width="40" height="40" fill="#FCA5A5" stroke="#36363E"/>
+              <text x="610" y="85" text-anchor="middle" font-weight="700" fill="#36363E">w₁</text>
+              <text x="610" y="120" text-anchor="middle" font-weight="700" fill="#36363E">w₂</text>
+              <text x="610" y="155" text-anchor="middle" font-weight="700" fill="#36363E">w₃</text>
+              <path d="M640,100 h10 v70 h-10" fill="none" stroke="#B45309" stroke-width="2"/>
+              <text x="656" y="140" fill="#B45309" font-weight="700">u<tspan font-size="10" dy="3">bij</tspan></text>
+              <path d="M700,60 h10 v110 h-10" fill="none" stroke="#36363E" stroke-width="2"/>
+              <text x="716" y="120" fill="#36363E" font-weight="700">u<tspan font-size="10" dy="3">eind</tspan></text>
+              <text x="560" y="210" fill="#52525B" font-size="12">u<tspan font-size="9" dy="3">bij</tspan><tspan dy="-3"> = w₂ + w₃</tspan></text>
+              <text x="560" y="232" fill="#52525B" font-size="12">u<tspan font-size="9" dy="3">eind</tspan><tspan dy="-3"> = w₁ + w₂ + w₃ − w</tspan><tspan font-size="9" dy="3">c</tspan></text>
+              <text x="80" y="245" fill="#52525B" font-size="12">The lines are exaggerated. In reality they are millimetres.</text>
+            </svg>
+            <figcaption>The deflection consists of an instantaneous part from the permanent load (w<sub>1</sub>), a part from creep (w<sub>2</sub>) and a part from the variable load (w<sub>3</sub>). The additional deflection is everything that happens after the finishes are in place.</figcaption>
+          </figure>
+
+          <h3>u<sub>bij</sub>: what the finishes notice</h3>
+          <p>The <strong>additional deflection</strong> u<sub>bij</sub> is the deflection that occurs <em>after</em> the finishes have been installed: walls, tiles, ceilings, frames. The instantaneous part w<sub>1</sub> has already happened by then. The contractor builds or sets the finishes on a beam that has already deflected, and takes up that deflection. What comes after, w<sub>2</sub> and w<sub>3</sub>, the finishes have to follow. That is why u<sub>bij</sub> says something about <strong>damage</strong>.</p>
+          <h3>u<sub>eind</sub>: what you see</h3>
+          <p>The <strong>final deflection</strong> u<sub>eind</sub> is the total deflection at the end of the design life, relative to the line between the supports. Any precamber is subtracted. It says something about <strong>appearance</strong> and about function, such as water that stays on a roof.</p>
+
+          <div class="wk-box wk-warn">
+            <h4>Watch out in renovation</h4>
+            <p>‘After the finishes are in place’ depends on the construction sequence. In new build, you build a facade on a beam that has already deflected. In a renovation, you slide a beam under a facade that is already there and has hardened. When you then remove the props, the beam deflects under the weight of that existing masonry, and the masonry has to follow that movement. For a new opening in an existing wall you therefore count the <strong>whole</strong> deflection as additional: including w<sub>1</sub>.</p>
+          </div>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 250" role="img" aria-labelledby="fig-vb-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-vb-t">On the left new build: the masonry is laid on the already deflected beam, only the deflection after that counts. On the right renovation: the beam goes under existing masonry, all deflection after removing the props counts.</title>
+              <defs>
+                <pattern id="p-mw-v" width="40" height="20" patternUnits="userSpaceOnUse">
+                  <rect width="40" height="20" fill="#EFE9E1"/>
+                  <path d="M0,0.5 H40 M0,10.5 H40 M0.5,0 V10 M20.5,10 V20" stroke="#B8AFA4" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <text x="40" y="30" font-weight="700" fill="#36363E">New build</text>
+              <rect x="40" y="60" width="300" height="90" fill="url(#p-mw-v)" stroke="#36363E" stroke-width="1"/>
+              <rect x="40" y="150" width="300" height="12" fill="#52525B"/>
+              <rect x="30" y="162" width="30" height="50" fill="#D4D4D8" stroke="#36363E"/>
+              <rect x="320" y="162" width="30" height="50" fill="#D4D4D8" stroke="#36363E"/>
+              <text x="40" y="232" fill="#166534" font-size="12">The beam deflects first, then the masonry is laid.</text>
+              <text x="40" y="248" fill="#166534" font-size="12">Additional: only what comes after.</text>
+              <text x="420" y="30" font-weight="700" fill="#36363E">Renovation: new opening</text>
+              <rect x="420" y="60" width="320" height="90" fill="url(#p-mw-v)" stroke="#36363E" stroke-width="1"/>
+              <rect x="440" y="150" width="280" height="12" fill="#52525B"/>
+              <line x1="500" y1="162" x2="500" y2="212" stroke="#D97706" stroke-width="4" stroke-dasharray="5 4"/>
+              <line x1="660" y1="162" x2="660" y2="212" stroke="#D97706" stroke-width="4" stroke-dasharray="5 4"/>
+              <text x="582" y="196" text-anchor="middle" fill="#B45309" font-size="12">props removed</text>
+              <rect x="420" y="162" width="30" height="50" fill="#D4D4D8" stroke="#36363E"/>
+              <rect x="710" y="162" width="30" height="50" fill="#D4D4D8" stroke="#36363E"/>
+              <path d="M500,80 l20,30 l-12,6 l18,24" fill="none" stroke="#DC2626" stroke-width="2"/>
+              <text x="420" y="232" fill="#B91C1C" font-size="12">The masonry is already there and has hardened.</text>
+              <text x="420" y="248" fill="#B91C1C" font-size="12">Additional: all deflection after removing the props.</text>
+            </svg>
+            <figcaption>What counts as ‘additional’ depends on when the finishes go onto the structure. The red line on the right is a crack that forms when the beam deflects too much under existing masonry.</figcaption>
+          </figure>
+        </section>
+
+        <section class="wk-section" id="kruip">
+          <h2>Creep: deflection that keeps growing</h2>
+          <p>Timber and concrete slowly deflect further under a permanent load, for years. This is called creep. Steel does not creep at normal temperatures. How you account for creep differs per material.</p>
+          <h3>Timber: k<sub>def</sub></h3>
+          <p>NEN-EN 1995-1-1 works with the factor <strong>k<sub>def</sub></strong> (clause 2.2.3, values in table 3.2). You first calculate the instantaneous deflection u<sub>inst</sub>, with the ordinary modulus of elasticity. The final deflection is then:</p>
+          <ul>
+            <li>for the permanent load: u<sub>fin,G</sub> = u<sub>inst,G</sub> · (1 + k<sub>def</sub>);</li>
+            <li>for the variable load: u<sub>fin,Q</sub> = u<sub>inst,Q</sub> · (1 + ψ<sub>2</sub> · k<sub>def</sub>).</li>
+          </ul>
+          <p>For the variable load, only the part that is present for a long time creeps, and that is ψ<sub>2</sub> times the load. For a residential floor ψ<sub>2</sub> = 0.3. For a roof that is not walked on and for snow, ψ<sub>2</sub> is 0 in the Netherlands, so there the variable load does not creep.</p>
+          <p>k<sub>def</sub> depends on the <strong>service class</strong>: how moist the timber becomes. For solid timber k<sub>def</sub> is 0.6 in service class 1 (indoors, heated), 0.8 in class 2 (covered, unheated) and 2.0 in class 3 (outdoors, wet). In service class 3 the creep therefore becomes larger than the instantaneous deflection itself. For panel products such as plywood and OSB, k<sub>def</sub> is higher than for solid timber.</p>
+          <h3>Concrete: creep coefficient φ</h3>
+          <p>For concrete you use the <strong>creep coefficient φ</strong>. A simple way is to calculate with a reduced modulus of elasticity: E<sub>c,eff</sub> = E<sub>cm</sub> / (1 + φ) (NEN-EN 1992-1-1, clause 7.4.3). For an internal floor that is loaded early, φ is often in the order of 2 to 3. The deflection from the permanent load then becomes, over time, three to four times as large as directly after striking the formwork. On top of that come <strong>cracking</strong>, which further reduces the stiffness, and <strong>shrinkage</strong>. Calculating the deflection of a concrete floor by hand is therefore laborious. For ordinary floors you may instead check the slenderness (span divided by effective depth) against the limits in clause 7.4.2.</p>
+          <h3>Steel and masonry</h3>
+          <p>Steel does not creep: u<sub>fin</sub> = u<sub>inst</sub>. But watch what stands on the steel beam. Masonry, concrete and timber on top of it can themselves creep and shrink. And in a composite steel-concrete floor the concrete creeps, so creep does count there.</p>
+        </section>
+
+        <section class="wk-section" id="grenswaarden">
+          <h2>The limit values and where they come from</h2>
+          <p>NEN-EN 1990 itself gives no numbers. According to annex A1 (clause A1.4.2) you agree the requirements per project with the client, and a country may set them in its national annex. The Netherlands does so: the <strong>Dutch national annex to NEN-EN 1990</strong> gives, under clause A1.4.3, limit values for the deflection of floors and roofs and for the horizontal displacement of buildings. The numbers are largely taken from the old Dutch standard NEN 6702 (TGB 1990). The Eurocodes for concrete, steel and timber also mention limit values, but in the Netherlands you work from the national annex to NEN-EN 1990.</p>
+          <p>The values you see most often in Dutch reports, which are also in the example report:</p>
+          <div class="table-scroll"><table class="wk-table">
+            <thead><tr><th>Element</th><th class="num">u<sub>bij</sub></th><th class="num">u<sub>eind</sub></th></tr></thead>
+            <tbody>
+              <tr><td>Roofs</td><td class="num">0.004 · l<sub>rep</sub></td><td class="num">0.004 · l<sub>rep</sub></td></tr>
+              <tr><td>Floors</td><td class="num">0.003 · l<sub>rep</sub></td><td class="num">0.004 · l<sub>rep</sub></td></tr>
+              <tr><td>Floors and beams carrying masonry-type (crack-sensitive) walls</td><td class="num">0.002 · l<sub>rep</sub></td><td class="num">0.004 · l<sub>rep</sub></td></tr>
+            </tbody>
+          </table></div>
+          <p>For comparison: 0.004 · l is l/250, 0.003 · l is about l/333 and 0.002 · l is l/500. For a span of 5 m, a floor with masonry-type walls may therefore have 10 mm of additional deflection.</p>
+          <p>For the <strong>horizontal displacement</strong> of the building, under wind, the same national annex gives these limits, with h the storey height and H the height of the whole building:</p>
+          <div class="table-scroll"><table class="wk-table">
+            <thead><tr><th>Building</th><th class="num">Limit</th></tr></thead>
+            <tbody>
+              <tr><td>Single storey, industrial building (hall)</td><td class="num">h/150</td></tr>
+              <tr><td>Single storey, other buildings</td><td class="num">h/300</td></tr>
+              <tr><td>Several storeys, per storey</td><td class="num">h/300</td></tr>
+              <tr><td>Several storeys, the whole building</td><td class="num">H/500</td></tr>
+            </tbody>
+          </table></div>
+          <p>The example report also mentions a requirement for the horizontal displacement of a <strong>barrier</strong> (‘afscheiding’) of less than 20 mm. This usually means a floor edge barrier, such as a balustrade or railing, under the horizontal load on the handrail. In the example, that 20 mm is an office agreement. We have not found it in the national annex. If you use such a requirement, write down what you mean by ‘barrier’ and where the requirement comes from.</p>
+          <div class="wk-box">
+            <h4>Check your own copy</h4>
+            <p>Standards are revised. Check in the version of the national annex that applies to your project (the Bbl, the Dutch building regulations, and the project agreements decide which) exactly which values it contains, and whether a maximum in millimetres applies in addition to the ratio. Some offices, for example, use a maximum for floors with crack-sensitive walls. Do not copy numbers from an old template without checking them.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="combinaties">
+          <h2>Which load combination for which check?</h2>
+          <p>For serviceability you use no load factors: all γ are 1.0. You do choose the combination that matches what you want to prevent (NEN-EN 1990, clauses 6.5.3 and A1.4.1):</p>
+          <ul>
+            <li><strong>Characteristic combination</strong> (equation 6.14b): G + Q<sub>1</sub> + ψ<sub>0</sub> · Q<sub>others</sub>. For consequences that are <strong>irreversible</strong>, such as a crack in a wall. You use this combination for the w<sub>3</sub> part in u<sub>bij</sub>, and for the horizontal displacement.</li>
+            <li><strong>Frequent combination</strong> (6.15b): for consequences that are reversible, such as a door that jams for a while. In Dutch housing and non-residential construction you rarely see it.</li>
+            <li><strong>Quasi-permanent combination</strong> (6.16b): G + ψ<sub>2</sub> · Q. For <strong>long-term effects</strong> and appearance: you use it to calculate the creep, so the w<sub>2</sub> part.</li>
+          </ul>
+          <p>In practice it comes down to this:</p>
+          <ul>
+            <li>u<sub>bij</sub> = the creep from the quasi-permanent load G + ψ<sub>2</sub> · Q, plus the instantaneous deflection from the variable load Q (characteristic);</li>
+            <li>u<sub>eind</sub> = the instantaneous deflection from G, plus everything in u<sub>bij</sub>, minus any precamber.</li>
+          </ul>
+          <p>That is also how the course puts it: for deflection you use 6.14b or 6.16b, depending on what you are checking.</p>
+        </section>
+
+        <section class="wk-section" id="uitkraging">
+          <h2>Cantilevers: l<sub>rep</sub> = 2 · l</h2>
+          <p>The limit values are given as a factor times <strong>l<sub>rep</sub></strong>, the representative length. For a simply supported or continuous beam, that is the span between the supports. For a <strong>cantilever</strong>, such as a balcony or an overhang, l<sub>rep</sub> is twice the length of the cantilever.</p>
+          <p>Why twice? A cantilever behaves like half of a simply supported beam that is twice as long: the fixed end is the middle of that beam. If you checked the cantilever with its own length, you would allow it far too much deflection.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 780 230" role="img" aria-labelledby="fig-uk-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-uk-t">On the left a simply supported beam with span l, where l_rep equals l. On the right a cantilever of length l from a wall, and mirrored and dashed the imaginary beam of length 2l, where l_rep equals 2 l.</title>
+              <defs>
+                <pattern id="p-mw-u" width="40" height="20" patternUnits="userSpaceOnUse">
+                  <rect width="40" height="20" fill="#EFE9E1"/>
+                  <path d="M0,0.5 H40 M0,10.5 H40 M0.5,0 V10 M20.5,10 V20" stroke="#B8AFA4" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <text x="40" y="30" font-weight="700" fill="#36363E">Beam: l<tspan font-size="10" dy="3">rep</tspan><tspan dy="-3"> = l</tspan></text>
+              <line x1="60" y1="90" x2="320" y2="90" stroke="#A1A1AA" stroke-dasharray="6 4"/>
+              <path d="M60,90 Q190,140 320,90" fill="none" stroke="#36363E" stroke-width="4"/>
+              <polygon points="60,90 49,108 71,108" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <polygon points="320,90 309,108 331,108" fill="#FFFFFF" stroke="#36363E" stroke-width="1.5"/>
+              <line x1="60" y1="150" x2="320" y2="150" stroke="#52525B"/>
+              <line x1="60" y1="144" x2="60" y2="156" stroke="#52525B"/><line x1="320" y1="144" x2="320" y2="156" stroke="#52525B"/>
+              <text x="190" y="170" text-anchor="middle" fill="#52525B">l</text>
+
+              <text x="420" y="30" font-weight="700" fill="#36363E">Cantilever: l<tspan font-size="10" dy="3">rep</tspan><tspan dy="-3"> = 2 · l</tspan></text>
+              <rect x="560" y="50" width="30" height="120" fill="url(#p-mw-u)" stroke="#36363E"/>
+              <path d="M590,90 Q660,90 720,118" fill="none" stroke="#36363E" stroke-width="4"/>
+              <path d="M590,90 Q520,90 460,118" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4"/>
+              <line x1="590" y1="90" x2="720" y2="90" stroke="#A1A1AA" stroke-dasharray="6 4"/>
+              <line x1="590" y1="150" x2="720" y2="150" stroke="#52525B"/>
+              <line x1="590" y1="144" x2="590" y2="156" stroke="#52525B"/><line x1="720" y1="144" x2="720" y2="156" stroke="#52525B"/>
+              <text x="655" y="170" text-anchor="middle" fill="#52525B">l</text>
+              <line x1="460" y1="196" x2="720" y2="196" stroke="#B45309"/>
+              <line x1="460" y1="190" x2="460" y2="202" stroke="#B45309"/><line x1="720" y1="190" x2="720" y2="202" stroke="#B45309"/>
+              <text x="590" y="218" text-anchor="middle" fill="#B45309" font-weight="600">2 · l (imaginary beam)</text>
+            </svg>
+            <figcaption>A cantilever is half of an imaginary beam that is twice as long. That is why you check the deflection of the tip with l<sub>rep</sub> = 2 · l.</figcaption>
+          </figure>
+          <p>Example: a balcony cantilevers 1.5 m and carries a masonry parapet. Then l<sub>rep</sub> = 3.0 m and the tip may have 0.002 · 3000 = 6 mm of additional deflection.</p>
+        </section>
+
+        <section class="wk-section" id="strenger">
+          <h2>Agreeing stricter requirements</h2>
+          <p>The limit values from the national annex are a lower bound for ordinary situations. They do not guarantee that every finish will hold. Sometimes a stricter requirement is needed. Agree it with the client and the architect, and put it in the design basis. Examples:</p>
+          <ul>
+            <li><strong>Sliding doors and large glazed screens</strong> under a beam. A glazed screen can only take a few millimetres of movement before it jams. Ask the supplier how much, and check the beam against that.</li>
+            <li><strong>Large tiles and natural stone</strong> on a timber or steel floor.</li>
+            <li><strong>Sensitive installations</strong>, such as a lift, a crane runway or equipment that has to be level.</li>
+            <li><strong>Glass balustrades and facades</strong> with tight joints.</li>
+            <li><strong>Flat roofs with little fall</strong>, where deflection holds water.</li>
+          </ul>
+          <p>It can also be the other way round: for a shed or a simple canopy you can agree a less strict requirement with the client. Then write in the report that it is an agreement, and with whom.</p>
+        </section>
+
+        <section class="wk-section" id="stappen">
+          <h2>How to check deformation</h2>
+          <ol>
+            <li><strong>Choose the requirement for each element.</strong> Roof, floor or floor with masonry-type walls? Does it carry a glazed screen? Is it a cantilever (l<sub>rep</sub> = 2 · l)? Are there agreements with the client?</li>
+            <li><strong>Determine the construction sequence.</strong> What is already on the structure before the finishes arrive? In a renovation under existing masonry, everything counts.</li>
+            <li><strong>Calculate the instantaneous deflections</strong> separately for the permanent load and for each variable load, with γ = 1.0.</li>
+            <li><strong>Add the creep</strong>: k<sub>def</sub> for timber, φ for concrete, nothing for steel.</li>
+            <li><strong>Put together u<sub>bij</sub> and u<sub>eind</sub></strong> and compare them with the requirements. The unity check is the deflection divided by the limit value.</li>
+            <li><strong>Check the horizontal displacement</strong> of the building under wind, as part of the <a href="/en/wiki/stabiliteit/">stability</a>.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Worked example: Aanbouw Lindelaan 14</h2>
+          <p>The fictional project from the course: a single-storey extension (‘aanbouw’) to a terraced house from 1994. There are two elements with a deflection check: the timber joists of the flat roof and the steel beam above the new opening in the rear facade.</p>
+
+          <h3>Timber roof joists 71x221 at 610 centres, span 3.0 m</h3>
+          <ul>
+            <li>Timber C24: E<sub>0,mean</sub> = 11,000 N/mm². I = 71 · 221³ / 12 = 63.9 · 10<sup>6</sup> mm⁴.</li>
+            <li>Load per joist (loaded width 0.61 m): permanent G = 0.50 kN/m² · 0.61 = 0.31 kN/m; variable: the snow drift against the facade, 1.61 kN/m² at the facade. For the deflection we conservatively take it over the whole joist: Q = 1.61 kN/m² · 0.61 = 0.98 kN/m. The roof load (1.0 kN/m²) and the snow do not add up; for the deflection the drift is larger here.</li>
+            <li>Instantaneous deflection with 5 · q · l⁴ / (384 · E · I): per kN/m that is 1.50 mm. So u<sub>inst,G</sub> = 0.46 mm and u<sub>inst,Q</sub> = 1.47 mm. We leave out the shear deformation here; at this slenderness it is small.</li>
+            <li>Creep: a warm roof (insulation above the roof boarding) falls in service class 1, so k<sub>def</sub> = 0.6. For snow ψ<sub>2</sub> = 0.</li>
+            <li>u<sub>bij</sub> = 0.6 · 0.46 + 1.47 = <strong>1.7 mm</strong>. Roof requirement: 0.004 · 3000 = 12 mm. UC = 0.15.</li>
+            <li>u<sub>eind</sub> = 1.6 · 0.46 + 1.47 = <strong>2.2 mm</strong>. Requirement: 12 mm. UC = 0.18.</li>
+          </ul>
+          <p>Amply sufficient. These joists were chosen for other reasons (a common size, room for insulation, the bearing). That is fine; just write it down.</p>
+
+          <h3>Steel beam HEA 220 in the rear facade, span 5.3 m</h3>
+          <ul>
+            <li>HEA 220, S235: I<sub>y</sub> = 5410 · 10⁴ mm⁴, E = 210,000 N/mm².</li>
+            <li>Load (from the example report): permanent G = 6.4 kN/m (facade above the opening, extension roof, self-weight); variable Q = 2.2 kN/m (snow drift against the house).</li>
+            <li>Instantaneous deflection per kN/m: 5 · 5300⁴ / (384 · 210,000 · 5410 · 10⁴) = 0.90 mm. So u<sub>G</sub> = 5.8 mm and u<sub>Q</sub> = 2.0 mm. Steel does not creep.</li>
+            <li>The beam carries <strong>existing masonry</strong>. Following the warning above, the whole deflection is additional: u<sub>bij</sub> = 5.8 + 2.0 = <strong>7.8 mm</strong>.</li>
+            <li>Requirement for a beam under a masonry-type wall: 0.002 · 5300 = 10.6 mm. UC = 0.73.</li>
+            <li>u<sub>eind</sub> = 7.8 mm. Requirement: 0.004 · 5300 = 21.2 mm. UC = 0.37.</li>
+          </ul>
+          <p>Here deflection is the deciding check (strength gives UC = 0.26). An HEA 200 (I<sub>y</sub> = 3692 · 10⁴ mm⁴, 1.33 mm per kN/m) would just have passed with only the roof load of 1.5 kN/m: 10.3 mm, UC = 0.98. With the snow drift of 2.2 kN/m it becomes 11.3 mm, UC ≈ 1.06: that fails. That is why it became an HEA 220. Lesson: a drift against a higher facade can push a tight beam just over the limit. If a sliding door goes under the beam, even 7.8 mm may be too much and you need a heavier section (an HEB 220 or an HEA 260). Consult the architect and the glazing supplier before you fix the beam. And see how big the difference is with new build: there only the 2.0 mm from the variable load would be additional.</p>
+
+          <h3>Horizontal displacement</h3>
+          <p>The extension has a single storey of 3.0 m and is not an industrial building. The limit is h/300 = 10 mm. The side walls and the roof boarding provide the stability and are stiff in their own plane. In an extension like this the displacement therefore stays small. Check it if the side walls have many openings.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>What do you write in the report?</h2>
+          <p>In chapter 4, the design basis, you put a table with the requirements you use in this project, with the source. For each element in the calculations you state the requirement, the calculated deflection and the unity check.</p>
+          <div class="wk-box">
+            <h4>Example text · 4.8 Deformations and horizontal displacements</h4>
+            <p class="wk-quote">The deformation requirements are taken from the Dutch national annex to NEN-EN 1990, clause A1.4.3. Roofs: u<sub>bij</sub> ≤ 0.004 l<sub>rep</sub> and u<sub>eind</sub> ≤ 0.004 l<sub>rep</sub>. Floors: u<sub>bij</sub> ≤ 0.003 l<sub>rep</sub> and u<sub>eind</sub> ≤ 0.004 l<sub>rep</sub>. Floors and beams carrying masonry-type walls: u<sub>bij</sub> ≤ 0.002 l<sub>rep</sub>. For cantilevers, l<sub>rep</sub> is twice the length of the cantilever. The beam above the new opening in the existing rear facade is checked with the full deflection as additional deflection, because the masonry is already present. Horizontal displacement of the structure: h/300. Stricter requirements from suppliers of glazed screens are not known; these will be supplied to the structural engineer before construction.</p>
+          </div>
+          <div class="wk-box">
+            <h4>Example of a conclusion for an element</h4>
+            <p class="wk-quote">Deflection (characteristic, full deflection additional): u<sub>bij</sub> = 7.8 mm ≤ 0.002 · 5300 = 10.6 mm. UC = 0.73.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Common mistakes</h2>
+          <ul>
+            <li><strong>Only checking strength.</strong> For timber and steel, deflection often governs.</li>
+            <li><strong>Using load factors in the deflection.</strong> In the serviceability limit state all γ are equal to 1.0.</li>
+            <li><strong>Forgetting creep</strong> for timber and concrete, or choosing the wrong service class for timber outdoors or in a cold crawl space.</li>
+            <li><strong>In a renovation, only counting the variable load as additional.</strong> Under existing masonry everything counts.</li>
+            <li><strong>Checking a cantilever with its own length</strong> instead of 2 · l.</li>
+            <li><strong>Using the requirement for an ordinary floor</strong> for a beam that carries masonry or calcium silicate.</li>
+            <li><strong>Not taking into account the glazed screen</strong> that goes under a beam. The standard is then not strict enough.</li>
+            <li><strong>Forgetting the weight of the wall</strong> that will later stand on a timber floor.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section" id="bronnen">
+          <h2>Sources and further reading</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN 1990 with the Dutch national annex: annex A1, clause A1.4 (serviceability limit states, figure A1.1 for the division of the deflection) and section 6.5 (combinations 6.14b, 6.15b and 6.16b).</li>
+            <li>NEN-EN 1995-1-1 (timber): clause 2.2.3 and table 3.2 for k<sub>def</sub>, chapter 7 for serviceability.</li>
+            <li>NEN-EN 1992-1-1 (concrete): clause 7.4 for deflection, creep and slenderness.</li>
+            <li>NEN-EN 1993-1-1 (steel): chapter 7, serviceability.</li>
+            <li>TU Delft, Vademecum Constructieleer, <a href="https://teachbooks.io/vademecum/main/basis_gegevens/belastingen/bruikbaarheidscriteria.html">Bruikbaarheidscriteria</a> (serviceability criteria, in Dutch): an overview of the deflection and displacement requirements.</li>
+            <li>Cement, <a href="https://www.cementonline.nl/artikelen/doorbuiging-in-de-gtb">Doorbuiging in de GTB</a> (in Dutch): background on the deflection of concrete floors and its origin in NEN 6702.</li>
+            <li><a href="/en/wiki/stabiliteit/">Stability of buildings</a>: the horizontal displacement is part of the stability calculation.</li>
+            <li><a href="/en/academy/rekenrapport/">Course Making a structural calculation report</a>.</li>
+          </ul>
+          <p class="wk-disclaimer">This page is an explanation, not a replacement for the standard. Check the numbers in the version of the standard and the national annex that applies to your project.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Foundation</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

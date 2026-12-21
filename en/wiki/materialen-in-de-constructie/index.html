@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materials in the structure — OpenAEC Wiki</title>
+  <meta name="description" content="Explanation for starting structural engineers: which materials you record in a calculation report, what C20/25, exposure classes, C24, B500, S235JR and bolt class 8.8 mean, why that is the standard in housing and when you depart from it.">
+  <link rel="canonical" href="https://open-aec.com/en/wiki/materialen-in-de-constructie/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/wiki/materialen-in-de-constructie/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/wiki/materialen-in-de-constructie/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/wiki/materialen-in-de-constructie/">
+  <meta name="i18n-static" content="en">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Materials in the structure — OpenAEC Wiki">
+  <meta property="og:description" content="Explanation for starting structural engineers: which materials you record in a calculation report, what C20/25, exposure classes, C24, B500, S235JR and bolt class 8.8 mean, why that is the standard in housing and when you depart from it.">
+  <meta property="og:url" content="https://open-aec.com/en/wiki/materialen-in-de-constructie/">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Materials in the structure — OpenAEC Wiki">
+  <meta name="twitter:description" content="Explanation for starting structural engineers: which materials you record in a calculation report, what C20/25, exposure classes, C24, B500, S235JR and bolt class 8.8 mean, why that is the standard in housing and when you depart from it.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+    .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
+    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
+    .wk-body { min-width: 0; max-width: 780px; }
+    .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
+    .wk-body p + p { margin-top: var(--sp-3); }
+    .wk-body a { color: #B45309; font-weight: 600; }
+    .wk-body ul, .wk-body ol { padding-left: 1.2rem; margin: var(--sp-3) 0; }
+    .wk-body li { margin: 0.35rem 0; }
+    .wk-body li::marker { color: var(--amber); }
+    .wk-body strong { color: var(--deep-forge); }
+    .wk-course { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
+    .wk-section { margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
+    .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
+    .wk-fig { margin: var(--sp-5) 0; }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
+    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
+    .wk-warn { border-top-color: #DC2626; }
+    .wk-warn h4 { color: #B91C1C; }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+    .wk-grid .wk-box { margin: 0; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
+    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-next ul { list-style: none; padding: 0; }
+    .wk-sources li { word-break: break-word; }
+    .wk-disclaimer { font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .wk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+      .wk-toc { position: static; }
+      .wk-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/en/wiki/materialen-in-de-constructie/#webpage",
+        "url": "https://open-aec.com/en/wiki/materialen-in-de-constructie/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "en",
+        "dateModified": "2026-12-21",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/en/wiki/materialen-in-de-constructie/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/en/wiki/materialen-in-de-constructie/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wiki",
+            "item": "https://open-aec.com/wiki/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Materials in the structure",
+            "item": "https://open-aec.com/en/wiki/materialen-in-de-constructie/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+</head>
+<body>
+    <div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/en/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosystem</a></li>
+        <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
+        <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn" data-lang="nl" href="/wiki/materialen-in-de-constructie/" hreflang="nl">NL</a>
+        <a class="lang-btn active" data-lang="en" href="/en/wiki/materialen-in-de-constructie/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+  <main id="main">
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · design basis</p>
+      <h1>Materials in the <span class="accent">structure</span></h1>
+      <p class="lead">Which materials you record in a calculation report, what codes such as C20/25, C24, S235JR and 8.8 mean, why firms make certain standard choices and when you depart from them.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="wk-layout">
+      <nav class="wk-toc" aria-label="Contents">
+        <strong>Contents</strong>
+        <a href="#waarom">Why it matters</a>
+        <a href="#standaard">The standard set</a>
+        <a href="#beton">Concrete and exposure classes</a>
+        <a href="#betonstaal">Reinforcing steel</a>
+        <a href="#hout">Timber</a>
+        <a href="#plaat">Board materials</a>
+        <a href="#staal">Structural steel</a>
+        <a href="#verbindingen">Bolts, screws, anchors</a>
+        <a href="#ondergieten">Grout</a>
+        <a href="#stappen">Step-by-step plan</a>
+        <a href="#voorbeeld">Example</a>
+        <a href="#rapport">In the report</a>
+        <a href="#fouten">Common mistakes</a>
+        <a href="#verder">Sources</a>
+      </nav>
+      <div class="wk-body">
+        <p class="wk-course">This explanation belongs to the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a>, lesson 5 on the design basis. You can also read it on its own. Protecting steel against rust is covered on the page <a href="/en/wiki/conservering-staal/">Corrosion protection of steel structures</a>.</p>
+
+        <section class="wk-section" id="waarom">
+          <h2>Why it matters</h2>
+          <p>Every check in your calculation starts from a material strength. You check a timber beam with the bending strength of the timber. You check a steel beam with the yield strength of the steel. You check a concrete beam with the compressive strength of the concrete and the yield strength of the reinforcement. If you calculate with C24 and the contractor supplies C18, your calculation no longer holds. The difference is a quarter of the bending strength.</p>
+          <p>That is why you fix the materials in advance, in a fixed section of the design basis. That has three purposes:</p>
+          <ul>
+            <li><strong>You calculate consistently yourself.</strong> Every check uses the same values.</li>
+            <li><strong>The contractor knows what to order.</strong> The class in the report and on the drawing is a requirement for the product.</li>
+            <li><strong>The reviewer can check</strong> whether you have used the right design values.</li>
+          </ul>
+          <p>A material always appears in the report as a <strong>class</strong>, not as a brand or product. "C24" says what the timber must be able to do. Which supplier provides it is up to the contractor.</p>
+        </section>
+
+        <section class="wk-section" id="standaard">
+          <h2>The standard set</h2>
+          <p>The course example report has a fixed table of materials. That set is usual in housing and light non-residential construction: extensions, renovations, single-family houses and small commercial halls.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Material</th><th>Standard</th><th>What it means</th></tr></thead>
+              <tbody>
+                <tr><td>Concrete, cast in situ</td><td>C20/25</td><td>Characteristic compressive strength 20 N/mm² on a cylinder, 25 N/mm² on a cube. Exposure class per element.</td></tr>
+                <tr><td>Timber</td><td>C24</td><td>Graded softwood with a characteristic bending strength of 24 N/mm².</td></tr>
+                <tr><td>Board materials</td><td>CE 2+</td><td>Board with CE marking for structural use.</td></tr>
+                <tr><td>Reinforcing steel</td><td>B500</td><td>Reinforcing steel with a characteristic yield strength of 500 N/mm².</td></tr>
+                <tr><td>Structural steel</td><td>S235JR</td><td>Yield strength 235 N/mm², toughness tested at room temperature.</td></tr>
+                <tr><td>Bolts</td><td>8.8</td><td>Tensile strength 800 N/mm², yield strength 0.8 × 800 = 640 N/mm².</td></tr>
+                <tr><td>Coach screws</td><td>4.6</td><td>Tensile strength 400 N/mm², yield strength 0.6 × 400 = 240 N/mm².</td></tr>
+                <tr><td>Chemical anchors</td><td>5.8</td><td>Threaded rod with tensile strength 500 N/mm² and yield strength 400 N/mm², bonded with an injection mortar that has a European Technical Assessment (ETA).</td></tr>
+                <tr><td>Grouting under steel</td><td>K50</td><td>Low-shrinkage grout under base plates and bearing plates.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Below the table it says <strong>"tenzij anders aangegeven"</strong> (unless stated otherwise). That is important. The table is the standard. If one element departs from it, for example a glulam beam or a column in S355, you state that with that element in the calculation and on the drawing.</p>
+          <p>Why this set in particular? These are classes that are readily available in the Netherlands from merchants and the ready-mix concrete plant. They are strong enough for the spans and loads of a house, and the contractor does not have to do anything special for them. A higher class than needed costs money or lead time. A lower class is sometimes cheaper, but then you are less sure that the right product arrives on site.</p>
+          <div class="wk-box">
+            <h4>Other sectors, other standard</h4>
+            <p>This set is not law. A firm that mainly designs offices, car parks or bridges has a different standard. In non-residential construction, S355 is the usual steel grade. For precast concrete and in infrastructure, higher concrete classes are normal. In hydraulic engineering you come across hardwood. So do not blindly copy the table from a previous project. Check whether it fits this project.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="beton">
+          <h2>Concrete: strength class and exposure class</h2>
+          <h3>The strength class</h3>
+          <p>You write a concrete class as <strong>C20/25</strong>. The C stands for concrete. The first number is the characteristic compressive strength measured on a cylinder, the second on a cube, both in N/mm² after 28 days. In the Eurocode you calculate with the first number: f<sub>ck</sub> = 20 N/mm². Characteristic means that only 5 percent of the test specimens may be weaker.</p>
+          <p>The concrete is supplied to NEN-EN 206 with the Dutch supplement NEN 8005. It also contains a few classes that you mainly see in the Netherlands, such as C28/35.</p>
+          <p>C20/25 is the usual choice for cast foundations, pad footings and small floors in housing. You see higher classes in:</p>
+          <ul>
+            <li><strong>Precast concrete.</strong> Hollow-core slabs, precast beams and walls are made in the factory, often in a much higher class. The supplier determines it. You take over those data.</li>
+            <li><strong>Concrete in a severe environment</strong>, such as outdoors with frost and de-icing salt. The exposure class then requires a denser mix, and that is automatically stronger. For outdoor concrete you therefore often see C30/37 or more.</li>
+            <li><strong>Heavily loaded elements</strong>, such as columns in taller buildings, where a higher strength gives slenderer dimensions.</li>
+          </ul>
+
+          <h3>The exposure class</h3>
+          <p>Strength is not enough. Concrete must also be <strong>durable</strong>. The reinforcement must not start to rust during the design working life, and the concrete itself must not be destroyed by frost or attacked. You record how severe the environment is with an <strong>exposure class</strong> (in Dutch: <em>milieuklasse</em>). An exposure class starts with an X, followed by a letter for the type of attack and a number for the severity.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Class</th><th>Attack</th><th>Examples</th></tr></thead>
+              <tbody>
+                <tr><td>X0</td><td>No risk</td><td>Unreinforced concrete indoors, a blinding layer.</td></tr>
+                <tr><td>XC1–XC4</td><td>Corrosion of the reinforcement caused by carbonation (carbon dioxide from the air)</td><td>XC1: dry indoors, or permanently under water. XC2: wet and rarely dry, such as foundations in the ground. XC3: moderate humidity, such as concrete outdoors under a canopy. XC4: cyclic wet and dry, such as outdoor concrete exposed to rain.</td></tr>
+                <tr><td>XD1–XD3</td><td>Corrosion caused by chlorides other than from seawater, such as de-icing salt</td><td>Ramps, parking decks, concrete next to the road.</td></tr>
+                <tr><td>XS1–XS3</td><td>Corrosion caused by chlorides from seawater</td><td>Structures on the coast (salty air), in the sea or in the tidal zone.</td></tr>
+                <tr><td>XF1–XF4</td><td>Freeze-thaw, with or without de-icing salt</td><td>Outdoor concrete that can get wet and freeze, such as a plinth, a stair or a balcony.</td></tr>
+                <tr><td>XA1–XA3</td><td>Chemical attack</td><td>Aggressive groundwater, manure, sewage.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>An element can have several classes at once. An outdoor stair, for example, is XC4 and XF1. If it is gritted, XD and XF classes for de-icing salt are added. The exposure class determines two things:</p>
+          <ul>
+            <li><strong>The mix.</strong> NEN 8005 sets requirements per exposure class, such as a maximum water-cement ratio and a minimum cement content. The ready-mix plant designs the mix accordingly. You do not calculate that, but you do have to specify the class.</li>
+            <li><strong>The concrete cover.</strong> The more severe the class, the thicker the layer of concrete that has to protect the reinforcement. That cover follows from NEN-EN 1992-1-1. You use it in your calculation, because it determines the position of the reinforcement, and you put it on the drawing.</li>
+          </ul>
+          <p>So record the exposure class <strong>per element</strong>: foundation, floor, external wall, balcony. In the example report the concrete entry says "voor milieuklassen zie berekening betononderdelen en tekening" (for exposure classes see the calculation of the concrete elements and the drawing). That is fine, as long as the class really is stated with each element.</p>
+          <div class="wk-box">
+            <h4>New generation of Eurocodes</h4>
+            <p>In the new version of Eurocode 2 (EN 1992-1-1:2023) the approach to durability has changed. There you work with exposure resistance classes alongside the exposure classes. As long as the current generation applies in the Netherlands, you work with the exposure classes as above. Check which version applies in your project.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="betonstaal">
+          <h2>Reinforcing steel: B500</h2>
+          <p>In the Netherlands, reinforcement is called <strong>B500</strong>: reinforcing steel with a characteristic yield strength f<sub>yk</sub> = 500 N/mm². The Dutch product standard is NEN 6008. You come across two kinds:</p>
+          <ul>
+            <li><strong>B500B</strong>: bars with high ductility, that is, a lot of elongation before they break. This is the usual kind for loose bars and stirrups.</li>
+            <li><strong>B500A</strong>: less ductile, often used in reinforcement mesh.</li>
+          </ul>
+          <p>The letter after the number is the ductility class from Eurocode 2. For an ordinary reinforced strip foundation it makes little difference. It does count if you redistribute moments or if you rely on ductility. In that case write B500B instead of just B500.</p>
+        </section>
+
+        <section class="wk-section" id="hout">
+          <h2>Timber: C24, C18, GL24h and D classes</h2>
+          <p>Structural timber is <strong>graded</strong>. Each piece is assessed for knots, grain slope and splits, visually or by machine. On that basis it gets a strength class to NEN-EN 338. You may not use timber without a strength class structurally.</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Class</th><th>Type</th><th class="num">f<sub>m,k</sub> [N/mm²]</th><th>Where you come across it</th></tr></thead>
+              <tbody>
+                <tr><td>C18</td><td>Softwood, lower class</td><td class="num">18</td><td>Battens, studs and rails in timber-frame construction, lightly loaded joists.</td></tr>
+                <tr><td>C24</td><td>Softwood, ordinary class</td><td class="num">24</td><td>Floor and roof joists, purlins, roof structures. The standard for joists.</td></tr>
+                <tr><td>GL24h</td><td>Glued laminated softwood</td><td class="num">24</td><td>Large spans and deep beams, where solid timber is not available in that size.</td></tr>
+                <tr><td>D classes</td><td>Hardwood (deciduous)</td><td class="num">18–80</td><td>Oak in restoration and exterior work, tropical hardwood such as azobé in hydraulic engineering.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The letter says what kind of timber it is: <strong>C</strong> for softwood (coniferous), <strong>D</strong> for hardwood (deciduous) and <strong>GL</strong> for glued laminated timber. The number is the characteristic bending strength in N/mm². For glulam, the <strong>h</strong> means that all laminations have the same class (homogeneous). A <strong>c</strong> means that the outer laminations are stronger than the inner ones (combined).</p>
+          <p>Each class also has a stiffness, the modulus of elasticity, and a density. For deflection, stiffness is often more important than strength. That is another reason why C24 is the standard: C18 is noticeably more flexible.</p>
+          <p>Which class a timber species gets depends on the species, the country of origin and the grading rule. So take the class from the supplier or from NEN-EN 1912. Do not just write "oak" or "hardwood" in your report.</p>
+          <div class="wk-box">
+            <h4>Also record: the service class</h4>
+            <p>Timber gets weaker and creeps more when it is damp. Eurocode 5 therefore has three service classes: 1 for dry indoors, 2 for covered outdoors or unheated, 3 for outdoors exposed to the weather. The service class determines the factors k<sub>mod</sub> and k<sub>def</sub> in your calculation. A roof joist in an insulated, warm flat roof is in service class 1. Put the service class in the design basis or with the timber calculation.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="plaat">
+          <h2>Board materials</h2>
+          <p>Roof sheathing, floor boards and the sheathing of timber-frame walls are also structure. They carry the load to the joists and often act as a diaphragm for <a href="/en/wiki/stabiliteit/">stability</a>. The European product standard for wood-based panels in construction is NEN-EN 13986. The usual types are:</p>
+          <ul>
+            <li><strong>OSB</strong>, board made of large, oriented strands. OSB/2 is structural for dry conditions, OSB/3 structural for humid conditions. OSB/3 is the usual roof board.</li>
+            <li><strong>Plywood</strong>. There are types for dry, humid and exterior conditions, in structural and non-structural grades.</li>
+            <li><strong>Particleboard, fibreboard and gypsum fibreboard</strong>, among other uses as sheathing in timber-frame construction.</li>
+          </ul>
+          <p>In the example report, board materials are listed as <strong>"CE 2+"</strong>. That refers to the way the CE marking is obtained. For boards for structural use that is system 2+: the manufacturer controls its production and a notified body certifies that factory production control. Boards not intended for structural use fall under a lighter system. In plain language, "CE 2+" means: a board intended and certified for structural use.</p>
+          <p>That is a minimum requirement. For a board that really contributes to the structure, for example roof sheathing acting as a diaphragm, you also state the type and thickness, such as "OSB/3, 18 mm". The design values of the board are in the manufacturer's declaration of performance.</p>
+        </section>
+
+        <section class="wk-section" id="staal">
+          <h2>Structural steel: S235 and S355</h2>
+          <p>Hot-rolled structural steel is supplied to NEN-EN 10025-2 and is called, for example, <strong>S235JR</strong>. You read it like this:</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 250" role="img" aria-labelledby="fig-code-t" font-family="Inter, Arial, sans-serif" font-size="13">
+              <title id="fig-code-t">The designation S235JR explained: S for structural steel, 235 for the minimum yield strength in N/mm², JR for the impact test at room temperature.</title>
+              <text x="180" y="78" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="56" font-weight="700" fill="#36363E">S</text>
+              <text x="380" y="78" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="56" font-weight="700" fill="#D97706">235</text>
+              <text x="580" y="78" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="56" font-weight="700" fill="#36363E">JR</text>
+              <line x1="180" y1="94" x2="180" y2="124" stroke="#D97706" stroke-width="2"/>
+              <line x1="380" y1="94" x2="380" y2="124" stroke="#D97706" stroke-width="2"/>
+              <line x1="580" y1="94" x2="580" y2="124" stroke="#D97706" stroke-width="2"/>
+              <rect x="80" y="124" width="200" height="104" rx="6" fill="#FFFBEB" stroke="#D97706"/>
+              <text x="92" y="148" font-weight="700" fill="#36363E">Structural steel</text>
+              <text x="92" y="170" fill="#52525B" font-size="12">S for structural steel.</text>
+              <text x="92" y="188" fill="#52525B" font-size="12">Not to be confused with</text>
+              <text x="92" y="206" fill="#52525B" font-size="12">reinforcing steel B500.</text>
+              <rect x="290" y="124" width="180" height="104" rx="6" fill="#FFFBEB" stroke="#D97706"/>
+              <text x="302" y="148" font-weight="700" fill="#36363E">Yield strength</text>
+              <text x="302" y="170" fill="#52525B" font-size="12">At least 235 N/mm²</text>
+              <text x="302" y="188" fill="#52525B" font-size="12">for thin parts. Slightly</text>
+              <text x="302" y="206" fill="#52525B" font-size="12">lower for thick plates.</text>
+              <rect x="480" y="124" width="200" height="104" rx="6" fill="#FFFBEB" stroke="#D97706"/>
+              <text x="492" y="148" font-weight="700" fill="#36363E">Toughness</text>
+              <text x="492" y="170" fill="#52525B" font-size="12">Impact test 27 J at:</text>
+              <text x="492" y="188" fill="#52525B" font-size="12">JR +20 °C, J0 0 °C,</text>
+              <text x="492" y="206" fill="#52525B" font-size="12">J2 −20 °C.</text>
+            </svg>
+            <figcaption>The three parts of a steel designation. The same pattern applies to S355J2: yield strength 355 N/mm², toughness tested at −20 °C.</figcaption>
+          </figure>
+          <p>The <strong>toughness</strong> says how well the steel resists brittle fracture. Steel becomes more brittle when it is cold, and thick plates are more sensitive than thin ones. In the impact test (Charpy test), a notched test bar is broken at a certain temperature. JR, J0 and J2 indicate the temperature at which that bar must still absorb at least 27 joules.</p>
+          <p>For a house, <strong>S235JR</strong> is a safe standard. Sections are thin, the structure is mostly indoors and the load is static. You depart from it if:</p>
+          <ul>
+            <li><strong>Strength counts.</strong> S355 has a yield strength more than 50 percent higher. In non-residential construction and for halls, S355 is therefore the usual choice. In housing it often does not help, because deflection governs there. The stiffness (E = 210,000 N/mm²) is the same for all steel grades.</li>
+            <li><strong>It is cold and the plates are thick.</strong> An outdoor structure with thick plates or heavy welds can require J0 or J2. How to determine that is in NEN-EN 1993-1-10. With S355, J2 is common in practice.</li>
+            <li><strong>It will be galvanized.</strong> Not every steel galvanizes well. That depends on the chemical composition, especially the silicon content. Ask about it for galvanized structures or leave it to the steel fabricator. See <a href="/en/wiki/conservering-staal/">corrosion protection of steel structures</a>.</li>
+          </ul>
+          <p>The nominal values of the yield strength and the tensile strength per steel grade and thickness are in table 3.1 of NEN-EN 1993-1-1.</p>
+          <div class="wk-box">
+            <h4>In short: execution class</h4>
+            <p>Structural steel also has an <strong>execution class</strong>, EXC1 to EXC4, to NEN-EN 1090-2. It determines how strictly the steel fabricator must work and inspect, for example when welding. If nothing is stated, that standard applies EXC2. For a house that is the usual class. Put the class in the report, so that the steel fabricator knows where they stand.</p>
+          </div>
+        </section>
+
+        <section class="wk-section" id="verbindingen">
+          <h2>Bolts, screws and anchors</h2>
+          <h3>Bolts: 4.6, 8.8 and 10.9</h3>
+          <p>A bolt has two numbers with a dot between them. The first number times 100 is the tensile strength in N/mm². The second number divided by 10 is the ratio between the yield strength and the tensile strength. This is how you read the classes:</p>
+          <div class="table-scroll">
+            <table class="wk-table">
+              <thead><tr><th>Class</th><th class="num">f<sub>ub</sub> [N/mm²]</th><th class="num">f<sub>yb</sub> [N/mm²]</th><th>Use</th></tr></thead>
+              <tbody>
+                <tr><td>4.6</td><td class="num">400</td><td class="num">240</td><td>Simple connections, coach screws, anchors.</td></tr>
+                <tr><td>5.8</td><td class="num">500</td><td class="num">400</td><td>Threaded rods for chemical anchors.</td></tr>
+                <tr><td>8.8</td><td class="num">800</td><td class="num">640</td><td>The usual class for steel structures.</td></tr>
+                <tr><td>10.9</td><td class="num">1000</td><td class="num">900</td><td>Preloaded connections and heavy joints.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>These values are in table 3.1 of NEN-EN 1993-1-8. Bolts in <strong>8.8</strong> are the standard: strong, available everywhere and also available hot-dip galvanized. Do use bolts and nuts that belong together. With a galvanized bolt, the thread of the nut is made slightly oversize. Class 10.9 is usually not hot-dip galvanized in construction, because the risk of hydrogen embrittlement then increases.</p>
+
+          <h3>Coach screws and structural screws</h3>
+          <p>A <strong>coach screw</strong> is a thick screw with a hexagonal head that you turn into a pre-drilled hole with a spanner. In the example report it is listed with class 4.6. That fixes the steel strength. For the calculation of the connection you use the rules of Eurocode 5 with that steel strength.</p>
+          <p>Modern <strong>structural screws</strong> are thinner, harder and often self-drilling. Their design values, such as the withdrawal strength and the steel strength, are in the European Technical Assessment (ETA) of the product or follow from NEN-EN 14592. If you calculate with such screws, write in the report which properties you have assumed. Also write that a different screw is only allowed if it has at least the same properties.</p>
+
+          <h3>Chemical anchors</h3>
+          <p>A <strong>chemical anchor</strong> is a threaded rod that you bond into a drilled hole in concrete or masonry with an injection mortar. In housing they are used a lot in renovation, to fix new elements to the existing work. A chemical anchor consists of two parts, and you record something for both:</p>
+          <ul>
+            <li><strong>The threaded rod</strong>, with a steel class such as 5.8 or 8.8, or stainless steel outdoors.</li>
+            <li><strong>The mortar and the base material.</strong> The load capacity depends on the mortar, the embedment depth, the edge distance and what you anchor into: cracked or uncracked concrete, solid or perforated masonry. Those data are in the ETA of the system. In concrete you calculate anchors to NEN-EN 1992-4.</li>
+          </ul>
+          <p>So do not just write "chemical anchor M12". Write the class of the rod, the embedment depth, the base material, and that the system must have an ETA for that base material.</p>
+        </section>
+
+        <section class="wk-section" id="ondergieten">
+          <h2>Grout</h2>
+          <p>A steel column or beam never ends up at exactly the right height. A gap remains under the base plate or bearing plate, which you adjust with shims or wedges. Then you fill the gap with a <strong>low-shrinkage grout</strong>. That grout transfers the force from the plate to the concrete or masonry below.</p>
+          <p>The example report states "K50" for this. That is a class from Dutch practice for low-shrinkage cement-based grouts, linked to CUR-Aanbeveling 24 (a Dutch technical recommendation). The number indicates the strength class. What matters is that the grout <strong>does not shrink</strong>. If it does shrink, a gap forms and the plate only rests on the shims.</p>
+          <p>State the class in your report and, if it matters, the layer thickness. A grout with a coarse aggregate needs a minimum layer thickness. For a heavy bearing, also check the pressure on the grout and on the base below.</p>
+        </section>
+
+        <section class="wk-section" id="stappen">
+          <h2>How to choose the materials: steps</h2>
+          <ol>
+            <li><strong>Start with the standard set of your firm</strong> or of the course. It suits most houses and light commercial buildings.</li>
+            <li><strong>Go through all elements.</strong> What occurs in this project? Concrete, timber, steel, masonry, board materials, fasteners? Remove what does not occur and add what is missing.</li>
+            <li><strong>Determine the exposure class for each concrete element.</strong> Where is it: in the ground, indoors, outdoors, in the rain, near de-icing salt? Check whether the strength class fits.</li>
+            <li><strong>Check whether the standard is strong and stiff enough.</strong> If an element does not work with C24 or S235, consider a larger section, GL24h or S355. Weigh up what is cheaper and more readily available.</li>
+            <li><strong>Record departures per element</strong>, in the calculation and on the drawing.</li>
+            <li><strong>For existing buildings, record the existing materials.</strong> You do not choose them, you find them out: from archive drawings, the standard of that time or investigation. State where the data come from.</li>
+            <li><strong>Record the corrosion protection of steel.</strong> That is a separate section, see <a href="/en/wiki/conservering-staal/">corrosion protection of steel structures</a>.</li>
+          </ol>
+        </section>
+
+        <section class="wk-section" id="voorbeeld">
+          <h2>Worked example: the extension</h2>
+          <p>The course example project is a single-storey extension to the rear facade of a mid-terrace house from 1994. The extension is 3.0 m deep and 5.4 m wide and has a flat roof. The opening in the existing rear facade is widened. A steel beam <code>HEA 220</code> goes above it. The roof has timber joists <code>71x221 hoh 610</code> (71 × 221 mm at 610 mm centres). They rest on the beam at one end and on the new rear wall at the other. The extension gets a shallow strip foundation.</p>
+          <figure class="wk-fig">
+            <svg viewBox="0 0 760 380" role="img" aria-labelledby="fig-aanbouw-t" font-family="Inter, Arial, sans-serif" font-size="12">
+              <title id="fig-aanbouw-t">Section through the extension with the material of each element: strip foundation C20/25 XC2 with B500, new rear wall, roof joists C24, roof sheathing OSB/3 and the beam HEA 220 S235JR in the existing facade, which rests on the piers with bearing plates on grout K50 and chemical anchors.</title>
+              <line x1="20" y1="300" x2="740" y2="300" stroke="#36363E" stroke-width="2"/>
+              <text x="24" y="292" fill="#52525B">ground level</text>
+              <rect x="120" y="40" width="70" height="260" fill="#E7E5E4" stroke="#36363E" stroke-width="1.5"/>
+              <text x="155" y="32" text-anchor="middle" fill="#36363E" font-weight="600">existing facade</text>
+              <rect x="170" y="150" width="28" height="22" fill="#D97706" stroke="#36363E"/>
+              <rect x="198" y="140" width="420" height="14" fill="#FDE68A" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="198" y="132" width="420" height="8" fill="#FFFFFF" stroke="#36363E" stroke-width="1"/>
+              <rect x="590" y="154" width="70" height="146" fill="#E7E5E4" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="560" y="300" width="130" height="34" fill="#D6D3D1" stroke="#36363E" stroke-width="1.5"/>
+              <rect x="60" y="300" width="150" height="34" fill="#D6D3D1" stroke="#A8A29E" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="64" y="352" fill="#52525B">existing foundation on piles</text>
+
+              <line x1="300" y1="132" x2="300" y2="84" stroke="#B45309" stroke-width="1"/>
+              <text x="306" y="80" fill="#36363E" font-weight="600">Roof sheathing OSB/3 (CE 2+)</text>
+              <line x1="420" y1="147" x2="420" y2="108" stroke="#B45309" stroke-width="1"/>
+              <text x="426" y="104" fill="#36363E" font-weight="600">Roof joists 71x221 @ 610, C24, service class 1</text>
+              <line x1="198" y1="161" x2="250" y2="214" stroke="#B45309" stroke-width="1"/>
+              <text x="254" y="214" fill="#36363E" font-weight="600">HEA 220 S235JR (in section)</text>
+              <text x="254" y="230" fill="#52525B">rests on the piers next to the opening, with</text>
+              <text x="254" y="246" fill="#52525B">bearing plates on grout K50 and chemical anchors 5.8</text>
+              <line x1="660" y1="200" x2="700" y2="200" stroke="#B45309" stroke-width="1"/>
+              <text x="666" y="190" fill="#36363E" font-weight="600">New rear</text>
+              <text x="666" y="206" fill="#36363E" font-weight="600">wall</text>
+              <line x1="625" y1="334" x2="625" y2="362" stroke="#B45309" stroke-width="1"/>
+              <text x="440" y="374" fill="#36363E" font-weight="600">Strip foundation C20/25, XC2, reinforcement B500</text>
+            </svg>
+            <figcaption>Schematic section through the extension with the material of each element. Not a working drawing: the dimensions and details are on the structural drawing.</figcaption>
+          </figure>
+          <p>We go through the steps.</p>
+          <ul>
+            <li><strong>Concrete.</strong> Only the new strip foundation is cast concrete. It lies in the ground, below ground level and below the frost line. The soil is damp and rarely dry: <strong>XC2</strong>. There is no de-icing salt or seawater and no frost at that depth. The standard <strong>C20/25</strong> fits. You put this on the foundation drawing and in the foundation calculation.</li>
+            <li><strong>Reinforcement.</strong> The strips get longitudinal reinforcement and stirrups in <strong>B500</strong>.</li>
+            <li><strong>Timber.</strong> The roof joists are <strong>C24</strong>. The roof is insulated and the joists are on the warm side: <strong>service class 1</strong>. With C18 the deflection would be larger; the standard is the logical choice here.</li>
+            <li><strong>Board materials.</strong> The roof sheathing carries the roof load to the joists and keeps the joists in place. You choose structural board, <strong>CE 2+</strong>, and add the type and thickness.</li>
+            <li><strong>Steel.</strong> The beam <code>HEA 220</code> is <strong>S235JR</strong>. The section is thin: the flange is 11 mm. After the renovation the beam is mostly indoors. So JR is more than sufficient. S355 gains nothing, because deflection governs and that depends on stiffness, not on the steel grade.</li>
+            <li><strong>Connections.</strong> The joists are fixed to the beam, or to a timber plate on the beam, with structural screws or joist hangers. The bearing plates of the beam are fixed with <strong>chemical anchors</strong> into the existing calcium silicate piers. For that you choose a system with an ETA for that masonry unit.</li>
+            <li><strong>Grouting.</strong> The bearing plates are set to height and grouted with <strong>K50</strong>.</li>
+            <li><strong>Existing.</strong> You do not choose the existing piers and the foundation. You record them from the 1994 archive drawings and check them. See the course for the existing situation.</li>
+          </ul>
+          <p>The result: the standard set fits almost unchanged. Only the exposure class of the foundation and the type of board are filled in by you.</p>
+        </section>
+
+        <section class="wk-section" id="rapport">
+          <h2>What do you write in the report?</h2>
+          <p>The design basis gets a short table with each material and its class. Put "tenzij anders aangegeven" (unless stated otherwise) below it. For concrete you refer to the calculation and the drawing for the exposure class, or you put it in the table if there is only one concrete element. With each calculation you repeat the material of that element, so that a reader does not have to search.</p>
+          <div class="wk-box">
+            <h4>Example text (in Dutch, as in the report)</h4>
+            <p class="wk-quote">4.3 Toegepaste materialen<br>
+            Beton, ter plaatse gestort: C20/25. Milieuklasse per onderdeel, zie de berekening en de tekening; strokenfundering XC2.<br>
+            Betonstaal: B500.<br>
+            Hout: C24, gebruiksklasse 1.<br>
+            Plaatmateriaal: constructief, CE 2+; dakbeschot OSB/3, dikte volgens tekening.<br>
+            Constructiestaal: S235JR, uitvoeringsklasse EXC2.<br>
+            Bouten: 8.8. Houtdraadbouten: 4.6.<br>
+            Chemische ankers: draadstang 5.8, injectiesysteem met ETA voor de betreffende ondergrond.<br>
+            Ondergieten staal: krimparme gietmortel K50.<br>
+            Tenzij anders aangegeven.</p>
+            <p>In English: 4.3 Materials used. Concrete, cast in situ: C20/25. Exposure class per element, see the calculation and the drawing; strip foundation XC2. Reinforcing steel: B500. Timber: C24, service class 1. Board materials: structural, CE 2+; roof sheathing OSB/3, thickness as per drawing. Structural steel: S235JR, execution class EXC2. Bolts: 8.8. Coach screws: 4.6. Chemical anchors: threaded rod 5.8, injection system with an ETA for the base material concerned. Grouting under steel: low-shrinkage grout K50. Unless stated otherwise.</p>
+          </div>
+          <p>In the conclusion of a calculation you name the material again, for example: "<code>HEA 220</code> S235 voldoet." (HEA 220 S235 is adequate.) See <a href="/en/academy/rekenrapport/">lesson 7 of the course</a>.</p>
+        </section>
+
+        <section class="wk-section" id="fouten">
+          <h2>Common mistakes</h2>
+          <ul>
+            <li><strong>Naming a brand or product instead of a class.</strong> Then the contractor may not choose anything else, or nobody knows which properties you really needed.</li>
+            <li><strong>Forgetting the exposure class.</strong> "C20/25" alone is not enough. Without an exposure class, the ready-mix plant cannot supply a suitable mix and nobody knows which cover is needed.</li>
+            <li><strong>One exposure class for the whole building.</strong> A foundation, an indoor floor and a balcony are in very different conditions.</li>
+            <li><strong>Copying the table from a previous project.</strong> It may have said S355, or a concrete class for precast, which does not fit here.</li>
+            <li><strong>Calculating with a different class from the one in the table.</strong> Check that every calculation uses the same values as the design basis.</li>
+            <li><strong>Thinking that S355 solves the deflection.</strong> All steel grades are equally stiff. A stronger steel only helps if strength governs.</li>
+            <li><strong>A chemical anchor without a base material.</strong> An anchor in calcium silicate or perforated brick carries much less than in concrete. Record the base material and the ETA.</li>
+            <li><strong>Leaving out the service class of timber.</strong> A joist in an open canopy calculates differently from a joist in a warm roof.</li>
+          </ul>
+        </section>
+
+        <section class="wk-section wk-next" id="verder">
+          <h2>Sources and further reading</h2>
+          <ul class="wk-sources">
+            <li>NEN-EN 206 and NEN 8005: concrete, strength classes, exposure classes and requirements for the mix.</li>
+            <li>NEN-EN 1992-1-1 with the Dutch national annex: concrete structures, concrete cover. NEN-EN 1992-4: fastenings in concrete.</li>
+            <li>NEN 6008: reinforcing steel.</li>
+            <li>NEN-EN 338, NEN-EN 14080 and NEN-EN 1912: strength classes of solid and glued laminated timber and the assignment of timber species. NEN-EN 1995-1-1: timber structures, service classes.</li>
+            <li>NEN-EN 13986: wood-based panels for use in construction, including the CE marking.</li>
+            <li>NEN-EN 10025-2: structural steel. NEN-EN 1993-1-1 (table 3.1), NEN-EN 1993-1-8 (table 3.1 for bolts) and NEN-EN 1993-1-10 (toughness). NEN-EN 1090-2: execution of steel structures.</li>
+            <li>NEN-EN 14592: dowel-type fasteners for timber.</li>
+            <li>CUR-Aanbeveling 24: low-shrinkage cement-based grouts.</li>
+            <li><a href="https://www.betonvereniging.nl/kennisbank/wat-betekenen-de-milieuklassen-van-beton">Betonvereniging: wat betekenen de milieuklassen van beton</a> (Dutch concrete association: what the exposure classes of concrete mean).</li>
+            <li><a href="/en/wiki/conservering-staal/">Corrosion protection of steel structures</a>, <a href="/en/wiki/stabiliteit/">Stability of buildings</a> and the course <a href="/en/academy/rekenrapport/">Making a structural calculation report</a>.</li>
+          </ul>
+          <p class="wk-disclaimer">This page is an explanation in our own words. The standards themselves are leading. Check the version in force and the national annex before you use a value in a report.</p>
+        </section>
+      </div>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
+        <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
+        <a href="/en/ifcx/">IFCX</a>
+        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
+        <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/en/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/en/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Draft statutes</a>
+        <a href="/en/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/en/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Policy &amp; positions</a>
+        <a href="/en/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Foundation</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">The Netherlands</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>
