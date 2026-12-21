@@ -19,8 +19,11 @@
  *
  * plus <link rel="stylesheet" href="/shared/wiki.css?v=…"> in de kop. De
  * artikeltekst zelf blijft onaangeroerd. Op de startpagina's wiki/index.html en
- * en/wiki/index.html vult het de blokken wiki-stats, wiki-home, wiki-recent en
- * wiki-az.
+ * en/wiki/index.html vult het de blokken wiki-stats, wiki-home (onderwerptegels,
+ * uitgelicht, A tot Z, wist je dat), wiki-recent, wiki-portals en wiki-az. De
+ * miniaturen van de onderwerpen staan in shared/assets/wiki/thumbs/. Het label
+ * "Nederlandse bouwkennis" (.nl-kennis) staat in de balk van elk artikel en op
+ * de startpagina.
  *
  * "Laatst bijgewerkt": de datum van de laatste commit van het bestand. Een
  * hash over de artikeltekst (zonder chrome, nav en schema) voorkomt dat een
@@ -43,7 +46,7 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '20261221';
+const VERSION = '20261221b';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
 const FEEDBACK = 'https://open-feedback-studio.open-aec.com/';
 const CSS_LINK = `<link rel="stylesheet" href="/shared/wiki.css?v=${VERSION}">`;
@@ -137,7 +140,51 @@ const KB_PORTAL = {
   'Opleiding': 'opleiding',
 };
 
-// Uitgelichte artikelen: elke dag het volgende uit deze lijst.
+// Uitgelicht op de startpagina: vier artikelen achter tabs. image = een foto uit
+// het artikel; zonder image de lijntekening van het onderwerp (art).
+const HOME_FEATURED = [
+  { key: 'wiki/stabiliteit',
+    nl: { tab: 'Constructie', sub: 'Hoe een gebouw de wind naar de fundering brengt.', cap: 'Belasting, ligger en momentenlijn' },
+    en: { tab: 'Structure', sub: 'How a building carries the wind down to its foundation.', cap: 'Load, beam and bending moment line' } },
+  { key: 'wiki/tekeningstandaard',
+    nl: { tab: 'Tekenen', sub: 'Eén afspraak voor elke bouwtekening, ook als dataset.', cap: 'Tekenblad met titelblok en maatlijnen' },
+    en: { tab: 'Drawing', sub: 'One agreement for every construction drawing, also as a dataset.', cap: 'Sheet with title block and dimension lines' } },
+  { key: 'kennisbank/1895-1915-art-nouveau',
+    image: { src: '/shared/assets/kennisbank/trappenhuis-van-hotel-tassel.jpg', w: 457, h: 614 },
+    nl: { tab: 'Bouwstijlen', sub: 'Vloeiende lijnen, ijzer en glas rond 1900.', cap: 'Trappenhuis van Hôtel Tassel, Brussel' },
+    en: { tab: 'Styles', sub: 'Flowing lines, iron and glass around 1900.', cap: 'Staircase of Hôtel Tassel, Brussels' } },
+  { key: 'wiki/historische-normen', art: 'regelgeving',
+    nl: { tab: 'Normen', sub: 'Welke norm gold toen dit gebouw werd ontworpen?', cap: 'Van oude voorschriften tot de Eurocodes' },
+    en: { tab: 'Standards', sub: 'Which standard applied when this building was designed?', cap: 'From early codes to the Eurocodes' } },
+];
+
+// Wist je dat: korte feiten uit de samenvatting van een artikel. De startpagina
+// toont de eerste; wiki.js kiest elke dag de volgende.
+const FACTS = [
+  { key: 'kennisbank/1584-1795-dordtse-gevels',
+    nl: '… het Dordtse metselaarsgilde op 30 januari 1584 besloot dat nieuwkomers eerst een meesterproef van een gevel moesten afleggen?',
+    en: '… the Dordrecht bricklayers\' guild decided on 30 January 1584 that newcomers first had to lay a master\'s test piece of a facade?' },
+  { key: 'wiki/windbelasting',
+    nl: '… Nederland voor de windbelasting is verdeeld in drie windgebieden, I, II en III?',
+    en: '… the Netherlands is divided into three wind regions, I, II and III, for wind load?' },
+  { key: 'kennisbank/1230-1560-gotiek',
+    nl: '… de gotiek is ontstaan rond Parijs, waar rijk versierde kathedralen werden gebouwd?',
+    en: '… the Gothic style arose around Paris, where richly decorated cathedrals were built?' },
+  { key: 'wiki/regenwateraccumulatie',
+    nl: '… doorbuiging van een plat dak het water aantrekt, en dat extra water de doorbuiging weer vergroot?',
+    en: '… the deflection of a flat roof attracts water, and that extra water increases the deflection again?' },
+  { key: 'kennisbank/1525-1630-renaissance',
+    nl: '… de renaissance in de 15e eeuw begon in Toscane en zich van daaruit over Europa verspreidde?',
+    en: '… the Renaissance began in Tuscany in the 15th century and spread across Europe from there?' },
+  { key: 'wiki/historische-normen',
+    nl: '… de tijdlijn van de Nederlandse constructienormen begint bij de GBV van 1912?',
+    en: '… the timeline of Dutch structural standards starts with the GBV of 1912?' },
+  { key: 'kennisbank/1600-1750-barok',
+    nl: '… de barok op de renaissance volgde en het eerst in Italië verscheen?',
+    en: '… the Baroque followed the Renaissance and first appeared in Italy?' },
+];
+
+// Uitgelichte artikelen in de index (data/wiki-index*.json).
 const FEATURED = [
   'wiki/stabiliteit',
   'kennisbank/1600-1750-barok',
@@ -168,9 +215,21 @@ const L = {
     recent: 'Recent bijgewerkt', az: 'Alle artikelen van A tot Z', azShort: 'A–Z',
     months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
     monthsShort: ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'],
-    stats: (all, wiki, kb, portals) => `<strong>${all}</strong> artikelen · ${wiki} wikipagina's · ${kb} van bouw.wiki · ${portals} onderwerpen`,
+    stats: (all, wiki, kb, portals, books) => `<strong>${all}</strong> artikelen · ${wiki} wikipagina's · ${kb} van bouw.wiki${books ? ` · <strong>${books}</strong> boeken` : ''} · ${portals} onderwerpen`,
     nlOnly: '',
     letterNav: 'Spring naar letter',
+    minShort: (w) => `± ${Math.max(1, Math.round(w / 200))} min`,
+    kbHome: '/kennisbank/', tileAz: 'Alle artikelen A–Z', tileAzDesc: 'De volledige lijst, op alfabet.',
+    tileKb: 'Artikelen van bouw.wiki', tileKbDesc: 'Alle overgenomen artikelen bij elkaar, per groep.',
+    books: 'Boeken', booksHome: '/kennisbank/boeken/', tileBooksDesc: 'Gescande vakboeken en oude voorschriften, te lezen op deze site.',
+    booksCount: (n, pages) => `${n} boeken · ${pages.toLocaleString('nl-NL')} pagina's`,
+    subjects: 'Onderwerpen', bySubject: 'Artikelen per onderwerp',
+    featuredShort: 'Uitgelicht', featuredAll: 'Uitgelichte artikelen',
+    factTime: 'Leestijd', factSubject: 'Onderwerp', factUpdated: 'Bijgewerkt',
+    azCard: 'Wiki van A tot Z', azAll: (n) => `Alle ${n} artikelen van A tot Z`,
+    didYouKnow: 'Wist je dat', prev: 'Vorige artikelen', next: 'Volgende artikelen',
+    nlBadge: 'Nederlandse bouwkennis',
+    nlNote: 'Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).',
   },
   en: {
     home: '/en/wiki/', index: '/data/wiki-index.en.json', wiki: 'Wiki', kb: 'Knowledge base',
@@ -184,9 +243,21 @@ const L = {
     recent: 'Recently updated', az: 'All articles from A to Z', azShort: 'A–Z',
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    stats: (all, wiki, kb, portals) => `<strong>${all}</strong> articles · ${wiki} wiki pages · ${kb} from bouw.wiki · ${portals} subjects`,
+    stats: (all, wiki, kb, portals, books) => `<strong>${all}</strong> articles · ${wiki} wiki pages · ${kb} from bouw.wiki${books ? ` · <strong>${books}</strong> books` : ''} · ${portals} subjects`,
     nlOnly: ' <span class="wiki-lang" lang="en">(Dutch)</span>',
     letterNav: 'Jump to letter',
+    minShort: (w) => `about ${Math.max(1, Math.round(w / 200))} min`,
+    kbHome: '/en/kennisbank/', tileAz: 'All articles A–Z', tileAzDesc: 'The full list, in alphabetical order.',
+    tileKb: 'Articles from bouw.wiki', tileKbDesc: 'All imported articles together, by group.',
+    books: 'Books', booksHome: '/en/kennisbank/boeken/', tileBooksDesc: 'Scanned handbooks and old codes, to read on this site.',
+    booksCount: (n, pages) => `${n} books · ${pages.toLocaleString('en-US')} pages`,
+    subjects: 'Subjects', bySubject: 'Articles by subject',
+    featuredShort: 'Featured', featuredAll: 'Featured articles',
+    factTime: 'Reading time', factSubject: 'Subject', factUpdated: 'Updated',
+    azCard: 'Wiki from A to Z', azAll: (n) => `All ${n} articles from A to Z`,
+    didYouKnow: 'Did you know', prev: 'Previous articles', next: 'Next articles',
+    nlBadge: 'Dutch building knowledge',
+    nlNote: 'This knowledge is based on Dutch building practice, regulations and standards (Bbl, NEN, Eurocodes with the Dutch national annex). It may not apply in other countries.',
   },
 };
 
@@ -303,10 +374,36 @@ function categorize(a, nlPill) {
   return { portal, groupNl: groupNl || 'Overig' };
 }
 
+// De boekenafdeling (kennisbank/boeken/, scripts/build-boeken.js) zet haar eigen
+// wikibalk; die pagina's zijn geen artikelen. De pagina per boek komt als boek in
+// de zoekindex (gegevens uit data/boeken.json); het overzicht en de lezer
+// (kennisbank/boeken/lezen/) niet.
+const isBook = (f) => /(^|\/)kennisbank\/boeken\//.test(rel(f));
+const BOOKS = readJson(path.join(ROOT, 'data', 'boeken.json'));
+function bookEntries(lang) {
+  if (!BOOKS) return [];
+  const prefix = lang === 'en' ? 'en/' : '';
+  const groups = new Map(BOOKS.groups.map(g => [g.id, g[lang].title]));
+  return BOOKS.books
+    .filter(b => b.id !== 'lezen' && fs.existsSync(path.join(ROOT, prefix + 'kennisbank', 'boeken', b.id, 'index.html')))
+    .map(b => {
+      const x = b[lang];
+      const summary = trim(x.desc, SUMMARY_MAX);
+      const o = {
+        slug: b.id, url: `/${prefix}kennisbank/boeken/${b.id}/`, title: x.title, summary,
+        category: L[lang].books, categoryId: 'boeken', group: `${L[lang].books} · ${groups.get(b.group) || ''}`.replace(/ · $/, ''),
+        headings: [x.by || x.author].filter(Boolean), updated: (BOOKS.date || '').slice(0, 10), words: 0, pages: b.pages,
+        source: 'boek',
+      };
+      o.hash = crypto.createHash('sha1').update([x.title, x.by, x.desc, b.pages].join('|')).digest('hex').slice(0, 12);
+      if (b.lang && b.lang !== 'nl') o.bookLang = b.lang;
+      return o;
+    });
+}
 const nlFiles = [...walk(path.join(ROOT, 'wiki')), ...walk(path.join(ROOT, 'kennisbank'))]
-  .filter(f => !/^(wiki|kennisbank)\/index\.html$/.test(rel(f)));
+  .filter(f => !/^(wiki|kennisbank)\/index\.html$/.test(rel(f)) && !isBook(f));
 const enFiles = [...walk(path.join(ROOT, 'en', 'wiki')), ...walk(path.join(ROOT, 'en', 'kennisbank'))]
-  .filter(f => !/^en\/(wiki|kennisbank)\/index\.html$/.test(rel(f)));
+  .filter(f => !/^en\/(wiki|kennisbank)\/index\.html$/.test(rel(f)) && !isBook(f));
 
 const nl = nlFiles.map(f => readArticle(f, 'nl'));
 const en = enFiles.map(f => readArticle(f, 'en'));
@@ -335,7 +432,7 @@ function updatedDate(a, prev) {
 
 function buildIndex(list, lang, outFile) {
   const prevJson = readJson(outFile);
-  const prev = prevJson ? new Map(prevJson.articles.map(x => [x.url, x])) : null;
+  const prev = prevJson ? new Map(prevJson.articles.filter(x => x.source !== 'boek').map(x => [x.url, x])) : null;
   for (const a of list) {
     a.updated = updatedDate(a, prev);
     a.category = lang === 'en' ? PORTAL[a.portal].en : PORTAL[a.portal].nl;
@@ -343,6 +440,7 @@ function buildIndex(list, lang, outFile) {
     if (lang === 'en' && a.nlOnly) a.group = a.groupEn || a.groupNl;
   }
   list.sort((x, y) => collator.compare(x.title, y.title));
+  const books = bookEntries(lang);
   const articles = list.map(a => {
     const o = {
       slug: a.slug, url: a.url, title: a.title, summary: trim(a.desc, SUMMARY_MAX),
@@ -357,9 +455,10 @@ function buildIndex(list, lang, outFile) {
     generated: 'scripts/build-wiki-index.js',
     lang,
     count: articles.length,
+    books: books.length,
     categories: PORTALS.map(p => ({ id: p.id, name: lang === 'en' ? p.en : p.nl, count: list.filter(a => a.portal === p.id).length })).filter(c => c.count),
     featured: FEATURED.map(k => { const a = list.find(x => `${x.source}/${x.slug}` === k && !x.nlOnly); return a ? a.url : null; }).filter(Boolean),
-    articles,
+    articles: articles.concat(books),
   };
   // Eén artikel per regel: klein en toch leesbaar in een diff.
   const json = '{\n' + Object.entries(data).map(([k, v]) => k === 'articles'
@@ -395,7 +494,7 @@ function fmtShort(iso, lang) {
 }
 function subId(name) { return 'sub-' + sortKey(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
-function barHtml(lang, crumbs, indent = '  ') {
+function barHtml(lang, crumbs, indent = '  ', badge = true) {
   const t = L[lang];
   const items = crumbs.map((c, i) => i === crumbs.length - 1
     ? `<li aria-current="page">${esc(c.name)}</li>`
@@ -403,7 +502,8 @@ function barHtml(lang, crumbs, indent = '  ') {
   return `<!-- wiki-chrome:start -->
 ${indent}<div class="wiki-bar" data-wiki-lang="${lang}" data-wiki-index="${t.index}">
 ${indent}  <div class="wiki-bar-inner">
-${indent}    <nav class="wiki-crumbs" aria-label="${t.crumbs}"><ol>${items}</ol></nav>
+${indent}    <nav class="wiki-crumbs" aria-label="${t.crumbs}"><ol>${items}</ol></nav>${badge ? `
+${indent}    <span class="nl-kennis" title="${esc(t.nlNote)}">${t.nlBadge}</span>` : ''}
 ${indent}    <form class="wiki-search" role="search" action="${t.home}" method="get">
 ${indent}      <label class="wiki-sr" for="wiki-q">${t.search}</label>
 ${indent}      <input id="wiki-q" class="wiki-q" name="q" type="search" placeholder="${t.searchPh}" autocomplete="off" spellcheck="false">
@@ -495,25 +595,95 @@ for (const [file, lang] of [[path.join(ROOT, 'kennisbank', 'index.html'), 'nl'],
   if (!fs.existsSync(file)) continue;
   const t = L[lang];
   const crlf = fs.readFileSync(file, 'utf8').includes('\r\n');
-  applyChrome(file, barHtml(lang, [{ name: t.wiki, url: t.home }, { name: t.kb }]), null, crlf);
+  applyChrome(file, barHtml(lang, [{ name: t.wiki, url: t.home }, { name: t.kb }], '  ', false), null, crlf);
 }
 
 // ---------------------------------------------------------------------------
 // Startpagina's
 
-function dayNumber(d = new Date()) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+// Miniatuur per onderwerp (shared/assets/wiki/thumbs/): foto voor architectuur,
+// lijntekening voor de technische onderwerpen.
+const THUMB_URL = '/shared/assets/wiki/thumbs/';
+const THUMB_EXT = { architectuur: 'jpg' };
+function thumbSrc(portal) {
+  const id = PORTAL[portal] ? portal : 'overig';
+  return `${THUMB_URL}${id}.${THUMB_EXT[id] || 'svg'}`;
+}
+function thumbImg(portal, size, cls = 'wiki-thumb') {
+  return `<img class="${cls}" src="${thumbSrc(portal)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
+}
 
-function featuredHtml(a, lang) {
+function tilesHtml(list, lang) {
   const t = L[lang];
-  const heads = a.headings.slice(0, 5);
-  return `<article class="wiki-featured" id="wiki-featured" aria-labelledby="wiki-featured-title">
-          <p class="wiki-kicker">${t.featured}</p>
-          <h2 id="wiki-featured-title"><a href="${a.url}">${esc(a.title)}</a>${a.nlOnly ? t.nlOnly : ''}</h2>
-          <p class="wiki-featured-meta"><a href="#cat-${a.portal}">${esc(a.category)}</a> · ${t.minutes(a.words)}</p>
-          <p class="wiki-featured-sum">${esc(a.desc)}</p>${heads.length ? `
-          <p class="wiki-featured-toc"><span>${t.inArticle}:</span> ${heads.map(h => `<span class="wiki-chip">${esc(h)}</span>`).join(' ')}</p>` : ''}
-          <p><a class="wiki-more" href="${a.url}">${t.readOn} →</a></p>
-        </article>`;
+  const tiles = PORTALS.map(p => {
+    const n = list.filter(a => a.portal === p.id).length;
+    if (!n) return '';
+    const desc = lang === 'en' ? p.den : p.dnl;
+    return `            <li><a class="wiki-tile" href="#cat-${p.id}">${thumbImg(p.id, 88)}<span class="wiki-tile-body"><span class="wiki-tile-count">${t.articles(n)}</span><strong>${esc(lang === 'en' ? p.en : p.nl)}</strong>${desc ? `<span class="wiki-tile-desc">${esc(desc)}</span>` : ''}</span></a></li>`;
+  }).filter(Boolean);
+  // Twee ingangen erbij (A–Z en de boeken), zodat het raster van drie kolommen vol is.
+  // Zonder boeken staat op die plek de ingang naar de kennisbank.
+  const extra = (href, img, count, title, desc) => `            <li><a class="wiki-tile" href="${href}"><img class="wiki-thumb" src="${THUMB_URL}${img}" alt="" width="88" height="88" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">${count}</span><strong>${title}</strong><span class="wiki-tile-desc">${desc}</span></span></a></li>`;
+  const nKb = list.filter(a => a.source === 'kennisbank').length;
+  tiles.push(extra('#a-z', 'a-z.svg', t.articles(list.length), t.tileAz, t.tileAzDesc));
+  const nBooks = bookEntries(lang).length;
+  if (nBooks) tiles.push(extra(t.booksHome, 'boeken.svg', t.booksCount(nBooks, BOOKS.totalPages), t.books, t.tileBooksDesc));
+  else if (nKb) tiles.push(extra(t.kbHome, 'kennisbank.svg', t.articles(nKb), t.tileKb, t.tileKbDesc));
+  return `<section class="wiki-sec" aria-labelledby="wiki-subjects-h">
+          <div class="wiki-sec-head">
+            <h2 id="wiki-subjects-h">${t.subjects}</h2>
+            <p class="wiki-nl-line"><span class="nl-kennis">${t.nlBadge}</span> ${t.nlNote}</p>
+          </div>
+          <ul class="wiki-tiles">
+${tiles.join('\n')}
+          </ul>
+        </section>`;
+}
+
+function featHtml(list, lang) {
+  const t = L[lang];
+  const items = HOME_FEATURED.map(f => ({ f, a: list.find(x => `${x.source}/${x.slug}` === f.key) })).filter(x => x.a);
+  if (!items.length) return '';
+  const tabs = items.map(({ f }, i) => `<button type="button" class="wiki-pill" role="tab" id="wf-tab-${i + 1}" aria-controls="wf-${i + 1}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${esc(f[lang].tab)}</button>`).join('');
+  const panels = items.map(({ f, a }, i) => {
+    const img = f.image
+      ? `<img src="${f.image.src}" alt="" width="${f.image.w}" height="${f.image.h}"${i ? ' loading="lazy"' : ''} decoding="async">`
+      : `<img class="wiki-feat-art" src="${thumbSrc(f.art || a.portal)}" alt="" width="240" height="240"${i ? ' loading="lazy"' : ''} decoding="async">`;
+    return `            <article class="wiki-feat-card" id="wf-${i + 1}" aria-labelledby="wf-title-${i + 1}"${i ? ' hidden' : ''}>
+              <a class="wiki-feat-media${f.image ? '' : ' is-art'}" href="${a.url}" tabindex="-1" aria-hidden="true">${img}<span class="wiki-feat-cap">${esc(f[lang].cap)}</span></a>
+              <div class="wiki-feat-body">
+                <p class="wiki-kicker">${t.featuredShort} · ${esc(a.category)}</p>
+                <h3 id="wf-title-${i + 1}"><a href="${a.url}">${esc(a.title)}</a>${a.nlOnly ? t.nlOnly : ''}</h3>
+                <p class="wiki-feat-sub">${esc(f[lang].sub)}</p>
+                <p class="wiki-feat-sum">${esc(trim(a.desc, 260))}</p>
+                <dl class="wiki-feat-facts"><div><dt>${t.factTime}</dt><dd>${t.minShort(a.words)}</dd></div><div><dt>${t.factSubject}</dt><dd>${esc(a.group && a.group !== a.category ? a.group : a.category)}</dd></div><div><dt>${t.factUpdated}</dt><dd><time datetime="${a.updated}">${fmtDate(a.updated, lang)}</time></dd></div></dl>
+                <p class="wiki-feat-go"><a class="btn btn-primary" href="${a.url}">${t.readOn}</a></p>
+              </div>
+            </article>`;
+  }).join('\n');
+  return `<section class="wiki-feat" data-wiki-feat aria-labelledby="wiki-feat-h">
+            <h2 class="wiki-sr" id="wiki-feat-h">${t.featuredAll}</h2>
+            <div class="wiki-feat-tabs" role="tablist" aria-label="${t.featuredAll}" hidden>${tabs}</div>
+${panels}
+          </section>`;
+}
+
+function azCardHtml(list, data, lang) {
+  const t = L[lang];
+  const rows = data.categories.map(c => `<li><a href="#cat-${c.id}"><span>${esc(c.name)}</span><span class="wiki-azcard-n">${c.count}</span></a></li>`).join('');
+  const facts = FACTS.map(f => ({ f, a: list.find(x => `${x.source}/${x.slug}` === f.key && !x.nlOnly) })).filter(x => x.a);
+  const factHtml = facts.length ? `
+            <section class="wiki-fact" data-wiki-facts aria-labelledby="wiki-fact-h">
+              <h2 id="wiki-fact-h">${t.didYouKnow}</h2>
+${facts.map(({ f, a }, i) => `              <p${i ? ' hidden' : ''}>${esc(f[lang])} <a href="${a.url}">${esc(a.title)} →</a></p>`).join('\n')}
+            </section>` : '';
+  return `<div class="wiki-feature-side">
+            <section class="wiki-azcard" aria-labelledby="wiki-azcard-h">
+              <h2 id="wiki-azcard-h">${t.azCard}</h2>
+              <ul class="wiki-azcard-list">${rows}</ul>
+              <p class="wiki-azcard-all"><a class="wiki-more" href="#a-z">${t.azAll(list.length)} →</a></p>
+            </section>${factHtml}
+          </div>`;
 }
 
 // Wikigroepen eerst, in de volgorde van GROUP_NAMES; dan de kennisbank in de volgorde van KB_PORTAL.
@@ -543,12 +713,17 @@ function portalsHtml(list, lang) {
     }).join('\n');
     const desc = lang === 'en' ? p.den : p.dnl;
     return `          <section class="wiki-portal" id="cat-${p.id}" aria-labelledby="cat-${p.id}-h">
-            <h2 id="cat-${p.id}-h">${esc(lang === 'en' ? p.en : p.nl)} <small>${t.articles(items.length)}</small></h2>${desc ? `
-            <p class="wiki-portal-desc">${esc(desc)}</p>` : ''}
-${gHtml}
+            <div class="wiki-portal-head">${thumbImg(p.id, 48, 'wiki-thumb wiki-thumb-sm')}<div>
+              <h3 class="wiki-portal-title" id="cat-${p.id}-h">${esc(lang === 'en' ? p.en : p.nl)} <small>${t.articles(items.length)}</small></h3>${desc ? `
+              <p class="wiki-portal-desc">${esc(desc)}</p>` : ''}
+            </div></div>
+${gHtml.replace(/<(\/?)h3/g, '<$1h4')}
           </section>`;
   }).filter(Boolean).join('\n');
-  return cards;
+  return `<h2 class="wiki-sec-title" id="wiki-portals-h">${t.bySubject}</h2>
+        <div class="wiki-portals">
+${cards}
+        </div>`;
 }
 
 function recentHtml(list, lang) {
@@ -568,12 +743,15 @@ function recentHtml(list, lang) {
     }
   }
   items.length = Math.min(items.length, 8);
-  return `<section class="wiki-side-box" aria-labelledby="wiki-recent-h">
+  return `<section class="wiki-sec wiki-recent-sec" data-wiki-row aria-labelledby="wiki-recent-h">
+        <div class="wiki-sec-head wiki-sec-head-row">
           <h2 id="wiki-recent-h">${t.recent}</h2>
-          <ol class="wiki-recent">
-${items.map(a => `            <li><a href="${a.url}">${esc(a.title)}</a><span><time datetime="${a.updated}">${fmtShort(a.updated, lang)}</time> · ${esc(a.category)}</span></li>`).join('\n')}
-          </ol>
-        </section>`;
+          <div class="wiki-row-nav" hidden><button type="button" data-dir="-1" aria-label="${t.prev}">‹</button><button type="button" data-dir="1" aria-label="${t.next}">›</button></div>
+        </div>
+        <ol class="wiki-recent-row">
+${items.map(a => `          <li><a class="wiki-rcard" href="${a.url}">${thumbImg(a.portal, 64)}<span class="wiki-tile-body"><span class="wiki-tile-count"><time datetime="${a.updated}">${fmtShort(a.updated, lang)}</time> · ${esc(a.category)}</span><strong>${esc(a.title)}</strong></span></a></li>`).join('\n')}
+        </ol>
+      </section>`;
 }
 
 function azHtml(list, lang) {
@@ -601,14 +779,13 @@ function buildHome(file, list, data, lang) {
   const t = L[lang];
   const raw = fs.readFileSync(file, 'utf8');
   let html = raw.replace(/\r\n/g, '\n');
-  const feat = data.featured.map(u => list.find(a => a.url === u)).filter(Boolean);
-  const today = feat.length ? feat[dayNumber() % feat.length] : list[0];
   const nWiki = list.filter(a => a.source === 'wiki').length;
   const nKb = list.filter(a => a.source === 'kennisbank').length;
   const parts = {
-    'wiki-stats': t.stats(list.length, nWiki, nKb, data.categories.length),
-    'wiki-home': `\n        ${featuredHtml(today, lang)}\n        <div class="wiki-portals">\n${portalsHtml(list, lang)}\n        </div>\n        `,
-    'wiki-recent': `\n        ${recentHtml(list, lang)}\n        `,
+    'wiki-stats': t.stats(list.length, nWiki, nKb, data.categories.length, data.books),
+    'wiki-home': `\n        ${tilesHtml(list, lang)}\n        <div class="wiki-feature-row">\n          ${featHtml(list, lang)}\n          ${azCardHtml(list, data, lang)}\n        </div>\n        `,
+    'wiki-recent': `\n      ${recentHtml(list, lang)}\n      `,
+    'wiki-portals': `\n        ${portalsHtml(list, lang)}\n        `,
     'wiki-az': `\n    ${azHtml(list, lang)}\n    `,
   };
   for (const [name, content] of Object.entries(parts)) {
@@ -627,6 +804,7 @@ const size = (f) => (fs.statSync(f).size / 1024).toFixed(1) + ' KB';
 console.log('Wiki-index gebouwd');
 console.log(`  NL: ${nlData.count} artikelen (${nl.filter(a => a.source === 'wiki').length} wiki, ${nl.filter(a => a.source === 'kennisbank').length} kennisbank) → data/wiki-index.json (${size(path.join(ROOT, 'data', 'wiki-index.json'))})`);
 console.log(`  EN: ${enData.count} artikelen (${enIndexArticles.filter(a => a.nlOnly).length} alleen in het Nederlands) → data/wiki-index.en.json (${size(path.join(ROOT, 'data', 'wiki-index.en.json'))})`);
+console.log(`  Boeken in de zoekindex: ${nlData.books} (NL), ${enData.books} (EN)`);
 console.log('  Onderwerpen: ' + nlData.categories.map(c => `${c.name} (${c.count})`).join(', '));
 const other = nl.filter(a => a.portal === 'overig');
 if (other.length) console.log('  Zonder onderwerp (Overig): ' + other.map(a => a.rel).join(', '));

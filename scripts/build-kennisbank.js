@@ -65,6 +65,19 @@ const GROUPS = [
   { id: 'overig', nl: 'Overig', en: 'Other', topics: [] },
 ];
 
+// Miniatuur per groep op het overzicht (shared/assets/wiki/thumbs/).
+const GROUP_THUMB = {
+  'overzicht': 'overzicht.svg', 'bouwstijlen': 'bouwstijlen.jpg', 'architectuur-nl': 'architectuur-nl.jpg',
+  'architectuurtheorie': 'architectuurtheorie.jpg', 'bouwfysica': 'bouwfysica.svg', 'regelgeving': 'regelgeving.svg',
+  'normen': 'regelgeving.svg', 'tekenwerk': 'tekenen.svg', 'constructief': 'constructief.svg',
+  'berekening-van-constructies': 'constructief.svg', 'geotechniek': 'geotechniek.svg', 'bouwpraktijk': 'bouwpraktijk.svg',
+  'software': 'software.svg', 'opleiding': 'opleiding.svg', 'overig': 'overig.svg',
+};
+
+// De boekenafdeling (scripts/build-boeken.js) krijgt een tegel op het overzicht.
+const BOOKS_FILE = path.join(ROOT, 'data', 'boeken.json');
+const BOOKS = fs.existsSync(BOOKS_FILE) ? JSON.parse(fs.readFileSync(BOOKS_FILE, 'utf8')) : null;
+
 const MONTHS_NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -969,14 +982,13 @@ const INDEX_CSS = `
     .kb-search input { flex: 1 1 280px; font: inherit; font-size: 1rem; padding: 10px 14px; border: 1px solid rgba(42,42,50,0.2); border-radius: var(--radius-md); background: #FFFFFF; color: var(--deep-forge); }
     .kb-search input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
     .kb-count { font-size: 0.9rem; color: var(--text-on-light); }
-    .kb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-10); }
-    .kb-tile { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); text-decoration: none; color: var(--deep-forge); transition: transform .15s ease, box-shadow .15s ease; }
-    .kb-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .kb-tile strong { font-family: var(--font-heading); font-size: 1.05rem; line-height: 1.3; }
-    .kb-tile span { font-family: var(--font-code); font-size: 0.75rem; color: #B45309; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-10); }
+    .kb-tile .wiki-thumb { width: 64px; height: 64px; }
+    .kb-tile strong { font-size: 1rem; }
     .kb-group { margin-bottom: var(--sp-10); scroll-margin-top: 96px; }
     .kb-group h2 { font-size: 1.4rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); padding-bottom: var(--sp-2); border-bottom: 1px solid rgba(42,42,50,0.12); }
     .kb-group h2 small { font-family: var(--font-code); font-size: 0.75rem; color: #B45309; font-weight: 500; margin-left: 6px; }
+    .kb-group-more { margin: 0 0 var(--sp-3); font-size: 0.92rem; }
     .kb-group ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: var(--sp-8); }
     .kb-group li { break-inside: avoid; padding: 5px 0; }
     .kb-group li a { text-decoration: none; }
@@ -1220,13 +1232,20 @@ function indexPage(lang) {
     }).join('\n');
     return `      <section class="kb-group" id="${g.id}">
         <h2>${esc(isEn ? g.en : g.nl)} <small>${items.length}</small></h2>
-        <ul>
+${g.id === 'berekening-van-constructies' && BOOKS ? `        <p class="kb-group-more">${isEn ? 'These are separate pages from the book.' : 'Dit zijn losse pagina\'s uit het boek.'} <a href="${isEn ? '/en' : ''}/kennisbank/boeken/vandepitte-1/">${isEn ? 'Read the whole book' : 'Lees het hele boek'}</a></p>\n` : ''}        <ul>
 ${lis}
         </ul>
       </section>`;
   }).join('\n');
 
-  const tiles = groups.map(({ g, items }) => `        <a class="kb-tile" href="#${g.id}"><strong>${esc(isEn ? g.en : g.nl)}</strong><span>${items.length} ${isEn ? (items.length === 1 ? 'article' : 'articles') : (items.length === 1 ? 'artikel' : 'artikelen')}</span></a>`).join('\n');
+  // Tegels in de stijl van de wiki-startpagina (klassen uit shared/wiki.css,
+  // miniaturen uit shared/assets/wiki/thumbs/).
+  const tiles = groups.map(({ g, items }) => `        <a class="wiki-tile kb-tile" href="#${g.id}"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/${GROUP_THUMB[g.id] || 'overig.svg'}" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">${items.length} ${isEn ? (items.length === 1 ? 'article' : 'articles') : (items.length === 1 ? 'artikel' : 'artikelen')}</span><strong>${esc(isEn ? g.en : g.nl)}</strong></span></a>`).join('\n');
+  // Tegel naar de boekenafdeling (scripts/build-boeken.js, data/boeken.json).
+  const bookTile = BOOKS ? `\n        <a class="wiki-tile kb-tile" href="${isEn ? '/en' : ''}/kennisbank/boeken/"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/boeken.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">${BOOKS.books.length} ${isEn ? 'books' : 'boeken'} · ${BOOKS.totalPages.toLocaleString(isEn ? 'en-US' : 'nl-NL')} ${isEn ? 'pages' : 'pagina\'s'}</span><strong>${isEn ? 'Books' : 'Boeken'}</strong></span></a>` : '';
+  const nlNote = isEn
+    ? '<p class="nl-kennis-note"><span class="nl-kennis">Dutch building knowledge</span> <span>This knowledge is based on Dutch building practice, regulations and standards (Bbl, NEN, Eurocodes with the Dutch national annex). It may not apply in other countries.</span></p>'
+    : '<p class="nl-kennis-note"><span class="nl-kennis">Nederlandse bouwkennis</span> <span>Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).</span></p>';
 
   const note = isEn
     ? `      <div class="kb-note">
@@ -1287,6 +1306,7 @@ ${lis}
 
   <section class="section"><div class="container">
     <div class="kb-wrap">
+      ${nlNote}
 ${note}
       <div class="kb-search" role="search">
         <label for="kb-q">${isEn ? 'Search titles' : 'Zoek in titels'}</label>
@@ -1294,7 +1314,7 @@ ${note}
         <span class="kb-count" id="kb-count" aria-live="polite"></span>
       </div>
       <nav class="kb-tiles" id="kb-tiles" aria-label="${isEn ? 'Topics' : 'Onderwerpen'}">
-${tiles}
+${tiles}${bookTile}
       </nav>
       <p class="kb-empty" id="kb-empty">${isEn ? 'No article title matches your search.' : 'Geen artikeltitel past bij je zoekopdracht.'}</p>
 ${groupHtml}
@@ -1363,8 +1383,15 @@ function keepWikiChrome(file, content) {
 function writeIfChanged(file, content) {
   content = keepWikiChrome(file, scrub(content.replace(/\r\n/g, '\n')));
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === content) return false;
-  fs.writeFileSync(file, content);
+  // Regeleinden van het bestaande bestand aanhouden (Windows-checkout met CRLF),
+  // zodat een run zonder inhoudelijke wijziging niets schrijft.
+  let crlf = false;
+  if (fs.existsSync(file)) {
+    const old = fs.readFileSync(file, 'utf8');
+    crlf = old.includes('\r\n');
+    if (old.replace(/\r\n/g, '\n') === content) return false;
+  }
+  fs.writeFileSync(file, crlf ? content.replace(/\n/g, '\r\n') : content);
   return true;
 }
 

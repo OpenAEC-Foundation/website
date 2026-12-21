@@ -1,6 +1,7 @@
 // Wiki: zoeken over alle wiki- en kennisbankartikelen (uit data/wiki-index*.json),
 // de hoogte van nav en wikibalk voor de sticky inhoudsopgave, de actieve kop in
-// de inhoudsopgave, en op de startpagina het uitgelichte en het willekeurige artikel.
+// de inhoudsopgave, en op de startpagina de tabs van de uitgelichte artikelen, het
+// feit van de dag, de rij recent bijgewerkte artikelen en het willekeurige artikel.
 // De markup komt van scripts/build-wiki-index.js.
 (function () {
   'use strict';
@@ -9,14 +10,12 @@
     nl: {
       none: 'Geen artikelen gevonden voor', count: function (n) { return n === 1 ? '1 artikel gevonden' : n + ' artikelen gevonden'; },
       more: function (n) { return 'en nog ' + n + ' — verfijn je zoekopdracht'; }, loading: 'Index laden…',
-      error: 'De zoekindex kon niet worden geladen.', dutch: '', minutes: function (w) { return '± ' + Math.max(1, Math.round(w / 200)) + ' min lezen'; },
-      featured: 'Uitgelicht artikel', inArticle: 'In dit artikel', readOn: 'Lees het artikel', heading: '§ '
+      error: 'De zoekindex kon niet worden geladen.', dutch: '', heading: '§ '
     },
     en: {
       none: 'No articles found for', count: function (n) { return n === 1 ? '1 article found' : n + ' articles found'; },
       more: function (n) { return 'and ' + n + ' more — refine your search'; }, loading: 'Loading index…',
-      error: 'The search index could not be loaded.', dutch: ' (Dutch)', minutes: function (w) { return 'about ' + Math.max(1, Math.round(w / 200)) + ' min read'; },
-      featured: 'Featured article', inArticle: 'In this article', readOn: 'Read the article', heading: '§ '
+      error: 'The search index could not be loaded.', dutch: ' (Dutch)', heading: '§ '
     }
   };
 
@@ -280,11 +279,72 @@
     targets.forEach(function (el) { io.observe(el); });
   }
 
+  // ---- Startpagina: tabs, feit van de dag, rij recent ---------------------------
+  var each = function (sel, fn, ctx) { Array.prototype.forEach.call((ctx || document).querySelectorAll(sel), fn); };
+
+  // Uitgelicht: zonder JavaScript staat alleen het eerste artikel er; met JavaScript
+  // komen de tabs erbij (pijltjes, Home en End wisselen, Tab gaat naar het paneel).
+  each('[data-wiki-feat]', function (box) {
+    var list = box.querySelector('[role="tablist"]');
+    if (!list) return;
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+    if (tabs.length < 2 || panels.some(function (p) { return !p; })) return;
+    panels.forEach(function (p, i) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[i].id); });
+    function select(i, focus) {
+      tabs.forEach(function (t, k) {
+        t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+        t.tabIndex = k === i ? 0 : -1;
+        panels[k].hidden = k !== i;
+      });
+      if (focus) tabs[i].focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(i); });
+      t.addEventListener('keydown', function (e) {
+        var n = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (n === undefined) return;
+        e.preventDefault();
+        select((n + tabs.length) % tabs.length, true);
+      });
+    });
+    list.hidden = false;
+  });
+
+  // Wist je dat: elke dag het volgende feit.
+  each('[data-wiki-facts]', function (box) {
+    var facts = box.querySelectorAll('p');
+    if (facts.length < 2) return;
+    var d = new Date();
+    var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    Array.prototype.forEach.call(facts, function (p, i) { p.hidden = i !== day % facts.length; });
+  });
+
+  // Recent bijgewerkt: knoppen vorige en volgende voor de rij.
+  each('[data-wiki-row]', function (box) {
+    var row = box.querySelector('ol, ul');
+    var nav = box.querySelector('.wiki-row-nav');
+    if (!row || !nav) return;
+    var btns = nav.querySelectorAll('button');
+    function state() {
+      var max = row.scrollWidth - row.clientWidth;
+      nav.hidden = max <= 4;
+      Array.prototype.forEach.call(btns, function (b) {
+        b.disabled = +b.getAttribute('data-dir') < 0 ? row.scrollLeft <= 2 : row.scrollLeft >= max - 2;
+      });
+    }
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () { row.scrollLeft += +b.getAttribute('data-dir') * row.clientWidth * 0.9; });
+    });
+    row.addEventListener('scroll', state, { passive: true });
+    window.addEventListener('resize', state);
+    state();
+  });
+
   // ---- Startpagina -----------------------------------------------------------------
   var home = document.querySelector('.wiki-search-lg');
   if (!home || !searches.length) return;
   var hs = searches[0];
-  var ht = TEXT[hs.lang] || TEXT.nl;
 
   // ?q=… (zoekveld in de balk zonder JavaScript, of een gedeelde link)
   try {
@@ -293,34 +353,13 @@
   } catch (e) { /* oude browser */ }
 
   loadIndex(hs.url).then(function (data) {
-    var byUrl = {};
-    data.articles.forEach(function (a) { byUrl[a.url] = a; });
-
     // Willekeurig artikel
     Array.prototype.forEach.call(document.querySelectorAll('[data-wiki-random]'), function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        var pool = data.articles;
+        var pool = data.articles.filter(function (a) { return a.source !== 'boek'; });
         window.location.href = pool[Math.floor(Math.random() * pool.length)].url;
       });
     });
-
-    // Uitgelicht: elke dag het volgende artikel uit de lijst (dezelfde rekensom als het script).
-    var list = (data.featured || []).map(function (u) { return byUrl[u]; }).filter(Boolean);
-    var box = document.getElementById('wiki-featured');
-    if (!list.length || !box) return;
-    var d = new Date();
-    var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-    var a = list[day % list.length];
-    var link = box.querySelector('h2 a');
-    if (link && link.getAttribute('href') === a.url) return;
-    var heads = a.headings.slice(0, 5);
-    box.innerHTML =
-      '<p class="wiki-kicker">' + esc(ht.featured) + '</p>' +
-      '<h2 id="wiki-featured-title"><a href="' + esc(a.url) + '">' + esc(a.title) + '</a>' + (a.lang === 'nl' && hs.lang !== 'nl' ? ' <span class="wiki-lang">' + esc(ht.dutch.trim()) + '</span>' : '') + '</h2>' +
-      '<p class="wiki-featured-meta"><a href="#cat-' + esc(a.categoryId) + '">' + esc(a.category) + '</a> · ' + esc(ht.minutes(a.words)) + '</p>' +
-      '<p class="wiki-featured-sum">' + esc(a.summary) + '</p>' +
-      (heads.length ? '<p class="wiki-featured-toc"><span>' + esc(ht.inArticle) + ':</span> ' + heads.map(function (h) { return '<span class="wiki-chip">' + esc(h) + '</span>'; }).join(' ') + '</p>' : '') +
-      '<p><a class="wiki-more" href="' + esc(a.url) + '">' + esc(ht.readOn) + ' →</a></p>';
   }, function () { /* zonder index blijft de statische versie staan */ });
 })();

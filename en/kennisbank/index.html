@@ -44,14 +44,13 @@
     .kb-search input { flex: 1 1 280px; font: inherit; font-size: 1rem; padding: 10px 14px; border: 1px solid rgba(42,42,50,0.2); border-radius: var(--radius-md); background: #FFFFFF; color: var(--deep-forge); }
     .kb-search input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
     .kb-count { font-size: 0.9rem; color: var(--text-on-light); }
-    .kb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-10); }
-    .kb-tile { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); text-decoration: none; color: var(--deep-forge); transition: transform .15s ease, box-shadow .15s ease; }
-    .kb-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .kb-tile strong { font-family: var(--font-heading); font-size: 1.05rem; line-height: 1.3; }
-    .kb-tile span { font-family: var(--font-code); font-size: 0.75rem; color: #B45309; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-10); }
+    .kb-tile .wiki-thumb { width: 64px; height: 64px; }
+    .kb-tile strong { font-size: 1rem; }
     .kb-group { margin-bottom: var(--sp-10); scroll-margin-top: 96px; }
     .kb-group h2 { font-size: 1.4rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); padding-bottom: var(--sp-2); border-bottom: 1px solid rgba(42,42,50,0.12); }
     .kb-group h2 small { font-family: var(--font-code); font-size: 0.75rem; color: #B45309; font-weight: 500; margin-left: 6px; }
+    .kb-group-more { margin: 0 0 var(--sp-3); font-size: 0.92rem; }
     .kb-group ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: var(--sp-8); }
     .kb-group li { break-inside: avoid; padding: 5px 0; }
     .kb-group li a { text-decoration: none; }
@@ -98,7 +97,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/shared/wiki.css?v=20261221">
+  <link rel="stylesheet" href="/shared/wiki.css?v=20261221b">
 </head>
 <body>
     <div id="shared-nav"><!-- nav:start -->
@@ -114,6 +113,7 @@
         <li><a href="/en/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
         <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
         <li><a href="/en/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/en/kennisbank/" class="nav-link" data-i18n-en="Knowledge base" data-i18n-fr="Base de connaissances" data-i18n-tr="Bilgi bankası" data-i18n-es="Base de conocimiento" data-i18n-de="Wissensdatenbank">Knowledge base</a></li>
         <li><a href="/en/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">News</a></li>
         <li><a href="/en/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
         <li><a href="/en/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structure</a></li>
@@ -142,7 +142,7 @@
       </form>
     </div>
   </div>
-  <script src="/shared/wiki.js?v=20261221" defer></script>
+  <script src="/shared/wiki.js?v=20261221b" defer></script>
   <!-- wiki-chrome:end -->
 
   <header class="product-head surface-spot">
@@ -155,6 +155,7 @@
 
   <section class="section"><div class="container">
     <div class="kb-wrap">
+      <p class="nl-kennis-note"><span class="nl-kennis">Dutch building knowledge</span> <span>This knowledge is based on Dutch building practice, regulations and standards (Bbl, NEN, Eurocodes with the Dutch national annex). It may not apply in other countries.</span></p>
       <div class="kb-note">
         <p>The content of this knowledge base comes from <a href="https://bouw.wiki/" target="_blank" rel="noopener">bouw.wiki</a>, a Dutch wiki that gathered practical architectural, structural and building-services knowledge. The pages were imported on 3 August 2026 and translated into English; every article links to its original page and revision.</p>
         <p>Corrections are welcome through <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> or on <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. Looking for the Dutch originals? See the <a href="/kennisbank/" hreflang="nl">Kennisbank</a>.</p>
@@ -165,20 +166,21 @@
         <span class="kb-count" id="kb-count" aria-live="polite"></span>
       </div>
       <nav class="kb-tiles" id="kb-tiles" aria-label="Topics">
-        <a class="kb-tile" href="#overzicht"><strong>Overview pages</strong><span>8 articles</span></a>
-        <a class="kb-tile" href="#bouwstijlen"><strong>Architectural styles</strong><span>18 articles</span></a>
-        <a class="kb-tile" href="#architectuur-nl"><strong>Dutch architecture</strong><span>12 articles</span></a>
-        <a class="kb-tile" href="#architectuurtheorie"><strong>Architectural theory</strong><span>5 articles</span></a>
-        <a class="kb-tile" href="#bouwfysica"><strong>Building physics</strong><span>5 articles</span></a>
-        <a class="kb-tile" href="#regelgeving"><strong>Regulations</strong><span>8 articles</span></a>
-        <a class="kb-tile" href="#normen"><strong>Standards and coding</strong><span>4 articles</span></a>
-        <a class="kb-tile" href="#tekenwerk"><strong>Drafting</strong><span>24 articles</span></a>
-        <a class="kb-tile" href="#constructief"><strong>Structural engineering</strong><span>11 articles</span></a>
-        <a class="kb-tile" href="#berekening-van-constructies"><strong>Calculation of Structures (scanned book pages)</strong><span>10 articles</span></a>
-        <a class="kb-tile" href="#geotechniek"><strong>Geotechnics</strong><span>3 articles</span></a>
-        <a class="kb-tile" href="#bouwpraktijk"><strong>Construction practice</strong><span>6 articles</span></a>
-        <a class="kb-tile" href="#software"><strong>Software</strong><span>5 articles</span></a>
-        <a class="kb-tile" href="#opleiding"><strong>Education</strong><span>14 articles</span></a>
+        <a class="wiki-tile kb-tile" href="#overzicht"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/overzicht.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">8 articles</span><strong>Overview pages</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#bouwstijlen"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/bouwstijlen.jpg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">18 articles</span><strong>Architectural styles</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#architectuur-nl"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/architectuur-nl.jpg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">12 articles</span><strong>Dutch architecture</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#architectuurtheorie"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/architectuurtheorie.jpg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">5 articles</span><strong>Architectural theory</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#bouwfysica"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/bouwfysica.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">5 articles</span><strong>Building physics</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#regelgeving"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/regelgeving.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">8 articles</span><strong>Regulations</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#normen"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/regelgeving.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">4 articles</span><strong>Standards and coding</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#tekenwerk"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/tekenen.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">24 articles</span><strong>Drafting</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#constructief"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/constructief.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">11 articles</span><strong>Structural engineering</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#berekening-van-constructies"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/constructief.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">10 articles</span><strong>Calculation of Structures (scanned book pages)</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#geotechniek"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/geotechniek.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">3 articles</span><strong>Geotechnics</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#bouwpraktijk"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/bouwpraktijk.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">6 articles</span><strong>Construction practice</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#software"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/software.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">5 articles</span><strong>Software</strong></span></a>
+        <a class="wiki-tile kb-tile" href="#opleiding"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/opleiding.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">14 articles</span><strong>Education</strong></span></a>
+        <a class="wiki-tile kb-tile" href="/en/kennisbank/boeken/"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/boeken.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">23 books · 5,328 pages</span><strong>Books</strong></span></a>
       </nav>
       <p class="kb-empty" id="kb-empty">No article title matches your search.</p>
       <section class="kb-group" id="overzicht">
@@ -323,6 +325,7 @@
       </section>
       <section class="kb-group" id="berekening-van-constructies">
         <h2>Calculation of Structures (scanned book pages) <small>10</small></h2>
+        <p class="kb-group-more">These are separate pages from the book. <a href="/en/kennisbank/boeken/vandepitte-1/">Read the whole book</a></p>
         <ul>
           <li data-search="calculation of structures — part 1, page 1 berekening van constructies — deel 1, pagina 1"><a href="/en/kennisbank/berekening-van-constructies-deel-1-pagina-1/">Calculation of Structures — Part 1, page 1</a><span class="kb-alt" lang="nl">Berekening van Constructies — Deel 1, pagina 1</span></li>
           <li data-search="calculation of structures, part 1, page 10 berekening van constructies — deel 1, pagina 10"><a href="/en/kennisbank/berekening-van-constructies-deel-1-pagina-10/">Calculation of Structures, Part 1, page 10</a><span class="kb-alt" lang="nl">Berekening van Constructies — Deel 1, pagina 10</span></li>
