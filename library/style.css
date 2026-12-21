@@ -288,3 +288,28 @@ details.code pre { margin: 10px 0 0; background: #2A2A32; color: #F4F2EF; paddin
 .way.soon .way-icon { background: #EFECE6; color: #8A8A94; }
 h2.with-icon { display: flex; align-items: center; gap: 10px; }
 h2.with-icon .icon { width: 28px; height: 28px; color: #B45309; }
+
+/* Nodes around a formula */
+.nodes { display: flex; flex-wrap: wrap; align-items: stretch; gap: 26px; margin-top: 16px; padding: 14px; border-radius: 8px; background-color: #FAF8F4; background-image: radial-gradient(rgba(42, 42, 50, 0.14) 1px, transparent 1px); background-size: 14px 14px; }
+.node-column { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 150px; max-width: 250px; flex: 1 1 150px; }
+.node-column + .node-column::before { content: ""; position: absolute; left: -22px; top: 50%; width: 18px; border-top: 1.5px solid #8A8A94; }
+.node-column + .node-column::after { content: ""; position: absolute; left: -9px; top: calc(50% - 4px); border: solid #8A8A94; border-width: 1.5px 1.5px 0 0; width: 7px; height: 7px; transform: rotate(45deg); }
+.node { display: flex; flex-direction: column; gap: 1px; text-align: left; font: inherit; font-size: 0.82rem; line-height: 1.3; padding: 8px 10px; border: 1px solid #D9D5CE; border-left: 3px solid #8A8A94; border-radius: 6px; background: #fff; color: #2A2A32; }
+button.node { cursor: pointer; }
+button.node:hover { border-color: #2A2A32; border-left-color: inherit; }
+button.node:focus-visible, .linklike:focus-visible { outline: 2px solid #D97706; outline-offset: 2px; }
+.node strong { font-weight: 600; overflow-wrap: anywhere; }
+.node-kind { font-size: 0.7rem; color: #8A8A94; }
+.node-detail { font-size: 0.76rem; color: #6B6B75; }
+.node-standard { border-left-color: #2A2A32; }
+.node-clause { border-left-color: #6B6B75; }
+.node-from { border-left-color: #0E7490; }
+.node-to { border-left-color: #4D7C0F; }
+.node-this { border-left-color: #D97706; background: #FFFBEB; }
+.node-more { font-size: 0.78rem; color: #6B6B75; padding-left: 4px; }
+.standards { margin: 10px 0 4px; font-size: 0.9rem; }
+.standards summary { cursor: pointer; color: #4A4A55; }
+.standards ul { list-style: none; padding: 8px 0 0; margin: 0; display: grid; gap: 4px; }
+.linklike { font: inherit; font-weight: 600; padding: 0; border: 0; background: none; color: #92400E; text-decoration: underline; cursor: pointer; }
+.formula-card:focus { outline: none; box-shadow: 0 0 0 2px #D97706; }
+@media (max-width: 640px) { .nodes { gap: 22px; } .node-column + .node-column::before, .node-column + .node-column::after { display: none; } }

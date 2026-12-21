@@ -1674,11 +1674,147 @@
            "text": {
             "dataType": "String",
             "optional": true
+           },
+           "symbol": {
+            "dataType": "String",
+            "optional": true
            }
           }
          }
         }
        }
+      },
+      "source": {
+       "dataType": "Object",
+       "optional": true,
+       "objectRestrictions": {
+        "values": {
+         "standard": {
+          "dataType": "String"
+         },
+         "clause": {
+          "dataType": "String"
+         },
+         "edition": {
+          "dataType": "Object",
+          "optional": true,
+          "objectRestrictions": {
+           "values": {
+            "year": {
+             "dataType": "Real"
+            },
+            "changes": {
+             "dataType": "Array",
+             "arrayRestrictions": {
+              "value": {
+               "dataType": "Object",
+               "objectRestrictions": {
+                "values": {
+                 "code": {
+                  "dataType": "String"
+                 },
+                 "year": {
+                  "dataType": "Real"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "uses": {
+       "dataType": "Array",
+       "optional": true,
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "symbol": {
+            "dataType": "String"
+           },
+           "formula": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "openaec::library::standard": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "id": {
+       "dataType": "String"
+      },
+      "names": {
+       "dataType": "Object",
+       "optional": true,
+       "objectRestrictions": {
+        "values": {
+         "nl": {
+          "dataType": "String"
+         },
+         "en": {
+          "dataType": "String"
+         }
+        }
+       }
+      },
+      "edition": {
+       "dataType": "Object",
+       "optional": true,
+       "objectRestrictions": {
+        "values": {
+         "year": {
+          "dataType": "Real"
+         },
+         "changes": {
+          "dataType": "Array",
+          "arrayRestrictions": {
+           "value": {
+            "dataType": "Object",
+            "objectRestrictions": {
+             "values": {
+              "code": {
+               "dataType": "String"
+              },
+              "year": {
+               "dataType": "Real"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "openaec::library::standardClause": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "standard": {
+       "dataType": "String"
+      },
+      "clause": {
+       "dataType": "String"
       }
      }
     }
