@@ -1,5 +1,7 @@
 // Shows the drawing standards of the library. Text from the files only reaches
 // the page as text.
+import { MM, swatch } from '../swatch.js';
+
 const API = '../api/v1/';
 const NS = 'http://www.w3.org/2000/svg';
 const number = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 });
@@ -16,9 +18,6 @@ function svg(name, attributes = {}, ...children) {
   element.append(...children);
   return element;
 }
-const rgb = (colour) => `rgb(${colour.join(',')})`;
-// One millimetre on paper is shown this many pixels wide.
-const MM = 3.78;
 
 /** A line of a width and a pattern, both in millimetres on paper. */
 function lineSample(width, dashes = []) {
@@ -30,27 +29,8 @@ function lineSample(width, dashes = []) {
   }));
 }
 
-let patterns = 0;
-/** A swatch of a hatch: its tile, scaled and turned, laid side by side. */
-function hatchSample(hatch) {
-  patterns += 1;
-  const id = `tile-${patterns}`;
-  const [w, h] = hatch.tile;
-  const marks = hatch.marks.map((mark) => {
-    const colour = rgb(mark.colour);
-    if (mark.kind === 'line') return svg('polyline', { points: mark.points.map((p) => p.join(',')).join(' '), fill: 'none', stroke: colour, 'stroke-width': mark.width, 'stroke-linecap': 'square' });
-    if (mark.kind === 'area') return svg('polygon', { points: mark.points.map((p) => p.join(',')).join(' '), fill: colour });
-    return svg('g', { fill: colour }, ...mark.points.map(([x, y]) => svg('circle', { cx: x, cy: y, r: (mark.width ?? 0.3) / 2 })));
-  });
-  const pattern = svg('pattern', {
-    id, width: w, height: h, patternUnits: 'userSpaceOnUse',
-    patternTransform: `scale(${MM}) rotate(${hatch.angle}) scale(${hatch.scale[0]} ${hatch.scale[1]})`,
-  }, ...marks);
-  return svg('svg', { class: 'swatch', viewBox: '0 0 120 72', role: 'img', 'aria-label': `Arcering ${hatch.names.nl}` },
-    svg('defs', {}, pattern),
-    svg('rect', { x: 1, y: 1, width: 118, height: 70, fill: hatch.fill ? rgb(hatch.fill) : '#FFFFFF' }),
-    svg('rect', { x: 1, y: 1, width: 118, height: 70, fill: `url(#${id})`, stroke: '#2A2A32', 'stroke-width': 1 }));
-}
+/** A swatch of a hatch on its own fill, or on white. */
+const hatchSample = (hatch) => swatch(hatch, { fill: hatch.fill ? `rgb(${hatch.fill.join(',')})` : '#FFFFFF', label: `Arcering ${hatch.names.nl}` });
 
 const table = (head, rows) => el('table', {}, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', {}, h)))), el('tbody', {}, ...rows.map((cells) => el('tr', {}, ...cells.map((c) => el('td', {}, c))))));
 const section = (title, text, ...content) => el('section', {}, el('h2', {}, title), text ? el('p', { class: 'small' }, text) : null, ...content);

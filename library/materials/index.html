@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Materialen | OpenAEC</title>
+  <meta name="description" content="De materialen van de OpenAEC-bibliotheek, en een laagopbouw samenstellen.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="materials.js"></script>
+</head>
+<body class="website">
+  <div id="shared-nav"></div>
+  <script src="/shared/nav.js?v=20261128"></script>
+  <main class="materials">
+    <a class="back" href="../">Naar de bibliotheek</a>
+    <h1>Materialen</h1>
+    <p class="intro">Elk materiaal met zijn kleur, zijn arcering volgens NEN 47 en zijn naam volgens NAA.K.T. Stel hieronder een laagopbouw samen en download die als IFCX.</p>
+
+    <section class="buildup" aria-labelledby="buildup-title">
+      <h2 id="buildup-title">Laagopbouw samenstellen</h2>
+      <div class="buildup-grid">
+        <form id="buildup" class="controls" onsubmit="return false">
+          <div class="pair">
+            <label><span>Naam</span><input id="name" type="text" value="Spouwmuur" autocomplete="off"></label>
+            <label><span>Soort</span><select id="role">
+              <option value="wall">Wand</option><option value="floor">Vloer</option><option value="roof">Dak</option><option value="ceiling">Plafond</option>
+            </select></label>
+          </div>
+          <ol id="layers" class="layers"></ol>
+          <div class="buildup-actions">
+            <button type="button" id="add">Laag toevoegen</button>
+            <button type="button" id="download">Download als IFCX</button>
+          </div>
+          <p id="total" class="found" role="status"></p>
+        </form>
+        <div>
+          <div id="section" class="buildup-view"></div>
+          <p class="small" id="order"></p>
+        </div>
+      </div>
+      <details class="code"><summary>IFCX van deze laagopbouw</summary><pre id="code"></pre></details>
+    </section>
+
+    <div class="search"><label><span>Zoeken op naam, soort of NAA.K.T.-naam</span><input id="search" type="search" autocomplete="off"></label></div>
+    <p id="found" class="found" role="status">Materialen laden…</p>
+    <div id="items" class="items"></div>
+  </main>
+  <noscript><p class="notice">Voor deze pagina is JavaScript nodig.</p></noscript>
+</body>
+</html>
