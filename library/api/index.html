@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Library API | OpenAEC</title>
+  <meta name="description" content="Hoe programma's de OpenAEC-bibliotheek ophalen.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="api.js"></script>
+</head>
+<body class="website">
+  <div id="shared-nav"></div>
+  <script src="/shared/nav.js?v=20261128"></script>
+  <main class="doc">
+    <a class="back" href="../">Naar de bibliotheek</a>
+    <h1>API</h1>
+    <p class="intro">De bibliotheek is ook voor programma's te gebruiken. Alles staat als vaste bestanden online: geen sleutel, geen account. Lijsten zijn JSON, de onderdelen zelf IFCX.</p>
+
+    <section>
+      <h2>Probeer het</h2>
+      <form id="try" class="try">
+        <label><span>Naam van een maat</span><input id="name" value="HE200A" autocomplete="off"></label>
+        <button type="submit">Ophalen</button>
+      </form>
+      <p class="small" id="steps" role="status"></p>
+      <pre id="answer" aria-live="polite"></pre>
+    </section>
+
+    <section>
+      <h2>Adressen</h2>
+      <p>Alle adressen beginnen met <code id="base">https://open-aec.com/library/api/v1/</code>.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Adres</th><th>Geeft</th></tr></thead>
+        <tbody>
+          <tr><td><code>index.json</code></td><td>Landen, uitgaven en schema's.</td></tr>
+          <tr><td><code>nl/index.json</code></td><td>Alle families van de nieuwste Nederlandse uitgave, met namen, classificatie en bestanden.</td></tr>
+          <tr><td><code>nl/&lt;uitgave&gt;/index.json</code></td><td>Dezelfde lijst, vast voor één uitgave, zoals <code>2026.52</code>.</td></tr>
+          <tr><td><code>nl/search.json</code></td><td>Elke maat met haar namen en andere namen, en het adres van haar gegevens.</td></tr>
+          <tr><td><code>families/&lt;id&gt;/index.json</code></td><td>De versies van een familie.</td></tr>
+          <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/types/&lt;maat&gt;.json</code></td><td>Eén maat: waarden met symbool, IFC-attribuut en eenheid; bij profielen ook oppervlakte en massa per meter.</td></tr>
+          <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/family.ifcx</code></td><td>De familie met parameters en alle maten.</td></tr>
+          <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/2d.ifcx</code></td><td>De 2D-tekeningen als IFCCAD.</td></tr>
+          <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/3d.ifcx</code></td><td>De 3D-modellen, als de familie die heeft.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2>Afspraken</h2>
+      <ul class="rules">
+        <li>Een adres met een versie of uitgave verandert nooit meer van inhoud. Leg in je programma een versie vast als je zeker wilt zijn van dezelfde maten.</li>
+        <li>Elk bestand in een lijst heeft een SHA-256. Zo zie je of je kopie nog gelijk is.</li>
+        <li>Maten in millimeter, massa in kilogram. Bij elke waarde staat de eenheid.</li>
+        <li>Maten met status <code>review</code> wijken af van gepubliceerde tabellen en worden nog gecontroleerd.</li>
+        <li>De licentie staat bij elke familie. Meestal is dat CC BY 4.0: vrij te gebruiken met bronvermelding.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Voorbeeld in JavaScript</h2>
+<pre><code>const base = 'https://open-aec.com/library/api/v1/';
+const sizes = await (await fetch(base + 'nl/search.json')).json();
+const wanted = 'he200a';
+const hit = sizes.find((s) =&gt; [s.name, ...s.aliases]
+  .some((n) =&gt; n.toLowerCase().replace(/\s+/g, '') === wanted));
+const size = await (await fetch(base + hit.url)).json();
+console.log(size.name, size.section.massPerMetre, 'kg/m');</code></pre>
+    </section>
+
+    <section>
+      <h2>Voorbeeld met curl</h2>
+<pre><code>curl https://open-aec.com/library/api/v1/families/hea/1.0.0/types/hea-200.json</code></pre>
+    </section>
+  </main>
+</body>
+</html>

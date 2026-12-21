@@ -1,0 +1,216 @@
+// Resolves a library family: type values, then formulas, then constraints,
+// then nodes. Pure and dependency-free, so the build and the web page share it.
+import { evaluate } from './formula.js';
+import {
+  areaOf, circleHollow, iShape, lShape, rectangle, rectangleHollow, solidCircle, tShape, uShape,
+} from './profiles.js';
+
+export const PARAMETRIC_VERSION = '0.1';
+
+const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const box = ({ x0, x1, y0, y1, z0, z1, material }, id) => {
+  if (!(x1 > x0 && y1 > y0 && z1 > z0)) throw new Error(`Node "${id}": no room left for this part`);
+  return { kind: 'box', id, material, x0, x1, y0, y1, z0, z1 };
+};
+
+const numbers = (...names) => Object.fromEntries(names.map((n) => [n, 'number']));
+const profileNode = (make, ...names) => ({ inputs: numbers(...names), run: (v) => ({ profile: make(v) }) });
+
+/** Fixed node types. A changed meaning gets a new version next to the old one. */
+export const NODE_TYPES = {
+  'iShape@1': profileNode(iShape, 'h', 'b', 'tw', 'tf', 'r', 'r2', 'slope'),
+  'uShape@1': profileNode(uShape, 'h', 'b', 'tw', 'tf', 'r', 'r2', 'slope'),
+  'tShape@1': profileNode(tShape, 'h', 'b', 'tw', 'tf', 'r', 'r2', 'r3'),
+  'lShape@1': profileNode(lShape, 'h', 'b', 't', 'r', 'r2'),
+  'rectangleHollow@1': profileNode(rectangleHollow, 'h', 'b', 't', 'ro', 'ri'),
+  'circleHollow@1': profileNode(circleHollow, 'd', 't'),
+  'rectangle@1': profileNode(rectangle, 'b', 'h'),
+  'circle@1': profileNode(solidCircle, 'd'),
+  'extrude@1': {
+    inputs: { profile: 'port', length: 'number', material: 'text' },
+    run: (v, id) => {
+      if (!(v.length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
+      if (v.profile.length !== 1) throw new Error(`Node "${id}": profiles with holes cannot be extruded yet`);
+      return { solids: [{ kind: 'extrusion', id, material: v.material, outline: v.profile[0], length: v.length }] };
+    },
+  },
+  'box@1': {
+    inputs: { x0: 'number', x1: 'number', y0: 'number', y1: 'number', z0: 'number', z1: 'number', material: 'text' },
+    run: (v, id) => ({ solids: [box(v, id)] }),
+  },
+  'divide@1': {
+    inputs: { from: 'number', to: 'number', count: 'number', divider: 'number' },
+    run: ({ from, to, count, divider }, id) => {
+      if (!Number.isInteger(count) || count < 1) throw new Error(`Node "${id}": count must be a whole number from 1`);
+      const size = (to - from - (count - 1) * divider) / count;
+      if (!(size > 0)) throw new Error(`Node "${id}": no room left for ${count} parts`);
+      const start = (i) => from + i * (size + divider);
+      return {
+        bays: Array.from({ length: count }, (_, i) => [start(i), start(i) + size]),
+        dividers: Array.from({ length: count - 1 }, (_, i) => [start(i) + size, start(i + 1)]),
+      };
+    },
+  },
+  'boxes@1': {
+    inputs: { spans: 'port', y0: 'number', y1: 'number', z0: 'number', z1: 'number', material: 'text' },
+    run: ({ spans, ...rest }, id) => ({ solids: spans.map(([x0, x1], i) => box({ ...rest, x0, x1 }, `${id}-${i + 1}`)) }),
+  },
+};
+
+const plain = ({ number, text, boolean }) => number ?? text ?? boolean;
+
+/** Collect a family and its types from an IFCX document. */
+export function readFamily(document) {
+  const nodes = document.data ?? [];
+  const root = nodes.find((n) => n.attributes?.['openaec::library::family']);
+  if (!root) throw new Error('This document holds no library family');
+  const attribute = (name) => root.attributes[name];
+  return {
+    path: root.path,
+    identity: attribute('openaec::library::family'),
+    names: attribute('openaec::library::names') ?? [],
+    descriptions: attribute('openaec::library::descriptions') ?? [],
+    classification: attribute('openaec::library::classification') ?? [],
+    provenance: attribute('openaec::library::provenance'),
+    parameters: attribute('openaec::parametric::parameters') ?? [],
+    formulas: attribute('openaec::parametric::formulas') ?? [],
+    constraints: attribute('openaec::parametric::constraints') ?? [],
+    graph: attribute('openaec::nodes') ?? { version: PARAMETRIC_VERSION, nodes: [] },
+    types: nodes.filter((n) => n.attributes?.['openaec::library::type']).map((n) => {
+      const type = n.attributes['openaec::library::type'];
+      return {
+        path: n.path,
+        id: type.id,
+        status: type.status,
+        name: n.attributes['openaec::label'],
+        aliases: type.aliases ?? [],
+        values: Object.fromEntries(type.values.map((v) => [v.parameter, plain(v)])),
+      };
+    }),
+  };
+}
+
+function checkValue(parameter, value) {
+  const { name, kind, minimum, maximum, unit = '' } = parameter;
+  // The extra fields let a page explain the problem in its own language.
+  const fail = (message, rule = 'kind', limit) => {
+    throw Object.assign(new Error(`${name}: ${message}`), { parameter: name, rule, limit, value });
+  };
+  if (kind === 'boolean') return typeof value === 'boolean' ? value : fail('must be yes or no');
+  if (kind === 'choice') return parameter.choices?.includes(value) ? value : fail('is not one of the choices');
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fail('must be a number');
+  if (kind === 'integer' && !Number.isInteger(value)) return fail('must be a whole number', 'integer');
+  const shown = Number(value.toFixed(2));
+  if (minimum !== undefined && value < minimum) return fail(`${shown} is below the minimum of ${minimum} ${unit}`.trim(), 'minimum', minimum);
+  if (maximum !== undefined && value > maximum) return fail(`${shown} is above the maximum of ${maximum} ${unit}`.trim(), 'maximum', maximum);
+  return value;
+}
+
+function resolveValues(family, type, overrides) {
+  const parameters = new Map(family.parameters.map((p) => [p.name, p]));
+  const formulas = new Map(family.formulas.map((f) => [f.parameter, f.expression]));
+  const given = [...Object.keys(type.values), ...Object.keys(overrides)];
+  for (const name of [...given, ...formulas.keys()]) {
+    if (!parameters.has(name)) throw new Error(`Unknown parameter "${name}"`);
+  }
+  for (const name of given) {
+    if (formulas.has(name)) throw new Error(`"${name}" follows from a formula and cannot be set`);
+  }
+  for (const name of Object.keys(overrides)) {
+    if (parameters.get(name).role === 'fixed') throw new Error(`"${name}" is fixed by the type and cannot be set`);
+  }
+  const values = {};
+  const busy = [];
+  const valueOf = (name) => {
+    if (own(values, name)) return values[name];
+    const parameter = parameters.get(name);
+    if (!parameter) return undefined;
+    if (busy.includes(name)) {
+      throw new Error(`Formulas depend on each other: ${[...busy.slice(busy.indexOf(name)), name].join(' → ')}`);
+    }
+    busy.push(name);
+    let value;
+    if (formulas.has(name)) value = evaluate(formulas.get(name), valueOf);
+    else if (own(overrides, name)) value = overrides[name];
+    else if (own(type.values, name)) value = type.values[name];
+    else value = parameter.default && plain(parameter.default);
+    if (value === undefined) throw new Error(`${name}: has no value`);
+    busy.pop();
+    values[name] = checkValue(parameter, value);
+    return values[name];
+  };
+  for (const name of parameters.keys()) valueOf(name);
+  return values;
+}
+
+function applyConstraints(family, values) {
+  const planes = {};
+  const hidden = new Set();
+  const nodeIds = new Set(family.graph.nodes.map((n) => n.id));
+  const look = (name) => {
+    if (own(planes, name)) return planes[name];
+    return own(values, name) ? values[name] : undefined;
+  };
+  for (const c of family.constraints) {
+    const fail = (message) => { throw new Error(`Constraint "${c.id}": ${message}`); };
+    if (c.kind === 'visible') {
+      if (!nodeIds.has(c.node)) fail(`unknown node "${c.node}"`);
+      const shown = evaluate(c.when, look);
+      if (typeof shown !== 'boolean') fail('needs a condition');
+      if (!shown) hidden.add(c.node);
+    } else if (c.kind === 'offset' || c.kind === 'align') {
+      if (look(c.plane) !== undefined) fail(`"${c.plane}" is already fixed`);
+      const base = c.from === undefined ? 0 : planes[c.from];
+      if (base === undefined) fail(`unknown plane "${c.from}"`);
+      planes[c.plane] = c.kind === 'align' ? base : base + evaluate(c.distance, look);
+    } else fail(`unknown kind "${c.kind}"`);
+  }
+  return { planes, hidden, look };
+}
+
+function runNodes(family, hidden, look) {
+  const outputs = new Map();
+  const solids = [];
+  const profiles = [];
+  for (const node of family.graph.nodes) {
+    const fail = (message) => { throw new Error(`Node "${node.id}": ${message}`); };
+    const definition = own(NODE_TYPES, node.type) ? NODE_TYPES[node.type] : fail(`unknown type "${node.type}"`);
+    if (outputs.has(node.id)) fail('occurs twice');
+    const given = new Map(node.inputs.map((i) => [i.name, i]));
+    for (const name of given.keys()) if (!own(definition.inputs, name)) fail(`unknown input "${name}"`);
+    const input = {};
+    let skip = hidden.has(node.id);
+    for (const [name, kind] of Object.entries(definition.inputs)) {
+      const source = given.get(name) ?? fail(`input "${name}" is missing`);
+      if (skip) continue;
+      if (kind === 'port') {
+        const [from, port] = String(source.from).split('.');
+        if (!outputs.has(from)) fail(`"${from}" must come first`);
+        const result = outputs.get(from);
+        if (result === null) { skip = true; continue; }
+        if (!own(result, port)) fail(`"${from}" has no output "${port}"`);
+        input[name] = result[port];
+      } else if (kind === 'text') {
+        input[name] = typeof source.text === 'string' ? source.text : fail(`input "${name}" needs text`);
+      } else {
+        input[name] = evaluate(source.expression, look);
+        if (typeof input[name] !== 'number') fail(`input "${name}" needs a number`);
+      }
+    }
+    const result = skip ? null : definition.run(input, node.id);
+    outputs.set(node.id, result);
+    if (result?.solids) solids.push(...result.solids);
+    if (result?.profile) profiles.push({ id: node.id, loops: result.profile, area: areaOf(result.profile) });
+  }
+  return { solids, profiles };
+}
+
+/** Work out one type, optionally with other values. */
+export function resolve(family, typePath, overrides = {}) {
+  if (family.graph.version !== PARAMETRIC_VERSION) throw new Error(`Unknown node schema version ${family.graph.version}`);
+  const type = family.types.find((t) => t.path === typePath);
+  if (!type) throw new Error(`Unknown type ${typePath}`);
+  const values = resolveValues(family, type, overrides);
+  const { planes, hidden, look } = applyConstraints(family, values);
+  return { type, values, planes, ...runNodes(family, hidden, look) };
+}
