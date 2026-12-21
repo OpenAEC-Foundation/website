@@ -92,6 +92,26 @@ export function rectangleHollow({ h, b, t, ro = 0, ri = 0 }) {
   return [box(b, h, ro), reverse(box(b - 2 * t, h - 2 * t, ri))];
 }
 
+/**
+ * Hollow core slab: a rectangle with n cores side by side. A core is bk wide and
+ * hk high with round ends, its underside eo above the underside of the slab; the
+ * cores lie s apart, centre to centre, around the middle.
+ */
+export function hollowCore({ b, h, n, bk, hk, eo, s }) {
+  positive('Hollow core slab', { b, h, bk, hk, eo, s });
+  if (!Number.isInteger(n) || n < 1) fail('Hollow core slab', 'the number of cores must be a whole number from 1');
+  if (eo + hk >= h) fail('Hollow core slab', 'the cores do not fit in the depth');
+  if (bk >= s && n > 1) fail('Hollow core slab', 'the cores touch each other');
+  if ((n - 1) * s + bk >= b) fail('Hollow core slab', 'the cores do not fit in the width');
+  const r = Math.min(bk, hk) / 2;
+  const [y0, y1] = [-h / 2 + eo, -h / 2 + eo + hk];
+  const cores = Array.from({ length: n }, (_, i) => {
+    const x = (i - (n - 1) / 2) * s;
+    return reverse(rounded([[x - bk / 2, y0, r], [x + bk / 2, y0, r], [x + bk / 2, y1, r], [x - bk / 2, y1, r]], 'Hollow core slab'));
+  });
+  return [rectangle({ b, h })[0], ...cores];
+}
+
 /** Circular hollow section. */
 export function circleHollow({ d, t }) {
   positive('Tube', { d, t });
