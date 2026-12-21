@@ -34,7 +34,7 @@ export const NODE_TYPES = {
       const bulged = (loop) => loop.map(([x, y]) => [x, y, 0]);
       return {
         profiles: [
-          ...type.shape.regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, loops: r.loops.map(bulged) })),
+          ...type.shape.regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, hatch: r.hatch, loops: r.loops.map(bulged) })),
           ...(type.shape.lines ?? []).map((line) => ({ layer: 'elevation', open: true, loops: [bulged(line)] })),
         ],
       };

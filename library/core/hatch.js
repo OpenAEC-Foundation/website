@@ -1,0 +1,62 @@
+// Hatches of a drawing standard. A hatch is a tile with marks, in millimetres
+// on paper with y down, laid side by side, scaled and then turned clockwise by
+// its angle. For drawing, a hatch of whole lines is easier as line families:
+// parallel lines at a fixed distance, with y up.
+
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+
+/**
+ * The line families of a hatch whose marks are all lines that cross the whole
+ * tile; null when the hatch has other marks, which only a tile can draw.
+ * Angles in degrees, counter-clockwise with y up; lengths in millimetres on paper.
+ */
+export function familiesOf(hatch) {
+  const [w, h] = hatch.tile;
+  const [sx, sy] = hatch.scale ?? [1, 1];
+  if (!near(sx, sy)) return null;
+  const turn = (hatch.angle * Math.PI) / 180;
+  const families = [];
+  for (const mark of hatch.marks) {
+    if (mark.kind !== 'line' || mark.points.length !== 2) return null;
+    const [[x1, y1], [x2, y2]] = mark.points;
+    const [dx, dy] = [x2 - x1, y2 - y1];
+    // The distance between the repeats of a line that runs through every tile.
+    let period;
+    if (near(dx, 0) && near(Math.abs(dy), h)) period = w;
+    else if (near(dy, 0) && near(Math.abs(dx), w)) period = h;
+    else if (near(Math.abs(dx), w) && near(Math.abs(dy), h)) period = (w * h) / Math.hypot(w, h);
+    else return null;
+    // Turned clockwise on paper with y down, which is the same angle with the sign changed when y is up.
+    const place = ([x, y]) => [sx * (x * Math.cos(turn) - y * Math.sin(turn)), -sx * (x * Math.sin(turn) + y * Math.cos(turn))];
+    const angle = -((Math.atan2(dy, dx) + turn) * 180) / Math.PI;
+    families.push({ angle: Number((((angle % 180) + 180) % 180).toFixed(6)), base: place([x1, y1]).map((v) => Number(v.toFixed(6)) + 0), spacing: Number((period * sx).toFixed(6)), width: mark.width });
+  }
+  return families.length ? families : null;
+}
+
+/**
+ * The lines of line families over a rectangle, each as two points; the caller
+ * clips them to the hatched area. `scale` is drawing units per millimetre on paper.
+ */
+export function linesOver(families, { x0, y0, x1, y1 }, scale = 1) {
+  const lines = [];
+  const centre = [(x0 + x1) / 2, (y0 + y1) / 2];
+  const reach = Math.hypot(x1 - x0, y1 - y0) / 2;
+  for (const { angle, base, spacing } of families) {
+    const t = (angle * Math.PI) / 180;
+    const [ux, uy] = [Math.cos(t), Math.sin(t)];
+    const [nx, ny] = [-uy, ux];
+    const step = spacing * scale;
+    if (!(step > 0) || (2 * reach) / step > 4000) continue;
+    // Distance from the base line to the centre, along the normal.
+    const offset = (centre[0] - base[0] * scale) * nx + (centre[1] - base[1] * scale) * ny;
+    const first = Math.ceil((offset - reach) / step);
+    const last = Math.floor((offset + reach) / step);
+    for (let k = first; k <= last; k += 1) {
+      const d = k * step - offset;
+      const [px, py] = [centre[0] + d * nx, centre[1] + d * ny];
+      lines.push([[px - reach * ux, py - reach * uy], [px + reach * ux, py + reach * uy]]);
+    }
+  }
+  return lines;
+}

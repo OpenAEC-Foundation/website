@@ -267,7 +267,8 @@ async function component(list, id, typeId, current) {
           ...[['family', 'Parameters en maten'], ['2d', '2D-tekeningen (IFCCAD)'], ['3d', '3D-modellen']]
             .filter(([key]) => item.files[key])
             .map(([key, text]) => el('li', {}, el('a', { href: API + item.files[key].url, download: `${item.id}-${key}.ifcx` }, text)))),
-        el('p', { class: 'small' }, 'De bestanden bevatten alle standaardmaten, niet je aangepaste maten.')),
+        el('p', { class: 'small' }, 'De bestanden bevatten alle standaardmaten, niet je aangepaste maten.'),
+        el('p', {}, el('a', { href: `cad/?file=${encodeURIComponent(`../${API}${item.files['2d'].url}`)}&drawing=${encodeURIComponent(`/types/${type.id}/`)}` }, 'Open de 2D-tekening in de IFCCAD-viewer'))),
       el('section', {}, el('h2', {}, 'Herkomst'),
         el('dl', { class: 'origin' },
           el('dt', {}, 'Versie'), el('dd', {}, `${family.identity.version} (proef)`),
@@ -277,9 +278,7 @@ async function component(list, id, typeId, current) {
             el('dt', {}, s.use ?? 'Bron'),
             el('dd', {}, link(s.url, s.name), `, geraadpleegd op ${new Date(`${s.consulted}T00:00:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}`),
           ]),
-          el('dt', {}, 'Licentie'), el('dd', {}, family.identity.license === 'CC-BY-4.0'
-            ? link('https://creativecommons.org/licenses/by/4.0/deed.nl', 'CC BY 4.0')
-            : `${family.identity.license}, wordt CC BY 4.0 na toestemming van de bijdragers`),
+          el('dt', {}, 'Licentie'), el('dd', {}, link('https://creativecommons.org/licenses/by/4.0/deed.nl', 'CC BY 4.0')),
           ...family.classification.flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason)])),
         provenance.note ? el('p', { class: 'small', style: 'margin-top:12px' }, provenance.note) : null)),
   );

@@ -1,5 +1,10 @@
 // 2D drawing as SVG: the shape, centre lines for a profile, and the overall sizes.
 import { flatten, lineworkOf } from './core/geometry.js';
+import { linesOver } from './core/hatch.js';
+
+// Sections are drawn for a scale of 1:10; a hatch is given in millimetres on paper.
+const HATCH_SCALE = 10;
+let clips = 0;
 
 const NS = 'http://www.w3.org/2000/svg';
 const make = (name, attributes, text) => {
@@ -75,6 +80,21 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
       'stroke-width': layer === 'section' ? 1.4 : 1,
       d: group.map(({ outline, open }) => pathOf(outline, open)).join(''),
     }));
+  }
+  // The hatch of a region: the lines of its standard, clipped to the region.
+  for (const group of groups.values()) {
+    const { hatch, open } = group[0];
+    if (!hatch || open) continue;
+    clips += 1;
+    const clip = make('clipPath', { id: `hatch-${clips}` });
+    clip.append(make('path', { 'clip-rule': 'evenodd', d: group.map(({ outline }) => pathOf(outline)).join('') }));
+    const lines = make('path', {
+      class: 'hatch',
+      'clip-path': `url(#hatch-${clips})`,
+      'vector-effect': 'non-scaling-stroke',
+      d: linesOver(hatch.families, bounds(group), HATCH_SCALE).map(([[x1, y1], [x2, y2]]) => `M${x1},${-y1}L${x2},${-y2}`).join(''),
+    });
+    svg.append(clip, lines);
   }
   if (!dimensions) return svg;
 

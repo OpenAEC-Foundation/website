@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>IFCCAD-viewer | OpenAEC</title>
+  <meta name="description" content="Bekijk 2D-tekeningen in IFCCAD in de browser.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="cad.js"></script>
+</head>
+<body class="website">
+  <div id="shared-nav"></div>
+  <script src="/shared/nav.js?v=20261128"></script>
+  <main class="cad">
+    <a class="back" href="../">Naar de bibliotheek</a>
+    <h1>IFCCAD-viewer</h1>
+    <p class="intro">Open een 2D-tekening in IFCCAD (.ifcx). Het bestand blijft op je eigen computer.</p>
+    <div class="cad-tools">
+      <label class="cad-open"><span>Bestand openen</span><input id="file" type="file" accept=".ifcx,.json,application/json"></label>
+      <label><span>Tekening</span><select id="layout" disabled></select></label>
+      <div class="cad-buttons">
+        <button type="button" id="zoom-in" aria-label="Inzoomen">+</button>
+        <button type="button" id="zoom-out" aria-label="Uitzoomen">−</button>
+        <button type="button" id="fit">Alles</button>
+        <button type="button" id="ground" aria-pressed="false">Donker</button>
+      </div>
+    </div>
+    <p id="status" class="found" role="status">Kies een bestand, of sleep het op het vlak hieronder.</p>
+    <div class="cad-frame">
+      <div id="stage" class="cad-stage"><canvas id="sheet" tabindex="0" role="img" aria-label="Tekening. Sleep om te schuiven, scrol om te zoomen."></canvas></div>
+      <aside class="cad-side">
+        <h2>Lagen</h2>
+        <ul id="layers" class="cad-layers"></ul>
+        <h2>Inhoud</h2>
+        <dl id="facts" class="origin"></dl>
+      </aside>
+    </div>
+  </main>
+  <noscript><p class="notice">Voor de viewer is JavaScript nodig.</p></noscript>
+</body>
+</html>
