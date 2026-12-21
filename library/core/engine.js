@@ -2,7 +2,7 @@
 // then nodes. Pure and dependency-free, so the build and the web page share it.
 import { evaluate } from './formula.js';
 import {
-  areaOf, circleHollow, iShape, lShape, rectangle, rectangleHollow, solidCircle, tShape, uShape,
+  areaOf, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
 } from './profiles.js';
 
 export const PARAMETRIC_VERSION = '0.1';
@@ -26,6 +26,8 @@ export const NODE_TYPES = {
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
   'circle@1': profileNode(solidCircle, 'd'),
+  // A free section: loops of corners, each corner an x and a y formula.
+  'outline@1': { inputs: { loops: 'loops' }, run: (v) => ({ profile: outline(v.loops) }) },
   'extrude@1': {
     inputs: { profile: 'port', length: 'number', material: 'text' },
     run: (v, id) => {
@@ -190,6 +192,12 @@ function runNodes(family, hidden, look) {
         if (result === null) { skip = true; continue; }
         if (!own(result, port)) fail(`"${from}" has no output "${port}"`);
         input[name] = result[port];
+      } else if (kind === 'loops') {
+        if (!Array.isArray(source.loops) || !source.loops.length) fail(`input "${name}" needs loops`);
+        input[name] = source.loops.map((loop) => loop.map(({ x, y }) => [x, y].map((expression) => {
+          const value = evaluate(expression, look);
+          return typeof value === 'number' ? value : fail(`input "${name}" needs numbers`);
+        })));
       } else if (kind === 'text') {
         input[name] = typeof source.text === 'string' ? source.text : fail(`input "${name}" needs text`);
       } else {

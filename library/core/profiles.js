@@ -110,6 +110,28 @@ export const solidCircle = ({ d }) => {
 };
 
 /** Exact area of loops with arcs: holes count negative because they run clockwise. */
+/**
+ * A free section from loops of [x, y] corners. The largest loop is the outside,
+ * the others are holes; their direction is put right and the whole is centred.
+ */
+export function outline(loops) {
+  const signed = (loop) => loop.reduce((sum, [x, y], i) => {
+    const [nx, ny] = loop[(i + 1) % loop.length];
+    return sum + (x * ny - nx * y) / 2;
+  }, 0);
+  const sorted = loops.map((loop) => ({ loop, area: signed(loop) })).sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
+  for (const { loop, area } of sorted) {
+    if (loop.length < 3 || !(Math.abs(area) > 1e-9)) fail('Outline', 'a loop has no area');
+  }
+  const xs = sorted[0].loop.map(([x]) => x);
+  const ys = sorted[0].loop.map(([, y]) => y);
+  const [cx, cy] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  return sorted.map(({ loop, area }, i) => {
+    const turned = (area > 0) === (i === 0) ? loop : [...loop].reverse();
+    return turned.map(([x, y]) => [x - cx, y - cy, 0]);
+  });
+}
+
 export function areaOf(loops) {
   return loops.reduce((sum, loop) => sum + loop.reduce((part, [x1, y1, bulge = 0], i) => {
     const [x2, y2] = loop[(i + 1) % loop.length];

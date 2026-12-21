@@ -7,6 +7,10 @@ const FUNCTIONS = {
   max: { least: 1, run: (...v) => Math.max(...v) },
   round: { least: 1, most: 2, run: (v, digits = 0) => Math.round(v * 10 ** digits) / 10 ** digits },
   sqrt: { least: 1, most: 1, run: (v) => Math.sqrt(v) },
+  // Angles are in degrees, as everywhere in the library.
+  sin: { least: 1, most: 1, run: (v) => Math.sin((v * Math.PI) / 180) },
+  cos: { least: 1, most: 1, run: (v) => Math.cos((v * Math.PI) / 180) },
+  tan: { least: 1, most: 1, run: (v) => Math.tan((v * Math.PI) / 180) },
 };
 const CONSTANTS = { pi: Math.PI, true: true, false: false };
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
