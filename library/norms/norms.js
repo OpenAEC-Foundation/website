@@ -51,7 +51,7 @@ async function show() {
     const wanted = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = formulas.filter((f) => (wanted.length || !group || f.group === group.id) && wanted.every((w) => words.get(f.id).includes(w)));
     tabs.replaceChildren(
-      ...[null, ...groups].map((g) => {
+      ...[null, ...groups.filter((g) => count(g))].map((g) => {
         const button = el('button', { type: 'button', class: (g?.id ?? '') === (group?.id ?? '') && !wanted.length ? 'on' : '' }, g ? g.names.nl.replace(' — ', ' ') : 'Alles', el('small', {}, ` ${g ? count(g) : formulas.length}`));
         button.addEventListener('click', () => { group = g; search.value = ''; history.replaceState(null, '', g ? `#${g.id}` : location.pathname); draw(); });
         return button;
