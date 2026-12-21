@@ -16,6 +16,16 @@ const box = ({ x0, x1, y0, y1, z0, z1, material }, id) => {
 const numbers = (...names) => Object.fromEntries(names.map((n) => [n, 'number']));
 const profileNode = (make, ...names) => ({ inputs: numbers(...names), run: (v) => ({ profile: make(v) }) });
 
+const member = (axis) => ({
+  inputs: { profile: 'port', length: 'number', material: 'text' },
+  replaces: 'profile',
+  run: (v, id) => {
+    if (!(v.length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
+    const [outline, ...holes] = v.profile;
+    return { solids: [{ kind: 'extrusion', id, material: v.material, outline, ...(holes.length ? { holes } : {}), length: v.length, ...(axis === 'z' ? { axis } : {}) }] };
+  },
+});
+
 /** Fixed node types. A changed meaning gets a new version next to the old one. */
 export const NODE_TYPES = {
   'iShape@1': profileNode(iShape, 'h', 'b', 'tw', 'tf', 'r', 'r2', 'slope'),
@@ -48,14 +58,9 @@ export const NODE_TYPES = {
   },
   // A free section: loops of corners, each corner an x and a y formula.
   'outline@1': { inputs: { loops: 'loops' }, run: (v) => ({ profile: outline(v.loops) }) },
-  'extrude@1': {
-    inputs: { profile: 'port', length: 'number', material: 'text' },
-    run: (v, id) => {
-      if (!(v.length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
-      if (v.profile.length !== 1) throw new Error(`Node "${id}": profiles with holes cannot be extruded yet`);
-      return { solids: [{ kind: 'extrusion', id, material: v.material, outline: v.profile[0], length: v.length }] };
-    },
-  },
+  // A section drawn out to a member: along x as a beam lies, or up along z as a column stands.
+  'extrude@1': member('x'),
+  'extrudeUp@1': member('z'),
   'box@1': {
     inputs: { x0: 'number', x1: 'number', y0: 'number', y1: 'number', z0: 'number', z1: 'number', material: 'text' },
     run: (v, id) => ({ solids: [box(v, id)] }),

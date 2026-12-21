@@ -50,7 +50,7 @@ function bounds(lines) {
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 }
 
-export function drawing({ solids, profiles = [] }, { dimensions = true, label = '', fill, axes = true } = {}) {
+export function drawing({ solids, profiles = [] }, { dimensions = true, label = '', fill, axes = true, style = {} } = {}) {
   const lines = lineworkOf(solids, profiles);
   const all = bounds(lines);
   const front = lines.filter((l) => l.layer === 'elevation');
@@ -73,8 +73,8 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
   for (const group of groups.values()) {
     const { layer } = group[0];
     svg.append(make('path', {
-      class: layer,
-      ...(group[0].open ? { style: 'fill:none' } : fill && layer === 'section' ? { style: `fill:${fill}` } : {}),
+      class: style.solid && layer === 'section' && !group[0].open ? 'section solid' : layer,
+      ...(group[0].open ? { style: 'fill:none' } : fill && layer === 'section' && !style.solid ? { style: `fill:${fill}` } : {}),
       'fill-rule': 'evenodd',
       'vector-effect': 'non-scaling-stroke',
       'stroke-width': layer === 'section' ? 1.4 : 1,
@@ -83,8 +83,9 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
   }
   // The hatch of a region: the lines of its standard, clipped to the region.
   for (const group of groups.values()) {
-    const { hatch, open } = group[0];
-    if (!hatch || open) continue;
+    const { open, layer } = group[0];
+    const hatch = group[0].hatch ?? (layer === 'section' ? style.hatch : undefined);
+    if (!hatch || open || style.solid) continue;
     clips += 1;
     const clip = make('clipPath', { id: `hatch-${clips}` });
     clip.append(make('path', { 'clip-rule': 'evenodd', d: group.map(({ outline }) => pathOf(outline)).join('') }));
@@ -96,8 +97,6 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
     });
     svg.append(clip, lines);
   }
-  if (!dimensions) return svg;
-
   const line = (kind, x1, y1, x2, y2) => svg.append(make('line', { class: kind, 'vector-effect': 'non-scaling-stroke', x1, y1, x2, y2 }));
   if (profile && axes) {
     // Centre lines through the centre of gravity, a little past the edges.
@@ -106,6 +105,7 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
     line('axis', all.x0 - over, -cy, all.x1 + over, -cy);
     line('axis', cx, -all.y1 - over, cx, -all.y0 + over);
   }
+  if (!dimensions) return svg;
   const [gap, tick, font, reach] = [scale * 0.07, scale * 0.012, scale * 0.04, scale * 0.015];
   const top = -main.y1 - gap;
   for (const x of [main.x0, main.x1]) line('extension', x, -main.y1 - reach, x, top - reach);

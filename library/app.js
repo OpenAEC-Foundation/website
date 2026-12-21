@@ -3,11 +3,12 @@
 import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
 import { viewer } from './viewer.js';
+import { sectionStyle } from './core/hatch.js';
 
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen' };
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
 const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m3': 'kg/m³', 1: '' };
@@ -49,6 +50,14 @@ function load(path) {
   }
   return cache.get(path);
 }
+/** The hatches of the drawing standards, by key. */
+async function loadHatches(list) {
+  const documents = await Promise.all((list.standards ?? []).map((file) => load(API + file.url)));
+  return new Map(documents.flatMap(({ data }) => data).filter((n) => n.attributes?.['openaec::library::hatch'])
+    .map((n) => [n.attributes['openaec::library::hatch'].key, n.attributes['openaec::library::hatch']]));
+}
+/** The size a family is shown with: the one it names, else its second. */
+const previewOf = (family) => family.types.find((t) => t.id === family.identity.preview) ?? family.types[Math.min(1, family.types.length - 1)];
 const loadFamily = async (item) => readFamily(await load(API + item.files.family.url));
 async function loadMaterials(list) {
   const documents = await Promise.all(list.materials.map((file) => load(API + file.url)));
@@ -59,6 +68,7 @@ async function loadMaterials(list) {
 async function overview(list) {
   const search = el('input', { type: 'search', autocomplete: 'off' });
   const families = [...list.families].sort((a, b) => rank(a) - rank(b));
+  const [materials, hatches] = await Promise.all([loadMaterials(list), loadHatches(list)]);
   const kinds = [...new Set(families.map((f) => f.category))];
   const kind = el('select', {}, el('option', { value: '' }, 'Alles'), ...kinds.map((k) => el('option', { value: k }, CATEGORIES[k] ?? k)));
   const classes = [...new Set(families.flatMap((f) => f.ifcTypes))].sort();
@@ -68,7 +78,8 @@ async function overview(list) {
 
   const rows = await Promise.all(families.map(async (item) => {
     const family = await loadFamily(item);
-    const first = family.types[Math.min(1, family.types.length - 1)];
+    const first = previewOf(family);
+    const shown = resolve(family, first.path);
     const words = [
       dutch(item.names), item.names.en, dutch(item.descriptions), CATEGORIES[item.category],
       ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
@@ -76,9 +87,9 @@ async function overview(list) {
     // One tile per component: its drawing, its name and what it holds.
     const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.historic ? ['oude reeks'] : [])];
     const row = el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` },
-      el('div', { class: 'thumb' }, drawing(resolve(family, first.path), { dimensions: false })),
+      el('div', { class: 'thumb' }, drawing(shown, { dimensions: false, axes: item.category === 'profiles', style: sectionStyle(family, shown.values, materials, hatches) })),
       el('div', { class: 'tile-text' }, el('h3', {}, dutch(item.names)), el('p', {}, dutch(item.descriptions))),
-      el('p', { class: 'facts' }, facts.join(', '))));
+      el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
     return { item, words, row };
   }));
   const filter = () => {
@@ -151,10 +162,10 @@ async function component(list, id, typeId, current) {
     app.replaceChildren(el('h1', {}, 'Onderdeel niet gevonden'), el('p', { class: 'notice' }, el('a', { href: '#/' }, 'Bekijk alle onderdelen')));
     return;
   }
-  const [family, materials] = await Promise.all([loadFamily(item), loadMaterials(list)]);
+  const [family, materials, hatches] = await Promise.all([loadFamily(item), loadMaterials(list), loadHatches(list)]);
   if (!current()) return;
   const has3d = Boolean(item.files['3d']);
-  const type = family.types.find((t) => t.id === typeId) ?? family.types[Math.min(1, family.types.length - 1)];
+  const type = family.types.find((t) => t.id === typeId) ?? previewOf(family);
   const name = dutch(family.names);
   const editable = family.parameters.filter((p) => ['type', 'instance'].includes(p.role));
   const first = resolve(family, type.path);
@@ -207,7 +218,7 @@ async function component(list, id, typeId, current) {
     const changed = editable.some((p) => result.values[p.name] !== standard[p.name]);
     message.className = 'message';
     message.textContent = changed ? 'Je bekijkt aangepaste maten.' : 'Je bekijkt de standaardmaten.';
-    sheet.replaceChildren(drawing(result, { label: `2D-tekening van ${name} ${type.name}`, fill: fillOf(result.values), axes: area }));
+    sheet.replaceChildren(drawing(result, { label: `2D-tekening van ${name} ${type.name}`, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }));
     space?.show(result.solids, materials);
     // Profiles: area and mass per metre follow from the shape itself.
     const surface = area ? result.profiles.reduce((sum, p) => sum + p.area, 0) : 0;

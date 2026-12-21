@@ -35,10 +35,18 @@ export function triangulate(points) {
       return !left.some((other) => {
         if (other === before || other === current || other === after) return false;
         const p = points[other];
+        // A point at a corner of the ear, as the two sides of a cut have, is not inside it.
+        if ([a, b, c].some((q) => Math.abs(q[0] - p[0]) < 1e-9 && Math.abs(q[1] - p[1]) < 1e-9)) return false;
         return cross(a, b, p) >= -1e-9 && cross(b, c, p) >= -1e-9 && cross(c, a, p) >= -1e-9;
       });
     });
-    if (ear < 0) throw new Error('Outline cannot be divided into triangles');
+    if (ear < 0) {
+      // A point on a straight line between its neighbours carries no triangle: leave it out.
+      const flat = left.findIndex((current, i) => Math.abs(cross(points[left[(i + left.length - 1) % left.length]], points[current], points[left[(i + 1) % left.length]])) <= 1e-9);
+      if (flat < 0) throw new Error('Outline cannot be divided into triangles');
+      left.splice(flat, 1);
+      continue;
+    }
     triangles.push([left[(ear + left.length - 1) % left.length], left[ear], left[(ear + 1) % left.length]]);
     left.splice(ear, 1);
   }
@@ -46,16 +54,53 @@ export function triangulate(points) {
   return triangles;
 }
 
-/** Closed mesh of an extrusion along +x; the outline lies in the y-z plane. */
-function prism(outline, length) {
-  const flat = flatten(outline);
+/** Whether the segments a-b and c-d cross each other somewhere between their ends. */
+const crosses = (a, b, c, d) => cross(a, b, c) * cross(a, b, d) < -1e-12 && cross(c, d, a) * cross(c, d, b) < -1e-12;
+
+/**
+ * One polygon of an outline and its holes: each hole is joined to the outline
+ * by a cut that crosses nothing. Returns indices into the given points; a cut
+ * is walked twice, so an index can occur twice.
+ */
+function joined(loops, points) {
+  let ring = loops[0];
+  for (const hole of loops.slice(1)) {
+    const edges = [ring, ...loops.slice(1)].flatMap((loop) => loop.map((p, i) => [p, loop[(i + 1) % loop.length]]));
+    let best = null;
+    for (let h = 0; h < hole.length; h += 1) {
+      for (let r = 0; r < ring.length; r += 1) {
+        const [a, b] = [points[hole[h]], points[ring[r]]];
+        const far = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (best && far >= best.far) continue;
+        if (edges.some(([c, d]) => ![c, d].includes(hole[h]) && ![c, d].includes(ring[r]) && crosses(a, b, points[c], points[d]))) continue;
+        best = { h, r, far };
+      }
+    }
+    if (!best) throw new Error('A hole cannot be joined to its outline');
+    ring = [...ring.slice(0, best.r + 1), ...hole.slice(best.h), ...hole.slice(0, best.h + 1), ...ring.slice(best.r)];
+  }
+  return ring;
+}
+
+/**
+ * Closed mesh of an extrusion along +x; the outline lies in the y-z plane.
+ * Holes run clockwise and go all the way through.
+ */
+function prism(outline, length, holes = []) {
+  const loops = [outline, ...holes].map((loop) => flatten(loop));
+  const flat = loops.flat();
   const n = flat.length;
   const points = [...flat.map(([y, z]) => [0, y, z]), ...flat.map(([y, z]) => [length, y, z])];
-  const caps = triangulate(flat);
+  let start = 0;
+  const indexed = loops.map((loop) => { const ids = loop.map((_, i) => start + i); start += loop.length; return ids; });
+  const ring = holes.length ? joined(indexed, flat) : indexed[0];
+  const caps = triangulate(ring.map((i) => flat[i])).map((t) => t.map((i) => ring[i]));
   const faces = [...caps.map(([a, b, c]) => [a, c, b]), ...caps.map((t) => t.map((i) => i + n))];
-  for (let i = 0; i < n; i += 1) {
-    const j = (i + 1) % n;
-    faces.push([i, j, j + n], [i, j + n, i + n]);
+  for (const ids of indexed) {
+    ids.forEach((i, k) => {
+      const j = ids[(k + 1) % ids.length];
+      faces.push([i, j, j + n], [i, j + n, i + n]);
+    });
   }
   return { points, faces };
 }
@@ -64,8 +109,10 @@ function prism(outline, length) {
 export function meshOf(solid) {
   const { x0 = 0, x1, y0, y1, z0, z1 } = solid;
   const { points, faces } = solid.kind === 'extrusion'
-    ? prism(solid.outline, solid.length)
+    ? prism(solid.outline, solid.length, solid.holes)
     : prism([[y0, z0], [y1, z0], [y1, z1], [y0, z1]], x1 - x0);
+  // An extrusion that stands up has its outline in the x-y plane and its length along z.
+  if (solid.axis === 'z') return { points: points.map(([x, y, z]) => [y, z, x + x0]), faces };
   return { points: points.map(([x, y, z]) => [x + x0, y, z]), faces };
 }
 
@@ -89,7 +136,7 @@ const rectangle = (x0, y0, x1, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x
 export function lineworkOf(solids, profiles = []) {
   const lines = [
     ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}) }))),
-    ...solids.filter((s) => s.kind === 'extrusion').map((s) => ({ layer: 'section', outline: s.outline })),
+    ...solids.filter((s) => s.kind === 'extrusion').flatMap((s) => [s.outline, ...(s.holes ?? [])].map((outline) => ({ layer: 'section', outline, group: `solid-${s.id}` }))),
   ];
   const boxes = solids.filter((s) => s.kind === 'box');
   if (!boxes.length) return lines;

@@ -60,3 +60,16 @@ export function linesOver(families, { x0, y0, x1, y1 }, scale = 1) {
   }
   return lines;
 }
+
+/**
+ * How a cut through a family is shown: steel is solid black; another material
+ * gets the hatch its pattern names ("NEN47_17_isolatie" is sign 17 of NEN 47),
+ * when that hatch has line families. `hatches` maps a hatch key to its hatch.
+ */
+export function sectionStyle(family, values, materials, hatches) {
+  const material = materials?.get(values?.material);
+  const sign = /^NEN47_(\d+)_/.exec(material?.pattern ?? '')?.[1];
+  if (family.identity.material === 'steel' || sign === '18') return { solid: [0, 0, 0] };
+  const hatch = sign && hatches?.get(`nen47-${sign}`);
+  return hatch?.families ? { hatch: { key: hatch.key, families: hatch.families } } : {};
+}
