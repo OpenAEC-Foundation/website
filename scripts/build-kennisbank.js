@@ -44,6 +44,8 @@ const EN_TEMPLATE = path.join(ROOT, 'en', 'academy', 'bouwtekeningen', 'index.ht
 // Pagina's die bewust niet worden overgenomen.
 const EXCLUDE = {
   'Tags': 'interne lijst met voornamen van medewerkers die een toegangstag hebben (persoonsgegevens, geen kennis)',
+  'Opdracht SE-2-1.2': 'opdracht met adressen gekoppeld aan studentnummers (persoonsgegevens)',
+  'Vergunningen en regelgeving A-O1': 'opdracht met adressen gekoppeld aan studentnummers (persoonsgegevens)',
 };
 
 // Groepen op het overzicht, op volgorde. De sleutel is "scope/topic" uit de
