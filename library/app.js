@@ -64,7 +64,7 @@ async function overview(list) {
   const classes = [...new Set(families.flatMap((f) => f.ifcTypes))].sort();
   const ifc = el('select', {}, el('option', { value: '' }, 'Alles'), ...classes.map((c) => el('option', { value: c }, c)));
   const found = el('p', { class: 'found', role: 'status' });
-  const items = el('ul', { class: 'items' });
+  const items = el('div', { class: 'items' });
 
   const rows = await Promise.all(families.map(async (item) => {
     const family = await loadFamily(item);
@@ -73,10 +73,12 @@ async function overview(list) {
       dutch(item.names), item.names.en, dutch(item.descriptions), CATEGORIES[item.category],
       ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
-    const row = el('li', {}, el('a', { href: `#/${item.id}` },
+    // One tile per component: its drawing, its name and what it holds.
+    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.historic ? ['oude reeks'] : [])];
+    const row = el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` },
       el('div', { class: 'thumb' }, drawing(resolve(family, first.path), { dimensions: false })),
-      el('div', {}, el('h2', {}, dutch(item.names)), el('p', {}, dutch(item.descriptions))),
-      el('p', { class: 'facts' }, `${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.historic ? [el('br'), 'oude reeks'] : []))));
+      el('div', { class: 'tile-text' }, el('h3', {}, dutch(item.names)), el('p', {}, dutch(item.descriptions))),
+      el('p', { class: 'facts' }, facts.join(', '))));
     return { item, words, row };
   }));
   const filter = () => {
@@ -88,7 +90,12 @@ async function overview(list) {
       const type = r.item.types.find((t) => [t.name, ...(t.aliases ?? [])].some((n) => squash(n) === exact));
       r.row.firstChild.href = type ? `#/${r.item.id}/${type.id}` : `#/${r.item.id}`;
     }
-    items.replaceChildren(...hits.map((r) => r.row));
+    // Tiles in groups by kind, in the order of the overview.
+    const groups = new Map();
+    for (const r of hits) groups.set(r.item.category, [...(groups.get(r.item.category) ?? []), r.row]);
+    items.replaceChildren(...[...groups].map(([category, rows]) => el('section', { class: 'group' },
+      el('h2', {}, CATEGORIES[category] ?? category, el('small', {}, ` ${rows.length}`)),
+      el('ul', { class: 'tiles' }, ...rows))));
     found.textContent = hits.length ? `${hits.length} van ${rows.length} onderdelen` : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.';
   };
   search.addEventListener('input', filter);

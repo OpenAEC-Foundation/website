@@ -2,7 +2,7 @@
 // then nodes. Pure and dependency-free, so the build and the web page share it.
 import { evaluate } from './formula.js';
 import {
-  areaOf, circleHollow, hollowCore, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
+  areaOf, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
 } from './profiles.js';
 
 export const PARAMETRIC_VERSION = '0.1';
@@ -26,7 +26,6 @@ export const NODE_TYPES = {
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
   'circle@1': profileNode(solidCircle, 'd'),
-  'hollowCore@1': profileNode(hollowCore, 'b', 'h', 'n', 'bk', 'hk', 'eo', 's'),
   // The fixed section that a type carries: regions of one material each, and loose lines.
   'typeShape@1': {
     inputs: {},
@@ -120,8 +119,6 @@ export function readFamily(document) {
     formulas: attribute('openaec::parametric::formulas') ?? [],
     constraints: attribute('openaec::parametric::constraints') ?? [],
     graph: attribute('openaec::nodes') ?? { version: PARAMETRIC_VERSION, nodes: [] },
-    // The hatch of a cut through the family's sections, where it has one.
-    sectionHatch: attribute('openaec::library::sectionHatch'),
     types: nodes.filter((n) => n.attributes?.['openaec::library::type']).map((n) => {
       const type = n.attributes['openaec::library::type'];
       return {
@@ -255,7 +252,7 @@ function runNodes(family, hidden, look, type) {
     const result = skip ? null : definition.run(input, node.id, type);
     outputs.set(node.id, result);
     if (result?.solids) solids.push(...result.solids);
-    if (result?.profile) profiles.push({ id: node.id, loops: result.profile, area: areaOf(result.profile), ...(family.sectionHatch ? { hatch: family.sectionHatch } : {}) });
+    if (result?.profile) profiles.push({ id: node.id, loops: result.profile, area: areaOf(result.profile) });
     for (const [i, p] of (result?.profiles ?? []).entries()) profiles.push({ id: `${node.id}-${i + 1}`, ...p, area: p.open ? 0 : areaOf(p.loops) });
   }
   return { solids, profiles: profiles.filter((p) => !replaced.has(p.id)) };
