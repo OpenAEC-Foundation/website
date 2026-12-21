@@ -2,7 +2,7 @@
 // then nodes. Pure and dependency-free, so the build and the web page share it.
 import { evaluate } from './formula.js';
 import {
-  areaOf, circleHollow, iShape, sheetPile, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
+  areaOf, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
 } from './profiles.js';
 
 export const PARAMETRIC_VERSION = '0.1';
@@ -36,11 +36,6 @@ export const NODE_TYPES = {
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
   'circle@1': profileNode(solidCircle, 'd'),
-  // A sheet pile sketched from its catalogue sizes; the kind is U, Z, hat or straight.
-  'sheetPile@1': {
-    inputs: { kind: 'text', b: 'number', hp: 'number', tf: 'number', tw: 'number', f: 'number' },
-    run: (v) => ({ profile: sheetPile(v) }),
-  },
   // The fixed section that a type carries: regions of one material each, and loose lines.
   'typeShape@1': {
     inputs: {},
@@ -49,7 +44,7 @@ export const NODE_TYPES = {
       const bulged = (loop) => loop.map(([x, y]) => [x, y, 0]);
       return {
         profiles: [
-          ...type.shape.regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, hatch: r.hatch, loops: r.loops.map(bulged) })),
+          ...type.shape.regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, ...(r.hatch ? { hatch: r.hatch } : {}), loops: r.loops.map(bulged) })),
           ...(type.shape.lines ?? []).map((line) => ({ layer: 'elevation', open: true, loops: [bulged(line)] })),
         ],
       };

@@ -92,36 +92,6 @@ export function rectangleHollow({ h, b, t, ro = 0, ri = 0 }) {
   return [box(b, h, ro), reverse(box(b - 2 * t, h - 2 * t, ri))];
 }
 
-/**
- * Sheet pile, as a sketch from its catalogue sizes: one pile of width b. A U or
- * hat pile is a flange of width f on two sloping webs, hp high; a Z pile is two
- * flanges of width f joined by a sloping web over the height hp; a straight pile
- * is a flat web. Interlocks are left out. tf and tw are the flange and web thickness.
- */
-export function sheetPile({ kind, b, hp, tf, tw, f }) {
-  if (kind === 'straight') return rectangle({ b, h: tw });
-  positive('Sheet pile', { b, hp, tf, tw, f });
-  if (kind === 'Z') {
-    const run = b - 2 * f;
-    if (run < 0 || tf >= hp) fail('Sheet pile', 'the sizes do not fit together');
-    const across = (tw * Math.hypot(hp, run)) / hp;
-    const edge = (side) => (y) => b / 2 - f + (side * across) / 2 - ((y + hp / 2) / hp) * run;
-    const [left, right] = [edge(-1), edge(1)];
-    return centre([[
-      [left(-hp / 2), -hp / 2, 0], [b / 2, -hp / 2, 0], [b / 2, -hp / 2 + tf, 0], [right(-hp / 2 + tf), -hp / 2 + tf, 0],
-      [right(hp / 2), hp / 2, 0], [-b / 2, hp / 2, 0], [-b / 2, hp / 2 - tf, 0], [left(hp / 2 - tf), hp / 2 - tf, 0],
-    ]]);
-  }
-  const run = (b - f) / 2;
-  const across = (tw * Math.hypot(hp, run)) / hp;
-  const inner = b / 2 - across - ((hp - tf) / hp) * run;
-  if (run < 0 || tf >= hp || !(inner > 0)) fail('Sheet pile', 'the sizes do not fit together');
-  return centre([[
-    [-b / 2, 0, 0], [-b / 2 + across, 0, 0], [-inner, hp - tf, 0], [inner, hp - tf, 0],
-    [b / 2 - across, 0, 0], [b / 2, 0, 0], [f / 2, hp, 0], [-f / 2, hp, 0],
-  ]]);
-}
-
 /** Circular hollow section. */
 export function circleHollow({ d, t }) {
   positive('Tube', { d, t });

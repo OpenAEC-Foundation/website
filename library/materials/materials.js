@@ -9,7 +9,7 @@ const number = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
 const $ = (id) => document.getElementById(id);
 const CATEGORIES = {
   concrete: 'Beton', brick: 'Metselwerk', stone: 'Steen', wood: 'Hout', steel: 'Staal', metal: 'Metaal', aluminium: 'Aluminium', insulation: 'Isolatie',
-  gypsum: 'Gips', glass: 'Glas', ceramic: 'Keramiek', plastic: 'Kunststof', earth: 'Grond', other: 'Overig',
+  gypsum: 'Gips', glass: 'Glas', ceramic: 'Keramiek', plastic: 'Kunststof', earth: 'Grond', air: 'Lucht', other: 'Overig',
 };
 const ROLES = { wall: ['Wand', 'van buiten naar binnen', 'IfcWall'], floor: ['Vloer', 'van boven naar beneden', 'IfcSlab'], roof: ['Dak', 'van boven naar beneden', 'IfcSlab'], ceiling: ['Plafond', 'van boven naar beneden', 'IfcCovering'] };
 // A build-up is drawn for a scale of 1:5; a hatch is given in millimetres on paper.
@@ -59,7 +59,9 @@ function drawSection() {
     const box = upright ? { x0: at, x1: at + layer.thickness, y0: 0, y1: height } : { x0: 0, x1: width, y0: height - at - layer.thickness, y1: height - at };
     const rect = { x: box.x0, y: height - box.y1, width: box.x1 - box.x0, height: box.y1 - box.y0 };
     const steel = signOf(material) === '18';
-    view.append(svg('rect', { ...rect, fill: steel ? '#16161B' : css(material.colour), 'fill-opacity': steel ? 1 : 0.55 }));
+    // A cavity is left empty.
+    const empty = material.category === 'air';
+    view.append(svg('rect', { ...rect, fill: steel ? '#16161B' : empty ? '#FFFFFF' : css(material.colour), 'fill-opacity': steel || empty ? 1 : 0.55 }));
     const hatch = hatchOf(material);
     if (hatch?.families && !steel) {
       clips += 1;
@@ -143,11 +145,12 @@ async function start() {
   materials = materialFiles.flatMap((d) => d.data.filter((n) => n.attributes?.['openaec::library::material']).map((n) => {
     const material = n.attributes['openaec::library::material'];
     const name = n.attributes['openaec::label'];
-    return { ...material, name, path: n.path, document: d.header.id, colour: material.colour ?? [0.8, 0.8, 0.8], words: [name, CATEGORIES[material.category] ?? material.category, naakt(material), material.grade ?? ''].join(' ').toLowerCase() };
+    return { category: 'other', base: '', ...material, name, path: n.path, document: d.header.id, colour: material.colour ?? [0.8, 0.8, 0.8], words: [name, CATEGORIES[material.category] ?? material.category, naakt(material), material.grade ?? ''].join(' ').toLowerCase() };
   })).sort((a, b) => a.name.localeCompare(b.name, 'nl'));
   // A cavity wall to start from, of materials the library has.
   const find = (...parts) => materials.find((m) => parts.every((p) => m.id.includes(p)))?.id;
-  const begin = [[find('baksteen') ?? find('metselwerk'), 100], [find('isolatie', 'pir') ?? find('isolatie'), 120], [find('kalkzandsteen') ?? find('beton'), 100]].filter(([id]) => id);
+  const air = materials.find((m) => m.category === 'air')?.id;
+  const begin = [[find('baksteen') ?? find('metselwerk'), 100], [air, 40], [find('isolatie', 'pir') ?? find('isolatie'), 120], [find('kalkzandsteen') ?? find('beton'), 100]].filter(([id]) => id);
   layers.push(...(begin.length ? begin : [[materials[0].id, 100]]).map(([material, thickness]) => ({ material, thickness })));
   $('role').addEventListener('change', drawSection);
   $('name').addEventListener('input', drawSection);

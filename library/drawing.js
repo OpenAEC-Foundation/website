@@ -101,7 +101,8 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
   if (profile && axes) {
     // Centre lines through the centre of gravity, a little past the edges.
     const over = scale * 0.06;
-    const [cx, cy] = centroidOf(profiles[0].loops);
+    // Of the whole section: a built-up section has more than one part.
+    const [cx, cy] = centroidOf(profiles.filter((p) => !p.open).flatMap((p) => p.loops));
     line('axis', all.x0 - over, -cy, all.x1 + over, -cy);
     line('axis', cx, -all.y1 - over, cx, -all.y0 + over);
   }

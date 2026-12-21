@@ -4,11 +4,12 @@ import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
 import { viewer } from './viewer.js';
 import { sectionStyle } from './core/hatch.js';
+import { swatch } from './swatch.js';
 
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen', sheetpiles: 'Damwanden' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen', sheetpiles: 'Damwanden', hatches: 'Arceringen' };
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
 const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
@@ -65,11 +66,54 @@ async function loadMaterials(list) {
     .map((n) => [n.attributes['openaec::library::material'].id, { name: n.attributes['openaec::label'], ...n.attributes['openaec::library::material'] }]));
 }
 
-async function overview(list) {
+/** Where the library begins: one tile per direction to go in. */
+async function home(list) {
+  const count = (category) => list.families.filter((f) => f.category === category).length;
+  const sizes = list.families.reduce((n, f) => n + f.types.length, 0);
+  const hatches = await loadHatches(list);
+  const materials = await loadMaterials(list);
+  const tile = ({ href, title, text, facts = [], soon = false }) => el('li', {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
+    el('div', { class: 'tile-text' }, el('h3', {}, title), el('p', {}, text)),
+    el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
+  const group = (title, tiles) => el('section', { class: 'group' }, el('h2', {}, title), el('ul', { class: 'tiles ways' }, ...tiles.map(tile)));
+  const kind = (category, title, text) => ({ href: `#/onderdelen/${category}`, title, text, facts: [`${count(category)} ${count(category) === 1 ? 'familie' : 'families'}`] });
+  app.replaceChildren(
+    el('h1', {}, 'Bibliotheek voor de bouw'),
+    el('p', { class: 'intro' }, 'Kies waar je heen wilt. Alles is open en te downloaden als IFCX.'),
+    group('Bouwonderdelen', [
+      { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', facts: [`${list.families.length} families`, `${number(sizes, 0)} maten`] },
+      kind('profiles', 'Profielen', 'Staalprofielen, hoedliggers, kokers, buizen en doorsneden van hout en beton.'),
+      kind('beams', 'Liggers', 'Stalen liggers per reeks, en de gelaste hoedligger met platen en lassen.'),
+      kind('columns', 'Kolommen', 'Stalen kolommen uit H-profielen, kokers en buizen.'),
+      kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
+      kind('floors', 'Vloeren', 'Kanaalplaten, isolatieplaten en vloeren van één laag.'),
+      kind('walls', 'Wanden', 'Wanden van één laag, met dikte en materiaal per type.'),
+      kind('windows', 'Kozijnen', 'Kozijnen met instelbare maten.'),
+      kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
+    ].filter((t) => !t.href.includes('/onderdelen/') || t.facts[0][0] !== '0')),
+    group('Materialen en tekenen', [
+      { href: 'materials/', title: 'Materialen', text: 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.', facts: [`${materials.size} materialen`] },
+      { href: 'materials/#buildup-title', title: 'Laagopbouw', text: 'Stel een wand, vloer of dak samen uit lagen en download die als IFCX.', facts: ['editor'] },
+      { href: '#/onderdelen/hatches', title: 'Arceringen', text: 'De arceringen van NEN 47, in zwart en in kleur.', facts: [`${hatches.size} arceringen`] },
+      { href: 'standards/', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
+    ]),
+    group('Gereedschap', [
+      { href: 'cad/', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
+      { href: 'api/', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
+    ]),
+    group('In voorbereiding', [
+      { title: 'Uitvoeringstechnieken', text: 'Hoe een bouwdeel wordt gemaakt en verwerkt. Hier staat nog geen inhoud.', facts: ['nog leeg'], soon: true },
+      { title: 'Bestekartikelen', text: 'Besteksteksten bij de onderdelen. Hier staat nog geen inhoud.', facts: ['nog leeg'], soon: true },
+    ]),
+  );
+  document.title = 'Library | OpenAEC';
+}
+
+async function overview(list, chosen) {
   const search = el('input', { type: 'search', autocomplete: 'off' });
   const families = [...list.families].sort((a, b) => rank(a) - rank(b));
   const [materials, hatches] = await Promise.all([loadMaterials(list), loadHatches(list)]);
-  const kinds = [...new Set(families.map((f) => f.category))];
+  const kinds = [...new Set(families.map((f) => f.category)), 'hatches'];
   const kind = el('select', {}, el('option', { value: '' }, 'Alles'), ...kinds.map((k) => el('option', { value: k }, CATEGORIES[k] ?? k)));
   const classes = [...new Set(families.flatMap((f) => f.ifcTypes))].sort();
   const ifc = el('select', {}, el('option', { value: '' }, 'Alles'), ...classes.map((c) => el('option', { value: c }, c)));
@@ -92,6 +136,19 @@ async function overview(list) {
       el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
     return { item, words, row };
   }));
+  // A hatch is an object of the library too: one tile per hatch of the drawing standards.
+  const SETS = { nen47: 'NEN 47', openaec: 'NEN 47 in kleur' };
+  for (const hatch of hatches.values()) {
+    const item = { id: `arcering/${hatch.key}`, category: 'hatches', ifcTypes: [], types: [] };
+    rows.push({
+      item,
+      words: ['arcering', 'hatch', ...Object.values(hatch.names), SETS[hatch.set] ?? hatch.set, `teken ${hatch.sign}`, hatch.key].join(' ').toLowerCase(),
+      row: el('li', {}, el('a', { class: 'tile hatch-tile', href: `#/arcering/${hatch.key}` },
+        el('div', { class: 'thumb' }, swatch(hatch, { fill: hatch.fill ? `rgb(${hatch.fill.join(',')})` : '#FFFFFF', width: 240, height: 150 })),
+        el('div', { class: 'tile-text' }, el('h3', {}, hatch.names.nl), el('p', {}, hatch.names.en)),
+        el('p', { class: 'facts' }, el('span', {}, SETS[hatch.set] ?? hatch.set), el('span', {}, `teken ${hatch.sign}`)))),
+    });
+  }
   const filter = () => {
     const wanted = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = rows.filter((r) => (!kind.value || r.item.category === kind.value) && (!ifc.value || r.item.ifcTypes.includes(ifc.value)) && wanted.every((w) => r.words.includes(w)));
@@ -112,8 +169,10 @@ async function overview(list) {
   search.addEventListener('input', filter);
   kind.addEventListener('change', filter);
   ifc.addEventListener('change', filter);
+  if (chosen && kinds.includes(chosen)) kind.value = chosen;
   filter();
   app.replaceChildren(
+    el('a', { class: 'back', href: '#/' }, 'Naar het begin'),
     el('h1', {}, 'Bouwonderdelen voor Nederland'),
     el('p', { class: 'intro' }, 'Kies een onderdeel en bekijk maten, tekening en model. Alles is te downloaden als IFCX.'),
     el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, maat, code of IFC-type'), search), el('label', {}, el('span', {}, 'Soort'), kind), el('label', {}, el('span', {}, 'IFC-type'), ifc)),
@@ -159,7 +218,7 @@ function codeView(item, typePath) {
 async function component(list, id, typeId, current) {
   const item = list.families.find((f) => f.id === id);
   if (!item) {
-    app.replaceChildren(el('h1', {}, 'Onderdeel niet gevonden'), el('p', { class: 'notice' }, el('a', { href: '#/' }, 'Bekijk alle onderdelen')));
+    app.replaceChildren(el('h1', {}, 'Onderdeel niet gevonden'), el('p', { class: 'notice' }, el('a', { href: '#/onderdelen' }, 'Bekijk alle onderdelen')));
     return;
   }
   const [family, materials, hatches] = await Promise.all([loadFamily(item), loadMaterials(list), loadHatches(list)]);
@@ -272,7 +331,7 @@ async function component(list, id, typeId, current) {
 
   const { provenance } = family;
   app.replaceChildren(
-    el('a', { class: 'back', href: '#/' }, 'Alle onderdelen'),
+    el('a', { class: 'back', href: '#/onderdelen' }, 'Alle onderdelen'),
     el('h1', {}, name),
     el('p', { class: 'intro' }, dutch(family.descriptions)),
     el('div', { class: 'bench' }, el('div', { class: has3d ? 'views' : 'views single' }, sheet, model), form),
@@ -307,14 +366,52 @@ async function component(list, id, typeId, current) {
 }
 
 let visit = 0;
+/** One hatch of a drawing standard: what it looks like and how it is stored. */
+async function hatchPage(list, key) {
+  const file = (list.standards ?? []).find((f) => f.url.endsWith('hatches.ifcx'));
+  const document_ = file ? await load(API + file.url) : { data: [] };
+  const node = document_.data.find((n) => n.attributes?.['openaec::library::hatch']?.key === key);
+  if (!node) {
+    app.replaceChildren(el('h1', {}, 'Arcering niet gevonden'), el('p', {}, el('a', { href: '#/onderdelen' }, 'Bekijk alle onderdelen')));
+    return;
+  }
+  const hatch = node.attributes['openaec::library::hatch'];
+  const standard = document_.data.find((n) => n.attributes?.['openaec::hatchstandard']?.set === hatch.set)?.attributes['openaec::hatchstandard'];
+  const fill = hatch.fill ? `rgb(${hatch.fill.join(',')})` : '#FFFFFF';
+  app.replaceChildren(
+    el('a', { class: 'back', href: '#/onderdelen' }, 'Alle onderdelen'),
+    el('h1', {}, hatch.names.nl),
+    el('p', { class: 'intro' }, `Arcering volgens ${standard?.names.nl ?? hatch.set}, teken ${hatch.sign}. Op ware grootte voor een tekening op papier.`),
+    el('div', { class: 'bench' },
+      el('div', { class: 'hatch-view' }, swatch(hatch, { fill, label: `Arcering ${hatch.names.nl}`, width: 600, height: 340 })),
+      el('aside', {},
+        el('section', {}, el('h2', {}, 'Eigenschappen'), el('dl', {},
+          el('dt', {}, 'Standaard'), el('dd', {}, standard?.names.nl ?? hatch.set),
+          el('dt', {}, 'Teken'), el('dd', {}, String(hatch.sign)),
+          el('dt', {}, 'Tegel'), el('dd', {}, `${number(hatch.tile[0])} x ${number(hatch.tile[1])} mm`),
+          el('dt', {}, 'Hoek'), el('dd', {}, `${number(hatch.angle)}°`),
+          el('dt', {}, 'Schaal'), el('dd', {}, number(hatch.scale[0])),
+          ...(hatch.families ? [el('dt', {}, 'Lijnen'), el('dd', {}, hatch.families.map((f) => `${number(f.angle)}°, om de ${number(f.spacing, 3)} mm`).join('; '))] : []),
+          ...(hatch.fit ? [el('dt', {}, 'In een laag'), el('dd', {}, 'van vlak tot vlak')] : []))),
+        el('section', {}, el('h2', {}, 'Namen'), el('dl', {}, ...Object.entries(hatch.names).flatMap(([language, name]) => [el('dt', {}, language.toUpperCase()), el('dd', {}, name)]))),
+        el('section', {}, el('h2', {}, 'Downloaden'), el('p', {}, el('a', { href: API + file.url, download: 'hatches.ifcx' }, 'Alle arceringen als IFCX')),
+          el('p', { class: 'small' }, el('a', { href: 'standards/' }, 'Bekijk de hele tekenstandaard'))))),
+    el('section', { class: 'ifcx' }, el('h2', {}, 'IFCX'), el('p', { class: 'small' }, 'Zo staat deze arcering in de bibliotheek.'), el('pre', { class: 'code' }, JSON.stringify(node, null, 2))),
+  );
+  document.title = `${hatch.names.nl} | OpenAEC Library`;
+  app.focus();
+}
+
 async function route() {
   visit += 1;
   const mine = visit;
   const [, id, type] = window.location.hash.split('/');
   try {
     const list = await load(`${API}${COUNTRY.toLowerCase()}/index.json`);
-    if (id) await component(list, id, type, () => mine === visit);
-    else await overview(list);
+    if (id === 'arcering') await hatchPage(list, type);
+    else if (id === 'onderdelen') await overview(list, type);
+    else if (id) await component(list, id, type, () => mine === visit);
+    else await home(list);
   } catch (error) {
     console.error(error);
     app.replaceChildren(el('p', { class: 'notice problem' }, 'De bibliotheek kon niet worden geladen. Controleer je verbinding en laad de pagina opnieuw.'));
