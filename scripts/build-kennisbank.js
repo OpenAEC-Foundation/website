@@ -1141,6 +1141,8 @@ ${r.toc.map(t => `        <a href="#${t.id}">${esc(truncate(t.text, 60))}</a>`).
 
   <main id="main">
 
+  <!-- wiki-chrome:start --><!-- wiki-chrome:end -->
+
   <header class="product-head surface-spot">
     <div class="product-head-inner">
       <p class="pill-label"><a href="${kbIndex}" style="color: inherit; text-decoration: none;">${kbName}</a> · ${esc(isEn ? group.en : group.nl)}</p>
@@ -1160,6 +1162,8 @@ ${sourceBox}
       </article>
     </div>
   </div></section>
+
+  <!-- wiki-foot:start --><!-- wiki-foot:end -->
 
   </main>
 
@@ -1269,6 +1273,8 @@ ${lis}
 
   <main id="main">
 
+  <!-- wiki-chrome:start --><!-- wiki-chrome:end -->
+
   <header class="product-head surface-spot">
     <div class="product-head-inner">
       <p class="pill-label">${isEn ? 'Knowledge base · from bouw.wiki' : 'Kennisbank · uit bouw.wiki'}</p>
@@ -1339,8 +1345,23 @@ for (const t of Object.keys(EXCLUDE)) byTitle.delete(titleKey(t));
 
 const PRIVACY = [[/maarten@3bm\.co\.nl/g, 'info@open-aec.com']];
 function scrub(t) { for (const [a, b] of PRIVACY) t = t.replace(a, b); return t; }
+// De wiki-chrome (kruimelpad, zoekveld, categorieën, zie ook) en de link naar
+// wiki.css komen van scripts/build-wiki-index.js. Een nieuwe run neemt ze over
+// uit de bestaande pagina; draai build-wiki-index.js daarna om ze bij te werken.
+function keepWikiChrome(file, content) {
+  if (!fs.existsSync(file)) return content;
+  const old = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  for (const name of ['wiki-chrome', 'wiki-foot']) {
+    const re = new RegExp(`<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->`);
+    const m = old.match(re);
+    if (m) content = content.replace(re, () => m[0]);
+  }
+  const css = old.match(/<link rel="stylesheet" href="\/shared\/wiki\.css[^"]*">/);
+  if (css && !content.includes(css[0])) content = content.replace(/\n<\/head>/, `\n  ${css[0]}\n</head>`);
+  return content;
+}
 function writeIfChanged(file, content) {
-  content = scrub(content.replace(/\r\n/g, '\n'));
+  content = keepWikiChrome(file, scrub(content.replace(/\r\n/g, '\n')));
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === content) return false;
   fs.writeFileSync(file, content);
