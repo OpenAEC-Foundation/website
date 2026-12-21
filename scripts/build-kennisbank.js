@@ -30,6 +30,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { AUTHOR, SCANS, authorUrl } = require('./wiki-authors');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.resolve(process.argv[2] || 'C:/Users/rickd/Documents/GitHub/master-builder-library');
@@ -1107,6 +1108,25 @@ function articlePage(page, lang) {
     publisher: { '@type': 'Organization', name: 'OpenAEC Foundation', url: ORIGIN + '/' },
     sourceOrganization: { '@type': 'Organization', name: 'bouw.wiki', url: 'https://bouw.wiki/' },
   };
+  // Auteur (scripts/wiki-authors.js). Bij de gescande boekpagina's is de
+  // schrijver van het boek de auteur en staat Lara als degene die ze plaatste.
+  const isScan = group.id === SCANS.groupId;
+  const lara = AUTHOR[SCANS.addedBy];
+  const laraHref = authorUrl(lara.id, lang);
+  const laraPerson = { '@type': 'Person', name: lara.name, url: ORIGIN + laraHref };
+  if (isScan) {
+    article.author = { '@type': 'Person', name: SCANS.bookAuthor };
+    article.contributor = laraPerson;
+  } else {
+    article.author = laraPerson;
+  }
+  const laraLink = `<a href="${laraHref}"${isScan ? "" : ' rel="author"'}>${esc(lara.name)}</a>`;
+  const creditEn = isScan
+    ? `The pages are from the book by ${esc(SCANS.bookAuthor)} and were added to bouw.wiki by ${laraLink}.`
+    : `The text was written by ${laraLink}; the images come from bouw.wiki.`;
+  const creditNl = isScan
+    ? `De pagina's komen uit het boek van ${esc(SCANS.bookAuthor)} en zijn op bouw.wiki gezet door ${laraLink}.`
+    : `De tekst is geschreven door ${laraLink}; de afbeeldingen komen van bouw.wiki.`;
   if (isEn) article.translationOfWork = { '@id': `${nlUrl}#article` };
   const ld = [{
     '@context': 'https://schema.org',
@@ -1134,13 +1154,13 @@ ${r.toc.map(t => `        <a href="#${t.id}">${esc(truncate(t.text, 60))}</a>`).
   const sourceBox = isEn
     ? `        <aside class="kb-source" aria-label="Source">
           <h2>Source: bouw.wiki</h2>
-          <p>This article comes from <a href="${escAttr(sourceUrl)}" target="_blank" rel="noopener">${esc(page.title)}</a> on bouw.wiki (revision ${esc(rev)}), imported on ${dateEn(imported)} and translated into English. Text and images are those of the original authors on bouw.wiki.</p>
+          <p>This article comes from <a href="${escAttr(sourceUrl)}" target="_blank" rel="noopener">${esc(page.title)}</a> on bouw.wiki (revision ${esc(rev)}), imported on ${dateEn(imported)} and translated into English. ${creditEn}</p>
           ${otherLang}
           <p>Spotted a mistake? Let us know through <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> or on <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. <a href="/en/kennisbank/">All knowledge base articles</a>.</p>
         </aside>`
     : `        <aside class="kb-source" aria-label="Bron">
           <h2>Bron: bouw.wiki</h2>
-          <p>Dit artikel komt van <a href="${escAttr(sourceUrl)}" target="_blank" rel="noopener">${esc(page.title)}</a> op bouw.wiki (revisie ${esc(rev)}), geïmporteerd op ${dateNl(imported)}. Tekst en afbeeldingen zijn van de oorspronkelijke auteurs op bouw.wiki.</p>
+          <p>Dit artikel komt van <a href="${escAttr(sourceUrl)}" target="_blank" rel="noopener">${esc(page.title)}</a> op bouw.wiki (revisie ${esc(rev)}), geïmporteerd op ${dateNl(imported)}. ${creditNl}</p>
           ${otherLang}
           <p>Klopt er iets niet? Meld het via <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> of op <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. <a href="/kennisbank/">Alle artikelen in de kennisbank</a>.</p>
         </aside>`;

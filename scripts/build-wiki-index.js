@@ -25,6 +25,13 @@
  * "Nederlandse bouwkennis" (.nl-kennis) staat in de balk van elk artikel en op
  * de startpagina.
  *
+ * Auteurs (scripts/wiki-authors.js): elk artikel krijgt zijn auteur in de index
+ * ("author", of "bookAuthor" en "addedBy" bij gescande boekpagina's), als link
+ * direct onder de balk (.wiki-by) en in de voet. Het script schrijft ook de auteurspagina's
+ * wiki/auteurs/ en en/wiki/auteurs/ (overzicht en één pagina per auteur) en
+ * vult op de startpagina het blok wiki-authors. Auteurspagina's zijn zelf geen
+ * artikelen en staan niet in de index.
+ *
  * "Laatst bijgewerkt": de datum van de laatste commit van het bestand. Een
  * hash over de artikeltekst (zonder chrome, nav en schema) voorkomt dat een
  * nieuwe chrome-run alle datums naar vandaag zet: is de tekst gelijk aan de
@@ -44,9 +51,11 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
+const { AUTHORS, AUTHOR, SCANS, AUTHORS_HOME, authorUrl, creditFor } = require('./wiki-authors');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '20261221b';
+const VERSION = '20261221f';
+const ORIGIN = 'https://open-aec.com';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
 const FEEDBACK = 'https://open-feedback-studio.open-aec.com/';
 const CSS_LINK = `<link rel="stylesheet" href="/shared/wiki.css?v=${VERSION}">`;
@@ -228,6 +237,17 @@ const L = {
     factTime: 'Leestijd', factSubject: 'Onderwerp', factUpdated: 'Bijgewerkt',
     azCard: 'Wiki van A tot Z', azAll: (n) => `Alle ${n} artikelen van A tot Z`,
     didYouKnow: 'Wist je dat', prev: 'Vorige artikelen', next: 'Volgende artikelen',
+    by: 'Door', author: 'Auteur', authors: 'Auteurs', authorsTitle: 'Auteurs van de wiki', allAuthors: 'Alle auteurs',
+    authorsLead: 'Wie de artikelen in deze wiki schreef. Klik op een naam voor alle artikelen van die auteur.',
+    authorsBooks: (url) => `De <a href="${url}">boeken</a> in de kennisbank hebben hun eigen auteurs; die staan bij elk boek.`,
+    scanBy: (book, link) => `Boek: ${book} · op de wiki gezet door ${link}`,
+    scanPages: (n) => `${n} ${n === 1 ? 'boekpagina' : 'boekpagina\'s'}`,
+    scanTitle: (book) => `Op de wiki gezet: boekpagina's van ${book}`,
+    scanNote: (book) => `Gescande pagina's uit het boek Berekening van Constructies. De auteur van het boek is ${book}.`,
+    articlesBy: (name) => `Artikelen van ${name}`,
+    authorDesc: (name, role, n) => `${name}: ${role.charAt(0).toLowerCase() + role.slice(1)}. ${n} artikelen in de OpenAEC-wiki, per onderwerp.`,
+    authorsDesc: 'De auteurs van de OpenAEC-wiki en de artikelen die zij schreven over bouwen, constructief rekenen en tekenen.',
+    and: 'en',
     nlBadge: 'Nederlandse bouwkennis',
     nlNote: 'Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).',
   },
@@ -256,6 +276,17 @@ const L = {
     factTime: 'Reading time', factSubject: 'Subject', factUpdated: 'Updated',
     azCard: 'Wiki from A to Z', azAll: (n) => `All ${n} articles from A to Z`,
     didYouKnow: 'Did you know', prev: 'Previous articles', next: 'Next articles',
+    by: 'By', author: 'Author', authors: 'Authors', authorsTitle: 'Authors of the wiki', allAuthors: 'All authors',
+    authorsLead: 'Who wrote the articles in this wiki. Click a name for all articles by that author.',
+    authorsBooks: (url) => `The <a href="${url}">books</a> in the knowledge base have their own authors; they are named with each book.`,
+    scanBy: (book, link) => `Book: ${book} · added to the wiki by ${link}`,
+    scanPages: (n) => `${n} ${n === 1 ? 'book page' : 'book pages'}`,
+    scanTitle: (book) => `Added to the wiki: book pages by ${book}`,
+    scanNote: (book) => `Scanned pages from the book Berekening van Constructies (Calculation of Structures). The author of the book is ${book}.`,
+    articlesBy: (name) => `Articles by ${name}`,
+    authorDesc: (name, role, n) => `${name}: ${role.charAt(0).toLowerCase() + role.slice(1)}. ${n} articles in the OpenAEC wiki, by subject.`,
+    authorsDesc: 'The authors of the OpenAEC wiki and the articles they wrote on building, structural design and drawing.',
+    and: 'and',
     nlBadge: 'Dutch building knowledge',
     nlNote: 'This knowledge is based on Dutch building practice, regulations and standards (Bbl, NEN, Eurocodes with the Dutch national annex). It may not apply in other countries.',
   },
@@ -379,6 +410,8 @@ function categorize(a, nlPill) {
 // de zoekindex (gegevens uit data/boeken.json); het overzicht en de lezer
 // (kennisbank/boeken/lezen/) niet.
 const isBook = (f) => /(^|\/)kennisbank\/boeken\//.test(rel(f));
+// De auteurspagina's (wiki/auteurs/) schrijft dit script zelf; het zijn geen artikelen.
+const isAuthorPage = (f) => /(^|\/)wiki\/auteurs\//.test(rel(f));
 const BOOKS = readJson(path.join(ROOT, 'data', 'boeken.json'));
 function bookEntries(lang) {
   if (!BOOKS) return [];
@@ -401,9 +434,9 @@ function bookEntries(lang) {
     });
 }
 const nlFiles = [...walk(path.join(ROOT, 'wiki')), ...walk(path.join(ROOT, 'kennisbank'))]
-  .filter(f => !/^(wiki|kennisbank)\/index\.html$/.test(rel(f)) && !isBook(f));
+  .filter(f => !/^(wiki|kennisbank)\/index\.html$/.test(rel(f)) && !isBook(f) && !isAuthorPage(f));
 const enFiles = [...walk(path.join(ROOT, 'en', 'wiki')), ...walk(path.join(ROOT, 'en', 'kennisbank'))]
-  .filter(f => !/^en\/(wiki|kennisbank)\/index\.html$/.test(rel(f)) && !isBook(f));
+  .filter(f => !/^en\/(wiki|kennisbank)\/index\.html$/.test(rel(f)) && !isBook(f) && !isAuthorPage(f));
 
 const nl = nlFiles.map(f => readArticle(f, 'nl'));
 const en = enFiles.map(f => readArticle(f, 'en'));
@@ -417,6 +450,8 @@ for (const a of en) {
   a.twin = twin || null;
 }
 for (const a of nl) a.twin = en.find(e => e.source === a.source && e.slug === a.slug) || null;
+// Auteur per artikel: { author } of { bookAuthor, addedBy } (gescande boekpagina's).
+for (const a of [...nl, ...en]) a.credit = creditFor(a.source, a.groupNl);
 
 // Engelse index: Nederlandse artikelen zonder vertaling doen mee, gemarkeerd als Nederlands.
 const enIndexArticles = [...en, ...nl.filter(a => !a.twin && a.source === 'wiki').map(a => ({ ...a, nlOnly: true }))];
@@ -448,6 +483,7 @@ function buildIndex(list, lang, outFile) {
       headings: a.headings.slice(0, HEADINGS_MAX), updated: a.updated, words: a.words,
       source: a.source, hash: a.hash,
     };
+    Object.assign(o, a.credit);
     if (a.nlOnly) o.lang = 'nl';
     return o;
   });
@@ -457,6 +493,8 @@ function buildIndex(list, lang, outFile) {
     count: articles.length,
     books: books.length,
     categories: PORTALS.map(p => ({ id: p.id, name: lang === 'en' ? p.en : p.nl, count: list.filter(a => a.portal === p.id).length })).filter(c => c.count),
+    authors: AUTHORS.map(p => ({ id: p.id, name: p.name, role: p[lang].role, url: authorUrl(p.id, lang),
+      count: list.filter(a => a.credit.author === p.id).length, added: list.filter(a => a.credit.addedBy === p.id).length })),
     featured: FEATURED.map(k => { const a = list.find(x => `${x.source}/${x.slug}` === k && !x.nlOnly); return a ? a.url : null; }).filter(Boolean),
     articles: articles.concat(books),
   };
@@ -494,7 +532,19 @@ function fmtShort(iso, lang) {
 }
 function subId(name) { return 'sub-' + sortKey(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
-function barHtml(lang, crumbs, indent = '  ', badge = true) {
+function authorLink(id, lang, rel) {
+  return `<a href="${authorUrl(id, lang)}"${rel ? ' rel="author"' : ''}>${esc(AUTHOR[id].name)}</a>`;
+}
+// "Door <naam>" of, bij een gescande boekpagina, "Boek: … · op de wiki gezet door <naam>".
+function creditHtml(credit, lang, label) {
+  const t = L[lang];
+  if (credit && credit.author) return `${label} ${authorLink(credit.author, lang, true)}`;
+  if (credit && credit.addedBy) return t.scanBy(esc(credit.bookAuthor), authorLink(credit.addedBy, lang, false));
+  return '';
+}
+
+function barHtml(lang, crumbs, indent = '  ', badge = true, credit = null) {
+  const by = creditHtml(credit, lang, L[lang].by);
   const t = L[lang];
   const items = crumbs.map((c, i) => i === crumbs.length - 1
     ? `<li aria-current="page">${esc(c.name)}</li>`
@@ -509,7 +559,8 @@ ${indent}      <label class="wiki-sr" for="wiki-q">${t.search}</label>
 ${indent}      <input id="wiki-q" class="wiki-q" name="q" type="search" placeholder="${t.searchPh}" autocomplete="off" spellcheck="false">
 ${indent}    </form>
 ${indent}  </div>
-${indent}</div>
+${indent}</div>${by ? `
+${indent}<div class="wiki-by"><span>${by}</span></div>` : ''}
 ${indent}<script src="/shared/wiki.js?v=${VERSION}" defer></script>
 ${indent}<!-- wiki-chrome:end -->`;
 }
@@ -534,6 +585,8 @@ function footHtml(a, lang, list) {
     `<p class="wiki-foot-cats"><span>${t.cats}:</span> ${cats.join(' ')}</p>`,
     `<p>${t.updated} <time datetime="${a.updated}">${fmtDate(a.updated, lang)}</time></p>`,
   ];
+  const by = creditHtml(a.credit, lang, t.author + ':');
+  if (by) rows.splice(1, 0, `<p class="wiki-foot-author">${by}</p>`);
   if (a.source === 'kennisbank' && a.basedOn) rows.push(`<p>${t.source}: ${t.sourceText(esc(a.basedOn))}</p>`);
   rows.push(`<p class="wiki-foot-actions"><a href="${REPO_BLOB}${a.rel}" target="_blank" rel="noopener">${t.edit}</a> <a href="${FEEDBACK}">${t.feedback}</a></p>`);
   const rel = relatedFor(a, list);
@@ -584,7 +637,7 @@ function chromeFor(list, lang) {
       { name: a.category, url: `${t.home}#cat-${a.portal}` },
       { name: a.title },
     ];
-    applyChrome(a.file, barHtml(lang, crumbs), footHtml(a, lang, list), a.crlf);
+    applyChrome(a.file, barHtml(lang, crumbs, '  ', true, a.credit), footHtml(a, lang, list), a.crlf);
   }
 }
 chromeFor(nl, 'nl');
@@ -774,6 +827,21 @@ ${keys.map(k => `        <div class="wiki-az-group"><h3 id="${id(k)}">${k}</h3><
     </section>`;
 }
 
+// Aantallen per auteur: geschreven artikelen en op de wiki gezette boekpagina's.
+function authorCounts(id, list) {
+  return { written: list.filter(a => a.credit.author === id), added: list.filter(a => a.credit.addedBy === id) };
+}
+function countText(c, lang) {
+  const t = L[lang];
+  return [c.written.length ? t.articles(c.written.length) : '', c.added.length ? t.scanPages(c.added.length) : ''].filter(Boolean).join(` ${t.and} `);
+}
+// Eén regel op de startpagina, in "Hoe werkt deze wiki".
+function authorsLineHtml(list, lang) {
+  const t = L[lang];
+  const items = AUTHORS.map(p => `${authorLink(p.id, lang)} (${countText(authorCounts(p.id, list), lang)})`);
+  return `${t.authors}: ${items.join(', ')}. <a href="${AUTHORS_HOME[lang]}">${t.allAuthors}</a>`;
+}
+
 function buildHome(file, list, data, lang) {
   if (!fs.existsSync(file)) { console.warn(`  ! ${rel(file)} ontbreekt, startpagina overgeslagen`); return; }
   const t = L[lang];
@@ -787,6 +855,7 @@ function buildHome(file, list, data, lang) {
     'wiki-recent': `\n      ${recentHtml(list, lang)}\n      `,
     'wiki-portals': `\n        ${portalsHtml(list, lang)}\n        `,
     'wiki-az': `\n    ${azHtml(list, lang)}\n    `,
+    'wiki-authors': authorsLineHtml(list, lang),
   };
   for (const [name, content] of Object.entries(parts)) {
     if (!block(name).test(html)) throw new Error(`blok ${name} ontbreekt in ${rel(file)}`);
@@ -799,6 +868,187 @@ buildHome(path.join(ROOT, 'wiki', 'index.html'), nl, nlData, 'nl');
 buildHome(path.join(ROOT, 'en', 'wiki', 'index.html'), enIndexArticles, enData, 'en');
 
 // ---------------------------------------------------------------------------
+// Auteurspagina's: wiki/auteurs/ (overzicht) en wiki/auteurs/<id>/, plus Engels.
+// Kop, navigatie en voettekst komen van de wiki-startpagina van die taal.
+
+function pageShell(lang) {
+  const home = fs.readFileSync(path.join(ROOT, lang === 'en' ? 'en/wiki/index.html' : 'wiki/index.html'), 'utf8').replace(/\r\n/g, '\n');
+  const pick = (re, what) => { const m = home.match(re); if (!m) throw new Error(`wiki-startpagina (${lang}): ${what} niet gevonden`); return m[0]; };
+  return {
+    style: pick(/<link rel="stylesheet" href="\/shared\/style\.css[^"]*">/, 'style.css'),
+    nav: pick(/<div id="shared-nav"><!-- nav:start -->[\s\S]*?<!-- nav:end --><\/div>\n<script src="\/shared\/nav\.js[^"]*"><\/script>\n<script src="\/shared\/feedback\.js[^"]*" defer><\/script>/, 'navigatie'),
+    footer: pick(/<div id="shared-footer"><!-- footer:start -->[\s\S]*?<!-- footer:end --><\/div>/, 'footer'),
+    i18n: pick(/<script src="\/shared\/i18n\.js[^"]*"><\/script>/, 'i18n.js'),
+  };
+}
+
+function authorShell(lang, o) {
+  // o: path ('' of '<id>/'), title, description, crumbs, head (html in de kop), body, ld
+  const s = pageShell(lang);
+  const t = L[lang];
+  const nlUrl = `${ORIGIN}${AUTHORS_HOME.nl}${o.path}`;
+  const enUrl = `${ORIGIN}${AUTHORS_HOME.en}${o.path}`;
+  const canonical = lang === 'en' ? enUrl : nlUrl;
+  const nav = s.nav
+    .replace('href="/wiki/" hreflang="nl"', `href="${AUTHORS_HOME.nl}${o.path}" hreflang="nl"`)
+    .replace('href="/en/wiki/" hreflang="en"', `href="${AUTHORS_HOME.en}${o.path}" hreflang="en"`);
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': o.ld(canonical) }, null, 2).replace(/</g, '\\u003c').replace(/^/gm, '  ');
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(o.title)}</title>
+  <meta name="description" content="${esc(o.description)}">
+  <!-- generated by scripts/build-wiki-index.js -->
+  <link rel="canonical" href="${canonical}">
+  <link rel="alternate" hreflang="nl" href="${nlUrl}">
+  <link rel="alternate" hreflang="en" href="${enUrl}">
+  <link rel="alternate" hreflang="x-default" href="${enUrl}">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="${o.ogType}">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="${esc(o.title)}">
+  <meta property="og:description" content="${esc(o.description)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'nl_NL'}">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${esc(o.title)}">
+  <meta name="twitter:description" content="${esc(o.description)}">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  ${s.style}
+  ${CSS_LINK}
+  <script type="application/ld+json">
+${ld}
+  </script>
+</head>
+<body>
+    ${nav}
+
+  <main id="main">
+
+  ${barHtml(lang, o.crumbs, '  ', false)}
+
+${o.body}
+
+  </main>
+
+  ${s.footer}
+  ${s.i18n}
+</body>
+</html>
+`;
+}
+
+function ldCrumbs(lang, canonical, extra) {
+  const t = L[lang];
+  const items = [
+    { name: 'Home', url: ORIGIN + (lang === 'en' ? '/en/' : '/') },
+    { name: t.wiki, url: ORIGIN + t.home },
+    { name: t.authors, url: ORIGIN + AUTHORS_HOME[lang] },
+    ...extra,
+  ];
+  return { '@type': 'BreadcrumbList', '@id': `${canonical}#breadcrumb`,
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.url })) };
+}
+
+function authorPage(p, list, lang) {
+  const t = L[lang];
+  const x = p[lang];
+  const c = authorCounts(p.id, list);
+  const more = x.more ? ` <a href="${x.more.url}">${esc(x.more.text)}</a>.` : '';
+  const scans = c.added.slice().sort((a, b) => collator.compare(a.title, b.title));
+  const scanHtml = scans.length ? `
+    <h2 class="wiki-sec-title wiki-author-h">${esc(t.scanTitle(SCANS.bookAuthor))}</h2>
+    <section class="wiki-portal wiki-author-scans">
+      <p class="wiki-portal-desc">${esc(t.scanNote(SCANS.bookAuthor))}</p>
+      <div class="wiki-portal-group"><ul>${scans.map(a => `<li><a href="${a.url}">${esc(a.title)}</a></li>`).join('')}</ul></div>
+    </section>` : '';
+  const body = `  <header class="product-head surface-spot wiki-home-head wiki-author-head">
+    <div class="product-head-inner">
+      <p class="pill-label">${t.wiki} · ${t.author}</p>
+      <h1>${esc(p.name)}</h1>
+      <p class="lead">${esc(x.role)}.${more}</p>
+      <p class="wiki-stats"><strong>${c.written.length}</strong> ${t.articles(c.written.length).replace(/^\d+ /, '')}${c.added.length ? ` · ${t.scanPages(c.added.length)}` : ''}</p>
+    </div>
+  </header>
+
+  <section class="section wiki-home"><div class="container">
+    ${portalsHtml(c.written, lang).replace(/<h2 class="wiki-sec-title" id="wiki-portals-h">[^<]*<\/h2>/, `<h2 class="wiki-sec-title" id="wiki-portals-h">${esc(t.articlesBy(p.name))} <small>${t.articles(c.written.length)}</small></h2>`)}${scanHtml}
+    <p class="wiki-author-back"><a href="${AUTHORS_HOME[lang]}">${t.allAuthors}</a> · <a href="${t.home}">${t.wiki}</a></p>
+  </div></section>`;
+  return authorShell(lang, {
+    path: `${p.id}/`,
+    title: `${p.name} — ${t.author} — OpenAEC Wiki`,
+    description: t.authorDesc(p.name, x.role, c.written.length),
+    ogType: 'profile',
+    crumbs: [{ name: t.wiki, url: t.home }, { name: t.authors, url: AUTHORS_HOME[lang] }, { name: p.name }],
+    body,
+    ld: (canonical) => [
+      { '@type': 'ProfilePage', '@id': `${canonical}#webpage`, url: canonical, inLanguage: lang, name: p.name,
+        isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${canonical}#breadcrumb` },
+        mainEntity: { '@type': 'Person', '@id': `${canonical}#person`, name: p.name, url: canonical, description: x.role } },
+      ldCrumbs(lang, canonical, [{ name: p.name, url: canonical }]),
+    ],
+  });
+}
+
+function authorsPage(list, lang) {
+  const t = L[lang];
+  const cards = AUTHORS.map(p => {
+    const c = authorCounts(p.id, list);
+    return `      <li><a class="wiki-author-card" href="${authorUrl(p.id, lang)}"><strong>${esc(p.name)}</strong><span class="wiki-tile-desc">${esc(p[lang].role)}</span><span class="wiki-tile-count">${countText(c, lang)}</span></a></li>`;
+  }).join('\n');
+  const body = `  <header class="product-head surface-spot wiki-home-head wiki-author-head">
+    <div class="product-head-inner">
+      <p class="pill-label">${t.wiki}</p>
+      <h1>${t.authorsTitle}</h1>
+      <p class="lead">${t.authorsLead}</p>
+    </div>
+  </header>
+
+  <section class="section wiki-home"><div class="container">
+    <ul class="wiki-author-list">
+${cards}
+    </ul>
+    <p class="wiki-author-back">${t.authorsBooks(t.booksHome)}</p>
+  </div></section>`;
+  return authorShell(lang, {
+    path: '',
+    title: `${t.authorsTitle} — OpenAEC`,
+    description: t.authorsDesc,
+    ogType: 'website',
+    crumbs: [{ name: t.wiki, url: t.home }, { name: t.authors }],
+    body,
+    ld: (canonical) => [
+      { '@type': 'CollectionPage', '@id': `${canonical}#webpage`, url: canonical, inLanguage: lang, name: t.authorsTitle,
+        isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${canonical}#breadcrumb` } },
+      ldCrumbs(lang, canonical, []),
+    ],
+  });
+}
+
+for (const [lang, list] of [['nl', nl], ['en', enIndexArticles]]) {
+  const dir = path.join(ROOT, ...(lang === 'en' ? ['en'] : []), 'wiki', 'auteurs');
+  const keepCrlf = (f) => fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes('\r\n');
+  let f = path.join(dir, 'index.html');
+  writeIfChanged(f, authorsPage(list, lang), keepCrlf(f));
+  for (const p of AUTHORS) {
+    f = path.join(dir, p.id, 'index.html');
+    writeIfChanged(f, authorPage(p, list, lang), keepCrlf(f));
+  }
+}
+
+// ---------------------------------------------------------------------------
 
 const size = (f) => (fs.statSync(f).size / 1024).toFixed(1) + ' KB';
 console.log('Wiki-index gebouwd');
@@ -808,4 +1058,5 @@ console.log(`  Boeken in de zoekindex: ${nlData.books} (NL), ${enData.books} (EN
 console.log('  Onderwerpen: ' + nlData.categories.map(c => `${c.name} (${c.count})`).join(', '));
 const other = nl.filter(a => a.portal === 'overig');
 if (other.length) console.log('  Zonder onderwerp (Overig): ' + other.map(a => a.rel).join(', '));
+console.log('  Auteurs: ' + AUTHORS.map(p => `${p.name} (${countText(authorCounts(p.id, nl), 'nl')})`).join(', '));
 console.log(`  Bestanden geschreven of bijgewerkt: ${written}`);

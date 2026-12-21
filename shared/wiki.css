@@ -42,6 +42,12 @@
 .wiki-crumbs li:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .wiki-crumbs a { color: var(--warm-gold); text-decoration: none; }
 .wiki-crumbs a:hover { text-decoration: underline; }
+/* Auteur, direct onder de balk: "Door <naam>". Donker, zodat de regel bij de kop van het artikel hoort. */
+.wiki-by { margin: 0; max-width: none; padding: 7px 0 0; background: var(--night-build); color: rgba(237,235,232,0.75); font-size: 0.85rem; line-height: 1.5; }
+.wiki-by span { display: block; box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 0 var(--sp-6); }
+.wiki-by a { color: var(--warm-gold); text-decoration: none; font-weight: 500; }
+.wiki-by a:hover { text-decoration: underline; }
+.wiki-by a:focus-visible { outline: 2px solid var(--warm-gold); outline-offset: 2px; }
 .wiki-crumbs a:focus-visible, .wiki-bar .wiki-q:focus-visible { outline: 2px solid var(--warm-gold); outline-offset: 2px; }
 
 /* --- Zoekveld (balk en startpagina) -------------------------------------- */
@@ -352,6 +358,27 @@
 .wiki-how { margin: 0 0 var(--sp-3); padding-left: 1.1rem; }
 .wiki-how li { margin: 0 0 var(--sp-2); }
 .wiki-how li::marker { color: var(--amber); }
+.wiki-how-authors { margin: 0 0 var(--sp-3) !important; }
+
+/* --- Auteurspagina's (/wiki/auteurs/) ------------------------------------ */
+
+.wiki-author-head .wiki-stats { margin-bottom: 0; }
+.wiki-author-head .lead a { color: var(--warm-gold); }
+.wiki-sec-title small { font-family: var(--font-code); font-size: 0.72rem; font-weight: 500; color: var(--wk-ink); white-space: nowrap; margin-left: var(--sp-2); }
+.wiki-author-h { margin-top: var(--sp-10); }
+.wiki-author-scans .wiki-portal-desc { margin-bottom: var(--sp-3); }
+.wiki-author-back { margin: var(--sp-8) 0 0; font-size: 0.9rem; color: var(--text-on-light); }
+.wiki-author-back a { color: var(--wk-ink); font-weight: 600; }
+.wiki-author-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
+.wiki-author-card {
+  display: flex; flex-direction: column; gap: 6px; height: 100%; padding: var(--sp-5);
+  background: #FFFFFF; border: 1px solid var(--wk-line); border-top: 3px solid var(--amber); border-radius: var(--radius-lg);
+  text-decoration: none; color: var(--text-on-light);
+}
+.wiki-author-card strong { font-family: var(--font-heading); font-size: 1.25rem; color: var(--deep-forge); }
+.wiki-author-card:hover { box-shadow: var(--shadow-md); }
+.wiki-author-card:hover strong { color: var(--wk-ink); }
+.wiki-author-card:focus-visible, .wiki-author-back a:focus-visible, .wiki-author-head a:focus-visible { outline: 3px solid var(--warm-gold); outline-offset: 2px; }
 .wiki-how-actions .btn { font-size: 0.85rem; padding: 8px 14px; }
 .wiki-side-box .btn { color: var(--deep-forge); }
 
@@ -399,6 +426,8 @@
   .wiki-recent-row { grid-auto-columns: 78%; }
   .wiki-sec-head h2, .wiki-sec-title { font-size: 1.3rem; }
   .wiki-bar .nl-kennis { margin-left: 0; }
+  .wiki-by span { padding: 0 var(--sp-4); }
+  .wiki-author-list { grid-template-columns: minmax(0, 1fr); }
   .wiki-search { flex: 1 1 0; min-width: 0; }
   .wiki-az-cols { columns: 1; }
 }
