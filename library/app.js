@@ -16,8 +16,9 @@ const COUNTRY = 'NL';
 // Kinds in the order of the overview.
 const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
-const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall']] };
-const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.ifcTypes.includes(code))?.[0];
+const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember']] };
+// The first class is that of the whole; the others are of its parts.
+const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.ifcTypes[0] === code)?.[0];
 // Parts of details that belong with the frames.
 const FRAME_PARTS = /\/(kozijnhout|isolatieglas)$/;
 const ORDER = Object.keys(CATEGORIES);
@@ -134,7 +135,7 @@ async function home(list) {
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('walls', 'Wanden', 'Wanden van één laag, met dikte en materiaal per type.'),
-      kind('windows', 'Kozijnen & vliesgevels', 'Ingedeeld in deuren, kozijnen en vliesgevels; nu met een vast kozijn.'),
+      kind('windows', 'Kozijnen & vliesgevels', 'Deuren, kozijnen en vliesgevels met hun profielen, ook van Schüco en Reynaers.'),
       kind('parts', 'Detailonderdelen', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
       kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
@@ -342,7 +343,7 @@ async function component(list, id, typeId, current) {
   };
 
   // The section box: what stays of the model along each direction, in percent.
-  const standing = upright || ['columns', 'windows'].includes(item.category);
+  const standing = upright || (['columns', 'windows'].includes(item.category) && item.ifcTypes[0] !== 'IfcMember');
   const sides = standing ? ['Breedte', 'Diepte', 'Hoogte'] : ['Lengte', 'Breedte', 'Hoogte'];
   const cutBy = item.category === 'connections' ? [1, 0, 50] : standing ? [2, 1, 60] : [0, 1, 60];
   const box = sides.map(() => [0, 100]);
@@ -374,7 +375,7 @@ async function component(list, id, typeId, current) {
       el('button', { type: 'button', 'aria-label': 'Uitzoomen', onclick: () => space?.zoomBy(1 / 1.4) }, '−'),
       el('button', { type: 'button', 'aria-label': 'Hele model tonen', onclick: () => space?.reset() }, 'Alles')));
   // Beside the model one drawing: the section that belongs to its kind, or a view of the model.
-  const SECTION = { windows: 'Aanzicht', connections: 'Detail' };
+  const SECTION = { windows: item.ifcTypes[0] === 'IfcMember' ? 'Doorsnede' : 'Aanzicht', connections: 'Detail' };
   let view = 'section';
   let shownNow = null;
   const paper = el('div', { class: 'paper' });

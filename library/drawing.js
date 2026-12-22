@@ -1,7 +1,7 @@
 // 2D drawing as SVG: the shape, centre lines for a profile, and the overall sizes.
-import { flatten, lineworkOf } from './core/geometry.js';
+import { flatten } from './core/geometry.js';
 import { familiesFor, linesOver } from './core/hatch.js';
-import { viewOf } from './core/views.js';
+import { drawingOf, viewOf } from './core/views.js';
 import { locale } from './i18n.js';
 
 // Sections are drawn for a scale of 1:10; a hatch is given in millimetres on paper.
@@ -79,10 +79,10 @@ function shortened(lines) {
 /** A drawing of a component: its own section, or with `view` one of the views of its model. */
 export function drawing({ solids, profiles = [] }, { view, dimensions = true, label = '', fill, axes = true, style = {} } = {}) {
   const seen = view ? viewOf(solids, view) : null;
-  const { lines, hidden = 0, i: along, at } = seen ?? shortened(lineworkOf(solids, profiles));
+  const { lines, hidden = 0, i: along, at } = seen ?? shortened(drawingOf(solids, profiles));
   const all = bounds(lines);
   // Sizes go on the side view of an embedded part, or on the front view of a frame.
-  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation' && !l.open);
+  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'front') ? lines.filter((l) => l.view === 'front') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation' && !l.open);
   const main = bounds(front.length ? front : lines);
   const scale = Math.max(all.x1 - all.x0, all.y1 - all.y0);
   const profile = !seen && profiles.length > 0 && !solids.length;
@@ -123,7 +123,7 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
   // The hatch of a region: the lines of its standard, clipped to the region.
   for (const group of groups.values()) {
     const { open, layer } = group[0];
-    const hatch = group[0].hatch ?? (layer === 'section' ? style.hatch : undefined);
+    const hatch = group[0].hatch === null ? undefined : group[0].hatch ?? (layer === 'section' ? style.hatch : undefined);
     if (!hatch || open || style.solid || group[0].solid) continue;
     clips += 1;
     const clip = make('clipPath', { id: `hatch-${clips}` });

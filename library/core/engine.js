@@ -194,6 +194,35 @@ export const NODE_TYPES = {
       return { solids: [{ kind: 'extrusion', id, material, x0, length: k, outline: corners, embedded: true, hexagon: sw, ...part(ifc) }] };
     },
   },
+  // A profile of a frame or curtain wall, along x or up along z, from `from` to `to`.
+  // The grid line of the profile lies at `at`, its outline to the side `side` of it.
+  // A mitre moves each corner of an end by its distance from the grid line: 1 or -1
+  // for 45 degrees; with `fold` both halves do so alike, as a mullion between two
+  // mitred corners. `count` repeats it sideways, `runs` in its own direction.
+  'strut@1': {
+    inputs: { section: 'loops', axis: 'text', side: 'number', at: 'number', from: 'number', to: 'number', material: 'text' },
+    optional: { mitreFrom: 'number', mitreTo: 'number', count: 'number', step: 'number', runs: 'number', runStep: 'number', fold: 'flag' },
+    run: ({ section, axis, side, at, from, to, material, mitreFrom = 0, mitreTo = 0, count = 1, step = 0, runs = 1, runStep = 0, fold = false }, id) => {
+      if (section.length !== 1 || !['x', 'z'].includes(axis) || Math.abs(side) !== 1) throw new Error(`Node "${id}": needs one outline, an axis x or z and a side 1 or -1`);
+      if (![count, runs].every((n) => Number.isInteger(n) && n >= 0)) throw new Error(`Node "${id}": count and runs must be whole numbers`);
+      const outline = section[0].map(([u, v]) => [u, v, 0]);
+      const end = (place, mitre) => outline.map(([u]) => place + mitre * (fold ? Math.abs(u) : u));
+      return { solids: Array.from({ length: count * runs }, (_, k) => {
+        const [i, j] = [k % count, Math.floor(k / count)];
+        const ends = [end(from + j * runStep, mitreFrom), end(to + j * runStep, mitreTo)];
+        if (ends[0].some((v, c) => v >= ends[1][c])) throw new Error(`Node "${id}": no room left for this part`);
+        return { kind: 'strut', id: count * runs > 1 ? `${id}-${k + 1}` : id, material, outline, axis, side, at: at + i * step, ends, part: { ifc: 'IfcMember' } };
+      }) };
+    },
+  },
+  // Panes in a grid, `columns` wide and `rows` high; `sight` is how far a frame covers their edges.
+  'panes@1': {
+    inputs: { x0: 'number', x1: 'number', y0: 'number', y1: 'number', z0: 'number', z1: 'number', columns: 'number', stepX: 'number', rows: 'number', stepZ: 'number', sight: 'number', material: 'text' },
+    run: ({ columns, stepX, rows, stepZ, sight, ...pane }, id) => ({ solids: Array.from({ length: columns * rows }, (_, k) => {
+      const [dx, dz] = [(k % columns) * stepX, Math.floor(k / columns) * stepZ];
+      return { ...box({ ...pane, x0: pane.x0 + dx, x1: pane.x1 + dx, z0: pane.z0 + dz, z1: pane.z1 + dz }, `${id}-${k + 1}`), sight, part: { ifc: 'IfcPlate' } };
+    }) }),
+  },
   'divide@1': {
     inputs: { from: 'number', to: 'number', count: 'number', divider: 'number' },
     run: ({ from, to, count, divider }, id) => {
