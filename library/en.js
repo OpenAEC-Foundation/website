@@ -1,7 +1,7 @@
 // The English of every text on the pages, by its Dutch. "{}" stands for a part that changes.
 export const EN = {
   // Shared
-  Proefversie: 'Trial version', '· Proefversie': '· Trial version', 'Bibliotheek laden…': 'Loading the library…', 'Laden…': 'Loading…', 'Naar de bibliotheek': 'To the library',
+  Proefversie: 'Trial version', '· Proefversie': '· Trial version', 'Bibliotheek laden…': 'Loading the library…', 'Laden…': 'Loading…', 'Naar de bibliotheek': 'To the library', 'Sterkte, warmtegeleiding en Rd per plaat': 'Strength, conductivity and Rd per board',
   Materialen: 'Materials', Tekenstandaarden: 'Drawing standards', 'IFCCAD-viewer': 'IFCCAD viewer', Bronnen: 'Sources', Alles: 'All', Naam: 'Name', Soort: 'Kind', Maat: 'Size', 'Fabrikant / leverancier': 'Manufacturer / supplier', 'Fabrikanten / leveranciers': 'Manufacturers / suppliers',
   Generiek: 'Generic', generiek: 'generic', Voorbeeld: 'Example', Downloaden: 'Download', 'Download als IFCX': 'Download as IFCX', Eigenschappen: 'Properties', Bestanden: 'Files',
   ', geraadpleegd op {}': ', consulted on {}', 'De teksten kunnen niet geladen worden ({}).': 'The texts could not be loaded ({}).', 'niet in de bibliotheek': 'not in the library',

@@ -1,0 +1,397 @@
+{
+ "header": {
+  "id": "urn:openaec:library:schema:materials:0.1.0",
+  "ifcxVersion": "ifcx_alpha",
+  "dataVersion": "0.1.0",
+  "author": "OpenAEC Foundation",
+  "timestamp": "2026-12-22T00:00:00Z"
+ },
+ "imports": [],
+ "schemas": {
+  "openaec::material::quantity": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "id": {
+       "dataType": "String"
+      },
+      "unit": {
+       "dataType": "String"
+      }
+     }
+    }
+   }
+  },
+  "openaec::material::grade": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "id": {
+       "dataType": "String"
+      },
+      "kind": {
+       "dataType": "String"
+      },
+      "name": {
+       "dataType": "String"
+      },
+      "names": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "language": {
+            "dataType": "String"
+           },
+           "text": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       }
+      },
+      "standard": {
+       "dataType": "String"
+      },
+      "period": {
+       "dataType": "String"
+      },
+      "years": {
+       "dataType": "String",
+       "optional": true
+      },
+      "values": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "quantity": {
+            "dataType": "String"
+           },
+           "value": {
+            "dataType": "Real"
+           },
+           "unit": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       }
+      },
+      "source": {
+       "dataType": "String"
+      },
+      "url": {
+       "dataType": "String",
+       "optional": true
+      },
+      "notes": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "language": {
+            "dataType": "String"
+           },
+           "text": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       },
+       "optional": true
+      },
+      "check": {
+       "dataType": "Boolean",
+       "optional": true
+      },
+      "material": {
+       "dataType": "String",
+       "optional": true
+      }
+     }
+    }
+   }
+  },
+  "openaec::material::physical": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "id": {
+       "dataType": "String"
+      },
+      "names": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "language": {
+            "dataType": "String"
+           },
+           "text": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       }
+      },
+      "group": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "language": {
+            "dataType": "String"
+           },
+           "text": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       }
+      },
+      "maker": {
+       "dataType": "String",
+       "optional": true
+      },
+      "conductivity": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "conductivityWet": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "resistance": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "mu": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "sd": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "density": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "expansion": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "source": {
+       "dataType": "String"
+      }
+     }
+    }
+   }
+  },
+  "openaec::material::product": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "id": {
+       "dataType": "String"
+      },
+      "maker": {
+       "dataType": "String"
+      },
+      "name": {
+       "dataType": "String"
+      },
+      "kinds": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "language": {
+            "dataType": "String"
+           },
+           "text": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       }
+      },
+      "material": {
+       "dataType": "String"
+      },
+      "conductivity": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "range": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Real"
+        }
+       },
+       "optional": true
+      },
+      "boards": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "thickness": {
+            "dataType": "Real"
+           },
+           "resistance": {
+            "dataType": "Real"
+           }
+          }
+         }
+        }
+       }
+      },
+      "density": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "reactionToFire": {
+       "dataType": "String",
+       "optional": true
+      },
+      "strength": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "market": {
+       "dataType": "String",
+       "optional": true
+      },
+      "url": {
+       "dataType": "String"
+      },
+      "edition": {
+       "dataType": "String",
+       "optional": true
+      },
+      "read": {
+       "dataType": "String"
+      }
+     }
+    }
+   }
+  },
+  "openaec::window::value": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "kind": {
+       "dataType": "String"
+      },
+      "id": {
+       "dataType": "String"
+      },
+      "names": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "language": {
+            "dataType": "String"
+           },
+           "text": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       }
+      },
+      "descriptions": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "language": {
+            "dataType": "String"
+           },
+           "text": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       },
+       "optional": true
+      },
+      "group": {
+       "dataType": "String",
+       "optional": true
+      },
+      "U": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "panes": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "psi": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "leak": {
+       "dataType": "Object",
+       "objectRestrictions": {
+        "values": {
+         "rate": {
+          "dataType": "Real"
+         },
+         "pressure": {
+          "dataType": "Real"
+         }
+        }
+       },
+       "optional": true
+      },
+      "assumed": {
+       "dataType": "Boolean",
+       "optional": true
+      },
+      "source": {
+       "dataType": "String"
+      }
+     }
+    }
+   }
+  }
+ },
+ "data": []
+}
