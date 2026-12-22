@@ -45,7 +45,7 @@ const svg = (tag, attributes = {}, ...children) => {
 
 const cache = new Map();
 const load = (url) => {
-  if (!cache.has(url)) cache.set(url, fetch(API + url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); }));
+  if (!cache.has(url)) cache.set(url, fetch(API + url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); }));
   return cache.get(url);
 };
 
