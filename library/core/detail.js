@@ -1,0 +1,206 @@
+// A building detail: a list of library components with their place. This module
+// puts them together and works out build-ups, heat loss and fire data. Pure and
+// dependency-free apart from its neighbours, so the checks and the page share it.
+import { resolve } from './engine.js';
+import { flatten } from './geometry.js';
+import { inside, solve } from './heat.js';
+
+const FULL = 'openaec::detail';
+export const familyPath = (typePath) => typePath.split('/types/')[0];
+const textOf = (list, language) => list?.find((n) => n.language === language)?.text;
+
+export function readDetail(document) {
+  const root = document.data.find((n) => n.attributes?.[FULL]);
+  if (!root) throw new Error('This document holds no detail');
+  const a = root.attributes;
+  const byPath = new Map(document.data.map((n) => [n.path, n]));
+  return {
+    path: root.path,
+    documentId: document.header.id,
+    date: document.header.timestamp.slice(0, 10),
+    label: a['openaec::label'],
+    names: a['openaec::library::names'],
+    descriptions: a['openaec::library::descriptions'],
+    provenance: a['openaec::library::provenance'],
+    ...a[FULL],
+    components: Object.entries(root.children ?? {}).map(([id, path]) => {
+      const component = byPath.get(path)?.attributes?.['openaec::detail::component'];
+      if (!component) throw new Error(`${path}: is not a component of the library`);
+      return { id, path, position: [0, 0], rotation: 0, mirror: false, ...component, values: Object.fromEntries((component.values ?? []).map((v) => [v.parameter, v.number ?? v.text ?? v.boolean])) };
+    }),
+  };
+}
+
+/** A loop turned and moved to its place; whole quarter turns stay exact. */
+function placed(loop, { position, rotation, mirror }) {
+  const t = (rotation * Math.PI) / 180;
+  const [cos, sin] = rotation % 90 ? [Math.cos(t), Math.sin(t)] : [Math.round(Math.cos(t)), Math.round(Math.sin(t))];
+  return loop.map(([px, y, bulge = 0]) => {
+    const x = mirror ? -px : px;
+    return [position[0] + x * cos - y * sin, position[1] + x * sin + y * cos, mirror ? -bulge : bulge];
+  });
+}
+
+/** Every component worked out with its family and set in its place. `families` maps a path to a family. */
+export function compose(detail, families) {
+  return detail.components.map((component) => {
+    const family = families.get(familyPath(component.type));
+    if (!family) throw new Error(`${component.path}: ${component.type} is not in the library`);
+    const result = resolve(family, component.type, component.values);
+    if (!result.profiles.length) throw new Error(`${component.path}: ${component.type} has no section`);
+    return {
+      component, family, type: result.type, values: result.values,
+      profiles: result.profiles.map((p) => ({ id: `${component.id}-${p.id}`, material: p.material ?? result.values.material, grain: p.grain, open: p.open, loops: p.loops.map((loop) => placed(loop, component)) })),
+    };
+  });
+}
+
+const EDGES = { left: [0, -1], right: [0, 1], bottom: [1, -1], top: [1, 1] };
+
+/** The model for the heat flow: parts that count, with the cut edges running on. */
+function heatModel(detail, parts, properties) {
+  const { heat } = detail;
+  const skip = new Set(heat.leaveOut ?? []);
+  const run = ([x, y]) => {
+    const p = [x, y];
+    for (const { edge, at, extend } of heat.cuts) {
+      const [k, sign] = EDGES[edge];
+      if (Math.abs(p[k] - at) < 0.01) p[k] += sign * extend;
+    }
+    return p;
+  };
+  const regions = parts.filter((p) => !skip.has(p.component.group)).flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => {
+    const conductivity = properties.get(q.material)?.conductivity;
+    if (!conductivity) throw new Error(`No conductivity for ${q.material}`);
+    return { component: p.component.id, name: p.type.name, material: q.material, conductivity, loops: q.loops.map((loop) => flatten(loop, 24).map(run)) };
+  }));
+  const zones = heat.zones.map((z) => {
+    const [[x0, y0], [x1, y1]] = [run([z.x0, z.y0]), run([z.x1, z.y1])];
+    return { side: z.side, x0, y0, x1, y1, temperature: z.side === 'inside' ? heat.inside : heat.outside, resistance: z.resistance };
+  });
+  return { regions, zones, run };
+}
+
+/** The layers a line from inside to outside goes through. */
+export function layersAlong(parts, [ax, ay], [bx, by]) {
+  const length = Math.hypot(bx - ax, by - ay);
+  const at = (t) => [ax + ((bx - ax) * t) / length, ay + ((by - ay) * t) / length];
+  const regions = parts.flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => ({ part: p, material: q.material, grain: q.grain, loops: q.loops.map((l) => flatten(l, 24)) })));
+  const stops = [0, length];
+  for (const { loops } of regions) {
+    for (const loop of loops) {
+      loop.forEach(([x1, y1], i) => {
+        const [x2, y2] = loop[(i + 1) % loop.length];
+        const [dx, dy, ex, ey] = [(bx - ax) / length, (by - ay) / length, x2 - x1, y2 - y1];
+        const det = dx * ey - dy * ex;
+        if (Math.abs(det) < 1e-9) return;
+        const t = ((x1 - ax) * ey - (y1 - ay) * ex) / det;
+        const s = ((x1 - ax) * dy - (y1 - ay) * dx) / det;
+        if (t > 0 && t < length && s >= -1e-9 && s <= 1 + 1e-9) stops.push(t);
+      });
+    }
+  }
+  const sorted = stops.sort((p, q) => p - q).filter((v, i, all) => !i || v - all[i - 1] > 1e-6);
+  const layers = [];
+  for (let i = 1; i < sorted.length; i += 1) {
+    const [x, y] = at((sorted[i - 1] + sorted[i]) / 2);
+    const hit = [...regions].reverse().find((r) => inside(r.loops, x, y));
+    const last = layers.at(-1);
+    const thickness = sorted[i] - sorted[i - 1];
+    // Lamellae of one panel are one layer of the build-up.
+    if (last && last.part === (hit?.part ?? null) && last.material === (hit?.material ?? null)) last.thickness += thickness;
+    else layers.push({ part: hit?.part ?? null, material: hit?.material ?? null, thickness });
+  }
+  // Air at either end is the room or the outside, not a layer.
+  while (layers.length && !layers[0].part) layers.shift();
+  while (layers.length && !layers.at(-1).part) layers.pop();
+  return layers;
+}
+
+export function buildUp(detail, parts, id) {
+  const line = detail.buildUps.find((b) => b.id === id);
+  if (!line) throw new Error(`${detail.path}: unknown build-up ${id}`);
+  return layersAlong(parts, line.from, line.to);
+}
+
+/** U of a floor on the ground, ISO 13370: w is the wall thickness, resistance that of the floor itself. */
+export function groundFloorU({ B, w, conductivity, resistance, rsi = 0.17, rse = 0.04 }) {
+  const dt = w + conductivity * (rsi + resistance + rse);
+  return dt < B
+    ? ((2 * conductivity) / (Math.PI * B + dt)) * Math.log((Math.PI * B) / dt + 1)
+    : conductivity / (0.457 * B + dt);
+}
+
+/** Heat loss of a detail: L2D, U per flank, psi by inner and outer sizes, and the f factor. */
+export function heatOf(detail, parts, properties, { fine = 2, coarse = 40 } = {}) {
+  const { heat } = detail;
+  if (!heat) return null;
+  const { regions, zones, run } = heatModel(detail, parts, properties);
+  const difference = heat.inside - heat.outside;
+  const far = Math.max(...heat.cuts.map((c) => c.extend));
+  const grid = { fine, coarse: Math.max(coarse, far / 25) };
+  const intoModel = (result, list) => list.reduce((sum, z, i) => sum + (z.side === 'inside' ? result.flow[i] : 0), 0) / difference;
+  const result = solve({ parts: regions, zones, ...grid });
+  const L2D = intoModel(result, zones);
+  const loss = -zones.reduce((sum, z, i) => sum + (z.side === 'inside' ? 0 : result.flow[i]), 0) / difference;
+
+  const edgeAt = (edge) => { const c = heat.cuts.find((x) => x.edge === edge); return c.at + EDGES[edge][1] * c.extend; };
+  const counted = parts.filter((p) => !(heat.leaveOut ?? []).includes(p.component.group));
+  const flanks = heat.flanks.map((flank) => {
+    const layers = buildUp(detail, counted, flank.buildUp);
+    const resistance = layers.reduce((sum, l) => {
+      if (!l.material) throw new Error(`${detail.path}: an open layer in ${flank.buildUp}`);
+      return sum + l.thickness / 1000 / properties.get(l.material).conductivity;
+    }, 0);
+    const lengths = { inner: Math.abs(edgeAt(flank.edge) - flank.inner) / 1000, outer: flank.outer === undefined ? null : Math.abs(edgeAt(flank.edge) - flank.outer) / 1000 };
+    const U = flank.ground
+      ? groundFloorU({ B: 2 * lengths.inner, w: flank.ground.wall / 1000, conductivity: flank.ground.conductivity, resistance, rsi: flank.rsi, rse: flank.rse })
+      : 1 / (flank.rsi + resistance + flank.rse);
+    return { id: flank.buildUp, U, resistance, ...lengths };
+  });
+  let taken = 0;
+  if (heat.alone) {
+    const only = new Set(heat.alone.components);
+    const alone = regions.filter((r) => only.has(r.component));
+    taken = intoModel(solve({ parts: alone, zones, ...grid }), zones);
+  }
+  const psi = (side) => (flanks.some((f) => f[side] === null) ? null : L2D - taken - flanks.reduce((sum, f) => sum + f.U * f[side], 0));
+  // Surface temperature with the higher resistance of a sheltered corner.
+  const damp = solve({ parts: regions, zones: zones.map((z) => (z.side === 'inside' ? { ...z, resistance: 0.25 } : z)), ...grid });
+  const lowest = Math.min(...zones.flatMap((z, i) => (z.side === 'inside' ? [damp.lowest[i]] : [])));
+  return { L2D, alone: taken, balance: Math.abs(loss - L2D) / L2D, flanks, psi: { inner: psi('inner'), outer: psi('outer') }, lowest, f: (lowest - heat.outside) / difference, field: result, run };
+}
+
+/** What the materials along a build-up say about fire. The start of charring follows EN 1995-1-2, 3.4.3.3. */
+export function fireOf(layers, properties) {
+  const boards = [];
+  for (const l of layers) { if (l.material !== 'gips') break; boards.push(...Array(1).fill(l.thickness)); }
+  const behind = layers[boards.length];
+  const timber = behind && properties.get(behind.material)?.charringRate;
+  const protective = boards.length === 1 ? boards[0] : boards.length === 2 ? boards[0] + boards[1] / 2 : null;
+  return { boards, charringStart: protective && timber ? 2.8 * protective - 14 : null, behind: behind?.part?.type.name ?? null };
+}
+
+export const nameOf = (item, language) => textOf(item.names, language) ?? textOf(item.names, 'nl');
+
+/** Rules for a detail in the library; an empty list means all is well. */
+export function checkDetail(detail, families, properties) {
+  const problems = [];
+  const say = (message) => problems.push(`${detail.path}: ${message}`);
+  if (!/^\/library\/[a-z]{2}\/details\/[a-z0-9-]+$/.test(detail.path)) say('path must be /library/<country>/details/<id>');
+  if (!detail.components.length) say('has no components');
+  for (const language of ['nl', 'en']) if (!textOf(detail.names, language)) say(`name in ${language} is missing`);
+  if (!detail.provenance?.source || !detail.provenance?.rights) say('source or rights are missing');
+  for (const c of detail.components) {
+    const family = families.get(familyPath(c.type ?? ''));
+    if (!family?.types.some((t) => t.path === c.type)) say(`${c.id}: ${c.type} is not a type in the library`);
+    if (!c.group) say(`${c.id}: has no group`);
+  }
+  if (problems.length) return problems;
+  try {
+    const parts = compose(detail, families);
+    for (const p of parts) for (const q of p.profiles) if (!properties.get(q.material)) say(`${p.component.id}: no properties for ${q.material}`);
+    for (const b of detail.buildUps ?? []) if (!buildUp(detail, parts, b.id).length) say(`${b.id}: goes through nothing`);
+  } catch (error) { say(error.message); }
+  return problems;
+}

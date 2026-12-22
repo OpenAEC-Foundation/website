@@ -14,7 +14,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
 const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
@@ -114,6 +114,7 @@ async function home(list) {
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('walls', 'Wanden', 'Wanden van één laag, met dikte en materiaal per type.'),
       kind('windows', 'Kozijnen', 'Kozijnen met instelbare maten.'),
+      kind('parts', 'Detailonderdelen', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
       kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
     ].filter((t) => !t.href.includes('/onderdelen/') || t.facts[0][0] !== '0')),
@@ -428,6 +429,10 @@ async function component(list, id, typeId, current) {
       el('dt', {}, 'Generiek'), el('dd', {}, ...generic))
       : products.length ? el('ul', { class: 'files' }, ...products.map((p) => el('li', {}, p))) : el('p', { class: 'small' }, 'Voor deze maat is nog geen product van een leverancier gekoppeld.'),
     el('p', { class: 'small' }, el('a', { href: 'connections/' }, 'Hoeveelhedenstaat van alle verbindingen')));
+  // The other way round: which details use this size, and which another size of it.
+  const inDetails = (list.details ?? []).filter((d) => d.families.includes(item.path));
+  const usedIn = !inDetails.length ? null : el('section', {}, el('h2', {}, 'In details'),
+    el('ul', { class: 'files' }, ...inDetails.map((d) => el('li', {}, el('a', { href: `/academy/details/#/${d.id}` }, named(d.names)), d.uses.includes(type.path) ? null : el('span', { class: 'small' }, ' ', 'met een andere maat')))));
   app.replaceChildren(
     el('a', { class: 'back', href: '#/onderdelen' }, 'Alle onderdelen'),
     el('h1', {}, name),
@@ -442,6 +447,7 @@ async function component(list, id, typeId, current) {
         area ? el('p', { class: 'small', style: 'margin-top:12px' }, `Oppervlakte en massa zijn uit de vorm berekend, met ${number(DENSITY, 0)} kg/m³.`) : null),
       el('section', { class: 'wide' }, el('h2', {}, 'IFCX'), codeView(item, type.path)),
       supply,
+      usedIn,
       el('section', {}, el('h2', {}, 'Downloaden'),
         el('ul', { class: 'files' },
           ...[['family', 'Parameters en maten'], ['2d', '2D-tekeningen (IFCCAD)'], ['3d', '3D-modellen']]

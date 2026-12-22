@@ -63,6 +63,12 @@ export const NODE_TYPES = {
   },
   // A free section: loops of corners, each corner an x and a y formula.
   'outline@1': { inputs: { loops: 'loops' }, run: (v) => ({ profile: outline(v.loops) }) },
+  // A free section of one material, at its own place; several make a layered part. `grain` says whether wood is cut along or across.
+  'region@1': {
+    inputs: { loops: 'loops', material: 'text' },
+    optional: { grain: 'text' },
+    run: ({ loops, material, grain }) => ({ profiles: [{ layer: 'section', material, ...(grain ? { grain } : {}), loops: loops.map((loop) => loop.map(([x, y]) => [x, y, 0])) }] }),
+  },
   // A section drawn out to a member: along x as a beam lies, or up along z as a column stands.
   'extrude@1': member('x'),
   'extrudeUp@1': member('z'),

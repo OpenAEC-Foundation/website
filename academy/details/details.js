@@ -1,0 +1,362 @@
+// Detailviewer van de Academy. Een detail is een lijst verwijzingen naar
+// onderdelen van de bibliotheek (/library/); vorm, materiaal en maten komen
+// daar bij het openen vandaan. Tekst komt alleen als tekst op de pagina.
+import { readFamily } from '/library/core/engine.js';
+import { buildUp, compose, familyPath, fireOf, readDetail } from '/library/core/detail.js';
+import { flatten } from '/library/core/geometry.js';
+import { familiesFor, linesOver, sectionStyle } from '/library/core/hatch.js';
+
+const EN = document.documentElement.lang === 'en';
+const lang = EN ? 'en' : 'nl';
+const t = (nl, en) => (EN ? en : nl);
+const API = '/library/api/v1/';
+const app = document.getElementById('details-app');
+const named = (list) => list?.find((n) => n.language === lang)?.text ?? list?.[0]?.text ?? '';
+const number = (v, digits = 2, least = 0) => new Intl.NumberFormat(EN ? 'en-GB' : 'nl-NL', { maximumFractionDigits: digits, minimumFractionDigits: least }).format(v);
+
+const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijn', 'Opening'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof') };
+const GROUPS = {
+  structure: t('Constructie', 'Structure'), timber: t('Houtskelet', 'Timber frame'), board: t('Beplating', 'Boards'), insulation: t('Isolatie', 'Insulation'), finish: t('Afwerking', 'Finishes'), frame: t('Kozijn', 'Frame'), glass: t('Glas', 'Glass'),
+  cladding: t('Gevelbekleding', 'Cladding'), membrane: t('Folies en banden', 'Membranes and strips'), connector: t('Verankering', 'Anchoring'), ground: t('Grond', 'Ground'),
+};
+const FIRE = [
+  { test: (c) => /^A/.test(c ?? ''), colour: '#C9D3D8', text: t('A1 of A2, niet of nauwelijks brandbaar', 'A1 or A2, not or hardly combustible') },
+  { test: (c) => /^D/.test(c ?? ''), colour: '#E9A23B', text: t('D, zoals hout', 'D, such as wood') },
+  { test: () => true, colour: '#FFFFFF', text: t('Hangt af van het product', 'Depends on the product') },
+];
+
+function el(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+    else if (value !== null && value !== undefined) element.setAttribute(name, value);
+  }
+  element.append(...children.flat().filter((c) => c !== null && c !== undefined));
+  return element;
+}
+const svg = (tag, attributes = {}, ...children) => {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+};
+
+const cache = new Map();
+const load = (url) => {
+  if (!cache.has(url)) cache.set(url, fetch(API + url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); }));
+  return cache.get(url);
+};
+
+/** Alles wat elk detail nodig heeft: lijst, materialen, eigenschappen, arceringen, aanzichten. */
+const shared = (async () => {
+  const list = await load('nl/index.json');
+  const nodes = async (files) => (await Promise.all(files.map((f) => load(f.url)))).flatMap((d) => d.data);
+  const [materialNodes, standards, viewNodes] = await Promise.all([nodes(list.materials), nodes(list.standards), nodes([list.detailViews])]);
+  const pick = (from, attribute, key) => new Map(from.filter((n) => n.attributes?.[attribute]).map((n) => [n.attributes[attribute][key], { ...n.attributes[attribute], names: n.attributes[attribute].names ?? n.attributes['openaec::library::names'], text: n.attributes['openaec::library::descriptions'] }]));
+  return {
+    list,
+    materials: pick(materialNodes, 'openaec::library::material', 'id'),
+    properties: pick(materialNodes, 'openaec::library::properties', 'material'),
+    hatches: pick(standards, 'openaec::library::hatch', 'key'),
+    views: [...pick(viewNodes, 'openaec::detail::view', 'id').values()],
+  };
+})();
+
+const made = new Map();
+/** Eén detail met zijn onderdelen, opgebouwd uit de families in de bibliotheek. */
+function open(item) {
+  if (!made.has(item.id)) {
+    made.set(item.id, (async () => {
+      const { list } = await shared;
+      const source = await load(item.files.detail.url);
+      const documents = await Promise.all(item.families.map((path) => {
+        const family = list.families.find((f) => f.path === path);
+        if (!family) throw new Error(`${path} ${t('staat niet in de bibliotheek', 'is not in the library')}`);
+        return load(family.files.family.url);
+      }));
+      const families = new Map(documents.map((d) => { const f = readFamily(d); return [f.path, f]; }));
+      const names = new Map(documents.flatMap((d) => d.data).map((n) => [n.path, n.attributes['openaec::library::names']]));
+      const detail = readDetail(source);
+      return { source, documents, families, detail, parts: compose(detail, families), nameOf: (type) => named(names.get(type)) };
+    })());
+  }
+  return made.get(item.id);
+}
+
+let worker = null;
+const waiting = new Map();
+const heats = new Map();
+/** Warmteverlies van een detail; één keer gerekend per bezoek. */
+function heat(item, made1, properties) {
+  if (!heats.has(item.id)) {
+    heats.set(item.id, new Promise((resolve, reject) => {
+      if (!worker) {
+        worker = new Worker('/academy/details/heat-worker.js', { type: 'module' });
+        worker.onmessage = ({ data }) => { const w = waiting.get(data.key); waiting.delete(data.key); if (data.error) w.reject(new Error(data.error)); else w.resolve(data.result); };
+        worker.onerror = () => { for (const w of waiting.values()) w.reject(new Error('worker')); waiting.clear(); };
+      }
+      waiting.set(item.id, { resolve, reject });
+      worker.postMessage({ key: item.id, detail: made1.source, families: made1.documents, properties: [...properties].map(([id, { conductivity }]) => [id, { conductivity }]) });
+    }));
+  }
+  return heats.get(item.id);
+}
+
+const pathOf = (loops) => loops.map((loop) => `M${flatten(loop, 24).map(([x, y]) => `${x},${-y}`).join('L')}Z`).join('');
+const boxOf = (loops) => {
+  const p = loops.flat();
+  return { x0: Math.min(...p.map((q) => q[0])), y0: Math.min(...p.map((q) => q[1])), x1: Math.max(...p.map((q) => q[0])), y1: Math.max(...p.map((q) => q[1])) };
+};
+const tint = (colour, keep) => `rgb(${colour.map((c) => Math.round(255 * (1 - keep + keep * c))).join(',')})`;
+let serial = 0;
+
+/** Blauw is koud, geel is warm. */
+const RAMP = [[35, 72, 140], [66, 134, 190], [150, 196, 214], [246, 232, 190], [246, 190, 92], [217, 119, 6]];
+function heatColour(f) {
+  const at = Math.min(0.9999, Math.max(0, f)) * (RAMP.length - 1);
+  const k = Math.floor(at);
+  return RAMP[k].map((v, i) => Math.round(v + (RAMP[k + 1][i] - v) * (at - k)));
+}
+
+/** Het temperatuurveld als vlakken en lijnen per 2 graden, binnen het kader van het detail. */
+function heatLayer({ field }, [x0, y0, x1, y1], range) {
+  const { xs, ys, nx, ny, temperature, conductivity } = field;
+  const step = Math.max(x1 - x0, y1 - y0) / 700;
+  const [w, h] = [Math.round((x1 - x0) / step), Math.round((y1 - y0) / step)];
+  const cells = (lines, from, n, down) => { let i = 0; return Array.from({ length: n }, (_, k) => k).map((k) => { const v = from + (k + 0.5) * step; if (!k) i = 0; while (i < lines.length - 2 && lines[i + 1] < v) i += 1; return v < lines[0] || v > lines.at(-1) ? -1 : i; }); };
+  const [cx, cy] = [cells(xs, x0, w), cells(ys, y0, h)];
+  const canvas = el('canvas', { width: w, height: h });
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(w, h);
+  for (let j = 0; j < h; j += 1) {
+    for (let i = 0; i < w; i += 1) {
+      if (cx[i] < 0 || cy[j] < 0) continue;
+      const n = cy[j] * nx + cx[i];
+      if (!conductivity[n]) continue;
+      const [r, g, b] = heatColour((temperature[n] - range[0]) / (range[1] - range[0]));
+      image.data.set([r, g, b, 255], ((h - 1 - j) * w + i) * 4);
+    }
+  }
+  context.putImageData(image, 0, 0);
+  // Lijnen van gelijke temperatuur door de middens van de cellen.
+  const mid = (lines, i) => (lines[i] + lines[i + 1]) / 2;
+  let d = '';
+  for (let j = 0; j + 1 < ny; j += 1) {
+    if (ys[j + 1] < y0 || ys[j] > y1) continue;
+    for (let i = 0; i + 1 < nx; i += 1) {
+      if (xs[i + 1] < x0 || xs[i] > x1) continue;
+      const at = [j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i];
+      if (at.some((n) => !conductivity[n])) continue;
+      const v = at.map((n) => temperature[n]);
+      const p = [[mid(xs, i), mid(ys, j)], [mid(xs, i + 1), mid(ys, j)], [mid(xs, i + 1), mid(ys, j + 1)], [mid(xs, i), mid(ys, j + 1)]];
+      for (let level = Math.ceil(Math.min(...v) / 2) * 2; level <= Math.max(...v); level += 2) {
+        const hit = [];
+        for (let k = 0; k < 4; k += 1) {
+          const m = (k + 1) % 4;
+          if ((v[k] < level) !== (v[m] < level)) { const f = (level - v[k]) / (v[m] - v[k]); hit.push([p[k][0] + f * (p[m][0] - p[k][0]), p[k][1] + f * (p[m][1] - p[k][1])]); }
+        }
+        for (let k = 0; k + 1 < hit.length; k += 2) d += `M${hit[k][0].toFixed(1)},${(-hit[k][1]).toFixed(1)}L${hit[k + 1][0].toFixed(1)},${(-hit[k + 1][1]).toFixed(1)}`;
+      }
+    }
+  }
+  return [svg('image', { href: canvas.toDataURL(), x: x0, y: -y1, width: x1 - x0, height: y1 - y0, preserveAspectRatio: 'none' }), svg('path', { class: 'dt-isotherm', d })];
+}
+
+/** De tekening van een detail in één aanzicht. */
+function drawing({ detail, parts }, view, { materials, properties, hatches }, { label, warm, pick, small = false } = {}) {
+  const [x0, y0, x1, y1] = detail.frame;
+  const edge = small ? 0 : Math.max(x1 - x0, y1 - y0) * 0.01;
+  const root = svg('svg', { viewBox: [x0 - edge, -y1 - edge, x1 - x0 + 2 * edge, y1 - y0 + 2 * edge].join(' '), class: `dt-drawing dt-${view.paint}`, ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }) });
+  serial += 1;
+  const frame = `dt-frame-${serial}`;
+  root.append(svg('defs', {}, svg('clipPath', { id: frame }, svg('rect', { x: x0, y: -y1, width: x1 - x0, height: y1 - y0 }))));
+  const area = svg('g', { 'clip-path': `url(#${frame})` });
+  if (warm) area.append(...heatLayer(warm, detail.frame, [detail.heat.outside, detail.heat.inside]));
+  for (const part of parts) {
+    const { group, id } = part.component;
+    const full = view.full.includes(group);
+    if (!full && !view.faint.includes(group)) continue;
+    const g = svg('g', { class: full ? 'dt-part' : 'dt-part dt-faint', 'data-part': id });
+    for (const p of part.profiles) {
+      const material = materials.get(p.material);
+      const d = pathOf(p.loops);
+      const style = sectionStyle(part.family, { material: p.material }, materials, hatches);
+      let fill = tint(material?.colour ?? [0.8, 0.8, 0.8], 0.6);
+      if (view.paint === 'temperature') fill = warm && full ? 'transparent' : '#F4F3F0';
+      else if (view.paint === 'fire') fill = FIRE.find((f) => f.test(properties.get(p.material)?.reactionToFire)).colour;
+      else if (view.paint === 'plain') fill = full ? '#FFFFFF' : '#D9D6D0';
+      else if (style.solid) fill = '#2A2A32';
+      if (!full && view.paint === 'hatch') fill = '#F4F3F0';
+      g.append(svg('path', { class: 'dt-area', d, fill, 'fill-rule': 'evenodd' }));
+      if (full && view.paint === 'hatch' && style.hatch && !small) {
+        serial += 1;
+        const clip = `dt-hatch-${serial}`;
+        const box = boxOf(p.loops);
+        // Kopshout krijgt de arcering, langshout blijft open: zo zijn de lagen van CLT te zien.
+        if (p.grain === 'along') continue;
+        g.append(svg('clipPath', { id: clip }, svg('path', { d, 'clip-rule': 'evenodd' })),
+          svg('path', { class: 'dt-hatch', 'clip-path': `url(#${clip})`, d: linesOver(familiesFor(style.hatch, box, detail.scale), box).map(([[a, b], [c, e]]) => `M${a.toFixed(1)},${(-b).toFixed(1)}L${c.toFixed(1)},${(-e).toFixed(1)}`).join('') }));
+      }
+    }
+    if (pick) g.addEventListener('click', () => pick(id));
+    area.append(g);
+  }
+  root.append(area);
+  if (!small) root.append(svg('rect', { class: 'dt-edge', x: x0, y: -y1, width: x1 - x0, height: y1 - y0 }));
+  return root;
+}
+
+const libraryUrl = (part) => `/library/#/${part.family.identity.id}/${part.type.id}`;
+const materialName = (id, materials) => { const m = materials.get(id); const n = m?.names; return Array.isArray(n) ? named(n) : n?.[lang] ?? id; };
+
+async function overview(current) {
+  const base = await shared;
+  const all = await Promise.all((base.list.details ?? []).map(async (item) => ({ item, ...(await open(item)) })));
+  if (!current()) return;
+  const order = Object.keys(SUBJECTS);
+  all.sort((a, b) => order.indexOf(a.item.subject) - order.indexOf(b.item.subject));
+  app.replaceChildren(
+    el('p', { class: 'dt-count' }, t(`${all.length} details. Elk detail is opgebouwd uit onderdelen van de `, `${all.length} details. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.'),
+    el('ul', { class: 'dt-tiles' }, all.map((d) => el('li', {}, el('a', { class: 'dt-tile', href: `#/${d.item.id}` },
+      el('span', { class: 'dt-thumb' }, drawing(d, base.views[0], base, { small: true })),
+      el('span', { class: 'dt-subject' }, SUBJECTS[d.item.subject]),
+      el('strong', {}, d.item.names[lang]),
+      el('span', {}, d.item.descriptions[lang]))))),
+  );
+  document.title = t('Details | OpenAEC Academy', 'Details | OpenAEC Academy');
+}
+
+const row = (name, value) => el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, value));
+
+function buildUpCards(d, { materials, properties }) {
+  return d.detail.buildUps.map((b) => {
+    const layers = buildUp(d.detail, d.parts, b.id);
+    return el('section', { class: 'dt-card' }, el('h3', {}, named(b.names)),
+      el('table', {}, el('tbody', {}, layers.map((l) => row(l.part ? el('a', { href: libraryUrl(l.part) }, d.nameOf(l.part.component.type).replace(/,? \d+([.,]\d+)? mm$/, '')) : t('Luchtspouw', 'Cavity'), `${number(l.thickness, 1)} mm`)),
+        row(t('Totaal', 'Total'), `${number(layers.reduce((s, l) => s + l.thickness, 0), 1)} mm`))),
+      el('p', { class: 'dt-small' }, { verdiepingsvloer: t('Van boven naar onder.', 'From top to bottom.'), 'woningscheidende-wand': t('Van woning naar woning.', 'From dwelling to dwelling.') }[b.id] ?? t('Van binnen naar buiten.', 'From inside to outside.')));
+  });
+}
+
+function heatCard(d, state) {
+  const { detail } = d;
+  if (!detail.heat) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, detail.notes.map(named).join(' ')));
+  if (state.error) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, t('De berekening is niet gelukt. Laad de pagina opnieuw.', 'The calculation failed. Reload the page.')));
+  if (!state.result) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', { role: 'status' }, t('Bezig met rekenen…', 'Calculating…')));
+  const { psi, f, lowest, flanks, L2D, alone } = state.result;
+  const W = 'W/(m·K)';
+  const same = detail.heat.alone;
+  const seen = new Set();
+  const name = (id) => named(detail.buildUps.find((b) => b.id === id).names);
+  return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')),
+    el('table', {}, el('tbody', {},
+      same ? row(t('Psi van de inbouw', 'Psi of the installation'), el('strong', {}, `${number(psi.outer, 3, 3)} ${W}`)) : [
+        psi.outer === null ? null : row(t('Psi, buitenmaten', 'Psi, outer sizes'), el('strong', {}, `${number(psi.outer, 3, 3)} ${W}`)),
+        row(t('Psi, binnenmaten', 'Psi, inner sizes'), el('strong', {}, `${number(psi.inner, 3, 3)} ${W}`))],
+      row(t('Temperatuurfactor f', 'Temperature factor f'), number(f, 2, 2)),
+      row(t('Koudste plek binnen', 'Coldest spot inside'), `${number(lowest, 1, 1)} °C`),
+      flanks.filter((x) => !seen.has(x.id) && seen.add(x.id)).map((x) => row(`U ${name(x.id).toLowerCase()}`, `${number(x.U, 3, 3)} W/(m²·K)`)),
+      row(t('Warmteverlies van het model (L2D)', 'Heat loss of the model (L2D)'), `${number(L2D, 3, 3)} ${W}`),
+      same ? row(t('Waarvan kozijn en glas', 'Of which frame and glass'), `${number(alone, 3, 3)} ${W}`) : null)),
+    el('p', { class: 'dt-small' }, t(`Gerekend in je browser volgens de methode van NEN-EN-ISO 10211, met ${detail.heat.inside} °C binnen en ${detail.heat.outside} °C buiten. De temperatuurfactor is bepaald met 0,25 m²K/W aan de binnenkant.`, `Calculated in your browser by the method of ISO 10211, with ${detail.heat.inside} °C inside and ${detail.heat.outside} °C outside. The temperature factor uses 0.25 m²K/W on the inside.`)),
+    el('ul', { class: 'dt-small' }, detail.notes.map((n) => el('li', {}, named(n)))));
+}
+
+function fireCards(d, { properties }) {
+  const rows = d.detail.buildUps.map((b) => [b, fireOf(buildUp(d.detail, d.parts, b.id), properties)]).filter(([, f]) => f.charringStart !== null);
+  return [
+    el('section', { class: 'dt-card' }, el('h3', {}, t('Brandklasse', 'Reaction to fire')),
+      el('ul', { class: 'dt-key' }, FIRE.map((f) => el('li', {}, el('i', { style: `background:${f.colour}` }), f.text)))),
+    rows.length ? el('section', { class: 'dt-card' }, el('h3', {}, t('Begin van verkoling', 'Start of charring')),
+      el('table', {}, el('tbody', {}, rows.map(([b, f]) => row(named(b.names), `${number(f.charringStart, 0)} min`)))),
+      el('p', { class: 'dt-small' }, t(`Achter ${rows[0][1].boards.length} gipsplaten van ${number(rows[0][1].boards[0], 1)} mm, type A, volgens NEN-EN 1995-1-2, 3.4.3.3.`, `Behind ${rows[0][1].boards.length} gypsum boards of ${number(rows[0][1].boards[0], 1)} mm, type A, by EN 1995-1-2, 3.4.3.3.`))) : null,
+    el('p', { class: 'dt-small' }, t('Dit is geen brandwerendheid van de hele wand of vloer. Die volgt uit een beproeving of een berekening van het hele bouwdeel.', 'This is not the fire resistance of the whole wall or floor. That needs a test or a calculation of the whole element.')),
+  ];
+}
+
+async function page(item, viewId, current) {
+  const base = await shared;
+  const d = await open(item);
+  if (!current()) return;
+  const { views, materials, properties } = base;
+  const view = views.find((v) => v.id === viewId) ?? views[0];
+  const state = { chosen: null };
+  const sheet = el('div', { class: 'dt-sheet' });
+  const side = el('div', { class: 'dt-side' });
+  const card = el('div', { class: 'dt-chosen', 'aria-live': 'polite' });
+
+  const mark = () => {
+    for (const g of sheet.querySelectorAll('[data-part]')) g.classList.toggle('dt-on', g.dataset.part === state.chosen);
+    for (const b of side.querySelectorAll('button[data-part]')) b.setAttribute('aria-pressed', String(d.parts.find((p) => p.component.id === state.chosen)?.component.type === b.dataset.type));
+    const part = d.parts.find((p) => p.component.id === state.chosen);
+    if (!part) { card.replaceChildren(el('p', { class: 'dt-small' }, t('Klik een onderdeel in de tekening aan om te zien wat het is.', 'Click a part in the drawing to see what it is.'))); return; }
+    const material = part.values.material;
+    const p = properties.get(material);
+    card.replaceChildren(el('h3', {}, d.nameOf(part.component.type)), el('table', {}, el('tbody', {},
+      row(t('Soort', 'Kind'), GROUPS[part.component.group]),
+      row(t('Materiaal', 'Material'), materialName(material, materials)),
+      part.component.values.L ? row(t('Lengte in dit detail', 'Length in this detail'), `${number(part.component.values.L)} mm`) : null,
+      p ? row(t('Warmtegeleiding', 'Conductivity'), `${number(p.conductivity, 3)} W/(m·K)${p.assumed ? t(', aanname', ', assumed') : ''}`) : null,
+      p?.reactionToFire ? row(t('Brandklasse', 'Reaction to fire'), p.reactionToFire) : null,
+      p?.charringRate ? row(t('Inbrandsnelheid', 'Charring rate'), `${number(p.charringRate, 2)} mm/min`) : null)),
+      el('p', {}, el('a', { href: libraryUrl(part) }, t('Bekijk dit onderdeel in de bibliotheek', 'See this component in the library'))));
+  };
+  const pick = (id) => { state.chosen = state.chosen === id ? null : id; mark(); };
+
+  const draw = () => {
+    sheet.replaceChildren(drawing(d, view, base, { label: `${item.names[lang]}, ${named(view.names)}`, warm: view.paint === 'temperature' ? state.result : null, pick }));
+    if (view.paint === 'temperature' && d.detail.heat) {
+      sheet.append(el('div', { class: 'dt-scale' }, el('span', {}, `${d.detail.heat.outside} °C`), el('i', { style: `background:linear-gradient(90deg,${RAMP.map((c) => `rgb(${c.join(',')})`).join(',')})` }), el('span', {}, `${d.detail.heat.inside} °C`)));
+    }
+    const shown = d.parts.filter((p) => view.full.includes(p.component.group));
+    const kinds = [...new Map(shown.map((p) => [p.component.type, p])).values()];
+    const list = el('section', { class: 'dt-card' }, el('h3', {}, t('Onderdelen in dit aanzicht', 'Parts in this view')),
+      Object.keys(GROUPS).filter((g) => kinds.some((p) => p.component.group === g)).map((g) => el('div', { class: 'dt-group' }, el('h4', {}, GROUPS[g]),
+        el('ul', {}, kinds.filter((p) => p.component.group === g).map((p) => {
+          const count = shown.filter((q) => q.component.type === p.component.type).length;
+          return el('li', {}, el('button', { type: 'button', 'data-part': p.component.id, 'data-type': p.component.type, 'aria-pressed': 'false', onclick: () => pick(p.component.id) }, d.nameOf(p.component.type)), count > 1 ? el('span', {}, ` ${count}×`) : null);
+        })))));
+    const cards = { hatch: view.id === 'bouwkundig' ? buildUpCards(d, base) : [], plain: [], temperature: [heatCard(d, state)], fire: fireCards(d, base) }[view.paint];
+    side.replaceChildren(el('p', { class: 'dt-about' }, named(view.text)), card, ...cards.filter(Boolean), ...(view.paint === 'temperature' ? [] : [list]));
+    mark();
+  };
+
+  app.replaceChildren(
+    el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
+    el('h2', { class: 'dt-title', tabindex: '-1' }, item.names[lang]), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
+    el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
+    el('div', { class: 'dt-bench' }, sheet, side),
+    el('section', { class: 'dt-foot' }, el('h3', {}, t('Bestanden en herkomst', 'Files and origin')),
+      el('ul', {},
+        el('li', {}, el('a', { href: `${API}${item.files['2d'].url}`, download: `${item.id}-2d.ifcx` }, t('Tekening (IFCCAD)', 'Drawing (IFCCAD)'))),
+        el('li', {}, el('a', { href: `${API}${item.files.detail.url}`, download: `${item.id}.ifcx` }, t('Detail met verwijzingen naar de bibliotheek (IFCX)', 'Detail with its references to the library (IFCX)')))),
+      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, proef: controleer een detail altijd voor je eigen project.`, `Source: principle details of 3BM for apartments in CLT and timber frame. Licence CC BY 4.0. Version ${item.version}, trial: always check a detail for your own project.`))),
+  );
+  document.title = `${item.names[lang]} | OpenAEC Academy`;
+  draw();
+  if (view.paint === 'temperature' && d.detail.heat) {
+    try { state.result = await heat(item, d, properties); } catch (error) { state.error = error; }
+    if (current()) draw();
+  }
+}
+
+let turn = 0;
+let before = null;
+async function route() {
+  turn += 1;
+  const mine = turn;
+  const current = () => mine === turn;
+  const [, id, view] = window.location.hash.split('/');
+  try {
+    const { list } = await shared;
+    const item = (list.details ?? []).find((d) => d.id === id);
+    if (item) await page(item, view, current); else await overview(current);
+    if (current() && before !== null && before !== (id ?? '')) (app.querySelector('.dt-title') ?? app).scrollIntoView({ block: 'center' });
+    before = id ?? '';
+  } catch (error) {
+    console.error(error);
+    if (current()) app.replaceChildren(el('p', { class: 'dt-small' }, t('De details kunnen nu niet geladen worden. Probeer het later opnieuw.', 'The details cannot be loaded now. Try again later.')));
+  }
+}
+window.addEventListener('hashchange', route);
+route();

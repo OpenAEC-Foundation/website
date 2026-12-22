@@ -1,8 +1,8 @@
 /**
  * academy-tabs.js
  *
- * De drie tabs van de OpenAEC Academy: Leren (/academy/), Wiki (/wiki/) en
- * Bibliotheek (/academy/bibliotheek/). Eén plek voor de HTML, zodat de tabs op
+ * De tabs van de OpenAEC Academy: Leren (/academy/), Wiki (/wiki/),
+ * Bibliotheek (/academy/bibliotheek/) en Details (/academy/details/). Eén plek voor de HTML, zodat de tabs op
  * elke pagina gelijk zijn. Gebruikt door:
  *
  *   scripts/build-wiki-index.js    wiki-artikelen, auteurspagina's, wiki-startpagina
@@ -28,10 +28,11 @@ const TABS = [
   { id: 'leren', path: '/academy/', nl: 'Leren', en: 'Learn' },
   { id: 'wiki', path: '/wiki/', nl: 'Wiki', en: 'Wiki' },
   { id: 'bibliotheek', path: '/academy/bibliotheek/', nl: 'Bibliotheek', en: 'Library' },
+  { id: 'details', path: '/academy/details/', nl: 'Details', en: 'Details' },
 ];
 const LABEL = { nl: 'Delen van de OpenAEC Academy', en: 'Parts of the OpenAEC Academy' };
 
-/** De tabs als één regel HTML. active = 'leren', 'wiki' of 'bibliotheek'. */
+/** De tabs als één regel HTML. active = 'leren', 'wiki', 'bibliotheek' of 'details'. */
 function tabsHtml(lang, active) {
   const l = lang === 'en' ? 'en' : 'nl';
   const pre = l === 'en' ? '/en' : '';

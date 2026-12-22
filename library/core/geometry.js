@@ -503,7 +503,7 @@ function embedded(solids) {
 export function lineworkOf(solids, profiles = []) {
   if (solids.some((s) => s.kind === 'turn' || s.kind === 'bar' || s.embedded)) return embedded(solids);
   const lines = [
-    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}), ...(p.solid ? { solid: true } : {}) }))),
+    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}), ...(p.solid ? { solid: true } : {}), ...(p.depicts ? { depicts: p.depicts } : {}) }))),
     ...solids.filter((s) => s.kind === 'extrusion').flatMap((s) => [s.outline, ...(s.holes ?? [])].map((outline) => ({ layer: 'section', outline, group: `solid-${s.id}` }))),
   ];
   const boxes = solids.filter((s) => s.kind === 'box');

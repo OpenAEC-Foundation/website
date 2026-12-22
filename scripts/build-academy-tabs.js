@@ -2,7 +2,7 @@
 /**
  * build-academy-tabs.js
  *
- * Zet de tabs "Leren · Wiki · Bibliotheek" (scripts/academy-tabs.js) op de
+ * Zet de tabs "Leren · Wiki · Bibliotheek · Details" (scripts/academy-tabs.js) op de
  * pagina's van de Academy: elke index.html onder academy/ en en/academy/.
  * Het blok staat tussen <!-- academy-tabs:start --> en <!-- academy-tabs:end -->,
  * direct na <main id="main">, plus een link naar shared/academy-tabs.css in de
@@ -45,7 +45,7 @@ for (const [dir, lang] of [['academy', 'nl'], ['en/academy', 'en']]) {
     if (raw.includes(BOOK_MARK) || !raw.includes('id="shared-nav"')) { skipped++; continue; }
     total++;
     const crlf = raw.includes('\r\n');
-    const active = /(^|\/)academy\/bibliotheek\/index\.html$/.test(rel) ? 'bibliotheek' : 'leren';
+    const active = (rel.match(/(?:^|\/)academy\/(bibliotheek|details)\/index\.html$/) || [])[1] || 'leren';
     let html;
     try { html = applyTabs(raw.replace(/\r\n/g, '\n'), lang, active); } catch (e) { throw new Error(`${rel}: ${e.message}`); }
     if (crlf) html = html.replace(/\n/g, '\r\n');

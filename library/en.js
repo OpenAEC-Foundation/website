@@ -10,6 +10,7 @@ export const EN = {
   'Prefab-verbindingen, hoeveelheden | OpenAEC': 'Precast connections, quantities | OpenAEC', 'Leveranciers | OpenAEC Library': 'Suppliers | OpenAEC Library',
 
   // Start
+  Detailonderdelen: 'Detail parts', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.': 'Boards, insulation, timber, membranes and anchors that building details consist of.', 'In details': 'In details', 'met een andere maat': 'in another size',
   Profielen: 'Sections', Wapening: 'Reinforcement', Wanden: 'Walls', Vloeren: 'Floors', Kozijnen: 'Window frames', Liggers: 'Beams', Kolommen: 'Columns', Damwanden: 'Sheet piles', 'Prefab-verbindingen': 'Precast connections', Arceringen: 'Hatches',
   'Bibliotheek voor de bouw': 'Library for construction', 'Kies waar je heen wilt. Alles is open en te downloaden als IFCX.': 'Choose where to go. Everything is open and can be downloaded as IFCX.',
   Bouwonderdelen: 'Building components', 'Alle onderdelen': 'All components', 'Zoek door alles, op naam, maat, code of IFC-type.': 'Search everything by name, size, code or IFC type.',

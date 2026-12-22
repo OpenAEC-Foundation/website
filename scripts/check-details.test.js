@@ -1,0 +1,36 @@
+'use strict';
+// Bewaakt Academy > Details: elk detail verwijst alleen naar onderdelen die in
+// de bibliotheek op deze site staan, en de bestanden van de viewer bestaan.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const index = JSON.parse(read('library/api/v1/nl/index.json'));
+
+test('elk detail verwijst alleen naar onderdelen uit de bibliotheek', () => {
+  assert.ok(index.details.length >= 5, 'er staan minder dan 5 details in de bibliotheek');
+  const types = new Set();
+  for (const f of index.families) {
+    const family = JSON.parse(read(`library/api/v1/${f.files.family.url}`));
+    for (const n of family.data) types.add(n.path);
+  }
+  for (const item of index.details) {
+    const detail = JSON.parse(read(`library/api/v1/${item.files.detail.url}`));
+    const parts = detail.data.map((n) => n.attributes?.['openaec::detail::component']).filter(Boolean);
+    assert.ok(parts.length, `${item.id} heeft geen onderdelen`);
+    for (const p of parts) assert.ok(types.has(p.type), `${item.id}: ${p.type} staat niet in de bibliotheek`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'library/api/v1', item.files['2d'].url)), `${item.id}: de tekening ontbreekt`);
+  }
+});
+
+test('de viewer laadt alleen bestanden die er zijn', () => {
+  for (const page of ['academy/details/index.html', 'en/academy/details/index.html']) {
+    for (const [, url] of read(page).matchAll(/(?:href|src)="(\/academy\/details\/[^"?]+\.(?:js|css))/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${page}: ${url}`);
+  }
+  for (const file of ['details.js', 'heat-worker.js']) {
+    for (const [, url] of read(`academy/details/${file}`).matchAll(/from '(\/[^']+)'/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${file}: ${url}`);
+  }
+});
