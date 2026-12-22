@@ -15,14 +15,14 @@ const ROOT = path.join(__dirname, '..');
 const SITE = 'https://open-aec.com';
 const FROM = '/academy/implementatie-supercloud/';
 const HUB = '/academy/functieprofielen/';
-const CSS = '20261222';
+const CSS = '20261222c';
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
   hubTitle: ['Functieprofielen in de bouw — OpenAEC Academy', 'Job profiles in construction — OpenAEC Academy'],
-  hubDesc: ['Wat moet je kennen en kunnen als tekenaar, constructeur, installatieadviseur of energieadviseur? Eén bouwkundige basis met vier routes erboven, van leerling tot raadgevend ingenieur.', 'What do you need to know and do as a drafter, structural engineer, services adviser or energy adviser? One shared foundation with four routes above it, from trainee to consulting engineer.'],
+  hubDesc: ['Wat moet je kennen en kunnen als tekenaar, constructeur, detailengineer, installatieadviseur of energieadviseur? Eén bouwkundige basis met vijf routes erboven, van leerling tot raadgevend ingenieur.', 'What do you need to know and do as a drafter, structural engineer, detail engineer, services adviser or energy adviser? One shared foundation with five routes above it, from trainee to consulting engineer.'],
   hubLead: ['Iedereen begint met dezelfde bouwkundige basis. Daarna kies je een route en klim je per functie een laag omhoog.', 'Everyone starts with the same building basics. Then you choose a route and climb one layer per role.'],
   draft: ['Voorstel', 'Proposal'],
-  buildingLabel: ['De basis en de vier routes', 'The basics and the four routes'],
+  buildingLabel: ['De basis en de routes', 'The basics and the routes'],
   toBase: ['Acht onderdelen die elke route nodig heeft', 'Eight parts that every route needs'],
   learn: ['Leren', 'Learn'],
   dutch: [' (Nederlands)', ' (in Dutch)'],
@@ -32,7 +32,7 @@ const T = {
   extras: ['Taken die in elke route kunnen', 'Tasks that fit any route'],
   extrasText: ['Sommige mensen worden goed in iets dat dwars door de routes loopt.', 'Some people become good at something that cuts across the routes.'],
   source: ['Waar dit vandaan komt', 'Where this comes from'],
-  sourceText: ['De routes bouwkundig en constructief volgen de functie-indeling van ingenieursbureau 3BM. Installatie en energieadviseur zijn een voorstel. Een profiel is een hulpmiddel om te leren, geen erkend diploma. Mis je iets? Mail <a href="mailto:info@open-aec.com">info@open-aec.com</a>.', 'The architectural and structural routes follow the job structure at engineering firm 3BM. Building services and energy adviser are proposals. A profile is a learning aid, not a recognised diploma. Missing something? Email <a href="mailto:info@open-aec.com">info@open-aec.com</a>.'],
+  sourceText: ['De routes bouwkundig en constructief volgen de functie-indeling van ingenieursbureau 3BM. Detailengineering, installatie en energieadviseur zijn een voorstel. Een profiel is een hulpmiddel om te leren, geen erkend diploma. Mis je iets? Mail <a href="mailto:info@open-aec.com">info@open-aec.com</a>.', 'The architectural and structural routes follow the job structure at engineering firm 3BM. Detail engineering, building services and energy adviser are proposals. A profile is a learning aid, not a recognised diploma. Missing something? Email <a href="mailto:info@open-aec.com">info@open-aec.com</a>.'],
   profile: ['Functieprofiel', 'Job profile'],
   start: ['Start', 'Start'],
   startText: ['De onderdelen die elke route nodig heeft.', 'The parts every route needs.'],
@@ -101,6 +101,12 @@ function route(r, i) {
           <ul>${l[3].map((s) => `<li>${esc(s[i])}</li>`).join('')}</ul>
           ${learn(l[4], i)}
         </div></li>`).join('\n        ');
+  const tracks = !r.tracks ? '' : `
+      <h2 id="materiaal">${esc(r.tracks.title[i])}</h2>
+      <p class="fp-text">${esc(r.tracks.lead[i])}</p>
+      <div class="fp-tracks">
+        ${r.tracks.items.map((m) => `<div class="fp-block"><h3>${esc(m[0][i])}</h3><p>${esc(m[1][i])}</p><ul class="fp-list">${m[2].map((x) => `<li>${esc(x[i])}</li>`).join('')}</ul>${learn(m[3], i)}</div>`).join('\n        ')}
+      </div>`;
   const others = data.routes.filter((o) => o !== r).map((o) => `<li><a href="${pre(i)}${HUB}${o.slug}/">${esc(o.title[i])}</a></li>`).join('');
   return `<p class="fp-note">${esc(r.note[i])}</p>
       <h2>${T.ladder[i]}</h2>
@@ -110,7 +116,7 @@ function route(r, i) {
           <p>${T.startText[i]}</p>
         </div></li>
         ${levels}
-      </ol>
+      </ol>${tracks}
       <h2>${T.others[i]}</h2>
       <ul class="fp-others">${others}</ul>`;
 }
