@@ -14,7 +14,12 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
+// Kinds within a kind; the IFC class of a component says where it belongs.
+const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall']] };
+const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.ifcTypes.includes(code))?.[0];
+// Parts of details that belong with the frames.
+const FRAME_PARTS = /\/(kozijnhout|isolatieglas)$/;
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
 const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
@@ -129,7 +134,7 @@ async function home(list) {
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('walls', 'Wanden', 'Wanden van één laag, met dikte en materiaal per type.'),
-      kind('windows', 'Kozijnen', 'Kozijnen met instelbare maten.'),
+      kind('windows', 'Kozijnen & vliesgevels', 'Ingedeeld in deuren, kozijnen en vliesgevels; nu met een vast kozijn.'),
       kind('parts', 'Detailonderdelen', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
       kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
@@ -175,7 +180,7 @@ async function overview(list, chosen) {
     const first = previewOf(family);
     const shown = resolve(family, first.path);
     const words = [
-      named(item.names), item.names.en, named(item.descriptions), CATEGORIES[item.category], tr(CATEGORIES[item.category]), ...(item.suppliers ?? []),
+      named(item.names), item.names.en, named(item.descriptions), ...[divisionOf(item) ?? CATEGORIES[item.category]].flatMap((name) => [name, tr(name)]), ...(item.suppliers ?? []),
       ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
     // One tile per component: its drawing, its name and what it holds.
@@ -228,12 +233,27 @@ async function overview(list, chosen) {
       const type = r.item.types.find((t) => [t.name, ...(t.aliases ?? [])].some((n) => squash(n) === exact));
       r.row.firstChild.href = type ? `#/${r.item.id}/${type.id}` : `#/${r.item.id}`;
     }
+    const tiles = (own) => el('ul', { class: 'tiles' }, ...own.map((r) => r.row));
+    // Frames are also in the details: the detail itself, and the parts it is made of.
+    const elsewhere = (title, links) => (links.length ? el('p', { class: 'small' }, title, ' ', ...links.flatMap(([href, names], i) => [i ? ', ' : null, el('a', { href }, named(names))])) : null);
+    const framed = () => [
+      elsewhere('In de detailbibliotheek:', (list.details ?? []).filter((d) => d.subject === 'opening').map((d) => [`/academy/details/#/${d.id}`, d.names])),
+      elsewhere('Losse delen:', list.families.filter((f) => f.category === 'parts' && FRAME_PARTS.test(`/${f.id}`.replace(/\/nl-/, '/'))).map((f) => [`#/${f.id}`, f.names])),
+    ];
+    // A divided kind shows all its parts, also an empty one, unless someone is looking for something.
+    const inside = (category, own) => {
+      if (!DIVISIONS[category]) return [tiles(own)];
+      const names = DIVISIONS[category].map(([name]) => name);
+      return names.map((name) => [name, own.filter((r) => (divisionOf(r.item) ?? names[0]) === name)])
+        .filter(([, part]) => part.length || (!wanted.length && !ifc.value))
+        .map(([name, part]) => el('div', { class: 'division' }, el('h3', {}, name, el('small', {}, ` ${part.length}`)), part.length ? tiles(part) : el('p', { class: 'small' }, 'Nog geen onderdelen.'), ...(name === 'Kozijnen' ? framed() : [])));
+    };
     // Tiles in groups by kind, in the order of the overview.
     const groups = new Map();
-    for (const r of hits) groups.set(r.item.category, [...(groups.get(r.item.category) ?? []), r.row]);
+    for (const r of hits) groups.set(r.item.category, [...(groups.get(r.item.category) ?? []), r]);
     items.replaceChildren(...[...groups].map(([category, rows]) => el('section', { class: 'group' },
       el('h2', { class: 'with-icon' }, icon(category), CATEGORIES[category] ?? category, el('small', {}, ` ${rows.length}`)),
-      el('ul', { class: 'tiles' }, ...rows))));
+      ...inside(category, rows))));
     found.textContent = tr(hits.length ? `${hits.length} van ${rows.length} onderdelen` : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.');
   };
   search.addEventListener('input', filter);

@@ -11,7 +11,7 @@ export const EN = {
 
   // Start
   Detailonderdelen: 'Detail parts', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.': 'Boards, insulation, timber, membranes and anchors that building details consist of.', 'In details': 'In details', 'met een andere maat': 'in another size',
-  Profielen: 'Sections', Wapening: 'Reinforcement', Wanden: 'Walls', Vloeren: 'Floors', Kozijnen: 'Window frames', Liggers: 'Beams', Kolommen: 'Columns', Damwanden: 'Sheet piles', 'Prefab-verbindingen': 'Precast connections', Arceringen: 'Hatches',
+  Profielen: 'Sections', Wapening: 'Reinforcement', Wanden: 'Walls', Vloeren: 'Floors', 'Kozijnen & vliesgevels': 'Windows, doors & curtain walls', Deuren: 'Doors', Kozijnen: 'Window frames', Vliesgevels: 'Curtain walls', 'Nog geen onderdelen.': 'No components yet.', 'In de detailbibliotheek:': 'In the detail library:', 'Losse delen:': 'Separate parts:', Liggers: 'Beams', Kolommen: 'Columns', Damwanden: 'Sheet piles', 'Prefab-verbindingen': 'Precast connections', Arceringen: 'Hatches',
   'Bibliotheek voor de bouw': 'Library for construction', 'Kies waar je heen wilt. Alles is open en te downloaden als IFCX.': 'Choose where to go. Everything is open and can be downloaded as IFCX.',
   Bouwonderdelen: 'Building components', 'Alle onderdelen': 'All components', 'Zoek door alles, op naam, maat, code of IFC-type.': 'Search everything by name, size, code or IFC type.',
   'Staalprofielen, hoedliggers, kokers, buizen en doorsneden van hout en beton.': 'Steel sections, hat beams, hollow sections, tubes, and timber and concrete cross-sections.',
@@ -20,7 +20,7 @@ export const EN = {
   'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.': 'Steel sheet piles with their real cross-section and values per metre of wall.',
   'Kanaalplaten, isolatieplaten en vloeren van één laag.': 'Hollow-core slabs, insulated slabs and single-layer floors.',
   'Vloeren van beton, hout en staal, van kanaalplaat tot staalplaatvloer.': 'Floors of concrete, timber and steel, from hollow-core slab to composite deck.',
-  'Wanden van één laag, met dikte en materiaal per type.': 'Single-layer walls, with thickness and material per type.', 'Kozijnen met instelbare maten.': 'Window frames with adjustable sizes.',
+  'Wanden van één laag, met dikte en materiaal per type.': 'Single-layer walls, with thickness and material per type.', 'Ingedeeld in deuren, kozijnen en vliesgevels; nu met een vast kozijn.': 'Divided into doors, window frames and curtain walls; for now with a fixed frame.',
   'Wapeningsstaven per diameter.': 'Reinforcing bars per diameter.', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.': 'Starter anchors, ducts, lifting anchors and starter boxes, generic and per supplier, with weight.',
   'Materialen en tekenen': 'Materials and drawing', 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.': 'Every material with its colour, hatch and name according to NAA.K.T.',
   Laagopbouw: 'Layered build-up', 'Stel een wand, vloer of dak samen uit lagen en download die als IFCX.': 'Put a wall, floor or roof together from layers and download it as IFCX.',

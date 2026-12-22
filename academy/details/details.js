@@ -16,7 +16,7 @@ const app = document.getElementById('details-app');
 const named = (list) => list?.find((n) => n.language === lang)?.text ?? list?.[0]?.text ?? '';
 const number = (v, digits = 2, least = 0) => new Intl.NumberFormat(EN ? 'en-GB' : 'nl-NL', { maximumFractionDigits: digits, minimumFractionDigits: least }).format(v);
 
-const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijn', 'Opening'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof') };
+const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijnen & vliesgevels', 'Windows, doors & curtain walls'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof') };
 const GROUPS = {
   structure: t('Constructie', 'Structure'), timber: t('Houtskelet', 'Timber frame'), board: t('Beplating', 'Boards'), insulation: t('Isolatie', 'Insulation'), finish: t('Afwerking', 'Finishes'), frame: t('Kozijn', 'Frame'), glass: t('Glas', 'Glass'),
   cladding: t('Gevelbekleding', 'Cladding'), membrane: t('Folies en banden', 'Membranes and strips'), connector: t('Verankering', 'Anchoring'), ground: t('Grond', 'Ground'),
