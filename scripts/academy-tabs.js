@@ -9,13 +9,17 @@
  *   scripts/build-boeken.js        boekpagina's
  *   scripts/build-academy-tabs.js  de Academy-pagina's en de bibliotheekpagina
  *
+ * Op wiki- en boekpagina's staat in dezelfde balk ook het zoekveld (barHtml).
+ * Kruimelpad, auteur en label staan daar niet in: die horen bij de kop van het
+ * artikel (topHtml), zodat er boven een artikel één balk staat.
+ *
  * De opmaak staat in shared/academy-tabs.css. Verhoog VERSION als dat bestand
  * verandert en draai de drie scripts opnieuw.
  */
 
 'use strict';
 
-const VERSION = '20261222';
+const VERSION = '20261222b';
 const CSS_LINK = `<link rel="stylesheet" href="/shared/academy-tabs.css?v=${VERSION}">`;
 const CSS_RE = /<link rel="stylesheet" href="\/shared\/academy-tabs\.css[^"]*">/;
 const BLOCK_RE = /<!-- academy-tabs:start -->[\s\S]*?<!-- academy-tabs:end -->/;
@@ -33,6 +37,35 @@ function tabsHtml(lang, active) {
   const pre = l === 'en' ? '/en' : '';
   const items = TABS.map(t => `<li><a href="${pre}${t.path}"${t.id === active ? ' aria-current="page"' : ''}>${t[l]}</a></li>`).join('');
   return `<nav class="acad-tabs" aria-label="${LABEL[l]}"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="${pre}/academy/">OpenAEC Academy</a><ul>${items}</ul></div></nav>`;
+}
+
+const SEARCH = {
+  nl: { label: 'Zoek in de wiki', home: '/wiki/', index: '/data/wiki-index.json', crumbs: 'Kruimelpad' },
+  en: { label: 'Search the wiki', home: '/en/wiki/', index: '/data/wiki-index.en.json', crumbs: 'Breadcrumb' },
+};
+
+/** Eén balk met de tabs links en het zoekveld van de wiki rechts (shared/wiki.js). */
+function barHtml(lang, active, indent = '  ') {
+  const l = lang === 'en' ? 'en' : 'nl';
+  const s = SEARCH[l];
+  const tabs = tabsHtml(l, active).match(/<a class="acad-tabs-brand"[\s\S]*?<\/ul>/)[0];
+  return `${indent}<div class="acad-tabs wiki-bar" data-wiki-lang="${l}" data-wiki-index="${s.index}"><div class="acad-tabs-inner">
+${indent}  <nav class="acad-tabs-nav" aria-label="${LABEL[l]}">${tabs}</nav>
+${indent}  <form class="wiki-search" role="search" action="${s.home}" method="get">
+${indent}    <label class="wiki-sr" for="wiki-q">${s.label}</label>
+${indent}    <input id="wiki-q" class="wiki-q" name="q" type="search" placeholder="${s.label}" autocomplete="off" spellcheck="false">
+${indent}  </form>
+${indent}</div></div>`;
+}
+
+/** Bovenste regel van de artikelkop: kruimelpad links, auteur en label rechts. items en by zijn HTML. */
+function topHtml(lang, items, { by = '', badge = '', indent = '  ' } = {}) {
+  const l = lang === 'en' ? 'en' : 'nl';
+  const meta = [by && `<span class="wiki-by">${by}</span>`, badge].filter(Boolean).join('');
+  return `${indent}<div class="wiki-top"><div class="wiki-top-inner">
+${indent}  <nav class="wiki-crumbs" aria-label="${SEARCH[l].crumbs}"><ol>${items}</ol></nav>${meta ? `
+${indent}  <div class="wiki-top-meta">${meta}</div>` : ''}
+${indent}</div></div>`;
 }
 
 /** De tabs tussen markers, voor pagina's die geen wiki-balk van een script krijgen. */
@@ -57,4 +90,4 @@ function applyTabs(html, lang, active) {
   return ensureCss(html);
 }
 
-module.exports = { VERSION, CSS_LINK, TABS, tabsHtml, tabsBlock, ensureCss, applyTabs };
+module.exports = { VERSION, CSS_LINK, TABS, tabsHtml, tabsBlock, barHtml, topHtml, ensureCss, applyTabs };

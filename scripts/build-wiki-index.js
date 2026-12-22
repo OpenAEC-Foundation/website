@@ -61,7 +61,7 @@ const { SUBJECTS, ALL_SUBJECTS, SLUG_ORDER, placeOf } = require('./wiki-structur
 const TABS = require('./academy-tabs');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '20261222a';
+const VERSION = '20261222b';
 const ORIGIN = 'https://open-aec.com';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
 const FEEDBACK = 'https://open-feedback-studio.open-aec.com/';
@@ -458,18 +458,8 @@ function barHtml(lang, crumbs, indent = '  ', badge = true, credit = null) {
     ? `<li aria-current="page">${esc(c.name)}</li>`
     : `<li><a href="${c.url}">${esc(c.name)}</a></li>`).join('');
   return `<!-- wiki-chrome:start -->
-${indent}${TABS.tabsHtml(lang, 'wiki')}
-${indent}<div class="wiki-bar" data-wiki-lang="${lang}" data-wiki-index="${t.index}">
-${indent}  <div class="wiki-bar-inner">
-${indent}    <nav class="wiki-crumbs" aria-label="${t.crumbs}"><ol>${items}</ol></nav>${badge ? `
-${indent}    <span class="nl-kennis" title="${esc(t.nlNote)}">${t.nlBadge}</span>` : ''}
-${indent}    <form class="wiki-search" role="search" action="${t.home}" method="get">
-${indent}      <label class="wiki-sr" for="wiki-q">${t.search}</label>
-${indent}      <input id="wiki-q" class="wiki-q" name="q" type="search" placeholder="${t.searchPh}" autocomplete="off" spellcheck="false">
-${indent}    </form>
-${indent}  </div>
-${indent}</div>${by ? `
-${indent}<div class="wiki-by"><span>${by}</span></div>` : ''}
+${TABS.barHtml(lang, 'wiki', indent)}
+${TABS.topHtml(lang, items, { by, badge: badge ? `<span class="nl-kennis" title="${esc(t.nlNote)}">${t.nlBadge}</span>` : '', indent })}
 ${indent}<script src="/shared/wiki.js?v=${VERSION}" defer></script>
 ${indent}<!-- wiki-chrome:end -->`;
 }

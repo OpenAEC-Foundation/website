@@ -294,7 +294,7 @@ function oldBanner(reg, byslug) {
 }
 
 function quickSearch(reg) {
-  return `<form class="rg-quick" action="${P.BASE}zoeken/" method="get" role="search"><input type="hidden" name="r" value="${reg.slug}"><label class="wiki-sr" for="rg-quick-q">Zoek in ${esc(reg.kort)}</label><input id="rg-quick-q" name="q" type="search" placeholder="Zoek in ${escAttr(reg.kort)}: woord of artikelnummer" autocomplete="off" spellcheck="false"><button type="submit" class="btn btn-primary">Zoek</button></form>`;
+  return `<form class="rg-quick" action="${P.BASE}zoeken/" method="get" role="search"><input type="hidden" name="r" value="${reg.slug}"><label class="wiki-sr" for="rg-quick-q">Zoek in ${esc(reg.kort)}</label><input id="rg-quick-q" name="q" type="search" placeholder="Woord of artikelnr." autocomplete="off" spellcheck="false"><button type="submit" class="btn btn-primary">Zoek</button></form>`;
 }
 
 function articleRange(ix, node) {
@@ -305,6 +305,37 @@ function articleRange(ix, node) {
   const first = ix.model.artikelen[ids[0]].nr;
   const last = ix.model.artikelen[ids[ids.length - 1]].nr;
   return ids.length === 1 ? `art. ${first}` : `art. ${first} t/m ${last}`;
+}
+
+/**
+ * The table of contents in the left column of every page of a regulation. The
+ * first two levels are always there; deeper levels and the articles only for
+ * the page that is open (pg; null on the index page).
+ */
+function sideNav(ix, pg) {
+  const { reg, model } = ix;
+  const regUrl = `${P.BASE}${reg.slug}/`;
+  const path = new Set();
+  for (let n = pg && pg.node; n; n = ix.info.get(n).parent) path.add(n);
+  const plain = s => A.text(s || '').replace(/^\((.*)\)$/, '$1');
+  const items = (list, depth) => list.map(item => {
+    if (item.t === 'a') {
+      if (!pg || ix.artPage[item.id] !== pg) return '';
+      const art = model.artikelen[item.id];
+      return `<li class="rg-nav-art"><a href="#${item.id}"><span>${esc(art.nr)}</span> ${esc(plain(art.titel))}</a></li>`;
+    }
+    if (item.t !== 's') return '';
+    const here = !!pg && ix.info.get(item).page === pg;
+    const open = path.has(item) || here;
+    const current = pg && pg.node === item;
+    const href = here && !current ? `#${ix.info.get(item).key}` : ix.nodeHref(item);
+    const link = `<a href="${href}"${current ? ' aria-current="page"' : ''}><span>${esc(P.heading(item))}</span> ${esc(plain(item.titel))}</a>`;
+    const sub = depth < 1 || open ? items(item.inhoud, depth + 1) : '';
+    return sub ? `<li><details${open ? ' open' : ''}><summary>${link}</summary><ol>${sub}</ol></details></li>` : `<li>${link}</li>`;
+  }).join('');
+  return `<aside class="rg-side">${quickSearch(reg)}
+        <details class="rg-nav rg-toc" data-rg-nav open><summary>Inhoudsopgave</summary><nav aria-label="Inhoudsopgave ${escAttr(reg.kort)}"><ol><li><a href="${regUrl}"${pg ? '' : ' aria-current="page"'}>Over ${esc(/^Bouwbesluit/.test(reg.kort) ? 'het ' + reg.kort : reg.lidwoord + ' ' + reg.kort)}</a></li>${items(model.structuur, 0)}</ol></nav></details>
+      </aside>`;
 }
 
 function build(ixs) {
@@ -381,7 +412,6 @@ function build(ixs) {
     // ── text pages ──
     ix.pages.forEach((pg, pageIndex) => {
       currentPage = pg;
-      const toc = [];
       let hasGf = false;
       // the top-level ancestor is the result group in the viewer
       let top = pg.node;
@@ -407,7 +437,6 @@ function build(ixs) {
             inDefinitions = /begrip/i.test(trail.join(' ') + ' ' + art.titel);
             out += P.articleHtml(art, r, ix);
             inDefinitions = false;
-            toc.push({ id: art.id, t: `${art.nr}`, s: A.text(art.titel || '').replace(/^\((.*)\)$/, '$1'), art: true });
             const t = art.toepassing;
             if (t.gf && !t.aansturing) hasGf = true;
             const leden = [];
@@ -436,7 +465,6 @@ function build(ixs) {
               out += `<a class="rg-sublink" href="${i.page.url}"><span class="rg-sublink-nr">${esc(label)}</span><span class="rg-sublink-t">${title}</span><span class="rg-sublink-m">${esc(articleRange(ix, item))}</span></a>`;
               continue;
             }
-            toc.push({ id: i.key, t: label, s: A.text(item.titel || ''), art: false });
             const off = item.status === 'vervallen' ? ' <span class="rg-badge rg-badge-off">Vervallen</span>' : '';
             out += `<section class="rg-sec rg-sec-${item.soort}" id="${i.key}"><h2><span class="rg-sec-nr">${esc(label)}</span> ${title}${off}</h2>${renderItems(item.inhoud, [...trail, [label, A.text(item.titel || '')].filter(Boolean).join(' ')])}</section>`;
           } else loose.push(item);
@@ -466,19 +494,18 @@ function build(ixs) {
       chain.slice(0, -1).forEach(n => crumbs.push({ t: P.heading(n), u: ix.nodeHref(n) }));
       crumbs.push({ t: label || titleText });
       const gfSelect = hasGf ? `<div class="rg-filter"><label for="rg-gf">Toon voor gebruiksfunctie</label><select id="rg-gf" data-rg-gf${reg.gfPerHoofdstuk ? ' data-rg-bron="structuur"' : ''}><option value="">Alle gebruiksfuncties</option>${A.GEBRUIKSFUNCTIES.map(f => `<option value="${f.id}">${esc(f.naam)}</option>`).join('')}</select><p class="rg-filter-note" data-rg-gf-note hidden></p></div>` : '';
-      const tocHtml = toc.length > 1 ? `<nav class="rg-toc" aria-label="Op deze pagina"><strong>Op deze pagina</strong><ol>${toc.map(e => `<li${e.art ? '' : ' class="rg-toc-sec"'}><a href="#${e.id}"><span>${esc(e.t)}</span>${e.s ? ' ' + esc(e.s.length > 60 ? e.s.slice(0, 58) + '…' : e.s) : ''}</a></li>`).join('')}</ol></nav>` : '';
       const pager = `<nav class="rg-pager" aria-label="Vorige en volgende">${prev ? `<a rel="prev" href="${prev.url}"><span>Vorige</span>${esc(pageName(prev))}</a>` : '<span></span>'}${next ? `<a rel="next" href="${next.url}"><span>Volgende</span>${esc(pageName(next))}</a>` : '<span></span>'}</nav>`;
       const body = `  <header class="rg-head surface-spot"><div class="rg-head-inner">
-    <p class="pill-label"><a href="${regUrl}">${esc(reg.titel)}</a> · ${esc(versionText(reg, model).replace(/^laatste versie in het Basiswettenbestand, geldig van /, 'versie van ').replace(/^versie geldend vanaf /, 'versie van '))}</p>
     <h1>${esc(label)}${titleText ? ` <span class="accent">${esc(titleText)}</span>` : ''}</h1>
-    ${quickSearch(reg)}
+    <p class="rg-head-lead"><a href="${regUrl}">${esc(reg.titel)}</a>, ${esc(versionText(reg, model).replace(/^laatste versie in het Basiswettenbestand, geldig van /, 'versie van ').replace(/^versie geldend vanaf /, 'versie van '))}</p>
   </div></header>
 
   <section class="section rg-section"><div class="container">
     ${oldBanner(reg, bySlug)}
     <div class="rg-layout">
-      <aside class="rg-side">${gfSelect}${tocHtml}<p class="rg-side-links"><a href="${regUrl}">Inhoudsopgave ${esc(reg.kort)}</a><a href="${P.BASE}zoeken/?r=${reg.slug}">Zoeken en filteren</a></p></aside>
+      ${sideNav(ix, pg)}
       <div class="rg-body" data-rg-text>
+${gfSelect}
 ${content}
         ${pager}
         ${sourceNote(ix)}
@@ -495,14 +522,6 @@ ${content}
     });
 
     // ── index page of the regulation ──
-    const tree = (list, depth) => {
-      const rows = list.filter(x => x.t === 's').map(node => {
-        const i = ix.info.get(node);
-        const sub = depth < 2 ? tree(node.inhoud, depth + 1) : '';
-        return `<li><a href="${ix.nodeHref(node)}"><span class="rg-tree-nr">${esc(P.heading(node))}</span> ${node.titel ? r.inline(node.titel).replace(/<a [^>]*>|<\/a>/g, '') : ''}</a> <span class="rg-tree-m">${esc(articleRange(ix, node))}</span>${node.status === 'vervallen' ? ' <span class="rg-badge rg-badge-off">Vervallen</span>' : ''}${sub}</li>`;
-      });
-      return rows.length ? `<ol class="rg-tree${depth ? '' : ' rg-tree-top'}">${rows.join('')}</ol>` : '';
-    };
     const sizeKb = rel => { const f = path.join(ROOT, rel); return fs.existsSync(f) ? Math.round(fs.statSync(f).size / 1024) : 0; };
     const derivation = model.meta.afleiding || { onbekend: [], ontbrekend: [] };
     const gfNote = reg.gfPerHoofdstuk
@@ -514,11 +533,13 @@ ${content}
     <p class="pill-label"><a href="${P.BASE}" style="color: inherit; text-decoration: none;">Regelgeving</a> · ${reg.tot ? 'vervallen' : 'geldend'}</p>
     <h1>${reg.slug === 'bbl' ? 'Besluit bouwwerken <span class="accent">leefomgeving</span>' : esc(reg.titel)}</h1>
     <p class="lead">${esc(reg.samenvatting)}</p>
-    ${quickSearch(reg)}
   </div></header>
 
-  <section class="section rg-section"><div class="container rg-narrow">
+  <section class="section rg-section"><div class="container"><div class="rg-layout">
+      ${sideNav(ix, null)}
+      <div class="rg-body rg-narrow">
     ${oldBanner(reg, bySlug)}
+    ${ix.pages[0] ? `<nav class="rg-pager rg-start" aria-label="Begin met lezen"><a href="${ix.pages[0].url}"><span>Begin met lezen</span>${esc([P.heading(ix.pages[0].node), A.text(ix.pages[0].node.titel || '')].filter(Boolean).join(' '))}</a></nav>` : ''}
     <dl class="rg-facts">
       <div><dt>Officiële titel</dt><dd>${esc(model.meta.opschrift)}</dd></div>
       <div><dt>Geldigheid</dt><dd>${esc(periodText(reg).replace(/^./, c => c.toUpperCase()))}</dd></div>
@@ -529,9 +550,6 @@ ${content}
     </dl>
     ${reg.opmerking ? `<p class="rg-note">${esc(reg.opmerking)}</p>` : ''}
     ${sourceNote(ix)}
-
-    <h2 id="inhoud">Inhoudsopgave</h2>
-    ${tree(model.structuur, 0)}
 
     <h2 id="filters">Zoeken en categorieën</h2>
     <p>In <a href="${P.BASE}zoeken/?r=${reg.slug}">de viewer</a> doorzoek je alle artikelen en zet je categorieën aan en uit: gebruiksfunctie, soort bouwen en thema.</p>
@@ -546,7 +564,8 @@ ${content}
 
     ${model.meta.aanhef.length ? `<details class="rg-fold"><summary>Aanhef</summary>${r.blocks(model.meta.aanhef)}</details>` : ''}
     ${model.meta.slot.length ? `<details class="rg-fold"><summary>Slotformulier en ondertekening</summary>${r.blocks(model.meta.slot)}</details>` : ''}
-  </div></section>`;
+      </div>
+    </div></div></section>`;
     emit(`wiki/regelgeving/${reg.slug}/index.html`, P.page({
       chrome, url: regUrl, body: regBody,
       crumbs: [{ t: 'Wiki', u: '/wiki/' }, { t: 'Regelgeving', u: P.BASE }, { t: reg.kort }],

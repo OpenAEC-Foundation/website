@@ -31,7 +31,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
   <style>
-    .ac-wrap { max-width: 1040px; margin: 0 auto; }
+    .ac-wrap { max-width: 1120px; margin: 0 auto; }
     .ac-wrap > p, .ac-wrap li { color: var(--text-on-light); line-height: 1.65; }
     .ac-wrap h2 { color: var(--deep-forge); font-size: 1.6rem; margin: 0 0 var(--sp-3); }
     .ac-intro { max-width: 700px; }
@@ -49,6 +49,24 @@
     a.ac-tile:hover { transform: translateY(-3px); border-color: rgba(217,119,6,0.5); box-shadow: var(--shadow-float-hover); }
     a.ac-tile:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-color: var(--amber); }
     .ac-tile.is-profile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--gradient-accent); z-index: 1; }
+
+    /* Kop en de zes ingangen */
+    .ac-head.product-head { padding: var(--sp-10) var(--sp-6) var(--sp-10); text-align: left; }
+    .ac-head .product-head-inner { max-width: 1120px; }
+    .ac-head .lead { margin: 0 0 var(--sp-4); max-width: 720px; }
+    .ac-nl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; font-size: 0.92rem; color: #D6D3D1; }
+    .ac-nl strong { display: inline-flex; align-items: center; gap: 8px; color: #FFFFFF; font-weight: 600; }
+    .ac-flag { width: 20px; height: 14px; border-radius: 2px; background: linear-gradient(#AE1C28 0 33.3%, #FFFFFF 33.3% 66.6%, #21468B 66.6% 100%); box-shadow: 0 0 0 1px rgba(255,255,255,0.35); flex: none; }
+    .ac-hub { list-style: none; margin: 0 0 var(--sp-16); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); }
+    .ac-hub > li { display: flex; margin: 0; }
+    .ac-hub .ac-tile { flex: 1; }
+    .ac-hub .ac-art { aspect-ratio: 5 / 2; }
+    .ac-hub .ac-art > svg { top: var(--sp-3); height: calc(100% - 2 * var(--sp-3)); }
+    .ac-hub .ac-shelf { inset: var(--sp-4) var(--sp-5) var(--sp-4); }
+    .ac-hub .ac-shelf img { max-width: 60px; }
+    .ac-hub h2 { font-size: 1.35rem; margin: 0 0 var(--sp-2); }
+    .ac-hub .ac-go { margin-top: var(--sp-4); padding-top: var(--sp-3); font-size: 0.92rem; }
+    .ac-wrap > h2[id] { scroll-margin-top: 96px; }
 
     /* Tekenvlak: licht blauwdrukraster met een lijntekening */
     .ac-art { position: relative; aspect-ratio: 2 / 1; background-color: #FBFAF7; background-image: linear-gradient(rgba(54,54,62,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(54,54,62,0.07) 1px, transparent 1px), linear-gradient(rgba(54,54,62,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(54,54,62,0.035) 1px, transparent 1px); background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px; background-position: -1px -1px; border-bottom: 1px solid rgba(42,42,50,0.08); }
@@ -116,13 +134,15 @@
       a.ac-tile:hover, a.ac-tile:hover .ac-go .ico, a.ac-tile:focus-visible .ac-go .ico { transform: none; }
     }
     @media (max-width: 768px) {
+      .ac-hub { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+      .ac-hub .ac-art { aspect-ratio: 3 / 1; }
+      .ac-head.product-head { padding: var(--sp-8) var(--sp-4); }
       .ac-grid, .ac-grid-soon, .ac-how { grid-template-columns: minmax(0, 1fr); }
       .ac-tile.is-feature { flex-direction: column; }
       .ac-tile.is-feature .ac-art { flex: none; aspect-ratio: 2 / 1; min-height: 0; border-right: 0; border-bottom: 1px solid rgba(42,42,50,0.08); }
       .ac-tile.is-feature .ac-body { padding: var(--sp-5) var(--sp-5) var(--sp-6); }
       .ac-tile.is-feature h3 { font-size: 1.2rem; }
       .ac-body { padding: var(--sp-4) var(--sp-5) var(--sp-5); }
-      .ac-tile.is-library .ac-art { aspect-ratio: 16 / 9; }
       .ac-shelf { inset: var(--sp-10) var(--sp-4) var(--sp-5); gap: 6px; }
     }
   </style>
@@ -190,7 +210,7 @@
   }
   </script>
   <!-- schema:end -->
-  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261222">
+  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261222b">
 </head>
 <body>
     <div id="shared-nav"><!-- nav:start -->
@@ -226,22 +246,55 @@
   <main id="main">
   <!-- academy-tabs:start --><nav class="acad-tabs" aria-label="Delen van de OpenAEC Academy"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="/academy/">OpenAEC Academy</a><ul><li><a href="/academy/" aria-current="page">Leren</a></li><li><a href="/wiki/">Wiki</a></li><li><a href="/academy/bibliotheek/">Bibliotheek</a></li></ul></div></nav><!-- academy-tabs:end -->
 
-  <header class="product-head surface-spot">
+  <header class="product-head surface-spot ac-head">
     <div class="product-head-inner">
-      <p class="pill-label">OpenAEC Foundation · opleiding</p>
       <h1>OpenAEC <span class="accent">Academy</span></h1>
-      <p class="lead">Open cursussen voor de bouw. Korte lessen met opdrachten over tekenen, BIM en open-source software, gratis voor iedereen en gebouwd op de kennis in de <a href="/wiki/" style="color: var(--warm-gold);">wiki</a>.</p>
-      <p class="ac-nl" style="display:inline-flex;align-items:center;gap:10px;margin:18px auto 0;padding:6px 14px;border:1px solid rgba(255,255,255,.25);border-radius:999px;font-family:var(--font-code);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#fff"><span aria-hidden="true" style="display:inline-block;width:22px;height:15px;border-radius:2px;background:linear-gradient(#AE1C28 0 33.3%,#fff 33.3% 66.6%,#21468B 66.6% 100%);box-shadow:0 0 0 1px rgba(255,255,255,.35);flex:none"></span>Nederlandse bouwkennis</p>
-      <p style="margin:10px auto 0;max-width:46rem;font-size:.95rem;color:#D6D3D1">De lessen gaan uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).</p>
+      <p class="lead">Alles om te leren en op te zoeken voor de bouw: opleidingen, cursussen, een wiki en een bibliotheek. Gratis voor iedereen.</p>
+      <p class="ac-nl"><strong><span class="ac-flag" aria-hidden="true"></span>Nederlandse bouwkennis</strong> De lessen gaan uit van de Nederlandse bouwpraktijk, regelgeving en normen.</p>
     </div>
   </header>
 
   <section class="section"><div class="container">
     <div class="ac-wrap">
       <svg class="ac-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="ac-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#36363E" stroke-opacity=".55" stroke-width="1"/></pattern></defs></svg>
-      <svg class="ac-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="ac-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#36363E" stroke-opacity=".55" stroke-width="1"/></pattern></defs></svg>
-      <h2>Profielen</h2>
-      <p class="ac-intro">Een opleiding of profiel is een leerroute voor een rol: lessen met opdrachten en examens, afgesloten met een certificaat.</p>
+      <ul class="ac-hub" aria-label="Wat vind je in de Academy?">
+        <li><a class="ac-tile" href="#opleidingen">
+          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path class="l" d="M50 134h44v-26h44V82h44V56h44"/><path class="t" d="M94 134h132V56M138 134v-26M182 134V82"/><g class="ak"><circle cx="72" cy="122" r="5"/><circle cx="116" cy="96" r="5"/><circle cx="160" cy="70" r="5"/></g><rect class="l w" x="214" y="16" width="62" height="40" rx="2"/><path class="t" d="M224 27h42M224 35h30"/><circle class="am" cx="264" cy="47" r="8"/><path class="l" d="M260 47l3 3 5-6"/></svg></div>
+          <div class="ac-body"><h2>Opleidingen</h2><p>Een leerroute van een paar weken naar een beroep, met examens en een certificaat.</p><span class="ac-go">1 opleiding, 4 weken<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="#functieprofielen">
+          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><circle class="l w" cx="98" cy="50" r="19"/><path class="l" d="M60 132c0-32 17-50 38-50s38 18 38 50z"/><path class="a" d="M84 90l14 16 14-16"/><rect class="l w" x="166" y="24" width="98" height="110" rx="3"/><g class="am"><rect x="178" y="38" width="12" height="12"/><rect x="178" y="62" width="12" height="12"/><rect x="178" y="86" width="12" height="12"/></g><rect class="l" x="178" y="110" width="12" height="12"/><path class="l" d="M181 44l3 3 5-6M181 68l3 3 5-6M181 92l3 3 5-6"/><path class="t" d="M200 44h52M200 68h44M200 92h52M200 116h36"/></svg></div>
+          <div class="ac-body"><h2>Functieprofielen</h2><p>Wat je moet kennen en kunnen voor een rol, met de onderdelen om dat te halen.</p><span class="ac-go">1 profiel<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="#cursussen">
+          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><rect class="t w" x="96" y="16" width="150" height="104" rx="2"/><rect class="t w" x="86" y="26" width="150" height="104" rx="2"/><rect class="l w" x="76" y="36" width="150" height="104" rx="2"/><path class="h" fill-rule="evenodd" d="M92 52h76v60H92zM99 59h62v46H99z"/><path class="l" fill-rule="evenodd" d="M92 52h76v60H92zM99 59h62v46H99z"/><path class="t" d="M182 56h32M182 66h32M182 76h22M92 126h60"/><path class="a" d="M196 122l44-58 10 8-44 58-13 5z"/><path class="a" d="M233 73l10 8"/></svg></div>
+          <div class="ac-body"><h2 id="cursussen">Cursussen</h2><p>Korte lessen met opdrachten over tekenen, rekenen en open-source software.</p><span class="ac-go">4 cursussen, 3 in voorbereiding<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="/wiki/">
+          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
+    <path class="l" d="M60 140h200"/>
+    <path class="l w" d="M80 140V70h160v70"/>
+    <path class="a" d="M70 70l90-42 90 42z"/>
+    <circle class="l w" cx="160" cy="54" r="7"/>
+    <g class="l"><path d="M100 70v70M130 70v70M190 70v70M220 70v70"/></g>
+    <g class="t"><path d="M96 78h8M126 78h8M186 78h8M216 78h8M96 134h8M126 134h8M186 134h8M216 134h8"/></g>
+    <path class="l w" d="M148 140v-40a12 12 0 0 1 24 0v40"/>
+    <g class="t d"><path d="M40 30h24M40 40h18M40 50h22"/><path d="M256 30h24M262 40h18M258 50h22"/></g>
+    <text x="300" y="151" text-anchor="end">wiki</text></svg></div>
+          <div class="ac-body"><h2>Wiki</h2><p>De kennisbank: belastingen, stabiliteit, tekenafspraken, geotechniek en bouwstijlen.</p><span class="ac-go">10 onderwerpen<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="/academy/bibliotheek/">
+          <div class="ac-art"><div class="ac-shelf" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-1.jpg" alt="" width="297" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/wattjes-7.jpg" alt="" width="320" height="432" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/gugel-platen.jpg" alt="" width="295" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/bosboom.jpg" alt="" width="276" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/wattjes-10.jpg" alt="" width="311" height="440" loading="lazy" decoding="async"></div></div>
+          <div class="ac-body"><h2>Bibliotheek</h2><p>Oude vakboeken en betonvoorschriften, gescand en te lezen op deze site.</p><span class="ac-go">23 boeken<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="/wiki/regelgeving/">
+          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path class="l w" d="M96 18h92l30 30v98H96z"/><path class="l" d="M188 18v30h30"/><text class="ta" x="112" y="62" style="font-size:26px">§</text><path class="t" d="M140 50h40M140 60h58M112 84h90M112 94h90M112 104h70M112 122h90M112 132h54"/><path class="a" d="M112 78h90v32h-90z"/></svg></div>
+          <div class="ac-body"><h2>Regelgeving</h2><p>De volledige tekst van het Bbl en de drie Bouwbesluiten, met zoeken en filters.</p><span class="ac-go">4 regelingen<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+      </ul>
+
+      <h2 id="opleidingen">Opleidingen</h2>
+      <p class="ac-intro">Een leerroute van een paar weken: elke dag een les, een examen per dag en aan het eind een certificaat.</p>
       <div class="ac-stack">
         <a class="ac-tile is-feature is-profile" href="/academy/consultant/">
           <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
@@ -255,7 +308,7 @@
     <path class="t" d="M172 62h88M180 72h72M166 104h44"/>
     <path class="a" d="M248 112l-4 16 6-4 4 6 2-16"/>
     <circle class="am" cx="254" cy="102" r="12"/>
-    <path class="l" d="M249 102l4 4 7-8"/></svg><span class="ac-status">Nieuw</span><span class="ac-sheet" aria-hidden="true">Profiel 01</span></div>
+    <path class="l" d="M249 102l4 4 7-8"/></svg><span class="ac-status">Nieuw</span></div>
           <div class="ac-body">
             <ul class="ac-facts"><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-clock"/></svg>4 weken</li><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-shield"/></svg>2 certificaten</li></ul>
             <h3>Opleiding OpenAEC Consultant</h3>
@@ -263,6 +316,11 @@
             <span class="ac-go">Naar de opleiding<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span>
           </div>
         </a>
+      </div>
+
+      <h2 id="functieprofielen">Functieprofielen</h2>
+      <p class="ac-intro">Een profiel hoort bij een rol: de onderdelen die je moet beheersen, met een eindtoets en een certificaat.</p>
+      <div class="ac-stack">
         <a class="ac-tile is-feature is-profile" href="/academy/implementatie-supercloud/">
           <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
     <g transform="translate(-7 4)"><path class="l w" d="M118 70a20 20 0 0 1 4-39a28 28 0 0 1 52-8a22 22 0 0 1 34 18a16 16 0 0 1-6 29z"/></g>
@@ -271,7 +329,7 @@
     <g class="l w"><rect x="54" y="104" width="52" height="34" rx="3"/><rect x="134" y="104" width="52" height="34" rx="3"/><rect x="214" y="104" width="52" height="34" rx="3"/></g>
     <path class="t" d="M62 116h36M62 126h36M142 116h36M142 126h36M222 116h36M222 126h36"/>
     <g class="ak"><circle cx="99" cy="110" r="2.5"/><circle cx="179" cy="110" r="2.5"/><circle cx="259" cy="110" r="2.5"/></g>
-    <text x="80" y="153" text-anchor="middle">ERP</text><text x="160" y="153" text-anchor="middle">DOCS</text><text x="240" y="153" text-anchor="middle">BIM</text></svg><span class="ac-sheet" aria-hidden="true">Profiel 02</span></div>
+    <text x="80" y="153" text-anchor="middle">ERP</text><text x="160" y="153" text-anchor="middle">DOCS</text><text x="240" y="153" text-anchor="middle">BIM</text></svg></div>
           <div class="ac-body">
             <ul class="ac-facts"><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg>4 onderdelen + eindtoets</li><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-shield"/></svg>certificaat</li></ul>
             <h3>Implementatie SuperCloud</h3>
@@ -408,43 +466,6 @@
             
           </div>
         </div>
-      </div>
-
-      <h2>Bibliotheek</h2>
-      <p class="ac-intro">Naast de cursussen: oude vakboeken om in te lezen en op te zoeken. Meer achtergrond vind je in de <a href="/wiki/">wiki</a> (constructie, tekenwerk, regelgeving en bouwstijlen).</p>
-      <div class="ac-stack">
-        <a class="ac-tile is-feature is-library" href="/academy/bibliotheek/">
-          <div class="ac-art"><div class="ac-shelf" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-1.jpg" alt="" width="297" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/wattjes-7.jpg" alt="" width="320" height="432" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/gugel-platen.jpg" alt="" width="295" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/bosboom.jpg" alt="" width="276" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/wattjes-10.jpg" alt="" width="311" height="440" loading="lazy" decoding="async"></div><span class="ac-status">Nieuw</span><span class="ac-sheet" aria-hidden="true">Bibliotheek</span></div>
-          <div class="ac-body">
-            <ul class="ac-facts"><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-document"/></svg>23 boeken</li><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-check"/></svg>gratis</li></ul>
-            <h3>Bibliotheek: oude bouwkundige boeken</h3>
-            <p>Alle boeken van OpenBooks op één plek: betonvoorschriften GBV 1950 en VB 1974, Vandepitte, Wattjes, Zwiers, Gugel en meer. Gescand en vrij te lezen, te lezen in de lezer op deze site.</p>
-            <span class="ac-go">Naar de bibliotheek<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span>
-          </div>
-        </a>
-      </div>
-
-      <h2>Wiki</h2>
-      <p class="ac-intro">Naslag bij de cursussen: artikelen om iets in op te zoeken.</p>
-      <div class="ac-stack">
-        <a class="ac-tile is-feature is-kennisbank" href="/wiki/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <path class="l" d="M60 140h200"/>
-    <path class="l w" d="M80 140V70h160v70"/>
-    <path class="a" d="M70 70l90-42 90 42z"/>
-    <circle class="l w" cx="160" cy="54" r="7"/>
-    <g class="l"><path d="M100 70v70M130 70v70M190 70v70M220 70v70"/></g>
-    <g class="t"><path d="M96 78h8M126 78h8M186 78h8M216 78h8M96 134h8M126 134h8M186 134h8M216 134h8"/></g>
-    <path class="l w" d="M148 140v-40a12 12 0 0 1 24 0v40"/>
-    <g class="t d"><path d="M40 30h24M40 40h18M40 50h22"/><path d="M256 30h24M262 40h18M258 50h22"/></g>
-    <text x="300" y="151" text-anchor="end">wiki</text></svg><span class="ac-status">Nieuw</span><span class="ac-sheet" aria-hidden="true">Wiki</span></div>
-          <div class="ac-body">
-            <ul class="ac-facts"><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-document"/></svg>10 onderwerpen</li><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-check"/></svg>Nederlands en Engels</li></ul>
-            <h3>Wiki: naslag voor de bouw</h3>
-            <p>Belastingen, stabiliteit, tekenafspraken, regelgeving, geotechniek en bouwstijlen. Eigen pagina's van OpenAEC en artikelen uit bouw.wiki, met een zoekvak en een overzicht per onderwerp.</p>
-            <span class="ac-go">Naar de wiki<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span>
-          </div>
-        </a>
       </div>
 
       <h2>Hoe het werkt</h2>

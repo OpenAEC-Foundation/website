@@ -409,17 +409,8 @@ function wikiBar(t, c, crumbs, badge = true) {
   const p = t.prefix;
   const items = crumbs.map((x, i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(x.label)}</li>` : `<li><a href="${x.href}">${esc(x.label)}</a></li>`);
   return `  <!-- wiki-chrome:start -->
-  ${TABS.tabsHtml(t.lang, 'bibliotheek')}
-  <div class="wiki-bar" data-wiki-lang="${t.lang}" data-wiki-index="/data/wiki-index${t.lang === 'en' ? '.en' : ''}.json">
-    <div class="wiki-bar-inner">
-      <nav class="wiki-crumbs" aria-label="${t.crumbs}"><ol>${items.join('')}</ol></nav>${badge ? `
-      <span class="nl-kennis" title="${esc(t.nlNote)}">${t.nlBadge}</span>` : ''}
-      <form class="wiki-search" role="search" action="${p}/wiki/" method="get">
-        <label class="wiki-sr" for="wiki-q">${t.searchWiki}</label>
-        <input id="wiki-q" class="wiki-q" name="q" type="search" placeholder="${t.searchWiki}" autocomplete="off" spellcheck="false">
-      </form>
-    </div>
-  </div>
+${TABS.barHtml(t.lang, 'bibliotheek')}
+${TABS.topHtml(t.lang, items.join(''), { badge: badge ? `<span class="nl-kennis" title="${esc(t.nlNote)}">${t.nlBadge}</span>` : '' })}
   <script src="/shared/wiki.js?v=${c.v.wikiJs}" defer></script>
   <!-- wiki-chrome:end -->`;
 }

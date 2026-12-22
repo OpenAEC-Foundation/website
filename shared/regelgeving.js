@@ -35,6 +35,51 @@
     else fallback();
   });
 
+  // ---- Inhoudsopgave links ----------------------------------------------------
+  // Op een smal scherm dicht; op een breed scherm loopt de markering mee met het
+  // artikel dat in beeld is en blijft die regel zichtbaar in de kolom.
+  var nav = document.querySelector('[data-rg-nav]');
+  if (nav) (function () {
+    var side = nav.closest('.rg-side');
+    var wide = window.matchMedia('(min-width: 769px)');
+    var fold = function () { nav.open = wide.matches; };
+    fold();
+    if (wide.addEventListener) wide.addEventListener('change', fold);
+    var reveal = function (a, center) {
+      if (!wide.matches) return;
+      var box = side.getBoundingClientRect(), r = a.getBoundingClientRect();
+      if (!r.height) return;
+      if (center || r.top < box.top + 50 || r.bottom > box.bottom - 30) side.scrollTop += r.top - box.top - box.height / 3;
+    };
+    var here = nav.querySelector('[aria-current]');
+    if (here) reveal(here, true);
+    var links = [];
+    each(nav.querySelectorAll('.rg-nav-art a'), function (a) {
+      var el = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+      if (el) links.push({ a: a, el: el });
+    });
+    var active = null, waiting = false;
+    var spy = function () {
+      waiting = false;
+      var hit = null;
+      for (var i = 0; i < links.length; i++) {
+        var r = links[i].el.getBoundingClientRect();
+        if (!r.height) continue;
+        if (r.top > 190) break;
+        hit = links[i];
+      }
+      if (hit === active) return;
+      if (active) active.a.classList.remove('is-active');
+      active = hit;
+      if (hit) { hit.a.classList.add('is-active'); reveal(hit.a); }
+    };
+    if (links.length) {
+      window.addEventListener('scroll', function () { if (!waiting) { waiting = true; window.requestAnimationFrame(spy); } }, { passive: true });
+      spy();
+    }
+    nav.addEventListener('click', function (e) { if (!wide.matches && e.target.closest('a[href^="#"]')) nav.open = false; });
+  })();
+
   // ---- Filter op gebruiksfunctie op een tekstpagina -------------------------
   var GF = ['woonfunctie', 'bijeenkomstfunctie', 'celfunctie', 'gezondheidszorgfunctie', 'industriefunctie', 'kantoorfunctie', 'logiesfunctie', 'onderwijsfunctie', 'sportfunctie', 'winkelfunctie', 'overige-gebruiksfunctie', 'bouwwerk-geen-gebouw'];
   var text = document.querySelector('[data-rg-text]');
@@ -72,7 +117,7 @@
     });
     each(document.querySelectorAll('.rg-toc a[href^="#"]'), function (a) {
       var target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
-      a.parentNode.classList.toggle('rg-hide', !!(target && target.classList.contains('rg-hide')));
+      a.closest('li').classList.toggle('rg-hide', !!(target && target.classList.contains('rg-hide')));
     });
     var note = document.querySelector('[data-rg-gf-note]');
     if (note) {

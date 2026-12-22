@@ -2,11 +2,17 @@
    Staat direct onder de navigatie op de Academy-pagina's, de wiki en de
    bibliotheek. De HTML komt uit scripts/academy-tabs.js. */
 .acad-tabs { background: var(--deep-forge); border-bottom: 1px solid rgba(255,255,255,0.08); }
-.acad-tabs-inner { box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 0 var(--sp-6); display: flex; align-items: stretch; gap: var(--sp-6); }
+.acad-tabs-inner { box-sizing: border-box; max-width: calc(1120px + 2 * var(--sp-6)); margin: 0 auto; padding: 0 var(--sp-6); display: flex; align-items: stretch; gap: var(--sp-6); }
 .acad-tabs-brand { display: flex; align-items: center; font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(237,235,232,0.72); text-decoration: none; white-space: nowrap; }
 .acad-tabs-brand:hover { color: var(--warm-gold); }
+.acad-tabs-nav { display: flex; align-items: stretch; gap: var(--sp-6); min-width: 0; }
 .acad-tabs ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--sp-1); }
 .acad-tabs li { margin: 0; }
+/* Met zoekveld (wiki en boeken): dezelfde balk, blijft bij het scrollen staan. */
+.acad-tabs.wiki-bar { position: sticky; top: var(--wk-nav-h, 67px); z-index: 900; }
+.wiki-bar .acad-tabs-inner { justify-content: space-between; }
+.wiki-bar .wiki-search { align-self: center; }
+.wiki-bar .wiki-q { padding-top: 5px; padding-bottom: 5px; }
 .acad-tabs li a { display: block; padding: 10px 14px 7px; font-family: var(--font-heading); font-size: 0.95rem; font-weight: 500; line-height: 1.4; color: var(--text-on-dark); text-decoration: none; border-bottom: 3px solid transparent; }
 .acad-tabs li a:hover { color: var(--warm-gold); }
 .acad-tabs li a[aria-current] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--amber); }
@@ -17,5 +23,8 @@
   .acad-tabs ul { flex: 1; }
   .acad-tabs li { flex: 1; text-align: center; }
   .acad-tabs li a { padding: 10px 4px 7px; }
+  .acad-tabs.wiki-bar { position: static; }
+  .wiki-bar .acad-tabs-inner { flex-wrap: wrap; padding-bottom: 10px; }
+  .wiki-bar .acad-tabs-nav, .wiki-bar .wiki-search { flex: 1 1 100%; }
 }
 @media print { .acad-tabs { display: none; } }

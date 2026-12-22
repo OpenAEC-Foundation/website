@@ -9,10 +9,11 @@ const fs = require('fs');
 const path = require('path');
 const A = require('./afleiding');
 const { esc, escAttr } = require('./model');
+const TABS = require('../academy-tabs');
 
 const ORIGIN = 'https://open-aec.com';
 const BASE = '/wiki/regelgeving/';
-const ASSET_VERSION = '20261222';
+const ASSET_VERSION = '20261222b';
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -56,10 +57,7 @@ function wikiBar(chrome, crumbs, lang) {
     ? `<li aria-current="page">${esc(c.t)}</li>`
     : `<li><a href="${escAttr(c.u)}">${esc(c.t)}</a></li>`)).join('');
   let bar = chrome.bar.replace(/<ol>[\s\S]*?<\/ol>/, `<ol>${items}</ol>`);
-  bar = bar.replace(/\n[ \t]*<div class="wiki-by">[\s\S]*?<\/div>(?=\n)/, '');
-  if (!/class="nl-kennis"/.test(bar) && lang !== 'en') {
-    bar = bar.replace('</nav>', '</nav>\n      <span class="nl-kennis" title="Nederlandse wet- en regelgeving voor bouwwerken.">Nederlandse bouwkennis</span>');
-  }
+  bar = bar.replace(/<span class="wiki-by">[\s\S]*?<\/span>/, '');
   return bar + '<!-- wiki-chrome:end -->';
 }
 
@@ -108,6 +106,7 @@ function page(o) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=${chrome.style}">
   <link rel="stylesheet" href="/shared/wiki.css?v=${chrome.wikiCss}">
+  ${TABS.CSS_LINK}
   <link rel="stylesheet" href="/shared/regelgeving.css?v=${ASSET_VERSION}">
 </head>
 <body>
