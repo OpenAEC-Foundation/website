@@ -3,6 +3,7 @@
 // daar bij het openen vandaan. Tekst komt alleen als tekst op de pagina.
 import { readFamily } from '/library/core/engine.js';
 import { behindOf, buildUp, compose, fireOf, readDetail, solidsOf } from '/library/core/detail.js';
+import { framesOf, heatOfBuildUp, leakOf, uwOf } from '/library/core/thermal.js';
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, measuresOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
@@ -53,13 +54,14 @@ const load = (url) => {
 const shared = (async () => {
   const list = await load('nl/index.json');
   const nodes = async (files) => (await Promise.all(files.map((f) => load(f.url)))).flatMap((d) => d.data);
-  const [materialNodes, standards, viewNodes] = await Promise.all([nodes(list.materials), nodes(list.standards), nodes([list.detailViews])]);
+  const [materialNodes, standards, viewNodes, windowNodes] = await Promise.all([nodes(list.materials), nodes(list.standards), nodes([list.detailViews]), nodes(list.materialValues.filter((f) => f.kind === 'windows'))]);
   const pick = (from, attribute, key) => new Map(from.filter((n) => n.attributes?.[attribute]).map((n) => [n.attributes[attribute][key], { ...n.attributes[attribute], names: n.attributes[attribute].names ?? n.attributes['openaec::library::names'], text: n.attributes['openaec::library::descriptions'] }]));
   return {
     list,
     materials: pick(materialNodes, 'openaec::library::material', 'id'),
     properties: pick(materialNodes, 'openaec::library::properties', 'material'),
     hatches: pick(standards, 'openaec::library::hatch', 'key'),
+    windows: new Map(windowNodes.map((n) => n.attributes['openaec::window::value']).map((w) => [`${w.kind}/${w.id}`, w])),
     views: [...pick(viewNodes, 'openaec::detail::view', 'id').values()],
   };
 })();
@@ -364,14 +366,60 @@ async function overview(current) {
 
 const row = (name, value) => el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, value));
 
-function buildUpCards(d, { materials, properties }) {
+function buildUpCards(d, { properties }) {
+  const outer = new Set(['cladding', 'connector']);
+  const counted = d.parts.filter((p) => !outer.has(p.component.group));
   return d.detail.buildUps.map((b) => {
     const layers = buildUp(d.detail, d.parts, b.id);
+    const heat = heatOfBuildUp(b.use, buildUp(d.detail, counted, b.id), d.parts, properties);
+    const resistance = (l) => { const r = heat?.rows.find((x) => (l.part ? x.part === l.part : !x.part && Math.abs(x.thickness - l.thickness) < 0.5)); return r ? number(r.resistance, 2, 2) : '–'; };
+    const inner = b.use.startsWith('inner');
+    const cells = (tag, ...texts) => el('tr', {}, texts.map((x, i) => el(i ? 'td' : tag, i ? {} : { scope: 'row' }, x)));
     return el('section', { class: 'dt-card' }, el('h3', {}, named(b.names)),
-      el('table', {}, el('tbody', {}, layers.map((l) => row(l.part ? el('a', { href: libraryUrl(l.part) }, bareName(d.nameOf(l.part.component.type))) : t('Luchtspouw', 'Cavity'), `${number(l.thickness, 1)} mm`)),
-        row(t('Totaal', 'Total'), `${number(layers.reduce((s, l) => s + l.thickness, 0), 1)} mm`))),
+      el('table', { class: 'dt-layers' },
+        el('thead', {}, el('tr', {}, [t('Laag', 'Layer'), 'mm', 'R'].map((x) => el('th', { scope: 'col' }, x)))),
+        el('tbody', {}, layers.map((l) => cells('th', l.part ? el('a', { href: libraryUrl(l.part) }, bareName(d.nameOf(l.part.component.type))) : t('Luchtspouw', 'Cavity'), number(l.thickness, 1), resistance(l))),
+          cells('th', t('Totaal', 'Total'), number(layers.reduce((s, l) => s + l.thickness, 0), 1), ''),
+          heat ? el('tr', { class: 'dt-rc' }, el('th', { scope: 'row', colspan: '2' }, inner ? t('Warmteweerstand Rc', 'Thermal resistance Rc') : heat.share ? t('Rc met stijlen', 'Rc with studs') : 'Rc'), el('td', {}, el('strong', {}, number(heat.rc, 2, 2)))) : null)),
+      heat ? el('p', { class: 'dt-small' }, rcText(heat, inner, layers.length > heat.rows.length)) : null,
       el('p', { class: 'dt-small' }, { verdiepingsvloer: t('Van boven naar onder.', 'From top to bottom.'), 'woningscheidende-wand': t('Van woning naar woning.', 'From dwelling to dwelling.'), galerijvloer: t('Van boven naar onder.', 'From top to bottom.'), trappenhuiswand: t('Van woning naar trappenhuis.', 'From dwelling to stairwell.'), voorzetwand: t('Van woning naar betonwand.', 'From dwelling to concrete wall.') }[b.id] ?? t('Van binnen naar buiten.', 'From inside to outside.')));
   });
+}
+/** Wat bij de Rc hoort: de eenheid, de eis en waar mee gerekend is. */
+function rcText({ rc, asked, share, plain }, inner, outside) {
+  return [
+    t('R en Rc in m²K/W.', 'R and Rc in m²K/W.'),
+    asked ? (Number(rc.toFixed(2)) >= asked ? t(`Voldoet aan de eis voor nieuwbouw in het Bbl: ${number(asked, 1)}.`, `Meets the Dutch requirement for new buildings: ${number(asked, 1)}.`) : t(`Haalt de eis voor nieuwbouw in het Bbl niet: ${number(asked, 1)}.`, `Falls short of the Dutch requirement for new buildings: ${number(asked, 1)}.`)) : null,
+    outside ? t('Lagen met een streepje liggen buiten de isolatie en tellen niet mee.', 'Layers with a dash lie outside the insulation and do not count.') : null,
+    share ? t(`Gerekend met stijlen van 38 mm hart op hart 600 mm; zonder stijlen is het ${number(plain, 2, 2)}.`, `Worked out with 38 mm studs at 600 mm centres; without studs it is ${number(plain, 2, 2)}.`) : null,
+  ].filter(Boolean).join(' ');
+}
+/** U-waarden van glas en kozijn, de afdichting en een schatting van het luchtlek. */
+function windowCards(d, { properties, windows }) {
+  const w = d.detail.window;
+  if (!w) return [];
+  d.frames ??= framesOf(d.detail, d.families, properties);
+  const glass = windows.get(`glazing/${w.glazing}`);
+  const spacer = windows.get(`spacer/${w.spacer}`);
+  const joints = w.joints.map((id) => windows.get(`joint/${id}`));
+  const U = 'W/(m²·K)';
+  const size = `${number(w.width / 1000, 2, 2)} × ${number(w.height / 1000, 2, 2)} m`;
+  const place = (f) => { const [a, b] = [d.parts.find((p) => p.component.id === f.pane), d.parts.find((p) => p.component.id === f.parts[0])].map((p) => boxOf(p.profiles.flatMap((q) => q.loops))); return d.detail.plane === 'horizontal' ? t('stijl', 'jamb') : a.y0 > b.y0 ? t('onderdorpel', 'sill') : t('bovendorpel', 'head'); };
+  const cards = d.frames.map((f) => {
+    const { Uw } = uwOf({ width: w.width, height: w.height, frame: f.width, Ug: glass.U, Uf: f.Uf, psi: spacer.psi });
+    return el('section', { class: 'dt-card' }, el('h3', {}, t(`Kozijn, ${place(f)}`, `Window, ${place(f)}`)),
+      el('table', {}, el('tbody', {},
+        row(t('U-glas', 'U of the glass'), `${number(glass.U, 1, 1)} ${U}`), row(t('U-kozijn', 'U of the frame'), `${number(f.Uf, 2, 2)} ${U}`),
+        row(t('Rand van het glas', 'Edge of the glass'), `${number(spacer.psi, 2, 2)} W/(m·K)`), row(t('U-raam', 'U of the window'), el('strong', {}, `${number(Uw, 2, 2)} ${U}`)))),
+      el('p', { class: 'dt-small' }, t(`${named(glass.names)}, ${named(spacer.names).toLowerCase()}. U-kozijn is uitgerekend uit deze doorsnede (${number(f.width)} mm in zicht), volgens de methode van NEN-EN-ISO 10077-2. U-raam geldt voor een vast raam van ${size} met dit profiel rondom.`, `${named(glass.names)}, ${named(spacer.names).toLowerCase()}. The U value of the frame is worked out from this section (${number(f.width)} mm in view), by the method of ISO 10077-2. The U value of the window is for a fixed window of ${size} with this profile all round.`)));
+  });
+  const around = (2 * (w.width + w.height)) / 1000;
+  const leak = joints.reduce((sum, j) => sum + leakOf(j.leak, around), 0);
+  return [...cards, el('section', { class: 'dt-card' }, el('h3', {}, t('Afdichting en luchtdichtheid', 'Sealing and air tightness')),
+    el('dl', { class: 'dt-joints' }, joints.flatMap((j) => [el('dt', {}, named(j.names)), el('dd', {}, named(j.descriptions))])),
+    el('table', {}, el('tbody', {}, row(t('Luchtlek van het raam bij 10 Pa', 'Leak of the window at 10 Pa'), t(`ca. ${number(leak, 1, 1)} dm³/s`, `about ${number(leak, 1, 1)} dm³/s`)))),
+    el('p', { class: 'dt-small' }, t(`Een inschatting voor een vast raam van ${size}, met ${number(joints[0].leak.rate, 1)} m³ lucht per uur door elke meter naad. Dat is een aanname voor zorgvuldig werk, geen normwaarde. De afdichting staat nog niet in de tekening.`, `An estimate for a fixed window of ${size}, with ${number(joints[0].leak.rate, 1)} m³ of air per hour through each metre of joint. That is an assumption for careful work, not a value from a standard. The sealing is not in the drawing yet.`)),
+    el('p', { class: 'dt-small' }, el('a', { href: '/library/values/#kozijnen' }, t('Alle waarden van glas, kozijn en voegen', 'All values of glass, frames and joints'))))];
 }
 
 function heatCard(d, state) {
@@ -505,7 +553,7 @@ async function page(item, viewId, current) {
           const count = shown.filter((q) => q.component.type === p.component.type).length;
           return el('li', {}, el('button', { type: 'button', 'data-part': p.component.id, 'data-type': p.component.type, 'aria-pressed': 'false', onclick: () => pick(p.component.id) }, d.nameOf(p.component.type)), count > 1 ? el('span', {}, ` ${count}×`) : null);
         })))));
-    const cards = { hatch: view.id === 'bouwkundig' ? buildUpCards(d, base) : [], plain: [], temperature: [heatCard(d, state)], fire: fireCards(d, base) }[view.paint];
+    const cards = { hatch: view.id === 'bouwkundig' ? [...buildUpCards(d, base), ...windowCards(d, base)] : [], plain: [], temperature: [heatCard(d, state), ...buildUpCards(d, base), ...windowCards(d, base)], fire: fireCards(d, base) }[view.paint];
     side.replaceChildren(el('p', { class: 'dt-about' }, named(view.text)), card, ...cards.filter(Boolean), ...(view.paint === 'temperature' ? [] : [list]));
     mark();
   };
