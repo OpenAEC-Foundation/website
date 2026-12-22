@@ -14,7 +14,7 @@
 .fp-floors { list-style: none; margin: 0; padding: 0; border: 1.5px solid var(--deep-forge); border-bottom: 0; background: #fff; }
 .fp-floors li { margin: 0; border-bottom: 1.5px solid var(--deep-forge); }
 .fp-floors li:last-child { border-bottom: 0; }
-.fp-floors a { display: grid; grid-template-columns: 26px 1fr; gap: 4px; align-items: center; min-height: 72px; padding: 6px 8px; font-size: 0.82rem; line-height: 1.3; font-weight: 500; color: var(--deep-forge); text-decoration: none; hyphens: auto; }
+.fp-floors a { display: grid; gap: 0; align-content: center; min-height: 84px; padding: 6px 8px; font-size: 0.82rem; line-height: 1.3; font-weight: 500; color: var(--deep-forge); text-decoration: none; hyphens: auto; }
 .fp-floors a:hover, .fp-floors a:focus-visible { background: rgba(217,119,6,0.12); }
 .fp-floors b { color: #B45309; font-family: var(--font-heading); }
 .fp-tower.is-draft .fp-floors, .fp-tower.is-draft .fp-floors li { border-style: dashed; border-width: 1px; border-color: #78716C; }
@@ -41,9 +41,9 @@
 
 /* De ladder van een route */
 .fp-ladder { list-style: none; margin: var(--sp-6) 0 0; padding: 0; }
-.fp-level { display: grid; grid-template-columns: 72px 1fr; gap: var(--sp-5); margin: 0; scroll-margin-top: 96px; }
+.fp-level { display: grid; grid-template-columns: 78px 1fr; gap: var(--sp-5); margin: 0; scroll-margin-top: 96px; }
 .fp-code { position: relative; display: flex; justify-content: center; }
-.fp-code b { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 44px; background: #fff; border: 2px solid var(--amber); font-family: var(--font-heading); font-size: 1.1rem; color: #92400E; }
+.fp-code b { position: relative; z-index: 1; display: grid; place-items: center; width: 72px; height: 44px; background: #fff; border: 2px solid var(--amber); font-family: var(--font-heading); font-size: 1rem; color: #92400E; }
 .fp-code::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px solid rgba(217,119,6,0.4); }
 .fp-level:last-child .fp-code::before { bottom: auto; height: 44px; }
 .fp-level:target .fp-code b { background: var(--amber); color: #fff; }
@@ -71,10 +71,46 @@
 .fp-jump ul { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); list-style: none; margin: 0 0 var(--sp-6); padding: 0; }
 .fp-jump a { font-weight: 500; }
 .is-roles .fp-code::before { display: none; }
-.is-roles .fp-code b { font-size: 1rem; }
 .fp-start b { background: var(--deep-forge); border-color: var(--deep-forge); color: #fff; font-size: 0.85rem; }
 .fp-note { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-6); max-width: 760px; }
 .fp-others { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-6); list-style: none; padding: 0; margin: var(--sp-3) 0 0; }
+/* Codes, kaartje per functie en meetpunten */
+.fp-wrap .fp-id { font-family: var(--font-body); font-size: 0.86rem; font-weight: 500; color: #57534E; white-space: nowrap; }
+.fp-know .fp-id { display: block; }
+.fp-wrap a.fp-id { color: #B45309; }
+.fp-card, .fp-meet { margin: 0 0 var(--sp-2); }
+.fp-card div { display: grid; grid-template-columns: 118px 1fr; gap: var(--sp-2); }
+.fp-card dt, .fp-card dd, .fp-meet dt, .fp-meet dd { margin: 0; line-height: 1.6; color: var(--text-on-light); }
+.fp-card dt { color: #57534E; }
+.fp-meet dt { font-weight: 600; }
+.fp-meet div { display: grid; grid-template-columns: 36% 1fr; gap: 0 var(--sp-4); padding: 6px 0; }
+.fp-field p + p { margin-top: 6px; }
+
+/* Domeinen en korte cursussen */
+.fp-domain tbody th { width: 34%; }
+.fp-domain tbody th b { display: inline-block; min-width: 62px; color: #92400E; font-weight: 600; }
+.fp-domain th:last-child, .fp-domain td:last-child { width: auto; text-align: left; font-weight: 400; }
+.fp-domain tr { scroll-margin-top: 96px; }
+.fp-domain tr:target { background: rgba(217,119,6,0.12); }
+.fp-uses { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); list-style: none; margin: 0; padding: 0; }
+.fp-uses li { white-space: nowrap; }
+.fp-uses span { color: #57534E; }
+.fp-courses { list-style: none; margin: var(--sp-5) 0 0; padding: 0; }
+.fp-courses li { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--sp-2) var(--sp-8); border-top: 1px solid rgba(42,42,50,0.16); padding: var(--sp-4) 0; }
+.fp-courses h3 { font-size: 1.15rem; margin: 0 0 4px; }
+.fp-courses h4 { font-size: 0.92rem; margin: 0 0 4px; color: #57534E; font-weight: 500; }
+.fp-courses p { margin: 0; }
+.fp-courses .fp-uses li { display: block; border: 0; padding: 0; }
+.fp-steps { padding-left: 1.4rem; }
+.fp-steps li { margin: 0 0 6px; }
+.fp-check { max-width: 760px; }
+.fp-check details { border-top: 1px solid rgba(42,42,50,0.16); padding: var(--sp-3) 0; }
+.fp-check summary { cursor: pointer; font-weight: 600; color: var(--deep-forge); }
+.fp-check p { margin: var(--sp-2) 0 0; }
+.fp-sub { font-size: 1.05rem; margin: var(--sp-5) 0 var(--sp-2); color: var(--deep-forge); }
+.fp-pager { display: flex; justify-content: space-between; gap: var(--sp-6); margin: var(--sp-10) 0 0; border-top: 1px solid rgba(42,42,50,0.16); padding-top: var(--sp-4); }
+.fp-pager a span { display: block; font-size: 0.88rem; font-weight: 500; color: #57534E; }
+.fp-pager a:last-child:not(:first-child) { text-align: right; }
 @media (max-width: 1180px) { .fp-building { margin-left: 0; margin-right: 0; } .fp-towers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-4); } }
 @media (max-width: 768px) {
   .fp-towers { grid-template-columns: 1fr; padding: 0; }
@@ -82,7 +118,11 @@
   .fp-tower:not(:last-child) .fp-floors { border-bottom: 1.5px solid var(--deep-forge); }
   .fp-floors a { min-height: 46px; font-size: 0.95rem; }
   .fp-blocks, .fp-tracks, .fp-tracks.is-four, .fp-form { grid-template-columns: 1fr; }
-  .fp-level { grid-template-columns: 56px 1fr; gap: var(--sp-3); }
+  .fp-level { grid-template-columns: 1fr; gap: 0; }
+  .fp-code { justify-content: flex-start; }
+  .fp-code::before { display: none; }
+  .fp-courses li { grid-template-columns: 1fr; }
+  .fp-meet div { grid-template-columns: 1fr; }
 }
 @media (max-width: 768px) {
   .fp-scale { grid-template-columns: 1fr; }

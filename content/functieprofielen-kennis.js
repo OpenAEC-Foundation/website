@@ -34,14 +34,18 @@ B3: `
 4|Houtskeletbouw|Timber frame|Je tekent stijlen, regels, lateien, beplating en folies en deelt de elementen in.|You draw studs, rails, lintels, sheathing and membranes and divide the elements.
 3|Constructie|Structures|Je volgt de krachten van dak naar fundering en ziet wanneer je een constructeur nodig hebt.|You follow the loads from roof to foundation and see when you need a structural engineer.
 3|Bouwregels|Building regulations|Je leest, begrijpt en past het Bbl toe op vrije hoogte, trap, daglicht, ventilatie en vluchtroute.|You read, understand and apply the Bbl to headroom, stairs, daylight, ventilation and escape routes.
-6|Tekenprogramma|Drawing software|Je beheerst groepen, filters, gedeelde modellen en samengestelde onderdelen zo goed dat je het een ander leert.|You master groups, filters, shared models and assemblies well enough to teach others.`,
+6|Tekenprogramma|Drawing software|Je beheerst groepen, filters, gedeelde modellen en samengestelde onderdelen zo goed dat je het een ander leert.|You master groups, filters, shared models and assemblies well enough to teach others.
+2|Brand en begrippen|Fire and its terms|Je kent de begrippen en herkent een brandscheiding op tekening.|You know the terms and recognise a fire separation on a drawing.`,
 B4: `
 5|Tekeningen controleren|Checking drawings|Je controleert het werk van junioren en legt uit waarom iets fout is, niet alleen dat het fout is.|You check juniors’ work and explain why something is wrong, not just that it is.
 4|Renovatie|Renovation|Je beoordeelt een bestaand gebouw, kent oude bouwwijzen en weet welke eis geldt bij verbouw.|You assess an existing building, know old building methods and know which requirement applies to alterations.
-4|Brandveiligheid|Fire safety|Je deelt een gebouw in brandcompartimenten in en detailleert de aansluitingen en doorvoeren.|You divide a building into fire compartments and detail the junctions and penetrations.
+4|Brandcompartimenten|Fire compartments|Je deelt een gebouw in brandcompartimenten in en geeft ze aan op tekening.|You divide a building into fire compartments and show them on the drawing.
+4|WBDBO|Fire resistance between spaces|Je bepaalt hoeveel minuten er tussen twee ruimten nodig is en kiest een wand of vloer die dat haalt.|You determine how many minutes are needed between two spaces and choose a wall or floor that achieves it.
+4|Doorvoeren en aansluitingen|Penetrations and junctions|Je detailleert aansluitingen en doorvoeren zo dat de scheiding heel blijft.|You detail junctions and penetrations so that the separation stays intact.
 4|Geluid|Acoustics|Je kent het verschil tussen lucht- en contactgeluid en voorkomt geluidslekken in een detail.|You know the difference between airborne and impact sound and prevent sound leaks in a detail.
 4|Samenwerken in modellen|Working with models|Je legt modellen van constructeur en installateur over het jouwe en lost botsingen op.|You overlay the engineer’s and installer’s models on yours and resolve clashes.
-5|Schrijven en spreken|Writing and speaking|Je schrijft een helder advies zonder fouten en legt het uit aan iemand die geen vakman is.|You write clear, error-free advice and explain it to someone outside the trade.`,
+5|Schrijven en spreken|Writing and speaking|Je schrijft een helder advies zonder fouten en legt het uit aan iemand die geen vakman is.|You write clear, error-free advice and explain it to someone outside the trade.
+4|Vluchtroutes|Escape routes|Je ontwerpt de routes naar buiten en controleert afstand, breedte en aantal personen.|You design the routes to the outside and check distance, width and number of people.`,
 B5: `
 4|Plannen|Planning|Je maakt een planning per fase, met wie wat wanneer nodig heeft, en stuurt op tijd bij.|You make a schedule per phase, with who needs what and when, and adjust in time.
 4|Budget|Budget|Je begroot uren, volgt ze per week en ziet meerwerk voordat het is uitgevoerd.|You estimate hours, follow them weekly and spot extra work before it is done.
@@ -96,14 +100,15 @@ C3: `
 3|Staal, hout en beton|Steel, timber and concrete|Je toetst een ligger en kolom volgens NEN-EN 1992, 1993 en 1995 met nationale bijlage.|You check a beam and column to NEN-EN 1992, 1993 and 1995 with the Dutch annex.
 3|Metselwerk|Masonry|Je toetst een penant en de oplegging van een latei volgens NEN-EN 1996.|You check a pier and a lintel bearing to NEN-EN 1996.
 3|Fundering|Foundations|Je leest een sondering, kiest tussen staal en palen en toetst een strook.|You read a cone penetration test, choose between shallow and piled and check a strip.
-3|Rekenrapport|Calculation report|Je schrijft uitgangspunten, schema, belasting, uitkomst en conclusie zo op dat een ander het kan narekenen.|You record assumptions, model, loads, result and conclusion so that others can recalculate it.`,
+3|Rekenrapport|Calculation report|Je schrijft uitgangspunten, schema, belasting, uitkomst en conclusie zo op dat een ander het kan narekenen.|You record assumptions, model, loads, result and conclusion so that others can recalculate it.
+2|Constructie bij brand|Structure in fire|Je weet welke onderdelen bij brand moeten blijven staan en vraagt het aantal minuten op.|You know which parts must stay standing in a fire and ask for the number of minutes.`,
 C4: `
 4|Portalen en raamwerken|Frames|Je kiest een rekenmodel, controleert het met een handberekening en verklaart het verschil.|You choose a calculation model, check it by hand and explain the difference.
 4|Stabiliteit|Stability|Je berekent wind op het gebouw en brengt die via vloeren en wanden naar de fundering.|You calculate wind on the building and carry it through floors and walls to the foundation.
 4|Beton|Concrete|Je berekent wapening op buiging, dwarskracht, pons en scheurwijdte en kiest de dekking.|You calculate reinforcement for bending, shear, punching and crack width and choose the cover.
 4|Verbindingen|Connections|Je berekent bouten, lassen, ankers en stiftverbindingen.|You calculate bolts, welds, anchors and dowelled connections.
 4|Bestaande bouw|Existing buildings|Je beoordeelt een bestaande constructie met NEN 8700 en kent oude vloeren en staalsoorten.|You assess an existing structure with NEN 8700 and know old floors and steel grades.
-4|Brand|Fire|Je bepaalt de vereiste brandwerendheid van de hoofddraagconstructie en toetst of beschermt haar.|You determine the fire resistance required for the main structure and check or protect it.`,
+4|Constructie bij brand|Structure in fire|Je bepaalt de vereiste brandwerendheid van de hoofddraagconstructie en toetst of beschermt haar.|You determine the fire resistance required for the main structure and check or protect it.`,
 C5: `
 5|Normen|Standards|Je kent een groot deel van de normformules uit het hoofd en weet waar ze ophouden te gelden.|You know most code formulas by heart and know where they stop being valid.
 5|Mechanica|Mechanics|Je kent de belangrijkste mechanicaformules uit het hoofd en schat een uitkomst voordat je rekent.|You know the main mechanics formulas by heart and estimate a result before calculating.
@@ -141,7 +146,8 @@ D3: `
 4|Afstemming installaties|Coordination with services|Je verwerkt sparingen en leidingen voordat de productie begint.|You include openings and pipes before production starts.
 4|Aansluitingen|Junctions|Je lost brand, geluid, luchtdichtheid en vocht op in één detail.|You solve fire, sound, airtightness and moisture in a single detail.
 4|Kosten|Cost|Je vergelijkt twee uitwerkingen op materiaal, bewerking en montagetijd.|You compare two solutions on material, machining and assembly time.
-5|Overleg|Consultation|Je legt een knelpunt met een schets voor en komt met een voorstel.|You present a problem with a sketch and bring a proposal.`,
+5|Overleg|Consultation|Je legt een knelpunt met een schets voor en komt met een voorstel.|You present a problem with a sketch and bring a proposal.
+4|Doorvoeren en aansluitingen|Penetrations and junctions|Je werkt een aansluiting in een brandscheiding uit volgens het testrapport van het product.|You detail a junction in a fire separation according to the product’s test report.`,
 D4: `
 5|Vrijgeven|Releasing|Je controleert een compleet pakket en zet je naam eronder.|You check a complete package and put your name to it.
 6|Standaarddetails|Standard details|Je bouwt een bibliotheek van details die bewezen werken en houdt die bij.|You build and maintain a library of proven details.
@@ -158,7 +164,8 @@ I2: `
 4|Riolering|Drainage|Je tekent afschot, ontluchting en standleidingen en voorkomt een te lange liggende leiding.|You draw falls, venting and stacks and avoid overlong horizontal runs.
 4|Water en elektra|Water and electrics|Je houdt drinkwater koel, tekent groepen en kiest de plek van de meterkast.|You keep drinking water cool, draw circuits and choose the meter cupboard location.
 4|Sparingen|Openings|Je geeft maat, plek en brandeis van elke doorvoer door aan de constructeur.|You give the engineer the size, place and fire requirement of every penetration.
-3|Technische ruimte|Plant room|Je reserveert plek voor warmtepomp, boiler en unit, met ruimte om erbij te kunnen.|You reserve space for heat pump, cylinder and unit, with room for access.`,
+3|Technische ruimte|Plant room|Je reserveert plek voor warmtepomp, boiler en unit, met ruimte om erbij te kunnen.|You reserve space for heat pump, cylinder and unit, with room for access.
+3|Doorvoeren en aansluitingen|Penetrations and junctions|Je tekent bij elke leiding door een brandscheiding de juiste manchet, klep of afdichting.|You draw the right collar, damper or seal for every pipe through a fire separation.`,
 I3: `
 4|Warmteverlies|Heat loss|Je berekent transmissie, ventilatie en infiltratie per ruimte en kiest het vermogen.|You calculate transmission, ventilation and infiltration per room and choose the capacity.
 4|Warmtepomp|Heat pump|Je kiest bron en afgifte en legt uit waarom een lage watertemperatuur zuiniger is.|You choose source and emitters and explain why a low water temperature is more efficient.
@@ -168,7 +175,7 @@ I3: `
 I4: `
 5|Installatieconcept|Services concept|Je vergelijkt concepten op energie, comfort, ruimte, onderhoud en kosten over de levensduur.|You compare concepts on energy, comfort, space, maintenance and whole-life cost.
 5|Integraal ontwerp|Integrated design|Je legt schachten en hoofdroutes vast voordat het ontwerp van de constructie af is.|You fix shafts and main routes before the structural design is finished.
-5|Brand en installatie|Fire and services|Je stemt brandkleppen, rookafvoer en doorvoeren af op de compartimenten.|You coordinate fire dampers, smoke extraction and penetrations with the compartments.
+5|Doorvoeren en aansluitingen|Penetrations and junctions|Je stemt brandkleppen, rookafvoer en doorvoeren af op de compartimenten.|You coordinate fire dampers, smoke extraction and penetrations with the compartments.
 5|Inregelen|Commissioning|Je controleert meetrapporten en vraagt door als gemeten en berekend verschillen.|You check measurement reports and ask questions when measured and calculated differ.
 5|Technische omschrijving|Technical specification|Je schrijft eisen op prestatie, zodat aanbieders te vergelijken zijn.|You write performance requirements so bidders can be compared.`,
 E1: `
@@ -238,7 +245,10 @@ BBL: `
 4|Daglicht|Daylight|Je berekent de equivalente daglichtoppervlakte volgens NEN 2057, met belemmering en overstek. Voor een nieuwe woning is dat minstens 10% van het verblijfsgebied.|You calculate the equivalent daylight area to NEN 2057, with obstruction and overhang. For a new home it is at least 10% of the occupancy area.
 4|Ventilatie|Ventilation|Je maakt een balans met 0,9 dm³/s per m² verblijfsgebied (minimaal 7), en afvoer van 21 (keuken), 14 (bad) en 7 (toilet).|You make a balance with 0.9 dm³/s per m² of occupancy area (at least 7), and extract of 21 (kitchen), 14 (bathroom) and 7 (toilet).
 3|Vrije hoogte, trap en deur|Headroom, stairs and doors|Je toetst vrije hoogte (2,6 m in een nieuwe woning), trapmaten, doorgangen en hekwerken.|You check headroom (2.6 m in a new home), stair sizes, clear openings and balustrades.
-3|Brandveiligheid|Fire safety|Je tekent brandcompartimenten en vluchtroutes in en toetst loopafstand en WBDBO.|You mark fire compartments and escape routes and check walking distance and fire resistance between spaces.
+2|Brand en begrippen|Fire and its terms|Je legt uit wat brandcompartiment, WBDBO, brandwerendheid en R, E en I betekenen.|You explain fire compartment, resistance between spaces, fire resistance and R, E and I.
+3|Brandcompartimenten|Fire compartments|Je tekent de compartimenten in en toetst hun grootte.|You mark the compartments and check their size.
+3|Vluchtroutes|Escape routes|Je toetst loopafstand, doorgang en het aantal personen per uitgang.|You check walking distance, clear passage and the number of people per exit.
+3|WBDBO|Fire resistance between spaces|Je zoekt per scheiding de eis op en controleert of de gekozen opbouw die haalt.|You look up the requirement per separation and check whether the chosen build-up achieves it.
 2|Geluid en vocht|Sound and moisture|Je weet welke eisen gelden tussen woningen en van buiten, en wanneer een specialist moet rekenen.|You know the requirements between homes and from outside, and when a specialist must calculate.
 2|Energie en milieu|Energy and environment|Je weet wanneer een BENG-berekening en milieuprestatieberekening nodig zijn.|You know when a BENG calculation and an environmental performance calculation are needed.
 3|Rapport|Report|Je noemt per eis het artikel, de waarde in het plan en de conclusie, en legt je berekening mondeling uit.|For each requirement you give the article, the value in the design and the conclusion, and explain your calculation out loud.`,
@@ -273,6 +283,7 @@ KB: `
 4|Onzekerheid|Uncertainty|Je geeft een bandbreedte die past bij de ontwerpfase.|You give a range that suits the design phase.`,
 OZ: `
 4|Keuringsmomenten|Inspection points|Je weet wat je moet zien voordat het dicht gaat: wapening, isolatie, folies, doorvoeren en ankers.|You know what to see before it is closed up: reinforcement, insulation, membranes, penetrations and anchors.
+4|Doorvoeren en aansluitingen|Penetrations and junctions|Je keurt brandmanchetten, kleppen en afdichtingen voordat het plafond dichtgaat.|You inspect fire collars, dampers and seals before the ceiling is closed.
 4|Uitvoering|Workmanship|Je kent de juiste werkwijze en toleranties van metselwerk, beton, hout en dakwerk.|You know the right method and tolerances for brickwork, concrete, timber and roofing.
 4|Meten|Measuring|Je controleert peil, maat en haaksheid zelf met waterpas, laser en meetband.|You check level, size and squareness yourself with level, laser and tape.
 4|Vastleggen|Recording|Je noteert datum, plek, foto, afwijking en afspraak, zodat het later als bewijs telt.|You record date, place, photo, deviation and agreement so it counts as evidence later.
