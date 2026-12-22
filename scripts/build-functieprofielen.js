@@ -18,17 +18,18 @@ const { meet } = require('../content/functieprofielen-meetpunten.js');
 const { domains, slug: domainSlug, codeOf } = require('../content/functieprofielen-domeinen.js');
 const { links: courseLinks, cursussen } = require('../content/functieprofielen-cursussen.js');
 Object.assign(data.links, courseLinks);
+require('../content/functieprofielen-plan.js')({ data, details, meet, kennis });
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://open-aec.com';
 const FROM = '/academy/implementatie-supercloud/';
 const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
-const CSS = '20261222h';
+const CSS = '20261222l';
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
   hubTitle: ['Functieprofielen in de bouw — OpenAEC Academy', 'Job profiles in construction — OpenAEC Academy'],
-  hubDesc: ['Wat is het doel van een functie in de bouw, wat doe je en wat lever je op? Complete profielen voor bouwkundig, constructief, detailengineering, installatie, energie en vastgoed, van leerling tot raadgevend ingenieur.', 'What is the purpose of a role in construction, what do you do and what do you deliver? Full profiles for architectural, structural, detail, services, energy and real estate roles, from trainee to consulting engineer.'],
+  hubDesc: ['Wat is het doel van een functie in de bouw, wat doe je en wat lever je op? Complete profielen voor bouwkundig, constructief, detailengineering, installatie, energie, vastgoed, bouwfysica en ICT, van leerling tot raadgevend ingenieur.', 'What is the purpose of a role in construction, what do you do and what do you deliver? Full profiles for architectural, structural, detail, services, energy, real estate, building physics and IT roles, from trainee to consulting engineer.'],
   hubLead: ['Iedereen begint met dezelfde bouwkundige basis. Daarna kies je een route en klim je per functie een laag omhoog.', 'Everyone starts with the same building basics. Then you choose a route and climb one layer per role.'],
   draft: ['Voorstel', 'Proposal'],
   buildingLabel: ['De basis en de routes', 'The basics and the routes'],
@@ -97,6 +98,7 @@ const T = {
   scaleTitle: ['Niveaus van kennis', 'Levels of knowledge'],
   scaleText: ['Bij elk onderwerp staat een niveau van 1 tot 6. Dat is het niveau dat een functie nodig heeft.', 'Every subject has a level from 1 to 6. That is the level a role needs.'],
   others: ['Andere routes', 'Other routes'],
+  growth: ['Maak je groeiplan voor deze functie', 'Make your growth plan for this role'],
 };
 const LANGS = ['nl', 'en'];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -231,6 +233,7 @@ function level(l, i) {
             ${field('comp', `<p>${esc(words[0].toUpperCase() + words.slice(1))}.</p>`, 'fp-wide')}
           </div>
           ${learn(l[4], i)}
+          <p class="fp-learn"><a href="${pre(i)}/academy/leerplan/groeiplan/?functie=${l[0].toLowerCase()}">${T.growth[i]}</a></p>
         </div></li>`;
 }
 
