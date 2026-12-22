@@ -75,7 +75,8 @@ export function familiesFor(hatch, { x0, y0, x1, y1 }, scale = 1) {
   // The angle of the lines with the faces: the sharp one of the hatch's own lines.
   const lean = Math.min(...hatch.families.map((f) => (f.angle > 90 ? 180 - f.angle : f.angle)));
   // A line that starts on one face ends on the other where the next X begins, so the X's join up.
-  const spacing = thickness * Math.cos((lean * Math.PI) / 180);
+  // Half that distance gives two rows of crosses in the thickness.
+  const spacing = (thickness * Math.cos((lean * Math.PI) / 180)) / 2;
   const turn = flat ? 0 : 90;
   return [lean, 180 - lean].map((angle) => ({ angle: angle + turn, base: [x0, y0], spacing }));
 }

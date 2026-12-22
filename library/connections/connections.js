@@ -50,7 +50,7 @@ async function show() {
     const cell = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
     const plain = (v) => String(Number(v.toFixed(3))).replace('.', ',');
     // The path is the key that a cost library refers to.
-    const text = [['Aantal', 'Naam', 'Soort', 'Leverancier', 'Artikel', 'Afwerking', 'Gewicht per stuk [kg]', 'Gewicht totaal [kg]', 'Object'].map(tr),
+    const text = [['Aantal', 'Naam', 'Soort', 'Fabrikant / leverancier', 'Artikel', 'Afwerking', 'Gewicht per stuk [kg]', 'Gewicht totaal [kg]', 'Object'].map(tr),
       ...[...counts].map(([r, n]) => [n, r.name, names.get(r.family), r.product?.manufacturer, r.product?.article, r.product?.finish, plain(r.mass), plain(n * r.mass), r.path])].map((r) => r.map(cell).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([`\uFEFF${text}`], { type: 'text/csv' }));
     el('a', { href: url, download: 'prefab-verbindingen.csv' }).click();
@@ -62,10 +62,10 @@ async function show() {
   filter();
   add();
   document.getElementById('content').replaceChildren(
-    el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, artikel of merk'), search), el('label', {}, el('span', {}, 'Leverancier'), supplier),
+    el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, artikel of merk'), search), el('label', {}, el('span', {}, 'Fabrikant / leverancier'), supplier),
       el('label', { class: 'check' }, only, el('span', {}, 'Alleen ingevulde regels'))),
     total, save,
-    el('div', { class: 'schedule' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Maat', 'Soort', 'Leverancier', 'Generiek', 'Gewicht [kg]', 'Aantal', 'Totaal [kg]'].map((t) => el('th', { scope: 'col' }, t)))), body)),
+    el('div', { class: 'schedule' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Maat', 'Soort', 'Fabrikant / leverancier', 'Generiek', 'Gewicht [kg]', 'Aantal', 'Totaal [kg]'].map((t) => el('th', { scope: 'col' }, t)))), body)),
     el('p', { class: 'small' }, 'Het gewicht volgt uit de vorm en 7850 kg/m³ voor staal of 8000 kg/m³ voor rvs. Bij stekkenbakken telt alleen de wapening; bij gaines is de blikdikte een aanname van 0,3 mm.'),
   );
 }
