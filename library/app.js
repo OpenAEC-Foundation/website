@@ -14,7 +14,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', precast: 'Prefab beton', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
 const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember']] };
 // The first class is that of the whole; the others are of its parts.
@@ -132,9 +132,10 @@ async function home(list) {
       kind('beams', 'Liggers', 'Stalen liggers per reeks, en de gelaste hoedligger met platen en lassen.'),
       kind('columns', 'Kolommen', 'Stalen kolommen uit H-profielen, kokers en buizen.'),
       kind('timber', 'Hout', 'Vuren balken, gelamineerde liggers met hun lamellen, en CLT met gekruiste planken.'),
+      kind('precast', 'Prefab beton', 'Lateien, raamdorpels, afdekbanden, vorstranden en putten, met massa per meter.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
-      kind('walls', 'Wanden', 'Wanden van één laag, met dikte en materiaal per type.'),
+      kind('walls', 'Wanden', 'Wanden van één laag, metalstudwanden met stijlen en platen, en een betonnen sandwichwand.'),
       kind('windows', 'Kozijnen & vliesgevels', 'Deuren, kozijnen en vliesgevels met hun profielen, ook van Schüco en Reynaers.'),
       kind('parts', 'Detailonderdelen', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),

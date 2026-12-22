@@ -94,8 +94,9 @@ export function sectionStyle(family, values, materials, hatches) {
   return hatch?.families ? { hatch: { key: hatch.key, families: hatch.families, ...(hatch.fit ? { fit: hatch.fit } : {}) } } : {};
 }
 
-/** A frame profile joins several materials, so each part of its section gets the hatch of its own material. */
+/** A frame profile or a layered wall joins several materials, so each part of its section gets the hatch of its own material. */
 export function hatchParts(result, family, materials, hatches) {
-  if (family.identity.category !== 'windows') return result;
+  const layered = family.identity.category === 'walls' && new Set(result.profiles.map((p) => p.material)).size > 1;
+  if (family.identity.category !== 'windows' && !layered) return result;
   return { ...result, profiles: result.profiles.map((p) => (p.open || !p.material || p.hatch ? p : { ...p, hatch: sectionStyle(family, { material: p.material }, materials, hatches).hatch ?? null })) };
 }
