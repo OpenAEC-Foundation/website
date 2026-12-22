@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **25**
-- Commits: **697**
+- Stars: **26**
+- Commits: **718**
 - Forks: **8**
-- Open issues: **14**
+- Open issues: **16**
 - Releases: **17**
-- Total downloads: **5,952**
-- Downloads by platform: Other (2958), Windows (2277), Linux (AppImage) (255), Linux (deb) (196), Archive (157), macOS (109)
+- Total downloads: **6,177**
+- Downloads by platform: Other (3072), Windows (2365), Linux (AppImage) (259), Linux (deb) (208), Archive (163), macOS (110)
 
 ## Key features
 
@@ -66,8 +66,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Other · openaec-mcp-server_2026.46.1_THIRD-PARTY-NOTICES.txt](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases/download/fem-server-2026.46.1/openaec-mcp-server_2026.46.1_THIRD-PARTY-NOTICES.txt) (fem-server-2026.46.1 — 0.5 MB)
 - [Windows · openaec-mcp-server_2026.46.3_windows-x64.exe](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases/download/fem-server-2026.46.3/openaec-mcp-server_2026.46.3_windows-x64.exe) (fem-server-2026.46.3 — 43.9 MB)
 - [Windows · openaec-mcp-server_2026.46.1_windows-x64.exe](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases/download/fem-server-2026.46.1/openaec-mcp-server_2026.46.1_windows-x64.exe) (fem-server-2026.46.1 — 38.4 MB)
-- [Other · openaec-mcp-server_2026.46.1_linux-x64](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases/download/fem-server-2026.46.1/openaec-mcp-server_2026.46.1_linux-x64) (fem-server-2026.46.1 — 31.9 MB)
 - [Other · openaec-mcp-server_2026.46.3_linux-x64](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases/download/fem-server-2026.46.3/openaec-mcp-server_2026.46.3_linux-x64) (fem-server-2026.46.3 — 34.6 MB)
+- [Other · openaec-mcp-server_2026.46.1_linux-x64](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases/download/fem-server-2026.46.1/openaec-mcp-server_2026.46.1_linux-x64) (fem-server-2026.46.1 — 31.9 MB)
 - [Other · openaec-mcp-server_2026.46.3_macos-universal](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases/download/fem-server-2026.46.3/openaec-mcp-server_2026.46.3_macos-universal) (fem-server-2026.46.3 — 63.8 MB)
 - [Other · openaec-mcp-server_2026.46.1_macos-universal](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases/download/fem-server-2026.46.1/openaec-mcp-server_2026.46.1_macos-universal) (fem-server-2026.46.1 — 59 MB)
 

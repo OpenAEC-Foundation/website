@@ -1,17 +1,81 @@
 {
   "repo": "open-pointcloud-studio",
-  "generated": "2026-12-21T06:06:50.357Z",
-  "totalReleases": 19,
-  "totalChanges": 238,
+  "generated": "2026-12-22T06:06:03.006Z",
+  "totalReleases": 20,
+  "totalChanges": 260,
   "latestStable": {
-    "tag": "v2026.48.0",
-    "name": "Open Pointcloud Studio v2026.48.0",
-    "date": "2026-11-25",
-    "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/tag/v2026.48.0"
+    "tag": "v2026.52.0",
+    "name": "Open Pointcloud Studio v2026.52.0",
+    "date": "2026-12-21",
+    "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/tag/v2026.52.0"
   },
-  "latestChangelog": "- E57 exports keep the original sensor grid, physical intensity limits and station photographs when filtering or recolouring scans.\n- Mesh texture export uses calibrated scan photographs and measured point colours. The coverage report distinguishes observed and unobserved areas.\n- Managed Linux sessions expose the running desktop’s health separately from the switch for assistant commands.\n\n- Meshes can be exported as binary glTF (.glb) with vertex colours and normals.\n- Points in view allows up to 50 million points. Above ten million, indexed layers can resolve all visible points when their visible leaves fit the allocated budget.\n\n- The main-window pane layout, scans and model/photo cameras return after restarting. Detached documents return to the main window.\n\n- Side-by-side model, photo and drawing panes keep their own cameras. Documents can open in separate windows and dock back into the main window; closing the main window closes them together.\n\n- Feedback in the title strip opens a native private Open Feedback Studio form. It sends the entered message and optional reply email with the app version, retains the draft on failure, and attaches no scans, paths, screenshots or logs.\n- The MCP server checkbox at the bottom right allows or pauses external MCP/API commands and remembers the choice. Extension runs and jobs already started continue. API revision 13 reports the bridge state as `mcp_enabled`.",
+  "latestChangelog": "- Compare an exported mesh to its source scan with `--mesh-deviation` to see the mean, 95th percentile and maximum distance to its surface.\n- Station photos and panoramas in rewritten E57 files open in readers that check the size of each image section.\n- Zoomed-out indexed scans now finish loading all visible points when they fit the layer’s high-density display budget.\n- Inspect the original LAS or LAZ coordinate scale and offset for each axis in Properties. After moving or scaling the layer, Properties and the LAS/LAZ export options explain how its coordinates will be rounded.\n- Points in view now goes up to 100 million points. Display points take half the memory they did, and turning the camera around a fully loaded scan reads nothing from disk again.\n- Open GLB triangle meshes directly, including Studio's own GLB exports at their survey coordinates, with node transforms, vertex colours and normals.\n- File → Open online COPC… saves a rectangle of an online COPC survey as a local LAZ and opens it, using PDAL on your PATH. Cancel stops a download under way.\n- Detached document windows return to their saved monitor after a restart on Windows too, including their maximized state.\n- Hidden classes no longer leave the view empty or thin: the point budget goes to the classes and points that are shown, also when picking points.\n- The first view of a LAS or LAZ file now covers the whole file, also its last points.\n- The assistant's wait for an idle window now also waits for the first view of a LAS or LAZ file.\n- Merging scans of different LAS point formats keeps their shared coordinate grid, so positions keep their full precision.\n- Mixed scan merges keep the synthetic, key-point and withheld flags, 16-bit colours and GPS timestamps of LAS and LAZ points.\n- PLY meshes with vertex colours named r, g and b keep their colours when exported as GLB.\n- Point clouds open again with Mesa OpenGL ES on Linux, where the viewport used to stop the application.\n- A managed session that is stopped saves every edited point layer as a recovery copy that can be opened after logging back in.\n- A model pane keeps its exact pan when you switch back to it.\n- Classic follows the system light or dark mode while it runs and uses the OpenAEC Blueprint styles and fonts. The native themes take their colours and fonts from the same Blueprint release.\n- The guides explain how to keep LAS Extra Bytes when merging, how to check a terrain mesh after deleting points and how saved photo windows reopen.",
   "nightly": null,
   "groups": [
+    {
+      "minorVersion": "2026.52",
+      "releases": [
+        {
+          "tag": "v2026.52.0",
+          "name": "Open Pointcloud Studio v2026.52.0",
+          "date": "2026-12-21",
+          "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/tag/v2026.52.0",
+          "changes": [
+            "Compare an exported mesh to its source scan with `--mesh-deviation` to see the mean, 95th percentile and maximum distance to its surface.",
+            "Station photos and panoramas in rewritten E57 files open in readers that check the size of each image section.",
+            "Zoomed-out indexed scans now finish loading all visible points when they fit the layer’s high-density display budget.",
+            "Inspect the original LAS or LAZ coordinate scale and offset for each axis in Properties. After moving or scaling the layer, Properties and the LAS/LAZ export options explain how its coordinates will be rounded.",
+            "Points in view now goes up to 100 million points. Display points take half the memory they did, and turning the camera around a fully loaded scan reads nothing from disk again.",
+            "Open GLB triangle meshes directly, including Studio's own GLB exports at their survey coordinates, with node transforms, vertex colours and normals.",
+            "File → Open online COPC… saves a rectangle of an online COPC survey as a local LAZ and opens it, using PDAL on your PATH. Cancel stops a download under way.",
+            "Detached document windows return to their saved monitor after a restart on Windows too, including their maximized state.",
+            "Hidden classes no longer leave the view empty or thin: the point budget goes to the classes and points that are shown, also when picking points.",
+            "The first view of a LAS or LAZ file now covers the whole file, also its last points.",
+            "The assistant's wait for an idle window now also waits for the first view of a LAS or LAZ file.",
+            "Merging scans of different LAS point formats keeps their shared coordinate grid, so positions keep their full precision.",
+            "Mixed scan merges keep the synthetic, key-point and withheld flags, 16-bit colours and GPS timestamps of LAS and LAZ points.",
+            "PLY meshes with vertex colours named r, g and b keep their colours when exported as GLB.",
+            "Point clouds open again with Mesa OpenGL ES on Linux, where the viewport used to stop the application.",
+            "A managed session that is stopped saves every edited point layer as a recovery copy that can be opened after logging back in.",
+            "A model pane keeps its exact pan when you switch back to it.",
+            "Classic follows the system light or dark mode while it runs and uses the OpenAEC Blueprint styles and fonts. The native themes take their colours and fonts from the same Blueprint release.",
+            "The guides explain how to keep LAS Extra Bytes when merging, how to check a terrain mesh after deleting points and how saved photo windows reopen.",
+            "**Library** for programs of your own: the point-cloud core as a C library (ABI 1.0), with its header, an example and the notices of the crates it is built from. `open-pointcloud-studio-sdk_2026.52.0_windows-x64-dll.zip` for Windows x64, `open-pointcloud-studio-sdk_2026.52.0_macos-universal-dylib.tar.gz` for macOS 11 and later on both processor types, `open-pointcloud-studio-sdk_2026.52.0_linux-amd64-so.tar.gz` and `open-pointcloud-studio-sdk_2026.52.0_linux-arm64-so.tar.gz` for Linux with a C library of version 2.35 or newer. It is licensed LGPL-3.0-or-later; `docs/library.md` in the repository describes it.",
+            "**Cloud API**, the service of the point-cloud core over HTTP and MCP for programs and servers, as a container image for Linux x86-64: `ghcr.io/openaec-foundation/open-pointcloud-studio-api:2026.52.0`. Its digest is `sha256:cc8d6c0b47b27d6972d1748a7f5ba5244c1e24b44f4cb49afba885c53ebb3fce`, and `gh attestation verify oci://ghcr.io/openaec-foundation/open-pointcloud-studio-api@sha256:cc8d6c0b47b27d6972d1748a7f5ba5244c1e24b44f4cb49afba885c53ebb3fce --repo OpenAEC-Foundation/open-pointcloud-studio` checks its build attestation. `docs/cloud-api.md` in the repository describes it.",
+            "**Source of Open CAD Studio**: `open-cad-studio-source_fc19afa7.tar.gz` holds the source that the Open CAD Studio in every package was built from, and `open-cad-studio-vendor_fc19afa7.tar.gz` the crates it was built with from git repositories; see Licence below."
+          ],
+          "patchNum": 0
+        }
+      ],
+      "allChanges": [
+        "Compare an exported mesh to its source scan with `--mesh-deviation` to see the mean, 95th percentile and maximum distance to its surface.",
+        "Station photos and panoramas in rewritten E57 files open in readers that check the size of each image section.",
+        "Zoomed-out indexed scans now finish loading all visible points when they fit the layer’s high-density display budget.",
+        "Inspect the original LAS or LAZ coordinate scale and offset for each axis in Properties. After moving or scaling the layer, Properties and the LAS/LAZ export options explain how its coordinates will be rounded.",
+        "Points in view now goes up to 100 million points. Display points take half the memory they did, and turning the camera around a fully loaded scan reads nothing from disk again.",
+        "Open GLB triangle meshes directly, including Studio's own GLB exports at their survey coordinates, with node transforms, vertex colours and normals.",
+        "File → Open online COPC… saves a rectangle of an online COPC survey as a local LAZ and opens it, using PDAL on your PATH. Cancel stops a download under way.",
+        "Detached document windows return to their saved monitor after a restart on Windows too, including their maximized state.",
+        "Hidden classes no longer leave the view empty or thin: the point budget goes to the classes and points that are shown, also when picking points.",
+        "The first view of a LAS or LAZ file now covers the whole file, also its last points.",
+        "The assistant's wait for an idle window now also waits for the first view of a LAS or LAZ file.",
+        "Merging scans of different LAS point formats keeps their shared coordinate grid, so positions keep their full precision.",
+        "Mixed scan merges keep the synthetic, key-point and withheld flags, 16-bit colours and GPS timestamps of LAS and LAZ points.",
+        "PLY meshes with vertex colours named r, g and b keep their colours when exported as GLB.",
+        "Point clouds open again with Mesa OpenGL ES on Linux, where the viewport used to stop the application.",
+        "A managed session that is stopped saves every edited point layer as a recovery copy that can be opened after logging back in.",
+        "A model pane keeps its exact pan when you switch back to it.",
+        "Classic follows the system light or dark mode while it runs and uses the OpenAEC Blueprint styles and fonts. The native themes take their colours and fonts from the same Blueprint release.",
+        "The guides explain how to keep LAS Extra Bytes when merging, how to check a terrain mesh after deleting points and how saved photo windows reopen.",
+        "**Library** for programs of your own: the point-cloud core as a C library (ABI 1.0), with its header, an example and the notices of the crates it is built from. `open-pointcloud-studio-sdk_2026.52.0_windows-x64-dll.zip` for Windows x64, `open-pointcloud-studio-sdk_2026.52.0_macos-universal-dylib.tar.gz` for macOS 11 and later on both processor types, `open-pointcloud-studio-sdk_2026.52.0_linux-amd64-so.tar.gz` and `open-pointcloud-studio-sdk_2026.52.0_linux-arm64-so.tar.gz` for Linux with a C library of version 2.35 or newer. It is licensed LGPL-3.0-or-later; `docs/library.md` in the repository describes it.",
+        "**Cloud API**, the service of the point-cloud core over HTTP and MCP for programs and servers, as a container image for Linux x86-64: `ghcr.io/openaec-foundation/open-pointcloud-studio-api:2026.52.0`. Its digest is `sha256:cc8d6c0b47b27d6972d1748a7f5ba5244c1e24b44f4cb49afba885c53ebb3fce`, and `gh attestation verify oci://ghcr.io/openaec-foundation/open-pointcloud-studio-api@sha256:cc8d6c0b47b27d6972d1748a7f5ba5244c1e24b44f4cb49afba885c53ebb3fce --repo OpenAEC-Foundation/open-pointcloud-studio` checks its build attestation. `docs/cloud-api.md` in the repository describes it.",
+        "**Source of Open CAD Studio**: `open-cad-studio-source_fc19afa7.tar.gz` holds the source that the Open CAD Studio in every package was built from, and `open-cad-studio-vendor_fc19afa7.tar.gz` the crates it was built with from git repositories; see Licence below."
+      ],
+      "firstDate": "2026-12-21",
+      "lastDate": "2026-12-21",
+      "releaseCount": 1,
+      "changeCount": 22
+    },
     {
       "minorVersion": "2026.48",
       "releases": [
