@@ -26,6 +26,19 @@
 .rg-side .rg-quick .btn { padding: 8px 12px; font-size: 0.88rem; }
 .rg-quick .btn, .rg-searchrow .btn { flex: none; padding: 10px 18px; }
 
+/* ---- cursus en breedte ---- */
+.rg-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-6); margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid rgba(255,255,255,0.14); }
+.rg-course { margin: 0; color: var(--text-on-dark); font-size: 0.95rem; }
+.rg-course strong { color: #FFFFFF; font-weight: 600; }
+.rg-course a { color: var(--warm-gold); font-weight: 600; }
+.rg-course a:focus-visible { outline: 2px solid var(--warm-gold); outline-offset: 2px; }
+.rg-width { display: inline-flex; border: 1px solid rgba(255,255,255,0.28); border-radius: var(--radius-md); overflow: hidden; }
+.rg-width[hidden] { display: none; }
+.rg-width button { font: inherit; font-size: 0.88rem; font-weight: 600; padding: 6px 16px; border: 0; background: transparent; color: var(--text-on-dark); cursor: pointer; }
+.rg-width button:hover { color: #FFFFFF; background: rgba(255,255,255,0.08); }
+.rg-width button[aria-pressed="true"] { background: var(--warm-gold); color: var(--night-build); }
+.rg-width button:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -3px; }
+
 /* ---- opbouw ---- */
 .rg-section { padding-top: var(--sp-10); }
 .rg-narrow { max-width: 880px; }
@@ -242,7 +255,18 @@
 .rg-empty { padding: var(--sp-6); border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); color: var(--text-on-light); line-height: 1.6; }
 .rg-more { margin: var(--sp-5) 0; }
 
+/* ---- breed: de tekst gebruikt het hele scherm ---- */
+@media (min-width: 769px) {
+  .rg-breed .rg-section > .container { max-width: none; padding: 0; }
+  .rg-breed .rg-layout, .rg-breed .rg-head-inner, .rg-breed .wiki-top-inner, .rg-breed .rg-section > .container > .rg-oud,
+  .rg-breed .wiki-top ~ .product-head .product-head-inner { max-width: none; }
+  .rg-breed .rg-body.rg-narrow { max-width: none; }
+  .rg-breed .rg-body p, .rg-breed .rg-body li, .rg-breed .rg-results p, .rg-breed .rg-section > .container > .rg-bron { max-width: none; }
+  .rg-breed .rg-filter { max-width: 420px; }
+}
+
 @media (max-width: 768px) {
+  .rg-width { display: none; }
   .rg-head { padding: var(--sp-4) var(--sp-4) var(--sp-6); }
   .rg-layout, .rg-viewer { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
   .rg-side, .rg-panel { position: static; max-height: none; overflow: visible; }

@@ -498,6 +498,7 @@ function build(ixs) {
       const body = `  <header class="rg-head surface-spot"><div class="rg-head-inner">
     <h1>${esc(label)}${titleText ? ` <span class="accent">${esc(titleText)}</span>` : ''}</h1>
     <p class="rg-head-lead"><a href="${regUrl}">${esc(reg.titel)}</a>, ${esc(versionText(reg, model).replace(/^laatste versie in het Basiswettenbestand, geldig van /, 'versie van ').replace(/^versie geldend vanaf /, 'versie van '))}</p>
+    ${P.tools('nl', true)}
   </div></header>
 
   <section class="section rg-section"><div class="container">
@@ -533,6 +534,7 @@ ${content}
     <p class="pill-label"><a href="${P.BASE}" style="color: inherit; text-decoration: none;">Regelgeving</a> · ${reg.tot ? 'vervallen' : 'geldend'}</p>
     <h1>${reg.slug === 'bbl' ? 'Besluit bouwwerken <span class="accent">leefomgeving</span>' : esc(reg.titel)}</h1>
     <p class="lead">${esc(reg.samenvatting)}</p>
+    ${P.tools('nl', true)}
   </div></header>
 
   <section class="section rg-section"><div class="container"><div class="rg-layout">
@@ -615,6 +617,7 @@ ${content}
     <p class="pill-label"><a href="${P.BASE}">Regelgeving</a> · viewer</p>
     <h1>Bouwregelgeving <span class="accent">doorzoeken</span></h1>
     <p class="rg-head-lead">Zoek in de volledige tekst van het Bbl en de Bouwbesluiten van 2012, 2003 en 1992, en zet categorieën aan en uit.</p>
+    ${P.tools('nl', true)}
   </div></header>
 
   <section class="section rg-section"><div class="container">
@@ -671,6 +674,7 @@ ${content}
     <h1>Bouwregelgeving: Bbl en de <span class="accent">Bouwbesluiten</span></h1>
     <p class="lead">De volledige tekst van het Besluit bouwwerken leefomgeving en zijn voorgangers, per artikel te lezen, te doorzoeken en te filteren op gebruiksfunctie.</p>
     <p><a class="btn btn-primary" href="${P.BASE}zoeken/">Zoeken en filteren</a> <a class="btn btn-ghost" href="${P.BASE}bbl/">Naar het Bbl</a></p>
+    ${P.tools('nl', false)}
   </div></header>
 
   <section class="section rg-section"><div class="container rg-narrow">
@@ -710,6 +714,7 @@ ${content}
     <h1>Dutch building regulations: the Bbl and the <span class="accent">Bouwbesluit</span></h1>
     <p class="lead">The full official text of the Dutch building decree in force and its three predecessors, readable per article, searchable and filterable by occupancy class. The texts are in Dutch.</p>
     <p><a class="btn btn-primary" href="${P.BASE}zoeken/" hreflang="nl">Search and filter (Dutch)</a> <a class="btn btn-ghost" href="${P.BASE}bbl/" hreflang="nl">Open the Bbl (Dutch)</a></p>
+    ${P.tools('en', false)}
   </div></header>
 
   <section class="section rg-section"><div class="container rg-narrow">

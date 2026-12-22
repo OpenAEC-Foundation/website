@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursus Bouwbesluit voor beginners (Bbl) — OpenAEC Academy</title>
+  <meta name="description" content="Gratis cursus van een uur over het Bouwbesluit, dat nu Bbl heet: hoe het is ingedeeld, hoe je een artikel en tabel leest en hoe je de juiste eis vindt. Met toets.">
+  <link rel="canonical" href="https://open-aec.com/academy/bouwbesluit-voor-beginners/">
+  <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/bouwbesluit-voor-beginners/">
+  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/bouwbesluit-voor-beginners/">
+  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/academy/bouwbesluit-voor-beginners/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Cursus Bouwbesluit voor beginners (Bbl) — OpenAEC Academy">
+  <meta property="og:description" content="Gratis cursus van een uur over het Bouwbesluit, dat nu Bbl heet: hoe het is ingedeeld, hoe je een artikel en tabel leest en hoe je de juiste eis vindt. Met toets.">
+  <meta property="og:url" content="https://open-aec.com/academy/bouwbesluit-voor-beginners/">
+  <meta property="og:locale" content="nl_NL">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cursus Bouwbesluit voor beginners (Bbl) — OpenAEC Academy">
+  <meta name="twitter:description" content="Gratis cursus van een uur over het Bouwbesluit, dat nu Bbl heet: hoe het is ingedeeld, hoe je een artikel en tabel leest en hoe je de juiste eis vindt. Met toets.">
+
+  <!-- AI / LLM discoverability -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <style>
+    .cu-wrap { max-width: 860px; margin: 0 auto; }
+    .cu-wrap p, .cu-wrap li { color: var(--text-on-light); line-height: 1.65; }
+    .cu-wrap a { color: #B45309; font-weight: 600; }
+    .cu-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-6) 0 var(--sp-6); }
+    .cu-intro div { border-top: 3px solid var(--amber); padding-top: var(--sp-3); }
+    .cu-intro strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin-bottom: 4px; }
+    .cu-toc { columns: 2; column-gap: var(--sp-6); margin: 0 0 var(--sp-8); padding-left: 1.2rem; }
+    .cu-toc li { break-inside: avoid; }
+    .cu-lesson { position: relative; background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-lg); padding: var(--sp-6) var(--sp-6) var(--sp-5); margin-bottom: var(--sp-5); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); scroll-margin-top: 96px; }
+    .cu-lesson h2 { font-size: 1.3rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); display: flex; gap: var(--sp-3); align-items: baseline; }
+    .cu-num { font-family: var(--font-code); font-size: 0.85rem; color: #B45309; }
+    .cu-lesson h3 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: var(--sp-5) 0 var(--sp-1); }
+    .cu-lesson h4 { font-family: var(--font-heading); font-size: 0.95rem; color: var(--deep-forge); margin: var(--sp-3) 0 var(--sp-1); }
+    .cu-lesson ul, .cu-lesson ol { padding-left: 1.2rem; margin: 0; }
+    .cu-lesson li::marker { color: var(--amber); }
+    .cu-answer { margin-top: var(--sp-4); border: 1px solid rgba(217,119,6,0.3); border-radius: var(--radius-md); background: rgba(217,119,6,0.05); }
+    .cu-answer summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--deep-forge); }
+    .cu-answer > div { padding: 0 14px 12px; }
+    .cu-rules { display: grid; gap: var(--sp-2); }
+    .cu-rules strong { color: var(--deep-forge); }
+    .cu-figure { margin: var(--sp-3) 0 0; }
+    .cu-figure svg { display: block; width: 100%; height: auto; border: 1px solid rgba(42,42,50,0.15); border-radius: var(--radius-md); background: #FFFFFF; }
+    .cu-figure figcaption { font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); }
+    .cu-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: var(--sp-2) 0 var(--sp-3); }
+    .cu-table th { text-align: left; font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; border-bottom: 2px solid rgba(217,119,6,0.35); padding: 6px 8px; }
+    .cu-table td { border-bottom: 1px solid rgba(42,42,50,0.08); padding: 6px 8px; vertical-align: top; color: var(--text-on-light); }
+    .cu-table td.num { text-align: right; white-space: nowrap; font-family: var(--font-code); font-size: 0.85rem; }
+    .cu-time { font-family: var(--font-code); font-size: 0.78rem; color: #B45309; margin: -6px 0 var(--sp-3); }
+    .cu-note { border-left: 3px solid var(--amber); padding-left: var(--sp-3); }
+    .cu-deeper { font-size: 0.92rem; background: rgba(217,119,6,0.06); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-3); }
+    .ck { margin-top: var(--sp-4); padding: var(--sp-4) var(--sp-5); border: 2px solid var(--amber); border-radius: var(--radius-md); background: #fff; }
+    .ck-intro { font-size: 0.92rem; margin-top: 0; }
+    .ck-q { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #fff; padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-3); }
+    .ck-q legend { font-weight: 600; color: var(--deep-forge); padding: 0 4px; line-height: 1.5; }
+    .ck-q label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 3px 0; line-height: 1.5; cursor: pointer; color: var(--text-on-light); }
+    .ck-q input { margin-top: 4px; accent-color: var(--amber); width: 16px; height: 16px; }
+    .ck-q.is-right { border-color: rgba(22,163,74,0.5); background: rgba(22,163,74,0.04); }
+    .ck-q.is-wrong { border-color: rgba(220,38,38,0.45); background: rgba(220,38,38,0.04); }
+    .ck-q label.is-answer { font-weight: 600; color: var(--deep-forge); }
+    .ck-uitleg { margin: var(--sp-2) 0 0; font-size: 0.92rem; border-left: 3px solid var(--amber); padding-left: var(--sp-3); }
+    .ck-acties { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+    .ck [hidden] { display: none !important; }
+    .ck-uitslag { font-weight: 600; margin: var(--sp-3) 0 0; color: var(--deep-forge); }
+    .ck-uitslag.is-pass { color: #15803D; }
+    .cu-next { margin-top: var(--sp-10); }
+    @media (max-width: 768px) { .cu-intro { grid-template-columns: minmax(0, 1fr); } .cu-toc { columns: 1; } .cu-lesson { padding: var(--sp-5) var(--sp-4); } }
+    .cu-narrow svg { max-width: 560px; }
+    .cu-narrow svg a:hover rect, .cu-narrow svg a:focus rect { stroke-width: 3; }
+    .cu-steps { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0 var(--sp-3) !important; }
+    .cu-wrap > h2 { margin-top: var(--sp-6); }
+    .cu-lesson p + p, .cu-lesson ul + p, .cu-lesson ol + p { margin-top: var(--sp-3); }
+    .cu-lesson .cu-rules p { margin-top: 0; }
+    .cu-lesson p + ul, .cu-lesson p + ol { margin-top: var(--sp-2); }
+    .cu-lesson figure + p { margin-top: var(--sp-4); }
+    .cu-scroll { overflow-x: auto; }
+    .cu-steer { min-width: 520px; }
+    .cu-steer thead tr:last-child th { text-transform: none; }
+    .cu-steer caption { text-align: left; font-size: 0.85rem; padding-bottom: 4px; color: var(--text-on-light); }
+    .cu-steer thead th, .cu-steer td { text-align: center; }
+    .cu-steer thead tr:first-child th:first-child, .cu-steer tbody th { text-align: left; }
+    .cu-steer tbody th { font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--deep-forge); border-bottom: 1px solid rgba(42,42,50,0.08); }
+    .cu-answer > div > p:first-child { margin-top: 0; }
+    .sp-print { margin: 0 0 var(--sp-3); }
+    .sp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-5); }
+    .sp-grid section { border-top: 3px solid var(--amber); padding: 0; }
+    .sp-grid h3 { margin-top: var(--sp-2); }
+    .sp-grid li { font-size: 0.92rem; line-height: 1.5; }
+    .sp-foot { font-size: 0.82rem; margin: var(--sp-4) 0 0; overflow-wrap: anywhere; }
+    @media (max-width: 768px) { .sp-grid { grid-template-columns: minmax(0, 1fr); } .cu-narrow { margin-left: calc(-1 * var(--sp-3)); margin-right: calc(-1 * var(--sp-3)); } .cu-narrow figcaption { padding: 0 var(--sp-3); } .cu-lesson .cu-table:not(.cu-steer) { font-size: 0.84rem; } .cu-lesson .cu-table:not(.cu-steer) th, .cu-lesson .cu-table:not(.cu-steer) td { padding: 6px 4px; overflow-wrap: anywhere; min-width: 5.5em; } }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      .cu-lesson { box-shadow: none; }
+      html.print-sheet body > *:not(main), html.print-sheet main > *:not(.section), html.print-sheet .cu-wrap > *:not(#spiekbriefje), html.print-sheet .sp-print { display: none !important; }
+      html.print-sheet body, html.print-sheet .section, html.print-sheet .container { padding: 0 !important; margin: 0 !important; background: #fff !important; }
+      html.print-sheet .cu-lesson { border: 0; padding: 0; margin: 0; background: #fff; }
+      html.print-sheet .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      html.print-sheet .sp-grid section { break-inside: avoid; }
+      html.print-sheet a.law::after { content: none; }
+    }
+  </style>
+
+
+
+
+  <!-- schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://open-aec.com/#website",
+        "url": "https://open-aec.com/",
+        "name": "OpenAEC Foundation",
+        "inLanguage": "nl",
+        "publisher": {
+          "@id": "https://open-aec.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://open-aec.com/#organization",
+        "name": "OpenAEC Foundation",
+        "url": "https://open-aec.com/",
+        "sameAs": [
+          "https://github.com/OpenAEC-Foundation",
+          "https://www.linkedin.com/company/openaec-foundation-io",
+          "https://mastodon.social/@openaec",
+          "https://www.threads.com/@openaec"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://open-aec.com/academy/bouwbesluit-voor-beginners/#webpage",
+        "url": "https://open-aec.com/academy/bouwbesluit-voor-beginners/",
+        "isPartOf": {
+          "@id": "https://open-aec.com/#website"
+        },
+        "inLanguage": "nl",
+        "dateModified": "2026-12-22",
+        "breadcrumb": {
+          "@id": "https://open-aec.com/academy/bouwbesluit-voor-beginners/#breadcrumb"
+        }
+      },
+      {
+        "@id": "https://open-aec.com/academy/bouwbesluit-voor-beginners/#breadcrumb",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://open-aec.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Academy",
+            "item": "https://open-aec.com/academy"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Bouwbesluit voor beginners",
+            "item": "https://open-aec.com/academy/bouwbesluit-voor-beginners/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- schema:end -->
+  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261222b">
+</head>
+<body>
+<div id="shared-nav"><!-- nav:start -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" onclick="if(event.target.closest('a')){this.classList.remove('active');var h=this.parentElement.querySelector('.hamburger');h.classList.remove('active');h.setAttribute('aria-expanded','false');}">
+      <ul class="nav-links">
+        <li><a href="/#ecosysteem" class="nav-link" data-i18n-en="Ecosystem" data-i18n-fr="Écosystème" data-i18n-tr="Ekosistem" data-i18n-es="Ecosistema" data-i18n-de="Ökosystem">Ecosysteem</a></li>
+        <li><a href="/roadmap/" class="nav-link" data-i18n-en="Roadmap" data-i18n-fr="Feuille de route" data-i18n-tr="Yol haritası" data-i18n-es="Hoja de ruta" data-i18n-de="Roadmap">Roadmap</a></li>
+        <li><a href="/forum/" class="nav-link" data-i18n-en="Forum" data-i18n-fr="Forum" data-i18n-tr="Forum" data-i18n-es="Foro" data-i18n-de="Forum">Forum</a></li>
+        <li><a href="/academy/" class="nav-link" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a></li>
+        <li><a href="/wiki/" class="nav-link" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a></li>
+        <li><a href="/nieuws/" class="nav-link" data-i18n-en="News" data-i18n-fr="Actualités" data-i18n-tr="Haberler" data-i18n-es="Noticias" data-i18n-de="Neuigkeiten">Nieuws</a></li>
+        <li><a href="/supporters/" class="nav-link" data-i18n-en="Supporters" data-i18n-fr="Partenaires" data-i18n-tr="Destekçiler" data-i18n-es="Colaboradores" data-i18n-de="Unterstützer">Supporters</a></li>
+        <li><a href="/structuur/" class="nav-link" data-i18n-en="Structure" data-i18n-fr="Structure" data-i18n-tr="Yapı" data-i18n-es="Estructura" data-i18n-de="Struktur">Structuur</a></li>
+      </ul>
+      <a href="https://open-feedback-studio.open-aec.com/" class="nav-feedback-btn"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chat"/></svg><span data-i18n-en="Feedback" data-i18n-fr="Commentaires" data-i18n-tr="Geri bildirim" data-i18n-es="Comentarios" data-i18n-de="Feedback">Feedback</span></a>
+      <div class="lang-switcher">
+        <a class="lang-btn active" data-lang="nl" href="/academy/bouwbesluit-voor-beginners/" hreflang="nl">NL</a>
+        <a class="lang-btn" data-lang="en" href="/en/academy/bouwbesluit-voor-beginners/" hreflang="en">EN</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- nav:end --></div>
+<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/feedback.js?v=20261112" defer></script>
+
+
+  <main id="main">
+  <!-- academy-tabs:start --><nav class="acad-tabs" aria-label="Delen van de OpenAEC Academy"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="/academy/">OpenAEC Academy</a><ul><li><a href="/academy/" aria-current="page">Leren</a></li><li><a href="/wiki/">Wiki</a></li><li><a href="/academy/bibliotheek/">Bibliotheek</a></li></ul></div></nav><!-- academy-tabs:end -->
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label"><a href="/academy/" style="color: inherit; text-decoration: none;">Academy</a> · cursus</p>
+      <h1>Bouwbesluit voor <span class="accent">beginners</span></h1>
+      <p class="lead">Het Bouwbesluit heet nu Bbl: Besluit bouwwerken leefomgeving. In zes korte lessen leer je hoe het in elkaar zit en hoe je zelf de eis vindt die voor jouw plan geldt.</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="cu-wrap">
+      <div class="cu-intro">
+        <div><strong>Voor wie</strong>Tekenaars, studenten, startende constructeurs, aannemers en huiseigenaren met een bouwplan. Voorkennis is niet nodig.</div>
+        <div><strong>Tijd</strong>Ongeveer een uur: zes korte lessen en een toets van acht vragen.</div>
+        <div><strong>Daarna kun je</strong>Zelf het juiste artikel vinden, de tabel erbij lezen en zeggen of een eis voor jouw plan geldt.</div>
+      </div>
+
+      <p class="cu-deeper"><strong>Uitleg, geen juridisch advies.</strong> Deze cursus is geschreven bij de versie van het Bbl van 2 december 2026. De regels veranderen regelmatig. De <a href="https://wetten.overheid.nl/BWBR0041297/2026-12-02" target="_blank" rel="noopener">officiële tekst op wetten.overheid.nl</a> telt, niet deze uitleg.</p>
+
+      <h2>Wat je leert</h2>
+      <ol class="cu-toc">
+        <li><a href="#les-1">Wat het is en waarom het bestaat</a></li>
+        <li><a href="#les-2">De kaart van het Bbl</a></li>
+        <li><a href="#les-3">Twee vragen vooraf</a></li>
+        <li><a href="#les-4">Zo lees je een artikel</a></li>
+        <li><a href="#les-5">Zo zoek je het op</a></li>
+        <li><a href="#les-6">Oefenen met een plan</a></li>
+        <li><a href="#toets">Toets</a></li>
+        <li><a href="#spiekbriefje">Spiekbriefje</a></li>
+      </ol>
+
+      <article class="cu-lesson" id="les-1">
+        <h2><span class="cu-num">Les 1</span> Wat het is en waarom het bestaat</h2>
+        <p class="cu-time">Ongeveer 8 minuten</p>
+        <p>Een huis moet blijven staan. Bij brand moet je naar buiten kunnen. Er moet frisse lucht en daglicht zijn. Daarom stelt het Rijk eisen aan elk bouwwerk in Nederland. Die staan in het Besluit bouwwerken leefomgeving, afgekort <strong>Bbl</strong>. Veel mensen zeggen nog “het Bouwbesluit”, naar de voorganger.</p>
+        <p>De regels voor nieuwbouw hebben een paar doelen: veiligheid, gezondheid, duurzaamheid en bruikbaarheid. Dat staat zo in <a href="/wiki/regelgeving/bbl/afdeling-4-1/#art-4.2">artikel 4.2</a>. Het zijn <a href="https://iplo.nl/publish/pages/245968/infoblad-besluit-bouwwerken-leefomgeving-en-woning_200223-februari-2026-2-.pdf" target="_blank" rel="noopener">minimumeisen</a>: beter bouwen mag altijd. Een huis dat aan het Bbl voldoet, is dus niet meteen een comfortabel huis.</p>
+        <h3>Vier besluiten na elkaar</h3>
+        <table class="cu-table"><thead><tr><th scope="col">Besluit</th><th scope="col">Geldig</th><th scope="col">Goed om te weten</th></tr></thead><tbody>
+          <tr><td><a href="/wiki/regelgeving/bouwbesluit-1992/">Bouwbesluit 1992</a></td><td>okt. 1992 – 2002</td><td>Het eerste landelijke besluit</td></tr>
+          <tr><td><a href="/wiki/regelgeving/bouwbesluit-2003/">Bouwbesluit 2003</a></td><td>2003 – maart 2012</td><td>Begon met gebruiksfuncties en tabellen</td></tr>
+          <tr><td><a href="/wiki/regelgeving/bouwbesluit-2012/">Bouwbesluit 2012</a></td><td>april 2012 – 2023</td><td>Voegde bouwen, gebruiken en slopen samen</td></tr>
+          <tr><td><a href="/wiki/regelgeving/bbl/">Bbl</a></td><td>sinds 1 jan. 2024</td><td>Hoort bij de Omgevingswet</td></tr>
+        </tbody></table>
+        <h3>Welke geldt voor jou</h3>
+        <ul>
+          <li><strong>Je maakt nu een plan:</strong> het Bbl.</li>
+          <li><strong>De vergunning is vóór 1 januari 2024 aangevraagd:</strong> dan geldt <a href="https://iplo.nl/regelgeving/regels-voor-activiteiten/overgangsrecht/veelgestelde-vragen-overgangsrecht/" target="_blank" rel="noopener">het oude recht</a>, ook als het besluit later kwam.</li>
+          <li><strong>Het gebouw staat er al:</strong> ook dan geldt het Bbl, met de eisen voor bestaande bouw. Het oude besluit helpt je uit te zoeken wat er destijds was toegestaan. Bij een verbouwing kan dat tellen.</li>
+        </ul>
+        <h3>Wat er niet in staat</h3>
+        <p><strong>Of je er mag bouwen.</strong> Hoe hoog, hoe groot en waarvoor je een plek gebruikt, staat in het <strong>omgevingsplan</strong>, het plan van de gemeente. Bouwen wordt daarom <a href="https://iplo.nl/thema/bouw/knip-scheiden-technisch-ruimtelijk-bouwen/" target="_blank" rel="noopener">op twee manieren bekeken</a>: technisch (volgens het Bbl) en ruimtelijk (volgens het omgevingsplan). Voor het ene deel kun je een vergunning nodig hebben en voor het andere niet. Een dakkapel heeft bijvoorbeeld geen vergunning nodig voor het technische deel (<a href="/wiki/regelgeving/bbl/hoofdstuk-2/#art-2.27">artikel 2.27</a>). Je moet wel aan de technische regels voldoen, en het omgevingsplan bekijk je apart.</p>
+        <p><strong>Hoe je alles berekent of meet.</strong> Daarvoor verwijst het Bbl vaak naar een <strong>NEN-norm</strong>: een document met een afgesproken reken- of meetmethode. Het Bbl zegt bijvoorbeeld hoeveel daglicht er moet zijn, de norm hoe je dat bepaalt.</p>
+        <details class="cu-answer"><summary>Check jezelf: mag je een huis bouwen als het aan het Bbl voldoet?</summary><div><p>Dat weet je dan nog niet. Je moet ook kijken of het past binnen het omgevingsplan.</p></div></details>
+      </article>
+
+
+      <article class="cu-lesson" id="les-2">
+        <h2><span class="cu-num">Les 2</span> De kaart van het Bbl</h2>
+        <p class="cu-time">Ongeveer 7 minuten</p>
+        <p>Het Bbl heeft meer dan 600 artikelen. Je hoeft ze niet te lezen. Als je weet hoe het is ingedeeld, sla je het grootste deel over. De belangrijkste indeling is: <strong>in welke situatie zit je?</strong> Daarover gaan hoofdstuk 3 tot en met 7. Tik op een hoofdstuk om het te openen.</p>
+        <figure class="cu-figure cu-narrow"><svg viewBox="0 0 400 640" role="img" aria-labelledby="kaart-t" font-family="Inter, Arial, sans-serif"><title id="kaart-t">Kaart van het Bbl: hoofdstuk 1 en 2 als begin, hoofdstuk 3 tot en met 7 per situatie, hoofdstuk 8 en 9 als slot</title>
+<text x="12" y="22" font-size="15" font-weight="700" fill="#B45309">BEGIN HIER</text>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-1/"><rect x="12" y="32" width="376" height="50" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1"/><text x="38" y="65" text-anchor="middle" font-size="24" font-weight="700" fill="#B45309">1</text><text x="66" y="53" font-size="18" font-weight="700" fill="#36363E">Algemene bepalingen</text><text x="66" y="73" font-size="16" font-weight="400" fill="#36363E">begrippen, uitgelegd in bijlage I</text></a>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-2/"><rect x="12" y="88" width="376" height="50" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1"/><text x="38" y="121" text-anchor="middle" font-size="24" font-weight="700" fill="#B45309">2</text><text x="66" y="109" font-size="18" font-weight="700" fill="#36363E">Algemeen voor bouwwerken</text><text x="66" y="129" font-size="16" font-weight="400" fill="#36363E">vergunning, melding, kwaliteitsborging</text></a>
+<text x="12" y="166" font-size="15" font-weight="700" fill="#B45309">KIES JE SITUATIE</text>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-3/"><rect x="12" y="176" width="376" height="56" rx="8" fill="#36363E" stroke="#D97706" stroke-width="1"/><text x="38" y="212" text-anchor="middle" font-size="24" font-weight="700" fill="#F59E0B">3</text><text x="66" y="200" font-size="18" font-weight="700" fill="#FFFFFF">Bestaande bouw</text><text x="66" y="220" font-size="16" font-weight="400" fill="#FFFFFF">het gebouw staat er al</text></a>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-4/"><rect x="12" y="238" width="376" height="56" rx="8" fill="#36363E" stroke="#D97706" stroke-width="1"/><text x="38" y="274" text-anchor="middle" font-size="24" font-weight="700" fill="#F59E0B">4</text><text x="66" y="262" font-size="18" font-weight="700" fill="#FFFFFF">Nieuwbouw</text><text x="66" y="282" font-size="16" font-weight="400" fill="#FFFFFF">je bouwt iets nieuws</text></a>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-5/"><rect x="12" y="300" width="376" height="56" rx="8" fill="#36363E" stroke="#D97706" stroke-width="1"/><text x="38" y="336" text-anchor="middle" font-size="24" font-weight="700" fill="#F59E0B">5</text><text x="66" y="324" font-size="18" font-weight="700" fill="#FFFFFF">Verbouw en verplaatsing</text><text x="66" y="344" font-size="16" font-weight="400" fill="#FFFFFF">je verandert, vergroot of verplaatst</text></a>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-6/"><rect x="12" y="362" width="376" height="56" rx="8" fill="#36363E" stroke="#D97706" stroke-width="1"/><text x="38" y="398" text-anchor="middle" font-size="24" font-weight="700" fill="#F59E0B">6</text><text x="66" y="386" font-size="18" font-weight="700" fill="#FFFFFF">Gebruik</text><text x="66" y="406" font-size="16" font-weight="400" fill="#FFFFFF">je gebruikt het gebouw</text></a>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-7/"><rect x="12" y="424" width="376" height="56" rx="8" fill="#36363E" stroke="#D97706" stroke-width="1"/><text x="38" y="460" text-anchor="middle" font-size="24" font-weight="700" fill="#F59E0B">7</text><text x="66" y="448" font-size="18" font-weight="700" fill="#FFFFFF">Bouw- en sloopwerkzaamheden</text><text x="66" y="468" font-size="16" font-weight="400" fill="#FFFFFF">het werk op de bouwplaats zelf</text></a>
+<text x="12" y="508" font-size="15" font-weight="700" fill="#B45309">SLOT</text>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-8/"><rect x="12" y="518" width="376" height="50" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1"/><text x="38" y="551" text-anchor="middle" font-size="24" font-weight="700" fill="#B45309">8</text><text x="66" y="539" font-size="18" font-weight="700" fill="#36363E">Overgangsrecht</text><text x="66" y="559" font-size="16" font-weight="400" fill="#36363E">wat geldt bij een wijziging van de regels</text></a>
+<a href="/wiki/regelgeving/bbl/hoofdstuk-9/"><rect x="12" y="574" width="376" height="50" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1"/><text x="38" y="607" text-anchor="middle" font-size="24" font-weight="700" fill="#B45309">9</text><text x="66" y="595" font-size="18" font-weight="700" fill="#36363E">Slotbepalingen</text><text x="66" y="615" font-size="16" font-weight="400" fill="#36363E">inwerkingtreding en naam</text></a>
+</svg><figcaption>De hoofdstukken van het Bbl. De donkere vijf gaan over jouw situatie.</figcaption></figure>
+        <h3>Dezelfde thema’s keren terug</h3>
+        <p>Hoofdstuk 4 (nieuwbouw) is verdeeld in thema’s: <a href="/wiki/regelgeving/bbl/afdeling-4-2/">veiligheid</a>, <a href="/wiki/regelgeving/bbl/afdeling-4-3/">gezondheid</a>, <a href="/wiki/regelgeving/bbl/afdeling-4-4/">duurzaamheid</a>, <a href="/wiki/regelgeving/bbl/afdeling-4-5/">bruikbaarheid</a>, <a href="/wiki/regelgeving/bbl/afdeling-4-6/">toegankelijkheid</a> en <a href="/wiki/regelgeving/bbl/afdeling-4-7/">installaties</a>. Hoofdstuk 3 (bestaande bouw) heeft bijna dezelfde indeling. Daglicht staat dus in beide hoofdstukken onder gezondheid, maar met een andere eis.</p>
+        <p>Hoofdstuk 5 (verbouw) is kort. Het stuurt je vooral door naar hoofdstuk 4 en zegt waar een ander niveau geldt.</p>
+        <p>Aan het nummer zie je waar je bent: artikel 4.147 staat in hoofdstuk 4, en gaat dus over nieuwbouw. Een artikel is verdeeld in genummerde stukken. Zo’n stuk heet een <strong>lid</strong>.</p>
+        <details class="cu-answer"><summary>Check jezelf: iemand noemt artikel 3.90. Gaat dat over een nieuw huis?</summary><div><p>Nee. Nummers die met 3 beginnen, gaan over bestaande bouw. Voor een nieuw huis zoek je hetzelfde onderwerp in hoofdstuk 4. Soms verwijst hoofdstuk 4 zelf terug naar hoofdstuk 3; daarvan zie je een voorbeeld in les 6.</p></div></details>
+      </article>
+
+
+      <article class="cu-lesson" id="les-3">
+        <h2><span class="cu-num">Les 3</span> Twee vragen vooraf</h2>
+        <p class="cu-time">Ongeveer 10 minuten</p>
+        <p>Beantwoord altijd eerst deze twee vragen. Zonder antwoord kun je geen enkele eis goed opzoeken.</p>
+        <h3>Vraag 1: waarvoor wordt het gebruikt?</h3>
+        <p>Het gebruik heet in het Bbl de <a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-gebruiksfunctie"><strong>gebruiksfunctie</strong></a>. Er zijn er twaalf. De voorbeelden zijn van ons; de <a href="/wiki/regelgeving/bbl/bijlage-i/#divisie-b">officiële omschrijvingen</a> staan in bijlage I.</p>
+        <table class="cu-table"><thead><tr><th scope="col">Gebruiksfunctie</th><th scope="col">Bijvoorbeeld</th></tr></thead><tbody>
+          <tr><td>Woonfunctie</td><td>huis, appartement</td></tr>
+          <tr><td>Bijeenkomstfunctie</td><td>café, kerk, theater, kinderopvang</td></tr>
+          <tr><td>Celfunctie</td><td>gevangenis, politiecel</td></tr>
+          <tr><td>Gezondheidszorgfunctie</td><td>ziekenhuis, huisartsenpraktijk</td></tr>
+          <tr><td>Industriefunctie</td><td>werkplaats, fabriek, magazijn, stal</td></tr>
+          <tr><td>Kantoorfunctie</td><td>kantoor</td></tr>
+          <tr><td>Logiesfunctie</td><td>hotel, vakantiehuisje</td></tr>
+          <tr><td>Onderwijsfunctie</td><td>school</td></tr>
+          <tr><td>Sportfunctie</td><td>sporthal, fitnesszaal</td></tr>
+          <tr><td>Winkelfunctie</td><td>winkel, supermarkt</td></tr>
+          <tr><td>Overige gebruiksfunctie</td><td>garage, losse berging</td></tr>
+          <tr><td>Bouwwerk geen gebouw zijnde</td><td>brug, tunnel</td></tr>
+        </tbody></table>
+        <p>Een gebouw kan er meer hebben. Een café met appartementen erboven heeft een bijeenkomstfunctie en woonfuncties. Je kijkt dan per deel. Een functie die een andere helpt, heet een <a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-nevengebruiksfunctie">nevengebruiksfunctie</a>: denk aan de garage bij een huis.</p>
+        <h3>Vraag 2: nieuw, verbouw of bestaand?</h3>
+        <ul>
+          <li><strong>Nieuwbouw</strong> (<a href="/wiki/regelgeving/bbl/afdeling-4-1/#art-4.1">artikel 4.1</a>): je bouwt een nieuw bouwwerk. Slopen tot op de fundering en dan opnieuw bouwen telt ook als nieuwbouw.</li>
+          <li><strong>Verbouw</strong> (<a href="/wiki/regelgeving/bbl/hoofdstuk-5/#art-5.4">artikel 5.4</a>): je vernieuwt, verandert of vergroot een deel. Een aanbouw of dakkapel op een bestaand huis is dus <a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-verbouwen">verbouwen</a>. De eisen gelden meestal alleen voor het deel dat je verandert.</li>
+          <li><strong>Bestaande bouw</strong> (<a href="/wiki/regelgeving/bbl/afdeling-3-1/#art-3.1">artikel 3.1</a>): je verandert niets. Het gebouw moet wel aan een ondergrens blijven voldoen.</li>
+        </ul>
+        <p class="cu-note"><strong>Rechtens verkregen niveau.</strong> Dit moeilijke begrip kom je bij verbouw tegen (<a href="/wiki/regelgeving/bbl/hoofdstuk-5/#art-5.5">artikel 5.5</a>). Kort gezegd: na de verbouwing is het niet slechter dan wat er vlak daarvoor was toegestaan. Het niveau voor bestaande bouw is de ondergrens, en je hoeft niet hoger te gaan dan het niveau voor nieuwbouw. Voor sommige onderwerpen geeft hoofdstuk 5 een eigen eis.</p>
+        <h3>Zes woorden die je steeds tegenkomt</h3>
+        <table class="cu-table"><thead><tr><th scope="col">Woord</th><th scope="col">In gewone taal</th></tr></thead><tbody>
+          <tr><td><a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-verblijfsgebied">verblijfsgebied</a></td><td>Het deel waar mensen verblijven. Het kan uit een of meer ruimten bestaan.</td></tr>
+          <tr><td><a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-verblijfsruimte">verblijfsruimte</a></td><td>Eén ruimte in dat gebied, zoals een woonkamer of slaapkamer.</td></tr>
+          <tr><td><a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-verkeersruimte">verkeersruimte</a></td><td>Een ruimte om ergens anders te komen, zoals een gang of trappenhuis.</td></tr>
+          <tr><td><a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-gebruiksoppervlakte">gebruiksoppervlakte</a></td><td>De bruikbare vloeroppervlakte, gemeten volgens NEN 2580. In tabellen staat ook wel g.o.</td></tr>
+          <tr><td><a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-meetniveau">meetniveau</a></td><td>De hoogte van het terrein bij de toegang van het gebouw. Vandaar meet je hoe hoog een vloer ligt.</td></tr>
+          <tr><td><a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-brandcompartiment">brandcompartiment</a></td><td>Een deel van een gebouw waar een brand binnen moet blijven.</td></tr>
+        </tbody></table>
+        <details class="cu-answer"><summary>Check jezelf: je maakt van een winkel een woning. Welke functie zoek je op?</summary><div><p>De nieuwe: de woonfunctie. Alleen de functie wijzigen valt onder <a href="/wiki/regelgeving/bbl/hoofdstuk-5/#art-5.7">artikel 5.7</a>. Als je er ook bij verbouwt, gelden voor dat werk de regels voor verbouw.</p></div></details>
+      </article>
+
+
+      <article class="cu-lesson" id="les-4">
+        <h2><span class="cu-num">Les 4</span> Zo lees je een artikel</h2>
+        <p class="cu-time">Ongeveer 10 minuten</p>
+        <p>Bijna elk onderwerp in hoofdstuk 3 en 4 is hetzelfde opgebouwd. Eerst het doel in woorden: de <strong>functionele eis</strong>. Dan een tabel die zegt welke regels voor jouw functie gelden: de <strong>aansturingstabel</strong>. Daarna de regels waaraan je kunt meten: de <strong>prestatie-eisen</strong>. We doen het voor daglicht in een nieuw huis, met <a href="/wiki/regelgeving/bbl/afdeling-4-3/#art-4.146">artikel 4.146</a> en <a href="/wiki/regelgeving/bbl/afdeling-4-3/#art-4.147">artikel 4.147</a>.</p>
+        <figure class="cu-figure cu-narrow"><svg viewBox="0 0 400 452" role="img" aria-labelledby="lees-t" font-family="Inter, Arial, sans-serif"><title id="lees-t">Van de functionele eis via de rij in tabel 4.146 naar de prestatie-eis in artikel 4.147</title>
+<defs><marker id="pijl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#36363E"/></marker></defs>
+<rect x="8" y="18" width="384" height="88" rx="8" fill="#FFF7ED" stroke="#D97706"/><circle cx="28" cy="18" r="12" fill="#D97706"/><text x="28" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">1</text>
+<text x="22" y="52" font-size="17" font-weight="700" fill="#36363E">Artikel 4.146, lid 1: het doel</text>
+<text x="22" y="74" font-size="16" fill="#36363E">Er kan genoeg daglicht naar binnen.</text>
+<text x="22" y="94" font-size="16" fill="#36363E">Lid 2: volg de tabel, dan voldoe je.</text>
+<path d="M200 106V136" stroke="#36363E" stroke-width="2" marker-end="url(#pijl)"/>
+<rect x="8" y="142" width="384" height="132" rx="8" fill="#FFFFFF" stroke="#D97706"/>
+<text x="22" y="166" font-size="17" font-weight="700" fill="#36363E">Tabel 4.146: de wegwijzer</text>
+<text x="16" y="204" font-size="13" fill="#36363E">lid van 4.147</text>
+<rect x="12" y="214" width="376" height="30" fill="#FFF7ED"/>
+<text x="16" y="234" font-size="14" font-weight="700" fill="#36363E">Woonfunctie</text>
+<text x="120" y="204" text-anchor="middle" font-size="13" fill="#36363E">1</text><text x="120" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">1</text><text x="144" y="204" text-anchor="middle" font-size="13" fill="#36363E">2</text><text x="144" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">2</text><text x="168" y="204" text-anchor="middle" font-size="13" fill="#36363E">3</text><text x="168" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">3</text><text x="192" y="204" text-anchor="middle" font-size="13" fill="#36363E">4</text><text x="192" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">–</text><text x="216" y="204" text-anchor="middle" font-size="13" fill="#36363E">5</text><text x="216" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">–</text><text x="240" y="204" text-anchor="middle" font-size="13" fill="#36363E">6</text><text x="240" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">–</text><text x="264" y="204" text-anchor="middle" font-size="13" fill="#36363E">7</text><text x="264" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">–</text><text x="288" y="204" text-anchor="middle" font-size="13" fill="#36363E">8</text><text x="288" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">–</text>
+<text x="327" y="188" text-anchor="middle" font-size="13" fill="#36363E">lid 1</text><text x="368" y="188" text-anchor="middle" font-size="13" fill="#36363E">lid 2</text>
+<text x="327" y="204" text-anchor="middle" font-size="13" fill="#36363E">[%]</text><text x="368" y="204" text-anchor="middle" font-size="13" fill="#36363E">[m²]</text>
+<text x="327" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">10</text><text x="368" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#36363E">0,5</text>
+<path d="M306 178V244" stroke="#D97706" stroke-dasharray="3 3"/>
+<circle cx="44" cy="260" r="12" fill="#D97706"/><text x="44" y="265" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">2</text><circle cx="144" cy="260" r="12" fill="#D97706"/><text x="144" y="265" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">3</text><circle cx="240" cy="260" r="12" fill="#D97706"/><text x="240" y="265" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">4</text><circle cx="347" cy="260" r="12" fill="#D97706"/><text x="347" y="265" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">5</text>
+<path d="M200 274V306" stroke="#36363E" stroke-width="2" marker-end="url(#pijl)"/>
+<rect x="8" y="312" width="384" height="130" rx="8" fill="#36363E"/><circle cx="28" cy="312" r="12" fill="#D97706"/><text x="28" y="317" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">6</text>
+<text x="22" y="346" font-size="17" font-weight="700" fill="#FFFFFF">Artikel 4.147: de meetbare eis</text>
+<text x="22" y="370" font-size="16" fill="#FFFFFF">Lid 1: verblijfsgebied, 10% van de vloer</text>
+<text x="22" y="392" font-size="16" fill="#FFFFFF">Lid 2: verblijfsruimte, minstens 0,5 m²</text>
+<text x="22" y="414" font-size="16" fill="#FFFFFF">Lid 3: hoe je belemmeringen meetelt</text>
+<text x="22" y="434" font-size="16" fill="#F59E0B">Bepaald volgens NEN 2057</text>
+</svg><figcaption>Van doel naar getal. De nummers horen bij de stappen hieronder.</figcaption></figure>
+        <ol class="cu-steps">
+          <li><strong>Lees het doel.</strong> Er moet voldoende daglicht naar binnen kunnen.</li>
+          <li><strong>Zoek je rij.</strong> Een huis is een woonfunctie.</li>
+          <li><strong>Kijk welke leden gelden.</strong> Lid 1, 2 en 3 van artikel 4.147.</li>
+          <li><strong>Sla de streepjes over.</strong> Lid 4 tot en met 8 gelden niet voor een woonfunctie.</li>
+          <li><strong>Neem de waarden mee.</strong> Achteraan staan 10% voor lid 1 en 0,5 m² voor lid 2.</li>
+          <li><strong>Lees nu pas het artikel.</strong> In een verblijfsgebied is de daglichtoppervlakte minstens 10% van de vloeroppervlakte. In elke verblijfsruimte is die minstens 0,5 m².</li>
+        </ol>
+        <p>Let op de woorden “equivalente daglichtoppervlakte, bepaald volgens NEN 2057”. Dat is een berekende oppervlakte, dus niet gewoon de maat van het glas.</p>
+        <h3>Dezelfde tabel, andere functies</h3>
+        <div class="cu-scroll" tabindex="0" role="region" aria-label="Deel van tabel 4.146"><table class="cu-table cu-steer"><caption>Drie van de twaalf functies uit tabel 4.146</caption>
+          <thead><tr><th scope="col" rowspan="2">Gebruiksfunctie</th><th scope="colgroup" colspan="8">4.147, lid</th><th scope="colgroup" colspan="2">Waarde bij lid</th></tr><tr><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">1 [%]</th><th scope="col">2 [m²]</th></tr></thead>
+          <tbody><tr><th scope="row">Woonfunctie</th><td>1</td><td>2</td><td>3</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>10</td><td>0,5</td></tr><tr><th scope="row">Kantoorfunctie</th><td>1</td><td>2</td><td>3</td><td>4</td><td>–</td><td>–</td><td>–</td><td>–</td><td>2,5</td><td>0,5</td></tr><tr><th scope="row">Winkelfunctie</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr></tbody></table></div>
+        <p>Een kantoor heeft met 2,5% een lagere eis dan een huis. Bij een winkel staan alleen streepjes: dan is er voor een nieuwe winkel geen daglichteis (<a href="/wiki/regelgeving/bbl/afdeling-4-1/#art-4.4">artikel 4.4</a>). Dat artikel noemt een paar uitzonderingen, waar het doel ook zonder regels in de tabel blijft gelden.</p>
+        <h3>Tekens en verwijzingen</h3>
+        <ul>
+          <li><strong>Een streepje (–)</strong>: dit lid geldt niet. <strong>Een sterretje (*)</strong>: het hele artikel geldt. De <a href="/wiki/regelgeving/bbl/bijlage-i/#divisie-c">lijst met tekens</a> staat in bijlage I.</li>
+          <li><strong>Geen waarden in de tabel?</strong> Dan staan ze in het artikel. Zo geeft <a href="/wiki/regelgeving/bbl/paragraaf-4-2-2/#art-4.17">artikel 4.17</a> zelf een tabel: hoe hoger de hoogste vloer van het verblijfsgebied in een woonfunctie, hoe langer de constructie bij brand moet blijven staan.</li>
+          <li><strong>Een NEN-norm?</strong> De normen die het Bbl noemt, kun je <a href="https://www.nen.nl/bbl-normen-vrij-toegankelijk" target="_blank" rel="noopener">gratis online lezen</a> na registratie. Welke uitgave telt, staat in <a href="https://iplo.nl/regelgeving/regels-voor-activiteiten/normdocumenten-omgevingswet/" target="_blank" rel="noopener">bijlage II van de Omgevingsregeling</a>. Dat is niet altijd de nieuwste.</li>
+          <li><strong>“In afwijking van” of “onverminderd”?</strong> Het eerste betekent: hier geldt iets anders. Het tweede: het andere lid blijft daarnaast gelden.</li>
+        </ul>
+        <h3>Een andere oplossing mag ook</h3>
+        <p>Je mag een andere oplossing kiezen als die minstens hetzelfde bereikt. Dat heet een <a href="https://iplo.nl/regelgeving/regels-voor-activiteiten/technische-bouwactiviteit/nieuwbouw/gelijkwaardigheid-bbl/" target="_blank" rel="noopener">gelijkwaardige maatregel</a>. De basis staat in artikel 4.7 van de Omgevingswet. Heb je een vergunning nodig, dan vraag je vooraf toestemming. Is alleen een melding nodig, dan meld je je oplossing (<a href="/wiki/regelgeving/bbl/hoofdstuk-2/#art-2.4">artikel 2.4</a>). Je houdt de maatregel ook later in stand (<a href="/wiki/regelgeving/bbl/hoofdstuk-2/#art-2.5">artikel 2.5</a>). Een paar artikelen zijn uitgesloten, bijvoorbeeld over asbest (<a href="/wiki/regelgeving/bbl/hoofdstuk-7/#art-7.6">artikel 7.6</a>).</p>
+      </article>
+
+
+      <article class="cu-lesson" id="les-5">
+        <h2><span class="cu-num">Les 5</span> Zo zoek je het op</h2>
+        <p class="cu-time">Ongeveer 8 minuten</p>
+        <p>De volledige tekst staat op deze site, met een <a href="/wiki/regelgeving/zoeken/?r=bbl">zoekpagina</a> die de tabellen voor een groot deel voor je leest. Zo werkt het:</p>
+        <ol class="cu-steps">
+          <li><strong>Regeling:</strong> laat Bbl aan staan. De oude Bouwbesluiten kun je erbij zetten om te vergelijken.</li>
+          <li><strong>Gebruiksfunctie:</strong> kies die van jou. Leden met een streepje verdwijnen dan.</li>
+          <li><strong>Soort bouwen:</strong> nieuwbouw, bestaande bouw of verbouw, je antwoord op vraag 2.</li>
+          <li><strong>Zoekwoord:</strong> gebruik het woord uit de wet. Zoek dus op “luchtverversing” en niet op “ventilatie”. Een artikelnummer werkt ook. Komt er te veel, kies dan een thema.</li>
+          <li><strong>Open het artikel</strong> en lees ook de tabel erboven. Zie je “niet aangestuurd”, dan staat het artikel in geen tabel en moet je zelf lezen of het geldt.</li>
+        </ol>
+        <p>Bij elk artikel staat <strong>Kopieer link</strong>. Plak die in je tekening, mail of rapport, dan ziet de ander precies wat jij bedoelt. Met <strong>Smal</strong> en <strong>Breed</strong> kies je de breedte van de pagina op een groot scherm. Breed is handig bij grote tabellen.</p>
+        <h3>Drie zoekopdrachten om te proberen</h3>
+        <div class="cu-rules">
+          <p><strong>1.</strong> <a href="/wiki/regelgeving/zoeken/?q=daglichtoppervlakte&amp;r=bbl&amp;gf=woonfunctie&amp;sb=nieuwbouw,bestaande-bouw">Daglicht in een woonfunctie, nieuw en bestaand</a>. Vergelijk de artikelen uit hoofdstuk 3 en 4. Welke eis is er bij bestaande bouw niet?</p>
+          <p><strong>2.</strong> <a href="/wiki/regelgeving/zoeken/?q=trap&amp;r=bbl&amp;gf=woonfunctie&amp;sb=nieuwbouw&amp;th=veiligheid">Trappen in een nieuwe woonfunctie</a>. Zoek het artikel met de afmetingen.</p>
+          <p><strong>3.</strong> <a href="/wiki/regelgeving/zoeken/?q=rookmelders&amp;r=bbl&amp;gf=woonfunctie">Rookmelders in een woonfunctie</a>. Voor welke situaties vind je een regel?</p>
+        </div>
+        <details class="cu-answer"><summary>Bekijk de antwoorden</summary><div><ol>
+          <li>Bij bestaande bouw ontbreekt de 10% voor het verblijfsgebied. <a href="/wiki/regelgeving/bbl/afdeling-3-3/#art-3.82">Artikel 3.82</a> vraagt alleen 0,5 m² per verblijfsruimte.</li>
+          <li><a href="/wiki/regelgeving/bbl/paragraaf-4-2-4/#art-4.26">Artikel 4.26</a>, met de maten in tabel 4.26.</li>
+          <li>Voor bestaande bouw (<a href="/wiki/regelgeving/bbl/afdeling-3-7/#art-3.117">artikel 3.117</a>), voor nieuwbouw (<a href="/wiki/regelgeving/bbl/afdeling-4-7/#art-4.211">artikel 4.211</a>) en voor het wijzigen van de functie in hoofdstuk 5.</li>
+        </ol></div></details>
+      </article>
+
+
+      <article class="cu-lesson" id="les-6">
+        <h2><span class="cu-num">Les 6</span> Oefenen met een plan</h2>
+        <p class="cu-time">Ongeveer 12 minuten</p>
+        <p><strong>Het plan (verzonnen).</strong> Een woningcorporatie bouwt een kleine hoekwoning om te verhuren. Beneden ligt een woonkeuken van 30 m², die één verblijfsgebied is. Boven zijn slaapkamers en een badkamer. Van vloer tot vloer is het 2,9 m. Het huis zit vast aan dat van de buren.</p>
+        <p>Vraag 1: woonfunctie. Vraag 2: nieuwbouw, dus hoofdstuk 4. Zoek elk antwoord eerst zelf en klap het dan pas open.</p>
+        <figure class="cu-figure cu-narrow"><svg viewBox="0 0 400 300" role="img" aria-labelledby="door-t" font-family="Inter, Arial, sans-serif"><title id="door-t">Doorsnede van de verzonnen hoekwoning met de vijf vragen op hun plek</title>
+<rect x="0" y="262" width="400" height="38" fill="#E7E5E4"/><path d="M0 262H400" stroke="#36363E" stroke-width="2"/>
+<path d="M60 118L190 28L320 118Z" fill="#FFF7ED" stroke="#36363E" stroke-width="5"/>
+<rect x="60" y="118" width="260" height="144" fill="#FFFFFF" stroke="#36363E" stroke-width="5"/>
+<path d="M320 118V262" stroke="#D97706" stroke-width="9"/><rect x="326" y="118" width="74" height="144" fill="#F5F5F4"/><path d="M326 118L400 67" stroke="#A8A29E" stroke-width="3"/>
+<text x="363" y="196" text-anchor="middle" font-size="15" fill="#36363E">buren</text>
+<path d="M60 190H222M282 190H320" stroke="#36363E" stroke-width="7"/>
+<path d="M210 262v-9h9v-9h9v-9h9v-9h9v-9h9v-9h9v-9h9v-9h9" fill="none" stroke="#36363E" stroke-width="3"/>
+<rect x="56" y="206" width="9" height="42" fill="#93C5FD"/><rect x="56" y="134" width="9" height="36" fill="#93C5FD"/>
+<text x="134" y="256" text-anchor="middle" font-size="16" fill="#36363E">woonkeuken</text><text x="190" y="182" text-anchor="middle" font-size="16" fill="#36363E">slaapkamers</text>
+<path d="M112 197V240" stroke="#B45309" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="112" cy="214" r="12" fill="#D97706"/><text x="112" y="219" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">1</text><circle cx="38" cy="226" r="12" fill="#D97706"/><text x="38" y="231" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">2</text><circle cx="290" cy="232" r="12" fill="#D97706"/><text x="290" y="237" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">3</text><circle cx="320" cy="150" r="12" fill="#D97706"/><text x="320" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">4</text><circle cx="166" cy="220" r="12" fill="#D97706"/><text x="166" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="#36363E">5</text>
+</svg><figcaption>Doorsnede, niet op schaal. De nummers horen bij de vijf vragen.</figcaption></figure>
+        
+        <details class="cu-answer"><summary>1. Mag het plafond in de woonkeuken op 2,5 m?</summary><div><p><strong>Nee.</strong> Kijk onder bruikbaarheid bij <a href="/wiki/regelgeving/bbl/afdeling-4-5/#art-4.164">artikel 4.164</a>, lid 4. Dat verwijst naar tabel 4.162. In de rij “andere woonfunctie” staat 2,6 m boven de vloer.</p><p>Bij een verbouwing zou het wel mogen: daar is de eis minstens 2,1 m (<a href="/wiki/regelgeving/bbl/hoofdstuk-5/#art-5.17">artikel 5.17</a>).</p></div></details>
+        <details class="cu-answer"><summary>2. Hoeveel daglicht heeft de woonkeuken nodig?</summary><div><p><strong>Minstens 3,0 m².</strong> <a href="/wiki/regelgeving/bbl/afdeling-4-3/#art-4.147">Artikel 4.147</a>, lid 1, vraagt 10% van de vloeroppervlakte van het verblijfsgebied: 10% van 30 m². Dit is de equivalente daglichtoppervlakte volgens NEN 2057, niet de maat van het glas. Elke slaapkamer is een verblijfsruimte en heeft minstens 0,5 m² nodig (lid 2).</p></div></details>
+        <details class="cu-answer"><summary>3. Kan de trap met 15 treden omhoog?</summary><div><p><strong>Nee, je hebt er minstens 16 nodig.</strong> Een optrede (de hoogte van één stap) is in een woonfunctie hoogstens 0,188 m (<a href="/wiki/regelgeving/bbl/paragraaf-4-2-4/#art-4.26">artikel 4.26</a>). 2,9 m gedeeld door 15 is 0,193 m, te hoog. Met 16 stappen is het 0,181 m.</p><p>De aantrede (de diepte van een stap) is op de klimlijn minstens 0,22 m. De klimlijn is de denkbeeldige looplijn over de trap. De trap is minstens 0,8 m breed en heeft minstens 2,3 m vrije hoogte.</p></div></details>
+        <details class="cu-answer"><summary>4. Hoeveel minuten moet een brand bij de buren wegblijven?</summary><div><p><strong>60 minuten, soms 30.</strong> Elk huis is een eigen brandcompartiment (<a href="/wiki/regelgeving/bbl/paragraaf-4-2-8/#art-4.51">artikel 4.51</a>, lid 5). Tussen twee brandcompartimenten vraagt <a href="/wiki/regelgeving/bbl/paragraaf-4-2-8/#art-4.53">artikel 4.53</a>, lid 1, minstens 60 minuten.</p><p>Volgens lid 3 mag 30 minuten als aan twee voorwaarden is voldaan. Geen vloer van een verblijfsgebied ligt hoger dan 7 m boven het meetniveau: dat klopt hier. En de permanente vuurbelasting is niet hoger dan 500 MJ/m²: dat moet iemand bepalen volgens NEN 6090. Weet je dat niet, ga dan uit van 60.</p><p>De buren zijn hier de ruimten achter de gedeelde muur, maar brand kan ook via buiten overslaan. Meer hierover staat bij <a href="/wiki/brandwerendheid/">brandwerendheid</a>.</p></div></details>
+        <details class="cu-answer"><summary>5. Hoeveel frisse lucht heeft de woonkeuken nodig?</summary><div><p><strong>Minstens 27 dm³ per seconde.</strong> <a href="/wiki/regelgeving/bbl/afdeling-4-3/#art-4.122">Artikel 4.122</a>, lid 1, vraagt voor een verblijfsgebied 0,9 dm³/s per m², met een minimum van 7. Voor 30 m² is dat 27. Omdat er gekookt wordt, is het minimum volgens lid 3 21 dm³/s. Aan die 21 voldoe je dan ook.</p><p>Voor het toilet is het minstens 7 dm³/s en voor de badkamer 14 dm³/s (lid 5). Een dm³ is een liter.</p></div></details>
+        <h3>De valkuil: bouw je voor jezelf?</h3>
+        <p>Bouw je hetzelfde huis in particulier opdrachtgeverschap, of gaat de eigenaar er zelf wonen? Dan is het een <a href="/wiki/regelgeving/bbl/bijlage-i/#begrip-woonfunctie-voor-particulier-eigendom">woonfunctie voor particulier eigendom</a>. Volgens <a href="/wiki/regelgeving/bbl/afdeling-4-1/#art-4.9">artikel 4.9</a> gelden dan voor onder meer trappen, daglicht en plafondhoogte de lichtere regels voor bestaande bouw. Voor de brandscheiding en de luchtverversing uit vraag 4 en 5 noemt dat artikel geen uitzondering. Kijk dus altijd eerst in <a href="/wiki/regelgeving/bbl/afdeling-4-1/">afdeling 4.1</a> of er een uitzondering voor jou is.</p>
+        <h3>En de vergunning?</h3>
+        <p>Een nieuw eengezinshuis valt meestal in <strong>gevolgklasse 1</strong>, de laagste risicoklasse (de voorwaarden staan in <a href="/wiki/regelgeving/bbl/hoofdstuk-2/#art-2.17">artikel 2.17</a>). Dan is er voor het technische deel geen vergunning nodig (<a href="/wiki/regelgeving/bbl/hoofdstuk-2/#art-2.27">artikel 2.27</a>), maar wel een bouwmelding, minstens vier weken voor de start (<a href="/wiki/regelgeving/bbl/hoofdstuk-2/#art-2.18">artikel 2.18</a>). Een onafhankelijke <a href="https://iplo.nl/regelgeving/regels-voor-activiteiten/technische-bouwactiviteit/kwaliteitsborging/wet-kwaliteitsborging-bouwen-wkb/" target="_blank" rel="noopener">kwaliteitsborger</a> controleert of het werk aan het Bbl voldoet. Dit stelsel komt uit de Wet kwaliteitsborging voor het bouwen (Wkb). Voor verbouw geldt het nu nog niet. Het omgevingsplan bekijk je ook hier apart.</p>
+      </article>
+
+
+      <article class="cu-lesson" id="toets">
+        <h2><span class="cu-num">Toets</span> Acht vragen</h2>
+        <p class="cu-time">Ongeveer 5 minuten · meteen nagekeken</p>
+        <section class="ck" data-check="bouwbesluit" aria-label="Toets Bouwbesluit voor beginners">
+          <p class="ck-intro">Kies bij elke vraag één antwoord en klik op Kijk na. Je mag de toets zo vaak doen als je wilt.</p>
+          <fieldset class="ck-q" data-answer="a">
+            <legend>1. Je vraagt nu een vergunning aan voor een nieuw kantoor. Welke tekst gebruik je?</legend>
+            <label><input type="radio" name="bb-1" value="a"><span>Het Bbl</span></label>
+            <label><input type="radio" name="bb-1" value="b"><span>Bouwbesluit 2012</span></label>
+            <label><input type="radio" name="bb-1" value="c"><span>Bouwbesluit 1992</span></label>
+            <p class="ck-uitleg" hidden>Het Bbl geldt sinds 1 januari 2024. De oudere besluiten heb je nodig om te weten wat er vroeger was toegestaan.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>2. Waar staat hoe hoog je op een bepaald stuk grond mag bouwen?</legend>
+            <label><input type="radio" name="bb-2" value="a"><span>In het Bbl</span></label>
+            <label><input type="radio" name="bb-2" value="b"><span>In een NEN-norm</span></label>
+            <label><input type="radio" name="bb-2" value="c"><span>In het omgevingsplan van de gemeente</span></label>
+            <p class="ck-uitleg" hidden>Het omgevingsplan gaat over wat waar mag. Het Bbl gaat over hoe goed het bouwwerk technisch moet zijn.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="b">
+            <legend>3. Je zet een aanbouw tegen een bestaand huis. Waar begin je?</legend>
+            <label><input type="radio" name="bb-3" value="a"><span>Hoofdstuk 3, bestaande bouw</span></label>
+            <label><input type="radio" name="bb-3" value="b"><span>Hoofdstuk 5, verbouw</span></label>
+            <label><input type="radio" name="bb-3" value="c"><span>Hoofdstuk 7, bouw- en sloopwerkzaamheden</span></label>
+            <p class="ck-uitleg" hidden>Vergroten is verbouwen. Hoofdstuk 5 stuurt je daarna naar regels uit hoofdstuk 4, vaak met een ander niveau.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>4. Onder een appartementengebouw zit een café. Welke gebruiksfunctie heeft het café?</legend>
+            <label><input type="radio" name="bb-4" value="a"><span>Winkelfunctie</span></label>
+            <label><input type="radio" name="bb-4" value="b"><span>Woonfunctie</span></label>
+            <label><input type="radio" name="bb-4" value="c"><span>Bijeenkomstfunctie</span></label>
+            <p class="ck-uitleg" hidden>Consumpties verstrekken voor gebruik ter plaatse hoort bij de bijeenkomstfunctie. Het gebouw heeft dus meer dan één functie.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="b">
+            <legend>5. In een aansturingstabel staat bij jouw functie een streepje onder lid 4. Wat betekent dat?</legend>
+            <label><input type="radio" name="bb-5" value="a"><span>Je mag de waarde zelf kiezen</span></label>
+            <label><input type="radio" name="bb-5" value="b"><span>Lid 4 geldt niet voor jouw functie</span></label>
+            <label><input type="radio" name="bb-5" value="c"><span>De waarde is nul</span></label>
+            <p class="ck-uitleg" hidden>Een streepje betekent: dit lid is niet van toepassing. Een sterretje betekent: het hele artikel geldt.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="a">
+            <legend>6. Wat is een functionele eis?</legend>
+            <label><input type="radio" name="bb-6" value="a"><span>Het doel, in woorden, zonder getal</span></label>
+            <label><input type="radio" name="bb-6" value="b"><span>Een maat die je kunt nameten</span></label>
+            <label><input type="radio" name="bb-6" value="c"><span>Een eis die alleen voor kantoren geldt</span></label>
+            <p class="ck-uitleg" hidden>De functionele eis zegt wat je wilt bereiken. De prestatie-eisen maken dat meetbaar.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="c">
+            <legend>7. Je wilt een andere oplossing dan het artikel beschrijft. Mag dat?</legend>
+            <label><input type="radio" name="bb-7" value="a"><span>Nee, nooit</span></label>
+            <label><input type="radio" name="bb-7" value="b"><span>Ja, zonder uitleg</span></label>
+            <label><input type="radio" name="bb-7" value="c"><span>Ja, als je oplossing gelijkwaardig is, op een paar uitgesloten artikelen na</span></label>
+            <p class="ck-uitleg" hidden>Dat heet een gelijkwaardige maatregel. Vaak vraag je daarvoor vooraf toestemming aan de gemeente.</p>
+          </fieldset>
+          <fieldset class="ck-q" data-answer="b">
+            <legend>8. Een woningcorporatie bouwt een huurhuis. Hoe hoog is een woonkamer minstens?</legend>
+            <label><input type="radio" name="bb-8" value="a"><span>2,1 m</span></label>
+            <label><input type="radio" name="bb-8" value="b"><span>2,6 m</span></label>
+            <label><input type="radio" name="bb-8" value="c"><span>3,0 m</span></label>
+            <p class="ck-uitleg" hidden>Zie <a href="/wiki/regelgeving/bbl/afdeling-4-5/#art-4.164">artikel 4.164</a>, lid 4, met tabel 4.162. De 2,1 m hoort bij bestaande bouw en verbouw.</p>
+          </fieldset>
+          <div class="ck-acties"><button type="button" class="btn btn-primary" data-ck-kijk>Kijk na</button> <button type="button" class="btn btn-ghost" data-ck-opnieuw hidden>Opnieuw</button></div>
+          <p class="ck-uitslag" data-ck-uitslag aria-live="polite"></p>
+        </section>
+      </article>
+
+      <article class="cu-lesson" id="spiekbriefje">
+        <h2><span class="cu-num">Spiekbriefje</span> Het Bbl op één pagina</h2>
+        <p class="sp-print"><button type="button" class="btn btn-ghost" data-print-sheet>Print het spiekbriefje</button></p>
+        <div class="sp-grid">
+          <section><h3>In zes stappen</h3><ol>
+            <li>Welke gebruiksfunctie? Kijk per deel van het gebouw.</li>
+            <li>Nieuwbouw, verbouw of bestaande bouw?</li>
+            <li>Zoek het onderwerp in dat hoofdstuk.</li>
+            <li>Lees je rij in de aansturingstabel.</li>
+            <li>Lees alleen de leden die gelden, met de waarden.</li>
+            <li>Noteer artikel, lid en datum van de versie.</li>
+          </ol></section>
+          <section><h3>Welk hoofdstuk</h3><ul>
+            <li><strong>1–2</strong> begrippen, vergunning en melding</li>
+            <li><strong>3</strong> bestaande bouw</li>
+            <li><strong>4</strong> nieuwbouw</li>
+            <li><strong>5</strong> verbouw, verplaatsen, functie wijzigen</li>
+            <li><strong>6</strong> gebruik</li>
+            <li><strong>7</strong> bouwen en slopen: het werk zelf</li>
+            <li><strong>8–9</strong> overgangsrecht en slot</li>
+            <li><strong>Bijlage I</strong> alle begrippen</li>
+          </ul></section>
+          <section><h3>Tekens en woorden</h3><ul>
+            <li><strong>–</strong> dit lid geldt niet</li>
+            <li><strong>*</strong> het hele artikel geldt</li>
+            <li><strong>≤ ≥ &gt;</strong> hoogstens, minstens, meer dan</li>
+            <li><strong>g.o.</strong> gebruiksoppervlakte</li>
+            <li><strong>lid</strong> genummerd stuk van een artikel</li>
+            <li><strong>in afwijking van</strong> hier geldt iets anders</li>
+            <li><strong>onverminderd</strong> het andere blijft ook gelden</li>
+          </ul></section>
+          <section><h3>Nieuw huurhuis: vijf eisen</h3><ul>
+            <li>Hoogte verblijfsruimte ≥ 2,6 m (<a href="/wiki/regelgeving/bbl/afdeling-4-5/#art-4.164">4.164</a>)</li>
+            <li>Daglicht ≥ 10% per verblijfsgebied (<a href="/wiki/regelgeving/bbl/afdeling-4-3/#art-4.147">4.147</a>)</li>
+            <li>Trap: optrede ≤ 0,188 m, aantrede ≥ 0,22 m (<a href="/wiki/regelgeving/bbl/paragraaf-4-2-4/#art-4.26">4.26</a>)</li>
+            <li>Brand naar de buren 60 minuten, soms 30 (<a href="/wiki/regelgeving/bbl/paragraaf-4-2-8/#art-4.53">4.53</a>)</li>
+            <li>Lucht ≥ 0,9 dm³/s per m² verblijfsgebied (<a href="/wiki/regelgeving/bbl/afdeling-4-3/#art-4.122">4.122</a>)</li>
+          </ul></section>
+        </div>
+        <p class="sp-foot">Let op: een eigen huis heeft deels lichtere eisen (4.9), en het omgevingsplan bekijk je apart. Uitleg bij de versie van 2 december 2026, geen juridisch advies. De tekst op wetten.overheid.nl telt. open-aec.com/academy/bouwbesluit-voor-beginners/</p>
+      </article>
+
+      <article class="cu-lesson" id="verder">
+        <h2><span class="cu-num">Verder</span> Verder lezen en leren</h2>
+        <ul>
+          <li><a href="/wiki/regelgeving/">Regelgeving in de wiki</a>: de volledige tekst van het Bbl en de drie Bouwbesluiten.</li>
+          <li><a href="/wiki/brandwerendheid/">Brandwerendheid</a>: hoe je de minuten uit les 6 haalt met staal, beton en hout.</li>
+          <li><a href="/wiki/bestaande-bouw/">Bestaande bouw</a>: rekenen aan een gebouw dat er al staat.</li>
+          <li><a href="/academy/bouwtekeningen/">Cursus bouwtekeningen</a> en <a href="/academy/rekenrapport/">cursus rekenrapport</a>: je plan op papier zetten en onderbouwen.</li>
+        </ul>
+      </article>
+
+      <p class="cu-next">Klaar? Bekijk de <a href="/academy/">andere cursussen</a>. Klopt er iets niet, of mis je iets? Laat het weten via de knop Feedback rechtsboven.</p>
+    </div>
+  </div></section>
+
+  </main>
+
+  <div id="shared-footer"><!-- footer:start -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-grid">
+      <div class="site-footer-about">
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
+      </div>
+      <nav class="site-footer-col" aria-label="Pagina's">
+        <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
+        <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
+        <a href="/ifcx/">IFCX</a>
+        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
+        <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
+        <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
+        <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
+        <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
+        <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
+        <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
+        <a href="/socials/" data-i18n-en="Socials" data-i18n-fr="Réseaux sociaux" data-i18n-tr="Sosyal medya" data-i18n-es="Redes sociales" data-i18n-de="Social Media">Socials</a>
+      </nav>
+      <div class="site-footer-col">
+        <h4 data-i18n-en="Foundation" data-i18n-fr="Fondation" data-i18n-tr="Vakıf" data-i18n-es="Fundación" data-i18n-de="Stiftung">Stichting</h4>
+        <p>Burgemeester de Raadtsingel 31<br>3311 JG Dordrecht<br><span data-i18n-en="The Netherlands" data-i18n-fr="Pays-Bas" data-i18n-tr="Hollanda" data-i18n-es="Países Bajos" data-i18n-de="Niederlande">Nederland</span></p>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <p data-i18n-en="© 2026 Open AEC Foundation — Open source for an open construction &amp; infrastructure industry" data-i18n-fr="© 2026 Open AEC Foundation — L'open source pour un secteur ouvert de la construction et de l'infrastructure" data-i18n-tr="© 2026 Open AEC Foundation — Açık inşaat ve altyapı sektörü için açık kaynak" data-i18n-es="© 2026 Open AEC Foundation — Código abierto para un sector abierto de la construcción y las infraestructuras" data-i18n-de="© 2026 Open AEC Foundation — Open Source für eine offene Bau- und Infrastrukturbranche">© 2026 Open AEC Foundation — Open source voor een open bouw- en infrasector</p>
+      <div class="footer-socials">
+        <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="https://www.linkedin.com/company/openaec-foundation-io" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://whatsapp.com/channel/0029Vb8VveULI8YT7fsmsA42" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="https://www.instagram.com/openaec/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.62c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32-1.24-.06-1.61-.07-4.75-.07zm0 2.76a5.42 5.42 0 110 10.84 5.42 5.42 0 010-10.84zm0 1.62a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6zm5.6-2.9a1.27 1.27 0 110 2.54 1.27 1.27 0 010-2.54z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595411277065" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg></a>
+          <a href="https://x.com/openaec" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="https://www.youtube.com/@openaecfoundation" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          <a href="https://mastodon.social/@openaec" target="_blank" rel="me noopener" aria-label="Mastodon" title="Mastodon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></a>
+          <a href="https://www.threads.com/@openaec" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- footer:end --></div>
+  <script>
+  (function () {
+    // Print alleen het spiekbriefje.
+    var root = document.documentElement;
+    document.querySelector('[data-print-sheet]').addEventListener('click', function () {
+      root.classList.add('print-sheet');
+      window.print();
+    });
+    window.addEventListener('afterprint', function () { root.classList.remove('print-sheet'); });
+
+    document.querySelectorAll('.ck[data-check]').forEach(function (ck) {
+      var vragen = Array.prototype.slice.call(ck.querySelectorAll('.ck-q'));
+      var kijk = ck.querySelector('[data-ck-kijk]'), opnieuw = ck.querySelector('[data-ck-opnieuw]');
+      var uit = ck.querySelector('[data-ck-uitslag]');
+      function wis() {
+        vragen.forEach(function (q) {
+          q.classList.remove('is-right', 'is-wrong');
+          q.querySelectorAll('label').forEach(function (l) { l.classList.remove('is-answer'); });
+          q.querySelectorAll('input').forEach(function (i) { i.checked = false; i.disabled = false; });
+          var u = q.querySelector('.ck-uitleg'); if (u) u.hidden = true;
+        });
+        uit.textContent = ''; uit.classList.remove('is-pass');
+        kijk.hidden = false; opnieuw.hidden = true;
+      }
+      kijk.addEventListener('click', function () {
+        var leeg = vragen.filter(function (q) { return !q.querySelector('input:checked'); });
+        if (leeg.length) { uit.textContent = 'Beantwoord eerst alle vragen (' + leeg.length + ' open).'; leeg[0].querySelector('input').focus(); return; }
+        var goed = 0;
+        vragen.forEach(function (q) {
+          var keuze = q.querySelector('input:checked').value, juist = q.dataset.answer;
+          var ok = keuze === juist; if (ok) goed++;
+          q.classList.add(ok ? 'is-right' : 'is-wrong');
+          q.querySelectorAll('input').forEach(function (i) {
+            i.disabled = true;
+            if (i.value === juist) i.closest('label').classList.add('is-answer');
+          });
+          var u = q.querySelector('.ck-uitleg'); if (u) u.hidden = false;
+        });
+        uit.textContent = goed + ' van de ' + vragen.length + ' goed.' + (goed === vragen.length ? ' Alles goed!' : ' Lees de uitleg bij de vragen die fout gingen, en kijk de les nog eens na.');
+        uit.classList.toggle('is-pass', goed === vragen.length);
+        kijk.hidden = true; opnieuw.hidden = false;
+      });
+      opnieuw.addEventListener('click', wis);
+    });
+  })();
+  </script>
+  <script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

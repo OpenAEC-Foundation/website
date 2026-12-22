@@ -13,7 +13,8 @@ const TABS = require('../academy-tabs');
 
 const ORIGIN = 'https://open-aec.com';
 const BASE = '/wiki/regelgeving/';
-const ASSET_VERSION = '20261222b';
+const ASSET_VERSION = '20261222c';
+const COURSE = '/academy/bouwbesluit-voor-beginners/';
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -59,6 +60,23 @@ function wikiBar(chrome, crumbs, lang) {
   let bar = chrome.bar.replace(/<ol>[\s\S]*?<\/ol>/, `<ol>${items}</ol>`);
   bar = bar.replace(/<span class="wiki-by">[\s\S]*?<\/span>/, '');
   return bar + '<!-- wiki-chrome:end -->';
+}
+
+/**
+ * De regel onder de kop: links de cursus voor wie hier nieuw is, rechts de
+ * keuze smal of breed. De breedte staat in localStorage (openaec-rg-breed) en
+ * geldt voor alle pagina's van de regelgeving; shared/regelgeving.js bedient de
+ * knoppen en toont ze pas als er JavaScript is.
+ */
+function tools(lang, width) {
+  const en = lang === 'en';
+  const course = en
+    ? `<p class="rg-course"><strong>New to these rules?</strong> <a href="/en${COURSE}">Take the course: building regulations for beginners</a></p>`
+    : `<p class="rg-course"><strong>Nieuw hier?</strong> <a href="${COURSE}">Volg de cursus Bouwbesluit voor beginners</a></p>`;
+  const buttons = width
+    ? '<div class="rg-width" role="group" aria-label="Breedte van de pagina" hidden><button type="button" data-rg-width="smal" aria-pressed="true">Smal</button><button type="button" data-rg-width="breed" aria-pressed="false">Breed</button></div>'
+    : '';
+  return `<div class="rg-tools">${course}${buttons}</div>`;
 }
 
 /** One complete page. o: { lang, url, title, description, crumbs, body, alternates, scripts, chrome, enUrl } */
@@ -108,6 +126,7 @@ function page(o) {
   <link rel="stylesheet" href="/shared/wiki.css?v=${chrome.wikiCss}">
   ${TABS.CSS_LINK}
   <link rel="stylesheet" href="/shared/regelgeving.css?v=${ASSET_VERSION}">
+  <script>try{if(localStorage.getItem('openaec-rg-breed')==='1')document.documentElement.classList.add('rg-breed')}catch(e){}</script>
 </head>
 <body>
     ${nav}
@@ -254,4 +273,4 @@ function heading(node) {
   return [node.label, node.nr].filter(Boolean).join(' ');
 }
 
-module.exports = { page, loadChrome, makeRenderer, articleHtml, heading, datum, slugify, gfNames, ORIGIN, BASE, ASSET_VERSION };
+module.exports = { page, tools, loadChrome, makeRenderer, articleHtml, heading, datum, slugify, gfNames, ORIGIN, BASE, ASSET_VERSION };

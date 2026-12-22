@@ -35,6 +35,37 @@
     else fallback();
   });
 
+  // ---- Smal of breed ----------------------------------------------------------
+  // De keuze geldt voor alle regelgevingspagina's. Een regel in de kop van de
+  // pagina zet de klasse al voor het tekenen, zodat de tekst niet verspringt.
+  var widthBox = document.querySelector('.rg-width');
+  if (widthBox) (function () {
+    var root = document.documentElement;
+    var buttons = widthBox.querySelectorAll('[data-rg-width]');
+    var show = function () {
+      var wideNow = root.classList.contains('rg-breed');
+      each(buttons, function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-rg-width') === 'breed') === wideNow)); });
+    };
+    // Het artikel dat bovenaan in beeld is, blijft op zijn plek als de breedte verandert.
+    var anchor = function () {
+      var line = widthBox.getBoundingClientRect().bottom, list = document.querySelectorAll('.rg-art');
+      for (var i = 0; i < list.length; i++) { var r = list[i].getBoundingClientRect(); if (r.bottom > Math.max(line, 130)) return [list[i], r.top]; }
+      return null;
+    };
+    each(buttons, function (b) {
+      b.addEventListener('click', function () {
+        var keep = window.scrollY > 0 ? anchor() : null;
+        var on = b.getAttribute('data-rg-width') === 'breed';
+        root.classList.toggle('rg-breed', on);
+        try { localStorage.setItem('openaec-rg-breed', on ? '1' : '0'); } catch (e) { /* zonder opslag geldt de keuze alleen hier */ }
+        show();
+        if (keep) window.scrollBy(0, keep[0].getBoundingClientRect().top - keep[1]);
+      });
+    });
+    widthBox.hidden = false;
+    show();
+  })();
+
   // ---- Inhoudsopgave links ----------------------------------------------------
   // Op een smal scherm dicht; op een breed scherm loopt de markering mee met het
   // artikel dat in beeld is en blijft die regel zichtbaar in de kolom.
