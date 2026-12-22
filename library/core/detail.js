@@ -222,7 +222,7 @@ const areaOf = (loop) => loop.reduce((sum, [x1, y1], i) => { const [x2, y2] = lo
  * `opened` lets the layers step back. An anchor is a piece of its own width.
  */
 export function solidsOf(detail, parts, { opened = true } = {}) {
-  const standing = ['opening', 'corner'].includes(detail.subject);
+  const standing = detail.plane === 'horizontal';
   return parts.flatMap((part) => part.profiles.filter((p) => !p.open).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';

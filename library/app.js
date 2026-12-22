@@ -6,7 +6,7 @@ import { photographer, viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
 import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
 import { composerOf } from './composer.js';
-import { sectionStyle } from './core/hatch.js';
+import { hatchParts, sectionStyle } from './core/hatch.js';
 import { quantitiesOf } from './core/quantities.js';
 import { swatch } from './swatch.js';
 import { icon } from './icons.js';
@@ -195,7 +195,7 @@ async function overview(list, chosen) {
     return {
       item, words, row,
       picture: (flat) => {
-        const picture = flat ? drawing(shown, { dimensions: false, axes: item.category === 'profiles', style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
+        const picture = flat ? drawing(hatchParts(shown, family, materials, hatches), { dimensions: false, axes: item.category === 'profiles', style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
         if (!flat) photo(picture, solids, materials);
         thumb.classList.toggle('model', !flat);
         thumb.replaceChildren(picture);
@@ -291,6 +291,8 @@ function explain(error, family) {
 /** The IFCX of one type: the header, the family node and the node of this type. */
 function codeView(item, typePath) {
   const pre = el('pre', { class: 'code' });
+  // An element in a model is a node of its own that inherits the type object; the matrix holds its place in metres.
+  const place = JSON.stringify({ path: '<UUID>', inherits: { type: typePath }, attributes: { 'usd::xformop': { transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] } } }, null, 2);
   const box = el('details', {
     class: 'ifcx',
     ontoggle: async () => {
@@ -303,6 +305,10 @@ function codeView(item, typePath) {
       pre.textContent = JSON.stringify({ header: document.header, imports: document.imports, data: nodes }, null, 2);
     },
   }, el('summary', {}, 'IFCX-code van deze maat'), pre,
+  ...(item.files['3d'] ? [
+    el('p', {}, 'Deze maat is een typeobject, met IFC-klasse en 3D-vorm. Een geplaatst onderdeel verwijst ernaar met inherits:'),
+    el('pre', { class: 'code' }, place),
+  ] : []),
   el('p', { class: 'small' }, 'Het hele bestand, met alle maten: ', el('a', { href: API + item.files.family.url }, 'family.ifcx')));
   return box;
 }
@@ -402,7 +408,7 @@ async function component(list, id, typeId, current) {
     const label = `${tr('Tekening van')} ${name} ${type.name}`;
     paper.replaceChildren(result.drawn === false
       ? el('p', { class: 'notice', style: 'padding:24px' }, 'Dit onderdeel komt niet op de tekening. Het blijft in het model en telt mee in de hoeveelheden.')
-      : view === 'section' ? drawing(result, { label, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }) : drawing({ solids }, { label, view }));
+      : view === 'section' ? drawing(hatchParts(result, family, materials, hatches), { label, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }) : drawing({ solids }, { label, view }));
   }
   function update() {
     for (const input of inputs.values()) input.removeAttribute('aria-invalid');
@@ -448,7 +454,7 @@ async function component(list, id, typeId, current) {
     update();
   } });
   const choose = el('select', { onchange: (event) => { window.location.hash = `#/${id}/${event.target.value}`; } },
-    ...family.types.map((t) => el('option', { value: t.id, selected: t === type }, t.status === 'review' ? `${t.name} (te controleren)` : t.name)));
+    ...family.types.map((t) => el('option', { value: t.id, selected: t === type }, t.status === 'review' ? `${t.name} (${item.category === 'windows' ? 'schematisch' : 'te controleren'})` : t.name)));
   // Search for a size by name or other name, in this series and in the others of its kind.
   const hits = el('ul', { class: 'hits' });
   const find = el('input', { type: 'search', autocomplete: 'off', placeholder: 'bijvoorbeeld IPE 200 of he200a' });
@@ -470,7 +476,9 @@ async function component(list, id, typeId, current) {
     el('label', {}, el('span', {}, 'Standaardmaat'), choose),
     type.aliases.some((a) => a !== type.name) ? el('p', { class: 'small' }, `Ook bekend als ${type.aliases.filter((a) => a !== type.name).join(', ')}`) : null,
     composer?.form,
-    type.status === 'review' ? el('p', { class: 'warning' }, 'Deze maten wijken af van gepubliceerde tabellen en worden nog gecontroleerd.') : null,
+    type.status === 'review' ? el('p', { class: 'warning' }, item.category === 'windows'
+      ? 'Schematische doorsnede: een deel van de maten is aangenomen. Gebruik voor productie de tekening van de fabrikant.'
+      : 'Deze maten wijken af van gepubliceerde tabellen en worden nog gecontroleerd.') : null,
     el('div', { class: 'pair' }, ...editable.map((p) => (p.kind === 'boolean'
       ? el('label', { class: 'check' }, inputs.get(p.name), el('span', {}, ...labelOf(p)))
       : el('label', {}, el('span', {}, ...labelOf(p), unitOf(p) ? ` [${unitOf(p)}]` : ''), inputs.get(p.name))))),

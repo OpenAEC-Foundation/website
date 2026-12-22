@@ -92,3 +92,9 @@ export function sectionStyle(family, values, materials, hatches) {
   const hatch = sign && hatches?.get(`nen47-${sign}`);
   return hatch?.families ? { hatch: { key: hatch.key, families: hatch.families, ...(hatch.fit ? { fit: hatch.fit } : {}) } } : {};
 }
+
+/** A frame profile joins several materials, so each part of its section gets the hatch of its own material. */
+export function hatchParts(result, family, materials, hatches) {
+  if (family.identity.category !== 'windows') return result;
+  return { ...result, profiles: result.profiles.map((p) => (p.open || !p.material || p.hatch ? p : { ...p, hatch: sectionStyle(family, { material: p.material }, materials, hatches).hatch ?? null })) };
+}

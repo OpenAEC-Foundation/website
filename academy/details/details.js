@@ -322,7 +322,7 @@ function buildUpCards(d, { materials, properties }) {
     return el('section', { class: 'dt-card' }, el('h3', {}, named(b.names)),
       el('table', {}, el('tbody', {}, layers.map((l) => row(l.part ? el('a', { href: libraryUrl(l.part) }, d.nameOf(l.part.component.type).replace(/,? \d+([.,]\d+)? mm$/, '')) : t('Luchtspouw', 'Cavity'), `${number(l.thickness, 1)} mm`)),
         row(t('Totaal', 'Total'), `${number(layers.reduce((s, l) => s + l.thickness, 0), 1)} mm`))),
-      el('p', { class: 'dt-small' }, { verdiepingsvloer: t('Van boven naar onder.', 'From top to bottom.'), 'woningscheidende-wand': t('Van woning naar woning.', 'From dwelling to dwelling.') }[b.id] ?? t('Van binnen naar buiten.', 'From inside to outside.')));
+      el('p', { class: 'dt-small' }, { verdiepingsvloer: t('Van boven naar onder.', 'From top to bottom.'), 'woningscheidende-wand': t('Van woning naar woning.', 'From dwelling to dwelling.'), galerijvloer: t('Van boven naar onder.', 'From top to bottom.'), trappenhuiswand: t('Van woning naar trappenhuis.', 'From dwelling to stairwell.'), voorzetwand: t('Van woning naar betonwand.', 'From dwelling to concrete wall.') }[b.id] ?? t('Van binnen naar buiten.', 'From inside to outside.')));
   });
 }
 
