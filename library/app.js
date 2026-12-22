@@ -111,7 +111,7 @@ async function home(list) {
       kind('beams', 'Liggers', 'Stalen liggers per reeks, en de gelaste hoedligger met platen en lassen.'),
       kind('columns', 'Kolommen', 'Stalen kolommen uit H-profielen, kokers en buizen.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
-      kind('floors', 'Vloeren', 'Kanaalplaten, isolatieplaten en vloeren van één laag.'),
+      kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('walls', 'Wanden', 'Wanden van één laag, met dikte en materiaal per type.'),
       kind('windows', 'Kozijnen', 'Kozijnen met instelbare maten.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),

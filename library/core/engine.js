@@ -47,8 +47,10 @@ export const NODE_TYPES = {
       const bulged = (loop) => loop.map(([x, y]) => [x, y, 0]);
       return {
         profiles: [
-          ...type.shape.regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, ...(r.hatch ? { hatch: r.hatch } : {}), loops: r.loops.map(bulged) })),
+          ...type.shape.regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, ...(r.hatch ? { hatch: r.hatch } : {}), ...(r.material === 'staal' ? { solid: true } : {}), loops: r.loops.map(bulged) })),
           ...(type.shape.lines ?? []).map((line) => ({ layer: 'elevation', open: true, loops: [bulged(line)] })),
+          // Hollow balls cast into the floor: each is a circle in the section, and a row along the floor.
+          ...(type.shape.balls?.centres ?? []).map(([y, z]) => ({ layer: 'elevation', open: true, ball: { y, z, d: type.shape.balls.d, step: type.shape.balls.step }, loops: [Array.from({ length: 49 }, (_, i) => [y + (type.shape.balls.d / 2) * Math.cos((i * Math.PI) / 24), z + (type.shape.balls.d / 2) * Math.sin((i * Math.PI) / 24), 0])] })),
         ],
       };
     },

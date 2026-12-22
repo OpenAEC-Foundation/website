@@ -27,6 +27,18 @@ export function bodyOf({ solids, profiles, values }, family) {
   const known = (name) => NAMES[name] ?? name;
   if (solids.length) return solids;
   const up = family.identity.category === 'walls';
+  const balls = profiles.filter((p) => p.ball).map((p) => p.ball);
+  if (balls.length) {
+    // The element as it comes to the site: the plate with the balls on it, without the concrete cast later.
+    const plate = profiles.find((p) => !p.open && known(p.material) === 'beton-prefab');
+    const [ys, zs] = [0, 1].map((i) => plate.loops[0].map((c) => c[i]));
+    const slab = { kind: 'box', id: 'plate', material: 'beton-prefab', x0: 0, x1: BODY_LENGTH, y0: Math.min(...ys), y1: Math.max(...ys), z0: Math.min(...zs), z1: Math.max(...zs) };
+    const half = (d) => Array.from({ length: 17 }, (_, i) => [-(d / 2) * Math.cos((i * Math.PI) / 16), i % 16 ? (d / 2) * Math.sin((i * Math.PI) / 16) : 0]);
+    return [slab, ...balls.flatMap(({ y, z, d, step }, i) => {
+      const count = Math.floor(BODY_LENGTH / step);
+      return Array.from({ length: count }, (_, k) => ({ kind: 'turn', id: `ball-${i + 1}-${k + 1}`, material: 'plastic', at: [y, z], section: half(d).map(([x, r]) => [x + BODY_LENGTH / 2 + (k - (count - 1) / 2) * step, r]) }));
+    })];
+  }
   return profiles.filter((p) => !p.open).map((p) => ({
     kind: 'extrusion', id: `${p.id}-body`, material: known(p.material ?? values?.material ?? family.identity.material ?? 'generiek'),
     outline: p.loops[0], ...(p.loops.length > 1 ? { holes: p.loops.slice(1) } : {}), length: BODY_LENGTH, x0: 0, ...(up ? { axis: 'z' } : {}),
@@ -36,7 +48,7 @@ export function bodyOf({ solids, profiles, values }, family) {
 /** Where round parts have their centre lines, as lines in space. */
 function centreLines(solids) {
   const lines = [];
-  const turns = solids.filter((s) => s.kind === 'turn');
+  const turns = solids.filter((s) => s.kind === 'turn' && !s.at);
   if (turns.length) {
     const xs = [...turns.flatMap((s) => s.section.map((p) => p[0])), ...solids.filter((s) => s.embedded).flatMap((s) => [s.x0 ?? 0, (s.x0 ?? 0) + s.length])];
     lines.push([[Math.min(...xs), 0, 0], [Math.max(...xs), 0, 0]]);

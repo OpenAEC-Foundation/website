@@ -298,7 +298,12 @@ export function solidVolume(solid) {
  * which the sizes in the files leave out.
  */
 export function meshOf(solid, fine = 1, close = fine > 1) {
-  if (solid.kind === 'turn') return turned(solid, TURNS * fine, close);
+  if (solid.kind === 'turn') {
+    const mesh = turned(solid, TURNS * fine, close);
+    // `at` is the place of its axis across the floor or wall it is part of.
+    const [ay, az] = solid.at ?? [0, 0];
+    return ay || az ? { ...mesh, points: mesh.points.map(([x, y, z]) => [x, y + ay, z + az]) } : mesh;
+  }
   if (solid.hexagon) return hexagonHead(solid, TURNS * fine);
   if (solid.kind === 'bar') return bent(solid, TURNS * fine);
   const { x0 = 0, x1, y0, y1, z0, z1 } = solid;
@@ -498,7 +503,7 @@ function embedded(solids) {
 export function lineworkOf(solids, profiles = []) {
   if (solids.some((s) => s.kind === 'turn' || s.kind === 'bar' || s.embedded)) return embedded(solids);
   const lines = [
-    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}) }))),
+    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}), ...(p.solid ? { solid: true } : {}) }))),
     ...solids.filter((s) => s.kind === 'extrusion').flatMap((s) => [s.outline, ...(s.holes ?? [])].map((outline) => ({ layer: 'section', outline, group: `solid-${s.id}` }))),
   ];
   const boxes = solids.filter((s) => s.kind === 'box');

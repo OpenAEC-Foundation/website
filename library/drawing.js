@@ -82,7 +82,7 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
   const { lines, hidden = 0, i: along, at } = seen ?? shortened(lineworkOf(solids, profiles));
   const all = bounds(lines);
   // Sizes go on the side view of an embedded part, or on the front view of a frame.
-  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation');
+  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation' && !l.open);
   const main = bounds(front.length ? front : lines);
   const scale = Math.max(all.x1 - all.x0, all.y1 - all.y0);
   const profile = !seen && profiles.length > 0 && !solids.length;
@@ -112,8 +112,8 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
     const { layer } = group[0];
     if (layer === 'axis') continue;
     svg.append(make('path', {
-      class: style.solid && layer === 'section' && !group[0].open ? `section solid${lone ? ' lone' : ''}` : layer,
-      ...(group[0].open ? { style: 'fill:none' } : fill && layer === 'section' && !style.solid ? { style: `fill:${fill}` } : {}),
+      class: (style.solid || group[0].solid) && layer === 'section' && !group[0].open ? `section solid${lone || group[0].solid ? ' lone' : ''}` : layer,
+      ...(group[0].open ? { style: 'fill:none' } : fill && layer === 'section' && !style.solid && !group[0].solid ? { style: `fill:${fill}` } : {}),
       'fill-rule': 'evenodd',
       'vector-effect': 'non-scaling-stroke',
       'stroke-width': layer === 'section' ? 1.4 : 1,
@@ -124,7 +124,7 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
   for (const group of groups.values()) {
     const { open, layer } = group[0];
     const hatch = group[0].hatch ?? (layer === 'section' ? style.hatch : undefined);
-    if (!hatch || open || style.solid) continue;
+    if (!hatch || open || style.solid || group[0].solid) continue;
     clips += 1;
     const clip = make('clipPath', { id: `hatch-${clips}` });
     clip.append(make('path', { 'clip-rule': 'evenodd', d: group.map(({ outline }) => pathOf(outline)).join('') }));
