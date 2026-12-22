@@ -2,8 +2,10 @@
 /**
  * build-boeken.js
  *
- * Bouwt de boekenafdeling van de kennisbank: alle gescande boeken uit de
- * repository OpenAEC-Foundation/open-books, met een lezer op de site zelf.
+ * Bouwt de boekpagina's en de lezer van de bibliotheek: alle gescande boeken
+ * uit de repository OpenAEC-Foundation/open-books, te lezen op de site zelf.
+ * Er is één boekenpagina: academy/bibliotheek/index.html. Die is met de hand
+ * geschreven; dit script maakt de pagina per boek en de lezer eronder.
  *
  * Inputs:
  *   - de bestandslijst van open-books via `gh api` (of, met --offline, de
@@ -12,15 +14,17 @@
  *     titel, auteur, jaar, onderwerp, omschrijving, omslag en "Zie ook" per
  *     boek. Die pagina is de bron, zodat beide lijsten gelijk blijven. Bestaat
  *     ze niet meer, dan komen deze gegevens uit de vorige data/boeken.json.
- *   - kennisbank/index.html en en/kennisbank/index.html: navigatie, footer en
- *     de ?v=-waarden van de gedeelde bestanden
+ *   - wiki/index.html en en/wiki/index.html: navigatie, footer en de
+ *     ?v=-waarden van de gedeelde bestanden
  *
  * Outputs (allemaal gecommit, niet met de hand aanpassen):
  *   - data/open-books-tree.json   bewaarde bestandslijst (pad + grootte)
  *   - data/boeken.json            per boek de gegevens en de pagina's op volgorde
- *   - kennisbank/boeken/index.html              overzicht        (+ en/)
- *   - kennisbank/boeken/<id>/index.html         pagina per boek  (+ en/)
- *   - kennisbank/boeken/lezen/index.html        de lezer         (+ en/)
+ *   - academy/bibliotheek/<id>/index.html       pagina per boek  (+ en/)
+ *   - academy/bibliotheek/lezen/index.html      de lezer         (+ en/)
+ *
+ * Tot december 2026 stonden deze pagina's onder kennisbank/boeken/, met een
+ * eigen overzicht. Die adressen verwijzen door (data/wiki-redirects.json).
  *
  * De afbeeldingen zelf staan niet in deze repo. De lezer haalt ze van
  * raw.githubusercontent.com op een vaste commit, zodat een pagina niet breekt
@@ -35,6 +39,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const TABS = require('./academy-tabs');
 
 const ROOT = path.resolve(__dirname, '..');
 const OFFLINE = process.argv.includes('--offline');
@@ -42,8 +47,8 @@ const REPO = 'OpenAEC-Foundation/open-books';
 const ORIGIN = 'https://open-aec.com';
 const TREE_FILE = path.join(ROOT, 'data', 'open-books-tree.json');
 const DATA_FILE = path.join(ROOT, 'data', 'boeken.json');
-// Niet de markering van build-kennisbank.js gebruiken: dat script ruimt mappen
-// in kennisbank/ op die zijn eigen markering dragen en die het niet kent.
+// Eigen markering: scripts/build-academy-tabs.js slaat pagina's met deze
+// markering over, en dit script ruimt alleen mappen op die haar dragen.
 const MARK = '<!-- gegenereerd door scripts/build-boeken.js; niet met de hand aanpassen -->';
 const ASSET_V = '20261221';           // ?v= van shared/boeken.css en shared/boeken-lezer.js
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp)$/i;
@@ -63,32 +68,23 @@ const EXCLUDE = {
 // Taal van het boek zelf (standaard Nederlands).
 const BOOK_LANG = { entstehung: 'de' };
 
-// Extra verwijzingen die niet op de bibliotheekpagina staan.
-const EXTRA_RELATED = {
-  'vandepitte-1': [{
-    nl: { href: '/kennisbank/#berekening-van-constructies', label: 'Uitgewerkte pagina\'s in de kennisbank' },
-    en: { href: '/en/kennisbank/#berekening-van-constructies', label: 'Transcribed pages in the knowledge base' },
-  }],
-};
+// Extra verwijzingen die niet op de bibliotheekpagina staan: { '<id>': [{ nl: { href, label }, en: { href, label } }] }.
+const EXTRA_RELATED = {};
+
+// Mapnamen onder academy/bibliotheek/ die geen boek-id mogen zijn.
+const RESERVED = new Set(['lezen', 'omslag']);
 
 const TXT = {
   nl: {
     lang: 'nl', locale: 'nl_NL', prefix: '',
-    wiki: 'Wiki', kb: 'Kennisbank', books: 'Boeken', crumbs: 'Kruimelpad',
+    wiki: 'Wiki', academy: 'Academy', books: 'Bibliotheek', crumbs: 'Kruimelpad',
     // Zelfde label als in de wikibalk van de artikelen (scripts/build-wiki-index.js).
     nlBadge: 'Nederlandse bouwkennis',
     nlNote: 'Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).',
     searchWiki: 'Zoek in de wiki',
     badge: 'Nederlandse bouwkennis',
-    indexTitle: 'Boeken — oude bouwkundige boeken online lezen | OpenAEC Kennisbank',
-    indexDesc: n => `${n} gescande boeken over beton, staal, hout, mechanica en architectuur. Gratis online te lezen, met een eigen link voor elke pagina.`,
-    indexPill: 'Kennisbank · Boeken',
-    indexH1: 'Boe<span class="accent">ken</span>',
-    indexLead: (n, p) => `${n} oude boeken over bouwen en rekenen, gescand door OpenBooks. Samen ${p} pagina's, direct te lezen op deze site.`,
-    indexIntro: 'Oude voorschriften voor beton, handboeken over staal en hout, de reeks van Wattjes en klassieke architectuur. Open een boek in de lezer, blader erdoorheen en deel de link van de pagina die je nodig hebt. De boeken staan ook in de <a href="/academy/bibliotheek/">bibliotheek van de Academy</a>; de scans komen van <a href="/open-books/">OpenBooks</a>.',
+    pill: 'OpenAEC Academy · bibliotheek',
     notice: '<strong>Vrij te gebruiken:</strong> we plaatsen alleen boeken die, voor zover na te gaan, vrij zijn van auteursrechten. Klopt dat niet voor een boek? Meld het via <a href="mailto:info@open-aec.com">info@open-aec.com</a>, dan halen we het direct weg.',
-    searchPh: 'Zoek op titel, auteur of jaar', searchLabel: 'Zoek in de boeken',
-    all: 'Alles', countTpl: '{n} van {t} boeken', empty: 'Geen boek gevonden. Probeer een ander woord.',
     pages: n => `${fmt(n, 'nl')} pagina's`,
     read: 'Lezen', about: 'Over dit boek', readThis: 'Lees dit boek', resume: 'Verder lezen op pagina {p}',
     continueTitle: 'Verder lezen', github: 'Scans op GitHub', pageWord: 'pagina',
@@ -96,14 +92,14 @@ const TXT = {
     author: 'Auteur', year: 'Jaar', subject: 'Onderwerp', size: 'Omvang', source: 'Bron', language: 'Taal',
     sourceText: 'Gescand door <a href="/open-books/">OpenBooks</a>',
     langNames: { nl: 'Nederlands', de: 'Duits' },
-    bookTitle: (t, by) => `${t}${by ? ' — ' + by : ''} | OpenAEC Boeken`,
+    bookTitle: (t, by) => `${t}${by ? ' — ' + by : ''} | OpenAEC Bibliotheek`,
     bookDesc: (b, t) => `${t.title}${t.by ? ' (' + t.by + ')' : ''}: ${t.desc} ${fmt(b.pages, 'nl')} gescande pagina's, gratis online te lezen.`,
     goto: 'Ga naar pagina', open: 'Open', seeAlso: 'Zie ook', moreIn: g => `Meer in ${g}`,
     backToBooks: '← Alle boeken', backShort: 'Boeken',
-    readerTitle: 'Boeken lezen — lezer | OpenAEC Kennisbank',
+    readerTitle: 'Boeken lezen — lezer | OpenAEC Bibliotheek',
     readerDesc: 'Lezer voor de gescande boeken van OpenBooks: bladeren, zoomen, twee pagina\'s naast elkaar en een eigen link per pagina.',
     readerH1: 'Boeken lezen',
-    noscript: 'De lezer heeft JavaScript nodig. Bekijk het <a href="/kennisbank/boeken/">overzicht van de boeken</a> of de scans op <a href="https://github.com/OpenAEC-Foundation/open-books">GitHub</a>.',
+    noscript: 'De lezer heeft JavaScript nodig. Bekijk het <a href="/academy/bibliotheek/">overzicht van de boeken</a> of de scans op <a href="https://github.com/OpenAEC-Foundation/open-books">GitHub</a>.',
     ui: {
       view: 'Weergave', fitP: 'Hele pagina in beeld', fitW: 'Passend op breedte', fitH: 'Passend op hoogte', zoomOut: 'Uitzoomen', zoomIn: 'Inzoomen',
       spread: 'Twee pagina\'s naast elkaar', overview: 'Overzicht van alle pagina\'s', full: 'Volledig scherm',
@@ -114,20 +110,13 @@ const TXT = {
   },
   en: {
     lang: 'en', locale: 'en_US', prefix: '/en',
-    wiki: 'Wiki', kb: 'Knowledge base', books: 'Books', crumbs: 'Breadcrumb',
+    wiki: 'Wiki', academy: 'Academy', books: 'Library', crumbs: 'Breadcrumb',
     nlBadge: 'Dutch building knowledge',
     nlNote: 'This knowledge is based on Dutch building practice, regulations and standards (Bbl, NEN, Eurocodes with the Dutch national annex). It may not apply in other countries.',
     searchWiki: 'Search the wiki',
     badge: 'Dutch building knowledge',
-    indexTitle: 'Books — read old Dutch building books online | OpenAEC Knowledge base',
-    indexDesc: n => `${n} scanned books on concrete, steel, timber, mechanics and architecture. Free to read online, with a link of its own for every page.`,
-    indexPill: 'Knowledge base · Books',
-    indexH1: 'Boo<span class="accent">ks</span>',
-    indexLead: (n, p) => `${n} old books on building and structural design, scanned by OpenBooks. ${p} pages in total, readable right on this site.`,
-    indexIntro: 'Old concrete codes, handbooks on steel and timber, the Wattjes series and classical architecture. Open a book in the reader, leaf through it and share the link of the page you need. Most books are in Dutch. They are also listed in the <a href="/en/academy/bibliotheek/">Academy library</a>; the scans come from <a href="/en/open-books/">OpenBooks</a>.',
+    pill: 'OpenAEC Academy · library',
     notice: '<strong>Free to use:</strong> we only publish books that, as far as we can tell, are free of copyright. Is that wrong for a book? Tell us at <a href="mailto:info@open-aec.com">info@open-aec.com</a> and we will take it down right away.',
-    searchPh: 'Search by title, author or year', searchLabel: 'Search the books',
-    all: 'All', countTpl: '{n} of {t} books', empty: 'No book found. Try another word.',
     pages: n => `${fmt(n, 'en')} pages`,
     read: 'Read', about: 'About this book', readThis: 'Read this book', resume: 'Continue on page {p}',
     continueTitle: 'Continue reading', github: 'Scans on GitHub', pageWord: 'page',
@@ -135,14 +124,14 @@ const TXT = {
     author: 'Author', year: 'Year', subject: 'Subject', size: 'Length', source: 'Source', language: 'Language',
     sourceText: 'Scanned by <a href="/en/open-books/">OpenBooks</a>',
     langNames: { nl: 'Dutch', de: 'German' },
-    bookTitle: (t, by) => `${t}${by ? ' — ' + by : ''} | OpenAEC Books`,
+    bookTitle: (t, by) => `${t}${by ? ' — ' + by : ''} | OpenAEC Library`,
     bookDesc: (b, t) => `${t.title}${t.by ? ' (' + t.by + ')' : ''}: ${t.desc} ${fmt(b.pages, 'en')} scanned pages, free to read online.`,
     goto: 'Go to page', open: 'Open', seeAlso: 'See also', moreIn: g => `More in ${g}`,
     backToBooks: '← All books', backShort: 'Books',
-    readerTitle: 'Read books — reader | OpenAEC Knowledge base',
+    readerTitle: 'Read books — reader | OpenAEC Library',
     readerDesc: 'Reader for the scanned books of OpenBooks: turn pages, zoom, two pages side by side and a link of its own for every page.',
     readerH1: 'Read books',
-    noscript: 'The reader needs JavaScript. See the <a href="/en/kennisbank/boeken/">list of books</a> or the scans on <a href="https://github.com/OpenAEC-Foundation/open-books">GitHub</a>.',
+    noscript: 'The reader needs JavaScript. See the <a href="/en/academy/bibliotheek/">list of books</a> or the scans on <a href="https://github.com/OpenAEC-Foundation/open-books">GitHub</a>.',
     ui: {
       view: 'View', fitP: 'Fit whole page', fitW: 'Fit to width', fitH: 'Fit to height', zoomOut: 'Zoom out', zoomIn: 'Zoom in',
       spread: 'Two pages side by side', overview: 'Overview of all pages', full: 'Full screen',
@@ -326,7 +315,7 @@ function buildData() {
   });
   const ids = new Set();
   for (const b of books) {
-    if (ids.has(b.id) || b.id === 'lezen') throw new Error(`boek-id "${b.id}" is dubbel of gereserveerd`);
+    if (ids.has(b.id) || RESERVED.has(b.id)) throw new Error(`boek-id "${b.id}" is dubbel of gereserveerd`);
     ids.add(b.id);
   }
   warnings.forEach(w => console.warn('  LET OP: ' + w));
@@ -357,9 +346,9 @@ function writeData(data) {
 // ---------- 4. pagina's ----------
 
 function chrome(lang) {
-  const tpl = read(lang === 'nl' ? 'kennisbank/index.html' : 'en/kennisbank/index.html');
-  const pick = (re, what) => { const m = tpl.match(re); if (!m) throw new Error(`kennisbank-pagina (${lang}): ${what} niet gevonden`); return m[0]; };
-  const v = name => { const m = tpl.match(new RegExp(name.replace(/[.]/g, '\\.') + '\\?v=([0-9a-z]+)')); if (!m) throw new Error(`kennisbank-pagina (${lang}): versie van ${name} niet gevonden`); return m[1]; };
+  const tpl = read(lang === 'nl' ? 'wiki/index.html' : 'en/wiki/index.html');
+  const pick = (re, what) => { const m = tpl.match(re); if (!m) throw new Error(`wiki-startpagina (${lang}): ${what} niet gevonden`); return m[0]; };
+  const v = name => { const m = tpl.match(new RegExp(name.replace(/[.]/g, '\\.') + '\\?v=([0-9a-z]+)')); if (!m) throw new Error(`wiki-startpagina (${lang}): versie van ${name} niet gevonden`); return m[1]; };
   const analytics = read('shared/nav.js').match(/analytics\.js\?v=(\d+)/);
   return {
     nav: pick(/<div id="shared-nav"><!-- nav:start -->[\s\S]*?<!-- nav:end --><\/div>/, 'navigatie'),
@@ -405,11 +394,11 @@ ${robots ? `  <meta name="robots" content="${robots}">\n` : ''}${t.lang === 'en'
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=${c.v.style}">
-${wiki ? `  <link rel="stylesheet" href="/shared/wiki.css?v=${c.v.wikiCss}">\n` : ''}  <link rel="stylesheet" href="/shared/boeken.css?v=${ASSET_V}">
+${wiki ? `  <link rel="stylesheet" href="/shared/wiki.css?v=${c.v.wikiCss}">\n  ${TABS.CSS_LINK}\n` : ''}  <link rel="stylesheet" href="/shared/boeken.css?v=${ASSET_V}">
 ${extraLd ? ld(extraLd) + '\n' : ''}</head>`;
 }
 
-// De taalknoppen in de overgenomen navigatie wijzen naar de kennisbank zelf.
+// De taalknoppen in de overgenomen navigatie wijzen naar de pagina zelf.
 function navFor(c, rel) {
   return c.nav
     .replace(/(<a class="lang-btn[^"]*" data-lang="nl" href=")[^"]*"/, `$1/${rel}"`)
@@ -418,9 +407,9 @@ function navFor(c, rel) {
 
 function wikiBar(t, c, crumbs, badge = true) {
   const p = t.prefix;
-  const items = [`<li><a href="${p}/wiki/">${t.wiki}</a></li>`]
-    .concat(crumbs.map((x, i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(x.label)}</li>` : `<li><a href="${x.href}">${esc(x.label)}</a></li>`));
+  const items = crumbs.map((x, i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(x.label)}</li>` : `<li><a href="${x.href}">${esc(x.label)}</a></li>`);
   return `  <!-- wiki-chrome:start -->
+  ${TABS.tabsHtml(t.lang, 'bibliotheek')}
   <div class="wiki-bar" data-wiki-lang="${t.lang}" data-wiki-index="/data/wiki-index${t.lang === 'en' ? '.en' : ''}.json">
     <div class="wiki-bar-inner">
       <nav class="wiki-crumbs" aria-label="${t.crumbs}"><ol>${items.join('')}</ol></nav>${badge ? `
@@ -476,154 +465,13 @@ function bookLd(b, t, url) {
   return o;
 }
 
-function readerUrl(t, id) { return `${t.prefix}/kennisbank/boeken/lezen/?boek=${id}`; }
-function bookUrl(t, id) { return `${t.prefix}/kennisbank/boeken/${id}/`; }
+function libraryUrl(t) { return `${t.prefix}/academy/bibliotheek/`; }
+function readerUrl(t, id) { return `${libraryUrl(t)}lezen/?boek=${id}`; }
+function bookUrl(t, id) { return `${libraryUrl(t)}${id}/`; }
 function githubFolder(b) { return `https://github.com/${REPO}/tree/main/${encPath(b.folder)}`; }
 
-function indexPage(data, lang, c) {
-  const t = TXT[lang], rel = 'kennisbank/boeken/';
-  const url = `${ORIGIN}${t.prefix}/${rel}`;
-  const n = data.books.length;
-  const desc = t.indexDesc(n);
-  const group = id => data.groups.find(g => g.id === id);
-  const card = b => {
-    const x = b[lang];
-    const search = [b.nl.title, b.nl.desc, b.nl.by, b.en.title, b.en.desc, group(b.group).nl.title, group(b.group).en.title].join(' ').toLowerCase();
-    return `          <article class="card-lift bk-book" data-book="${b.id}" data-group="${b.group}" data-search="${esc(search)}">
-            <a class="bk-cover" href="${bookUrl(t, b.id)}" tabindex="-1" aria-hidden="true"><img src="${b.cover.src}" alt="${esc(t.coverAlt(x.title))}" width="${b.cover.width}" height="${b.cover.height}" loading="lazy" decoding="async"></a>
-            <div class="bk-meta"><span class="bk-tag">${t.pages(b.pages)}</span>${x.year ? `<span class="bk-tag">${esc(x.year)}</span>` : ''}</div>
-            <h3><a href="${bookUrl(t, b.id)}">${esc(x.title)}</a></h3>
-            <p class="bk-by">${esc(x.author)}</p>
-            <p>${esc(x.desc)}</p>
-            <div class="bk-links"><a class="btn btn-primary btn-sm" href="${readerUrl(t, b.id)}" data-read="${b.id}">${t.read}</a><a class="btn btn-secondary btn-sm" href="${bookUrl(t, b.id)}">${t.about}</a></div>
-          </article>`;
-  };
-  const groups = data.groups.map(g => {
-    const books = data.books.filter(b => b.group === g.id);
-    return `        <section class="bk-group" id="bk-${g.id}" data-group="${g.id}" aria-labelledby="bk-h-${g.id}">
-          <h2 id="bk-h-${g.id}">${esc(g[lang].title)} <small>${books.length}</small></h2>
-${g[lang].intro ? `          <p class="bk-group-intro">${g[lang].intro}</p>\n` : ''}          <div class="bk-books">
-${books.map(card).join('\n')}
-          </div>
-        </section>`;
-  }).join('\n\n');
-  const ldObj = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'CollectionPage', '@id': url + '#collection', name: lang === 'nl' ? 'OpenAEC Kennisbank — Boeken' : 'OpenAEC Knowledge base — Books',
-        description: desc, inLanguage: lang, url, publisher: PUBLISHER,
-        mainEntity: {
-          '@type': 'ItemList', numberOfItems: n,
-          itemListElement: data.books.map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ORIGIN}${bookUrl(t, b.id)}`, name: b[lang].title })),
-        },
-      },
-      breadcrumbLd([
-        { name: 'Home', url: `${ORIGIN}${t.prefix}/` },
-        { name: t.kb, url: `${ORIGIN}${t.prefix}/kennisbank/` },
-        { name: t.books, url },
-      ]),
-    ],
-  };
-  const main = `${wikiBar(t, c, [{ href: `${t.prefix}/kennisbank/`, label: t.kb }, { label: t.books }])}
-
-  <header class="product-head surface-spot">
-    <div class="product-head-inner">
-      <p class="pill-label">${t.indexPill}</p>
-      <h1>${t.indexH1}</h1>
-      <p class="bk-badge"><span class="bk-flag" aria-hidden="true"></span>${t.badge}</p>
-      <p class="lead">${t.indexLead(n, fmt(data.totalPages, lang))}</p>
-    </div>
-  </header>
-
-  <section class="section"><div class="container">
-    <div class="bk-wrap">
-      <p>${t.indexIntro}</p>
-      <p class="bk-notice">${t.notice}</p>
-      <div class="bk-continue" id="bk-continue" hidden>
-        <h2>${t.continueTitle}</h2>
-        <div class="bk-continue-list" id="bk-continue-list"></div>
-      </div>
-      <div class="bk-filter" role="search" hidden>
-        <input id="bk-q" type="search" placeholder="${t.searchPh}" aria-label="${t.searchLabel}" autocomplete="off">
-        <button type="button" data-group="all" aria-pressed="true">${t.all}</button>
-${data.groups.map(g => `        <button type="button" data-group="${g.id}" aria-pressed="false">${esc(g[lang].title)}</button>`).join('\n')}
-      </div>
-      <p class="bk-count" id="bk-count" aria-live="polite"></p>
-      <p class="bk-empty" id="bk-empty">${t.empty}</p>
-
-${groups}
-    </div>
-  </div></section>`;
-  const scripts = `  <script>
-  (function () {
-    var T = ${JSON.stringify({ count: t.countTpl, page: t.pageWord })};
-    var q = document.getElementById('bk-q');
-    var filter = document.querySelector('.bk-filter');
-    var btns = Array.prototype.slice.call(filter.querySelectorAll('button'));
-    var books = Array.prototype.slice.call(document.querySelectorAll('.bk-book'));
-    var groups = Array.prototype.slice.call(document.querySelectorAll('.bk-group'));
-    var count = document.getElementById('bk-count');
-    var empty = document.getElementById('bk-empty');
-    var group = 'all';
-    function norm(s) { return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); }
-    function apply() {
-      var words = norm(q.value).split(/\\s+/).filter(Boolean);
-      var shown = 0;
-      books.forEach(function (b) {
-        var hay = norm(b.getAttribute('data-search'));
-        var ok = (group === 'all' || b.getAttribute('data-group') === group) && words.every(function (w) { return hay.indexOf(w) !== -1; });
-        b.hidden = !ok; if (ok) shown++;
-      });
-      groups.forEach(function (g) { g.hidden = !g.querySelector('.bk-book:not([hidden])'); });
-      count.textContent = T.count.replace('{n}', shown).replace('{t}', books.length);
-      empty.style.display = shown ? 'none' : 'block';
-    }
-    btns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        group = btn.getAttribute('data-group');
-        btns.forEach(function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); });
-        apply();
-      });
-    });
-    q.addEventListener('input', apply);
-    filter.hidden = false;
-    apply();
-
-    // Verder lezen: de lezer bewaart per boek de laatste pagina in localStorage.
-    var pos = {};
-    try { pos = JSON.parse(localStorage.getItem('openaec-boeken-positie') || '{}') || {}; } catch (e) {}
-    var found = [];
-    books.forEach(function (b) {
-      var id = b.getAttribute('data-book'), p = pos[id] && pos[id].p;
-      if (!(p > 1)) return;
-      var read = b.querySelector('[data-read]');
-      var href = read.getAttribute('href') + '&p=' + p;
-      read.setAttribute('href', href);
-      found.push({ t: pos[id].t || 0, href: href, title: b.querySelector('h3').textContent, p: p });
-    });
-    found.sort(function (a, b) { return b.t - a.t; });
-    var list = document.getElementById('bk-continue-list');
-    found.slice(0, 4).forEach(function (f) {
-      var a = document.createElement('a');
-      a.className = 'bk-continue-item';
-      a.href = f.href;
-      var strong = document.createElement('strong');
-      strong.textContent = f.title;
-      var span = document.createElement('span');
-      span.textContent = T.page + ' ' + f.p;
-      a.appendChild(strong); a.appendChild(span);
-      list.appendChild(a);
-    });
-    if (found.length) document.getElementById('bk-continue').hidden = false;
-  })();
-  </script>
-`;
-  return shell({ t, c, rel, headHtml: head({ t, c, title: t.indexTitle, desc, rel, extraLd: ldObj }), main, scripts });
-}
-
 function bookPage(data, b, lang, c) {
-  const t = TXT[lang], x = b[lang], rel = `kennisbank/boeken/${b.id}/`;
+  const t = TXT[lang], x = b[lang], rel = `academy/bibliotheek/${b.id}/`;
   const url = `${ORIGIN}${t.prefix}/${rel}`;
   const g = data.groups.find(g => g.id === b.group)[lang];
   const title = t.bookTitle(x.title, x.by);
@@ -638,8 +486,8 @@ function bookPage(data, b, lang, c) {
       }),
       breadcrumbLd([
         { name: 'Home', url: `${ORIGIN}${t.prefix}/` },
-        { name: t.kb, url: `${ORIGIN}${t.prefix}/kennisbank/` },
-        { name: t.books, url: `${ORIGIN}${t.prefix}/kennisbank/boeken/` },
+        { name: t.academy, url: `${ORIGIN}${t.prefix}/academy/` },
+        { name: t.books, url: `${ORIGIN}${libraryUrl(t)}` },
         { name: x.title, url },
       ]),
     ],
@@ -647,16 +495,16 @@ function bookPage(data, b, lang, c) {
   const rows = [
     [t.author, esc(x.author)],
     ...(x.year ? [[t.year, esc(x.year)]] : []),
-    [t.subject, `<a href="${t.prefix}/kennisbank/boeken/#bk-${b.group}">${esc(g.title)}</a>`],
+    [t.subject, `<a href="${libraryUrl(t)}#bi-${b.group}">${esc(g.title)}</a>`],
     [t.size, t.pages(b.pages)],
     [t.language, t.langNames[b.lang] || b.lang],
     [t.source, t.sourceText],
   ];
-  const main = `${wikiBar(t, c, [{ href: `${t.prefix}/kennisbank/`, label: t.kb }, { href: `${t.prefix}/kennisbank/boeken/`, label: t.books }, { label: x.title }], b.lang === 'nl')}
+  const main = `${wikiBar(t, c, [{ href: `${t.prefix}/academy/`, label: t.academy }, { href: libraryUrl(t), label: t.books }, { label: x.title }], b.lang === 'nl')}
 
   <header class="product-head surface-spot">
     <div class="product-head-inner">
-      <p class="pill-label">${t.indexPill}</p>
+      <p class="pill-label">${t.pill}</p>
       <h1>${esc(x.title)}</h1>
       <p class="lead">${esc(x.by)}</p>
     </div>
@@ -664,7 +512,7 @@ function bookPage(data, b, lang, c) {
 
   <section class="section"><div class="container">
     <div class="bk-wrap bk-detail" data-book="${b.id}">
-      <p><a href="${t.prefix}/kennisbank/boeken/">${t.backToBooks}</a></p>
+      <p><a href="${libraryUrl(t)}">${t.backToBooks}</a></p>
       <div class="bk-detail-grid">
         <a class="bk-detail-cover" href="${readerUrl(t, b.id)}" aria-label="${esc(t.readThis)}: ${esc(x.title)}"><img src="${b.cover.src}" alt="${esc(t.coverAlt(x.title))}" width="${b.cover.width}" height="${b.cover.height}" decoding="async"></a>
         <div>
@@ -677,7 +525,7 @@ ${rows.map(r => `            <div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join(
             <a class="btn btn-secondary" id="bk-resume" href="${readerUrl(t, b.id)}" data-tpl="${esc(t.resume)}" hidden></a>
             <a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>
           </div>
-          <form class="bk-goto" action="${t.prefix}/kennisbank/boeken/lezen/" method="get">
+          <form class="bk-goto" action="${libraryUrl(t)}lezen/" method="get">
             <input type="hidden" name="boek" value="${b.id}">
             <label for="bk-p">${t.goto}</label>
             <input id="bk-p" name="p" type="number" min="1" max="${b.pages}" inputmode="numeric" placeholder="1–${b.pages}" required>
@@ -730,14 +578,14 @@ const ICONS = {
 function icon(name) { return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`; }
 
 function readerPage(data, lang, c) {
-  const t = TXT[lang], u = t.ui, rel = 'kennisbank/boeken/lezen/';
+  const t = TXT[lang], u = t.ui, rel = 'academy/bibliotheek/lezen/';
   const btn = (id, ic, label, extra = '') => `<button type="button" class="bl-btn" id="${id}" aria-label="${esc(label)}" title="${esc(label)}"${extra}>${icon(ic)}</button>`;
   const headHtml = head({ t, c, title: t.readerTitle, desc: t.readerDesc, rel, robots: 'noindex, follow', wiki: false });
   return `${headHtml}
 <body class="bl-body">
-  <div class="bl-app" id="bl-app" data-lang="${lang}" data-data="/data/boeken.json?v=${data.sha.slice(0, 10)}" data-books="${t.prefix}/kennisbank/boeken/">
+  <div class="bl-app" id="bl-app" data-lang="${lang}" data-data="/data/boeken.json?v=${data.sha.slice(0, 10)}" data-books="${libraryUrl(t)}">
     <header class="bl-top">
-      <a class="bl-back" id="bl-back" href="${t.prefix}/kennisbank/boeken/">${icon('back')}<span>${t.backShort}</span></a>
+      <a class="bl-back" id="bl-back" href="${libraryUrl(t)}">${icon('back')}<span>${t.backShort}</span></a>
       <div class="bl-heading">
         <h1 id="bl-title">${t.readerH1}</h1>
         <p id="bl-author"></p>
@@ -754,7 +602,7 @@ function readerPage(data, lang, c) {
         ${btn('bl-full', 'full', u.full, ' aria-pressed="false"')}
         ${btn('bl-download', 'download', u.download)}
         <a class="bl-btn" id="bl-folder" href="https://github.com/${REPO}" target="_blank" rel="noopener" aria-label="${esc(u.folder)}" title="${esc(u.folder)}">${icon('folder')}</a>
-        <a class="bl-btn" id="bl-info" href="${t.prefix}/kennisbank/boeken/" aria-label="${esc(u.info)}" title="${esc(u.info)}">${icon('info')}</a>
+        <a class="bl-btn" id="bl-info" href="${libraryUrl(t)}" aria-label="${esc(u.info)}" title="${esc(u.info)}">${icon('info')}</a>
       </div>
     </header>
 
@@ -799,22 +647,21 @@ const pages = [];
 for (const lang of ['nl', 'en']) {
   const c = chrome(lang);
   const pre = lang === 'nl' ? '' : 'en/';
-  pages.push([`${pre}kennisbank/boeken/index.html`, indexPage(data, lang, c)]);
-  pages.push([`${pre}kennisbank/boeken/lezen/index.html`, readerPage(data, lang, c)]);
-  for (const b of data.books) pages.push([`${pre}kennisbank/boeken/${b.id}/index.html`, bookPage(data, b, lang, c)]);
+  pages.push([`${pre}academy/bibliotheek/lezen/index.html`, readerPage(data, lang, c)]);
+  for (const b of data.books) pages.push([`${pre}academy/bibliotheek/${b.id}/index.html`, bookPage(data, b, lang, c)]);
 }
 for (const [rel, html] of pages) if (write(rel, html)) written++;
 
 // Mappen van boeken die niet meer bestaan opruimen (alleen wat dit script zelf maakte).
 for (const pre of ['', 'en/']) {
-  const dir = path.join(ROOT, pre, 'kennisbank', 'boeken');
+  const dir = path.join(ROOT, pre, 'academy', 'bibliotheek');
   const keep = new Set(['lezen', ...data.books.map(b => b.id)]);
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!e.isDirectory() || keep.has(e.name)) continue;
     const f = path.join(dir, e.name, 'index.html');
     if (fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes(MARK)) {
       fs.rmSync(path.join(dir, e.name), { recursive: true, force: true });
-      console.log(`  verwijderd: ${pre}kennisbank/boeken/${e.name}/`);
+      console.log(`  verwijderd: ${pre}academy/bibliotheek/${e.name}/`);
     }
   }
 }

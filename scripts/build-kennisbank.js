@@ -2,14 +2,23 @@
 /**
  * build-kennisbank.js
  *
- * Bouwt de Kennisbank (/kennisbank/ en /en/kennisbank/) uit de lokale import
- * van bouw.wiki in de repository master-builder-library:
+ * Bouwt de wiki-artikelen die van bouw.wiki zijn overgenomen (/wiki/<slug>/ en
+ * /en/wiki/<slug>/) uit de lokale import in de repository master-builder-library:
  *
  *   raw/*.md      Nederlandse originelen (MediaWiki-wikitext met YAML-kop)
- *                 → kennisbank/<slug>/index.html
+ *                 → wiki/<slug>/index.html
  *   library/**.md Engelse vertaling (Markdown met YAML-kop)
- *                 → en/kennisbank/<slug>/index.html
+ *                 → en/wiki/<slug>/index.html
  *   assets/*      afbeeldingen → shared/assets/kennisbank/<naam>
+ *
+ * Tot december 2026 stonden deze artikelen onder /kennisbank/. De naam van dit
+ * script en van de afbeeldingenmap is gebleven; de oude adressen verwijzen door
+ * (data/wiki-redirects.json, scripts/build-wiki-redirects.js).
+ *
+ * Welke pagina's niet (meer) worden gebouwd staat in data/wiki-redirects.json:
+ * elke regel met kind "vervallen" of "bibliotheek" noemt het oude adres, het
+ * nieuwe doel en de reden. Een link naar zo'n pagina gaat naar dat doel.
+ * Onderwerp en groep per artikel komen uit scripts/wiki-structure.js.
  *
  * Een Nederlands en een Engels artikel horen bij elkaar via hun source_url en
  * krijgen dezelfde slug (afgeleid van de Nederlandse titel). Kop, navigatie en
@@ -18,7 +27,9 @@
  * gedeelde blokken gelijk blijven met de rest van de site.
  *
  * Het script overschrijft alleen zijn eigen uitvoer: pagina's met de marker
- * GENERATED_MARK en de map shared/assets/kennisbank/. Opnieuw draaien is veilig.
+ * GENERATED_MARK en de map shared/assets/kennisbank/. De eigen wikipagina's in
+ * wiki/ dragen die marker niet en blijven staan. Opnieuw draaien is veilig.
+ * Draai daarna scripts/build-wiki-index.js (balk, voet, startpagina, index).
  *
  * Draaien:
  *   node scripts/build-kennisbank.js [pad/naar/master-builder-library]
@@ -30,7 +41,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { AUTHOR, SCANS, authorUrl } = require('./wiki-authors');
+const { AUTHOR, AUTHOR_BY_SOURCE, authorUrl } = require('./wiki-authors');
+const { SUBJECT, placeOf } = require('./wiki-structure');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.resolve(process.argv[2] || 'C:/Users/rickd/Documents/GitHub/master-builder-library');
@@ -41,45 +53,21 @@ const ASSET_URL = '/shared/assets/kennisbank/';
 const NL_TEMPLATE = path.join(ROOT, 'wiki', 'stabiliteit', 'index.html');
 const EN_TEMPLATE = path.join(ROOT, 'en', 'academy', 'bouwtekeningen', 'index.html');
 
-// Pagina's die bewust niet worden overgenomen.
+// Pagina's die bewust niet worden overgenomen en nooit een adres hadden.
 const EXCLUDE = {
   'Tags': 'interne lijst met voornamen van medewerkers die een toegangstag hebben (persoonsgegevens, geen kennis)',
-  'Opdracht SE-2-1.2': 'opdracht met adressen gekoppeld aan studentnummers (persoonsgegevens)',
-  'Vergunningen en regelgeving A-O1': 'opdracht met adressen gekoppeld aan studentnummers (persoonsgegevens)',
 };
 
-// Groepen op het overzicht, op volgorde. De sleutel is "scope/topic" uit de
-// Engelse bibliotheek; die volgt de themapagina's (hubs) van bouw.wiki.
-const GROUPS = [
-  { id: 'overzicht', nl: 'Overzichtspagina\'s', en: 'Overview pages', topics: ['general/_hub', 'general/hub', 'netherlands/_hub', 'netherlands/hub'] },
-  { id: 'bouwstijlen', nl: 'Bouwstijlen', en: 'Architectural styles', topics: ['general/architectural-styles'] },
-  { id: 'architectuur-nl', nl: 'Nederlandse architectuur', en: 'Dutch architecture', topics: ['netherlands/architecture'] },
-  { id: 'architectuurtheorie', nl: 'Architectuurtheorie', en: 'Architectural theory', topics: ['general/architectural-theory'] },
-  { id: 'bouwfysica', nl: 'Bouwfysica', en: 'Building physics', topics: ['general/building-physics'] },
-  { id: 'regelgeving', nl: 'Regelgeving', en: 'Regulations', topics: ['netherlands/regulations'] },
-  { id: 'normen', nl: 'Normen en codering', en: 'Standards and coding', topics: ['netherlands/standards'] },
-  { id: 'tekenwerk', nl: 'Tekenwerk', en: 'Drafting', topics: ['general/drafting'] },
-  { id: 'constructief', nl: 'Constructief ontwerp', en: 'Structural engineering', topics: ['general/structural-engineering'] },
-  { id: 'berekening-van-constructies', nl: 'Berekening van Constructies (gescande boekpagina\'s)', en: 'Calculation of Structures (scanned book pages)', topics: ['general/structural-engineering/calculation-of-structures'] },
-  { id: 'geotechniek', nl: 'Geotechniek', en: 'Geotechnics', topics: ['general/geotechnics'] },
-  { id: 'bouwpraktijk', nl: 'Bouwpraktijk', en: 'Construction practice', topics: ['general/construction-practice'] },
-  { id: 'software', nl: 'Software', en: 'Software', topics: ['general/software', 'general/software/gis', 'general/software/revit', 'general/software/sverchok'] },
-  { id: 'opleiding', nl: 'Opleiding', en: 'Education', topics: ['general/education'] },
-  { id: 'overig', nl: 'Overig', en: 'Other', topics: [] },
-];
-
-// Miniatuur per groep op het overzicht (shared/assets/wiki/thumbs/).
-const GROUP_THUMB = {
-  'overzicht': 'overzicht.svg', 'bouwstijlen': 'bouwstijlen.jpg', 'architectuur-nl': 'architectuur-nl.jpg',
-  'architectuurtheorie': 'architectuurtheorie.jpg', 'bouwfysica': 'bouwfysica.svg', 'regelgeving': 'regelgeving.svg',
-  'normen': 'regelgeving.svg', 'tekenwerk': 'tekenen.svg', 'constructief': 'constructief.svg',
-  'berekening-van-constructies': 'constructief.svg', 'geotechniek': 'geotechniek.svg', 'bouwpraktijk': 'bouwpraktijk.svg',
-  'software': 'software.svg', 'opleiding': 'opleiding.svg', 'overig': 'overig.svg',
-};
-
-// De boekenafdeling (scripts/build-boeken.js) krijgt een tegel op het overzicht.
-const BOOKS_FILE = path.join(ROOT, 'data', 'boeken.json');
-const BOOKS = fs.existsSync(BOOKS_FILE) ? JSON.parse(fs.readFileSync(BOOKS_FILE, 'utf8')) : null;
+// Vervallen pagina's en pagina's die naar de bibliotheek zijn gegaan: slug →
+// { to, toEn, reason }. Bron: data/wiki-redirects.json.
+const REDIRECTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'wiki-redirects.json'), 'utf8')).redirects;
+const GONE = new Map();
+for (const r of REDIRECTS) {
+  const m = r.from.match(/^\/kennisbank\/([^/]+)\/$/);
+  if (!m || m[1] === 'boeken' || r.kind === 'verhuisd') continue;
+  const en = REDIRECTS.find(x => x.from === '/en' + r.from);
+  GONE.set(m[1], { to: r.to, toEn: en ? en.to : r.to, reason: r.reason });
+}
 
 const MONTHS_NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -216,6 +204,7 @@ for (const file of walk(path.join(SRC, 'library'))) {
 
 const pages = [];
 const excluded = [];
+const gonePages = [];
 const slugsUsed = new Set();
 for (const name of fs.readdirSync(path.join(SRC, 'raw')).sort()) {
   if (!name.endsWith('.md')) continue;
@@ -225,11 +214,32 @@ for (const name of fs.readdirSync(path.join(SRC, 'raw')).sort()) {
   let slug = slugify(title) || 'pagina';
   while (slugsUsed.has(slug)) slug += '-2';
   slugsUsed.add(slug);
+  if (GONE.has(slug)) {
+    const g = GONE.get(slug);
+    excluded.push({ title, reason: g.reason });
+    gonePages.push({ title, slug, gone: g });
+    continue;
+  }
   const en = english.get(meta.source_url) || null;
   pages.push({ title, slug, meta, wikitext: body, en, file: name });
 }
+for (const slug of GONE.keys()) if (!slugsUsed.has(slug)) console.warn(`  LET OP: data/wiki-redirects.json noemt /kennisbank/${slug}/, maar die pagina staat niet in de bron`);
 
-const byTitle = new Map(pages.map(p => [titleKey(p.title), p]));
+// Een overgenomen artikel mag niet op het adres van een eigen wikipagina komen.
+for (const p of pages) {
+  for (const dir of [path.join(ROOT, 'wiki', p.slug), path.join(ROOT, 'en', 'wiki', p.slug)]) {
+    const f = path.join(dir, 'index.html');
+    if (['auteurs', 'regelgeving'].includes(p.slug) || (fs.existsSync(f) && !fs.readFileSync(f, 'utf8').includes(GENERATED_MARK))) {
+      throw new Error(`Adres bezet: ${path.relative(ROOT, dir)} is een eigen wikipagina en ook de slug van het bouw.wiki-artikel "${p.title}". Kies een van de twee en zet de andere in data/wiki-redirects.json.`);
+    }
+  }
+}
+
+// Links naar vervallen pagina's gaan naar het doel uit de redirectlijst.
+const byTitle = new Map([...gonePages, ...pages].map(p => [titleKey(p.title), p]));
+function hrefNl(p, anchor) {
+  return p.gone ? p.gone.to : `/wiki/${p.slug}/` + checkedAnchor(p, anchor, 'nl');
+}
 function resolveTitle(target) {
   const k = titleKey(target);
   return byTitle.get(k) || null;
@@ -409,7 +419,9 @@ function renderInline(ctx, s) {
       brokenTargets.get(k).add(ctx.page.title);
       return label;
     }
-    const href = `/kennisbank/${p.slug}/` + checkedAnchor(p, anchor, 'nl');
+    // Een vervallen pagina die naar dit artikel zelf verwijst: geen link.
+    if (p.gone && p.gone.to === `/wiki/${ctx.page.slug}/`) return label;
+    const href = hrefNl(p, anchor);
     return token(ctx, `<a href="${href}">`) + label + token(ctx, '</a>');
   });
   // Externe links.
@@ -695,7 +707,8 @@ function wikiToHtml(page) {
 // Markdown → HTML (Engelse bibliotheek)
 
 function enHrefFor(p, anchor) {
-  return p.en ? `/en/kennisbank/${p.slug}/` + checkedAnchor(p, anchor, 'en') : `/kennisbank/${p.slug}/` + checkedAnchor(p, anchor, 'nl');
+  if (p.gone) return p.gone.toEn;
+  return p.en ? `/en/wiki/${p.slug}/` + checkedAnchor(p, anchor, 'en') : hrefNl(p, anchor);
 }
 
 function mdInline(ctx, s, page) {
@@ -723,11 +736,12 @@ function mdInline(ctx, s, page) {
     const [t, anchor] = target.split('#');
     const p = resolveTitle(t);
     if (!p) return m;
+    if (p.gone && p.gone.toEn === `/en/wiki/${page.slug}/`) return label;
     return token(ctx, `<a href="${enHrefFor(p, anchor)}">`) + label + token(ctx, '</a>');
   });
   s = s.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, (m, pre, inner) => {
     const p = resolveTitle(inner);
-    if (p && p !== page) return pre + token(ctx, `<a href="${enHrefFor(p)}">`) + inner + token(ctx, '</a>');
+    if (p && p !== page && !(p.gone && p.gone.toEn === `/en/wiki/${page.slug}/`)) return pre + token(ctx, `<a href="${enHrefFor(p)}">`) + inner + token(ctx, '</a>');
     return m;
   });
   s = s.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (m, text, url) => {
@@ -973,34 +987,6 @@ const PAGE_CSS = `
       .kb-img.kb-right, .kb-img.kb-left { float: none; max-width: 100%; margin: var(--sp-4) 0; width: auto !important; }
     }`;
 
-const INDEX_CSS = `
-    .kb-wrap { max-width: 1040px; margin: 0 auto; }
-    .kb-wrap p, .kb-wrap li { color: var(--text-on-light); line-height: 1.65; }
-    .kb-note { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: var(--sp-6); }
-    .kb-note p { margin: 0 0 var(--sp-2); }
-    .kb-note p:last-child { margin-bottom: 0; }
-    .kb-note a, .kb-group a { color: #B45309; font-weight: 600; }
-    .kb-search { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin: var(--sp-6) 0 var(--sp-6); }
-    .kb-search label { font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; }
-    .kb-search input { flex: 1 1 280px; font: inherit; font-size: 1rem; padding: 10px 14px; border: 1px solid rgba(42,42,50,0.2); border-radius: var(--radius-md); background: #FFFFFF; color: var(--deep-forge); }
-    .kb-search input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
-    .kb-count { font-size: 0.9rem; color: var(--text-on-light); }
-    .kb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-10); }
-    .kb-tile .wiki-thumb { width: 64px; height: 64px; }
-    .kb-tile strong { font-size: 1rem; }
-    .kb-group { margin-bottom: var(--sp-10); scroll-margin-top: 96px; }
-    .kb-group h2 { font-size: 1.4rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); padding-bottom: var(--sp-2); border-bottom: 1px solid rgba(42,42,50,0.12); }
-    .kb-group h2 small { font-family: var(--font-code); font-size: 0.75rem; color: #B45309; font-weight: 500; margin-left: 6px; }
-    .kb-group-more { margin: 0 0 var(--sp-3); font-size: 0.92rem; }
-    .kb-group ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: var(--sp-8); }
-    .kb-group li { break-inside: avoid; padding: 5px 0; }
-    .kb-group li a { text-decoration: none; }
-    .kb-group li a:hover { text-decoration: underline; }
-    .kb-group li .kb-alt { display: block; font-size: 0.82rem; color: var(--text-on-light); opacity: 0.8; }
-    .kb-empty { display: none; font-style: italic; }
-    @media (max-width: 768px) { .kb-group ul { columns: 1; } }`;
-
-// ---------------------------------------------------------------------------
 // Pagina's schrijven
 
 function jsonLd(obj) {
@@ -1059,9 +1045,9 @@ function breadcrumb(items) {
   };
 }
 
-function groupOf(page) {
-  const topic = page.en ? page.en.topicKey : null;
-  return GROUPS.find(g => g.topics.includes(topic)) || GROUPS[GROUPS.length - 1];
+/** Onderwerp van het artikel (scripts/wiki-structure.js). */
+function subjectOf(page) {
+  return SUBJECT[placeOf(page.slug).subject];
 }
 
 function displayTitle(t) {
@@ -1079,23 +1065,23 @@ function describe(html, fallback) {
 
 function articlePage(page, lang) {
   const isEn = lang === 'en';
-  const nlUrl = `${ORIGIN}/kennisbank/${page.slug}/`;
-  const enUrl = page.en ? `${ORIGIN}/en/kennisbank/${page.slug}/` : null;
+  const nlUrl = `${ORIGIN}/wiki/${page.slug}/`;
+  const enUrl = page.en ? `${ORIGIN}/en/wiki/${page.slug}/` : null;
   const canonical = isEn ? enUrl : nlUrl;
   const tpl = isEn ? EN_TPL : NL_TPL;
   const r = isEn ? page.enRender : page.nlRender;
   const title = isEn ? enTitle(page) : displayTitle(page.title);
-  const group = groupOf(page);
-  const kbName = isEn ? 'Knowledge base' : 'Kennisbank';
+  const subject = subjectOf(page);
+  const kbName = 'Wiki';
   const docTitle = `${title} — OpenAEC ${kbName}`;
   const fallback = isEn
-    ? `${title}: knowledge base article taken over from bouw.wiki on the OpenAEC website.`
-    : `${title}: kennisbankartikel overgenomen van bouw.wiki op de OpenAEC-website.`;
+    ? `${title}: article in the OpenAEC wiki, taken over from bouw.wiki.`
+    : `${title}: artikel in de OpenAEC-wiki, overgenomen van bouw.wiki.`;
   const description = describe(r.html, fallback);
   const imported = page.meta.imported || '2026-08-03';
   const rev = page.meta.wiki_revision;
   const sourceUrl = page.meta.source_url;
-  const kbIndex = isEn ? '/en/kennisbank/' : '/kennisbank/';
+  const kbIndex = isEn ? '/en/wiki/' : '/wiki/';
 
   const article = {
     '@type': 'Article',
@@ -1110,25 +1096,13 @@ function articlePage(page, lang) {
     publisher: { '@type': 'Organization', name: 'OpenAEC Foundation', url: ORIGIN + '/' },
     sourceOrganization: { '@type': 'Organization', name: 'bouw.wiki', url: 'https://bouw.wiki/' },
   };
-  // Auteur (scripts/wiki-authors.js). Bij de gescande boekpagina's is de
-  // schrijver van het boek de auteur en staat Lara als degene die ze plaatste.
-  const isScan = group.id === SCANS.groupId;
-  const lara = AUTHOR[SCANS.addedBy];
+  // Auteur van de artikelen uit bouw.wiki (scripts/wiki-authors.js).
+  const lara = AUTHOR[AUTHOR_BY_SOURCE.bouwwiki];
   const laraHref = authorUrl(lara.id, lang);
-  const laraPerson = { '@type': 'Person', name: lara.name, url: ORIGIN + laraHref };
-  if (isScan) {
-    article.author = { '@type': 'Person', name: SCANS.bookAuthor };
-    article.contributor = laraPerson;
-  } else {
-    article.author = laraPerson;
-  }
-  const laraLink = `<a href="${laraHref}"${isScan ? "" : ' rel="author"'}>${esc(lara.name)}</a>`;
-  const creditEn = isScan
-    ? `The pages are from the book by ${esc(SCANS.bookAuthor)} and were added to bouw.wiki by ${laraLink}.`
-    : `The text was written by ${laraLink}; the images come from bouw.wiki.`;
-  const creditNl = isScan
-    ? `De pagina's komen uit het boek van ${esc(SCANS.bookAuthor)} en zijn op bouw.wiki gezet door ${laraLink}.`
-    : `De tekst is geschreven door ${laraLink}; de afbeeldingen komen van bouw.wiki.`;
+  article.author = { '@type': 'Person', name: lara.name, url: ORIGIN + laraHref };
+  const laraLink = `<a href="${laraHref}" rel="author">${esc(lara.name)}</a>`;
+  const creditEn = `The text was written by ${laraLink}; the images come from bouw.wiki.`;
+  const creditNl = `De tekst is geschreven door ${laraLink}; de afbeeldingen komen van bouw.wiki.`;
   if (isEn) article.translationOfWork = { '@id': `${nlUrl}#article` };
   const ld = [{
     '@context': 'https://schema.org',
@@ -1150,25 +1124,25 @@ ${r.toc.map(t => `        <a href="#${t.id}">${esc(truncate(t.text, 60))}</a>`).
   const catHtml = cats.length ? `\n      <div class="kb-tags">${cats.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : '';
 
   const otherLang = isEn
-    ? `<p>Dutch original: <a href="/kennisbank/${page.slug}/" hreflang="nl">${esc(displayTitle(page.title))}</a>. The English text is a translation of that page.</p>`
-    : (page.en ? `<p>Engelse vertaling: <a href="/en/kennisbank/${page.slug}/" hreflang="en">${esc(enTitle(page))}</a>.</p>` : '');
+    ? `<p>Dutch original: <a href="/wiki/${page.slug}/" hreflang="nl">${esc(displayTitle(page.title))}</a>. The English text is a translation of that page.</p>`
+    : (page.en ? `<p>Engelse vertaling: <a href="/en/wiki/${page.slug}/" hreflang="en">${esc(enTitle(page))}</a>.</p>` : '');
 
   const sourceBox = isEn
     ? `        <aside class="kb-source" aria-label="Source">
           <h2>Source: bouw.wiki</h2>
           <p>This article comes from <a href="${escAttr(sourceUrl)}" target="_blank" rel="noopener">${esc(page.title)}</a> on bouw.wiki (revision ${esc(rev)}), imported on ${dateEn(imported)} and translated into English. ${creditEn}</p>
           ${otherLang}
-          <p>Spotted a mistake? Let us know through <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> or on <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. <a href="/en/kennisbank/">All knowledge base articles</a>.</p>
+          <p>Spotted a mistake? Let us know through <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> or on <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. <a href="/en/wiki/#a-z">All wiki articles</a>.</p>
         </aside>`
     : `        <aside class="kb-source" aria-label="Bron">
           <h2>Bron: bouw.wiki</h2>
           <p>Dit artikel komt van <a href="${escAttr(sourceUrl)}" target="_blank" rel="noopener">${esc(page.title)}</a> op bouw.wiki (revisie ${esc(rev)}), geïmporteerd op ${dateNl(imported)}. ${creditNl}</p>
           ${otherLang}
-          <p>Klopt er iets niet? Meld het via <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> of op <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. <a href="/kennisbank/">Alle artikelen in de kennisbank</a>.</p>
+          <p>Klopt er iets niet? Meld het via <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> of op <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. <a href="/wiki/#a-z">Alle artikelen in de wiki</a>.</p>
         </aside>`;
 
-  const nlHref = `/kennisbank/${page.slug}/`;
-  const enHref = page.en ? `/en/kennisbank/${page.slug}/` : '/en/kennisbank/';
+  const nlHref = `/wiki/${page.slug}/`;
+  const enHref = page.en ? `/en/wiki/${page.slug}/` : '/en/wiki/';
 
   return headBlock({ lang, title: docTitle, description, canonical, nlUrl, enUrl, tpl, css: PAGE_CSS, ld })
     + navFor(tpl, nlHref, enHref) + `
@@ -1179,7 +1153,7 @@ ${r.toc.map(t => `        <a href="#${t.id}">${esc(truncate(t.text, 60))}</a>`).
 
   <header class="product-head surface-spot">
     <div class="product-head-inner">
-      <p class="pill-label"><a href="${kbIndex}" style="color: inherit; text-decoration: none;">${kbName}</a> · ${esc(isEn ? group.en : group.nl)}</p>
+      <p class="pill-label"><a href="${kbIndex}" style="color: inherit; text-decoration: none;">${kbName}</a> · ${esc(isEn ? subject.en : subject.nl)}</p>
       <h1>${esc(title)}</h1>
       <p class="lead kb-meta">${isEn
         ? `From <a href="${escAttr(sourceUrl)}" target="_blank" rel="noopener">bouw.wiki</a>, revision ${esc(rev)}, imported ${dateEn(imported)}.`
@@ -1208,152 +1182,6 @@ ${tpl.footer}
 `;
 }
 
-function indexPage(lang) {
-  const isEn = lang === 'en';
-  const tpl = isEn ? EN_TPL : NL_TPL;
-  const nlUrl = `${ORIGIN}/kennisbank/`;
-  const enUrl = `${ORIGIN}/en/kennisbank/`;
-  const canonical = isEn ? enUrl : nlUrl;
-  const list = isEn ? pages.filter(p => p.en) : pages;
-  const title = isEn ? 'Knowledge base — OpenAEC' : 'Kennisbank — OpenAEC';
-  const description = isEn
-    ? `${list.length} articles on building styles, building physics, regulations, drafting, structural engineering and geotechnics, taken over from bouw.wiki.`
-    : `${list.length} artikelen over bouwstijlen, bouwfysica, regelgeving, tekenwerk, constructief ontwerp en geotechniek, overgenomen van bouw.wiki.`;
-  const groups = GROUPS.map(g => ({ g, items: list.filter(p => groupOf(p) === g) })).filter(x => x.items.length);
-  const sortKey = p => (isEn ? enTitle(p) : p.title);
-  const collator = new Intl.Collator(isEn ? 'en' : 'nl', { numeric: true, sensitivity: 'base' });
-
-  const ld = [{
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'CollectionPage',
-        '@id': `${canonical}#collection`,
-        name: isEn ? 'OpenAEC Knowledge base' : 'OpenAEC Kennisbank',
-        description,
-        inLanguage: lang,
-        url: canonical,
-        isBasedOn: 'https://bouw.wiki/',
-        publisher: { '@type': 'Organization', name: 'OpenAEC Foundation', url: ORIGIN + '/' },
-      },
-      breadcrumb([
-        { name: 'Home', url: ORIGIN + (isEn ? '/en/' : '/') },
-        { name: isEn ? 'Knowledge base' : 'Kennisbank', url: canonical },
-      ]),
-    ],
-  }];
-
-  const groupHtml = groups.map(({ g, items }) => {
-    items.sort((a, b) => collator.compare(sortKey(a), sortKey(b)));
-    const lis = items.map(p => {
-      const t = isEn ? enTitle(p) : displayTitle(p.title);
-      const altT = isEn ? displayTitle(p.title) : (p.en ? enTitle(p) : '');
-      const href = isEn ? `/en/kennisbank/${p.slug}/` : `/kennisbank/${p.slug}/`;
-      const search = (t + ' ' + altT).toLowerCase();
-      return `          <li data-search="${escAttr(search)}"><a href="${href}">${esc(t)}</a>${altT && altT !== t ? `<span class="kb-alt" lang="${isEn ? 'nl' : 'en'}">${esc(altT)}</span>` : ''}</li>`;
-    }).join('\n');
-    return `      <section class="kb-group" id="${g.id}">
-        <h2>${esc(isEn ? g.en : g.nl)} <small>${items.length}</small></h2>
-${g.id === 'berekening-van-constructies' && BOOKS ? `        <p class="kb-group-more">${isEn ? 'These are separate pages from the book.' : 'Dit zijn losse pagina\'s uit het boek.'} <a href="${isEn ? '/en' : ''}/kennisbank/boeken/vandepitte-1/">${isEn ? 'Read the whole book' : 'Lees het hele boek'}</a></p>\n` : ''}        <ul>
-${lis}
-        </ul>
-      </section>`;
-  }).join('\n');
-
-  // Tegels in de stijl van de wiki-startpagina (klassen uit shared/wiki.css,
-  // miniaturen uit shared/assets/wiki/thumbs/).
-  const tiles = groups.map(({ g, items }) => `        <a class="wiki-tile kb-tile" href="#${g.id}"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/${GROUP_THUMB[g.id] || 'overig.svg'}" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">${items.length} ${isEn ? (items.length === 1 ? 'article' : 'articles') : (items.length === 1 ? 'artikel' : 'artikelen')}</span><strong>${esc(isEn ? g.en : g.nl)}</strong></span></a>`).join('\n');
-  // Tegel naar de boekenafdeling (scripts/build-boeken.js, data/boeken.json).
-  const bookTile = BOOKS ? `\n        <a class="wiki-tile kb-tile" href="${isEn ? '/en' : ''}/kennisbank/boeken/"><img class="wiki-thumb" src="/shared/assets/wiki/thumbs/boeken.svg" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">${BOOKS.books.length} ${isEn ? 'books' : 'boeken'} · ${BOOKS.totalPages.toLocaleString(isEn ? 'en-US' : 'nl-NL')} ${isEn ? 'pages' : 'pagina\'s'}</span><strong>${isEn ? 'Books' : 'Boeken'}</strong></span></a>` : '';
-  const nlNote = isEn
-    ? '<p class="nl-kennis-note"><span class="nl-kennis">Dutch building knowledge</span> <span>This knowledge is based on Dutch building practice, regulations and standards (Bbl, NEN, Eurocodes with the Dutch national annex). It may not apply in other countries.</span></p>'
-    : '<p class="nl-kennis-note"><span class="nl-kennis">Nederlandse bouwkennis</span> <span>Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).</span></p>';
-
-  const note = isEn
-    ? `      <div class="kb-note">
-        <p>The content of this knowledge base comes from <a href="https://bouw.wiki/" target="_blank" rel="noopener">bouw.wiki</a>, a Dutch wiki that gathered practical architectural, structural and building-services knowledge. The pages were imported on ${dateEn('2026-08-03')} and translated into English; every article links to its original page and revision.</p>
-        <p>Corrections are welcome through <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> or on <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. Looking for the Dutch originals? See the <a href="/kennisbank/" hreflang="nl">Kennisbank</a>.</p>
-      </div>`
-    : `      <div class="kb-note">
-        <p>De inhoud van deze kennisbank komt van <a href="https://bouw.wiki/" target="_blank" rel="noopener">bouw.wiki</a>, een Nederlandse wiki met praktisch toepasbare bouwkundige, constructieve en installatietechnische kennis. De pagina's zijn op ${dateNl('2026-08-03')} overgenomen; elk artikel verwijst naar de oorspronkelijke pagina en revisie.</p>
-        <p>Correcties zijn welkom via <a href="https://open-feedback-studio.open-aec.com/">Feedback</a> of op <a href="https://github.com/OpenAEC-Foundation" target="_blank" rel="noopener">GitHub</a>. Er is ook een <a href="/en/kennisbank/" hreflang="en">Engelse vertaling</a>.</p>
-      </div>`;
-
-  const script = `  <script>
-  (function () {
-    var input = document.getElementById('kb-q');
-    var count = document.getElementById('kb-count');
-    var empty = document.getElementById('kb-empty');
-    var tiles = document.getElementById('kb-tiles');
-    var items = Array.prototype.slice.call(document.querySelectorAll('.kb-group li'));
-    var groups = Array.prototype.slice.call(document.querySelectorAll('.kb-group'));
-    var total = items.length;
-    var label = ${JSON.stringify(isEn ? ['articles', 'of'] : ['artikelen', 'van'])};
-    function norm(s) { return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); }
-    function run() {
-      var words = norm(input.value).split(/\\s+/).filter(Boolean);
-      var shown = 0;
-      items.forEach(function (li) {
-        var hay = norm(li.getAttribute('data-search'));
-        var ok = words.every(function (w) { return hay.indexOf(w) !== -1; });
-        li.hidden = !ok;
-        if (ok) shown++;
-      });
-      groups.forEach(function (g) { g.hidden = !g.querySelector('li:not([hidden])'); });
-      tiles.hidden = words.length > 0;
-      count.textContent = words.length ? shown + ' ' + label[1] + ' ' + total + ' ' + label[0] : total + ' ' + label[0];
-      empty.style.display = shown ? 'none' : 'block';
-    }
-    input.addEventListener('input', run);
-    run();
-  })();
-  </script>`;
-
-  return headBlock({ lang, title, description, canonical, nlUrl, enUrl, tpl, css: INDEX_CSS, ld })
-    + navFor(tpl, '/kennisbank/', '/en/kennisbank/') + `
-
-  <main id="main">
-
-  <!-- wiki-chrome:start --><!-- wiki-chrome:end -->
-
-  <header class="product-head surface-spot">
-    <div class="product-head-inner">
-      <p class="pill-label">${isEn ? 'Knowledge base · from bouw.wiki' : 'Kennisbank · uit bouw.wiki'}</p>
-      <h1>${isEn ? 'Knowledge <span class="accent">base</span>' : 'Kennis<span class="accent">bank</span>'}</h1>
-      <p class="lead">${isEn
-        ? 'Practical knowledge for the building industry: building styles, building physics, regulations, drafting conventions, structural engineering and geotechnics.'
-        : 'Praktische kennis voor de bouw: bouwstijlen, bouwfysica, regelgeving, tekenafspraken, constructief ontwerp en geotechniek.'}</p>
-    </div>
-  </header>
-
-  <section class="section"><div class="container">
-    <div class="kb-wrap">
-      ${nlNote}
-${note}
-      <div class="kb-search" role="search">
-        <label for="kb-q">${isEn ? 'Search titles' : 'Zoek in titels'}</label>
-        <input id="kb-q" type="search" autocomplete="off" placeholder="${isEn ? 'e.g. Gothic, NEN 2580, dew point' : 'bijv. Gotiek, NEN 2580, dauwpunt'}">
-        <span class="kb-count" id="kb-count" aria-live="polite"></span>
-      </div>
-      <nav class="kb-tiles" id="kb-tiles" aria-label="${isEn ? 'Topics' : 'Onderwerpen'}">
-${tiles}${bookTile}
-      </nav>
-      <p class="kb-empty" id="kb-empty">${isEn ? 'No article title matches your search.' : 'Geen artikeltitel past bij je zoekopdracht.'}</p>
-${groupHtml}
-    </div>
-  </div></section>
-
-  </main>
-
-${tpl.footer}
-${script}
-  ${tpl.i18n}
-</body>
-</html>
-`;
-}
-
-// ---------------------------------------------------------------------------
 // Uitvoeren
 
 function renderAll() {
@@ -1383,12 +1211,11 @@ if (empty.length) {
   assetsUsed.clear(); assetOutNames.clear(); missingImages.clear();
   renderAll();
 }
-for (const t of Object.keys(EXCLUDE)) byTitle.delete(titleKey(t));
 
 const PRIVACY = [[/maarten@3bm\.co\.nl/g, 'info@open-aec.com']];
 function scrub(t) { for (const [a, b] of PRIVACY) t = t.replace(a, b); return t; }
-// De wiki-chrome (kruimelpad, zoekveld, categorieën, zie ook) en de link naar
-// wiki.css komen van scripts/build-wiki-index.js. Een nieuwe run neemt ze over
+// De wiki-chrome (tabs, kruimelpad, zoekveld, categorieën, zie ook) en de links naar
+// academy-tabs.css en wiki.css komen van scripts/build-wiki-index.js. Een nieuwe run neemt ze over
 // uit de bestaande pagina; draai build-wiki-index.js daarna om ze bij te werken.
 function keepWikiChrome(file, content) {
   if (!fs.existsSync(file)) return content;
@@ -1398,8 +1225,10 @@ function keepWikiChrome(file, content) {
     const m = old.match(re);
     if (m) content = content.replace(re, () => m[0]);
   }
-  const css = old.match(/<link rel="stylesheet" href="\/shared\/wiki\.css[^"]*">/);
-  if (css && !content.includes(css[0])) content = content.replace(/\n<\/head>/, `\n  ${css[0]}\n</head>`);
+  for (const name of ['academy-tabs', 'wiki']) {
+    const css = old.match(new RegExp(`<link rel="stylesheet" href="/shared/${name}\\.css[^"]*">`));
+    if (css && !content.includes(css[0])) content = content.replace(/\n<\/head>/, `\n  ${css[0]}\n</head>`);
+  }
   return content;
 }
 function writeIfChanged(file, content) {
@@ -1432,14 +1261,12 @@ function cleanStale(dir, keep) {
 }
 
 let written = 0;
-const nlDir = path.join(ROOT, 'kennisbank');
-const enDir = path.join(ROOT, 'en', 'kennisbank');
+const nlDir = path.join(ROOT, 'wiki');
+const enDir = path.join(ROOT, 'en', 'wiki');
 for (const p of pages) {
   if (writeIfChanged(path.join(nlDir, p.slug, 'index.html'), articlePage(p, 'nl'))) written++;
   if (p.en && writeIfChanged(path.join(enDir, p.slug, 'index.html'), articlePage(p, 'en'))) written++;
 }
-if (writeIfChanged(path.join(nlDir, 'index.html'), indexPage('nl'))) written++;
-if (writeIfChanged(path.join(enDir, 'index.html'), indexPage('en'))) written++;
 const removed = cleanStale(nlDir, new Set(pages.map(p => p.slug)))
   + cleanStale(enDir, new Set(pages.filter(p => p.en).map(p => p.slug)));
 
@@ -1460,18 +1287,20 @@ for (const f of fs.readdirSync(ASSET_DIR)) {
 }
 
 const enCount = pages.filter(p => p.en).length;
-const groupCounts = GROUPS.map(g => [g.nl, pages.filter(p => groupOf(p) === g).length]).filter(([, n]) => n);
+const groupCounts = Object.values(SUBJECT).map(s => [s.nl, pages.filter(p => subjectOf(p) === s).length]).filter(([, n]) => n);
 const unusedAssets = [...assetIndex.values()].filter(n => !assetsUsed.has(n));
-console.log(`Kennisbank gebouwd uit ${SRC}`);
-console.log(`  NL-artikelen: ${pages.length}   EN-artikelen: ${enCount}   (+ 2 overzichtspagina's)`);
+console.log(`Wiki-artikelen van bouw.wiki gebouwd uit ${SRC}`);
+console.log(`  NL-artikelen: ${pages.length}   EN-artikelen: ${enCount}   `);
 console.log(`  Bestanden geschreven of bijgewerkt: ${written}, verouderd verwijderd: ${removed}`);
 console.log(`  Afbeeldingen: ${assetsUsed.size} gebruikt (${(totalBytes / 1048576).toFixed(1)} MB), ${copied} gekopieerd, ${assetsRemoved} verwijderd, ${unusedAssets.length} in de bron niet gebruikt`);
-console.log('  Groepen: ' + groupCounts.map(([n, c]) => `${n} (${c})`).join(', '));
+console.log('  Onderwerpen: ' + groupCounts.map(([n, c]) => `${n} (${c})`).join(', '));
 if (excluded.length) console.log('  Overgeslagen: ' + excluded.map(e => `${e.title} (${e.reason})`).join('; '));
 if (missingImages.size) console.log('  Ontbrekende afbeeldingen: ' + [...missingImages].join(', '));
 if (brokenTargets.size) {
   console.log(`  Links naar pagina's die niet bestaan (${brokenTargets.size}, als tekst weergegeven):`);
   for (const [t, from] of [...brokenTargets].sort()) console.log(`    - ${t}  ← ${[...from].join(', ')}`);
 }
+const unplaced = pages.filter(p => !placeOf(p.slug).known).map(p => p.slug);
+if (unplaced.length) console.log('  LET OP, zonder plek in scripts/wiki-structure.js (komt onder Overig): ' + unplaced.join(', '));
 const noEn = pages.filter(p => !p.en).map(p => p.title);
 if (noEn.length) console.log('  Zonder Engelse versie: ' + noEn.join(', '));

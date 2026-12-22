@@ -1,0 +1,186 @@
+/**
+ * wiki-structure.js
+ *
+ * De indeling van de Wiki: tien onderwerpen, en per artikel het onderwerp en de
+ * groep waarin het staat. Eén plek voor scripts/build-kennisbank.js (label boven
+ * het artikel) en scripts/build-wiki-index.js (startpagina, kruimelpad, index).
+ *
+ * De indeling volgt docs/superpowers/specs/2026-12-22-academy-een-geheel-voorstel.md,
+ * hoofdstuk 3. Een artikel dat hier niet staat komt onder "Overig" en het
+ * script build-wiki-index.js meldt het; zet het dan hier in een onderwerp.
+ *
+ * LESSTOF is geen onderwerp. Het is de tijdelijke plek voor artikelen uit
+ * bouw.wiki die volgens het plan lesstof worden onder Leren (/academy/). Ze
+ * staan in de zoekfunctie en de A-Z-lijst, maar krijgen geen tegel.
+ */
+
+'use strict';
+
+// De tien onderwerpen, op volgorde. thumb = bestand in shared/assets/wiki/thumbs/.
+const SUBJECTS = [
+  { id: 'uitgangspunten', thumb: 'uitgangspunten.svg',
+    nl: 'Constructie: uitgangspunten en normen', en: 'Structure: basis of design and standards',
+    dnl: 'Gevolgklasse, levensduur, materialen en het normenstelsel.',
+    den: 'Consequence class, design life, materials and the system of standards.' },
+  { id: 'belastingen', thumb: 'constructief.svg',
+    nl: 'Constructie: belastingen', en: 'Structure: loads',
+    dnl: 'Eigen gewicht, vloerbelasting, wind, sneeuw en regenwater.',
+    den: 'Self-weight, imposed loads, wind, snow and rainwater.' },
+  { id: 'ontwerp', thumb: 'ontwerp.svg',
+    nl: 'Constructie: ontwerp en vuistregels', en: 'Structure: design and rules of thumb',
+    dnl: 'Stabiliteit, belastingafdracht, vervorming, brand en vuistregels.',
+    den: 'Stability, load paths, deflection, fire and rules of thumb.' },
+  { id: 'geotechniek', thumb: 'geotechniek.svg',
+    nl: 'Geotechniek en funderen', en: 'Geotechnics and foundations',
+    dnl: 'Grondonderzoek, sonderingen en funderen.',
+    den: 'Site investigation, cone penetration tests and foundations.' },
+  { id: 'tekenen', thumb: 'tekenen.svg',
+    nl: 'Tekenen en tekeningstandaard', en: 'Drawing and the drawing standard',
+    dnl: 'Wat er op een bouwtekening hoort, per fase en per discipline.',
+    den: 'What belongs on a construction drawing, by stage and by discipline.' },
+  { id: 'bouwkunde', thumb: 'bouwfysica.svg',
+    nl: 'Bouwkunde, detailleren en bouwfysica', en: 'Building technology, detailing and building physics',
+    dnl: 'Details, aansluitingen en veelgemaakte fouten.',
+    den: 'Details, junctions and common mistakes.' },
+  { id: 'regelgeving', thumb: 'regelgeving.svg',
+    nl: 'Regelgeving en vergunningen', en: 'Regulations and permits',
+    dnl: 'Vergunningen, bestaande bouw en archiefonderzoek.',
+    den: 'Permits, existing buildings and archive research.' },
+  { id: 'bouwstijlen', thumb: 'bouwstijlen.jpg',
+    nl: 'Bouwstijlen in Nederland', en: 'Architectural styles in the Netherlands',
+    dnl: 'Van romaans tot de 20e eeuw, met gevels en lokale bouwtradities.',
+    den: 'From Romanesque to the 20th century, with facades and local building traditions.' },
+  { id: 'architectuurtheorie', thumb: 'architectuurtheorie.jpg',
+    nl: 'Architectuurtheorie', en: 'Architectural theory',
+    dnl: 'Vitruvius, verhoudingen en de essentie van constructies.',
+    den: 'Vitruvius, proportions and the essence of structures.' },
+  { id: 'bim', thumb: 'software.svg',
+    nl: 'BIM, GIS en open standaarden', en: 'BIM, GIS and open standards',
+    dnl: 'IFC-template, GIS-begrippen en open uitwisseling.',
+    den: 'IFC template, GIS concepts and open exchange.' },
+];
+
+const LESSTOF = { id: 'lesstof', thumb: 'opleiding.svg', temporary: true,
+  nl: 'Lesstof', en: 'Course material',
+  dnl: 'Deze artikelen uit bouw.wiki worden lessen in de Academy. Tot die tijd staan ze hier.',
+  den: 'These bouw.wiki articles will become lessons in the Academy. Until then they are kept here.' };
+
+const OVERIG = { id: 'overig', thumb: 'overig.svg', temporary: true, nl: 'Overig', en: 'Other', dnl: '', den: '' };
+
+// Groepen binnen een onderwerp, op volgorde. Sleutel = "<onderwerp>/<groep>".
+const GROUPS = {
+  'uitgangspunten/uitgangspunten': { nl: 'Uitgangspunten', en: 'Basis of design' },
+  'uitgangspunten/normen': { nl: 'Normen', en: 'Standards' },
+  'uitgangspunten/contract': { nl: 'Contract', en: 'Contract' },
+  'belastingen/belastingen': { nl: 'Belastingen', en: 'Loads' },
+  'ontwerp/ontwerp': { nl: 'Ontwerp en bruikbaarheid', en: 'Design and serviceability' },
+  'ontwerp/uitvoering': { nl: 'Uitvoering en bijzondere bouwwerken', en: 'Construction stage and special structures' },
+  'ontwerp/vuistregels': { nl: 'Formules en vuistregels', en: 'Formulas and rules of thumb' },
+  'geotechniek/grondonderzoek': { nl: 'Grondonderzoek', en: 'Site investigation' },
+  'tekenen/tekeningstandaard': { nl: 'Tekeningstandaard', en: 'Drawing standard' },
+  'tekenen/checklists': { nl: 'Checklists per tekening', en: 'Checklists per drawing' },
+  'tekenen/controleren': { nl: 'Tekeningen controleren', en: 'Checking drawings' },
+  'tekenen/codering': { nl: 'Codering', en: 'Coding' },
+  'bouwkunde/detailleren': { nl: 'Detailleren', en: 'Detailing' },
+  'bouwkunde/fouten': { nl: 'Fouten voorkomen', en: 'Preventing mistakes' },
+  'regelgeving/bestaande-bouw': { nl: 'Bestaande bouw', en: 'Existing buildings' },
+  'regelgeving/vergunningen': { nl: 'Vergunningen', en: 'Permits' },
+  'bouwstijlen/overzicht': { nl: 'Overzicht', en: 'Overview' },
+  'bouwstijlen/middeleeuwen': { nl: 'Middeleeuwen', en: 'Middle Ages' },
+  'bouwstijlen/renaissance': { nl: 'Renaissance tot classicisme', en: 'Renaissance to Classicism' },
+  'bouwstijlen/neostijlen': { nl: 'Neostijlen (19e eeuw)', en: 'Revival styles (19th century)' },
+  'bouwstijlen/20e-eeuw': { nl: '20e eeuw', en: '20th century' },
+  'bouwstijlen/gevels': { nl: 'Gevels en lokale bouwtradities', en: 'Facades and local building traditions' },
+  'architectuurtheorie/theorie': { nl: 'Theorie', en: 'Theory' },
+  'architectuurtheorie/verhoudingen': { nl: 'Verhoudingen', en: 'Proportions' },
+  'bim/bim': { nl: 'BIM en GIS', en: 'BIM and GIS' },
+  'lesstof/constructieleer': { nl: 'Constructieleer', en: 'Structural mechanics' },
+  'lesstof/geotechniek': { nl: 'Geotechniek', en: 'Geotechnics' },
+  'lesstof/detailleren': { nl: 'Detailleren', en: 'Detailing' },
+  'lesstof/rekenrapport': { nl: 'Rekenrapport', en: 'Calculation report' },
+  'lesstof/basis-bouwkunde': { nl: 'Basis bouwkunde', en: 'Building basics' },
+  'lesstof/leren': { nl: 'Leren en werkhouding', en: 'Learning and work attitude' },
+  'overig/overig': { nl: 'Overig', en: 'Other' },
+};
+
+// Artikel (slug onder /wiki/) → "<onderwerp>/<groep>".
+const PLACE = {};
+function place(key, slugs) {
+  if (!GROUPS[key]) throw new Error(`wiki-structure: groep ${key} bestaat niet`);
+  for (const s of slugs) {
+    if (PLACE[s]) throw new Error(`wiki-structure: ${s} staat twee keer in de indeling`);
+    PLACE[s] = key;
+  }
+}
+
+// 1. Constructie: uitgangspunten en normen
+place('uitgangspunten/uitgangspunten', ['gevolgklasse-en-betrouwbaarheid', 'ontwerplevensduur', 'materialen-in-de-constructie']);
+place('uitgangspunten/normen', ['historische-normen', 'normen']);
+place('uitgangspunten/contract', ['dnr-2025']);
+// 2. Constructie: belastingen
+place('belastingen/belastingen', ['blijvende-belastingen', 'veranderlijke-belastingen', 'windbelasting', 'sneeuwbelasting', 'regenwateraccumulatie']);
+// 3. Constructie: ontwerp en vuistregels
+place('ontwerp/ontwerp', ['stabiliteit', 'verticale-belastingafdracht', 'vervormingseisen', 'trillingen', 'brandwerendheid', 'conservering-staal']);
+place('ontwerp/uitvoering', ['montage-en-bouwfase', 'drijfvermogen-en-diepgang']);
+place('ontwerp/vuistregels', ['constructieleer-formules-a', 'handboek-voor-de-constructeur']);
+// 4. Geotechniek en funderen
+place('geotechniek/grondonderzoek', ['sonderingen-en-grondonderzoek']);
+// 5. Tekenen en tekeningstandaard
+place('tekenen/tekeningstandaard', ['tekeningstandaard', 'constructietekeningen', 'tekeningcodering']);
+place('tekenen/checklists', [
+  'voorschriften-tekeningen-klas-1-2-en-3-4', 'situatietekening', 'bouwkundige-tekeningen',
+  'voorschriften-situatietekening', 'voorschriften-schetsontwerp', 'voorschriften-voorlopig-ontwerp',
+  'voorschriften-definitief-ontwerp', 'voorschriften-bouwaanvraagtekeningen', 'voorschriften-bestektekeningen',
+  'voorschriften-werktekeningen', 'voorschriften-details', 'voorschriften-kozijntekeningen',
+  'voorschriften-installatietekeningen', 'voorschriften-palenplan', 'voorschriften-funderingsplan',
+  'voorschriften-vloerenplan', 'voorschriften-kapplan', 'voorschriften-betonwapeningstekeningen',
+]);
+place('tekenen/controleren', ['controle-stukken-van-derden', 'kwaliteit-tekenwerk']);
+place('tekenen/codering', ['sfb-codering']);
+// 6. Bouwkunde, detailleren en bouwfysica
+place('bouwkunde/detailleren', ['bouwkundige-details', 'bouwkunde']);
+place('bouwkunde/fouten', ['bouwfouten']);
+// 7. Regelgeving en vergunningen
+place('regelgeving/bestaande-bouw', ['bestaande-bouw', 'archiefonderzoek']);
+place('regelgeving/vergunningen', ['vergunningen-en-regelgeving-a', 'bestemmingsplan']);
+// 8. Bouwstijlen in Nederland
+place('bouwstijlen/overzicht', ['bouwstijlen', 'bouwstijlen-in-nederland-950-heden']);
+place('bouwstijlen/middeleeuwen', ['romaans-950-1250', '1230-1560-gotiek']);
+place('bouwstijlen/renaissance', ['1525-1630-renaissance', '1600-1750-barok', '1630-1700-classicisme', '1700-1810-lodewijkstijlen']);
+place('bouwstijlen/neostijlen', [
+  '1800-1915-neostijlen', 'overzicht-alle-internationale-neostijlen', 'neobarok', '1740-1880-neogotiek',
+  '1770-1880-neoclassicisme', '1800-1820-empirestijl', '1870-1915-neorenaissance',
+]);
+place('bouwstijlen/20e-eeuw', [
+  'art-nouveau', '1915-1965-functionalisme', 'nederlandse-architectuurbewegingen-van-de-20ste-eeuw',
+  'nederlandse-lokale-stijlontwikkelingen-in-de-20ste-eeuw', '19de-en-20ste-eeuw-sociale-woningbouw',
+]);
+place('bouwstijlen/gevels', ['dordtse-gevels', 'oud-hollandse-trapgevels']);
+// 9. Architectuurtheorie
+place('architectuurtheorie/theorie', ['architectuurtheorie-van-vitruvius', 'beknopte-uitleg-over-de-essentie-van-constructies-prof-j-g-wattjes']);
+place('architectuurtheorie/verhoudingen', [
+  'verhoudingen-deel-i-introductie', 'verhoudingen-deel-ii-een-rationele-benadering', 'verhoudingen-deel-iii-mysticisme-en-theosofie',
+]);
+// 10. BIM, GIS en open standaarden
+place('bim/bim', ['inb-template', 'gis']);
+// Lesstof: wordt in fase 2 en 3 lessen onder Leren.
+place('lesstof/constructieleer', ['constructieleer-1', 'constructieleer-2', 'ontwerpberekeningen-deel-a-en-b', 'ontwerpberekeningen-deel-b']);
+place('lesstof/geotechniek', ['geotechniek-b', 'geotechniek-c']);
+place('lesstof/detailleren', ['details-door-de-opleiding-heen']);
+place('lesstof/rekenrapport', ['constructie-afdeling']);
+place('lesstof/basis-bouwkunde', ['kennisniveau-student-hbo-bouwkunde-jaar-1']);
+place('lesstof/leren', ['principe-van-leren', 'leerprincipes', 'kennisniveaus', 'geconcentreerd-werken', 'verantwoordelijkheid']);
+
+const ALL_SUBJECTS = [...SUBJECTS, LESSTOF, OVERIG];
+const SUBJECT = Object.fromEntries(ALL_SUBJECTS.map(s => [s.id, s]));
+const GROUP_ORDER = Object.keys(GROUPS);
+const SLUG_ORDER = Object.keys(PLACE);
+
+/** Onderwerp en groep van een artikel: { subject, key, nl, en, order }. */
+function placeOf(slug) {
+  const key = PLACE[slug] || 'overig/overig';
+  const g = GROUPS[key];
+  return { subject: key.split('/')[0], key, nl: g.nl, en: g.en, order: GROUP_ORDER.indexOf(key), known: !!PLACE[slug] };
+}
+
+module.exports = { SUBJECTS, LESSTOF, OVERIG, ALL_SUBJECTS, SUBJECT, GROUPS, PLACE, GROUP_ORDER, SLUG_ORDER, placeOf };

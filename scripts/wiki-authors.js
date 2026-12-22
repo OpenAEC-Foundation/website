@@ -3,16 +3,17 @@
  *
  * De auteurs van de wiki: wie welke artikelen schreef. Eén plek voor
  * scripts/build-wiki-index.js (naam bij elk artikel, auteurspagina's, index) en
- * scripts/build-kennisbank.js (bronvak en JSON-LD van de kennisbankartikelen).
+ * scripts/build-kennisbank.js (bronvak en JSON-LD van de artikelen uit bouw.wiki).
  *
- *   kennisbank/**  (overgenomen van bouw.wiki)  → Lara Nazari
- *   wiki/**        (pagina's van OpenAEC)       → Maarten Vroegindeweij
+ * Alle artikelen staan onder wiki/. De bron bepaalt de auteur:
  *
- * Uitzondering: de groep "Berekening van Constructies" bestaat uit gescande
- * pagina's van het boek van Prof. D. Vandepitte. Daar is Vandepitte de auteur
- * van het boek en heeft Lara de pagina's op de wiki gezet.
+ *   bouwwiki  (overgenomen van bouw.wiki, gebouwd door build-kennisbank.js)  → Lara Nazari
+ *   wiki      (pagina's van OpenAEC)                                         → Maarten Vroegindeweij
  *
- * Boeken (kennisbank/boeken/) hebben hun eigen auteurs en doen hier niet mee.
+ * Een samengevoegd artikel (fase 2 van het plan) krijgt beide namen; daarvoor
+ * is nog geen veld.
+ *
+ * Boeken (academy/bibliotheek/) hebben hun eigen auteurs en doen hier niet mee.
  * Op een auteurspagina staan alleen naam, rol en artikelen: geen foto, geen
  * e-mailadres, geen andere persoonsgegevens.
  */
@@ -42,29 +43,15 @@ const AUTHORS = [
 const AUTHOR = Object.fromEntries(AUTHORS.map(a => [a.id, a]));
 
 // Bron van het artikel → auteur.
-const AUTHOR_BY_SOURCE = { kennisbank: 'lara-nazari', wiki: 'maarten-vroegindeweij' };
-
-// Gescande boekpagina's: de groep (Nederlandse naam van de kennisbankgroep), de
-// auteur van het boek en wie de pagina's op de wiki zette.
-const SCANS = {
-  group: 'Berekening van Constructies (gescande boekpagina\'s)',
-  groupId: 'berekening-van-constructies',
-  bookAuthor: 'Prof. D. Vandepitte',
-  addedBy: 'lara-nazari',
-};
+const AUTHOR_BY_SOURCE = { bouwwiki: 'lara-nazari', wiki: 'maarten-vroegindeweij' };
 
 const AUTHORS_HOME = { nl: '/wiki/auteurs/', en: '/en/wiki/auteurs/' };
 function authorUrl(id, lang) { return `${AUTHORS_HOME[lang === 'en' ? 'en' : 'nl']}${id}/`; }
 
-/**
- * Wie hoort bij een artikel? source = 'wiki' of 'kennisbank'; groupNl = de
- * Nederlandse groepsnaam (alleen nodig voor de kennisbank).
- * Geeft { author } of, voor de gescande boekpagina's, { bookAuthor, addedBy }.
- */
-function creditFor(source, groupNl) {
-  if (source === 'kennisbank' && groupNl === SCANS.group) return { bookAuthor: SCANS.bookAuthor, addedBy: SCANS.addedBy };
+/** Wie hoort bij een artikel? source = 'wiki' of 'bouwwiki'. Geeft { author }. */
+function creditFor(source) {
   const id = AUTHOR_BY_SOURCE[source];
   return id ? { author: id } : {};
 }
 
-module.exports = { AUTHORS, AUTHOR, AUTHOR_BY_SOURCE, SCANS, AUTHORS_HOME, authorUrl, creditFor };
+module.exports = { AUTHORS, AUTHOR, AUTHOR_BY_SOURCE, AUTHORS_HOME, authorUrl, creditFor };

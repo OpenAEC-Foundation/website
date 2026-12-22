@@ -2,18 +2,23 @@
 /**
  * build-wiki-index.js
  *
- * Maakt van /wiki/ en /kennisbank/ één wiki. Het script leest alle artikelen
- * (wiki/**, kennisbank/** en de Engelse kopieën onder en/) en schrijft:
+ * Bouwt de wiki-startpagina, de zoekindex en de balk en voet van elk artikel.
+ * Alle artikelen staan onder wiki/ (en en/wiki/): de eigen pagina's en de
+ * artikelen die scripts/build-kennisbank.js van bouw.wiki overneemt. Het
+ * script leest ze en schrijft:
  *
  *   data/wiki-index.json      zoekindex en overzicht, Nederlands
  *   data/wiki-index.en.json   hetzelfde, Engels
  *
  * Per artikel: slug, url, title, summary, category, group, headings, updated,
- * words (plus source en een hash van de inhoud). Daarna zet het de wiki-chrome
+ * words (plus source en een hash van de inhoud). source is "wiki" (eigen pagina),
+ * "bouwwiki" (overgenomen van bouw.wiki) of "boek". Onderwerp en groep komen uit
+ * scripts/wiki-structure.js: tien onderwerpen. Daarna zet het de wiki-chrome
  * in elke artikelpagina, tussen markers, zodat opnieuw draaien veilig is:
  *
- *   <!-- wiki-chrome:start --> … <!-- wiki-chrome:end -->   balk onder de nav
- *       (kruimelpad en zoekveld), direct na <main id="main">
+ *   <!-- wiki-chrome:start --> … <!-- wiki-chrome:end -->   de tabs van de
+ *       Academy (Leren, Wiki, Bibliotheek; scripts/academy-tabs.js) en de balk
+ *       onder de nav (kruimelpad en zoekveld), direct na <main id="main">
  *   <!-- wiki-foot:start --> … <!-- wiki-foot:end -->       onder het artikel:
  *       categorieën, laatst bijgewerkt, bewerken op GitHub, bron, zie ook
  *
@@ -26,7 +31,7 @@
  * de startpagina.
  *
  * Auteurs (scripts/wiki-authors.js): elk artikel krijgt zijn auteur in de index
- * ("author", of "bookAuthor" en "addedBy" bij gescande boekpagina's), als link
+ * ("author"), als link
  * direct onder de balk (.wiki-by) en in de voet. Het script schrijft ook de auteurspagina's
  * wiki/auteurs/ en en/wiki/auteurs/ (overzicht en één pagina per auteur) en
  * vult op de startpagina het blok wiki-authors. Auteurspagina's zijn zelf geen
@@ -51,10 +56,12 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
-const { AUTHORS, AUTHOR, SCANS, AUTHORS_HOME, authorUrl, creditFor } = require('./wiki-authors');
+const { AUTHORS, AUTHOR, AUTHORS_HOME, authorUrl, creditFor } = require('./wiki-authors');
+const { SUBJECTS, ALL_SUBJECTS, SLUG_ORDER, placeOf } = require('./wiki-structure');
+const TABS = require('./academy-tabs');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '20261221f';
+const VERSION = '20261222a';
 const ORIGIN = 'https://open-aec.com';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
 const FEEDBACK = 'https://open-feedback-studio.open-aec.com/';
@@ -63,91 +70,10 @@ const SUMMARY_MAX = 170;
 const HEADINGS_MAX = 10;
 const HEADING_LEN = 70;
 
-// Onderwerpen (portalen) op de startpagina, op volgorde.
-const PORTALS = [
-  { id: 'constructief', nl: 'Constructief rekenen', en: 'Structural design',
-    dnl: 'Belastingen, stabiliteit, vervorming en de keuzes in een rekenrapport.',
-    den: 'Loads, stability, deflection and the choices in a structural calculation report.' },
-  { id: 'tekenen', nl: 'Tekenen en tekenstandaard', en: 'Drawing and drawing standards',
-    dnl: 'Wat er op een bouwtekening hoort, per fase en per discipline.',
-    den: 'What belongs on a construction drawing, by stage and by discipline.' },
-  { id: 'architectuur', nl: 'Bouwstijlen en architectuur', en: 'Architectural styles and architecture',
-    dnl: 'Van romaans tot hedendaags, Nederlandse stijlen en architectuurtheorie.',
-    den: 'From Romanesque to contemporary, Dutch styles and architectural theory.' },
-  { id: 'bouwfysica', nl: 'Bouwfysica', en: 'Building physics',
-    dnl: 'Warmte, vocht, daglicht en ventilatie.',
-    den: 'Heat, moisture, daylight and ventilation.' },
-  { id: 'regelgeving', nl: 'Regelgeving en normen', en: 'Regulations and standards',
-    dnl: 'Vergunningen, bouwregels, NEN-normen en codering.',
-    den: 'Permits, building regulations, NEN standards and coding.' },
-  { id: 'geotechniek', nl: 'Geotechniek', en: 'Geotechnics',
-    dnl: 'Grondonderzoek, sonderingen en funderen.',
-    den: 'Site investigation, cone penetration tests and foundations.' },
-  { id: 'bouwpraktijk', nl: 'Bouwpraktijk', en: 'Construction practice',
-    dnl: 'Werken in een bureau: kwaliteit, verantwoordelijkheid, archief.',
-    den: 'Working in a practice: quality, responsibility, archives.' },
-  { id: 'software', nl: 'Software', en: 'Software',
-    dnl: 'Modelleerafspraken, GIS en rekenmodellen.',
-    den: 'Modelling conventions, GIS and calculation models.' },
-  { id: 'opleiding', nl: 'Opleiding', en: 'Education',
-    dnl: 'Lesstof, kennisniveaus en leren in de bouw.',
-    den: 'Course material, knowledge levels and learning in construction.' },
-  { id: 'overzicht', nl: 'Overzichtspagina\'s', en: 'Overview pages',
-    dnl: 'Ingangen naar grotere onderwerpen.',
-    den: 'Entry points to larger subjects.' },
-  { id: 'overig', nl: 'Overig', en: 'Other', dnl: '', den: '' },
-];
+// Onderwerpen op de startpagina, op volgorde: de tien uit scripts/wiki-structure.js,
+// daarna de tijdelijke rubrieken (lesstof, overig) zonder tegel.
+const PORTALS = ALL_SUBJECTS;
 const PORTAL = Object.fromEntries(PORTALS.map(p => [p.id, p]));
-
-// Wikipagina's: onderwerp en groep (de groepen van de oude startpagina).
-const WIKI_GROUPS = {
-  'gevolgklasse-en-betrouwbaarheid': 'uitgangspunten',
-  'ontwerplevensduur': 'uitgangspunten',
-  'brandwerendheid': 'uitgangspunten',
-  'materialen-in-de-constructie': 'uitgangspunten',
-  'conservering-staal': 'uitgangspunten',
-  'blijvende-belastingen': 'belastingen',
-  'veranderlijke-belastingen': 'belastingen',
-  'sneeuwbelasting': 'belastingen',
-  'windbelasting': 'belastingen',
-  'regenwateraccumulatie': 'belastingen',
-  'verticale-belastingafdracht': 'constructie',
-  'stabiliteit': 'constructie',
-  'vervormingseisen': 'constructie',
-  'trillingen': 'constructie',
-  'montage-en-bouwfase': 'constructie',
-  'historische-normen': 'bestaand',
-  'bestaande-bouw': 'bestaand',
-  'dnr-2025': 'contract',
-  'drijfvermogen-en-diepgang': 'contract',
-  'tekeningstandaard': 'tekeningstandaard',
-};
-const GROUP_NAMES = {
-  uitgangspunten: { portal: 'constructief', nl: 'Uitgangspunten', en: 'Basis of design' },
-  belastingen: { portal: 'constructief', nl: 'Belastingen', en: 'Loads' },
-  constructie: { portal: 'constructief', nl: 'Constructie en bruikbaarheid', en: 'Structure and serviceability' },
-  bestaand: { portal: 'constructief', nl: 'Bestaande bouw', en: 'Existing buildings' },
-  contract: { portal: 'constructief', nl: 'Contract en bijzondere bouwwerken', en: 'Contracts and special structures' },
-  tekeningstandaard: { portal: 'tekenen', nl: 'Tekeningstandaard', en: 'Drawing standard' },
-  wiki: { portal: 'overig', nl: 'Wiki', en: 'Wiki' },
-};
-// Kennisbank: groep (pill-label van de Nederlandse pagina) → onderwerp.
-const KB_PORTAL = {
-  'Overzichtspagina\'s': 'overzicht',
-  'Bouwstijlen': 'architectuur',
-  'Nederlandse architectuur': 'architectuur',
-  'Architectuurtheorie': 'architectuur',
-  'Bouwfysica': 'bouwfysica',
-  'Regelgeving': 'regelgeving',
-  'Normen en codering': 'regelgeving',
-  'Tekenwerk': 'tekenen',
-  'Constructief ontwerp': 'constructief',
-  'Berekening van Constructies (gescande boekpagina\'s)': 'constructief',
-  'Geotechniek': 'geotechniek',
-  'Bouwpraktijk': 'bouwpraktijk',
-  'Software': 'software',
-  'Opleiding': 'opleiding',
-};
 
 // Uitgelicht op de startpagina: vier artikelen achter tabs. image = een foto uit
 // het artikel; zonder image de lijntekening van het onderwerp (art).
@@ -158,7 +84,7 @@ const HOME_FEATURED = [
   { key: 'wiki/tekeningstandaard',
     nl: { tab: 'Tekenen', sub: 'Eén afspraak voor elke bouwtekening, ook als dataset.', cap: 'Tekenblad met titelblok en maatlijnen' },
     en: { tab: 'Drawing', sub: 'One agreement for every construction drawing, also as a dataset.', cap: 'Sheet with title block and dimension lines' } },
-  { key: 'kennisbank/1895-1915-art-nouveau',
+  { key: 'bouwwiki/art-nouveau',
     image: { src: '/shared/assets/kennisbank/trappenhuis-van-hotel-tassel.jpg', w: 457, h: 614 },
     nl: { tab: 'Bouwstijlen', sub: 'Vloeiende lijnen, ijzer en glas rond 1900.', cap: 'Trappenhuis van Hôtel Tassel, Brussel' },
     en: { tab: 'Styles', sub: 'Flowing lines, iron and glass around 1900.', cap: 'Staircase of Hôtel Tassel, Brussels' } },
@@ -170,25 +96,25 @@ const HOME_FEATURED = [
 // Wist je dat: korte feiten uit de samenvatting van een artikel. De startpagina
 // toont de eerste; wiki.js kiest elke dag de volgende.
 const FACTS = [
-  { key: 'kennisbank/1584-1795-dordtse-gevels',
+  { key: 'bouwwiki/dordtse-gevels',
     nl: '… het Dordtse metselaarsgilde op 30 januari 1584 besloot dat nieuwkomers eerst een meesterproef van een gevel moesten afleggen?',
     en: '… the Dordrecht bricklayers\' guild decided on 30 January 1584 that newcomers first had to lay a master\'s test piece of a facade?' },
   { key: 'wiki/windbelasting',
     nl: '… Nederland voor de windbelasting is verdeeld in drie windgebieden, I, II en III?',
     en: '… the Netherlands is divided into three wind regions, I, II and III, for wind load?' },
-  { key: 'kennisbank/1230-1560-gotiek',
+  { key: 'bouwwiki/1230-1560-gotiek',
     nl: '… de gotiek is ontstaan rond Parijs, waar rijk versierde kathedralen werden gebouwd?',
     en: '… the Gothic style arose around Paris, where richly decorated cathedrals were built?' },
   { key: 'wiki/regenwateraccumulatie',
     nl: '… doorbuiging van een plat dak het water aantrekt, en dat extra water de doorbuiging weer vergroot?',
     en: '… the deflection of a flat roof attracts water, and that extra water increases the deflection again?' },
-  { key: 'kennisbank/1525-1630-renaissance',
+  { key: 'bouwwiki/1525-1630-renaissance',
     nl: '… de renaissance in de 15e eeuw begon in Toscane en zich van daaruit over Europa verspreidde?',
     en: '… the Renaissance began in Tuscany in the 15th century and spread across Europe from there?' },
   { key: 'wiki/historische-normen',
     nl: '… de tijdlijn van de Nederlandse constructienormen begint bij de GBV van 1912?',
     en: '… the timeline of Dutch structural standards starts with the GBV of 1912?' },
-  { key: 'kennisbank/1600-1750-barok',
+  { key: 'bouwwiki/1600-1750-barok',
     nl: '… de barok op de renaissance volgde en het eerst in Italië verscheen?',
     en: '… the Baroque followed the Renaissance and first appeared in Italy?' },
 ];
@@ -196,24 +122,24 @@ const FACTS = [
 // Uitgelichte artikelen in de index (data/wiki-index*.json).
 const FEATURED = [
   'wiki/stabiliteit',
-  'kennisbank/1600-1750-barok',
+  'bouwwiki/1600-1750-barok',
   'wiki/windbelasting',
-  'kennisbank/dauwpunt-berekeningen',
+  'bouwwiki/dordtse-gevels',
   'wiki/tekeningstandaard',
-  'kennisbank/sonderingen-en-grondonderzoek',
+  'bouwwiki/sonderingen-en-grondonderzoek',
   'wiki/historische-normen',
-  'kennisbank/nen-2580',
+  'bouwwiki/romaans-950-1250',
   'wiki/trillingen',
-  'kennisbank/1895-1915-art-nouveau',
+  'bouwwiki/art-nouveau',
   'wiki/bestaande-bouw',
-  'kennisbank/architectuurtheorie-van-vitruvius',
+  'bouwwiki/architectuurtheorie-van-vitruvius',
   'wiki/brandwerendheid',
-  'kennisbank/bouwfouten',
+  'bouwwiki/bouwfouten',
 ];
 
 const L = {
   nl: {
-    home: '/wiki/', index: '/data/wiki-index.json', wiki: 'Wiki', kb: 'Kennisbank',
+    home: '/wiki/', index: '/data/wiki-index.json', wiki: 'Wiki',
     crumbs: 'Kruimelpad', search: 'Zoek in de wiki', searchPh: 'Zoek in de wiki',
     about: 'Over dit artikel', cats: 'Categorieën', updated: 'Laatst bijgewerkt',
     edit: 'Bewerk deze pagina op GitHub', feedback: 'Feedback geven', source: 'Bron', seeAlso: 'Zie ook',
@@ -224,13 +150,12 @@ const L = {
     recent: 'Recent bijgewerkt', az: 'Alle artikelen van A tot Z', azShort: 'A–Z',
     months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
     monthsShort: ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'],
-    stats: (all, wiki, kb, portals, books) => `<strong>${all}</strong> artikelen · ${wiki} wikipagina's · ${kb} van bouw.wiki${books ? ` · <strong>${books}</strong> boeken` : ''} · ${portals} onderwerpen`,
+    stats: (all, wiki, kb, portals, books) => `<strong>${all}</strong> artikelen in ${portals} onderwerpen · ${wiki} van OpenAEC · ${kb} van bouw.wiki${books ? ` · <strong>${books}</strong> boeken in de <a href="/academy/bibliotheek/">bibliotheek</a>` : ''}`,
     nlOnly: '',
     letterNav: 'Spring naar letter',
     minShort: (w) => `± ${Math.max(1, Math.round(w / 200))} min`,
-    kbHome: '/kennisbank/', tileAz: 'Alle artikelen A–Z', tileAzDesc: 'De volledige lijst, op alfabet.',
-    tileKb: 'Artikelen van bouw.wiki', tileKbDesc: 'Alle overgenomen artikelen bij elkaar, per groep.',
-    books: 'Boeken', booksHome: '/kennisbank/boeken/', tileBooksDesc: 'Gescande vakboeken en oude voorschriften, te lezen op deze site.',
+    tileAz: 'Alle artikelen A–Z', tileAzDesc: 'De volledige lijst, op alfabet.',
+    books: 'Bibliotheek', booksCat: 'Boeken', booksHome: '/academy/bibliotheek/', tileBooksDesc: 'Gescande vakboeken en oude voorschriften, te lezen op deze site.',
     booksCount: (n, pages) => `${n} boeken · ${pages.toLocaleString('nl-NL')} pagina's`,
     subjects: 'Onderwerpen', bySubject: 'Artikelen per onderwerp',
     featuredShort: 'Uitgelicht', featuredAll: 'Uitgelichte artikelen',
@@ -239,11 +164,7 @@ const L = {
     didYouKnow: 'Wist je dat', prev: 'Vorige artikelen', next: 'Volgende artikelen',
     by: 'Door', author: 'Auteur', authors: 'Auteurs', authorsTitle: 'Auteurs van de wiki', allAuthors: 'Alle auteurs',
     authorsLead: 'Wie de artikelen in deze wiki schreef. Klik op een naam voor alle artikelen van die auteur.',
-    authorsBooks: (url) => `De <a href="${url}">boeken</a> in de kennisbank hebben hun eigen auteurs; die staan bij elk boek.`,
-    scanBy: (book, link) => `Boek: ${book} · op de wiki gezet door ${link}`,
-    scanPages: (n) => `${n} ${n === 1 ? 'boekpagina' : 'boekpagina\'s'}`,
-    scanTitle: (book) => `Op de wiki gezet: boekpagina's van ${book}`,
-    scanNote: (book) => `Gescande pagina's uit het boek Berekening van Constructies. De auteur van het boek is ${book}.`,
+    authorsBooks: (url) => `De <a href="${url}">boeken</a> in de bibliotheek hebben hun eigen auteurs; die staan bij elk boek.`,
     articlesBy: (name) => `Artikelen van ${name}`,
     authorDesc: (name, role, n) => `${name}: ${role.charAt(0).toLowerCase() + role.slice(1)}. ${n} artikelen in de OpenAEC-wiki, per onderwerp.`,
     authorsDesc: 'De auteurs van de OpenAEC-wiki en de artikelen die zij schreven over bouwen, constructief rekenen en tekenen.',
@@ -252,7 +173,7 @@ const L = {
     nlNote: 'Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).',
   },
   en: {
-    home: '/en/wiki/', index: '/data/wiki-index.en.json', wiki: 'Wiki', kb: 'Knowledge base',
+    home: '/en/wiki/', index: '/data/wiki-index.en.json', wiki: 'Wiki',
     crumbs: 'Breadcrumb', search: 'Search the wiki', searchPh: 'Search the wiki',
     about: 'About this article', cats: 'Categories', updated: 'Last updated',
     edit: 'Edit this page on GitHub', feedback: 'Give feedback', source: 'Source', seeAlso: 'See also',
@@ -263,13 +184,12 @@ const L = {
     recent: 'Recently updated', az: 'All articles from A to Z', azShort: 'A–Z',
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    stats: (all, wiki, kb, portals, books) => `<strong>${all}</strong> articles · ${wiki} wiki pages · ${kb} from bouw.wiki${books ? ` · <strong>${books}</strong> books` : ''} · ${portals} subjects`,
+    stats: (all, wiki, kb, portals, books) => `<strong>${all}</strong> articles in ${portals} subjects · ${wiki} by OpenAEC · ${kb} from bouw.wiki${books ? ` · <strong>${books}</strong> books in the <a href="/en/academy/bibliotheek/">library</a>` : ''}`,
     nlOnly: ' <span class="wiki-lang" lang="en">(Dutch)</span>',
     letterNav: 'Jump to letter',
     minShort: (w) => `about ${Math.max(1, Math.round(w / 200))} min`,
-    kbHome: '/en/kennisbank/', tileAz: 'All articles A–Z', tileAzDesc: 'The full list, in alphabetical order.',
-    tileKb: 'Articles from bouw.wiki', tileKbDesc: 'All imported articles together, by group.',
-    books: 'Books', booksHome: '/en/kennisbank/boeken/', tileBooksDesc: 'Scanned handbooks and old codes, to read on this site.',
+    tileAz: 'All articles A–Z', tileAzDesc: 'The full list, in alphabetical order.',
+    books: 'Library', booksCat: 'Books', booksHome: '/en/academy/bibliotheek/', tileBooksDesc: 'Scanned handbooks and old codes, to read on this site.',
     booksCount: (n, pages) => `${n} books · ${pages.toLocaleString('en-US')} pages`,
     subjects: 'Subjects', bySubject: 'Articles by subject',
     featuredShort: 'Featured', featuredAll: 'Featured articles',
@@ -278,11 +198,7 @@ const L = {
     didYouKnow: 'Did you know', prev: 'Previous articles', next: 'Next articles',
     by: 'By', author: 'Author', authors: 'Authors', authorsTitle: 'Authors of the wiki', allAuthors: 'All authors',
     authorsLead: 'Who wrote the articles in this wiki. Click a name for all articles by that author.',
-    authorsBooks: (url) => `The <a href="${url}">books</a> in the knowledge base have their own authors; they are named with each book.`,
-    scanBy: (book, link) => `Book: ${book} · added to the wiki by ${link}`,
-    scanPages: (n) => `${n} ${n === 1 ? 'book page' : 'book pages'}`,
-    scanTitle: (book) => `Added to the wiki: book pages by ${book}`,
-    scanNote: (book) => `Scanned pages from the book Berekening van Constructies (Calculation of Structures). The author of the book is ${book}.`,
+    authorsBooks: (url) => `The <a href="${url}">books</a> in the library have their own authors; they are named with each book.`,
     articlesBy: (name) => `Articles by ${name}`,
     authorDesc: (name, role, n) => `${name}: ${role.charAt(0).toLowerCase() + role.slice(1)}. ${n} articles in the OpenAEC wiki, by subject.`,
     authorsDesc: 'The authors of the OpenAEC wiki and the articles they wrote on building, structural design and drawing.',
@@ -339,7 +255,7 @@ function gitDates() {
   const dates = new Map();
   let out = '';
   try {
-    out = execFileSync('git', ['log', '--format=%x01%cs', '--name-only', '--', 'wiki', 'kennisbank', 'en/wiki', 'en/kennisbank'],
+    out = execFileSync('git', ['log', '--format=%x01%cs', '--name-only', '--', 'wiki', 'en/wiki'],
       { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   } catch (e) { return dates; }
   let current = null;
@@ -353,7 +269,7 @@ function gitDates() {
 }
 function dirtyFiles() {
   try {
-    const out = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', 'wiki', 'kennisbank', 'en/wiki', 'en/kennisbank'],
+    const out = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', 'wiki', 'en/wiki'],
       { cwd: ROOT, encoding: 'utf8' });
     return new Set(out.split('\n').filter(Boolean).map(l => l.slice(3).trim().replace(/^"|"$/g, '')));
   } catch (e) { return new Set(); }
@@ -367,6 +283,7 @@ function readJson(file) {
 // ---------------------------------------------------------------------------
 // Artikelen lezen
 
+const BOUWWIKI_MARK = '<!-- generated by scripts/build-kennisbank.js -->';
 const GIT_DATES = gitDates();
 const DIRTY = dirtyFiles();
 
@@ -374,8 +291,9 @@ function readArticle(file, lang) {
   const raw = fs.readFileSync(file, 'utf8');
   const html = raw.replace(/\r\n/g, '\n');
   const r = rel(file);
-  const source = /(^|\/)kennisbank\//.test(r) ? 'kennisbank' : 'wiki';
-  const slug = r.replace(/^en\//, '').replace(/\/index\.html$/, '').replace(/^(wiki|kennisbank)\//, '');
+  // Overgenomen van bouw.wiki: de pagina draagt de marker van build-kennisbank.js.
+  const source = html.includes(BOUWWIKI_MARK) ? 'bouwwiki' : 'wiki';
+  const slug = r.replace(/^en\//, '').replace(/\/index\.html$/, '').replace(/^wiki\//, '');
   const url = '/' + r.replace(/index\.html$/, '');
   const main = (stripChrome(html).match(/<main[^>]*>([\s\S]*?)<\/main>/) || [, ''])[1];
   const h1 = (main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [, ''])[1];
@@ -395,36 +313,31 @@ function readArticle(file, lang) {
   return { file, rel: r, lang, source, slug, url, title, desc, pill, headings, words, hash, basedOn, links, crlf: raw.includes('\r\n') };
 }
 
-function categorize(a, nlPill) {
-  if (a.source === 'wiki') {
-    const g = WIKI_GROUPS[a.slug] || 'wiki';
-    return { portal: GROUP_NAMES[g].portal, groupNl: GROUP_NAMES[g].nl, groupEn: GROUP_NAMES[g].en };
-  }
-  const groupNl = (nlPill || '').replace(/^Kennisbank\s*·\s*/, '').trim();
-  const portal = KB_PORTAL[groupNl] || 'overig';
-  return { portal, groupNl: groupNl || 'Overig' };
+function categorize(a) {
+  const p = placeOf(a.slug);
+  return { portal: p.subject, groupNl: p.nl, groupEn: p.en, groupOrder: p.order, placed: p.known };
 }
 
-// De boekenafdeling (kennisbank/boeken/, scripts/build-boeken.js) zet haar eigen
-// wikibalk; die pagina's zijn geen artikelen. De pagina per boek komt als boek in
-// de zoekindex (gegevens uit data/boeken.json); het overzicht en de lezer
-// (kennisbank/boeken/lezen/) niet.
-const isBook = (f) => /(^|\/)kennisbank\/boeken\//.test(rel(f));
+// De boeken (academy/bibliotheek/<id>/, scripts/build-boeken.js) zijn geen
+// artikelen. De pagina per boek komt als boek in de zoekindex (gegevens uit
+// data/boeken.json); de bibliotheekpagina en de lezer niet.
 // De auteurspagina's (wiki/auteurs/) schrijft dit script zelf; het zijn geen artikelen.
 const isAuthorPage = (f) => /(^|\/)wiki\/auteurs\//.test(rel(f));
+// De regelgevingspagina's (wiki/regelgeving/) maakt scripts/build-regelgeving.js; die horen niet in deze index.
+const isRegelgeving = (f) => /(^|\/)wiki\/regelgeving\//.test(rel(f));
 const BOOKS = readJson(path.join(ROOT, 'data', 'boeken.json'));
 function bookEntries(lang) {
   if (!BOOKS) return [];
   const prefix = lang === 'en' ? 'en/' : '';
   const groups = new Map(BOOKS.groups.map(g => [g.id, g[lang].title]));
   return BOOKS.books
-    .filter(b => b.id !== 'lezen' && fs.existsSync(path.join(ROOT, prefix + 'kennisbank', 'boeken', b.id, 'index.html')))
+    .filter(b => b.id !== 'lezen' && fs.existsSync(path.join(ROOT, prefix + 'academy', 'bibliotheek', b.id, 'index.html')))
     .map(b => {
       const x = b[lang];
       const summary = trim(x.desc, SUMMARY_MAX);
       const o = {
-        slug: b.id, url: `/${prefix}kennisbank/boeken/${b.id}/`, title: x.title, summary,
-        category: L[lang].books, categoryId: 'boeken', group: `${L[lang].books} · ${groups.get(b.group) || ''}`.replace(/ · $/, ''),
+        slug: b.id, url: `/${prefix}academy/bibliotheek/${b.id}/`, title: x.title, summary,
+        category: L[lang].booksCat, categoryId: 'boeken', group: `${L[lang].booksCat} · ${groups.get(b.group) || ''}`.replace(/ · $/, ''),
         headings: [x.by || x.author].filter(Boolean), updated: (BOOKS.date || '').slice(0, 10), words: 0, pages: b.pages,
         source: 'boek',
       };
@@ -433,25 +346,22 @@ function bookEntries(lang) {
       return o;
     });
 }
-const nlFiles = [...walk(path.join(ROOT, 'wiki')), ...walk(path.join(ROOT, 'kennisbank'))]
-  .filter(f => !/^(wiki|kennisbank)\/index\.html$/.test(rel(f)) && !isBook(f) && !isAuthorPage(f));
-const enFiles = [...walk(path.join(ROOT, 'en', 'wiki')), ...walk(path.join(ROOT, 'en', 'kennisbank'))]
-  .filter(f => !/^en\/(wiki|kennisbank)\/index\.html$/.test(rel(f)) && !isBook(f) && !isAuthorPage(f));
+const nlFiles = walk(path.join(ROOT, 'wiki')).filter(f => rel(f) !== 'wiki/index.html' && !isAuthorPage(f) && !isRegelgeving(f));
+const enFiles = walk(path.join(ROOT, 'en', 'wiki')).filter(f => rel(f) !== 'en/wiki/index.html' && !isAuthorPage(f) && !isRegelgeving(f));
 
 const nl = nlFiles.map(f => readArticle(f, 'nl'));
 const en = enFiles.map(f => readArticle(f, 'en'));
 const nlByKey = new Map(nl.map(a => [`${a.source}/${a.slug}`, a]));
 
-for (const a of nl) Object.assign(a, categorize(a, a.pill));
+for (const a of nl) Object.assign(a, categorize(a));
 for (const a of en) {
   const twin = nlByKey.get(`${a.source}/${a.slug}`);
-  Object.assign(a, categorize(a, twin ? twin.pill : ''));
-  if (a.source === 'kennisbank') a.groupEn = a.pill.replace(/^Knowledge base\s*·\s*/, '').trim() || a.groupNl;
+  Object.assign(a, categorize(a));
   a.twin = twin || null;
 }
 for (const a of nl) a.twin = en.find(e => e.source === a.source && e.slug === a.slug) || null;
-// Auteur per artikel: { author } of { bookAuthor, addedBy } (gescande boekpagina's).
-for (const a of [...nl, ...en]) a.credit = creditFor(a.source, a.groupNl);
+// Auteur per artikel: { author }.
+for (const a of [...nl, ...en]) a.credit = creditFor(a.source);
 
 // Engelse index: Nederlandse artikelen zonder vertaling doen mee, gemarkeerd als Nederlands.
 const enIndexArticles = [...en, ...nl.filter(a => !a.twin && a.source === 'wiki').map(a => ({ ...a, nlOnly: true }))];
@@ -492,9 +402,9 @@ function buildIndex(list, lang, outFile) {
     lang,
     count: articles.length,
     books: books.length,
-    categories: PORTALS.map(p => ({ id: p.id, name: lang === 'en' ? p.en : p.nl, count: list.filter(a => a.portal === p.id).length })).filter(c => c.count),
+    categories: PORTALS.map(p => ({ id: p.id, name: lang === 'en' ? p.en : p.nl, count: list.filter(a => a.portal === p.id).length, ...(p.temporary ? { temporary: true } : {}) })).filter(c => c.count),
     authors: AUTHORS.map(p => ({ id: p.id, name: p.name, role: p[lang].role, url: authorUrl(p.id, lang),
-      count: list.filter(a => a.credit.author === p.id).length, added: list.filter(a => a.credit.addedBy === p.id).length })),
+      count: list.filter(a => a.credit.author === p.id).length })),
     featured: FEATURED.map(k => { const a = list.find(x => `${x.source}/${x.slug}` === k && !x.nlOnly); return a ? a.url : null; }).filter(Boolean),
     articles: articles.concat(books),
   };
@@ -535,11 +445,9 @@ function subId(name) { return 'sub-' + sortKey(name).replace(/[^a-z0-9]+/g, '-')
 function authorLink(id, lang, rel) {
   return `<a href="${authorUrl(id, lang)}"${rel ? ' rel="author"' : ''}>${esc(AUTHOR[id].name)}</a>`;
 }
-// "Door <naam>" of, bij een gescande boekpagina, "Boek: … · op de wiki gezet door <naam>".
+// "Door <naam>".
 function creditHtml(credit, lang, label) {
-  const t = L[lang];
   if (credit && credit.author) return `${label} ${authorLink(credit.author, lang, true)}`;
-  if (credit && credit.addedBy) return t.scanBy(esc(credit.bookAuthor), authorLink(credit.addedBy, lang, false));
   return '';
 }
 
@@ -550,6 +458,7 @@ function barHtml(lang, crumbs, indent = '  ', badge = true, credit = null) {
     ? `<li aria-current="page">${esc(c.name)}</li>`
     : `<li><a href="${c.url}">${esc(c.name)}</a></li>`).join('');
   return `<!-- wiki-chrome:start -->
+${indent}${TABS.tabsHtml(lang, 'wiki')}
 ${indent}<div class="wiki-bar" data-wiki-lang="${lang}" data-wiki-index="${t.index}">
 ${indent}  <div class="wiki-bar-inner">
 ${indent}    <nav class="wiki-crumbs" aria-label="${t.crumbs}"><ol>${items}</ol></nav>${badge ? `
@@ -587,7 +496,7 @@ function footHtml(a, lang, list) {
   ];
   const by = creditHtml(a.credit, lang, t.author + ':');
   if (by) rows.splice(1, 0, `<p class="wiki-foot-author">${by}</p>`);
-  if (a.source === 'kennisbank' && a.basedOn) rows.push(`<p>${t.source}: ${t.sourceText(esc(a.basedOn))}</p>`);
+  if (a.source === 'bouwwiki' && a.basedOn) rows.push(`<p>${t.source}: ${t.sourceText(esc(a.basedOn))}</p>`);
   rows.push(`<p class="wiki-foot-actions"><a href="${REPO_BLOB}${a.rel}" target="_blank" rel="noopener">${t.edit}</a> <a href="${FEEDBACK}">${t.feedback}</a></p>`);
   const rel = relatedFor(a, list);
   const see = rel.length ? `
@@ -609,6 +518,7 @@ ${rel.map(x => `          <li><a href="${x.url}">${esc(x.title)}</a>${x.nlOnly ?
 }
 
 function ensureCss(html) {
+  html = TABS.ensureCss(html);
   if (/<link rel="stylesheet" href="\/shared\/wiki\.css[^"]*">/.test(html)) {
     return html.replace(/<link rel="stylesheet" href="\/shared\/wiki\.css[^"]*">/, CSS_LINK);
   }
@@ -643,24 +553,15 @@ function chromeFor(list, lang) {
 chromeFor(nl, 'nl');
 chromeFor(enIndexArticles, 'en');
 
-// Kennisbank-overzichten: alleen de balk.
-for (const [file, lang] of [[path.join(ROOT, 'kennisbank', 'index.html'), 'nl'], [path.join(ROOT, 'en', 'kennisbank', 'index.html'), 'en']]) {
-  if (!fs.existsSync(file)) continue;
-  const t = L[lang];
-  const crlf = fs.readFileSync(file, 'utf8').includes('\r\n');
-  applyChrome(file, barHtml(lang, [{ name: t.wiki, url: t.home }, { name: t.kb }], '  ', false), null, crlf);
-}
-
 // ---------------------------------------------------------------------------
 // Startpagina's
 
-// Miniatuur per onderwerp (shared/assets/wiki/thumbs/): foto voor architectuur,
+// Miniatuur per onderwerp (shared/assets/wiki/thumbs/, veld thumb in
+// scripts/wiki-structure.js): foto voor bouwstijlen en architectuurtheorie,
 // lijntekening voor de technische onderwerpen.
 const THUMB_URL = '/shared/assets/wiki/thumbs/';
-const THUMB_EXT = { architectuur: 'jpg' };
 function thumbSrc(portal) {
-  const id = PORTAL[portal] ? portal : 'overig';
-  return `${THUMB_URL}${id}.${THUMB_EXT[id] || 'svg'}`;
+  return THUMB_URL + (PORTAL[portal] || PORTAL.overig).thumb;
 }
 function thumbImg(portal, size, cls = 'wiki-thumb') {
   return `<img class="${cls}" src="${thumbSrc(portal)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
@@ -668,20 +569,17 @@ function thumbImg(portal, size, cls = 'wiki-thumb') {
 
 function tilesHtml(list, lang) {
   const t = L[lang];
-  const tiles = PORTALS.map(p => {
+  // Alleen de tien onderwerpen krijgen een tegel, ook als er nog weinig in staat.
+  const tiles = SUBJECTS.map(p => {
     const n = list.filter(a => a.portal === p.id).length;
-    if (!n) return '';
     const desc = lang === 'en' ? p.den : p.dnl;
     return `            <li><a class="wiki-tile" href="#cat-${p.id}">${thumbImg(p.id, 88)}<span class="wiki-tile-body"><span class="wiki-tile-count">${t.articles(n)}</span><strong>${esc(lang === 'en' ? p.en : p.nl)}</strong>${desc ? `<span class="wiki-tile-desc">${esc(desc)}</span>` : ''}</span></a></li>`;
   }).filter(Boolean);
-  // Twee ingangen erbij (A–Z en de boeken), zodat het raster van drie kolommen vol is.
-  // Zonder boeken staat op die plek de ingang naar de kennisbank.
+  // Twee ingangen erbij (A–Z en de bibliotheek), zodat het raster van drie kolommen vol is.
   const extra = (href, img, count, title, desc) => `            <li><a class="wiki-tile" href="${href}"><img class="wiki-thumb" src="${THUMB_URL}${img}" alt="" width="88" height="88" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">${count}</span><strong>${title}</strong><span class="wiki-tile-desc">${desc}</span></span></a></li>`;
-  const nKb = list.filter(a => a.source === 'kennisbank').length;
   tiles.push(extra('#a-z', 'a-z.svg', t.articles(list.length), t.tileAz, t.tileAzDesc));
   const nBooks = bookEntries(lang).length;
   if (nBooks) tiles.push(extra(t.booksHome, 'boeken.svg', t.booksCount(nBooks, BOOKS.totalPages), t.books, t.tileBooksDesc));
-  else if (nKb) tiles.push(extra(t.kbHome, 'kennisbank.svg', t.articles(nKb), t.tileKb, t.tileKbDesc));
   return `<section class="wiki-sec" aria-labelledby="wiki-subjects-h">
           <div class="wiki-sec-head">
             <h2 id="wiki-subjects-h">${t.subjects}</h2>
@@ -739,12 +637,10 @@ ${facts.map(({ f, a }, i) => `              <p${i ? ' hidden' : ''}>${esc(f[lang
           </div>`;
 }
 
-// Wikigroepen eerst, in de volgorde van GROUP_NAMES; dan de kennisbank in de volgorde van KB_PORTAL.
-function groupOrder(a) {
-  if (a.source === 'wiki') return Object.keys(GROUP_NAMES).indexOf(WIKI_GROUPS[a.slug] || 'wiki');
-  const i = Object.keys(KB_PORTAL).indexOf(a.groupNl);
-  return 100 + (i < 0 ? 99 : i);
-}
+// Groepen en artikelen in de volgorde van scripts/wiki-structure.js; wat daar
+// niet staat komt achteraan, op alfabet.
+function groupOrder(a) { return a.groupOrder; }
+function slugOrder(a) { const i = SLUG_ORDER.indexOf(a.slug); return i < 0 ? 9999 : i; }
 
 function portalsHtml(list, lang) {
   const t = L[lang];
@@ -754,12 +650,12 @@ function portalsHtml(list, lang) {
     const groups = [];
     for (const a of items) {
       let g = groups.find(x => x.name === a.group);
-      if (!g) groups.push(g = { name: a.group, items: [], wiki: a.source === 'wiki' });
+      if (!g) groups.push(g = { name: a.group, items: [] });
       g.items.push(a);
     }
     groups.sort((x, y) => groupOrder(x.items[0]) - groupOrder(y.items[0]));
     const gHtml = groups.map(g => {
-      g.items.sort((x, y) => collator.compare(x.title, y.title));
+      g.items.sort((x, y) => slugOrder(x) - slugOrder(y) || collator.compare(x.title, y.title));
       const head = groups.length > 1 || g.name !== (lang === 'en' ? p.en : p.nl)
         ? `<h3 id="${subId(p.id + '-' + g.name)}">${esc(g.name)} <small>${g.items.length}</small></h3>` : '';
       return `            <div class="wiki-portal-group">${head}<ul>${g.items.map(a => `<li><a href="${a.url}">${esc(a.title)}</a>${a.nlOnly ? t.nlOnly : ''}</li>`).join('')}</ul></div>`;
@@ -827,13 +723,12 @@ ${keys.map(k => `        <div class="wiki-az-group"><h3 id="${id(k)}">${k}</h3><
     </section>`;
 }
 
-// Aantallen per auteur: geschreven artikelen en op de wiki gezette boekpagina's.
+// Aantal geschreven artikelen per auteur.
 function authorCounts(id, list) {
-  return { written: list.filter(a => a.credit.author === id), added: list.filter(a => a.credit.addedBy === id) };
+  return { written: list.filter(a => a.credit.author === id) };
 }
 function countText(c, lang) {
-  const t = L[lang];
-  return [c.written.length ? t.articles(c.written.length) : '', c.added.length ? t.scanPages(c.added.length) : ''].filter(Boolean).join(` ${t.and} `);
+  return L[lang].articles(c.written.length);
 }
 // Eén regel op de startpagina, in "Hoe werkt deze wiki".
 function authorsLineHtml(list, lang) {
@@ -848,9 +743,9 @@ function buildHome(file, list, data, lang) {
   const raw = fs.readFileSync(file, 'utf8');
   let html = raw.replace(/\r\n/g, '\n');
   const nWiki = list.filter(a => a.source === 'wiki').length;
-  const nKb = list.filter(a => a.source === 'kennisbank').length;
+  const nKb = list.filter(a => a.source === 'bouwwiki').length;
   const parts = {
-    'wiki-stats': t.stats(list.length, nWiki, nKb, data.categories.length, data.books),
+    'wiki-stats': t.stats(list.length, nWiki, nKb, SUBJECTS.length, data.books),
     'wiki-home': `\n        ${tilesHtml(list, lang)}\n        <div class="wiki-feature-row">\n          ${featHtml(list, lang)}\n          ${azCardHtml(list, data, lang)}\n        </div>\n        `,
     'wiki-recent': `\n      ${recentHtml(list, lang)}\n      `,
     'wiki-portals': `\n        ${portalsHtml(list, lang)}\n        `,
@@ -861,6 +756,7 @@ function buildHome(file, list, data, lang) {
     if (!block(name).test(html)) throw new Error(`blok ${name} ontbreekt in ${rel(file)}`);
     html = html.replace(block(name), () => `<!-- ${name}:start -->${content}<!-- ${name}:end -->`);
   }
+  html = TABS.applyTabs(html, lang, 'wiki');
   html = ensureCss(html).replace(/\/shared\/wiki\.js\?v=[^"]*/g, `/shared/wiki.js?v=${VERSION}`);
   writeIfChanged(file, html, raw.includes('\r\n'));
 }
@@ -927,6 +823,7 @@ function authorShell(lang, o) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   ${s.style}
   ${CSS_LINK}
+  ${TABS.CSS_LINK}
   <script type="application/ld+json">
 ${ld}
   </script>
@@ -966,24 +863,17 @@ function authorPage(p, list, lang) {
   const x = p[lang];
   const c = authorCounts(p.id, list);
   const more = x.more ? ` <a href="${x.more.url}">${esc(x.more.text)}</a>.` : '';
-  const scans = c.added.slice().sort((a, b) => collator.compare(a.title, b.title));
-  const scanHtml = scans.length ? `
-    <h2 class="wiki-sec-title wiki-author-h">${esc(t.scanTitle(SCANS.bookAuthor))}</h2>
-    <section class="wiki-portal wiki-author-scans">
-      <p class="wiki-portal-desc">${esc(t.scanNote(SCANS.bookAuthor))}</p>
-      <div class="wiki-portal-group"><ul>${scans.map(a => `<li><a href="${a.url}">${esc(a.title)}</a></li>`).join('')}</ul></div>
-    </section>` : '';
   const body = `  <header class="product-head surface-spot wiki-home-head wiki-author-head">
     <div class="product-head-inner">
       <p class="pill-label">${t.wiki} · ${t.author}</p>
       <h1>${esc(p.name)}</h1>
       <p class="lead">${esc(x.role)}.${more}</p>
-      <p class="wiki-stats"><strong>${c.written.length}</strong> ${t.articles(c.written.length).replace(/^\d+ /, '')}${c.added.length ? ` · ${t.scanPages(c.added.length)}` : ''}</p>
+      <p class="wiki-stats"><strong>${c.written.length}</strong> ${t.articles(c.written.length).replace(/^\d+ /, '')}</p>
     </div>
   </header>
 
   <section class="section wiki-home"><div class="container">
-    ${portalsHtml(c.written, lang).replace(/<h2 class="wiki-sec-title" id="wiki-portals-h">[^<]*<\/h2>/, `<h2 class="wiki-sec-title" id="wiki-portals-h">${esc(t.articlesBy(p.name))} <small>${t.articles(c.written.length)}</small></h2>`)}${scanHtml}
+    ${portalsHtml(c.written, lang).replace(/<h2 class="wiki-sec-title" id="wiki-portals-h">[^<]*<\/h2>/, `<h2 class="wiki-sec-title" id="wiki-portals-h">${esc(t.articlesBy(p.name))} <small>${t.articles(c.written.length)}</small></h2>`)}
     <p class="wiki-author-back"><a href="${AUTHORS_HOME[lang]}">${t.allAuthors}</a> · <a href="${t.home}">${t.wiki}</a></p>
   </div></section>`;
   return authorShell(lang, {
@@ -1052,11 +942,11 @@ for (const [lang, list] of [['nl', nl], ['en', enIndexArticles]]) {
 
 const size = (f) => (fs.statSync(f).size / 1024).toFixed(1) + ' KB';
 console.log('Wiki-index gebouwd');
-console.log(`  NL: ${nlData.count} artikelen (${nl.filter(a => a.source === 'wiki').length} wiki, ${nl.filter(a => a.source === 'kennisbank').length} kennisbank) → data/wiki-index.json (${size(path.join(ROOT, 'data', 'wiki-index.json'))})`);
+console.log(`  NL: ${nlData.count} artikelen (${nl.filter(a => a.source === 'wiki').length} eigen, ${nl.filter(a => a.source === 'bouwwiki').length} van bouw.wiki) → data/wiki-index.json (${size(path.join(ROOT, 'data', 'wiki-index.json'))})`);
 console.log(`  EN: ${enData.count} artikelen (${enIndexArticles.filter(a => a.nlOnly).length} alleen in het Nederlands) → data/wiki-index.en.json (${size(path.join(ROOT, 'data', 'wiki-index.en.json'))})`);
 console.log(`  Boeken in de zoekindex: ${nlData.books} (NL), ${enData.books} (EN)`);
 console.log('  Onderwerpen: ' + nlData.categories.map(c => `${c.name} (${c.count})`).join(', '));
-const other = nl.filter(a => a.portal === 'overig');
-if (other.length) console.log('  Zonder onderwerp (Overig): ' + other.map(a => a.rel).join(', '));
+const other = nl.filter(a => !a.placed);
+if (other.length) console.log('  LET OP, zonder plek in scripts/wiki-structure.js (Overig): ' + other.map(a => a.rel).join(', '));
 console.log('  Auteurs: ' + AUTHORS.map(p => `${p.name} (${countText(authorCounts(p.id, nl), 'nl')})`).join(', '));
 console.log(`  Bestanden geschreven of bijgewerkt: ${written}`);

@@ -2,90 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Read books — reader | OpenAEC Knowledge base</title>
-  <meta name="description" content="Reader for the scanned books of OpenBooks: turn pages, zoom, two pages side by side and a link of its own for every page.">
-  <link rel="canonical" href="https://open-aec.com/en/kennisbank/boeken/lezen/">
-  <link rel="alternate" hreflang="nl" href="https://open-aec.com/kennisbank/boeken/lezen/">
-  <link rel="alternate" hreflang="en" href="https://open-aec.com/en/kennisbank/boeken/lezen/">
-  <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/kennisbank/boeken/lezen/">
-  <meta name="robots" content="noindex, follow">
-  <meta name="i18n-static" content="en">
-  <!-- gegenereerd door scripts/build-boeken.js; niet met de hand aanpassen -->
-
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="OpenAEC Foundation">
-  <meta property="og:title" content="Read books — reader | OpenAEC Knowledge base">
-  <meta property="og:description" content="Reader for the scanned books of OpenBooks: turn pages, zoom, two pages side by side and a link of its own for every page.">
-  <meta property="og:url" content="https://open-aec.com/en/kennisbank/boeken/lezen/">
-  <meta property="og:locale" content="en_US">
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Read books — reader | OpenAEC Knowledge base">
-  <meta name="twitter:description" content="Reader for the scanned books of OpenBooks: turn pages, zoom, two pages side by side and a link of its own for every page.">
-
-  <!-- AI / LLM discoverability -->
-  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
-  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <link rel="stylesheet" href="/shared/boeken.css?v=20261221">
+  <title>Read books — reader | OpenAEC Library</title>
+  <meta name="robots" content="noindex">
+  <!-- redirect: scripts/build-wiki-redirects.js, bron data/wiki-redirects.json -->
+  <script>location.replace("/en/academy/bibliotheek/lezen/" + location.search + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0; url=/en/academy/bibliotheek/lezen/"></noscript>
+  <link rel="canonical" href="https://open-aec.com/en/academy/bibliotheek/lezen/">
 </head>
-<body class="bl-body">
-  <div class="bl-app" id="bl-app" data-lang="en" data-data="/data/boeken.json?v=243d472f56" data-books="/en/kennisbank/boeken/">
-    <header class="bl-top">
-      <a class="bl-back" id="bl-back" href="/en/kennisbank/boeken/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Books</span></a>
-      <div class="bl-heading">
-        <h1 id="bl-title">Read books</h1>
-        <p id="bl-author"></p>
-      </div>
-      <div class="bl-tools" id="bl-tools" role="toolbar" aria-label="View" hidden>
-        <button type="button" class="bl-btn" id="bl-fit-p" aria-label="Fit whole page" title="Fit whole page" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="1"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg></button>
-        <button type="button" class="bl-btn" id="bl-fit-w" aria-label="Fit to width" title="Fit to width" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
-        <button type="button" class="bl-btn" id="bl-fit-h" aria-label="Fit to height" title="Fit to height" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></button>
-        <button type="button" class="bl-btn" id="bl-zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
-        <span class="bl-zoom" id="bl-zoom" aria-hidden="true"></span>
-        <button type="button" class="bl-btn" id="bl-zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
-        <button type="button" class="bl-btn" id="bl-spread" aria-label="Two pages side by side" title="Two pages side by side" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v13M3 5h6a3 3 0 013 3M21 5h-6a3 3 0 00-3 3M3 5v13h6a3 3 0 013 1 3 3 0 013-1h6V5"/></svg></button>
-        <button type="button" class="bl-btn" id="bl-overview-btn" aria-label="Overview of all pages" title="Overview of all pages" aria-pressed="false" aria-controls="bl-overview"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
-        <button type="button" class="bl-btn" id="bl-full" aria-label="Full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-        <button type="button" class="bl-btn" id="bl-download" aria-label="Download this scan" title="Download this scan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
-        <a class="bl-btn" id="bl-folder" href="https://github.com/OpenAEC-Foundation/open-books" target="_blank" rel="noopener" aria-label="Folder on GitHub" title="Folder on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 011-1h5l2 2h8a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></svg></a>
-        <a class="bl-btn" id="bl-info" href="/en/kennisbank/boeken/" aria-label="About this book" title="About this book"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></a>
-      </div>
-    </header>
-
-    <main id="main" class="bl-main">
-      <noscript><p class="bl-message">The reader needs JavaScript. See the <a href="/en/kennisbank/boeken/">list of books</a> or the scans on <a href="https://github.com/OpenAEC-Foundation/open-books">GitHub</a>.</p></noscript>
-      <div class="bl-list" id="bl-list" hidden></div>
-      <div class="bl-stage" id="bl-stage" tabindex="0" hidden>
-        <div class="bl-pages" id="bl-pages"></div>
-      </div>
-      <button type="button" class="bl-side bl-side-prev" id="bl-side-prev" aria-label="Previous page" title="Previous page" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button type="button" class="bl-side bl-side-next" id="bl-side-next" aria-label="Next page" title="Next page" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <div class="bl-toast" id="bl-toast" role="status" hidden></div>
-      <div class="bl-overview" id="bl-overview" hidden>
-        <div class="bl-overview-bar">
-          <label class="bl-check"><input type="checkbox" id="bl-thumbs"> <span id="bl-thumbs-label">Show thumbnails</span></label>
-          <button type="button" class="bl-btn" id="bl-overview-close" aria-label="Close overview" title="Close overview"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        </div>
-        <div class="bl-grid" id="bl-grid"></div>
-      </div>
-    </main>
-
-    <nav class="bl-bottom" id="bl-bottom" aria-label="Turn pages" hidden>
-      <button type="button" class="bl-btn" id="bl-prev" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <label class="bl-pageno"><span class="bl-sr">Page</span><input type="number" id="bl-page" min="1" inputmode="numeric"><span id="bl-total"></span></label>
-      <input type="range" id="bl-range" min="1" step="1" aria-label="Slide to page">
-      <button type="button" class="bl-btn" id="bl-next" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </nav>
-    <p class="bl-sr" id="bl-live" aria-live="polite"></p>
-  </div>
-  <script id="openaec-analytics-loader" src="/shared/analytics.js?v=20261026" defer></script>
-  <script src="/shared/boeken-lezer.js?v=20261221"></script>
+<body>
+  <p>This page has moved: <a href="/en/academy/bibliotheek/lezen/">Read books — reader | OpenAEC Library</a></p>
 </body>
 </html>
