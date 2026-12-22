@@ -18,6 +18,9 @@ export const BODY_LENGTH = 1000;
 // The floors name their materials in general; the library has them as these.
 const NAMES = { concrete: 'beton-prefab', insulation: 'isolatie-eps' };
 
+/** Whether a component stands up: its section is a plan, drawn out upwards. */
+export const stands = (family) => family.identity.category === 'walls' || family.classification.some((c) => c.code === 'IfcWall');
+
 /** Where lugs lie along a floor: one at each end, and more between them at most `pitch` apart. */
 export function lugPlaces({ length: lug, pitch }, length) {
   if (length <= lug) return [[0, length]];
@@ -32,7 +35,7 @@ export function lugPlaces({ length: lug, pitch }, length) {
 export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGTH) {
   const known = (name) => NAMES[name] ?? name;
   if (solids.length) return solids;
-  const up = family.identity.category === 'walls';
+  const up = stands(family);
   const balls = profiles.filter((p) => p.ball).map((p) => p.ball);
   if (balls.length) {
     // The element as it comes to the site: the plate with the balls on it, without the concrete cast later.
@@ -52,9 +55,15 @@ export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGT
     return [...places.map((place, i) => piece(`lug-${i + 1}`, known(p.material), place)),
       ...places.slice(1).map(([to], i) => [places[i][1], to]).filter(([from, to]) => to - from > 1e-6).map((gap, i) => piece(`fill-${i + 1}`, known('insulation'), gap))];
   });
-  return [...lugs, ...profiles.filter((p) => !p.open && !p.lug).map((p) => ({
+  // Boards that lie across follow each other along the length.
+  const across = profiles.filter((p) => p.across).flatMap((p) => {
+    const count = Math.max(1, Math.round(length / p.across));
+    const width = length / count;
+    return Array.from({ length: count }, (_, i) => ({ kind: 'extrusion', id: `${p.id}-${i + 1}`, material: p.material, outline: p.loops[0], length: width, x0: i * width, shade: i % 2, ...(up ? { axis: 'z' } : {}) }));
+  });
+  return [...lugs, ...across, ...profiles.filter((p) => !p.open && !p.lug && !p.across).map((p) => ({
     kind: 'extrusion', id: `${p.id}-body`, material: known(p.material ?? values?.material ?? family.identity.material ?? 'generiek'),
-    outline: p.loops[0], ...(p.loops.length > 1 ? { holes: p.loops.slice(1) } : {}), length, x0: 0, ...(up ? { axis: 'z' } : {}),
+    outline: p.loops[0], ...(p.loops.length > 1 ? { holes: p.loops.slice(1) } : {}), length, x0: 0, ...(p.shade ? { shade: p.shade } : {}), ...(up ? { axis: 'z' } : {}),
   }))];
 }
 

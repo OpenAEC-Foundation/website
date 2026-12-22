@@ -4,7 +4,7 @@ import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
 import { photographer, viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
-import { BODY_LENGTH, bodyOf } from './core/views.js';
+import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
 import { composerOf } from './composer.js';
 import { sectionStyle } from './core/hatch.js';
 import { quantitiesOf } from './core/quantities.js';
@@ -14,7 +14,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
 const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
@@ -91,7 +91,7 @@ const shortBars = (solids) => solids.map((s) => {
 function shortBody(family, type) {
   const result = resolve(family, type.path);
   const drawnOut = !result.solids.length;
-  const member = ['beams', 'columns'].includes(family.identity.category) && family.parameters.some((p) => p.name === 'L' && p.role === 'instance');
+  const member = ['beams', 'columns', 'timber'].includes(family.identity.category) && family.parameters.some((p) => p.name === 'L' && p.role === 'instance');
   if (!drawnOut && !member) return shortBars(result.solids);
   const loops = [...result.profiles.flatMap((p) => p.loops), ...result.solids.flatMap((s) => (s.outline ? [s.outline] : []))];
   if (!loops.length) return shortBars(bodyOf(result, family));
@@ -125,6 +125,7 @@ async function home(list) {
       kind('profiles', 'Profielen', 'Staalprofielen, hoedliggers, kokers, buizen en doorsneden van hout en beton.'),
       kind('beams', 'Liggers', 'Stalen liggers per reeks, en de gelaste hoedligger met platen en lassen.'),
       kind('columns', 'Kolommen', 'Stalen kolommen uit H-profielen, kokers en buizen.'),
+      kind('timber', 'Hout', 'Vuren balken, gelamineerde liggers met hun lamellen, en CLT met gekruiste planken.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('walls', 'Wanden', 'Wanden van één laag, met dikte en materiaal per type.'),
@@ -300,8 +301,8 @@ async function component(list, id, typeId, current) {
   const area = item.category === 'profiles';
   const steel = family.identity.material === 'steel';
   // What is only a section is drawn out here as long as the reader wants.
-  const upright = item.category === 'walls';
-  let reach = BODY_LENGTH;
+  const upright = stands(family);
+  let reach = ['floors', 'walls', 'timber'].includes(item.category) ? BODY_LENGTH : 500;
   let waiting;
   // Every ball is a part of its own, so a floor with balls stays shorter.
   const longest = first.profiles.some((p) => p.ball) ? 4000 : LONGEST;
@@ -319,18 +320,44 @@ async function component(list, id, typeId, current) {
     return material?.colour ? `rgb(${material.colour.map((c) => Math.round(c * 255)).join(',')})` : undefined;
   };
 
+  // The section box: what stays of the model along each direction, in percent.
+  const standing = upright || ['columns', 'windows'].includes(item.category);
+  const sides = standing ? ['Breedte', 'Diepte', 'Hoogte'] : ['Lengte', 'Breedte', 'Hoogte'];
+  const cutBy = item.category === 'connections' ? [1, 0, 50] : standing ? [2, 1, 60] : [0, 1, 60];
+  const box = sides.map(() => [0, 100]);
+  const cutOpen = (on) => space?.section(on ? box.map((side) => side.map((v) => v / 100)) : null);
+  const sliders = sides.map((label, axis) => [0, 1].map((end) => el('input', {
+    type: 'range', min: '0', max: '100', step: '1', value: String(box[axis][end]), 'aria-label': `${tr(label)}, ${tr(end ? 'tot' : 'vanaf')}`,
+    oninput: (event) => {
+      const value = Number(event.target.value);
+      box[axis][end] = end ? Math.max(value, box[axis][0] + 1) : Math.min(value, box[axis][1] - 1);
+      event.target.value = String(box[axis][end]);
+      cutOpen(true);
+    },
+  })));
+  const slices = el('div', { class: 'slices', hidden: true }, ...sliders.flatMap((pair, axis) => [el('span', {}, sides[axis]), ...pair]));
+  const knife = el('button', { type: 'button', class: 'knife', 'aria-pressed': 'false', onclick: () => {
+    slices.hidden = !slices.hidden;
+    knife.setAttribute('aria-pressed', String(!slices.hidden));
+    canvas.classList.toggle('cut-open', !slices.hidden);
+    // Opened, it cuts at once, so that the inside shows.
+    box.forEach((side, axis) => side.forEach((_, end) => { side[end] = axis === cutBy[0] && end === cutBy[1] ? cutBy[2] : end * 100; }));
+    sliders.forEach((pair, axis) => pair.forEach((input, end) => { input.value = String(box[axis][end]); }));
+    cutOpen(!slices.hidden);
+  } }, 'Doorsnijden');
   const canvas = el('canvas', { tabindex: '0', role: 'img', 'aria-label': `3D-model van ${name} ${type.name}. Draai met de pijltjestoetsen, zoom met plus en min.` });
   const model = el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien, scrol om te zoomen'), long,
+    slices, knife,
     el('div', { class: 'zoom' },
       el('button', { type: 'button', 'aria-label': 'Inzoomen', onclick: () => space?.zoomBy(1.4) }, '+'),
       el('button', { type: 'button', 'aria-label': 'Uitzoomen', onclick: () => space?.zoomBy(1 / 1.4) }, '−'),
       el('button', { type: 'button', 'aria-label': 'Hele model tonen', onclick: () => space?.reset() }, 'Alles')));
   // Beside the model one drawing: the section that belongs to its kind, or a view of the model.
-  const SECTION = { walls: 'Plattegrond', windows: 'Aanzicht', connections: 'Detail' };
+  const SECTION = { windows: 'Aanzicht', connections: 'Detail' };
   let view = 'section';
   let shownNow = null;
   const paper = el('div', { class: 'paper' });
-  const views = choice('Tekening', [['section', SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']], view, (value) => { view = value; draw(); });
+  const views = choice('Tekening', [['section', upright ? 'Plattegrond' : SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']], view, (value) => { view = value; draw(); });
   const sheet = el('div', { class: 'view sheet' }, views, paper);
   const message = el('p', { class: 'message', role: 'status' });
   const computed = el('dl');

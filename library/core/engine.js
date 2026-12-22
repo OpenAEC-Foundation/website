@@ -27,6 +27,9 @@ const member = (axis) => ({
   },
 });
 
+/** A rectangle b wide round y = middle, from z = z0 over t. */
+const rectangleAt = (b, z0, t, middle = 0) => [[middle - b / 2, z0, 0], [middle + b / 2, z0, 0], [middle + b / 2, z0 + t, 0], [middle - b / 2, z0 + t, 0]];
+
 const part = (ifc) => ({ part: { ifc } });
 
 /** Fixed node types. A changed meaning gets a new version next to the old one. */
@@ -63,6 +66,37 @@ export const NODE_TYPES = {
           // Hollow balls cast into the floor: each is a circle in the section, and a row along the floor.
           ...(type.shape.balls?.centres ?? []).map(([y, z]) => ({ layer: 'elevation', open: true, ball: { y, z, d: type.shape.balls.d, step: type.shape.balls.step }, loops: [Array.from({ length: 49 }, (_, i) => [y + (type.shape.balls.d / 2) * Math.cos((i * Math.PI) / 24), z + (type.shape.balls.d / 2) * Math.sin((i * Math.PI) / 24), 0])] })),
         ],
+      };
+    },
+  },
+  // Glued laminated timber: `count` lamellas on top of each other, along x.
+  'lamellas@1': {
+    inputs: { b: 'number', h: 'number', count: 'number', length: 'number', material: 'text' },
+    run: ({ b, h, count, length, material }, id) => {
+      if (!Number.isInteger(count) || count < 2 || !(length > 0)) throw new Error(`Node "${id}": needs a length and two or more whole lamellas`);
+      const t = h / count;
+      return { solids: Array.from({ length: count }, (_, i) => ({ kind: 'extrusion', id: `${id}-${i + 1}`, material, x0: 0, length, shade: i % 2, outline: rectangleAt(b, i * t - h / 2, t) })) };
+    },
+  },
+  // Cross-laminated timber: the layers of the type from face to face. Layers
+  // that run along show their boards in the section; a layer across is one
+  // region there, and its boards, `board` wide, follow each other along the length.
+  'crossLayers@1': {
+    inputs: { b: 'number', board: 'number', material: 'text' },
+    run: ({ b, board, material }, id, type) => {
+      const layers = type.shape?.layers;
+      if (!layers?.length || !(board > 0) || !(b > 0)) throw new Error(`Node "${id}": needs layers, a width and a board width`);
+      const count = Math.max(1, Math.round(b / board));
+      let at = -layers.reduce((sum, l) => sum + l.thickness, 0) / 2;
+      return {
+        profiles: layers.flatMap(({ thickness, along, hatch }) => {
+          const base = { layer: 'section', material, hatch };
+          const from = at;
+          at += thickness;
+          if (!along) return [{ ...base, across: board, loops: [rectangleAt(b, from, thickness)] }];
+          const w = b / count;
+          return Array.from({ length: count }, (_, i) => ({ ...base, shade: i % 2, loops: [rectangleAt(w, from, thickness, (i + 0.5) * w - b / 2)] }));
+        }),
       };
     },
   },
