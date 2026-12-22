@@ -1335,7 +1335,7 @@ function contentPage(page, lang) {
     inLanguage: lang,
     url: canonical,
     isPartOf: { '@type': 'CollectionPage', name: `OpenAEC ${kbName}`, url: ORIGIN + kbIndex },
-    datePublished: '2026-08-03',
+    datePublished: c.sources.length ? '2026-08-03' : c.updated,
     dateModified: c.updated,
     author: authors.map(a => ({ '@type': 'Person', name: a.name, url: ORIGIN + authorUrl(a.id, lang) })),
     publisher: { '@type': 'Organization', name: 'OpenAEC Foundation', url: ORIGIN + '/' },

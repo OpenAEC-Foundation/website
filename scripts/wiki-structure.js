@@ -20,6 +20,10 @@ const { readContent } = require('./wiki-content');
 
 // De tien onderwerpen, op volgorde. thumb = bestand in shared/assets/wiki/thumbs/.
 const SUBJECTS = [
+  { id: 'sectoren', thumb: 'overzicht.svg', sectors: true,
+    nl: 'Soorten bouw per sector', en: 'Construction by sector',
+    dnl: 'Aandachtspunten per soort bouw, van restauratie tot waterschappen.',
+    den: 'Points of attention for each type of construction, from restoration to water authorities.' },
   { id: 'uitgangspunten', thumb: 'uitgangspunten.svg',
     nl: 'Constructie: uitgangspunten en normen', en: 'Structure: basis of design and standards',
     dnl: 'Gevolgklasse, levensduur, materialen en het normenstelsel.',
@@ -69,8 +73,40 @@ const LESSTOF = { id: 'lesstof', thumb: 'opleiding.svg', temporary: true,
 
 const OVERIG = { id: 'overig', thumb: 'overig.svg', temporary: true, nl: 'Overig', en: 'Other', dnl: '', den: '' };
 
+// Tegels op de wiki-startpagina (scripts/build-wiki-index.js). De tekeningen staan
+// in shared/assets/wiki/tegels/ (360 x 180). TILES: korte titel en beeld per
+// onderwerp, plus de artikelen die op de tegel staan (de eerste drie die bestaan).
+// SECTOR_TILES: de sectoren, in de volgorde van de tegels.
+const TILES = {
+  uitgangspunten: { img: 'uitgangspunten.svg', nl: 'Uitgangspunten en normen', en: 'Basis of design and standards', top: ['gevolgklasse-en-betrouwbaarheid', 'normen', 'dnr-2025'] },
+  belastingen: { img: 'belastingen.svg', nl: 'Belastingen', en: 'Loads', top: ['windbelasting', 'sneeuwbelasting', 'veranderlijke-belastingen'] },
+  ontwerp: { img: 'ontwerp.svg', nl: 'Constructief ontwerp', en: 'Structural design', top: ['stabiliteit', 'verticale-belastingafdracht', 'brandwerendheid'] },
+  geotechniek: { img: 'geotechniek.svg', nl: 'Geotechniek en funderen', en: 'Geotechnics and foundations', top: ['sonderingen-en-grondonderzoek'] },
+  tekenen: { img: 'tekenen.svg', nl: 'Tekenen', en: 'Drawing', top: ['tekeningstandaard', 'checklists-per-tekening', 'tekeningen-controleren'] },
+  bouwkunde: { img: 'bouwkunde.svg', nl: 'Bouwkunde en details', en: 'Building technology and details', top: ['bouwkundig-detailleren', 'veelgemaakte-teken-en-rekenfouten'] },
+  regelgeving: { img: 'vergunningen.svg', nl: 'Vergunningen en bestaande bouw', en: 'Permits and existing buildings', top: ['vergunningen-omgevingswet', 'bestaande-bouw'] },
+  bouwstijlen: { img: 'bouwstijlen.svg', nl: 'Bouwstijlen in Nederland', en: 'Architectural styles in the Netherlands', top: ['1230-1560-gotiek', 'art-nouveau', 'dordtse-gevels'] },
+  architectuurtheorie: { img: 'architectuurtheorie.svg', nl: 'Architectuurtheorie', en: 'Architectural theory', top: ['architectuurtheorie-van-vitruvius', 'verhoudingen-deel-i-introductie'] },
+  bim: { img: 'bim.svg', nl: 'BIM en GIS', en: 'BIM and GIS', top: ['inb-template', 'gis'] },
+};
+const SECTOR_TILES = [
+  { slug: 'seriematige-woningbouw', img: 'sector-seriematig.svg', nl: 'Seriematige woningbouw', en: 'Serial housing', dnl: 'Herhaling, woningscheidende wanden en maatvoering.', den: 'Repetition, party walls and dimensions.' },
+  { slug: 'villabouw', img: 'sector-villa.svg', nl: 'Villabouw', en: 'Villas', dnl: 'Veel glas, overstekken en slanke details.', den: 'Large glazing, cantilevers and slender details.' },
+  { slug: 'utiliteitsbouw', img: 'sector-utiliteit.svg', nl: 'Utiliteitsbouw', en: 'Non-residential buildings', dnl: 'Veel mensen, brandveiligheid en installaties.', den: 'Many people, fire safety and services.' },
+  { slug: 'lichte-industrie', img: 'sector-industrie.svg', nl: 'Lichte industrie', en: 'Light industry', dnl: 'Vloeren, kraanbanen en water op het dak.', den: 'Floors, crane runways and water on the roof.' },
+  { slug: 'agrarische-bouw', img: 'sector-agrarisch.svg', nl: 'Agrarische bouw', en: 'Agricultural buildings', dnl: 'Stalklimaat, mestkelders en grote overspanningen.', den: 'Barn climate, manure basements and long spans.' },
+  { slug: 'restauratie', img: 'sector-restauratie.svg', nl: 'Restauratie', en: 'Restoration', dnl: 'Monumenten, houtrot, vocht en behoud.', den: 'Monuments, timber decay, moisture and conservation.' },
+  { slug: 'transformatie', img: 'sector-transformatie.svg', nl: 'Transformatie en optoppen', en: 'Conversion and adding storeys', dnl: 'Nieuwe functie of extra lagen op een oud gebouw.', den: 'A new function or extra storeys on an old building.' },
+  { slug: 'waterschappen', img: 'sector-water.svg', nl: 'Waterschappen', en: 'Water authorities', dnl: 'Dijken, gemalen, grondwater en opdrijven.', den: 'Dikes, pumping stations, groundwater and uplift.' },
+  { slug: 'infra-en-kunstwerken', img: 'sector-infra.svg', nl: 'Infra en kunstwerken', en: 'Infrastructure', dnl: 'Bruggen, verkeer, vermoeiing en fasering.', den: 'Bridges, traffic, fatigue and phasing.' },
+];
+
 // Groepen binnen een onderwerp, op volgorde. Sleutel = "<onderwerp>/<groep>".
 const GROUPS = {
+  'sectoren/overzicht': { nl: 'Overzicht', en: 'Overview' },
+  'sectoren/nieuwbouw': { nl: 'Nieuwe gebouwen', en: 'New buildings' },
+  'sectoren/bestaand': { nl: 'Bestaande gebouwen', en: 'Existing buildings' },
+  'sectoren/water-en-infra': { nl: 'Water en infra', en: 'Water and infrastructure' },
   'uitgangspunten/uitgangspunten': { nl: 'Uitgangspunten', en: 'Basis of design' },
   'uitgangspunten/normen': { nl: 'Normen', en: 'Standards' },
   'uitgangspunten/contract': { nl: 'Contract', en: 'Contract' },
@@ -115,6 +151,11 @@ function place(key, slugs) {
   }
 }
 
+// 0. Soorten bouw per sector (content/wiki/)
+place('sectoren/overzicht', ['sectoren']);
+place('sectoren/nieuwbouw', ['seriematige-woningbouw', 'villabouw', 'utiliteitsbouw', 'lichte-industrie', 'agrarische-bouw']);
+place('sectoren/bestaand', ['restauratie', 'transformatie']);
+place('sectoren/water-en-infra', ['waterschappen', 'infra-en-kunstwerken']);
 // 1. Constructie: uitgangspunten en normen
 place('uitgangspunten/uitgangspunten', ['gevolgklasse-en-betrouwbaarheid', 'ontwerplevensduur', 'materialen-in-de-constructie']);
 place('uitgangspunten/normen', ['historische-normen', 'normen']);
@@ -189,4 +230,4 @@ function placeOf(slug) {
   return { subject: key.split('/')[0], key, nl: g.nl, en: g.en, order: GROUP_ORDER.indexOf(key), known: !!PLACE[slug] };
 }
 
-module.exports = { SUBJECTS, LESSTOF, OVERIG, ALL_SUBJECTS, SUBJECT, GROUPS, PLACE, GROUP_ORDER, SLUG_ORDER, placeOf };
+module.exports = { TILES, SECTOR_TILES, SUBJECTS, LESSTOF, OVERIG, ALL_SUBJECTS, SUBJECT, GROUPS, PLACE, GROUP_ORDER, SLUG_ORDER, placeOf };
