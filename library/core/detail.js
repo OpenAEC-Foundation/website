@@ -4,6 +4,7 @@
 import { resolve } from './engine.js';
 import { flatten } from './geometry.js';
 import { inside, solve } from './heat.js';
+import { isEdge } from './sheet.js';
 
 const FULL = 'openaec::detail';
 export const familyPath = (typePath) => typePath.split('/types/')[0];
@@ -191,6 +192,8 @@ export function checkDetail(detail, families, properties) {
   if (!detail.components.length) say('has no components');
   for (const language of ['nl', 'en']) if (!textOf(detail.names, language)) say(`name in ${language} is missing`);
   if (!detail.provenance?.source || !detail.provenance?.rights) say('source or rights are missing');
+  if (!detail.number) say('has no sheet number');
+  for (const edge of detail.breaks ?? []) if (!isEdge(edge)) say(`${edge} is not an edge`);
   for (const c of detail.components) {
     const family = families.get(familyPath(c.type ?? ''));
     if (!family?.types.some((t) => t.path === c.type)) say(`${c.id}: ${c.type} is not a type in the library`);
@@ -203,4 +206,30 @@ export function checkDetail(detail, families, properties) {
     for (const b of detail.buildUps ?? []) if (!buildUp(detail, parts, b.id).length) say(`${b.id}: goes through nothing`);
   } catch (error) { say(error.message); }
   return problems;
+}
+
+/** What a note says about a component: the name of its type, and how many lie face to face. */
+export const noteText = (name, count) => `${count > 1 ? `${count}× ` : ''}${name}`;
+
+/** How far the layers step back in the opened model, so that each one shows. */
+const STEP = { structure: 0, ground: 0, frame: 0, glass: 0, membrane: 90, timber: 90, insulation: 180, board: 300, finish: 420, cladding: 420 };
+export const DEPTH = 1000;
+const areaOf = (loop) => loop.reduce((sum, [x1, y1], i) => { const [x2, y2] = loop[(i + 1) % loop.length]; return sum + (x1 * y2 - x2 * y1) / 2; }, 0);
+
+/**
+ * The detail as a model: every section drawn out over its depth. An upright
+ * section lies in the y-z plane and faces +x; a horizontal one stands along z.
+ * `opened` lets the layers step back. An anchor is a piece of its own width.
+ */
+export function solidsOf(detail, parts, { opened = true } = {}) {
+  const standing = detail.subject === 'opening';
+  return parts.flatMap((part) => part.profiles.filter((p) => !p.open).flatMap((p) => {
+    const { group } = part.component;
+    const anchor = group === 'connector';
+    const [from, to] = anchor ? [DEPTH - 330, DEPTH - 240] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
+    const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
+    const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
+    const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);
+    return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: from, length: to - from, outline: turned(big, 1), holes: loops.filter((l) => l !== big).map((l) => turned(l, -1)), ...(standing ? { axis: 'z' } : {}) }];
+  }));
 }

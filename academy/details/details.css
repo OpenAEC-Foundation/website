@@ -1,9 +1,10 @@
-.dt-wrap { max-width: 1200px; margin: 0 auto; color: var(--text-on-light); }
+.container:has(> .dt-wrap) { max-width: 1640px; }
+.dt-wrap { max-width: 1600px; margin: 0 auto; color: var(--text-on-light); }
 .dt-wrap a { color: #B45309; font-weight: 600; }
 .dt-wrap h2, .dt-wrap h3, .dt-wrap h4 { color: var(--deep-forge); }
 .dt-count, .dt-intro { line-height: 1.65; margin: 0 0 var(--sp-4); }
 .dt-small { font-size: 0.9rem; line-height: 1.55; }
-.dt-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
+.dt-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--sp-5); }
 .dt-tiles li { display: flex; }
 .dt-wrap .dt-tile { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: var(--sp-4); background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: var(--radius-md); color: var(--text-on-light); font-weight: 400; text-decoration: none; line-height: 1.5; }
 .dt-tile:hover { border-color: var(--amber); }
@@ -16,17 +17,45 @@
 .dt-wrap .dt-views a { padding: 9px 14px 7px; color: var(--text-on-light); font-weight: 500; text-decoration: none; border-bottom: 3px solid transparent; }
 .dt-wrap .dt-views a:hover { color: #B45309; }
 .dt-wrap .dt-views a[aria-current] { border-bottom-color: var(--amber); font-weight: 700; color: var(--deep-forge); }
-.dt-bench { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: var(--sp-6); align-items: start; }
-.dt-sheet { background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: var(--radius-md); padding: var(--sp-3); position: sticky; top: 84px; }
-.dt-sheet svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 170px); }
+.dt-bench { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-6); align-items: start; }
+.dt-sheet { background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: 2px; position: sticky; top: 84px; }
+.dt-sheet svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 110px); }
 .dt-area { stroke: #2A2A32; stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .dt-thumb .dt-area { stroke-width: 0.6; }
-.dt-hatch { stroke: #2A2A32; stroke-width: 0.45; vector-effect: non-scaling-stroke; fill: none; opacity: 0.8; pointer-events: none; }
+.dt-hatching { stroke: #2A2A32; stroke-width: 0.45; vector-effect: non-scaling-stroke; fill: none; opacity: 0.8; pointer-events: none; }
 .dt-faint .dt-area { stroke: #B9B5AD; stroke-width: 0.7; }
 .dt-plain .dt-faint .dt-area { stroke: #D9D6D0; }
 .dt-isotherm { fill: none; stroke: #2A2A32; stroke-width: 0.7; vector-effect: non-scaling-stroke; opacity: 0.55; }
 .dt-temperature .dt-part:not(.dt-faint) .dt-area { stroke-width: 0.8; stroke-opacity: 0.55; }
-.dt-edge { fill: none; stroke: rgba(42,42,50,0.35); stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-dasharray: 6 4; }
+.dt-beyond { fill: #fff; }
+.dt-break { fill: none; stroke: #2A2A32; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dt-border { fill: none; stroke: #2A2A32; stroke-width: 1.8; vector-effect: non-scaling-stroke; pointer-events: none; }
+.dt-block { fill: none; stroke: #2A2A32; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.dt-drawing text { font-family: var(--font-body); fill: #2A2A32; }
+.dt-drawing .dt-caption { fill: #5C5C66; }
+.dt-note { cursor: pointer; outline: none; }
+.dt-leader { fill: none; stroke: #2A2A32; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.dt-leader-hit { fill: none; stroke: transparent; stroke-width: 9; vector-effect: non-scaling-stroke; }
+.dt-dot { fill: #2A2A32; }
+.dt-drawing .dt-note:hover text, .dt-drawing .dt-note.dt-on text, .dt-drawing .dt-note:focus-visible text { fill: #B45309; text-decoration: underline; }
+.dt-note:hover .dt-leader, .dt-note.dt-on .dt-leader { stroke: #B45309; stroke-width: 1.6; }
+.dt-note:hover .dt-dot, .dt-note.dt-on .dt-dot { fill: #B45309; }
+.dt-bare .dt-notes { display: none; }
+.dt-sheet .dt-over .dt-area { stroke: #B45309; stroke-width: 2; }
+.dt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.dt-bar button { font: inherit; font-size: 0.95rem; padding: 7px 13px; color: var(--deep-forge); background: #fff; border: 1px solid rgba(42,42,50,0.28); border-radius: var(--radius-sm); cursor: pointer; }
+.dt-bar button:hover { border-color: var(--amber); }
+.dt-bar button[aria-pressed="true"] { background: var(--deep-forge); border-color: var(--deep-forge); color: #fff; }
+.dt-modes { display: flex; margin-right: var(--sp-3); }
+.dt-modes button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.dt-modes button:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-left: -1px; }
+.dt-bar[data-mode="flat"] [data-only="space"], .dt-bar[data-mode="space"] [data-only="flat"] { display: none; }
+.dt-space { display: block; width: 100%; height: min(72vh, 760px); touch-action: none; cursor: grab; }
+.dt-hint { padding: 0 var(--sp-3); }
+.dt-paper[hidden] { display: none; }
+.dt-sheet:fullscreen { display: flex; flex-direction: column; justify-content: center; border: 0; }
+.dt-sheet:fullscreen svg { max-height: 100vh; }
+.dt-sheet:fullscreen .dt-space { height: 94vh; }
 .dt-sheet .dt-part { cursor: pointer; }
 .dt-sheet .dt-part:hover .dt-area { stroke: #B45309; stroke-width: 2; }
 .dt-sheet .dt-on .dt-area { stroke: #B45309; stroke-width: 3; stroke-opacity: 1 !important; }
@@ -50,8 +79,24 @@
 .dt-card > ul.dt-small { margin: 0; padding-left: 1.1em; }
 .dt-foot { margin-top: var(--sp-8); }
 .dt-wrap a:focus-visible, .dt-wrap button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+@media (max-width: 1100px) { .dt-bench { grid-template-columns: minmax(0, 1fr); } .dt-sheet { position: static; } }
 @media (max-width: 768px) {
   .dt-tiles, .dt-bench { grid-template-columns: minmax(0, 1fr); }
   .dt-sheet { position: static; }
-  .dt-sheet svg { max-height: 70vh; }
+  .dt-paper { overflow-x: auto; }
+  .dt-sheet svg { width: 900px; max-width: none; max-height: none; }
+  .dt-space { height: 60vh; }
+}
+/* Afdrukken: alleen het blad, op A3 liggend. */
+@media print {
+  @page { size: A3 landscape; margin: 5mm; }
+  body:has(.dt-paper) > :not(main), body:has(.dt-paper) main > :not(.section), .dt-wrap > :not(.dt-bench), .dt-side { display: none !important; }
+  body:has(.dt-paper) :is(main, .section, .container, .dt-wrap, .dt-bench) { display: block; margin: 0; padding: 0; max-width: none; background: none; }
+  .dt-sheet { position: static; border: 0; }
+  html, body { height: auto; min-height: 0; margin: 0; padding: 0; }
+  main#main { min-height: 0; padding: 0; margin: 0; }
+  .dt-paper { overflow: hidden; break-inside: avoid; height: 284mm; }
+  /* Frame of 390 x 277 mm plus 3 mm around it: the scale in the title block holds on paper. */
+  .dt-sheet svg { width: 396mm; height: 283mm; max-width: none; max-height: none; }
+  .dt-drawing { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

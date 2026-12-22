@@ -2,8 +2,10 @@
 // onderdelen van de bibliotheek (/library/); vorm, materiaal en maten komen
 // daar bij het openen vandaan. Tekst komt alleen als tekst op de pagina.
 import { readFamily } from '/library/core/engine.js';
-import { buildUp, compose, familyPath, fireOf, readDetail } from '/library/core/detail.js';
+import { buildUp, compose, fireOf, noteText, readDetail, solidsOf } from '/library/core/detail.js';
 import { flatten } from '/library/core/geometry.js';
+import { breakLines, frameOf, notesOf, wordsOf } from '/library/core/sheet.js';
+import { viewer } from '/library/viewer.js';
 import { familiesFor, linesOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -162,14 +164,13 @@ function heatLayer({ field }, [x0, y0, x1, y1], range) {
   return [svg('image', { href: canvas.toDataURL(), x: x0, y: -y1, width: x1 - x0, height: y1 - y0, preserveAspectRatio: 'none' }), svg('path', { class: 'dt-isotherm', d })];
 }
 
-/** De tekening van een detail in één aanzicht. */
-function drawing({ detail, parts }, view, { materials, properties, hatches }, { label, warm, pick, small = false } = {}) {
+const fireColour = (material, properties) => FIRE.find((f) => f.test(properties.get(material)?.reactionToFire)).colour;
+
+/** De onderdelen van een detail in één aanzicht, binnen het kader van het detail. */
+function partsLayer({ detail, parts }, view, { materials, properties, hatches }, { warm, pick, small = false }) {
   const [x0, y0, x1, y1] = detail.frame;
-  const edge = small ? 0 : Math.max(x1 - x0, y1 - y0) * 0.01;
-  const root = svg('svg', { viewBox: [x0 - edge, -y1 - edge, x1 - x0 + 2 * edge, y1 - y0 + 2 * edge].join(' '), class: `dt-drawing dt-${view.paint}`, ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }) });
   serial += 1;
   const frame = `dt-frame-${serial}`;
-  root.append(svg('defs', {}, svg('clipPath', { id: frame }, svg('rect', { x: x0, y: -y1, width: x1 - x0, height: y1 - y0 }))));
   const area = svg('g', { 'clip-path': `url(#${frame})` });
   if (warm) area.append(...heatLayer(warm, detail.frame, [detail.heat.outside, detail.heat.inside]));
   for (const part of parts) {
@@ -183,27 +184,114 @@ function drawing({ detail, parts }, view, { materials, properties, hatches }, { 
       const style = sectionStyle(part.family, { material: p.material }, materials, hatches);
       let fill = tint(material?.colour ?? [0.8, 0.8, 0.8], 0.6);
       if (view.paint === 'temperature') fill = warm && full ? 'transparent' : '#F4F3F0';
-      else if (view.paint === 'fire') fill = FIRE.find((f) => f.test(properties.get(p.material)?.reactionToFire)).colour;
+      else if (view.paint === 'fire') fill = fireColour(p.material, properties);
       else if (view.paint === 'plain') fill = full ? '#FFFFFF' : '#D9D6D0';
       else if (style.solid) fill = '#2A2A32';
       if (!full && view.paint === 'hatch') fill = '#F4F3F0';
       g.append(svg('path', { class: 'dt-area', d, fill, 'fill-rule': 'evenodd' }));
-      if (full && view.paint === 'hatch' && style.hatch && !small) {
+      // Kopshout krijgt de arcering, langshout blijft open: zo zijn de lagen van CLT te zien.
+      if (full && view.paint === 'hatch' && style.hatch && !small && p.grain !== 'along') {
         serial += 1;
         const clip = `dt-hatch-${serial}`;
         const box = boxOf(p.loops);
-        // Kopshout krijgt de arcering, langshout blijft open: zo zijn de lagen van CLT te zien.
-        if (p.grain === 'along') continue;
         g.append(svg('clipPath', { id: clip }, svg('path', { d, 'clip-rule': 'evenodd' })),
-          svg('path', { class: 'dt-hatch', 'clip-path': `url(#${clip})`, d: linesOver(familiesFor(style.hatch, box, detail.scale), box).map(([[a, b], [c, e]]) => `M${a.toFixed(1)},${(-b).toFixed(1)}L${c.toFixed(1)},${(-e).toFixed(1)}`).join('') }));
+          svg('path', { class: 'dt-hatching', 'clip-path': `url(#${clip})`, d: linesOver(familiesFor(style.hatch, box, detail.scale), box).map(([[a, b], [c, e]]) => `M${a.toFixed(1)},${(-b).toFixed(1)}L${c.toFixed(1)},${(-e).toFixed(1)}`).join('') }));
       }
     }
     if (pick) g.addEventListener('click', () => pick(id));
     area.append(g);
   }
-  root.append(area);
-  if (!small) root.append(svg('rect', { class: 'dt-edge', x: x0, y: -y1, width: x1 - x0, height: y1 - y0 }));
+  return [svg('defs', {}, svg('clipPath', { id: frame }, svg('rect', { x: x0, y: -y1, width: x1 - x0, height: y1 - y0 }))), area];
+}
+
+/** Klein plaatje voor de tegels. */
+function thumb(d, view, base) {
+  const [x0, y0, x1, y1] = d.detail.frame;
+  return svg('svg', { viewBox: `${x0} ${-y1} ${x1 - x0} ${y1 - y0}`, class: `dt-drawing dt-${view.paint}`, 'aria-hidden': 'true' }, ...partsLayer(d, view, base, { small: true }));
+}
+
+const points = (list) => list.map(([x, y]) => `${x.toFixed(1)},${(-y).toFixed(1)}`).join(' ');
+/** Tekst op papier: `height` is de hoogte van een hoofdletter. */
+const lettering = ({ text, at: [x, y], height, bold, align, muted }) => svg('text', { x, y: -y, 'font-size': height / 0.727, ...(bold ? { 'font-weight': 600 } : {}), ...(align ? { 'text-anchor': align } : {}), class: muted ? 'dt-caption' : 'dt-letter' }, text);
+
+/** Tweede regel van een tekst: wat in dit aanzicht telt. */
+function extraFor(part, view, properties) {
+  const p = properties.get(part.values.material);
+  if (view.paint === 'temperature' && p) return [`λ = ${number(p.conductivity, 4)} W/(m·K)`];
+  if (view.paint === 'fire' && p?.reactionToFire) return [t(`Brandklasse ${p.reactionToFire}`, `Class ${p.reactionToFire}`)];
+  return [];
+}
+
+/** Het hele blad: detail, afbreeklijnen, teksten bij de onderdelen, kader en titelblok. */
+function sheetOf(d, view, base, { label, warm, pick, over }) {
+  const { detail, parts } = d;
+  const s = detail.scale;
+  const paper = frameOf(detail, wordsOf(detail, named(view.names), lang));
+  const [fx0, fy0, fx1, fy1] = paper.frame;
+  const margin = 3 * s;
+  const root = svg('svg', { viewBox: [fx0 - margin, -fy1 - margin, fx1 - fx0 + 2 * margin, fy1 - fy0 + 2 * margin].join(' '), class: `dt-drawing dt-${view.paint}`, role: 'group', 'aria-label': label });
+  root.append(...partsLayer(d, view, base, { warm, pick }));
+  const breaks = breakLines(detail, parts.filter((p) => view.full.includes(p.component.group) || view.faint.includes(p.component.group)));
+  for (const b of breaks) root.append(svg('polygon', { class: 'dt-beyond', points: points(b.beyond) }));
+  for (const b of breaks) root.append(svg('polyline', { class: 'dt-break', points: points(b.points) }));
+  const notes = svg('g', { class: 'dt-notes' });
+  for (const n of notesOf(detail, parts, (p) => view.full.includes(p.component.group), (part, count) => [noteText(d.nameOf(part.component.type), count), ...extraFor(part, view, base.properties)])) {
+    const g = svg('g', { class: 'dt-note', 'data-note': n.type, role: 'button', tabindex: '0' });
+    const end = n.leader[2];
+    g.append(svg('polyline', { class: 'dt-leader-hit', points: points(n.leader) }), svg('polyline', { class: 'dt-leader', points: points(n.leader) }), svg('circle', { class: 'dt-dot', cx: end[0], cy: -end[1], r: 0.8 * s }));
+    n.lines.forEach((line, i) => g.append(lettering({ text: line, at: [n.at[0], n.at[1] + ((n.lines.length - 1) / 2 - i) * n.line - n.height / 2], height: n.height, align: n.side === 'left' ? 'end' : null })));
+    g.addEventListener('click', () => pick(n.component));
+    g.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(n.component); } });
+    for (const [name, value] of [['pointerenter', n.type], ['pointerleave', null]]) g.addEventListener(name, () => over(value));
+    notes.append(g);
+  }
+  root.append(notes);
+  root.append(svg('rect', { class: 'dt-border', x: fx0, y: -fy1, width: fx1 - fx0, height: fy1 - fy0 }));
+  for (const line of paper.lines) root.append(svg('polyline', { class: 'dt-block', points: points(line) }));
+  const [lx0, ly0, lx1, ly1] = paper.logo;
+  root.append(svg('image', { href: '/shared/assets/logo/openaec-symbol-v2-transparent.svg', x: lx0, y: -ly1, width: lx1 - lx0, height: ly1 - ly0 }), ...paper.texts.map(lettering));
+  root.append(...legend(d, view, warm, [fx0 + 5 * s, fy0 + 6 * s], s));
   return root;
+}
+
+/** Verklaring linksonder op het blad, voor warmte en brand. */
+function legend({ detail }, view, warm, [x, y], s) {
+  const say = (text, dx, dy) => lettering({ text, at: [x + dx * s, y + dy * s], height: 2.5 * s });
+  if (view.paint === 'fire') {
+    return FIRE.flatMap((f, i) => [svg('rect', { class: 'dt-block', x, y: -(y + (16 - i * 7) * s) - 4 * s, width: 8 * s, height: 4 * s, style: `fill:${f.colour}` }), say(f.text, 11, 16.7 - i * 7)]);
+  }
+  if (view.paint !== 'temperature' || !warm) return [];
+  serial += 1;
+  const { psi } = warm;
+  return [
+    svg('defs', {}, svg('linearGradient', { id: `dt-ramp-${serial}` }, ...RAMP.map((c, i) => svg('stop', { offset: i / (RAMP.length - 1), 'stop-color': `rgb(${c.join(',')})` })))),
+    svg('rect', { class: 'dt-block', x, y: -(y + 4 * s), width: 70 * s, height: 4 * s, style: `fill:url(#dt-ramp-${serial})` }),
+    say(`${detail.heat.outside} °C`, 0, 6.5), lettering({ text: `${detail.heat.inside} °C`, at: [x + 70 * s, y + 6.5 * s], height: 2.5 * s, align: 'end' }),
+    say(detail.heat.alone ? t(`Psi van de inbouw: ${number(psi.outer, 3, 3)} W/(m·K)`, `Psi of the installation: ${number(psi.outer, 3, 3)} W/(m·K)`)
+      : [t(`Psi, binnenmaten: ${number(psi.inner, 3, 3)} W/(m·K)`, `Psi, inner sizes: ${number(psi.inner, 3, 3)} W/(m·K)`), psi.outer === null ? null : t(`buitenmaten: ${number(psi.outer, 3, 3)} W/(m·K)`, `outer sizes: ${number(psi.outer, 3, 3)} W/(m·K)`)].filter(Boolean).join('; '), 0, 14),
+  ];
+}
+
+/** Het detail als 3D-model. Kleuren volgen het aanzicht; wat het aanzicht verbergt blijft weg. */
+function model(d, view, { materials, properties }, { chosen, opened }) {
+  const looks = new Map();
+  const groupOf = new Map(d.parts.map((p) => [p.component.id, p.component.group]));
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const solids = solidsOf(d.detail, d.parts, { opened }).flatMap((solid) => {
+    const group = groupOf.get(solid.part);
+    const full = view.full.includes(group);
+    if (!full && !view.faint.includes(group)) return [];
+    const own = materials.get(solid.material);
+    const metal = Math.max(...(own?.colour ?? [1])) === 0;
+    let colour = metal ? (/staal|metaal/.test(solid.material) ? [0.55, 0.57, 0.62] : [0.3, 0.3, 0.33]) : own?.colour ?? [0.78, 0.77, 0.75];
+    if (view.paint === 'fire') colour = rgb(fireColour(solid.material, properties));
+    if (!full) colour = [0.86, 0.85, 0.82];
+    if (solid.part === chosen) colour = [0.85, 0.47, 0.02];
+    const key = `${solid.part}/${solid.material}`;
+    looks.set(key, { colour, opacity: group === 'glass' ? 0.5 : full || view.paint === 'temperature' ? 1 : 0.35 });
+    return [{ ...solid, material: key }];
+  });
+  return [solids, looks];
 }
 
 const libraryUrl = (part) => `/library/#/${part.family.identity.id}/${part.type.id}`;
@@ -218,7 +306,7 @@ async function overview(current) {
   app.replaceChildren(
     el('p', { class: 'dt-count' }, t(`${all.length} details. Elk detail is opgebouwd uit onderdelen van de `, `${all.length} details. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.'),
     el('ul', { class: 'dt-tiles' }, all.map((d) => el('li', {}, el('a', { class: 'dt-tile', href: `#/${d.item.id}` },
-      el('span', { class: 'dt-thumb' }, drawing(d, base.views[0], base, { small: true })),
+      el('span', { class: 'dt-thumb' }, thumb(d, base.views[0], base)),
       el('span', { class: 'dt-subject' }, SUBJECTS[d.item.subject]),
       el('strong', {}, d.item.names[lang]),
       el('span', {}, d.item.descriptions[lang]))))),
@@ -274,6 +362,11 @@ function fireCards(d, { properties }) {
   ];
 }
 
+/** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
+const settings = { space: false, notes: true, opened: true };
+let turn = 0;
+let before = null;
+
 async function page(item, viewId, current) {
   const base = await shared;
   const d = await open(item);
@@ -281,13 +374,19 @@ async function page(item, viewId, current) {
   const { views, materials, properties } = base;
   const view = views.find((v) => v.id === viewId) ?? views[0];
   const state = { chosen: null };
+  const choices = settings;
   const sheet = el('div', { class: 'dt-sheet' });
   const side = el('div', { class: 'dt-side' });
   const card = el('div', { class: 'dt-chosen', 'aria-live': 'polite' });
 
+  const typeOf = (id) => d.parts.find((p) => p.component.id === id)?.component.type;
+  const over = (type) => { for (const g of sheet.querySelectorAll('.dt-part')) g.classList.toggle('dt-over', type !== null && typeOf(g.dataset.part) === type); };
   const mark = () => {
-    for (const g of sheet.querySelectorAll('[data-part]')) g.classList.toggle('dt-on', g.dataset.part === state.chosen);
-    for (const b of side.querySelectorAll('button[data-part]')) b.setAttribute('aria-pressed', String(d.parts.find((p) => p.component.id === state.chosen)?.component.type === b.dataset.type));
+    const type = typeOf(state.chosen);
+    for (const g of sheet.querySelectorAll('.dt-part')) g.classList.toggle('dt-on', g.dataset.part === state.chosen);
+    for (const g of sheet.querySelectorAll('.dt-note')) g.classList.toggle('dt-on', g.dataset.note === type);
+    for (const b of side.querySelectorAll('button[data-part]')) b.setAttribute('aria-pressed', String(b.dataset.type === type));
+    if (state.space) state.space.show(...model(d, view, base, { chosen: state.chosen, opened: choices.opened }));
     const part = d.parts.find((p) => p.component.id === state.chosen);
     if (!part) { card.replaceChildren(el('p', { class: 'dt-small' }, t('Klik een onderdeel in de tekening aan om te zien wat het is.', 'Click a part in the drawing to see what it is.'))); return; }
     const material = part.values.material;
@@ -304,9 +403,26 @@ async function page(item, viewId, current) {
   const pick = (id) => { state.chosen = state.chosen === id ? null : id; mark(); };
 
   const draw = () => {
-    sheet.replaceChildren(drawing(d, view, base, { label: `${item.names[lang]}, ${named(view.names)}`, warm: view.paint === 'temperature' ? state.result : null, pick }));
-    if (view.paint === 'temperature' && d.detail.heat) {
-      sheet.append(el('div', { class: 'dt-scale' }, el('span', {}, `${d.detail.heat.outside} °C`), el('i', { style: `background:linear-gradient(90deg,${RAMP.map((c) => `rgb(${c.join(',')})`).join(',')})` }), el('span', {}, `${d.detail.heat.inside} °C`)));
+    const label = `${item.names[lang]}, ${named(view.names)}`;
+    state.space = null;
+    const flat = sheetOf(d, view, base, { label, warm: view.paint === 'temperature' ? state.result : null, pick, over });
+    flat.classList.toggle('dt-bare', !choices.notes);
+    const paper = el('div', { class: 'dt-paper', hidden: choices.space ? '' : null }, flat);
+    sheet.replaceChildren(paper);
+    // Op een smal scherm schuift het blad: begin bij het detail, niet bij de witte rand.
+    paper.scrollLeft = (paper.scrollWidth - paper.clientWidth) / 2;
+    if (choices.space) {
+      const canvas = el('canvas', { class: 'dt-space', tabindex: '0', 'aria-label': t(`3D-model van ${label}. Draai met de pijltoetsen, zoom met + en −.`, `3D model of ${label}. Turn with the arrow keys, zoom with + and −.`) });
+      sheet.append(canvas, el('p', { class: 'dt-small dt-hint' }, t('Sleep om te draaien, scrol om te zoomen, klik een onderdeel aan. De diepte van 1 meter is gekozen voor de weergave.', 'Drag to turn, scroll to zoom, click a part. The depth of 1 metre was chosen for the display.')));
+      state.space = viewer(canvas, [0, 0], [-1.05, -0.32]);
+      if (!state.space) canvas.replaceWith(el('p', {}, t('Deze browser kan het 3D-model niet tonen.', 'This browser cannot show the 3D model.')));
+      let down = null;
+      canvas.addEventListener('pointerdown', (e) => { down = [e.offsetX, e.offsetY]; });
+      canvas.addEventListener('click', (e) => {
+        if (!down || Math.hypot(e.offsetX - down[0], e.offsetY - down[1]) > 4) return;
+        const hit = state.space?.at(e.offsetX, e.offsetY);
+        if (hit) pick(hit.part);
+      });
     }
     const shown = d.parts.filter((p) => view.full.includes(p.component.group));
     const kinds = [...new Map(shown.map((p) => [p.component.type, p])).values()];
@@ -321,14 +437,27 @@ async function page(item, viewId, current) {
     mark();
   };
 
+  const toggle = (key, text, only) => {
+    const button = el('button', { type: 'button', 'aria-pressed': String(choices[key]), 'data-only': only, onclick: () => { choices[key] = !choices[key]; button.setAttribute('aria-pressed', String(choices[key])); draw(); } }, text);
+    return button;
+  };
+  const bench = el('div', { class: 'dt-bench' }, sheet, side);
+  const mode = () => { bar.dataset.mode = choices.space ? 'space' : 'flat'; for (const b of bar.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String((b.dataset.mode === 'space') === choices.space)); };
+  const bar = el('div', { class: 'dt-bar' },
+    el('div', { class: 'dt-modes', role: 'group', 'aria-label': t('Weergave', 'Display') }, [['flat', t('Tekening', 'Drawing')], ['space', '3D']].map(([id, text]) => el('button', { type: 'button', 'data-mode': id, onclick: () => { choices.space = id === 'space'; mode(); draw(); } }, text))),
+    toggle('notes', t('Teksten', 'Notes'), 'flat'), toggle('opened', t('Lagen opengewerkt', 'Layers stepped back'), 'space'),
+    el('button', { type: 'button', 'data-only': 'flat', onclick: () => window.print() }, t('Afdrukken of PDF', 'Print or PDF')),
+    document.fullscreenEnabled ? el('button', { type: 'button', onclick: () => (document.fullscreenElement ? document.exitFullscreen() : sheet.requestFullscreen()) }, t('Volledig scherm', 'Full screen')) : null);
+  mode();
+
   app.replaceChildren(
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
     el('h2', { class: 'dt-title', tabindex: '-1' }, item.names[lang]), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
     el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
-    el('div', { class: 'dt-bench' }, sheet, side),
+    bar, bench,
     el('section', { class: 'dt-foot' }, el('h3', {}, t('Bestanden en herkomst', 'Files and origin')),
       el('ul', {},
-        el('li', {}, el('a', { href: `${API}${item.files['2d'].url}`, download: `${item.id}-2d.ifcx` }, t('Tekening (IFCCAD)', 'Drawing (IFCCAD)'))),
+        el('li', {}, el('a', { href: `${API}${item.files['2d'].url}`, download: `${item.id}-2d.ifcx` }, t('Tekening met kader en teksten (IFCCAD)', 'Drawing with frame and notes, in Dutch (IFCCAD)'))),
         el('li', {}, el('a', { href: `${API}${item.files.detail.url}`, download: `${item.id}.ifcx` }, t('Detail met verwijzingen naar de bibliotheek (IFCX)', 'Detail with its references to the library (IFCX)')))),
       el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, proef: controleer een detail altijd voor je eigen project.`, `Source: principle details of 3BM for apartments in CLT and timber frame. Licence CC BY 4.0. Version ${item.version}, trial: always check a detail for your own project.`))),
   );
@@ -340,8 +469,7 @@ async function page(item, viewId, current) {
   }
 }
 
-let turn = 0;
-let before = null;
+
 async function route() {
   turn += 1;
   const mine = turn;

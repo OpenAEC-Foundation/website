@@ -72,7 +72,7 @@ const start = { turn: [-0.65, -0.38] };
 const looks = (id, { colour }) => (Math.max(...colour) > 0 ? colour : /staal/.test(id) ? [0.55, 0.57, 0.62] : [0.78, 0.77, 0.75]);
 
 /** `size` is for a canvas that is not on the page, such as the one that makes the pictures. */
-export function viewer(canvas, size = [0, 0]) {
+export function viewer(canvas, size = [0, 0], from = start.turn) {
   const gl = canvas.getContext('webgl', { antialias: true });
   if (!gl) return null;
   const program = gl.createProgram();
@@ -100,7 +100,7 @@ export function viewer(canvas, size = [0, 0]) {
   let groups = [];
   let radius = 1;
   let half = [1, 1];
-  const turn = [...start.turn];
+  const turn = [...from];
   let zoom = 1;
   const shift = [0, 0];
 
@@ -144,7 +144,7 @@ export function viewer(canvas, size = [0, 0]) {
       return (Math.min(...values) + Math.max(...values)) / 2;
     });
     radius = Math.max(...all.map((p) => Math.hypot(...p.map((v, i) => v - middle[i]))));
-    const [ca, sa, cb, sb] = [Math.cos(start.turn[0]), Math.sin(start.turn[0]), Math.cos(start.turn[1]), Math.sin(start.turn[1])];
+    const [ca, sa, cb, sb] = [Math.cos(from[0]), Math.sin(from[0]), Math.cos(from[1]), Math.sin(from[1])];
     half = [0, 0];
     for (const p of all) {
       const [x, y, z] = p.map((v, i) => v - middle[i]);
@@ -162,7 +162,7 @@ export function viewer(canvas, size = [0, 0]) {
       const first = data.length / 6;
       for (const value of triangles) data.push(value);
       for (const value of edges) data.push(value);
-      groups.push({ colour: [...colour, opacity], first, count: triangles.length / 6, lines: edges.length / 6 });
+      groups.push({ solid, colour: [...colour, opacity], first, count: triangles.length / 6, lines: edges.length / 6 });
     }
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
     draw();
@@ -186,7 +186,25 @@ export function viewer(canvas, size = [0, 0]) {
     shift[1] -= (2 * dy) / canvas.clientHeight;
     draw();
   };
-  const reset = () => { zoom = 1; shift[0] = 0; shift[1] = 0; turn[0] = start.turn[0]; turn[1] = start.turn[1]; draw(); };
+  const reset = () => { zoom = 1; shift[0] = 0; shift[1] = 0; turn[0] = from[0]; turn[1] = from[1]; draw(); };
+
+  /** The solid under (x, y), in canvas pixels: each is drawn in a colour of its own and one pixel is read back. */
+  const at = (x, y) => {
+    draw();
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.BLEND);
+    gl.uniform1f(flatAt, 1);
+    gl.uniform1f(liftAt, 0);
+    groups.forEach(({ first, count }, i) => {
+      gl.uniform4f(colourAt, ((i + 1) & 255) / 255, ((i + 1) >> 8) / 255, 0, 1);
+      gl.drawArrays(gl.TRIANGLES, first, count);
+    });
+    const ratio = canvas.width / canvas.clientWidth;
+    const pixel = new Uint8Array(4);
+    gl.readPixels(Math.round(x * ratio), canvas.height - 1 - Math.round(y * ratio), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    draw();
+    return groups[pixel[0] + (pixel[1] << 8) - 1]?.solid ?? null;
+  };
 
   const pointers = new Map();
   const spread = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -221,7 +239,7 @@ export function viewer(canvas, size = [0, 0]) {
     else reset();
   });
   new ResizeObserver(draw).observe(canvas);
-  return { show, zoomBy, reset };
+  return { show, zoomBy, reset, at };
 }
 
 /** Pictures of models: one hidden viewer draws them all, since a page can hold only a few. */
