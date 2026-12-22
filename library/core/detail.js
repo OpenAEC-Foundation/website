@@ -24,7 +24,8 @@ export function readDetail(document) {
     descriptions: a['openaec::library::descriptions'],
     provenance: a['openaec::library::provenance'],
     ...a[FULL],
-    components: Object.entries(root.children ?? {}).map(([id, path]) => {
+    behind: Object.entries(root.children ?? {}).flatMap(([id, path]) => { const b = byPath.get(path)?.attributes?.['openaec::detail::behind']; return b ? [{ id, path, mirror: false, ...b }] : []; }),
+    components: Object.entries(root.children ?? {}).filter(([, path]) => !byPath.get(path)?.attributes?.['openaec::detail::behind']).map(([id, path]) => {
       const component = byPath.get(path)?.attributes?.['openaec::detail::component'];
       if (!component) throw new Error(`${path}: is not a component of the library`);
       return { id, path, position: [0, 0], rotation: 0, mirror: false, ...component, values: Object.fromEntries((component.values ?? []).map((v) => [v.parameter, v.number ?? v.text ?? v.boolean])) };
@@ -53,6 +54,58 @@ export function compose(detail, families) {
       component, family, type: result.type, values: result.values,
       profiles: result.profiles.map((p) => ({ id: `${component.id}-${p.id}`, material: p.material ?? result.values.material, grain: p.grain, open: p.open, loops: p.loops.map((loop) => placed(loop, component)) })),
     };
+  });
+}
+
+/** The directions one can look at a type from: the axis across the view and the sign that points to the eye. */
+const SEEN = { left: { across: 1, eye: -1 }, right: { across: 1, eye: 1 }, bottom: { across: 0, eye: -1 }, top: { across: 0, eye: 1 } };
+
+/**
+ * What shows behind the section: a type of the library seen from one side. Every
+ * corner that faces the eye gives a line, less the stretches behind the parts
+ * that are cut. Each item has a `box`, `lines` and a loop for the notes.
+ */
+export function behindOf(detail, families, parts) {
+  const cut = parts.flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => q.loops.map((l) => flatten(l, 12))));
+  return (detail.behind ?? []).map((item) => {
+    const family = families.get(familyPath(item.type));
+    if (!family) throw new Error(`${item.path}: ${item.type} is not in the library`);
+    if (!SEEN[item.seen]) throw new Error(`${item.path}: ${item.seen} is not a side`);
+    const result = resolve(family, item.type);
+    const { across, eye } = SEEN[item.seen];
+    const loops = result.profiles.filter((p) => !p.open).flatMap((p) => p.loops.map((l) => flatten(l, 12)));
+    const free = (point) => {
+      const probe = [...point];
+      probe[1 - across] += eye * 0.05;
+      const sides = [-0.05, 0.05].map((d) => { const q = [...probe]; q[across] += d; return q; });
+      return sides.some((q) => !loops.some((loop) => loop.some((a, i) => {
+        const b = loop[(i + 1) % loop.length];
+        if ((a[across] > q[across]) === (b[across] > q[across])) return false;
+        const at = a[1 - across] + ((b[1 - across] - a[1 - across]) * (q[across] - a[across])) / (b[across] - a[across]);
+        return (at - q[1 - across]) * eye > 0;
+      })));
+    };
+    const depths = [...new Set(loops.flat().filter(free).map((p) => Math.round(p[across] * 100) / 100))].sort((a, b) => a - b);
+    const upright = item.along === 'y';
+    const [start, base] = upright ? [item.position[1], item.position[0]] : item.position;
+    const place = (u, depth) => { const v = base + (item.mirror ? -depth : depth); return upright ? [v, u] : [u, v]; };
+    const lines = depths.flatMap((depth) => {
+      const v = place(0, depth)[upright ? 0 : 1];
+      const [k, m] = upright ? [1, 0] : [0, 1];
+      const stops = [start, start + item.length];
+      for (const part of cut) for (const loop of part) loop.forEach((a, i) => { const b = loop[(i + 1) % loop.length]; if ((a[m] > v) !== (b[m] > v)) stops.push(a[k] + ((b[k] - a[k]) * (v - a[m])) / (b[m] - a[m])); });
+      const sorted = stops.filter((u) => u >= start && u <= start + item.length).sort((a, b) => a - b);
+      const shown = [];
+      for (let i = 1; i < sorted.length; i += 1) {
+        const [a, b] = [sorted[i - 1], sorted[i]];
+        const [x, y] = place((a + b) / 2, depth);
+        if (b - a < 4 || cut.some((part) => inside(part, x, y))) continue;
+        if (shown.length && shown.at(-1)[1] === a) shown.at(-1)[1] = b; else shown.push([a, b]);
+      }
+      return shown.map(([a, b]) => [place(a, depth), place(b, depth)]);
+    });
+    const loop = [[start, depths[0]], [start + item.length, depths[0]], [start + item.length, depths.at(-1)], [start, depths.at(-1)]].map(([u, depth]) => place(u, depth));
+    return { behind: true, component: { ...item, id: item.id }, family, type: result.type, values: result.values, material: result.profiles[0].material ?? result.values.material, loop, lines };
   });
 }
 
@@ -204,6 +257,7 @@ export function checkDetail(detail, families, properties) {
   try {
     const parts = compose(detail, families);
     for (const p of parts) for (const q of p.profiles) if (!properties.get(q.material)) say(`${p.component.id}: no properties for ${q.material}`);
+    behindOf(detail, families, parts);
     for (const l of detail.levels ?? []) if (!detail.components.some((c) => c.id === l.component) || !['top', 'bottom'].includes(l.edge)) say(`level at ${l.component}: no such component or edge`);
     if (detail.levels && detail.levels.filter((l) => l.datum).length !== 1) say('needs one datum among its levels');
     for (const b of detail.buildUps ?? []) if (!buildUp(detail, parts, b.id).length) say(`${b.id}: goes through nothing`);

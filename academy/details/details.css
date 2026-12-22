@@ -21,35 +21,48 @@
 .dt-sheet { background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: 2px; position: sticky; top: 84px; }
 .dt-paper { overflow: auto; max-height: calc(100vh - 110px); }
 .dt-sheet svg { display: block; width: calc(100% * var(--zoom, 1)); height: auto; }
-.dt-area { stroke: #2A2A32; stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+/* Op het blad staan lijndikten in millimeters op papier: --paper is een millimeter in tekeneenheden. */
+.dt-drawing { --thick: 0.5; --cut: 0.35; --thin: 0.25; --fine: 0.18; --hatch: 0.1; }
+.dt-area { stroke: #2A2A32; stroke-width: calc(var(--thin) * var(--paper, 1px)); stroke-linejoin: round; }
+.dt-g-structure .dt-area { stroke-width: calc(var(--thick) * var(--paper, 1px)); }
+.dt-lamellae .dt-area { stroke-width: calc(0.13 * var(--paper, 1px)); }
+.dt-outline { fill: none; stroke: #2A2A32; stroke-width: calc(var(--thick) * var(--paper, 1px)); pointer-events: none; }
+.dt-thumb .dt-outline { stroke-width: 0.9; vector-effect: non-scaling-stroke; }
+.dt-temperature .dt-outline { stroke-width: calc(var(--fine) * var(--paper, 1px)); }
+.dt-g-timber .dt-area, .dt-g-frame .dt-area { stroke-width: calc(var(--cut) * var(--paper, 1px)); }
+.dt-g-membrane .dt-area { stroke-width: calc(var(--fine) * var(--paper, 1px)); }
+.dt-thumb .dt-area { vector-effect: non-scaling-stroke; }
 .dt-thumb .dt-area { stroke-width: 0.6; }
-.dt-hatching { stroke: #2A2A32; stroke-width: 0.45; vector-effect: non-scaling-stroke; fill: none; opacity: 0.8; pointer-events: none; }
-.dt-faint .dt-area { stroke: #B9B5AD; stroke-width: 0.7; }
+.dt-hatching { stroke: #2A2A32; stroke-width: calc(var(--hatch) * var(--paper, 1px)); fill: none; stroke-linecap: round; opacity: 0.75; pointer-events: none; }
+.dt-dots { stroke-width: calc(0.28 * var(--paper, 1px)); opacity: 0.55; }
+.dt-behind { stroke: none; pointer-events: none; }
+.dt-view { fill: none; stroke: #4A4A54; stroke-width: calc(0.2 * var(--paper, 1px)); pointer-events: none; }
+.dt-thumb .dt-view { stroke-width: 0.5; vector-effect: non-scaling-stroke; }
+.dt-drawing .dt-view.dt-pale { stroke: #CFCBC4; }
+.dt-faint .dt-area { stroke: #B9B5AD; stroke-width: calc(var(--fine) * var(--paper, 1px)); }
 .dt-plain .dt-faint .dt-area { stroke: #D9D6D0; }
-.dt-isotherm { fill: none; stroke: #2A2A32; stroke-width: 0.7; vector-effect: non-scaling-stroke; opacity: 0.55; }
-.dt-temperature .dt-part:not(.dt-faint) .dt-area { stroke-width: 0.8; stroke-opacity: 0.55; }
+.dt-isotherm { fill: none; stroke: #2A2A32; stroke-width: calc(0.13 * var(--paper, 1px)); opacity: 0.55; }
+.dt-temperature .dt-part:not(.dt-faint) .dt-area { stroke-width: calc(var(--fine) * var(--paper, 1px)); stroke-opacity: 0.55; }
 .dt-beyond { fill: #fff; }
-.dt-bearing .dt-area { stroke-width: 1.8; }
-.dt-thumb .dt-bearing .dt-area { stroke-width: 0.9; }
-.dt-break { fill: none; stroke: #2A2A32; stroke-width: 1; }
-.dt-break, .dt-dimension, .dt-datum, .dt-level { vector-effect: non-scaling-stroke; pointer-events: none; }
-.dt-dimension, .dt-datum, .dt-level { fill: none; stroke: #2A2A32; stroke-width: 0.7; }
+.dt-thumb .dt-g-structure:not(.dt-lamellae) .dt-area { stroke-width: 0.9; }
+.dt-thumb .dt-lamellae .dt-area { stroke-width: 0.35; }
+.dt-break, .dt-dimension, .dt-datum, .dt-level { fill: none; stroke: #2A2A32; stroke-width: calc(var(--fine) * var(--paper, 1px)); pointer-events: none; }
+.dt-dimension.dt-heavy { stroke-width: calc(var(--cut) * var(--paper, 1px)); }
 .dt-drawing .dt-filled { fill: #2A2A32; }
-.dt-dimension:is(polygon) { fill: #fff; }
 .dt-unmeasured .dt-measures { display: none; }
-.dt-border { fill: none; stroke: #2A2A32; stroke-width: 1.8; vector-effect: non-scaling-stroke; pointer-events: none; }
-.dt-block { fill: none; stroke: #2A2A32; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.dt-border { fill: none; stroke: #2A2A32; stroke-width: calc(var(--thick) * var(--paper, 1px)); pointer-events: none; }
+.dt-block { fill: none; stroke: #2A2A32; stroke-width: calc(var(--thin) * var(--paper, 1px)); }
 .dt-drawing text { font-family: var(--font-body); fill: #2A2A32; }
 .dt-drawing .dt-caption { fill: #5C5C66; }
 .dt-note { cursor: pointer; outline: none; }
-.dt-leader { fill: none; stroke: #2A2A32; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.dt-leader { fill: none; stroke: #2A2A32; stroke-width: calc(var(--fine) * var(--paper, 1px)); }
 .dt-leader-hit { fill: none; stroke: transparent; stroke-width: 9; vector-effect: non-scaling-stroke; }
 .dt-dot { fill: #2A2A32; }
 .dt-drawing .dt-note:hover text, .dt-drawing .dt-note.dt-on text, .dt-drawing .dt-note:focus-visible text { fill: #B45309; text-decoration: underline; }
-.dt-note:hover .dt-leader, .dt-note.dt-on .dt-leader { stroke: #B45309; stroke-width: 1.6; }
+.dt-note:hover .dt-leader, .dt-note.dt-on .dt-leader { stroke: #B45309; stroke-width: calc(var(--cut) * var(--paper, 1px)); }
 .dt-note:hover .dt-dot, .dt-note.dt-on .dt-dot { fill: #B45309; }
 .dt-bare .dt-notes { display: none; }
-.dt-sheet .dt-over .dt-area { stroke: #B45309; stroke-width: 2; }
+.dt-sheet .dt-over .dt-area { stroke: #B45309; stroke-width: calc(0.6 * var(--paper, 1px)); }
 .dt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
 .dt-bar button { font: inherit; font-size: 0.95rem; padding: 7px 13px; color: var(--deep-forge); background: #fff; border: 1px solid rgba(42,42,50,0.28); border-radius: var(--radius-sm); cursor: pointer; }
 .dt-bar button:hover { border-color: var(--amber); }
@@ -67,8 +80,8 @@
 .dt-sheet:fullscreen .dt-paper { max-height: 100vh; }
 .dt-sheet:fullscreen .dt-space { height: 94vh; }
 .dt-sheet .dt-part { cursor: pointer; }
-.dt-sheet .dt-part:hover .dt-area { stroke: #B45309; stroke-width: 2; }
-.dt-sheet .dt-on .dt-area { stroke: #B45309; stroke-width: 3; stroke-opacity: 1 !important; }
+.dt-sheet .dt-part:hover .dt-area { stroke: #B45309; stroke-width: calc(0.6 * var(--paper, 1px)); }
+.dt-sheet .dt-on .dt-area { stroke: #B45309; stroke-width: calc(0.9 * var(--paper, 1px)); stroke-opacity: 1 !important; }
 .dt-scale { display: flex; align-items: center; gap: var(--sp-2); font-size: 0.9rem; padding-top: var(--sp-3); }
 .dt-scale i { flex: 1; height: 12px; border-radius: 2px; }
 .dt-side p { margin: 0 0 var(--sp-3); line-height: 1.6; }

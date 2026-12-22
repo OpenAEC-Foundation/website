@@ -2,11 +2,11 @@
 // onderdelen van de bibliotheek (/library/); vorm, materiaal en maten komen
 // daar bij het openen vandaan. Tekst komt alleen als tekst op de pagina.
 import { readFamily } from '/library/core/engine.js';
-import { buildUp, compose, fireOf, noteText, readDetail, solidsOf } from '/library/core/detail.js';
+import { behindOf, buildUp, compose, fireOf, readDetail, solidsOf } from '/library/core/detail.js';
 import { flatten } from '/library/core/geometry.js';
-import { breakLines, DASHES, frameOf, measuresOf, notesOf, wordsOf } from '/library/core/sheet.js';
+import { bareName, breakLines, cutLine, frameOf, measuresOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { familiesFor, linesOver, sectionStyle } from '/library/core/hatch.js';
+import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
 const lang = EN ? 'en' : 'nl';
@@ -79,7 +79,8 @@ function open(item) {
       const families = new Map(documents.map((d) => { const f = readFamily(d); return [f.path, f]; }));
       const names = new Map(documents.flatMap((d) => d.data).map((n) => [n.path, n.attributes['openaec::library::names']]));
       const detail = readDetail(source);
-      return { source, documents, families, detail, parts: compose(detail, families), nameOf: (type) => named(names.get(type)) };
+      const parts = compose(detail, families);
+      return { source, documents, families, detail, parts, behind: behindOf(detail, families, parts), nameOf: (type) => named(names.get(type)) };
     })());
   }
   return made.get(item.id);
@@ -167,17 +168,25 @@ function heatLayer({ field }, [x0, y0, x1, y1], range) {
 const fireColour = (material, properties) => FIRE.find((f) => f.test(properties.get(material)?.reactionToFire)).colour;
 
 /** De onderdelen van een detail in één aanzicht, binnen het kader van het detail. */
-function partsLayer({ detail, parts }, view, { materials, properties, hatches }, { warm, pick, small = false }) {
+function partsLayer({ detail, parts, behind }, view, { materials, properties, hatches }, { warm, pick, small = false }) {
   const [x0, y0, x1, y1] = detail.frame;
   serial += 1;
   const frame = `dt-frame-${serial}`;
   const area = svg('g', { 'clip-path': `url(#${frame})` });
   if (warm) area.append(...heatLayer(warm, detail.frame, [detail.heat.outside, detail.heat.inside]));
+  // Wat achter de doorsnede zichtbaar is: een licht vlak met dunne aanzichtslijnen.
+  for (const b of behind) {
+    const full = view.full.includes(b.component.group);
+    if (!full && !view.faint.includes(b.component.group)) continue;
+    const paint = view.paint === 'temperature' ? '#F4F3F0' : view.paint === 'fire' ? fireColour(b.material, properties) : view.paint === 'plain' ? '#FFFFFF' : tint(materials.get(b.material)?.colour ?? [0.8, 0.8, 0.8], 0.22);
+    area.append(svg('path', { class: 'dt-behind', d: pathOf([b.loop]), fill: full ? paint : '#F8F7F5', ...(view.paint === 'fire' && full ? { 'fill-opacity': 0.35 } : {}) }),
+      ...b.lines.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: `dt-view${full ? '' : ' dt-pale'}`, points: points(l) })));
+  }
   for (const part of parts) {
     const { group, id } = part.component;
     const full = view.full.includes(group);
     if (!full && !view.faint.includes(group)) continue;
-    const g = svg('g', { class: full ? `dt-part${group === 'structure' ? ' dt-bearing' : ''}` : 'dt-part dt-faint', 'data-part': id });
+    const g = svg('g', { class: full ? `dt-part dt-g-${group}` : 'dt-part dt-faint', 'data-part': id });
     for (const p of part.profiles) {
       const material = materials.get(p.material);
       const d = pathOf(p.loops);
@@ -189,6 +198,15 @@ function partsLayer({ detail, parts }, view, { materials, properties, hatches },
       else if (style.solid) fill = '#2A2A32';
       if (!full && view.paint === 'hatch') fill = '#F4F3F0';
       g.append(svg('path', { class: 'dt-area', d, fill, 'fill-rule': 'evenodd' }));
+      // Zand, split en dekvloer hebben een arcering van losse tekens.
+      const tiled = full && view.paint === 'hatch' && !small && !style.hatch && !style.solid && hatchOf(material, hatches);
+      if (tiled) {
+        serial += 1;
+        const clip = `dt-hatch-${serial}`;
+        const lines = marksOver(tiled, boxOf(p.loops), detail.scale);
+        g.append(svg('clipPath', { id: clip }, svg('path', { d, 'clip-rule': 'evenodd' })),
+          svg('path', { class: `dt-hatching${lines[0]?.length === 1 ? ' dt-dots' : ''}`, 'clip-path': `url(#${clip})`, d: lines.map((l) => (l.length === 1 ? `M${l[0][0].toFixed(1)},${(-l[0][1]).toFixed(1)}h0.01` : `M${l.map(([a, b]) => `${a.toFixed(1)},${(-b).toFixed(1)}`).join('L')}`)).join('') }));
+      }
       // Kopshout krijgt de arcering, langshout blijft open: zo zijn de lagen van CLT te zien.
       if (full && view.paint === 'hatch' && style.hatch && !small && p.grain !== 'along') {
         serial += 1;
@@ -197,6 +215,12 @@ function partsLayer({ detail, parts }, view, { materials, properties, hatches },
         g.append(svg('clipPath', { id: clip }, svg('path', { d, 'clip-rule': 'evenodd' })),
           svg('path', { class: 'dt-hatching', 'clip-path': `url(#${clip})`, d: linesOver(familiesFor(style.hatch, box, detail.scale), box).map(([[a, b], [c, e]]) => `M${a.toFixed(1)},${(-b).toFixed(1)}L${c.toFixed(1)},${(-e).toFixed(1)}`).join('') }));
       }
+    }
+    // Een paneel uit lamellen krijgt één dikke omtrek; de lijnen tussen de lamellen zijn dun.
+    if (full && group === 'structure' && part.profiles.length > 1) {
+      g.classList.add('dt-lamellae');
+      const { x0: a, y0: b, x1: c, y1: e } = boxOf(part.profiles.flatMap((p) => p.loops));
+      g.append(svg('rect', { class: 'dt-outline', x: a, y: -e, width: c - a, height: e - b }));
     }
     if (pick) g.addEventListener('click', () => pick(id));
     area.append(g);
@@ -230,26 +254,44 @@ function sheetOf(d, view, base, { label, warm, pick, over }) {
   const [fx0, fy0, fx1, fy1] = paper.frame;
   const margin = 3 * s;
   const root = svg('svg', { viewBox: [fx0 - margin, -fy1 - margin, fx1 - fx0 + 2 * margin, fy1 - fy0 + 2 * margin].join(' '), class: `dt-drawing dt-${view.paint}`, 'data-paper': `${paper.width}mm ${paper.height}mm`, role: 'group', 'aria-label': label });
+  root.style.setProperty('--paper', `${s}px`);
   root.append(...partsLayer(d, view, base, { warm, pick }));
   const seen = (p) => view.full.includes(p.component.group) || view.faint.includes(p.component.group);
-  const breaks = breakLines(detail, parts.filter(seen));
-  const dashes = (kind) => ({ 'stroke-dasharray': DASHES[kind].map((v) => v * s).join(' ') });
+  const behind = d.behind.filter((b) => seen(b));
+  const breaks = breakLines(detail, parts.filter(seen), behind);
   for (const b of breaks) root.append(svg('polygon', { class: 'dt-beyond', points: points(b.beyond) }));
-  for (const b of breaks) root.append(svg('polyline', { class: 'dt-break', points: points(b.points), ...dashes('break') }));
+  for (const b of breaks) root.append(svg('polyline', { class: 'dt-break', points: points(b.points) }));
   const measures = measuresOf(detail, parts, seen, lang);
   root.append(svg('g', { class: 'dt-measures' },
-    ...measures.lines.map((l) => svg(l.closed ? 'polygon' : 'polyline', { class: `dt-${l.kind}${l.filled ? ' dt-filled' : ''}`, points: points(l.points), ...(l.kind === 'datum' ? dashes('datum') : {}) })),
+    ...measures.lines.map((l) => svg(l.closed ? 'polygon' : 'polyline', { class: `dt-${l.kind}${l.filled ? ' dt-filled' : ''}${l.heavy ? ' dt-heavy' : ''}`, points: points(l.points) })),
     ...measures.texts.map(lettering)));
+  const words = textWords(lang, (part) => d.nameOf(part.component.type), (part) => extraFor(part, view, base.properties));
+  const { lists, notes: loose } = textsOf(detail, parts, { behind, shown: (p) => view.full.includes(p.component.group), marked: seen, words, language: lang });
   const notes = svg('g', { class: 'dt-notes' });
-  for (const n of notesOf(detail, parts, (p) => view.full.includes(p.component.group), (part, count) => [noteText(d.nameOf(part.component.type), count), ...extraFor(part, view, base.properties)], seen)) {
-    const g = svg('g', { class: 'dt-note', 'data-note': n.type, role: 'button', tabindex: '0' });
+  /** Een tekst die bij een onderdeel hoort: aanwijzen licht het op, aanklikken kiest het. */
+  const linked = (type, component, ...children) => {
+    const g = svg('g', { class: 'dt-note', 'data-note': type, role: 'button', tabindex: '0' }, ...children);
+    g.addEventListener('click', () => pick(component));
+    g.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(component); } });
+    for (const [name, value] of [['pointerenter', type], ['pointerleave', null]]) g.addEventListener(name, () => over(value));
+    return g;
+  };
+  for (const l of lists) {
+    const text = (value, at, more = {}) => lettering({ text: value, at, height: l.height, ...more });
+    notes.append(...l.lines.map((line) => svg('polyline', { class: 'dt-leader', points: points(line) })),
+      ...l.dots.map(([x, y]) => svg('circle', { class: 'dt-dot', cx: x, cy: -y, r: 0.6 * s })),
+      text(l.title.text, l.title.at, { bold: true }));
+    for (const r of l.rows) {
+      const texts = [text(r.name, r.at), text(r.size, r.end, { align: 'end' })];
+      if (r.component) notes.append(linked(r.type, r.component, ...texts)); else notes.append(...texts);
+    }
+    if (l.total) notes.append(svg('polyline', { class: 'dt-leader', points: points(l.total.rule) }), text(l.total.name, l.total.at), text(l.total.size, l.total.end, { align: 'end' }));
+  }
+  for (const n of loose) {
     const end = n.leader[2];
-    g.append(svg('polyline', { class: 'dt-leader-hit', points: points(n.leader) }), svg('polyline', { class: 'dt-leader', points: points(n.leader) }), svg('circle', { class: 'dt-dot', cx: end[0], cy: -end[1], r: 0.8 * s }));
-    n.lines.forEach((line, i) => g.append(lettering({ text: line, at: [n.at[0], n.at[1] + ((n.lines.length - 1) / 2 - i) * n.line - n.height / 2], height: n.height, align: n.side === 'left' ? 'end' : null })));
-    g.addEventListener('click', () => pick(n.component));
-    g.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(n.component); } });
-    for (const [name, value] of [['pointerenter', n.type], ['pointerleave', null]]) g.addEventListener(name, () => over(value));
-    notes.append(g);
+    const lines = n.lines.map((line, i) => lettering({ text: line, at: [n.at[0], n.at[1] + ((n.lines.length - 1) / 2 - i) * n.line - n.height / 2], height: n.height, align: n.side === 'left' ? 'end' : null }));
+    const drawn = [svg('polyline', { class: 'dt-leader', points: points(n.leader) }), svg('circle', { class: 'dt-dot', cx: end[0], cy: -end[1], r: 0.6 * s }), ...lines];
+    if (n.behind) notes.append(...drawn); else notes.append(linked(n.type, n.component, svg('polyline', { class: 'dt-leader-hit', points: points(n.leader) }), ...drawn));
   }
   root.append(notes);
   root.append(svg('rect', { class: 'dt-border', x: fx0, y: -fy1, width: fx1 - fx0, height: fy1 - fy0 }));
@@ -326,7 +368,7 @@ function buildUpCards(d, { materials, properties }) {
   return d.detail.buildUps.map((b) => {
     const layers = buildUp(d.detail, d.parts, b.id);
     return el('section', { class: 'dt-card' }, el('h3', {}, named(b.names)),
-      el('table', {}, el('tbody', {}, layers.map((l) => row(l.part ? el('a', { href: libraryUrl(l.part) }, d.nameOf(l.part.component.type).replace(/,? \d+([.,]\d+)? mm$/, '')) : t('Luchtspouw', 'Cavity'), `${number(l.thickness, 1)} mm`)),
+      el('table', {}, el('tbody', {}, layers.map((l) => row(l.part ? el('a', { href: libraryUrl(l.part) }, bareName(d.nameOf(l.part.component.type))) : t('Luchtspouw', 'Cavity'), `${number(l.thickness, 1)} mm`)),
         row(t('Totaal', 'Total'), `${number(layers.reduce((s, l) => s + l.thickness, 0), 1)} mm`))),
       el('p', { class: 'dt-small' }, { verdiepingsvloer: t('Van boven naar onder.', 'From top to bottom.'), 'woningscheidende-wand': t('Van woning naar woning.', 'From dwelling to dwelling.'), galerijvloer: t('Van boven naar onder.', 'From top to bottom.'), trappenhuiswand: t('Van woning naar trappenhuis.', 'From dwelling to stairwell.'), voorzetwand: t('Van woning naar betonwand.', 'From dwelling to concrete wall.') }[b.id] ?? t('Van binnen naar buiten.', 'From inside to outside.')));
   });

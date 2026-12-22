@@ -1,11 +1,12 @@
 // The sheet of a detail, after the drawing standard: break lines where it is cut
-// off, dimensions and level marks at the side, notes with a leader to the component
-// they name, and the drawing frame with its title block. All of it
-// follows from the detail and its components; nothing is placed by hand.
-// Positions are in drawing units (mm, y up); sizes on paper are times the scale.
+// off, dimensions and level marks in columns at the side, one list per build-up,
+// notes beside the component they name, and the drawing frame with its title
+// block. All of it follows from the detail and its components; nothing is placed
+// by hand. Positions are in drawing units (mm, y up); sizes on paper are times
+// the scale.
 import { flatten } from './geometry.js';
 import { inside } from './heat.js';
-import { layersAlong } from './detail.js';
+import { layersAlong, noteText } from './detail.js';
 
 /** Sheet sizes the drawing standard names for details, smallest first; 20 mm at the binding edge and 10 mm elsewhere. */
 const PAPERS = [['A3', 420, 297], ['A3', 297, 420], ['A2', 594, 420], ['A2', 420, 594]].map(([name, width, height]) => ({ name, width, height }));
@@ -15,16 +16,16 @@ export const TEXT = { note: 2.5, small: 1.8, field: 2.5, title: 5 };
 const LINE = 4.2;
 const BLOCK = { width: 180, rows: [14, 12, 9, 9] };
 const BLOCK_HEIGHT = BLOCK.rows.reduce((a, b) => a + b);
-/** Break lines: a thin line of long dashes, just inside the cut edge and running on past the detail. */
-const BREAK = { inset: 1, over: 7 };
-export const DASHES = { break: [7, 2.5], datum: [9, 1.6, 1.2, 1.6] };
+/** Break lines: a thin freehand line just inside the cut edge, running on past the detail. `wave` is how far it swings. */
+const BREAK = { inset: 2, over: 4, wave: 0.55, step: 1.2 };
 const JOIN = 80;
-/** Dimension chains: distance of the layers and of the total, from the notes at the sides and from the detail above and below. */
-const CHAIN = { side: [5, 13], across: [10, 18], tick: 1.6, ring: 0.6, room: 18 };
-const GAP = 12;
-/** The least and the greatest width of a column of notes. */
-const COLUMN = 46;
-const WIDEST = 60;
+/** Dimension chains: distance of the layers and of the total from the detail. */
+const CHAIN = { side: [7, 14], across: [8, 15], tick: 1.3, room: 17 };
+/** Level marks: distance from the detail or its dimensions, and room beside the text. */
+const LEVEL = { gap: 5, room: 7 };
+/** Free space for texts is kept on a grid of cells of this size on paper. */
+const CELL = 1;
+const COLUMN = 60;
 
 const EDGES = { left: { k: 0, side: 0, sign: 1 }, right: { k: 0, side: 2, sign: -1 }, bottom: { k: 1, side: 1, sign: 1 }, top: { k: 1, side: 3, sign: -1 } };
 export const isEdge = (edge) => edge in EDGES;
@@ -61,39 +62,65 @@ function cutSpans(edge, detail, shapes) {
   return joined;
 }
 
+/** How far the break line swings at a place along it; the same everywhere, so that lines and outlines meet. */
+const swing = (u, s) => BREAK.wave * s * (Math.sin(u / (4.2 * s)) + 0.6 * Math.sin(u / (1.86 * s) + 1));
+const waved = (a, b, s) => { const n = Math.max(2, Math.ceil(Math.abs(b - a) / (BREAK.step * s))); return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };
+
 /** The break lines: one along every stretch of a cut edge where the detail runs on. */
-export function breakLines(detail, parts) {
+export function breakLines(detail, parts, behind = []) {
   const s = detail.scale;
-  const shapes = outlines(parts);
+  const shapes = [...outlines(parts), ...behind.map((b) => ({ open: false, loops: [b.loop] }))];
   return (detail.breaks ?? []).flatMap((edge) => {
     const { k, side, sign } = EDGES[edge];
     const base = detail.frame[side] + sign * BREAK.inset * s;
     // What lies beyond the line is left out of the drawing.
     const out = detail.frame[side] - sign * 2 * s;
     const place = (u, v) => (k === 0 ? [v, u] : [u, v]);
-    return cutSpans(edge, detail, shapes).map(([a, b]) => ({
-      edge, span: [a, b], points: [place(a - BREAK.over * s, base), place(b + BREAK.over * s, base)],
-      beyond: [place(a - s, out), place(a - s, base), place(b + s, base), place(b + s, out)],
-    }));
+    return cutSpans(edge, detail, shapes).map(([a, b]) => {
+      const points = waved(a - BREAK.over * s, b + BREAK.over * s, s).map((u) => place(u, base + swing(u, s)));
+      return { edge, base, scale: s, span: [a, b], points, beyond: [place(a - BREAK.over * s, out), ...points, place(b + BREAK.over * s, out)] };
+    });
   });
 }
 
-/** A closed outline cut off straight along the break lines. */
+/** A closed outline cut off along the break lines, so that it ends in their wave. */
 export function cutOff(loop, lines) {
   let points = flatten(loop, 12).map(([x, y]) => [x, y]);
   for (const edge of new Set(lines.map((l) => l.edge))) {
     const { k, sign } = EDGES[edge];
-    const level = lines.find((l) => l.edge === edge).points[0][k];
-    const depth = (p) => sign * (p[k] - level);
+    const { base, scale } = lines.find((l) => l.edge === edge);
+    const depth = (p) => sign * (p[k] - base);
     points = points.flatMap((p, i) => {
       const q = points[(i + 1) % points.length];
       const kept = depth(p) >= 0 ? [p] : [];
       if (depth(p) >= 0 === depth(q) >= 0) return kept;
       const t = depth(p) / (depth(p) - depth(q));
-      return [...kept, [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]];
+      const r = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      r[k] = base;
+      return [...kept, r];
+    });
+    points = points.flatMap((p, i) => {
+      const q = points[(i + 1) % points.length];
+      if (p[k] !== base) return [p];
+      const at = (u) => { const r = [0, 0]; r[1 - k] = u; r[k] = base + swing(u, scale); return r; };
+      return q[k] === base ? waved(p[1 - k], q[1 - k], scale).slice(0, -1).map(at) : [at(p[1 - k])];
     });
   }
   return points;
+}
+
+/** A line cut off at the break lines; null when nothing is left. */
+export function cutLine([a, b], detail) {
+  const s = detail.scale;
+  let ends = [[...a], [...b]];
+  for (const edge of detail.breaks ?? []) {
+    const { k, side, sign } = EDGES[edge];
+    const base = detail.frame[side] + sign * BREAK.inset * s;
+    const limit = (p) => base + swing(p[1 - k], s);
+    if (ends.every((p) => sign * (p[k] - limit(p)) < 0)) return null;
+    ends = ends.map((p) => { const q = [...p]; if (sign * (p[k] - limit(p)) < 0) q[k] = limit(p); return q; });
+  }
+  return ends;
 }
 
 /** Points where a component shows: inside it, not under another one and clear of the cut edges. */
@@ -145,11 +172,12 @@ function stacked(a, b) {
 /** Break a text over lines of at most `width` on paper. */
 export function wrap(text, height, width) {
   const lines = [''];
-  for (const word of text.split(' ')) {
+  // A number stays with its unit.
+  for (const word of text.replace(/(\d) (mm|W)/g, '$1\u00a0$2').split(' ')) {
     const next = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;
     if (lines.at(-1) && textWidth(next, height) > width) lines.push(word); else lines[lines.length - 1] = next;
   }
-  return lines;
+  return lines.map((l) => l.replaceAll('\u00a0', ' '));
 }
 
 const turnOf = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -205,43 +233,60 @@ export function levelsOf(detail, parts, language = 'nl') {
   });
 }
 
-/** Where the paper lies around the detail: the smallest sheet that holds it with its notes and dimensions. */
-export function paperOf(detail, parts) {
+const layouts = new WeakMap();
+/** Room for the level marks on each side, in the longest language. */
+function levelRoom(detail, parts) {
+  const room = { left: 0, right: 0 };
+  for (const language of Object.keys(DECIMAL)) for (const l of levelsOf(detail, parts, language)) room[l.side] = Math.max(room[l.side], textWidth(l.text, TEXT.note) + LEVEL.room);
+  return room;
+}
+
+/** The place of the detail on a sheet, or null when it does not fit. */
+function placeOn(paper, detail, chains, levels) {
   const s = detail.scale;
   const [x0, y0, x1, y1] = detail.frame;
   const [w, h] = [(x1 - x0) / s, (y1 - y0) / s];
-  const chains = chainsOf(detail, parts);
   const has = (edge) => chains.some((c) => c.edge === edge);
-  const need = { left: GAP + COLUMN + (has('left') ? CHAIN.room : 3), right: GAP + COLUMN + (has('right') ? CHAIN.room : 3), top: has('top') ? 24 : 11, bottom: has('bottom') ? 21 : 11 };
+  const need = Object.fromEntries(['left', 'right'].map((e) => [e, 3 + (has(e) ? CHAIN.room : 0) + (levels[e] ? LEVEL.gap + levels[e] : 0)]));
+  need.top = has('top') ? 21 : 6;
+  need.bottom = has('bottom') ? 21 : 6;
   const [left, top, right, bottom] = MARGINS;
-  for (const paper of PAPERS) {
-    const [W, H] = [paper.width - left - right, paper.height - top - bottom];
-    let place = null;
-    if (need.left + w + need.right <= W && need.top + h + need.bottom + BLOCK_HEIGHT <= H) {
-      place = [need.left + (W - need.left - w - need.right) / 2, BLOCK_HEIGHT + need.bottom + (H - BLOCK_HEIGHT - need.bottom - h - need.top) / 2];
-    } else if (need.left + w + BREAK.over + 3 <= W - BLOCK.width && need.top + h + need.bottom <= H) {
-      // A tall detail stands beside the title block.
-      place = [Math.max(need.left, W - BLOCK.width - w - BREAK.over - 3), need.bottom + (H - need.bottom - h - need.top) / 2];
-    }
-    if (!place) continue;
-    const frame = [x0 - place[0] * s, y0 - place[1] * s, x0 + (W - place[0]) * s, y0 + (H - place[1]) * s];
-    const free = { left: place[0], right: W - place[0] - w };
-    const column = Object.fromEntries(['left', 'right'].map((e) => [e, Math.min(WIDEST, free[e] - GAP - (has(e) ? CHAIN.room : 3))]));
-    return {
-      name: paper.name, width: paper.width, height: paper.height, chains, column,
-      paper: [frame[0] - left * s, frame[1] - bottom * s, frame[2] + right * s, frame[3] + top * s],
-      frame, block: [frame[2] - BLOCK.width * s, frame[1], frame[2], frame[1] + BLOCK_HEIGHT * s],
-    };
+  const [W, H] = [paper.width - left - right, paper.height - top - bottom];
+  let place = null;
+  if (need.left + w + need.right <= W && need.top + h + need.bottom + BLOCK_HEIGHT <= H) {
+    place = [need.left + (W - need.left - w - need.right) / 2, BLOCK_HEIGHT + need.bottom + (H - BLOCK_HEIGHT - need.bottom - h - need.top) / 2];
+  } else if (need.left + w + need.right <= W - BLOCK.width && need.top + h + need.bottom <= H) {
+    // A tall detail stands beside the title block.
+    place = [need.left + (W - BLOCK.width - need.left - w - need.right) / 2, need.bottom + (H - need.bottom - h - need.top) / 2];
   }
-  throw new Error(`${detail.path}: does not fit a sheet at 1:${s}`);
+  if (!place) return null;
+  const frame = [x0 - place[0] * s, y0 - place[1] * s, x0 + (W - place[0]) * s, y0 + (H - place[1]) * s];
+  return {
+    name: paper.name, width: paper.width, height: paper.height, chains, levels,
+    paper: [frame[0] - left * s, frame[1] - bottom * s, frame[2] + right * s, frame[3] + top * s],
+    frame, block: [frame[2] - BLOCK.width * s, frame[1], frame[2], frame[1] + BLOCK_HEIGHT * s],
+  };
 }
 
-const ring = ([x, y], r) => Array.from({ length: 12 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 6), y + r * Math.sin((i * Math.PI) / 6)]);
+/** Where the paper lies around the detail: the smallest sheet that holds it with its texts and dimensions. */
+export function paperOf(detail, parts) {
+  const known = layouts.get(parts);
+  if (known?.detail === detail) return known.sheet;
+  const chains = chainsOf(detail, parts);
+  const levels = levelRoom(detail, parts);
+  for (const paper of PAPERS) {
+    const sheet = placeOn(paper, detail, chains, levels);
+    if (!sheet) continue;
+    layouts.set(parts, { detail, sheet });
+    return sheet;
+  }
+  throw new Error(`${detail.path}: does not fit a sheet at 1:${detail.scale}`);
+}
 
 /** Dimension chains and level marks, as lines and texts. `shown` leaves out levels of parts that do not show. */
 export function measuresOf(detail, parts, shown = () => true, language = 'nl') {
   const s = detail.scale;
-  const { chains, column } = paperOf(detail, parts);
+  const { chains, levels } = paperOf(detail, parts);
   const lines = [];
   const texts = [];
   const height = TEXT.note * s;
@@ -252,9 +297,10 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl') {
     const place = (u, v) => (upright ? [v, u] : [u, v]);
     const total = stops.length > 2;
     [stops, ...(total ? [[stops[0], stops.at(-1)]] : [])].forEach((row, i) => {
-      const at = upright ? detail.frame[side] + sign * (GAP + column[edge] + CHAIN.side[i]) * s : detail.frame[side] + sign * CHAIN.across[i] * s;
-      lines.push({ kind: 'dimension', buildUp, points: [place(row[0] - CHAIN.tick * s, at), place(row.at(-1) + CHAIN.tick * s, at)] });
-      for (const u of row) lines.push({ kind: 'dimension', points: [place(u, at - CHAIN.tick * s), place(u, at + CHAIN.tick * s)] }, { kind: 'dimension', points: ring(place(u, at), CHAIN.ring * s), closed: true });
+      const at = detail.frame[side] + sign * (upright ? CHAIN.side : CHAIN.across)[i] * s;
+      const t = CHAIN.tick * s;
+      lines.push({ kind: 'dimension', buildUp, points: [place(row[0] - t, at), place(row.at(-1) + t, at)] });
+      for (const u of row) lines.push({ kind: 'dimension', points: [place(u, at - t), place(u, at + t)] }, { kind: 'dimension', heavy: true, points: [[place(u, at)[0] - 0.8 * t, place(u, at)[1] - 0.8 * t], [place(u, at)[0] + 0.8 * t, place(u, at)[1] + 0.8 * t]] });
       row.slice(1).forEach((b, j) => {
         const a = row[j];
         const text = String(Math.round((b - a) * 10) / 10).replace('.', DECIMAL[language]);
@@ -262,7 +308,7 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl') {
         // Upright text reads from the right. A number too wide for its stretch stands just outside the end of the chain.
         const wide = (textWidth(text, TEXT.note) / 2 + CHAIN.tick + 0.8) * s;
         const middle = fits ? (a + b) / 2 : j === 0 ? a - wide : j === row.length - 2 ? b + wide : (a + b) / 2;
-        const off = fits || j === 0 || j === row.length - 2 ? 1.2 * s : (CHAIN.tick + 0.6) * s;
+        const off = fits || j === 0 || j === row.length - 2 ? 1.1 * s : (CHAIN.tick + 0.6) * s;
         texts.push({ kind: 'dimension', text, at: upright ? [at - off, middle] : [middle, at + off], height, align: 'middle', ...(upright ? { turned: true } : {}), buildUp });
       });
     });
@@ -271,110 +317,284 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl') {
   const marks = [];
   for (const level of levelsOf(detail, parts, language).sort((a, b) => b.y - a.y)) {
     if (!level.datum && !seen.has(level.component)) continue;
-    const { side, y, text } = level;
-    const width = (textWidth(text, TEXT.note) + 6) * s;
-    const from = side === 'left' ? detail.frame[0] - GAP * s - width : detail.frame[2] + GAP * s;
-    const to = side === 'left' ? detail.frame[0] - 2 * s : from + width;
-    const start = side === 'left' ? from : detail.frame[2] + 2 * s;
-    const link = level.component;
-    lines.push({ kind: level.datum ? 'datum' : 'level', link, points: [[level.datum && side === 'right' ? detail.frame[0] - 8 * s : start, y], [level.datum && side === 'left' ? detail.frame[2] + 8 * s : to, y]] });
+    const { side, y, text, component: link } = level;
+    // One width for all marks on a side, so that they stand in a column.
+    const width = levels[side] * s;
+    const start = (LEVEL.gap + (chains.some((c) => c.edge === side) ? CHAIN.room : 0)) * s;
+    const from = side === 'left' ? detail.frame[0] - start - width : detail.frame[2] + start;
+    lines.push({ kind: level.datum ? 'datum' : 'level', link, points: [[from, y], [from + width, y]] });
     const tip = from + 2.6 * s;
     // Close below another mark, the sign and its text hang under the line.
     const under = marks.some((m) => m.side === side && y + 4.4 * s > m.box[1]) ? -1 : 1;
-    const base = y + under * 2.9 * s;
-    lines.push({ kind: 'level', link, points: [[tip - 1.7 * s, base], [tip + 1.7 * s, base], [tip, y]], closed: true }, { kind: 'level', link, points: [[tip, base], [tip + 1.7 * s, base], [tip, y]], closed: true, filled: true });
-    texts.push({ kind: 'level', text, at: [from + 6 * s, under > 0 ? y + 1.1 * s : y - 1.1 * s - height], height, link });
-    marks.push({ side, y, box: under > 0 ? [from, y - 0.8 * s, from + width, y + 4.4 * s] : [from, y - 4.4 * s, from + width, y + 0.8 * s], line: [[start, y], [to, y]] });
+    const base = y + under * 2.7 * s;
+    lines.push({ kind: 'level', link, points: [[tip - 1.6 * s, base], [tip + 1.6 * s, base], [tip, y]], closed: true, ...(level.datum ? { filled: true } : {}) });
+    texts.push({ kind: 'level', text, at: [from + 5.6 * s, under > 0 ? y + 1.1 * s : y - 1.1 * s - height], height, link });
+    marks.push({ side, y, box: under > 0 ? [from, y - 0.8 * s, from + width, y + 4.4 * s] : [from, y - 4.4 * s, from + width, y + 0.8 * s], line: [[from, y], [from + width, y]] });
   }
   return { lines, texts, marks };
 }
 
-/**
- * One note per type of component that `shown` lets through, with a leader to a
- * point of that component. `textFor(part, count)` gives its lines; a note knows the
- * components it names, so a change of the component changes the note. `marked`
- * lets through the components whose level marks stand on the sheet.
- */
-export function notesOf(detail, parts, shown, textFor, marked = shown) {
+/** Which cells of the sheet are free for a text. */
+function freeSpace(detail, parts, behind, sheet, taken) {
   const s = detail.scale;
-  const { frame, block, column: width } = paperOf(detail, parts);
-  const { marks } = measuresOf(detail, parts, marked);
-  const visible = visiblePoints(detail, outlines(parts));
-  const byType = new Map();
-  for (const part of parts) if (shown(part)) byType.set(part.component.type, [...(byType.get(part.component.type) ?? []), part]);
-  const gap = GAP * s;
-  const column = { left: detail.frame[0] - gap, right: detail.frame[2] + gap };
-  const notes = [];
-  for (const same of byType.values()) {
-    const points = same.flatMap((part) => (visible.get(part) ?? []).map((at) => ({ part, at })));
-    if (!points.length) continue;
-    const count = (part) => same.filter((o) => o === part || stacked(part, o)).length;
-    const most = Math.max(...same.map(count));
-    const lines = textFor(same[0], most).flatMap((line) => wrap(line, TEXT.note, Math.min(width.left, width.right)));
-    // Only the stack itself is counted, so the leader goes there.
-    const usable = points.filter((p) => count(p.part) === most);
-    const pool = usable.length ? usable : points;
-    const every = Math.max(1, Math.floor(pool.length / 90));
-    const ys = pool.map((p) => p.at[1]);
-    notes.push({
-      components: same.map((p) => p.component.id), type: same[0].component.type, lines, points: pool.filter((_, i) => i % every === 0),
-      reach: Math.max(...ys) - Math.min(...ys), near: Math.min(...pool.map((p) => p.at[0])) - detail.frame[0] - (detail.frame[2] - Math.max(...pool.map((p) => p.at[0]))), high: lines.length * LINE * s,
+  const size = CELL * s;
+  const [fx, fy, gx, gy] = sheet.frame;
+  const [cols, rows] = [Math.floor((gx - fx) / size), Math.floor((gy - fy) / size)];
+  const full = new Uint8Array(cols * rows);
+  const set = (x, y) => { const [i, j] = [Math.floor((x - fx) / size), Math.floor((y - fy) / size)]; if (i >= 0 && j >= 0 && i < cols && j < rows) full[j * cols + i] = 1; };
+  const box = ([x0, y0, x1, y1]) => {
+    const [i0, i1] = [Math.max(0, Math.floor((x0 - fx) / size)), Math.min(cols - 1, Math.floor((x1 - fx) / size))];
+    for (let j = Math.max(0, Math.floor((y0 - fy) / size)); j <= Math.min(rows - 1, Math.floor((y1 - fy) / size)); j += 1) for (let i = i0; i <= i1; i += 1) full[j * cols + i] = 1;
+  };
+  const [x0, y0, x1, y1] = detail.frame;
+  const within = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  for (const { open, loops } of [...outlines(parts), ...behind.map((b) => ({ loops: [b.loop] }))]) {
+    for (const loop of loops) loop.forEach((a, i) => {
+      if (open && i === loop.length - 1) return;
+      const b = loop[(i + 1) % loop.length];
+      const n = Math.max(1, Math.ceil((Math.hypot(b[0] - a[0], b[1] - a[1]) / size) * 2));
+      for (let t = 0; t <= n; t += 1) { const [x, y] = [a[0] + ((b[0] - a[0]) * t) / n, a[1] + ((b[1] - a[1]) * t) / n]; if (within(x, y)) set(x, y); }
     });
+    if (open) continue;
+    for (let j = 0; j < rows; j += 1) {
+      const y = fy + (j + 0.5) * size;
+      if (y < y0 || y > y1) continue;
+      const hits = loops.flatMap((loop) => loop.flatMap((a, i) => { const b = loop[(i + 1) % loop.length]; return (a[1] > y) !== (b[1] > y) ? [a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1])] : []; })).sort((a, b) => a - b);
+      for (let i = 0; i + 1 < hits.length; i += 2) { const [a, b] = [Math.max(hits[i], x0), Math.min(hits[i + 1], x1)]; if (b > a) box([a, y, b, y]); }
+    }
   }
-  // Each note on the nearer side, moved over when that side gets much fuller.
-  const load = (side) => notes.filter((n) => n.side === side).reduce((sum, n) => sum + n.high, marks.filter((m) => m.side === side).length * LINE * s);
-  for (const n of notes) n.side = n.near > 0 ? 'right' : 'left';
-  for (;;) {
-    const [full, other] = load('left') > load('right') ? ['left', 'right'] : ['right', 'left'];
-    const movable = notes.filter((n) => n.side === full).sort((a, b) => Math.abs(a.near) - Math.abs(b.near))[0];
-    if (!movable || load(full) - load(other) <= 2 * movable.high + LINE * s) break;
-    movable.side = other;
+  for (const t of taken) box(t);
+  const drawn = full.slice();
+  box([sheet.block[0] - 3 * s, fy, gx, sheet.block[3] + 3 * s]);
+  box([fx, fy, fx + 3 * s, gy]); box([gx - 3 * s, fy, gx, gy]); box([fx, fy, gx, fy + 3 * s]); box([fx, gy - 3 * s, gx, gy]);
+  const sum = new Int32Array((cols + 1) * (rows + 1));
+  for (let j = 0; j < rows; j += 1) for (let i = 0; i < cols; i += 1) sum[(j + 1) * (cols + 1) + i + 1] = full[j * cols + i] + sum[j * (cols + 1) + i + 1] + sum[(j + 1) * (cols + 1) + i] - sum[j * (cols + 1) + i];
+  return {
+    size, cols, rows, origin: [fx, fy],
+    free: ([a, b, c, d]) => {
+      const [i0, j0, i1, j1] = [Math.floor((a - fx) / size), Math.floor((b - fy) / size), Math.floor((c - fx) / size) + 1, Math.floor((d - fy) / size) + 1];
+      if (i0 < 0 || j0 < 0 || i1 > cols || j1 > rows) return false;
+      return sum[j1 * (cols + 1) + i1] - sum[j0 * (cols + 1) + i1] - sum[j1 * (cols + 1) + i0] + sum[j0 * (cols + 1) + i0] === 0;
+    },
+    /** The share of a line, in units, that runs over the drawing. */
+    over: ([a, b], [c, d]) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / (2 * size)));
+      let hit = 0;
+      for (let t = 0; t <= n; t += 1) hit += drawn[Math.floor((b + ((d - b) * t) / n - fy) / size) * cols + Math.floor((a + ((c - a) * t) / n - fx) / size)] ? 1 : 0;
+      return (hit / (n + 1)) * Math.hypot(c - a, d - b);
+    },
+  };
+}
+
+const overlap = (a, b, room = 0) => a[0] < b[2] + room && a[2] > b[0] - room && a[1] < b[3] + room && a[3] > b[1] - room;
+/** Whether a line passes through a rectangle. */
+function through([a, b], [x0, y0, x1, y1]) {
+  let [from, to] = [0, 1];
+  for (const [p, d, low, high] of [[a[0], b[0] - a[0], x0, x1], [a[1], b[1] - a[1], y0, y1]]) {
+    if (Math.abs(d) < 1e-9) { if (p < low || p > high) return false; continue; }
+    const [t, v] = [(low - p) / d, (high - p) / d];
+    from = Math.max(from, Math.min(t, v)); to = Math.min(to, Math.max(t, v));
   }
-  const top = frame[3] - 6 * s;
-  for (const side of ['left', 'right']) {
-    const placed = [];
-    const fixed = marks.filter((m) => m.side === side);
-    // Beside the title block the notes run on, down to the room for a legend.
-    const floor = side === 'left' && column.left < block[0] ? frame[1] + 24 * s : block[3] + 5 * s;
-    const sign = side === 'left' ? 1 : -1;
-    const start = column[side] + sign * 1.5 * s;
-    const own = notes.filter((n) => n.side === side).sort((a, b) => a.reach - b.reach);
-    for (const n of own) {
-      let best = null;
-      for (let y = floor + n.high / 2; y <= top - n.high / 2; y += s) {
-        if (placed.some((o) => Math.abs(o.at[1] - y) < (o.high + n.high) / 2 + 1.6 * s)) continue;
-        if (fixed.some((m) => y + n.high / 2 + s > m.box[1] && y - n.high / 2 - s < m.box[3])) continue;
-        const knee = [start + sign * 4 * s, y];
-        for (const p of n.points) {
-          const [dx, dy] = [Math.abs(p.at[0] - knee[0]), Math.abs(p.at[1] - y)];
-          let cost = dy + 0.18 * dx + (dy > dx ? 2 * (dy - dx) : 0);
-          if (best && cost >= best.cost) continue;
-          cost += 60 * s * placed.filter((o) => crossing([knee, p.at], [o.leader[1], o.leader[2]]) || (Math.abs(o.leader[2][1] - p.at[1]) < 0.5 * s && Math.abs(o.leader[1][1] - y) < s)).length;
-          cost += 12 * s * fixed.filter((m) => crossing([knee, p.at], m.line)).length;
-          if (!best || cost < best.cost) best = { cost, at: [column[side], y], leader: [[start, y], knee, p.at], component: p.part.component.id };
+  return from < to;
+}
+
+/** The layers of a build-up as rows: equal sheets that lie together are one row. */
+function rowsOf(layers, shown, words) {
+  const rows = [];
+  for (const layer of layers) {
+    const last = rows.at(-1);
+    const middle = layer.at + layer.thickness / 2;
+    if (last && layer.part && last.part?.component.type === layer.part.component.type) { last.count += 1; last.thickness += layer.thickness; last.stops.push(middle); } else rows.push({ part: layer.part, count: 1, thickness: layer.thickness, stops: [middle] });
+  }
+  return rows.filter((r) => !r.part || shown(r.part)).map((r) => ({ ...r, name: r.part ? words.name(r.part, r.count) : words.air, extra: r.part ? words.extra(r.part) : '' }));
+}
+/** The words of the texts on a sheet; `extraOf` adds what counts in a view. */
+export function textWords(language, nameOf = (part) => part.type.name, extraOf = () => []) {
+  const [air, total, seen] = { nl: ['Luchtspouw', 'Totaal', 'aanzicht'], en: ['Cavity', 'Total', 'beyond'] }[language];
+  return {
+    air, total,
+    name: (part, count) => noteText(bareName(nameOf(part)), count), extra: (part) => extraOf(part).join(', '),
+    note: (part, count) => (part.behind ? [`${nameOf(part)}, ${seen}`] : [noteText(nameOf(part), count), ...extraOf(part)]),
+  };
+}
+/** The name of a type without its thickness, which stands in a column of its own. */
+export const bareName = (name) => name.replace(/,? \d+([.,]\d+)? mm$/, '');
+
+/** One list per build-up, with a leader through its layers. */
+function listsOf(detail, parts, shown, words, space, language) {
+  const s = detail.scale;
+  const lists = [];
+  for (const b of detail.buildUps ?? []) {
+    const { id, from, to, names } = b;
+    const k = Math.abs(to[0] - from[0]) > Math.abs(to[1] - from[1]) ? 0 : 1;
+    const along = 1 - k;
+    const layers = layersAlong(parts, from, to);
+    const rows = rowsOf(layers, shown, words);
+    if (rows.filter((r) => r.part).length < 2) continue;
+    // A list reads from top to bottom, or from the inside to the outside.
+    if (k === 1 && to[1] > from[1]) rows.reverse();
+    const sign = Math.sign(to[k] - from[k]);
+    const faces = [layers[0].at, layers.at(-1).at + layers.at(-1).thickness].map((v) => from[k] + sign * v).sort((p, q) => p - q);
+    const complete = layers.every((l) => !l.part || shown(l.part));
+    const number = (v) => String(Math.round(v * 10) / 10).replace('.', DECIMAL[language]);
+    const label = (r) => (r.extra ? `${r.name}, ${r.extra}` : r.name);
+    const title = say(names, language);
+    const wide = Math.max(textWidth(title, TEXT.note) * 1.06, ...rows.map((r) => textWidth(label(r), TEXT.note) + 3 + textWidth(number(r.thickness), TEXT.note)), complete ? textWidth(words.total, TEXT.note) + 9 : 0) * s;
+    const high = (LINE * (rows.length + (complete ? 1.3 : 0)) + TEXT.note / 2 + 0.8) * s;
+    const signature = (list) => list.map((l) => `${l.part?.component.type}/${Math.round((l.at) * 10)}`).join();
+    const own = signature(layers);
+    const [low, top] = [detail.frame[along], detail.frame[along + 2]];
+    let best = null;
+    for (let u = low + 7 * s; u <= top - 7 * s; u += 3 * s) {
+      const move = (p) => { const q = [...p]; q[along] = u; return q; };
+      if (signature(layersAlong(parts, move(from), move(to))) !== own) continue;
+      const edge = Math.min(u - low, top - u) / s;
+      for (const end of [1, -1]) {
+        const face = end > 0 ? faces[1] : faces[0];
+        for (let far = 3; far <= 95; far += 1) {
+          const v = face + end * far * s;
+          const point = (p, q) => (k === 1 ? [q, p] : [p, q]);
+          for (const turn of k === 1 ? [1, -1] : [end]) {
+            // The title stands level with the end of the leader, the rows below it.
+            const corner = k === 1 ? [u + turn * 3 * s, v] : [v, u];
+            const x = turn > 0 ? corner[0] + 1.2 * s : corner[0] - 1.2 * s - wide;
+            const box = [x, corner[1] - high, x + wide, corner[1] + 1.6 * s];
+            const reach = point(face + end * 1.6 * s, u);
+            const line = k === 1 ? [[u, v], corner] : [reach, corner];
+            // Below the drawing the leader comes down past the rows of its list.
+            const cost = far + edge * 0.25 + (k === 1 && end < 0 ? 12 : 0) + (k === 1 && turn < 0 ? 3 : 0) + (k === 0 && end < 0 ? 2 : 0);
+            if (best && cost >= best.cost) continue;
+            const room = 1.4 * s;
+            const grown = [box[0] - room, box[1] - room, box[2] + room, box[3] + room];
+            if (!space.free(grown)) continue;
+            const stalk = [reach, point(v, u)];
+            const strip = [Math.min(stalk[0][0], stalk[1][0]), Math.min(stalk[0][1], stalk[1][1]), Math.max(stalk[0][0], stalk[1][0]), Math.max(stalk[0][1], stalk[1][1])];
+            if (!space.free(strip)) continue;
+            if (lists.some((o) => overlap(grown, o.box, 1.5 * s) || o.lines.some((l) => through(l, grown)) || overlap(strip, o.box, 1 * s))) continue;
+            const stops = rows.flatMap((r) => r.stops).map((t) => from[k] + sign * t);
+            const deep = end > 0 ? Math.min(...stops) : Math.max(...stops);
+            best = { cost, box, lines: k === 1 ? [[point(deep, u), [u, v]], line] : [[point(deep, u), corner]], dots: stops.map((t) => point(t, u)), x, y: corner[1] };
+          }
         }
       }
-      if (!best) throw new Error(`${detail.path}: no room for the note ${n.lines.join(' ')}`);
-      Object.assign(n, best);
-      placed.push(n);
     }
-    // Two leaders that cross trade places, and so do two whose order differs from that of their parts.
-    const move = (n, y) => { n.at = [n.at[0], y]; n.leader = [[n.leader[0][0], y], [n.leader[1][0], y], n.leader[2]]; };
-    for (let again = true, turn = 0; again && turn < 50; turn += 1) {
-      again = false;
-      for (const n of placed) for (const o of placed) {
-        if (n === o || n.high !== o.high) continue;
-        const crossed = () => crossing(n.leader.slice(1), o.leader.slice(1));
-        const [y, v] = [n.at[1], o.at[1]];
-        const was = crossed();
-        if (!was && !(y > v && n.leader[2][1] < o.leader[2][1])) continue;
-        move(n, v); move(o, y);
-        if (!was && crossed()) { move(n, y); move(o, v); continue; }
-        again = true;
+    if (!best) continue;
+    const { box, lines, dots, x, y } = best;
+    const base = (i) => y - i * LINE * s - (TEXT.note * s) / 2;
+    lists.push({
+      buildUp: id, box, lines, dots, height: TEXT.note * s,
+      title: { text: title, at: [x, base(0)] },
+      rows: rows.map((r, i) => ({ type: r.part?.component.type ?? null, component: r.part?.component.id ?? null, name: label(r), size: number(r.thickness), at: [x, base(i + 1)], end: [x + wide, base(i + 1)] })),
+      total: complete ? { name: words.total, size: number(rows.reduce((sum, r) => sum + r.thickness, 0)), at: [x, base(rows.length + 1.3)], end: [x + wide, base(rows.length + 1.3)], rule: [[x, base(rows.length) - 1.25 * s], [x + wide, base(rows.length) - 1.25 * s]] } : null,
+    });
+  }
+  return lists;
+}
+
+/**
+ * The texts of a sheet: a list per build-up, and one note for every other type of
+ * component that `shown` lets through, in the free space beside it with a leader
+ * to a point of that component. `words` gives the names: `note(part, count)` the
+ * lines of a note, `name` and `extra` those of a row. `marked` lets through the
+ * components whose level marks stand on the sheet.
+ */
+export function textsOf(detail, parts, { behind = [], shown = () => true, marked = shown, words, language = 'nl' }) {
+  const s = detail.scale;
+  const sheet = paperOf(detail, parts);
+  const measures = measuresOf(detail, parts, marked, language);
+  const across = (l) => [Math.min(...l.points.map((p) => p[0])) - 0.4 * s, Math.min(...l.points.map((p) => p[1])) - 0.4 * s, Math.max(...l.points.map((p) => p[0])) + 0.4 * s, Math.max(...l.points.map((p) => p[1])) + 0.4 * s];
+  const written = measures.texts.filter((t) => t.kind === 'dimension').map((t) => { const [w, h, [x, y]] = [textWidth(t.text, t.height) / 2, t.height, t.at]; return t.turned ? [x - h, y - w, x, y + w] : [x - w, y, x + w, y + h]; });
+  const taken = [...measures.lines.map(across), ...measures.marks.map((m) => m.box), ...written, ...breakLines(detail, parts, behind).flatMap((b) => b.points.slice(1).map((p, i) => across({ points: [b.points[i], p] })))];
+  const space = freeSpace(detail, parts, behind, sheet, taken);
+  const lists = listsOf(detail, parts, shown, words, space, language);
+  const listed = new Set(lists.flatMap((l) => l.rows.map((r) => r.type)));
+  const seen = [...behind.map((b) => ({ ...b, profiles: [{ loops: [b.loop] }] })), ...parts];
+  const visible = visiblePoints(detail, outlines(seen));
+  const byType = new Map();
+  for (const part of seen) {
+    if (!shown(part) || (!part.behind && listed.has(part.component.type))) continue;
+    const key = `${part.component.type}${part.behind ? '#behind' : ''}`;
+    byType.set(key, [...(byType.get(key) ?? []), part]);
+  }
+  const wanted = [];
+  for (const [key, same] of byType) {
+    const points = same.flatMap((part) => (visible.get(part) ?? []).map((at) => ({ part, at })));
+    if (!points.length) continue;
+    const count = (part) => (part.behind ? 1 : same.filter((o) => o === part || stacked(part, o)).length);
+    const most = Math.max(...same.map(count));
+    const usable = points.filter((p) => count(p.part) === most);
+    const every = Math.max(1, Math.floor(usable.length / 18));
+    const lines = words.note(same[0], most).flatMap((line) => wrap(line, TEXT.note, COLUMN));
+    wanted.push({
+      key, type: same[0].component.type, behind: Boolean(same[0].behind), components: same.map((p) => p.component.id), lines, points: usable.filter((_, i) => i % every === 0),
+      wide: Math.max(...lines.map((l) => textWidth(l, TEXT.note))) * s, high: ((lines.length - 1) * LINE + TEXT.note) * s,
+    });
+  }
+  // Parts with the least room to point at go first.
+  wanted.sort((a, b) => a.points.length - b.points.length || b.points[0].at[1] - a.points[0].at[1]);
+  const notes = [];
+  const drawn = lists.flatMap((l) => l.lines);
+  const { size, origin: [ox, oy], cols, rows } = space;
+  const place = (n, others, now = null) => {
+    let best = now;
+    const lines = [...drawn, ...others.flatMap((o) => [[o.leader[0], o.leader[1]], [o.leader[1], o.leader[2]]])];
+    const [left, right, low, high] = [Math.min(...n.points.map((p) => p.at[0])), Math.max(...n.points.map((p) => p.at[0])), Math.min(...n.points.map((p) => p.at[1])), Math.max(...n.points.map((p) => p.at[1]))];
+    // The nearest spots first, so that the far ones are soon left out.
+    const [cx, cy] = [(left + right) / 2, (low + high) / 2];
+    const heights = Array.from({ length: rows - 6 }, (_, i) => i + 3).sort((a, b) => Math.abs(oy + a * size - cy) - Math.abs(oy + b * size - cy));
+    const columns = others.map((o) => ({ side: o.side, x: o.at[0] }));
+    const spots = [...new Set([...columns.map((c) => c.x), ...Array.from({ length: Math.floor(cols / 3) }, (_, i) => ox + i * 3 * size)])].sort((a, b) => Math.abs(a - cx) - Math.abs(b - cx));
+    for (const side of ['right', 'left']) {
+      const sign = side === 'right' ? 1 : -1;
+      for (const x of spots) {
+        const aligned = columns.some((c) => c.side === side && Math.abs(c.x - x) < 0.01);
+        const extra = aligned ? 0 : columns.some((c) => c.side === side && Math.abs(c.x - x) < 12 * s) ? 14 : 7;
+        const [x0, x1] = side === 'right' ? [x, x + n.wide] : [x - n.wide, x];
+        if (x0 < ox || x1 > ox + cols * size) continue;
+        const [start, knee] = [x - sign * 1.2 * s, x - sign * 3.6 * s];
+        if (sign > 0 ? knee <= left : knee >= right) continue;
+        for (const j of heights) {
+          const y = oy + j * size;
+          // The nearest the points can be, from the rectangle around them.
+          const reach = sign > 0 ? knee - right : left - knee;
+          if (best && Math.hypot(Math.max(0, reach), Math.max(0, low - y, y - high)) / s + extra >= best.cost) continue;
+          const box = [x0 - 0.8 * s, y - n.high / 2 - 0.9 * s, x1 + 0.8 * s, y + n.high / 2 + 0.9 * s];
+          if (!space.free(box)) continue;
+          if (others.some((o) => overlap(box, o.box, 0.3 * s)) || lists.some((l) => overlap(box, l.box, 1.2 * s)) || lines.some((l) => through(l, box))) continue;
+          for (const p of n.points) {
+            const [dx, dy] = [sign * (knee - p.at[0]), Math.abs(p.at[1] - y)];
+            if (dx <= 0) continue;
+            let cost = (Math.hypot(dx, dy) + 0.8 * Math.max(0, dy - dx)) / s + extra;
+            if (best && cost >= best.cost) continue;
+            const line = [[knee, y], p.at];
+            if (others.some((o) => through(line, o.box)) || lists.some((l) => through(line, l.box)) || measures.marks.some((m) => through(line, m.box))) continue;
+            cost += 45 * lines.filter((l) => crossing(line, l) || crossing([[start, y], [knee, y]], l)).length;
+            if (best && cost >= best.cost) continue;
+            cost += (0.5 * space.over(...line)) / s;
+            if (!best || cost < best.cost) best = { cost, side, box, at: [x, y], leader: [[start, y], [knee, y], p.at], component: p.part.component.id };
+          }
+        }
       }
     }
+    return best;
+  };
+  for (const n of wanted) {
+    const best = place(n, notes);
+    if (!best) throw new Error(`${detail.path}: no room for the note ${n.lines.join(' ')}`);
+    notes.push({ ...n, ...best });
   }
-  return notes.map(({ component, components, type, lines, side, at, leader, high }) => ({ component, components, type, lines, side, at, leader, height: TEXT.note * s, line: LINE * s, high }));
+  // With all notes in place, each one gets a second chance at a better spot.
+  for (let turn = 0; turn < 2; turn += 1) for (let i = 0; i < notes.length; i += 1) {
+    const n = notes[i];
+    const others = notes.filter((_, j) => j !== i);
+    const lines = [...drawn, ...others.flatMap((o) => [[o.leader[0], o.leader[1]], [o.leader[1], o.leader[2]]])];
+    const crossed = lines.filter((l) => crossing([n.leader[1], n.leader[2]], l) || crossing([n.leader[0], n.leader[1]], l)).length;
+    // Only a note whose leader crosses another, or that stands far off, has something to gain.
+    if (!crossed && n.cost < 45) continue;
+    const { side, box, at, leader, component } = n;
+    notes[i] = { ...n, ...place(n, others, { cost: Math.max(n.cost, 45 * crossed), side, box, at, leader, component }) };
+  }
+  return { lists, notes: notes.map(({ component, components, type, behind: far, lines, side, at, leader, high, box }) => ({ component, components, type, behind: far, lines, side, at, leader, box, height: TEXT.note * s, line: LINE * s, high })) };
 }
 
 /** The frame and title block, as lines and texts. `words` gives captions and values. */

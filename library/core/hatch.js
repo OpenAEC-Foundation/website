@@ -82,6 +82,40 @@ export function familiesFor(hatch, { x0, y0, x1, y1 }, scale = 1) {
 }
 
 /**
+ * The marks of a hatch that only a tile can draw, laid over a rectangle: lists
+ * of points, in drawing units with y up; one point is a dot. A hatch that fits
+ * the thickness gets a tile as high as the layer. The caller clips them.
+ */
+export function marksOver(hatch, { x0, y0, x1, y1 }, scale = 1) {
+  if (hatch.angle) return [];
+  const flat = y1 - y0 <= x1 - x0;
+  const fit = hatch.fit === 'thickness';
+  const [sx, sy] = fit ? Array(2).fill((flat ? y1 - y0 : x1 - x0) / hatch.tile[1]) : hatch.scale.map((v) => Math.abs(v) * scale);
+  const [w, h] = [hatch.tile[0] * sx, hatch.tile[1] * sy];
+  if (!(w > 0 && h > 0) || ((x1 - x0) / w) * ((y1 - y0) / h) > 4000) return [];
+  const upright = fit && !flat;
+  const [across, up] = upright ? [y1 - y0, x1 - x0] : [x1 - x0, y1 - y0];
+  // A layer keeps its marks where they are on the paper; one that fits starts at its own corner.
+  const [ox, oy] = fit ? [0, 0] : [Math.floor(x0 / w) * w - x0, Math.floor(y0 / h) * h - y0];
+  const shapes = hatch.marks.flatMap((m) => (m.kind === 'line' ? [m.points] : m.kind === 'dots' ? m.points.map((p) => [p]) : []));
+  const out = [];
+  for (let u = ox; u < across - 1e-6; u += w) for (let v = oy; v < up - 1e-6; v += h) {
+    for (const shape of shapes) {
+      const placed = shape.map(([x, y]) => [u + x * sx, v + (hatch.tile[1] - y) * sy]);
+      if (placed.every((p) => p[0] < 0 || p[0] > across || p[1] < 0 || p[1] > up)) continue;
+      out.push(placed.map(([p, q]) => (upright ? [x0 + q, y0 + p] : [x0 + p, y0 + q])));
+    }
+  }
+  return out;
+}
+
+/** The hatch that the pattern of a material names, with whatever marks it has. */
+export function hatchOf(material, hatches) {
+  const sign = /^NEN47_(\d+)_/.exec(material?.pattern ?? '')?.[1];
+  return (sign && (hatches?.get(`nen47-${sign}`) ?? hatches?.get(`openaec-${sign}`))) || null;
+}
+
+/**
  * How a cut through a family is shown: steel is solid black; another material
  * gets the hatch its pattern names ("NEN47_17_isolatie" is sign 17 of NEN 47),
  * when that hatch has line families. `hatches` maps a hatch key to its hatch.
