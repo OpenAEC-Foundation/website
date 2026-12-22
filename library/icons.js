@@ -10,6 +10,7 @@ const ICONS = {
   walls: ['M5 6h22v20H5z', 'M5 11h22', 'M5 16h22', 'M5 21h22', 'M12 6v5', 'M20 6v5', 'M16 11v5', 'M9 16v5', 'M23 16v5', 'M16 21v5'],
   windows: ['M6 5h20v22H6z', 'M9 8h14v16H9z', 'M16 8v16', 'M9 16h14'],
   reinforcement: ['M4 9h24', 'M4 16h24', 'M4 23h24', 'M9 5v22', 'M16 5v22', 'M23 5v22'],
+  connections: ['M4 5h9v22H4z', 'M4 12h14v8H4z', 'M18 16h11', 'M8 12v8', 'M12 12v8'],
   materials: ['M16 4l11 6-11 6L5 10z', 'M5 16l11 6 11-6', 'M5 22l11 6 11-6'],
   buildup: ['M4 6h24v5H4z', 'M4 11h24v10H4z', 'M4 21h24v5H4z', 'M7 21l3-10', 'M12 21l3-10', 'M17 21l3-10', 'M22 21l3-10'],
   hatches: ['M5 5h22v22H5z', 'M5 13l8-8', 'M5 21L21 5', 'M7 27L27 7', 'M15 27l12-12', 'M23 27l4-4'],

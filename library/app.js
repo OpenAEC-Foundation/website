@@ -4,13 +4,14 @@ import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
 import { viewer } from './viewer.js';
 import { sectionStyle } from './core/hatch.js';
+import { quantitiesOf } from './core/quantities.js';
 import { swatch } from './swatch.js';
 import { icon } from './icons.js';
 
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen', sheetpiles: 'Damwanden', hatches: 'Arceringen' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', windows: 'Kozijnen', beams: 'Liggers', columns: 'Kolommen', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', hatches: 'Arceringen' };
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
 const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
@@ -92,6 +93,7 @@ async function home(list) {
       kind('walls', 'Wanden', 'Wanden van één laag, met dikte en materiaal per type.'),
       kind('windows', 'Kozijnen', 'Kozijnen met instelbare maten.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
+      kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
     ].filter((t) => !t.href.includes('/onderdelen/') || t.facts[0][0] !== '0')),
     group('Materialen en tekenen', [
       { href: 'materials/', mark: 'materials', title: 'Materialen', text: 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.', facts: [`${materials.size} materialen`] },
@@ -104,6 +106,7 @@ async function home(list) {
       { href: 'api/', mark: 'api', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
     ]),
     group('Uitvoeren, beschrijven en rekenen', [
+      { href: 'connections/', mark: 'connections', title: 'Hoeveelheden verbindingen', text: 'Aantallen en gewicht van prefab-verbindingen, per maat en leverancier.', facts: ['staat met CSV'] },
       { href: 'techniques/', mark: 'techniques', title: 'Uitvoeringstechnieken', text: 'Hoe een bouwdeel wordt gemaakt en verwerkt, stap voor stap, met bronnen.', facts: ['2 technieken'] },
       { href: 'specifications/', mark: 'specifications', title: 'Bestekparagrafen', text: 'Eigen bestekteksten per bouwdeel, met invulvelden.', facts: ['59 paragrafen', '21 bepalingen'] },
       { href: 'norms/', mark: 'norms', title: 'Normen en formules', text: 'Formules uit de Eurocodes en de mechanica, elk met het artikel van de norm.', facts: [`${(list.texts ?? []).find((t) => t.kind === 'normen')?.count ?? ''} formules`.trim()] },
@@ -132,7 +135,7 @@ async function overview(list, chosen) {
       ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
     // One tile per component: its drawing, its name and what it holds.
-    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.historic ? ['oude reeks'] : [])];
+    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.category === 'connections' ? [family.types[0].product?.manufacturer ?? 'generiek'] : []), ...(item.historic ? ['oude reeks'] : [])];
     const row = el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` },
       el('div', { class: 'thumb' }, drawing(shown, { dimensions: false, axes: item.category === 'profiles', style: sectionStyle(family, shown.values, materials, hatches) })),
       el('div', { class: 'tile-text' }, el('h3', {}, dutch(item.names)), el('p', {}, dutch(item.descriptions))),
@@ -280,7 +283,7 @@ async function component(list, id, typeId, current) {
     const changed = editable.some((p) => result.values[p.name] !== standard[p.name]);
     message.className = 'message';
     message.textContent = changed ? 'Je bekijkt aangepaste maten.' : 'Je bekijkt de standaardmaten.';
-    sheet.replaceChildren(drawing(result, { label: `2D-tekening van ${name} ${type.name}`, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }));
+    sheet.replaceChildren(result.drawn === false ? el('p', { class: 'notice', style: 'padding:24px' }, 'Dit onderdeel komt niet op de tekening. Het blijft in het model en telt mee in de hoeveelheden.') : drawing(result, { label: `2D-tekening van ${name} ${type.name}`, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }));
     space?.show(result.solids, materials);
     // Profiles: area and mass per metre follow from the shape itself.
     const surface = area ? result.profiles.reduce((sum, p) => sum + p.area, 0) : 0;
@@ -288,7 +291,13 @@ async function component(list, id, typeId, current) {
       el('dt', {}, 'Oppervlakte (', symbolOf('A'), ')'), el('dd', {}, `${number(surface, 0)} mm²`),
       el('dt', {}, 'Massa per meter (', symbolOf('G'), ')'), el('dd', {}, `${number((surface * DENSITY) / 1e6, 1)} kg/m`),
     ] : [];
-    computed.replaceChildren(...family.parameters.filter((p) => ['computed', 'fixed'].includes(p.role))
+    const weighed = item.category === 'connections' ? quantitiesOf(family, result, materials) : null;
+    const PIECES = { huls: 'huls', staaf: 'staaf', schacht: 'bout', kop: 'boutkop', plaat: 'plaat', beugel: 'beugels' };
+    const weights = weighed ? [
+      el('dt', {}, 'Gewicht (', symbolOf('m'), ')'), el('dd', {}, `${number(weighed.mass, 3)} kg`),
+      ...(weighed.parts.length > 1 ? weighed.parts.flatMap((p) => [el('dt', {}, `waarvan ${PIECES[p.name] ?? p.name}`), el('dd', {}, `${number(p.mass, 3)} kg`)]) : []),
+    ] : [];
+    computed.replaceChildren(...weights, ...family.parameters.filter((p) => ['computed', 'fixed'].includes(p.role) && p.ifc !== 'GrossWeight')
       .flatMap((p) => [el('dt', {}, ...labelOf(p)), el('dd', {}, p.kind === 'choice'
         ? materials.get(result.values[p.name])?.name ?? result.values[p.name]
         : `${number(result.values[p.name])} ${unitOf(p)}`)]), ...shape);
@@ -333,6 +342,26 @@ async function component(list, id, typeId, current) {
     }, 'Terug naar standaardmaten'));
 
   const { provenance } = family;
+  // From a generic size to the products of suppliers, and back.
+  const other = (path) => {
+    for (const f of list.families) {
+      const t = path.startsWith(`${f.path}/types/`) && f.types.find((x) => path === `${f.path}/types/${x.id}`);
+      if (t) return el('a', { href: `#/${f.id}/${t.id}` }, t.name);
+    }
+    return path;
+  };
+  const linked = (relation) => type.links.filter((l) => l.relation === relation).map((l) => other(l.target));
+  const products = linked('product');
+  const generic = linked('generic');
+  const supply = item.category !== 'connections' ? null : el('section', {}, el('h2', {}, type.product ? 'Product' : 'Leveranciers'),
+    type.product ? el('dl', {},
+      el('dt', {}, 'Leverancier'), el('dd', {}, type.product.manufacturer),
+      el('dt', {}, 'Artikel'), el('dd', {}, type.product.article),
+      ...(type.product.finish ? [el('dt', {}, 'Uitvoering'), el('dd', {}, type.product.finish)] : []),
+      ...(type.product.mark ? [el('dt', {}, 'Merk'), el('dd', {}, type.product.mark)] : []),
+      el('dt', {}, 'Generiek'), el('dd', {}, ...generic))
+      : products.length ? el('ul', { class: 'files' }, ...products.map((p) => el('li', {}, p))) : el('p', { class: 'small' }, 'Voor deze maat is nog geen product van een leverancier gekoppeld.'),
+    el('p', { class: 'small' }, el('a', { href: 'connections/' }, 'Hoeveelhedenstaat van alle verbindingen')));
   app.replaceChildren(
     el('a', { class: 'back', href: '#/onderdelen' }, 'Alle onderdelen'),
     el('h1', {}, name),
@@ -342,6 +371,7 @@ async function component(list, id, typeId, current) {
       el('section', {}, el('h2', {}, 'Eigenschappen'), computed,
         area ? el('p', { class: 'small', style: 'margin-top:12px' }, `Oppervlakte en massa zijn uit de vorm berekend, met ${number(DENSITY, 0)} kg/m³.`) : null),
       el('section', { class: 'wide' }, el('h2', {}, 'IFCX'), codeView(item, type.path)),
+      supply,
       el('section', {}, el('h2', {}, 'Downloaden'),
         el('ul', { class: 'files' },
           ...[['family', 'Parameters en maten'], ['2d', '2D-tekeningen (IFCCAD)'], ['3d', '3D-modellen']]

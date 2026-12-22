@@ -92,6 +92,7 @@ svg text { fill: var(--amber-text); font-family: var(--body); font-weight: 500; 
 .check span { margin: 0; font-size: 1rem; font-weight: 400; }
 button { min-height: 44px; padding: 8px 16px; font: 600 0.95rem var(--body); color: var(--ink); background: transparent; border: 2px solid var(--forge); border-radius: 4px; cursor: pointer; }
 button:hover { background: var(--forge); color: #FFF; }
+button:disabled { opacity: 0.4; cursor: default; background: transparent; color: var(--ink); }
 .message { min-height: 1.6em; }
 
 .details { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 44px 56px; margin-top: 48px; }
@@ -313,3 +314,10 @@ button.node:focus-visible, .linklike:focus-visible { outline: 2px solid #D97706;
 .linklike { font: inherit; font-weight: 600; padding: 0; border: 0; background: none; color: #92400E; text-decoration: underline; cursor: pointer; }
 .formula-card:focus { outline: none; box-shadow: 0 0 0 2px #D97706; }
 @media (max-width: 640px) { .nodes { gap: 22px; } .node-column + .node-column::before, .node-column + .node-column::after { display: none; } }
+
+/* Bill of quantities */
+.schedule { overflow-x: auto; margin: 18px 0; background: var(--sheet); border: 1px solid var(--line); }
+.schedule th, .schedule td { padding: 7px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.schedule th { white-space: nowrap; }
+.schedule .amount { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.schedule .count input { width: 92px; min-height: 36px; padding: 4px 8px; }

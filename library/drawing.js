@@ -53,7 +53,7 @@ function bounds(lines) {
 export function drawing({ solids, profiles = [] }, { dimensions = true, label = '', fill, axes = true, style = {} } = {}) {
   const lines = lineworkOf(solids, profiles);
   const all = bounds(lines);
-  const front = lines.filter((l) => l.layer === 'elevation');
+  const front = lines.filter((l) => l.layer === 'elevation' && l.view !== 'face');
   const main = bounds(front.length ? front : lines);
   const scale = Math.max(all.x1 - all.x0, all.y1 - all.y0);
   const profile = profiles.length > 0 && !solids.length;
@@ -113,8 +113,10 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
   line('dimension', main.x0, top, main.x1, top);
   for (const x of [main.x0, main.x1]) line('dimension', x - tick, top + tick, x + tick, top - tick);
   svg.append(make('text', { x: (main.x0 + main.x1) / 2, y: top - tick * 1.6, 'font-size': font }, size.format(main.x1 - main.x0)));
-  const left = main.x0 - gap;
-  for (const y of [-main.y0, -main.y1]) line('extension', main.x0 - reach, y, left - reach, y);
+  // Beside a front view the height goes on the outside, not between the views.
+  const from = lines.some((l) => l.view === 'face') ? all.x0 : main.x0;
+  const left = from - gap;
+  for (const y of [-main.y0, -main.y1]) line('extension', from - reach, y, left - reach, y);
   line('dimension', left, -main.y1, left, -main.y0);
   for (const y of [-main.y0, -main.y1]) line('dimension', left - tick, y + tick, left + tick, y - tick);
   const middle = -(main.y0 + main.y1) / 2;

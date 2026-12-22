@@ -1,6 +1,7 @@
 // Resolves a library family: type values, then formulas, then constraints,
 // then nodes. Pure and dependency-free, so the build and the web page share it.
 import { evaluate } from './formula.js';
+import { centreline } from './geometry.js';
 import {
   areaOf, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
 } from './profiles.js';
@@ -25,6 +26,8 @@ const member = (axis) => ({
     return { solids: [{ kind: 'extrusion', id, material: v.material, outline, ...(holes.length ? { holes } : {}), length: v.length, ...(axis === 'z' ? { axis } : {}) }] };
   },
 });
+
+const part = (ifc) => ({ part: { ifc } });
 
 /** Fixed node types. A changed meaning gets a new version next to the old one. */
 export const NODE_TYPES = {
@@ -86,6 +89,46 @@ export const NODE_TYPES = {
       };
     },
   },
+  // A part turned round the x axis: loops[0] is its half section, each corner a
+  // place along x and a radius. A socket, a tube and an anchor with a foot are such parts.
+  'turn@1': {
+    inputs: { section: 'loops', material: 'text', ifc: 'text' },
+    run: ({ section, material, ifc }, id) => {
+      const corners = section[0].filter((p, i, all) => { const q = all[(i + 1) % all.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
+      if (section.length !== 1 || corners.length < 3 || corners.some(([, r]) => r < 0)) throw new Error(`Node "${id}": needs one half section with radii from 0`);
+      return { solids: [{ kind: 'turn', id, material, section: corners, ...part(ifc) }] };
+    },
+  },
+  // A round bar or tube along a line in the x-z plane, with bends of radius r at
+  // its corners, repeated `count` times along y. di is the bore; 0 for a bar.
+  'bar@1': {
+    inputs: { path: 'loops', d: 'number', di: 'number', r: 'number', y: 'number', count: 'number', step: 'number', material: 'text', ifc: 'text' },
+    run: ({ path, d, di, r, y, count, step, material, ifc }, id) => {
+      if (path.length !== 1 || !(d > di) || di < 0) throw new Error(`Node "${id}": needs one line and a diameter larger than its bore`);
+      if (!Number.isInteger(count) || count < 1) throw new Error(`Node "${id}": count must be a whole number from 1`);
+      const { points, length } = centreline(path[0], r, id);
+      return { solids: Array.from({ length: count }, (_, k) => ({ kind: 'bar', id: count > 1 ? `${id}-${k + 1}` : id, material, points, length, d, di, y: y + k * step, ...part(ifc) })) };
+    },
+  },
+  // A tube along a line like that of a bar, that widens evenly from d/di at its start to dEnd/diEnd.
+  'horn@1': {
+    inputs: { path: 'loops', d: 'number', di: 'number', dEnd: 'number', diEnd: 'number', r: 'number', material: 'text', ifc: 'text' },
+    run: ({ path, r, material, ifc, ...sizes }, id) => {
+      if (path.length !== 1 || !(sizes.d > sizes.di) || !(sizes.dEnd > sizes.diEnd) || !(sizes.di > 0) || !(sizes.diEnd > 0)) throw new Error(`Node "${id}": needs one line and a wall at both ends`);
+      const { points, length } = centreline(path[0], r, id);
+      return { solids: [{ kind: 'bar', id, material, points, length, ...sizes, y: 0, ...part(ifc) }] };
+    },
+  },
+  // A section drawn out along x from x0: a bolt head or a plate that stands across the axis.
+  'prism@1': {
+    inputs: { profile: 'port', x0: 'number', length: 'number', material: 'text', ifc: 'text' },
+    replaces: 'profile',
+    run: ({ profile, x0, length, material, ifc }, id) => {
+      if (!(length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
+      const [loop, ...holes] = profile;
+      return { solids: [{ kind: 'extrusion', id, material, x0, length, outline: loop, ...(holes.length ? { holes } : {}), embedded: true, ...part(ifc) }] };
+    },
+  },
   'divide@1': {
     inputs: { from: 'number', to: 'number', count: 'number', divider: 'number' },
     run: ({ from, to, count, divider }, id) => {
@@ -130,6 +173,8 @@ export function readFamily(document) {
         path: n.path,
         id: type.id,
         shape: n.attributes['openaec::library::shape'],
+        links: n.attributes['openaec::links'] ?? [],
+        product: n.attributes['openaec::library::product'],
         status: type.status,
         name: n.attributes['openaec::label'],
         aliases: type.aliases ?? [],
@@ -195,6 +240,7 @@ function resolveValues(family, type, overrides) {
 function applyConstraints(family, values) {
   const planes = {};
   const hidden = new Set();
+  let drawn = true;
   const nodeIds = new Set(family.graph.nodes.map((n) => n.id));
   const look = (name) => {
     if (own(planes, name)) return planes[name];
@@ -207,6 +253,10 @@ function applyConstraints(family, values) {
       const shown = evaluate(c.when, look);
       if (typeof shown !== 'boolean') fail('needs a condition');
       if (!shown) hidden.add(c.node);
+    } else if (c.kind === 'drawn') {
+      // Whether the part shows on a drawing; it keeps its model and its weight.
+      drawn = evaluate(c.when, look);
+      if (typeof drawn !== 'boolean') fail('needs a condition');
     } else if (c.kind === 'offset' || c.kind === 'align') {
       if (look(c.plane) !== undefined) fail(`"${c.plane}" is already fixed`);
       const base = c.from === undefined ? 0 : planes[c.from];
@@ -214,7 +264,7 @@ function applyConstraints(family, values) {
       planes[c.plane] = c.kind === 'align' ? base : base + evaluate(c.distance, look);
     } else fail(`unknown kind "${c.kind}"`);
   }
-  return { planes, hidden, look };
+  return { planes, hidden, look, drawn };
 }
 
 function runNodes(family, hidden, look, type) {
@@ -248,7 +298,8 @@ function runNodes(family, hidden, look, type) {
           return typeof value === 'number' ? value : fail(`input "${name}" needs numbers`);
         })));
       } else if (kind === 'text') {
-        input[name] = typeof source.text === 'string' ? source.text : fail(`input "${name}" needs text`);
+        input[name] = source.expression === undefined ? source.text : evaluate(source.expression, look);
+        if (typeof input[name] !== 'string') fail(`input "${name}" needs text`);
       } else {
         input[name] = evaluate(source.expression, look);
         if (typeof input[name] !== 'number') fail(`input "${name}" needs a number`);
@@ -269,6 +320,6 @@ export function resolve(family, typePath, overrides = {}) {
   const type = family.types.find((t) => t.path === typePath);
   if (!type) throw new Error(`Unknown type ${typePath}`);
   const values = resolveValues(family, type, overrides);
-  const { planes, hidden, look } = applyConstraints(family, values);
-  return { type, values, planes, ...runNodes(family, hidden, look, type) };
+  const { planes, hidden, look, drawn } = applyConstraints(family, values);
+  return { type, values, planes, drawn, ...runNodes(family, hidden, look, type) };
 }
