@@ -16,7 +16,7 @@ const app = document.getElementById('details-app');
 const named = (list) => list?.find((n) => n.language === lang)?.text ?? list?.[0]?.text ?? '';
 const number = (v, digits = 2, least = 0) => new Intl.NumberFormat(EN ? 'en-GB' : 'nl-NL', { maximumFractionDigits: digits, minimumFractionDigits: least }).format(v);
 
-const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijn', 'Opening'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof') };
+const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijn', 'Opening'), corner: t('Gevelhoek', 'Facade corner'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof') };
 const GROUPS = {
   structure: t('Constructie', 'Structure'), timber: t('Houtskelet', 'Timber frame'), board: t('Beplating', 'Boards'), insulation: t('Isolatie', 'Insulation'), finish: t('Afwerking', 'Finishes'), frame: t('Kozijn', 'Frame'), glass: t('Glas', 'Glass'),
   cladding: t('Gevelbekleding', 'Cladding'), membrane: t('Folies en banden', 'Membranes and strips'), connector: t('Verankering', 'Anchoring'), ground: t('Grond', 'Ground'),
@@ -302,7 +302,7 @@ async function overview(current) {
   const all = await Promise.all((base.list.details ?? []).map(async (item) => ({ item, ...(await open(item)) })));
   if (!current()) return;
   const order = Object.keys(SUBJECTS);
-  all.sort((a, b) => order.indexOf(a.item.subject) - order.indexOf(b.item.subject));
+  all.sort((a, b) => order.indexOf(a.item.subject) - order.indexOf(b.item.subject) || a.detail.number.localeCompare(b.detail.number));
   app.replaceChildren(
     el('p', { class: 'dt-count' }, t(`${all.length} details. Elk detail is opgebouwd uit onderdelen van de `, `${all.length} details. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.'),
     el('ul', { class: 'dt-tiles' }, all.map((d) => el('li', {}, el('a', { class: 'dt-tile', href: `#/${d.item.id}` },
