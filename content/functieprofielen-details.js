@@ -180,5 +180,17 @@ const details = {
     plek: ['Je ondersteunt projectteams en legt de afspraken vast met alle partijen.', 'You support project teams and record the agreements with all parties.'],
     resp: [['De informatieafspraken van het project', 'The project’s information agreements'], ['De kwaliteit van uitgewisselde modellen', 'The quality of exchanged models'], ['Standaarden en scripts van het bureau', 'The firm’s standards and scripts']],
     know: [['Mbo of hbo bouwkunde met ruime modelleerervaring', 'Vocational or bachelor degree in construction with ample modelling experience'], ['IFC, BCF en de BIM basis ILS', 'IFC, BCF and the BIM basis ILS'], ['Basiskennis programmeren', 'Basic programming skills']], comp: 'ana plan inno sam comm' },
+  AR: { doel: ['Oude tekeningen, berekeningen en vergunningen boven tafel krijgen, zodat het ontwerp op feiten rust.', 'Finding old drawings, calculations and permits so that the design rests on facts.'],
+    plek: ['Je werkt voor alle projecten met een bestaand gebouw. Deze rol past goed bij een leerling of junior.', 'You work for every project with an existing building. This role suits a trainee or junior.'],
+    resp: [['Volledig zoeken, ook als het eerste archief niets heeft', 'Searching fully, even if the first archive has nothing'], ['Duidelijk maken wat niet gevonden is', 'Making clear what was not found'], ['Zorgvuldig omgaan met stukken die niet openbaar zijn', 'Handling non-public documents with care']],
+    know: [['Geen vooropleiding nodig; je kunt een bouwtekening lezen', 'No prior education needed; you can read a building drawing']], comp: 'acc init disc comm' },
+  CD: { doel: ['Fouten in stukken van leveranciers vinden voordat er iets wordt gemaakt.', 'Finding errors in suppliers’ documents before anything is made.'],
+    plek: ['Je controleert namens het ontwerpteam en overlegt rechtstreeks met de leverancier.', 'You check on behalf of the design team and deal directly with the supplier.'],
+    resp: [['Op tijd reageren, zodat de productie niet stilvalt', 'Responding in time so production does not stop'], ['Alleen goedkeuren wat je echt hebt bekeken', 'Approving only what you have really checked'], ['Twijfel voorleggen aan de hoofdconstructeur', 'Raising doubts with the lead engineer']],
+    know: [['Tekenaar of constructeur vanaf laag 4', 'Drafter or engineer from layer 4 up'], ['Ervaring met prefab beton, staal, hout of wapening', 'Experience with precast concrete, steel, timber or reinforcement']], comp: 'acc ana oord comm' },
+  LM: { doel: ['Leerlingen en junioren opleiden tot zelfstandige vakmensen.', 'Training trainees and juniors to become independent professionals.'],
+    plek: ['Je begeleidt een of enkele mensen naast je eigen werk en overlegt met de projectleider en de school.', 'You guide one or a few people alongside your own work and liaise with the project leader and the school.'],
+    resp: [['Een veilige plek waar vragen stellen gewoon is', 'A safe place where asking questions is normal'], ['Een eerlijk oordeel over de voortgang', 'An honest judgement of progress'], ['Vaste tijd in de week voor begeleiding', 'Fixed time each week for guidance']],
+    know: [['Je beheerst je vak op laag 3 of hoger', 'You master your profession at layer 3 or higher'], ['Voor een erkend leerbedrijf in het mbo: bekend met de eisen aan een praktijkopleider', 'For a recognised Dutch vocational training company: familiar with the requirements for a workplace trainer']], comp: 'comm leid integ oord' },
 };
 module.exports = { comp, details };

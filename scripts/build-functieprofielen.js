@@ -2,7 +2,8 @@
  * build-functieprofielen.js
  *
  * Bouwt /academy/functieprofielen/ (overzicht) en een pagina per route, in het
- * Nederlands en Engels, uit content/functieprofielen.js en functieprofielen-details.js. Kop, menu en voet komen
+ * Nederlands en Engels, uit content/functieprofielen.js en functieprofielen-details.js
+ * en functieprofielen-kennis.js. Kop, menu en voet komen
  * van de pagina /academy/implementatie-supercloud/, zodat ze gelijk blijven.
  * Vult ook sitemap.xml aan. Draai opnieuw na een wijziging in de inhoud.
  */
@@ -11,12 +12,13 @@ const fs = require('fs');
 const path = require('path');
 const data = require('../content/functieprofielen.js');
 const { comp, details } = require('../content/functieprofielen-details.js');
+const { scale, kennis } = require('../content/functieprofielen-kennis.js');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://open-aec.com';
 const FROM = '/academy/implementatie-supercloud/';
 const HUB = '/academy/functieprofielen/';
-const CSS = '20261222f';
+const CSS = '20261222g';
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
   hubTitle: ['Functieprofielen in de bouw — OpenAEC Academy', 'Job profiles in construction — OpenAEC Academy'],
@@ -28,7 +30,7 @@ const T = {
   learn: ['Leren', 'Learn'],
   dutch: [' (Nederlands)', ' (in Dutch)'],
   how: ['Zo lees je een profiel', 'How to read a profile'],
-  howText: ['Lees van onder naar boven. Elke functie bouwt op de vorige: wie op een laag staat, beheerst ook alles daaronder. De lagen verschillen in complexiteit, zelfstandigheid en verantwoordelijkheid. Per functie lees je het doel, je plek in het bureau, je taken en verantwoordelijkheden, wat je oplevert en waaraan je ziet dat je het beheerst.', 'Read from the bottom up. Each role builds on the one before: at any layer you also master everything below it. The layers differ in complexity, independence and responsibility. For each role you can read its purpose, your place in the firm, your tasks and responsibilities, what you deliver and how you can tell you have mastered it.'],
+  howText: ['Lees van onder naar boven. Elke functie bouwt op de vorige: wie op een laag staat, beheerst ook alles daaronder. De lagen verschillen in complexiteit, zelfstandigheid en verantwoordelijkheid. Elke functie is beschreven in dezelfde acht onderdelen, van functie en doelstelling tot kennis en competenties.', 'Read from the bottom up. Each role builds on the one before: at any layer you also master everything below it. The layers differ in complexity, independence and responsibility. Every role is described in the same eight parts, from role and purpose to knowledge and competencies.'],
   switchText: ['Overstappen kan. Omdat de basis gelijk is, begin je in een andere route niet opnieuw. Op veel bureaus doe je ook twee routes tegelijk, zoals bouwkundig en constructief tekenen.', 'You can switch. Because the basics are shared, you do not start over in another route. At many firms you also combine two routes, such as architectural and structural drawing.'],
   roles: ['Deelfuncties', 'Part roles'],
   rolesText: ['Sommige taken lopen dwars door de routes. Je doet ze naast je functie of maakt er je vak van.', 'Some tasks cut across the routes. You do them alongside your role or make them your profession.'],
@@ -41,14 +43,19 @@ const T = {
   ladder: ['De functies, van begin tot top', 'The roles, from start to top'],
   jump: ['Ga naar een functie', 'Go to a role'],
   list: ['De deelfuncties', 'The part roles'],
-  doel: ['Doel van de functie', 'Purpose of the role'],
-  plek: ['Plek in het bureau', 'Place in the firm'],
+  doel: ['Doelstelling', 'Purpose'],
+  plek: ['Functie en plek', 'Role and place'],
   tasks: ['Taken', 'Tasks'],
   resp: ['Verantwoordelijkheden', 'Responsibilities'],
-  products: ['Eindproducten', 'Deliverables'],
+  products: ['Waardevol eindproduct', 'Valuable end product'],
   measure: ['Meetpunt', 'Measure'],
-  know: ['Kennis en opleiding', 'Knowledge and education'],
+  know: ['Kennis en vaardigheden', 'Knowledge and skills'],
   comp: ['Competenties', 'Competencies'],
+  subject: ['Onderwerp', 'Subject'],
+  must: ['Wat je moet weten en kunnen', 'What you must know and be able to do'],
+  level: ['Niveau', 'Level'],
+  scaleTitle: ['Niveaus van kennis', 'Levels of knowledge'],
+  scaleText: ['Bij elk onderwerp staat een niveau van 1 tot 6. Dat is het niveau dat je op die laag nodig hebt.', 'Every subject has a level from 1 to 6. That is the level you need at that layer.'],
   others: ['Andere routes', 'Other routes'],
 };
 const LANGS = ['nl', 'en'];
@@ -125,21 +132,25 @@ function hub(i) {
 function level(l, i) {
   const d = details[l[0]];
   if (!d || l.length !== 7) throw new Error(`Profiel niet compleet: ${l[0]}`);
-  const field = (name, body, cls) => `<div class="fp-field${cls ? ` ${cls}` : ''}"><h4>${T[name][i]}</h4>${body}</div>`;
+  const know = kennis[l[0]];
+  if (!know) throw new Error(`Kennis ontbreekt: ${l[0]}`);
+  let no = 0;
+  const field = (name, body, cls) => `<div class="fp-field${cls ? ` ${cls}` : ''}"><h4><span>${++no}.</span> ${T[name][i]}</h4>${body}</div>`;
+  const table = `<table class="fp-know"><thead><tr><th scope="col">${T.subject[i]}</th><th scope="col">${T.must[i]}</th><th scope="col">${T.level[i]}</th></tr></thead><tbody>${know.map((k) => `<tr><th scope="row">${esc(k.t[i])}</th><td>${esc(k.d[i])}</td><td title="${esc(scale[k.n - 1][i])}"><span class="fp-short">${T.level[i]} </span>${k.n}</td></tr>`).join('')}</tbody></table>`;
   const list = (a) => `<ul>${a.map((x) => `<li>${esc(x[i])}</li>`).join('')}</ul>`;
   const words = d.comp.split(' ').map((c) => { if (!comp[c]) throw new Error(`Onbekende competentie: ${c}`); return comp[c][i]; }).join(', ');
   return `<li class="fp-level" id="${l[0].toLowerCase()}"><div class="fp-code"><b>${l[0]}</b></div><div class="fp-body">
           <h3>${esc(l[1][i])}</h3>
           <p>${esc(l[2][i])}</p>
           <div class="fp-form">
-            ${field('doel', `<p>${esc(d.doel[i])}</p>`, 'fp-goal')}
+            ${field('plek', `<p>${esc(d.plek[i])}</p>`)}
+            ${field('doel', `<p>${esc(d.doel[i])}</p>`)}
             ${field('tasks', list(l[3]))}
             ${field('resp', list(d.resp))}
             ${field('products', list(l[5]))}
-            ${field('know', list(d.know))}
-            ${field('plek', `<p>${esc(d.plek[i])}</p>`)}
-            ${field('comp', `<p>${esc(words[0].toUpperCase() + words.slice(1))}.</p>`)}
-            ${field('measure', `<p>${esc(l[6][i])}</p>`, 'fp-measure')}
+            ${field('measure', `<p>${esc(l[6][i])}</p>`)}
+            ${field('know', list(d.know) + table, 'fp-wide')}
+            ${field('comp', `<p>${esc(words[0].toUpperCase() + words.slice(1))}.</p>`, 'fp-wide')}
           </div>
           ${learn(l[4], i)}
         </div></li>`;
@@ -169,6 +180,9 @@ function route(r, i) {
   const others = data.routes.filter((o) => o !== r).map((o) => `<li><a href="${pre(i)}${HUB}${o.slug}/">${esc(o.title[i])}</a></li>`).join('');
   return `<p class="fp-note">${esc(r.note[i])}</p>
       <nav class="fp-jump" aria-label="${T.jump[i]}"><ul>${jumpTo}</ul></nav>
+      <h2 id="niveaus">${T.scaleTitle[i]}</h2>
+      <p class="fp-text">${T.scaleText[i]}</p>
+      <ol class="fp-scale">${scale.map((x) => `<li>${esc(x[i])}</li>`).join('')}</ol>
       <h2>${r.roles ? T.list[i] : T.ladder[i]}</h2>
       <ol class="fp-ladder${r.roles ? ' is-roles' : ''}">
         ${r.roles ? '' : `<li class="fp-level fp-start"><div class="fp-code"><b>${T.start[i]}</b></div><div class="fp-body">
