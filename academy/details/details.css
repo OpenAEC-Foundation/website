@@ -19,7 +19,8 @@
 .dt-wrap .dt-views a[aria-current] { border-bottom-color: var(--amber); font-weight: 700; color: var(--deep-forge); }
 .dt-bench { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-6); align-items: start; }
 .dt-sheet { background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: 2px; position: sticky; top: 84px; }
-.dt-sheet svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 110px); }
+.dt-paper { overflow: auto; max-height: calc(100vh - 110px); }
+.dt-sheet svg { display: block; width: calc(100% * var(--zoom, 1)); height: auto; }
 .dt-area { stroke: #2A2A32; stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .dt-thumb .dt-area { stroke-width: 0.6; }
 .dt-hatching { stroke: #2A2A32; stroke-width: 0.45; vector-effect: non-scaling-stroke; fill: none; opacity: 0.8; pointer-events: none; }
@@ -28,7 +29,14 @@
 .dt-isotherm { fill: none; stroke: #2A2A32; stroke-width: 0.7; vector-effect: non-scaling-stroke; opacity: 0.55; }
 .dt-temperature .dt-part:not(.dt-faint) .dt-area { stroke-width: 0.8; stroke-opacity: 0.55; }
 .dt-beyond { fill: #fff; }
-.dt-break { fill: none; stroke: #2A2A32; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dt-bearing .dt-area { stroke-width: 1.8; }
+.dt-thumb .dt-bearing .dt-area { stroke-width: 0.9; }
+.dt-break { fill: none; stroke: #2A2A32; stroke-width: 1; }
+.dt-break, .dt-dimension, .dt-datum, .dt-level { vector-effect: non-scaling-stroke; pointer-events: none; }
+.dt-dimension, .dt-datum, .dt-level { fill: none; stroke: #2A2A32; stroke-width: 0.7; }
+.dt-drawing .dt-filled { fill: #2A2A32; }
+.dt-dimension:is(polygon) { fill: #fff; }
+.dt-unmeasured .dt-measures { display: none; }
 .dt-border { fill: none; stroke: #2A2A32; stroke-width: 1.8; vector-effect: non-scaling-stroke; pointer-events: none; }
 .dt-block { fill: none; stroke: #2A2A32; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .dt-drawing text { font-family: var(--font-body); fill: #2A2A32; }
@@ -48,13 +56,15 @@
 .dt-bar button[aria-pressed="true"] { background: var(--deep-forge); border-color: var(--deep-forge); color: #fff; }
 .dt-modes { display: flex; margin-right: var(--sp-3); }
 .dt-modes button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-.dt-modes button:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-left: -1px; }
+.dt-modes button + button { margin-left: -1px; }
+.dt-modes button:not(:first-child, :last-child) { border-radius: 0; }
+.dt-modes button:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .dt-bar[data-mode="flat"] [data-only="space"], .dt-bar[data-mode="space"] [data-only="flat"] { display: none; }
 .dt-space { display: block; width: 100%; height: min(72vh, 760px); touch-action: none; cursor: grab; }
 .dt-hint { padding: 0 var(--sp-3); }
 .dt-paper[hidden] { display: none; }
 .dt-sheet:fullscreen { display: flex; flex-direction: column; justify-content: center; border: 0; }
-.dt-sheet:fullscreen svg { max-height: 100vh; }
+.dt-sheet:fullscreen .dt-paper { max-height: 100vh; }
 .dt-sheet:fullscreen .dt-space { height: 94vh; }
 .dt-sheet .dt-part { cursor: pointer; }
 .dt-sheet .dt-part:hover .dt-area { stroke: #B45309; stroke-width: 2; }
@@ -83,20 +93,17 @@
 @media (max-width: 768px) {
   .dt-tiles, .dt-bench { grid-template-columns: minmax(0, 1fr); }
   .dt-sheet { position: static; }
-  .dt-paper { overflow-x: auto; }
-  .dt-sheet svg { width: 900px; max-width: none; max-height: none; }
+  .dt-sheet svg { width: calc(1100px * var(--zoom, 1)); max-width: none; }
   .dt-space { height: 60vh; }
 }
-/* Afdrukken: alleen het blad, op A3 liggend. */
+/* Afdrukken: alleen het blad. Papier en maten zet details.js, per detail. */
 @media print {
-  @page { size: A3 landscape; margin: 5mm; }
   body:has(.dt-paper) > :not(main), body:has(.dt-paper) main > :not(.section), .dt-wrap > :not(.dt-bench), .dt-side { display: none !important; }
   body:has(.dt-paper) :is(main, .section, .container, .dt-wrap, .dt-bench) { display: block; margin: 0; padding: 0; max-width: none; background: none; }
   .dt-sheet { position: static; border: 0; }
   html, body { height: auto; min-height: 0; margin: 0; padding: 0; }
   main#main { min-height: 0; padding: 0; margin: 0; }
-  .dt-paper { overflow: hidden; break-inside: avoid; height: 284mm; }
-  /* Frame of 390 x 277 mm plus 3 mm around it: the scale in the title block holds on paper. */
-  .dt-sheet svg { width: 396mm; height: 283mm; max-width: none; max-height: none; }
+  .dt-paper { overflow: hidden; break-inside: avoid; max-height: none; }
+  .dt-sheet svg { max-width: none; }
   .dt-drawing { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

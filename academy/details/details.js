@@ -4,7 +4,7 @@
 import { readFamily } from '/library/core/engine.js';
 import { buildUp, compose, fireOf, noteText, readDetail, solidsOf } from '/library/core/detail.js';
 import { flatten } from '/library/core/geometry.js';
-import { breakLines, frameOf, notesOf, wordsOf } from '/library/core/sheet.js';
+import { breakLines, DASHES, frameOf, measuresOf, notesOf, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
 import { familiesFor, linesOver, sectionStyle } from '/library/core/hatch.js';
 
@@ -177,7 +177,7 @@ function partsLayer({ detail, parts }, view, { materials, properties, hatches },
     const { group, id } = part.component;
     const full = view.full.includes(group);
     if (!full && !view.faint.includes(group)) continue;
-    const g = svg('g', { class: full ? 'dt-part' : 'dt-part dt-faint', 'data-part': id });
+    const g = svg('g', { class: full ? `dt-part${group === 'structure' ? ' dt-bearing' : ''}` : 'dt-part dt-faint', 'data-part': id });
     for (const p of part.profiles) {
       const material = materials.get(p.material);
       const d = pathOf(p.loops);
@@ -212,7 +212,7 @@ function thumb(d, view, base) {
 
 const points = (list) => list.map(([x, y]) => `${x.toFixed(1)},${(-y).toFixed(1)}`).join(' ');
 /** Tekst op papier: `height` is de hoogte van een hoofdletter. */
-const lettering = ({ text, at: [x, y], height, bold, align, muted }) => svg('text', { x, y: -y, 'font-size': height / 0.727, ...(bold ? { 'font-weight': 600 } : {}), ...(align ? { 'text-anchor': align } : {}), class: muted ? 'dt-caption' : 'dt-letter' }, text);
+const lettering = ({ text, at: [x, y], height, bold, align, muted, turned }) => svg('text', { x, y: -y, ...(turned ? { transform: `rotate(-90 ${x} ${-y})` } : {}), 'font-size': height / 0.727, ...(bold ? { 'font-weight': 600 } : {}), ...(align ? { 'text-anchor': align } : {}), class: muted ? 'dt-caption' : 'dt-letter' }, text);
 
 /** Tweede regel van een tekst: wat in dit aanzicht telt. */
 function extraFor(part, view, properties) {
@@ -226,16 +226,22 @@ function extraFor(part, view, properties) {
 function sheetOf(d, view, base, { label, warm, pick, over }) {
   const { detail, parts } = d;
   const s = detail.scale;
-  const paper = frameOf(detail, wordsOf(detail, named(view.names), lang));
+  const paper = frameOf(detail, parts, wordsOf(detail, named(view.names), lang));
   const [fx0, fy0, fx1, fy1] = paper.frame;
   const margin = 3 * s;
-  const root = svg('svg', { viewBox: [fx0 - margin, -fy1 - margin, fx1 - fx0 + 2 * margin, fy1 - fy0 + 2 * margin].join(' '), class: `dt-drawing dt-${view.paint}`, role: 'group', 'aria-label': label });
+  const root = svg('svg', { viewBox: [fx0 - margin, -fy1 - margin, fx1 - fx0 + 2 * margin, fy1 - fy0 + 2 * margin].join(' '), class: `dt-drawing dt-${view.paint}`, 'data-paper': `${paper.width}mm ${paper.height}mm`, role: 'group', 'aria-label': label });
   root.append(...partsLayer(d, view, base, { warm, pick }));
-  const breaks = breakLines(detail, parts.filter((p) => view.full.includes(p.component.group) || view.faint.includes(p.component.group)));
+  const seen = (p) => view.full.includes(p.component.group) || view.faint.includes(p.component.group);
+  const breaks = breakLines(detail, parts.filter(seen));
+  const dashes = (kind) => ({ 'stroke-dasharray': DASHES[kind].map((v) => v * s).join(' ') });
   for (const b of breaks) root.append(svg('polygon', { class: 'dt-beyond', points: points(b.beyond) }));
-  for (const b of breaks) root.append(svg('polyline', { class: 'dt-break', points: points(b.points) }));
+  for (const b of breaks) root.append(svg('polyline', { class: 'dt-break', points: points(b.points), ...dashes('break') }));
+  const measures = measuresOf(detail, parts, seen, lang);
+  root.append(svg('g', { class: 'dt-measures' },
+    ...measures.lines.map((l) => svg(l.closed ? 'polygon' : 'polyline', { class: `dt-${l.kind}${l.filled ? ' dt-filled' : ''}`, points: points(l.points), ...(l.kind === 'datum' ? dashes('datum') : {}) })),
+    ...measures.texts.map(lettering)));
   const notes = svg('g', { class: 'dt-notes' });
-  for (const n of notesOf(detail, parts, (p) => view.full.includes(p.component.group), (part, count) => [noteText(d.nameOf(part.component.type), count), ...extraFor(part, view, base.properties)])) {
+  for (const n of notesOf(detail, parts, (p) => view.full.includes(p.component.group), (part, count) => [noteText(d.nameOf(part.component.type), count), ...extraFor(part, view, base.properties)], seen)) {
     const g = svg('g', { class: 'dt-note', 'data-note': n.type, role: 'button', tabindex: '0' });
     const end = n.leader[2];
     g.append(svg('polyline', { class: 'dt-leader-hit', points: points(n.leader) }), svg('polyline', { class: 'dt-leader', points: points(n.leader) }), svg('circle', { class: 'dt-dot', cx: end[0], cy: -end[1], r: 0.8 * s }));
@@ -362,8 +368,24 @@ function fireCards(d, { properties }) {
   ];
 }
 
+/** Met de muis het vergrote blad verschuiven; een klik zonder slepen kiest een onderdeel. */
+function drag(paper) {
+  let from = null;
+  let moved = false;
+  paper.addEventListener('pointerdown', (e) => { moved = false; if (e.pointerType === 'mouse' && e.button === 0) from = [e.clientX + paper.scrollLeft, e.clientY + paper.scrollTop]; });
+  paper.addEventListener('pointermove', (e) => {
+    if (!from || !(e.buttons & 1)) { from = null; return; }
+    const [x, y] = [from[0] - e.clientX, from[1] - e.clientY];
+    if (!moved && Math.hypot(x - paper.scrollLeft, y - paper.scrollTop) < 5) return;
+    moved = true;
+    paper.scrollTo(x, y);
+  });
+  paper.addEventListener('click', (e) => { from = null; if (moved) { e.stopPropagation(); moved = false; } }, true);
+}
+
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
-const settings = { space: false, notes: true, opened: true };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1 };
+const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
 
@@ -407,10 +429,19 @@ async function page(item, viewId, current) {
     state.space = null;
     const flat = sheetOf(d, view, base, { label, warm: view.paint === 'temperature' ? state.result : null, pick, over });
     flat.classList.toggle('dt-bare', !choices.notes);
+    flat.classList.toggle('dt-unmeasured', !choices.measures);
     const paper = el('div', { class: 'dt-paper', hidden: choices.space ? '' : null }, flat);
-    sheet.replaceChildren(paper);
+    const kept = sheet.querySelector('.dt-paper');
+    const [left, top] = kept ? [kept.scrollLeft, kept.scrollTop] : [null, 0];
+    // Het blad wordt op ware grootte afgedrukt, op het papier uit het titelblok.
+    const { paper: format } = flat.dataset;
+    const [, , wide, high] = flat.getAttribute('viewBox').split(' ').map((v) => Number(v) / d.detail.scale);
+    const size = el('style', {}, `@media print { @page { size: ${format}; margin: 5mm; } .dt-paper { height: ${high + 1}mm; } .dt-sheet svg.dt-drawing { width: ${wide}mm; height: ${high}mm; } }`);
+    sheet.replaceChildren(size, paper);
+    paper.style.setProperty('--zoom', choices.zoom);
+    drag(paper);
     // Op een smal scherm schuift het blad: begin bij het detail, niet bij de witte rand.
-    paper.scrollLeft = (paper.scrollWidth - paper.clientWidth) / 2;
+    paper.scrollTo(left ?? (paper.scrollWidth - paper.clientWidth) / 2, top);
     if (choices.space) {
       const canvas = el('canvas', { class: 'dt-space', tabindex: '0', 'aria-label': t(`3D-model van ${label}. Draai met de pijltoetsen, zoom met + en −.`, `3D model of ${label}. Turn with the arrow keys, zoom with + and −.`) });
       sheet.append(canvas, el('p', { class: 'dt-small dt-hint' }, t('Sleep om te draaien, scrol om te zoomen, klik een onderdeel aan. De diepte van 1 meter is gekozen voor de weergave.', 'Drag to turn, scroll to zoom, click a part. The depth of 1 metre was chosen for the display.')));
@@ -437,6 +468,15 @@ async function page(item, viewId, current) {
     mark();
   };
 
+  /** Groter of kleiner, met het midden van wat je ziet op zijn plek. */
+  const zoom = (step) => {
+    const at = ZOOM.indexOf(choices.zoom);
+    choices.zoom = step === 0 ? 1 : ZOOM[Math.min(ZOOM.length - 1, Math.max(0, at + step))];
+    const paper = sheet.querySelector('.dt-paper');
+    const [u, v] = [(paper.scrollLeft + paper.clientWidth / 2) / paper.scrollWidth, (paper.scrollTop + paper.clientHeight / 2) / paper.scrollHeight];
+    paper.style.setProperty('--zoom', choices.zoom);
+    paper.scrollTo(u * paper.scrollWidth - paper.clientWidth / 2, v * paper.scrollHeight - paper.clientHeight / 2);
+  };
   const toggle = (key, text, only) => {
     const button = el('button', { type: 'button', 'aria-pressed': String(choices[key]), 'data-only': only, onclick: () => { choices[key] = !choices[key]; button.setAttribute('aria-pressed', String(choices[key])); draw(); } }, text);
     return button;
@@ -445,7 +485,11 @@ async function page(item, viewId, current) {
   const mode = () => { bar.dataset.mode = choices.space ? 'space' : 'flat'; for (const b of bar.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String((b.dataset.mode === 'space') === choices.space)); };
   const bar = el('div', { class: 'dt-bar' },
     el('div', { class: 'dt-modes', role: 'group', 'aria-label': t('Weergave', 'Display') }, [['flat', t('Tekening', 'Drawing')], ['space', '3D']].map(([id, text]) => el('button', { type: 'button', 'data-mode': id, onclick: () => { choices.space = id === 'space'; mode(); draw(); } }, text))),
-    toggle('notes', t('Teksten', 'Notes'), 'flat'), toggle('opened', t('Lagen opengewerkt', 'Layers stepped back'), 'space'),
+    toggle('notes', t('Teksten', 'Notes'), 'flat'), toggle('measures', t('Maten en peilen', 'Dimensions and levels'), 'flat'), toggle('opened', t('Lagen opengewerkt', 'Layers stepped back'), 'space'),
+    el('div', { class: 'dt-modes', role: 'group', 'data-only': 'flat', 'aria-label': t('Grootte', 'Size') },
+      el('button', { type: 'button', 'aria-label': t('Kleiner', 'Smaller'), onclick: () => zoom(-1) }, '−'),
+      el('button', { type: 'button', onclick: () => zoom(0) }, t('Heel blad', 'Whole sheet')),
+      el('button', { type: 'button', 'aria-label': t('Groter', 'Larger'), onclick: () => zoom(1) }, '+')),
     el('button', { type: 'button', 'data-only': 'flat', onclick: () => window.print() }, t('Afdrukken of PDF', 'Print or PDF')),
     document.fullscreenEnabled ? el('button', { type: 'button', onclick: () => (document.fullscreenElement ? document.exitFullscreen() : sheet.requestFullscreen()) }, t('Volledig scherm', 'Full screen')) : null);
   mode();

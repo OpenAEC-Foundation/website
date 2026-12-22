@@ -102,6 +102,7 @@ export function layersAlong(parts, [ax, ay], [bx, by]) {
     }
   }
   const sorted = stops.sort((p, q) => p - q).filter((v, i, all) => !i || v - all[i - 1] > 1e-6);
+  // `at` is the distance from the start of the line to the layer.
   const layers = [];
   for (let i = 1; i < sorted.length; i += 1) {
     const [x, y] = at((sorted[i - 1] + sorted[i]) / 2);
@@ -110,7 +111,7 @@ export function layersAlong(parts, [ax, ay], [bx, by]) {
     const thickness = sorted[i] - sorted[i - 1];
     // Lamellae of one panel are one layer of the build-up.
     if (last && last.part === (hit?.part ?? null) && last.material === (hit?.material ?? null)) last.thickness += thickness;
-    else layers.push({ part: hit?.part ?? null, material: hit?.material ?? null, thickness });
+    else layers.push({ part: hit?.part ?? null, material: hit?.material ?? null, at: sorted[i - 1], thickness });
   }
   // Air at either end is the room or the outside, not a layer.
   while (layers.length && !layers[0].part) layers.shift();
@@ -203,6 +204,8 @@ export function checkDetail(detail, families, properties) {
   try {
     const parts = compose(detail, families);
     for (const p of parts) for (const q of p.profiles) if (!properties.get(q.material)) say(`${p.component.id}: no properties for ${q.material}`);
+    for (const l of detail.levels ?? []) if (!detail.components.some((c) => c.id === l.component) || !['top', 'bottom'].includes(l.edge)) say(`level at ${l.component}: no such component or edge`);
+    if (detail.levels && detail.levels.filter((l) => l.datum).length !== 1) say('needs one datum among its levels');
     for (const b of detail.buildUps ?? []) if (!buildUp(detail, parts, b.id).length) say(`${b.id}: goes through nothing`);
   } catch (error) { say(error.message); }
   return problems;
