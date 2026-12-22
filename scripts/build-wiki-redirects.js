@@ -2,11 +2,24 @@
 /**
  * build-wiki-redirects.js
  *
- * Laat de oude adressen onder /kennisbank/ en /en/kennisbank/ werken. De site
- * is statisch, dus een verhuizing heeft twee lagen, allebei uit één lijst:
+ * Laat oude adressen werken: alles onder /kennisbank/ en /en/kennisbank/, en
+ * de adressen van wiki-artikelen die in een ander artikel zijn opgegaan. De
+ * site is statisch, dus een verhuizing heeft twee lagen, uit twee bronnen:
  *
  *   data/wiki-redirects.json   { from, to, kind, reason, query? } per oud adres.
- *                              De enige plek waar je een verhuizing vastlegt.
+ *                              De plek waar je een verhuizing met de hand
+ *                              vastlegt. Een oud adres mag ook onder /wiki/ of
+ *                              /en/wiki/ liggen (kind "samengevoegd": artikel
+ *                              opgegaan in een eigen wikipagina).
+ *   content/wiki/*.nl.md       merged_from in de kop van een bewerkt artikel
+ *                              (scripts/wiki-content.js). Elke oude slug krijgt
+ *                              vanzelf /wiki/<oud>/ en /en/wiki/<oud>/ → het
+ *                              nieuwe artikel, met het anker. Niet ook nog in
+ *                              de lijst zetten.
+ *
+ * Ketens worden opgelost: wijst een regel naar een adres dat zelf doorverwijst
+ * (/kennisbank/x/ → /wiki/x/ → /wiki/nieuw/#x), dan gaat hij in één stap naar
+ * het einddoel.
  *
  * Uitvoer (gecommit, niet met de hand aanpassen):
  *
@@ -22,7 +35,8 @@
  *
  * De mappen kennisbank/ en en/kennisbank/ zijn helemaal van dit script: alles
  * wat er staat en geen stub uit de lijst is, wordt verwijderd als het een
- * gegenereerde pagina is. De stubs hebben geen gedeelde navigatie en geen
+ * gegenereerde pagina is. In wiki/ en en/wiki/ ruimt het alleen zijn eigen
+ * stubs op en overschrijft het nooit een pagina die geen stub is. De stubs hebben geen gedeelde navigatie en geen
  * data-i18n, staan niet in sitemap.xml, en "kennisbank" staat in de SKIP_DIRS
  * van de scripts die pagina's scannen.
  *
@@ -50,7 +64,36 @@ const GENERATED = [MARK, 'scripts/build-kennisbank.js', 'scripts/build-boeken.js
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, '\'');
 
-const { redirects } = JSON.parse(fs.readFileSync(LIST, 'utf8'));
+const { merges } = require('./wiki-content');
+
+const { redirects: listed } = JSON.parse(fs.readFileSync(LIST, 'utf8'));
+
+// Samengevoegde artikelen uit content/wiki/: oud adres → nieuw artikel met anker.
+const derived = [];
+for (const [old, m] of merges()) {
+  const to = `/wiki/${m.to}/${m.anchor ? '#' + m.anchor : ''}`;
+  const reason = `opgegaan in het artikel ${m.to}`;
+  derived.push({ from: `/wiki/${old}/`, to, kind: 'samengevoegd', reason, derived: true });
+  derived.push({ from: `/en/wiki/${old}/`, to: m.en ? '/en' + to : to, kind: 'samengevoegd', reason, derived: true });
+}
+const redirects = [...listed.map(r => ({ ...r })), ...derived];
+
+// Ketens oplossen: een doel dat zelf een oud adres is, wordt het einddoel.
+{
+  const byFrom = new Map(redirects.map(r => [r.from, r]));
+  for (const r of redirects) {
+    const hops = new Set([r.from]);
+    for (;;) {
+      const next = byFrom.get(r.to.replace(/[#?].*$/, ''));
+      if (!next || /[?]/.test(r.to)) break;
+      if (hops.has(next.from)) { console.error(`Kring in de doorverwijzingen bij ${r.from}`); process.exit(1); }
+      hops.add(next.from);
+      // Een eigen anker van de regel gaat voor; anders het anker van de volgende stap.
+      const own = (r.to.match(/#.*$/) || [''])[0];
+      r.to = own && !/#/.test(next.to) ? next.to + own : next.to;
+    }
+  }
+}
 
 // ---------- controleren ----------
 
@@ -61,7 +104,7 @@ function targetFile(to) {
   return path.join(ROOT, p.replace(/^\//, ''), p.endsWith('/') ? 'index.html' : '');
 }
 for (const r of redirects) {
-  if (!/^\/(en\/)?kennisbank\/([^?#]*\/)?$/.test(r.from)) problems.push(`${r.from}: oud adres moet onder /kennisbank/ of /en/kennisbank/ liggen en op / eindigen`);
+  if (!/^\/(en\/)?kennisbank\/([^?#]*\/)?$/.test(r.from) && !/^\/(en\/)?wiki\/[a-z0-9-]+\/$/.test(r.from)) problems.push(`${r.from}: oud adres moet onder /kennisbank/ of /en/kennisbank/ liggen, of een artikel onder /wiki/ of /en/wiki/ zijn, en op / eindigen`);
   if (seen.has(r.from)) problems.push(`${r.from}: staat twee keer in de lijst`);
   seen.add(r.from);
   if (!r.reason) problems.push(`${r.from}: geen reden`);
@@ -118,6 +161,11 @@ for (const r of redirects) {
   keep.add(path.resolve(file));
   const html = stub(r);
   if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') === html) continue;
+  // Buiten kennisbank/ nooit een echte pagina overschrijven.
+  if (fs.existsSync(file) && !OWNED.some(d => r.from.startsWith(`/${d}/`)) && !GENERATED.some(m => fs.readFileSync(file, 'utf8').includes(m))) {
+    console.error(`${r.from}: op dit adres staat een pagina die geen doorverwijzing is. Haal de pagina weg of de regel.`);
+    process.exit(1);
+  }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
   written++;
@@ -137,6 +185,21 @@ function sweep(dir) {
   }
 }
 for (const d of OWNED) sweep(path.join(ROOT, d));
+// In wiki/ en en/wiki/ alleen de eigen stubs die niet meer in de lijst staan.
+for (const d of ['wiki', 'en/wiki']) {
+  const dir = path.join(ROOT, d);
+  if (!fs.existsSync(dir)) continue;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name, 'index.html');
+    if (!e.isDirectory() || keep.has(path.resolve(f)) || !fs.existsSync(f) || !fs.readFileSync(f, 'utf8').includes(MARK)) continue;
+    fs.rmSync(f); removed++;
+    if (!fs.readdirSync(path.join(dir, e.name)).length) fs.rmdirSync(path.join(dir, e.name));
+  }
+}
+
+// Een oud adres hoort niet in sitemap.xml.
+const sitemap = fs.existsSync(path.join(ROOT, 'sitemap.xml')) ? fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8') : '';
+const inSitemap = redirects.filter(r => sitemap.includes(`<loc>${ORIGIN}${r.from}</loc>`)).map(r => r.from);
 
 // ---------- nginx ----------
 
@@ -146,8 +209,8 @@ const lines = [
   '# Generated by scripts/build-wiki-redirects.js from data/wiki-redirects.json.',
   '# Do not edit by hand. Include it once inside the server block of open-aec.com:',
   '#     include /etc/nginx/snippets/wiki-redirects.conf;',
-  '# It gives every old address under /kennisbank/ a real 301. Until it is',
-  '# included, the stub pages in kennisbank/ catch those addresses.',
+  '# It gives every old address (under /kennisbank/, and merged wiki articles) a real',
+  '# 301. Until it is included, the stub pages catch those addresses.',
   '',
 ];
 for (const r of redirects) {
@@ -164,4 +227,5 @@ const kinds = {};
 for (const r of redirects) kinds[r.kind] = (kinds[r.kind] || 0) + 1;
 console.log(`Redirects: ${redirects.length} oude adressen (${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ')})`);
 console.log(`  stubpagina's geschreven: ${written}, oude pagina's verwijderd: ${removed}, nginx-bestand ${confWritten ? 'bijgewerkt' : 'ongewijzigd'}`);
+if (inSitemap.length) console.log(`  LET OP, deze oude adressen staan nog in sitemap.xml (haal ze eruit): ${inSitemap.join(', ')}`);
 if (strange.length) console.log('  LET OP, onbekende bestanden in kennisbank/ (blijven staan): ' + strange.join(', '));

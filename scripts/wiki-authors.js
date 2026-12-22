@@ -10,8 +10,13 @@
  *   bouwwiki  (overgenomen van bouw.wiki, gebouwd door build-kennisbank.js)  → Lara Nazari
  *   wiki      (pagina's van OpenAEC)                                         → Maarten Vroegindeweij
  *
- * Een samengevoegd artikel (fase 2 van het plan) krijgt beide namen; daarvoor
- * is nog geen veld.
+ * Een artikel kan meer dan één auteur hebben. Een samengevoegd of herschreven
+ * artikel uit bouw.wiki (content/wiki/<slug>.nl.md) noemt in zijn kop beide:
+ * "authors: [lara-nazari, maarten-vroegindeweij]", eerst de oorspronkelijke
+ * auteur, dan de bewerker. build-kennisbank.js zet die ids in de pagina
+ * (<meta name="wiki-authors">) en build-wiki-index.js leest ze daar. Een eigen
+ * wikipagina kan dezelfde meta-regel dragen. Zonder die regel bepaalt de bron
+ * de auteur.
  *
  * Boeken (academy/bibliotheek/) hebben hun eigen auteurs en doen hier niet mee.
  * Op een auteurspagina staan alleen naam, rol en artikelen: geen foto, geen
@@ -48,10 +53,21 @@ const AUTHOR_BY_SOURCE = { bouwwiki: 'lara-nazari', wiki: 'maarten-vroegindeweij
 const AUTHORS_HOME = { nl: '/wiki/auteurs/', en: '/en/wiki/auteurs/' };
 function authorUrl(id, lang) { return `${AUTHORS_HOME[lang === 'en' ? 'en' : 'nl']}${id}/`; }
 
-/** Wie hoort bij een artikel? source = 'wiki' of 'bouwwiki'. Geeft { author }. */
-function creditFor(source) {
-  const id = AUTHOR_BY_SOURCE[source];
-  return id ? { author: id } : {};
+/**
+ * Wie hoort bij een artikel? source = 'wiki' of 'bouwwiki'; ids = de auteurs die
+ * de pagina zelf noemt (mag leeg zijn). Geeft { author, authors }: author is de
+ * eerste auteur, authors de hele lijst.
+ */
+function creditFor(source, ids) {
+  const list = (ids && ids.length ? ids : [AUTHOR_BY_SOURCE[source]]).filter(Boolean);
+  for (const id of list) if (!AUTHOR[id]) throw new Error(`wiki-authors: auteur "${id}" bestaat niet`);
+  return list.length ? { author: list[0], authors: list } : { authors: [] };
 }
 
-module.exports = { AUTHORS, AUTHOR, AUTHOR_BY_SOURCE, AUTHORS_HOME, authorUrl, creditFor };
+/** "A", "A en B", "A, B en C". */
+function joinNames(names, and) {
+  if (names.length < 2) return names.join('');
+  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`;
+}
+
+module.exports = { AUTHORS, AUTHOR, AUTHOR_BY_SOURCE, AUTHORS_HOME, authorUrl, creditFor, joinNames };

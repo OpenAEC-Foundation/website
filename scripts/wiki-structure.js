@@ -16,6 +16,8 @@
 
 'use strict';
 
+const { readContent } = require('./wiki-content');
+
 // De tien onderwerpen, op volgorde. thumb = bestand in shared/assets/wiki/thumbs/.
 const SUBJECTS = [
   { id: 'uitgangspunten', thumb: 'uitgangspunten.svg',
@@ -126,16 +128,9 @@ place('ontwerp/vuistregels', ['constructieleer-formules-a', 'handboek-voor-de-co
 // 4. Geotechniek en funderen
 place('geotechniek/grondonderzoek', ['sonderingen-en-grondonderzoek']);
 // 5. Tekenen en tekeningstandaard
-place('tekenen/tekeningstandaard', ['tekeningstandaard', 'constructietekeningen', 'tekeningcodering']);
-place('tekenen/checklists', [
-  'voorschriften-tekeningen-klas-1-2-en-3-4', 'situatietekening', 'bouwkundige-tekeningen',
-  'voorschriften-situatietekening', 'voorschriften-schetsontwerp', 'voorschriften-voorlopig-ontwerp',
-  'voorschriften-definitief-ontwerp', 'voorschriften-bouwaanvraagtekeningen', 'voorschriften-bestektekeningen',
-  'voorschriften-werktekeningen', 'voorschriften-details', 'voorschriften-kozijntekeningen',
-  'voorschriften-installatietekeningen', 'voorschriften-palenplan', 'voorschriften-funderingsplan',
-  'voorschriften-vloerenplan', 'voorschriften-kapplan', 'voorschriften-betonwapeningstekeningen',
-]);
-place('tekenen/controleren', ['controle-stukken-van-derden', 'kwaliteit-tekenwerk']);
+place('tekenen/tekeningstandaard', ['tekeningstandaard', 'constructietekeningen']);
+place('tekenen/checklists', ['checklists-per-tekening']);
+place('tekenen/controleren', ['tekeningen-controleren']);
 place('tekenen/codering', ['sfb-codering']);
 // 6. Bouwkunde, detailleren en bouwfysica
 place('bouwkunde/detailleren', ['bouwkundige-details', 'bouwkunde']);
@@ -170,6 +165,17 @@ place('lesstof/detailleren', ['details-door-de-opleiding-heen']);
 place('lesstof/rekenrapport', ['constructie-afdeling']);
 place('lesstof/basis-bouwkunde', ['kennisniveau-student-hbo-bouwkunde-jaar-1']);
 place('lesstof/leren', ['principe-van-leren', 'leerprincipes', 'kennisniveaus', 'geconcentreerd-werken', 'verantwoordelijkheid']);
+
+// Bewerkte artikelen (content/wiki/, scripts/wiki-content.js): de kop van het
+// bestand noemt de groep ("subject"). Staat de slug ook hierboven, dan moet de
+// groep gelijk zijn; de plek in de lijst hierboven bepaalt dan de volgorde.
+// Een slug die in een bewerkt artikel is opgegaan (merged_from) heeft geen plek meer.
+for (const a of readContent()) {
+  if (!GROUPS[a.subject]) throw new Error(`wiki-structure: ${a.nl.rel} noemt subject "${a.subject}", maar die groep bestaat niet`);
+  if (PLACE[a.slug] && PLACE[a.slug] !== a.subject) throw new Error(`wiki-structure: ${a.slug} staat hier onder ${PLACE[a.slug]} en in ${a.nl.rel} onder ${a.subject}`);
+  PLACE[a.slug] = a.subject;
+  for (const m of a.merged) delete PLACE[m.slug];
+}
 
 const ALL_SUBJECTS = [...SUBJECTS, LESSTOF, OVERIG];
 const SUBJECT = Object.fromEntries(ALL_SUBJECTS.map(s => [s.id, s]));
