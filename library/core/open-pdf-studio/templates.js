@@ -1,6 +1,6 @@
 // Drawing components of Open PDF Studio, bundled without changes.
 // Source: https://github.com/OpenAEC-Foundation/open-pdf-studio, commit a0dddab4a, open-pdf-studio/js/symbols.
-// Licence: LGPL-3.0-or-later, see LICENSE.md next to this file and in that repository.
+// Licence: LGPL-3.0-or-later, see the LICENSE file next to this file and in that repository.
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __esm = (fn, res) => function __init() {

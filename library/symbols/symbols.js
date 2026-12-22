@@ -240,7 +240,7 @@ async function showComponent(entry, node, title, path) {
     draw();
   };
   page(title, path, el('div', { class: 'maker' }, el('div', { class: 'result' }, plate, status, get), form),
-    el('p', { class: 'small' }, 'Tekencode: ', el('a', { href: url, rel: 'noopener' }, source), ', ', el('a', { href: '../core/open-pdf-studio/LICENSE.md' }, license), '.'), codePlace);
+    el('p', { class: 'small' }, 'Tekencode: ', el('a', { href: url, rel: 'noopener' }, source), ', ', el('a', { href: '../core/open-pdf-studio/LICENSE.txt' }, license), '.'), codePlace);
   fill();
 }
 
