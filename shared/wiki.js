@@ -10,12 +10,12 @@
     nl: {
       none: 'Geen artikelen gevonden voor', count: function (n) { return n === 1 ? '1 artikel gevonden' : n + ' artikelen gevonden'; },
       more: function (n) { return 'en nog ' + n + ' — verfijn je zoekopdracht'; }, loading: 'Index laden…',
-      error: 'De zoekindex kon niet worden geladen.', dutch: '', heading: '§ '
+      error: 'De zoekindex kon niet worden geladen.', dutch: '', heading: '§ ', law: function (q) { return 'Zoek “' + q + '” in de volledige wetstekst'; }
     },
     en: {
       none: 'No articles found for', count: function (n) { return n === 1 ? '1 article found' : n + ' articles found'; },
       more: function (n) { return 'and ' + n + ' more — refine your search'; }, loading: 'Loading index…',
-      error: 'The search index could not be loaded.', dutch: ' (Dutch)', heading: '§ '
+      error: 'The search index could not be loaded.', dutch: ' (Dutch)', heading: '§ ', law: function (q) { return 'Search “' + q + '” in the full legal text (Dutch)'; }
     }
   };
 
@@ -76,9 +76,37 @@
     return false;
   }
 
+  // Zoekwoorden; een artikelnummer als 4.51 of 2.10a blijft heel.
+  function terms(q) {
+    return norm(q).split(/[^a-z0-9.]+/).reduce(function (out, w) {
+      w = w.replace(/^\.+|\.+$/g, '');
+      return out.concat(/^\d+\.\d+[a-z]*$/.test(w) ? [w] : w.split('.'));
+    }, []).filter(Boolean);
+  }
+  // Wetstekst telt minder mee dan een uitleg. Een vervallen Bouwbesluit komt onderaan,
+  // tenzij het jaartal in de zoekvraag staat.
+  function weight(a, words) {
+    if (a.source !== 'regelgeving') return 1;
+    if (!a.old) return 0.5;
+    return words.some(function (w) { return /^\d{4}$/.test(w) && a._c.indexOf(w) !== -1; }) ? 0.7 : 0.1;
+  }
+  // Bij wetstekst: het artikel waarin de meeste zoekwoorden staan.
+  function bestHeading(a, words) {
+    var best = -1, top = 0;
+    a._h.forEach(function (h, i) {
+      var n = 0;
+      words.forEach(function (w) {
+        if (/^\d/.test(w)) { if ((' ' + h + ' ').indexOf(' ' + w + ' ') !== -1) n += 3; }
+        else if (h.indexOf(w) !== -1) n += w === 'artikel' || w === 'art' ? 0.1 : 1;
+      });
+      if (n > top) { top = n; best = i; }
+    });
+    return top >= 1 ? { i: best, exact: top >= 3 } : null;
+  }
+
   // Elk woord moet ergens voorkomen; titel weegt het zwaarst.
   function search(data, q) {
-    var words = norm(q).split(/[^a-z0-9]+/).filter(Boolean);
+    var words = terms(q);
     if (!words.length) return [];
     var out = [];
     data.articles.forEach(function (a) {
@@ -97,7 +125,14 @@
         score += s;
       }
       if (a.source === 'wiki') score += 3;
-      out.push({ a: a, score: score, hit: hit });
+      score *= weight(a, words);
+      var url = a.url;
+      if (a.anchors) {
+        var b = bestHeading(a, words);
+        hit = b ? a.headings[b.i] : null;
+        if (b) { url += '#' + a.anchors[b.i]; if (b.exact) score += 200; }
+      }
+      out.push({ a: a, score: score, hit: hit, url: url });
     });
     out.sort(function (x, y) { return y.score - x.score || x.a.title.localeCompare(y.a.title, 'nl', { numeric: true }); });
     return out;
@@ -105,7 +140,7 @@
 
   // Markeer de zoekwoorden in de (al ge-escapete) tekst, ongevoelig voor accenten.
   function mark(text, q) {
-    var words = norm(q).split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1; });
+    var words = terms(q).filter(function (w) { return w.length > 1; });
     var n = norm(text);
     if (!words.length || n.length !== text.length) return esc(text);
     var hits = [];
@@ -170,10 +205,15 @@
       input.setAttribute('aria-activedescendant', opts[active].id);
       opts[active].scrollIntoView({ block: 'nearest' });
     }
+    // Laatste regel: dezelfde zoekvraag in de volledige tekst van Bbl en Bouwbesluiten.
+    function lawRow(q) {
+      var u = '/wiki/regelgeving/zoeken/?q=' + encodeURIComponent(q);
+      return '<li role="option" class="wiki-r-text" id="' + id + '-law" aria-selected="false" data-url="' + esc(u) + '"><a href="' + esc(u) + '" tabindex="-1">' + esc(t.law(q)) + '</a></li>';
+    }
     function render(q) {
       var shown = results.slice(0, max);
       if (!shown.length) {
-        list.innerHTML = '<li class="wiki-r-empty">' + esc(t.none) + ' “' + esc(q) + '”</li>';
+        list.innerHTML = '<li class="wiki-r-empty">' + esc(t.none) + ' “' + esc(q) + '”</li>' + lawRow(q);
         status.textContent = t.none + ' ' + q;
         open(true);
         return;
@@ -182,11 +222,11 @@
         var a = r.a;
         var snip = r.hit && norm(a.title).indexOf(norm(q).split(/\s+/)[0]) === -1
           ? t.heading + mark(r.hit, q) : mark(a.summary, q);
-        return '<li role="option" id="' + id + '-' + i + '" aria-selected="false" data-url="' + esc(a.url) + '">' +
-          '<a href="' + esc(a.url) + '" tabindex="-1">' + mark(a.title, q) + (a.lang === 'nl' && lang !== 'nl' ? '<span class="wiki-lang">' + t.dutch + '</span>' : '') + '</a>' +
+        return '<li role="option" id="' + id + '-' + i + '" aria-selected="false" data-url="' + esc(r.url) + '">' +
+          '<a href="' + esc(r.url) + '" tabindex="-1">' + mark(a.title, q) + (a.lang === 'nl' && lang !== 'nl' ? '<span class="wiki-lang">' + t.dutch + '</span>' : '') + '</a>' +
           '<span class="wiki-r-meta">' + esc(a.group || a.category) + '</span>' +
           '<span class="wiki-r-snip">' + snip + '</span></li>';
-      }).join('') + (results.length > max ? '<li class="wiki-r-all" aria-hidden="true">' + esc(t.more(results.length - max)) + '</li>' : '');
+      }).join('') + (results.length > max ? '<li class="wiki-r-all" aria-hidden="true">' + esc(t.more(results.length - max)) + '</li>' : '') + lawRow(q);
       status.textContent = t.count(results.length);
       open(true);
       active = -1;
@@ -207,8 +247,8 @@
       });
     }
     function go(i) {
-      var r = results[i < 0 ? 0 : i];
-      if (r) window.location.href = r.a.url;
+      var li = list.querySelectorAll('[role="option"]')[i < 0 ? 0 : i];
+      if (li) window.location.href = li.getAttribute('data-url');
     }
 
     input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 60); });
@@ -218,7 +258,7 @@
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (!list.hidden) setActive(active - 1); }
       else if (e.key === 'Escape') { if (!list.hidden) { e.preventDefault(); open(false); } else if (input.value) { input.value = ''; } }
       else if (e.key === 'Enter') {
-        if (results.length) { e.preventDefault(); go(active); }
+        if (results.length || active >= 0) { e.preventDefault(); go(active); }
       }
     });
     form.addEventListener('submit', function (e) {
@@ -357,7 +397,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-wiki-random]'), function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        var pool = data.articles.filter(function (a) { return a.source !== 'boek'; });
+        var pool = data.articles.filter(function (a) { return a.source === 'wiki' || a.source === 'bouwwiki'; });
         window.location.href = pool[Math.floor(Math.random() * pool.length)].url;
       });
     });

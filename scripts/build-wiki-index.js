@@ -66,11 +66,11 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { AUTHORS, AUTHOR, AUTHORS_HOME, authorUrl, creditFor, joinNames } = require('./wiki-authors');
-const { SUBJECTS, ALL_SUBJECTS, SLUG_ORDER, placeOf } = require('./wiki-structure');
+const { SUBJECTS, TILES, SECTOR_TILES, ALL_SUBJECTS, SLUG_ORDER, placeOf } = require('./wiki-structure');
 const TABS = require('./academy-tabs');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '20261222b';
+const VERSION = '20261222d';
 const ORIGIN = 'https://open-aec.com';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
 const FEEDBACK = 'https://open-feedback-studio.open-aec.com/';
@@ -164,9 +164,14 @@ const L = {
     nlOnly: '',
     letterNav: 'Spring naar letter',
     minShort: (w) => `± ${Math.max(1, Math.round(w / 200))} min`,
-    tileAz: 'Alle artikelen A–Z', tileAzDesc: 'De volledige lijst, op alfabet.',
     books: 'Bibliotheek', booksCat: 'Boeken', booksHome: '/academy/bibliotheek/', tileBooksDesc: 'Gescande vakboeken en oude voorschriften, te lezen op deze site.',
     booksCount: (n, pages) => `${n} boeken · ${pages.toLocaleString('nl-NL')} pagina's`,
+    regs: 'Regelgeving', regsHome: '/wiki/regelgeving/', courses: 'Cursussen',
+    tileRegs: 'Regelgeving: Bbl en Bouwbesluiten', tileRegsDesc: 'De volledige wetstekst, met zoeken en filters.',
+    regsCount: (n, a) => `${n} regelingen · ${a.toLocaleString('nl-NL')} artikelen`,
+    regsTop: [['/wiki/regelgeving/bbl/', 'Bbl, de geldende regels'], ['/wiki/regelgeving/zoeken/', 'Zoek in de wetstekst'], ['/academy/bouwbesluit-voor-beginners/', 'Cursus voor beginners']],
+    sectors: 'Per soort bouw', sectorsLead: 'Waar let je op bij een villa, een stal of een gemaal? Per sector de aandachtspunten voor ontwerp, regels en uitvoering.',
+    sectorAll: 'Alle sectoren naast elkaar', sectorAllDesc: 'Vergelijk ze in één tabel.',
     subjects: 'Onderwerpen', bySubject: 'Artikelen per onderwerp',
     featuredShort: 'Uitgelicht', featuredAll: 'Uitgelichte artikelen',
     factTime: 'Leestijd', factSubject: 'Onderwerp', factUpdated: 'Bijgewerkt',
@@ -199,9 +204,14 @@ const L = {
     nlOnly: ' <span class="wiki-lang" lang="en">(Dutch)</span>',
     letterNav: 'Jump to letter',
     minShort: (w) => `about ${Math.max(1, Math.round(w / 200))} min`,
-    tileAz: 'All articles A–Z', tileAzDesc: 'The full list, in alphabetical order.',
     books: 'Library', booksCat: 'Books', booksHome: '/en/academy/bibliotheek/', tileBooksDesc: 'Scanned handbooks and old codes, to read on this site.',
     booksCount: (n, pages) => `${n} books · ${pages.toLocaleString('en-US')} pages`,
+    regs: 'Regulations', regsHome: '/en/wiki/regelgeving/', courses: 'Courses',
+    tileRegs: 'Dutch building regulations', tileRegsDesc: 'The full legal text (in Dutch), with search and filters.',
+    regsCount: (n, a) => `${n} decrees · ${a.toLocaleString('en-US')} articles`,
+    regsTop: [['/en/wiki/regelgeving/', 'What the Bbl and Bouwbesluit are'], ['/wiki/regelgeving/zoeken/', 'Search the legal text (Dutch)'], ['/en/academy/bouwbesluit-voor-beginners/', 'Course for beginners']],
+    sectors: 'By type of construction', sectorsLead: 'What do you watch for with a villa, a barn or a pumping station? Points of attention for design, rules and construction in each sector.',
+    sectorAll: 'All sectors side by side', sectorAllDesc: 'Compare them in one table.',
     subjects: 'Subjects', bySubject: 'Articles by subject',
     featuredShort: 'Featured', featuredAll: 'Featured articles',
     factTime: 'Reading time', factSubject: 'Subject', factUpdated: 'Updated',
@@ -305,7 +315,8 @@ function readArticle(file, lang) {
   const html = raw.replace(/\r\n/g, '\n');
   const r = rel(file);
   // Overgenomen van bouw.wiki: de pagina draagt de marker van build-kennisbank.js.
-  const source = html.includes(BOUWWIKI_MARK) ? 'bouwwiki' : 'wiki';
+  // Een eigen artikel uit content/wiki/ zonder bron op bouw.wiki heeft geen isBasedOn.
+  const source = html.includes(BOUWWIKI_MARK) && html.includes('"isBasedOn"') ? 'bouwwiki' : 'wiki';
   const slug = r.replace(/^en\//, '').replace(/\/index\.html$/, '').replace(/^wiki\//, '');
   const url = '/' + r.replace(/index\.html$/, '');
   const main = (stripChrome(html).match(/<main[^>]*>([\s\S]*?)<\/main>/) || [, ''])[1];
@@ -340,7 +351,7 @@ function categorize(a) {
 // data/boeken.json); de bibliotheekpagina en de lezer niet.
 // De auteurspagina's (wiki/auteurs/) schrijft dit script zelf; het zijn geen artikelen.
 const isAuthorPage = (f) => /(^|\/)wiki\/auteurs\//.test(rel(f));
-// De regelgevingspagina's (wiki/regelgeving/) maakt scripts/build-regelgeving.js; die horen niet in deze index.
+// De regelgevingspagina's (wiki/regelgeving/) maakt scripts/build-regelgeving.js; het zijn geen artikelen (zie regulationEntries).
 const isRegelgeving = (f) => /(^|\/)wiki\/regelgeving\//.test(rel(f));
 const BOOKS = readJson(path.join(ROOT, 'data', 'boeken.json'));
 function bookEntries(lang) {
@@ -362,6 +373,57 @@ function bookEntries(lang) {
       if (b.lang && b.lang !== 'nl') o.bookLang = b.lang;
       return o;
     });
+}
+// Regelgeving en cursussen: geen wiki-artikelen, wel vindbaar in de zoekbalk.
+// Per tekstpagina van het Bbl en de Bouwbesluiten één regel (bron:
+// data/regelgeving/, gemaakt door scripts/build-regelgeving.js). Bij het geldende
+// Bbl staan de artikelen als kopjes met een anker, zodat "artikel 4.51" of
+// "brandcompartiment" meteen bij het artikel uitkomt. De tekst zelf doorzoek je op
+// /wiki/regelgeving/zoeken/; de zoekbalk verwijst daarheen.
+const REG = readJson(path.join(ROOT, 'data', 'regelgeving', 'index.json'));
+const pageHead = (html) => ({
+  title: text((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [, ''])[1]),
+  desc: decode((html.match(/<meta name="description" content="([^"]*)"/) || [, ''])[1]).trim(),
+  h2: [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => trim(text(m[1]), HEADING_LEN)).filter(Boolean),
+});
+function readPage(url) {
+  const file = path.join(ROOT, url, 'index.html');
+  return fs.existsSync(file) ? pageHead(fs.readFileSync(file, 'utf8')) : null;
+}
+function regulationEntries(lang) {
+  if (!REG) return [];
+  const t = L[lang];
+  const out = [];
+  const add = (o) => out.push({ slug: o.url.replace(/^\/|\/$/g, ''), category: t.regs, categoryId: 'wetstekst', headings: [], ...o, source: 'regelgeving', ...(lang === 'en' && !o.url.startsWith('/en/') ? { lang: 'nl' } : {}) });
+  const home = readPage(t.regsHome);
+  if (home) add({ url: t.regsHome, title: home.title, summary: trim(home.desc, SUMMARY_MAX), group: t.regs });
+  for (const reg of REG.regelingen) {
+    const z = readJson(path.join(ROOT, reg.bestanden.zoekindex.slice(1)));
+    const valid = reg.status === 'geldend';
+    const old = valid ? {} : { old: true };
+    add({ url: reg.url, title: reg.titel, summary: trim(reg.samenvatting, SUMMARY_MAX), group: `${t.regs} · ${reg.kort}`, ...old });
+    z.paginas.forEach((slug, i) => {
+      const page = readPage(z.basis + slug);
+      if (!page) return;
+      const arts = z.items.filter(x => x.k === 'a' && x.p === i);
+      const range = arts.length ? `, art. ${arts[0].n}${arts.length > 1 ? ` – ${arts[arts.length - 1].n}` : ''}` : '';
+      const o = { url: `${z.basis}${slug}/`, title: page.title, summary: `${reg.titel}${range}`, group: `${t.regs} · ${reg.kort}`, ...old };
+      if (valid && arts.length) {
+        o.headings = arts.map(x => trim(`Artikel ${x.n} ${x.t}`, HEADING_LEN));
+        o.anchors = arts.map(x => x.a);
+      } else o.headings = page.h2.filter(h => h !== page.title);
+      add(o);
+    });
+  }
+  return out;
+}
+const COURSES = ['bouwbesluit-voor-beginners'];
+function courseEntries(lang) {
+  return COURSES.map(id => {
+    const url = `/${lang === 'en' ? 'en/' : ''}academy/${id}/`;
+    const page = readPage(url);
+    return page && { slug: id, url, title: page.title, summary: trim(page.desc, SUMMARY_MAX), category: L[lang].courses, categoryId: 'cursussen', group: L[lang].courses, headings: page.h2.slice(0, HEADINGS_MAX), source: 'cursus' };
+  }).filter(Boolean);
 }
 // Een doorverwijzing op het adres van een samengevoegd artikel is geen artikel.
 const isRedirect = (f) => fs.readFileSync(f, 'utf8').includes(REDIRECT_MARK);
@@ -397,7 +459,7 @@ function updatedDate(a, prev) {
 
 function buildIndex(list, lang, outFile) {
   const prevJson = readJson(outFile);
-  const prev = prevJson ? new Map(prevJson.articles.filter(x => x.source !== 'boek').map(x => [x.url, x])) : null;
+  const prev = prevJson ? new Map(prevJson.articles.filter(x => x.source === 'wiki' || x.source === 'bouwwiki').map(x => [x.url, x])) : null;
   for (const a of list) {
     a.updated = updatedDate(a, prev);
     a.category = lang === 'en' ? PORTAL[a.portal].en : PORTAL[a.portal].nl;
@@ -427,7 +489,7 @@ function buildIndex(list, lang, outFile) {
     authors: AUTHORS.map(p => ({ id: p.id, name: p.name, role: p[lang].role, url: authorUrl(p.id, lang),
       count: list.filter(a => a.credit.authors.includes(p.id)).length })),
     featured: FEATURED.map(k => { const a = list.find(x => `${x.source}/${x.slug}` === k && !x.nlOnly); return a ? a.url : null; }).filter(Boolean),
-    articles: articles.concat(books),
+    articles: articles.concat(books, courseEntries(lang), regulationEntries(lang)),
   };
   // Eén artikel per regel: klein en toch leesbaar in een diff.
   const json = '{\n' + Object.entries(data).map(([k, v]) => k === 'articles'
@@ -579,19 +641,35 @@ function thumbImg(portal, size, cls = 'wiki-thumb') {
   return `<img class="${cls}" src="${thumbSrc(portal)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
 }
 
+const TILE_URL = '/shared/assets/wiki/tegels/';
+const tileImg = (img) => `<img src="${TILE_URL}${img}" alt="" width="360" height="180" loading="lazy" decoding="async">`;
+// Kennistegel: tekening, titel, omschrijving, directe links naar artikelen en het
+// aantal. De titellink bedekt de hele tegel; de losse links liggen erboven.
+function tileHtml({ href, img, title, desc, top = [], count }) {
+  const links = top.length ? `<ul class="wiki-tile-top">${top.map(([u, x]) => `<li><a href="${u}">${esc(x)}</a></li>`).join('')}</ul>` : '';
+  return `            <li class="wiki-tile">${tileImg(img)}<div class="wiki-tile-body"><h3><a href="${href}">${esc(title)}</a></h3><p class="wiki-tile-desc">${esc(desc)}</p>${links}<p class="wiki-tile-count">${count}</p></div></li>`;
+}
+
 function tilesHtml(list, lang) {
   const t = L[lang];
-  // Alleen de tien onderwerpen krijgen een tegel, ook als er nog weinig in staat.
-  const tiles = SUBJECTS.map(p => {
-    const n = list.filter(a => a.portal === p.id).length;
-    const desc = lang === 'en' ? p.den : p.dnl;
-    return `            <li><a class="wiki-tile" href="#cat-${p.id}">${thumbImg(p.id, 88)}<span class="wiki-tile-body"><span class="wiki-tile-count">${t.articles(n)}</span><strong>${esc(lang === 'en' ? p.en : p.nl)}</strong>${desc ? `<span class="wiki-tile-desc">${esc(desc)}</span>` : ''}</span></a></li>`;
-  }).filter(Boolean);
-  // Twee ingangen erbij (A–Z en de bibliotheek), zodat het raster van drie kolommen vol is.
-  const extra = (href, img, count, title, desc) => `            <li><a class="wiki-tile" href="${href}"><img class="wiki-thumb" src="${THUMB_URL}${img}" alt="" width="88" height="88" loading="lazy" decoding="async"><span class="wiki-tile-body"><span class="wiki-tile-count">${count}</span><strong>${title}</strong><span class="wiki-tile-desc">${desc}</span></span></a></li>`;
-  tiles.push(extra('#a-z', 'a-z.svg', t.articles(list.length), t.tileAz, t.tileAzDesc));
-  const nBooks = bookEntries(lang).length;
-  if (nBooks) tiles.push(extra(t.booksHome, 'boeken.svg', t.booksCount(nBooks, BOOKS.totalPages), t.books, t.tileBooksDesc));
+  const bySlug = new Map(list.map(a => [a.slug, a]));
+  const tiles = SUBJECTS.filter(p => !p.sectors).map(p => {
+    const x = TILES[p.id];
+    if (!x) throw new Error(`wiki-structure: onderwerp ${p.id} heeft geen tegel`);
+    const top = x.top.map(s => bySlug.get(s)).filter(Boolean).slice(0, 3).map(a => [a.url, a.title.replace(/ \(\d{4}[^)]*\)$/, '').replace(/:.*$/, '')]);
+    return tileHtml({ href: `#cat-${p.id}`, img: x.img, title: x[lang], desc: lang === 'en' ? p.den : p.dnl, top, count: t.articles(list.filter(a => a.portal === p.id).length) });
+  });
+  if (REG) {
+    const n = REG.regelingen.reduce((sum, x) => sum + x.telling.artikelen, 0);
+    const at = SUBJECTS.filter(p => !p.sectors).findIndex(p => p.id === 'regelgeving');
+    tiles.splice(at, 0, tileHtml({ href: t.regsHome, img: 'regels.svg', title: t.tileRegs, desc: t.tileRegsDesc, top: t.regsTop, count: t.regsCount(REG.regelingen.length, n) }));
+  }
+  const books = bookEntries(lang);
+  if (books.length) tiles.push(tileHtml({ href: t.booksHome, img: 'bibliotheek.svg', title: t.books, desc: t.tileBooksDesc, top: books.slice(0, 2).map(b => [b.url, b.title]), count: t.booksCount(books.length, BOOKS.totalPages) }));
+  const sectors = SECTOR_TILES.map(x => ({ x, a: bySlug.get(x.slug) })).filter(o => o.a)
+    .map(({ x, a }) => ({ url: a.url, img: x.img, title: x[lang], desc: lang === 'en' ? x.den : x.dnl }));
+  const all = bySlug.get('sectoren');
+  if (all) sectors.push({ url: all.url, img: 'sector-overzicht.svg', title: t.sectorAll, desc: t.sectorAllDesc });
   return `<section class="wiki-sec" aria-labelledby="wiki-subjects-h">
           <div class="wiki-sec-head">
             <h2 id="wiki-subjects-h">${t.subjects}</h2>
@@ -599,6 +677,15 @@ function tilesHtml(list, lang) {
           </div>
           <ul class="wiki-tiles">
 ${tiles.join('\n')}
+          </ul>
+        </section>
+        <section class="wiki-sec" aria-labelledby="wiki-sectors-h">
+          <div class="wiki-sec-head">
+            <h2 id="wiki-sectors-h">${t.sectors}</h2>
+            <p class="wiki-nl-line">${t.sectorsLead}</p>
+          </div>
+          <ul class="wiki-tiles wiki-tiles-sm">
+${sectors.map(o => `            <li class="wiki-tile">${tileImg(o.img)}<div class="wiki-tile-body"><h3><a href="${o.url}">${esc(o.title)}</a></h3><p class="wiki-tile-desc">${esc(o.desc)}</p></div></li>`).join('\n')}
           </ul>
         </section>`;
 }
