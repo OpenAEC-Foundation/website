@@ -38,12 +38,20 @@ const PHOTO_DIR = 'shared/assets/team';
 
 // Titel zoals hij in de ERP staat -> vertaalsleutel en vertalingen. Een nieuwe
 // titel in de ERP moet hier eerst bij; tot die tijd blijft het kaartje zoals het is.
+// De ERP-titel staat zo op de Nederlandse pagina; `en` is alleen nodig als hij niet al Engels is.
 const TITLES = {
+  'Commercial Director': { key: 'erpCommercialDirector', fr: 'Directeur commercial', tr: 'Ticari Direktör', es: 'Director comercial', de: 'Kaufmännischer Leiter' },
   'Full-Stack Developer': { key: 'erpFullStackDeveloper', fr: 'Développeur full-stack', tr: 'Full-Stack Geliştirici', es: 'Desarrollador full-stack', de: 'Full-Stack-Entwickler' },
+  'IFCx Specialist': { key: 'erpIfcxSpecialist', fr: 'Spécialiste IFCx', tr: 'IFCx Uzmanı', es: 'Especialista en IFCx', de: 'IFCx-Spezialist' },
+  'Junior Software Engineer': { key: 'erpJuniorSoftwareEngineer', fr: 'Ingénieur logiciel junior', tr: 'Junior Yazılım Mühendisi', es: 'Ingeniero de software júnior', de: 'Junior-Softwareingenieur' },
   'Junior SuperCloud Consultant': { key: 'erpJuniorSupercloudConsultant', fr: 'Consultant SuperCloud junior', tr: 'Junior SuperCloud Danışmanı', es: 'Consultor júnior de SuperCloud', de: 'Junior-Berater SuperCloud' },
   'Operations Manager': { key: 'erpOperationsManager', fr: 'Responsable des opérations', tr: 'Operasyon Müdürü', es: 'Director de operaciones', de: 'Operations Manager' },
+  'Quality & Security Manager': { key: 'erpQualitySecurityManager', fr: 'Responsable qualité et sécurité', tr: 'Kalite ve Güvenlik Müdürü', es: 'Responsable de calidad y seguridad', de: 'Qualitäts- und Sicherheitsmanager' },
   'Sales Director': { key: 'erpSalesDirector', fr: 'Directeur commercial', tr: 'Satış Direktörü', es: 'Director de ventas', de: 'Vertriebsleiter' },
+  'Senior Software Engineer': { key: 'erpSeniorSoftwareEngineer', fr: 'Ingénieur logiciel senior', tr: 'Kıdemli Yazılım Mühendisi', es: 'Ingeniero de software sénior', de: 'Senior-Softwareingenieur' },
   'Software Developer': { key: 'erpSoftwareDeveloper', fr: 'Développeur logiciel', tr: 'Yazılım Geliştirici', es: 'Desarrollador de software', de: 'Softwareentwickler' },
+  'Software Engineer': { key: 'erpSoftwareEngineer', fr: 'Ingénieur logiciel', tr: 'Yazılım Mühendisi', es: 'Ingeniero de software', de: 'Softwareingenieur' },
+  Stagiair: { key: 'erpIntern', en: 'Intern', fr: 'Stagiaire', tr: 'Stajyer', es: 'Becario', de: 'Praktikant' },
 };
 
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -52,7 +60,7 @@ const readJson = (rel) => JSON.parse(read(rel));
 const slugify = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const unescapeHtml = (s) => s.replace(/&amp;/g, '&');
 
-const roleText = (titles, lang) => titles.map((t) => (lang ? TITLES[t][lang] : t)).join(' &amp; ');
+const roleText = (titles, lang) => titles.map((t) => ((lang && TITLES[t][lang]) || t).replace(/&/g, '&amp;')).join(' &amp; ');
 
 function imageExtension(buf) {
   if (buf[0] === 0xff && buf[1] === 0xd8) return 'jpg';
@@ -151,7 +159,7 @@ async function main() {
       const raw = read(rel);
       const json = JSON.parse(raw);
       for (const key of Object.keys(json.role)) if (key.startsWith('erp')) delete json.role[key];
-      for (const key of [...roles.keys()].sort()) json.role[key] = roleText(roles.get(key), lang);
+      for (const key of [...roles.keys()].sort()) json.role[key] = roleText(roles.get(key), lang || 'en');
       let out = `${JSON.stringify(json, null, 2)}\n`;
       if (raw.includes('\r\n')) out = out.replace(/\n/g, '\r\n');
       if (out !== raw) write(rel, out);

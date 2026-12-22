@@ -24,6 +24,24 @@ export function flatten(outline, steps = ARC_STEPS) {
 
 const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 
+/**
+ * A profile of a frame that runs along x or up along z. Its outline has the
+ * distance from the grid line and the depth; `side` says to which side it lies.
+ * Each corner ends at a place of its own, so a mitre fits the profile it meets.
+ */
+function strut({ outline, axis, side, at, ends }) {
+  const loop = outline.map(([u, v]) => [u, v]);
+  const { points, faces } = prism(loop, 1);
+  const n = loop.length;
+  const placed = points.map((_, i) => {
+    const [u, v] = loop[i % n];
+    const along = ends[i < n ? 0 : 1][i % n];
+    return axis === 'z' ? [at + side * u, v, along] : [along, v, at + side * u];
+  });
+  // Seen from the other side the faces turn round.
+  return { points: placed, faces: (axis === 'z') === (side > 0) ? faces : faces.map(([a, b, c]) => [a, c, b]) };
+}
+
 /** Ear clipping for a simple counter-clockwise polygon. */
 export function triangulate(points) {
   const left = points.map((_, i) => i);
@@ -306,6 +324,7 @@ export function meshOf(solid, fine = 1, close = fine > 1) {
     const [ay, az] = solid.at ?? [0, 0];
     return ay || az ? { ...mesh, points: mesh.points.map(([x, y, z]) => [x, y + ay, z + az]) } : mesh;
   }
+  if (solid.kind === 'strut') return strut(solid);
   if (solid.hexagon) return hexagonHead(solid, TURNS * fine);
   if (solid.kind === 'bar') return bent(solid, TURNS * fine);
   const { x0 = 0, x1, y0, y1, z0, z1 } = solid;

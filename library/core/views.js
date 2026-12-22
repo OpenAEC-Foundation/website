@@ -1,7 +1,7 @@
 // Views of a model on the sheet: seen from above, from the front and from the
 // side, with the lines that lie behind something left out. The model is the
 // base; a component that only has a cross-section gets a body from it first.
-import { meshOf } from './geometry.js';
+import { lineworkOf, meshOf } from './geometry.js';
 
 /** The views; right and up are the directions on the sheet, and what has the larger depth lies in front. */
 export const VIEWS = {
@@ -171,4 +171,28 @@ export function viewOf(solids, name) {
     faces,
     lines: [...lines.map((outline) => ({ layer: 'elevation', open: true, outline })), ...axes.map((outline) => ({ layer: 'axis', open: true, outline }))],
   };
+}
+
+/**
+ * The own drawing of a component. A frame built from profiles is drawn as seen
+ * from outside, with the horizontal section through its lowest panes under it.
+ */
+export function drawingOf(solids, profiles = []) {
+  if (!solids.some((s) => s.kind === 'strut')) return lineworkOf(solids, profiles);
+  const box = (x0, y0, x1, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]];
+  const panes = solids.filter((s) => s.kind === 'box');
+  const lowest = panes.reduce((a, b) => (b.z0 < a.z0 ? b : a));
+  const height = (lowest.z0 + lowest.z1) / 2;
+  const points = solids.flatMap((s) => meshOf(s).points);
+  const bottom = Math.min(...points.map((p) => p[2]));
+  const shift = bottom - Math.max(...points.map((p) => p[1])) - 250;
+  const cut = solids.filter((s) => (s.kind === 'box' ? s.z0 < height && s.z1 > height : s.axis === 'z' && Math.min(...s.ends[0]) < height && Math.max(...s.ends[1]) > height));
+  // At the size of a whole frame a hatch would only be noise, so the section stays plain.
+  return [
+    ...panes.filter((s) => s.sight !== undefined && s.y0 === Math.min(...panes.map((p) => p.y0))).map((s) => ({ layer: 'glass', view: 'front', outline: box(s.x0 + s.sight, s.z0 + s.sight, s.x1 - s.sight, s.z1 - s.sight) })),
+    ...viewOf(solids, 'front').lines.map((l) => ({ ...l, view: 'front' })),
+    ...cut.map((s) => (s.kind === 'box'
+      ? { layer: s.material === 'glass' ? 'glass' : 'section', hatch: null, outline: box(s.x0, s.y0 + shift, s.x1, s.y1 + shift) }
+      : { layer: 'section', hatch: null, outline: (s.side > 0 ? s.outline : [...s.outline].reverse()).map(([u, v]) => [s.at + s.side * u, v + shift, 0]) })),
+  ];
 }
