@@ -42,7 +42,7 @@
     .ac-stack { display: grid; gap: var(--sp-6); margin: var(--sp-6) 0 var(--sp-16); }
     .ac-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); margin: var(--sp-6) 0 var(--sp-16); }
     .ac-grid-live { margin-bottom: var(--sp-10); }
-    .ac-grid-soon { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
+    .ac-grid-soon { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
     .ac-sublabel { display: flex; align-items: center; gap: var(--sp-3); margin: 0; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #57534E; }
     .ac-sublabel::after { content: ""; flex: 1; border-top: 1px dashed rgba(42,42,50,0.2); }
 
@@ -133,11 +133,61 @@
     .ac-how span { color: var(--text-on-light); font-size: 0.95rem; line-height: 1.55; }
     .ac-wrap a:not(.ac-tile):not(.btn) { color: #B45309; font-weight: 600; }
 
+    /* Drie soorten leren, elk met een eigen vlak; opzoeken staat er rustiger onder */
+    .ac-group { margin: 0 0 var(--sp-4); }
+    .ac-wrap .ac-sublabel { max-width: none; }
+    .ac-goal p + p { margin-top: var(--sp-3); }
+    .ac-hub.is-learn { margin-bottom: var(--sp-8); }
+    .ac-hub.is-learn .ac-kind { margin-bottom: var(--sp-2); }
+    .ac-hub.is-learn li:nth-child(1) .ac-tile { border-top: 4px solid var(--deep-forge); }
+    .ac-hub.is-learn li:nth-child(2) .ac-tile { border-top: 4px solid var(--amber); }
+    .ac-hub.is-learn li:nth-child(3) .ac-tile { border-top: 4px solid #A8A29E; }
+    .ac-hub.is-lookup { gap: var(--sp-4); }
+    .ac-hub.is-lookup .ac-tile { background: var(--concrete); box-shadow: none; }
+    .ac-hub.is-lookup .ac-art { display: none; }
+    .ac-hub.is-lookup h2 { font-size: 1.1rem; }
+    .ac-hub.is-lookup .ac-body { padding: var(--sp-4) var(--sp-5); }
+    .ac-hub.is-lookup .ac-go { margin-top: var(--sp-3); }
+    .ac-kind { display: block; font-family: var(--font-code); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; }
+
+    .ac-zone { margin: 0 0 var(--sp-10); padding: var(--sp-10) var(--sp-8); border-radius: var(--radius-lg); scroll-margin-top: 100px; }
+    .ac-zone h2 { margin-top: var(--sp-2); }
+    .ac-zone > .ac-stack:last-child, .ac-zone > .ac-grid:last-child { margin-bottom: 0; }
+    .ac-zone.is-route { background: var(--deep-forge); }
+    .ac-zone.is-route h2 { color: #FFFFFF; }
+    .ac-zone.is-route > p { color: #D6D3D1; }
+    .ac-zone.is-route > .ac-kind { color: var(--warm-gold); }
+    .ac-zone.is-role { background: #FDF3E3; }
+    .ac-zone.is-course { padding-inline: 0; }
+    .ac-wrap .ac-zone > p { line-height: 1.65; }
+    .ac-zone:not(.is-route) > p:not(.ac-sublabel) { color: var(--text-on-light); }
+    .ac-zone h3.ac-sub { margin: var(--sp-10) 0 var(--sp-2); color: var(--deep-forge); font-size: 1.25rem; }
+
+    /* Per soort bedrijf */
+    .ac-firms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); margin: var(--sp-6) 0 var(--sp-10); }
+    .ac-firms > div { padding-top: var(--sp-4); border-top: 3px solid var(--deep-forge); }
+    .ac-firms h3 { margin: 0 0 var(--sp-2); color: var(--deep-forge); font-size: 1.2rem; }
+    .ac-firms p { margin: 0 0 var(--sp-3); color: var(--text-on-light); line-height: 1.6; }
+    .ac-firms ul, .ac-basics { margin: 0; padding-left: 1.2em; }
+    .ac-basics { columns: 2; column-gap: var(--sp-10); margin: var(--sp-4) 0 var(--sp-16); }
+    .ac-basics li { break-inside: avoid; margin-bottom: var(--sp-3); }
+
+    /* Cursussen per programma */
+    .ac-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); margin: var(--sp-5) 0 var(--sp-4); }
+    .ac-tools h4 { margin: 0 0 var(--sp-2); font-size: 1rem; }
+    .ac-wrap .ac-tools h4 a { color: var(--deep-forge); }
+    .ac-tools ul { list-style: none; margin: 0; padding: 0; }
+    .ac-tools li { margin: 0; padding: 3px 0; }
+    .ac-tools .has-video::after { content: " ▶"; font-size: 0.75em; }
+
     @media (prefers-reduced-motion: reduce) {
       .ac-tile, .ac-go .ico { transition: none; }
       a.ac-tile:hover, a.ac-tile:hover .ac-go .ico, a.ac-tile:focus-visible .ac-go .ico { transform: none; }
     }
     @media (max-width: 768px) {
+      .ac-firms, .ac-tools { grid-template-columns: minmax(0, 1fr); }
+      .ac-basics { columns: 1; }
+      .ac-zone { padding: var(--sp-6) var(--sp-4); }
       .ac-hub { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
       .ac-hub .ac-art { aspect-ratio: 3 / 1; }
       .ac-head.product-head { padding: var(--sp-8) var(--sp-4); }
@@ -263,21 +313,26 @@
       <svg class="ac-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="ac-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#36363E" stroke-opacity=".55" stroke-width="1"/></pattern></defs></svg>
       <div class="ac-goal">
         <h2 id="doelstelling">Our goal</h2>
-        <p>All knowledge of the Dutch construction sector in one central place: open source and accessible to everyone. With courses to match, so young people can get the best possible training for a future full of building knowledge.</p>
+        <p>In a time of AI and change, we train people to become master builders: highly skilled, independent professionals who understand what they make and take responsibility for it. We use every modern tool to get you to that level.</p>
+        <p>To do so we bring all knowledge of the Dutch construction sector together in one place: open source and accessible to everyone.</p>
       </div>
-      <ul class="ac-hub" aria-label="What is in the Academy?">
+      <p class="ac-sublabel ac-group">Learn</p>
+      <ul class="ac-hub is-learn" aria-label="Learn">
         <li><a class="ac-tile" href="#opleidingen">
           <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path class="l" d="M50 134h44v-26h44V82h44V56h44"/><path class="t" d="M94 134h132V56M138 134v-26M182 134V82"/><g class="ak"><circle cx="72" cy="122" r="5"/><circle cx="116" cy="96" r="5"/><circle cx="160" cy="70" r="5"/></g><rect class="l w" x="214" y="16" width="62" height="40" rx="2"/><path class="t" d="M224 27h42M224 35h30"/><circle class="am" cx="264" cy="47" r="8"/><path class="l" d="M260 47l3 3 5-6"/></svg></div>
-          <div class="ac-body"><h2>Training</h2><p>A learning path of a few weeks towards a profession, with exams and a certificate.</p><span class="ac-go">1 training, 4 weeks<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+          <div class="ac-body"><span class="ac-kind">Learn a profession</span><h2>Training</h2><p>A learning path of a few weeks towards a profession, with exams and a certificate.</p><span class="ac-go">1 training, 4 weeks<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
         <li><a class="ac-tile" href="#functieprofielen">
           <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><circle class="l w" cx="98" cy="50" r="19"/><path class="l" d="M60 132c0-32 17-50 38-50s38 18 38 50z"/><path class="a" d="M84 90l14 16 14-16"/><rect class="l w" x="166" y="24" width="98" height="110" rx="3"/><g class="am"><rect x="178" y="38" width="12" height="12"/><rect x="178" y="62" width="12" height="12"/><rect x="178" y="86" width="12" height="12"/></g><rect class="l" x="178" y="110" width="12" height="12"/><path class="l" d="M181 44l3 3 5-6M181 68l3 3 5-6M181 92l3 3 5-6"/><path class="t" d="M200 44h52M200 68h44M200 92h52M200 116h36"/></svg></div>
-          <div class="ac-body"><h2>Job profiles</h2><p>What you need to know and be able to do for a role, with the parts to get there.</p><span class="ac-go">45 roles<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+          <div class="ac-body"><span class="ac-kind">Know what your role asks</span><h2>Job profiles</h2><p>What you need to know and be able to do for a role, with the parts to get there.</p><span class="ac-go">45 roles<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
         <li><a class="ac-tile" href="#cursussen">
           <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><rect class="t w" x="96" y="16" width="150" height="104" rx="2"/><rect class="t w" x="86" y="26" width="150" height="104" rx="2"/><rect class="l w" x="76" y="36" width="150" height="104" rx="2"/><path class="h" fill-rule="evenodd" d="M92 52h76v60H92zM99 59h62v46H99z"/><path class="l" fill-rule="evenodd" d="M92 52h76v60H92zM99 59h62v46H99z"/><path class="t" d="M182 56h32M182 66h32M182 76h22M92 126h60"/><path class="a" d="M196 122l44-58 10 8-44 58-13 5z"/><path class="a" d="M233 73l10 8"/></svg></div>
-          <div class="ac-body"><h2 id="cursussen">Courses</h2><p>Short lessons with assignments on drawing, calculating and open source software.</p><span class="ac-go">5 courses, 3 in preparation<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+          <div class="ac-body"><span class="ac-kind">Learn one subject</span><h2>Courses</h2><p>Short lessons with assignments on drawing, calculating and open source software.</p><span class="ac-go">5 courses and every program<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
+      </ul>
+      <p class="ac-sublabel ac-group">Look up</p>
+      <ul class="ac-hub is-lookup" aria-label="Look up">
         <li><a class="ac-tile" href="/en/wiki/">
           <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
     <path class="l" d="M60 140h200"/>
@@ -301,7 +356,29 @@
         </a></li>
       </ul>
 
-      <h2 id="opleidingen">Training</h2>
+      <h2 id="bureaus">For every kind of company</h2>
+      <p class="ac-intro">A master builder knows their own trade well and understands what the others need. This is where to start.</p>
+      <div class="ac-firms">
+        <div><h3>Architecture firm</h3><p>You design the building and develop it into drawings that can be used for the permit and for construction. You keep space, technology and regulations consistent.</p>
+          <ul><li><a href="/en/academy/bouwtekeningen/">Reading and making construction drawings</a></li><li><a href="/en/academy/details/">Details</a></li><li><a href="/en/academy/functieprofielen/bouwkundig/">Architectural engineering roles</a></li></ul></div>
+        <div><h3>Engineering firm</h3><p>You calculate and substantiate: structure, foundation, building services and energy. Someone else must be able to follow and check your calculation.</p>
+          <ul><li><a href="/en/academy/rekenrapport/">Making a structural calculation report</a></li><li><a href="/en/academy/constructietekeningen/">Reading and making structural drawings</a></li><li><a href="/en/academy/functieprofielen/constructief/">Structural roles</a></li><li><a href="/en/academy/functieprofielen/installatie/">Building services roles</a></li></ul></div>
+        <div><h3>Contractor</h3><p>You build the real thing. You take quantities from drawings and models, estimate, plan and purchase, and make sure the work matches what was agreed.</p>
+          <ul><li><a href="#hoeveelheden">Quantity take-off</a> (in preparation)</li><li><a href="/en/academy/tools/#uitvoering">Programs for costs, planning and construction</a></li><li><a href="/en/academy/functieprofielen/detailengineering/">Detail engineering roles</a></li></ul></div>
+      </div>
+      <h3>What everyone should be able to do</h3>
+      <ul class="ac-basics">
+        <li><strong>Read drawings.</strong> Understand what is there and see what is missing.</li>
+        <li><strong>Take off quantities.</strong> From a drawing or model, and check the result yourself.</li>
+        <li><strong>Find the rules.</strong> Look up which requirement applies. Start with <a href="/en/academy/bouwbesluit-voor-beginners/">the beginners’ course on the building regulations</a>.</li>
+        <li><strong>Write code.</strong> Make small programs for work that keeps coming back.</li>
+        <li><strong>Work with AI.</strong> Let AI speed up the work and judge the result yourself.</li>
+      </ul>
+
+
+      <section class="ac-zone is-route" id="opleidingen">
+      <span class="ac-kind">A path of several weeks, with exams</span>
+      <h2>Training</h2>
       <p class="ac-intro">A learning path of a few weeks: a lesson every day, an exam per day and a certificate at the end.</p>
       <div class="ac-stack">
         <a class="ac-tile is-feature is-profile" href="/en/academy/consultant/">
@@ -325,8 +402,11 @@
           </div>
         </a>
       </div>
+      </section>
 
-      <h2 id="functieprofielen">Job profiles</h2>
+      <section class="ac-zone is-role" id="functieprofielen">
+      <span class="ac-kind">Per role: what you must be able to do</span>
+      <h2>Job profiles</h2>
       <p class="ac-intro">A profile belongs to a role and shows what you need to know and be able to do. You start with the building basics and then choose a route.</p>
       <div class="ac-stack">
         <a class="ac-tile is-feature is-profile" href="/en/academy/functieprofielen/">
@@ -355,9 +435,12 @@
           </div>
         </a>
       </div>
+      </section>
 
+      <section class="ac-zone is-course" id="cursussen">
+      <span class="ac-kind">Separate lessons, at your own pace</span>
       <h2>Courses</h2>
-      <p class="ac-intro">Five courses are ready, the rest are in preparation. Each course consists of short lessons: read a section of the wiki, do an assignment and check your own work.</p>
+      <p class="ac-intro">Five subject courses are ready. Each course consists of short lessons: read a section of the wiki, do an assignment and check your own work.</p>
       <div class="ac-grid ac-grid-live">
         <a class="ac-tile" href="/en/academy/bouwtekeningen/">
           <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
@@ -458,19 +541,34 @@
           </div>
         </a>
       </div>
-      <p class="ac-sublabel">In preparation</p>
+      <h3 class="ac-sub" id="programmas">Courses per program</h3>
+      <p>Every OpenAEC program gets its own course. They are still being built; a ▶ means there is a video already. <a href="/en/academy/tools/">See all programs</a>.</p>
+      <div class="ac-tools">
+        <!-- toolcursussen:start -->
+        <div><h4><a href="/en/academy/tools/#tekenen">Drawing and design</a></h4><ul><li><a href="/en/academy/tools/open-cad-studio/" class="has-video">Open CAD Studio</a></li><li><a href="/en/academy/tools/open-infra-studio/" class="has-video">Open Infra Studio</a></li><li><a href="/en/academy/tools/open-frame-studio/" class="has-video">Open Frame Studio</a></li><li><a href="/en/academy/tools/open-stair-studio/" class="has-video">Open Stair Studio</a></li><li><a href="/en/academy/tools/open-paint-studio/">Open Paint Studio</a></li></ul></div>
+        <div><h4><a href="/en/academy/tools/#bim">Models and BIM</a></h4><ul><li><a href="/en/academy/tools/open-bim-suite/" class="has-video">Open BIM Suite</a></li><li><a href="/en/academy/tools/open-3d-viewer-studio/" class="has-video">Open 3D Viewer Studio</a></li><li><a href="/en/academy/tools/open-bim-studio/">Open BIM Studio</a></li><li><a href="/en/academy/tools/open-bim-modeller/">Open BIM Modeller</a></li><li><a href="/en/academy/tools/open-bim-validator/" class="has-video">Open BIM Validator</a></li><li><a href="/en/academy/tools/open-bim-platform/">Open BIM Platform</a></li><li><a href="/en/academy/tools/monty-ifc-viewer/">Monty IFC Viewer</a></li><li><a href="/en/academy/tools/bcf-manager-studio/">BCF Manager Studio</a></li><li><a href="/en/academy/tools/open-pointcloud-studio/" class="has-video">Open Pointcloud Studio</a></li></ul></div>
+        <div><h4><a href="/en/academy/tools/#rekenen">Calculating and checking</a></h4><ul><li><a href="/en/academy/tools/open-calcsheet-studio/" class="has-video">Open CalcSheet Studio</a></li><li><a href="/en/academy/tools/open-fem-studio/">Open FEM Studio</a></li><li><a href="/en/academy/tools/open-geotechniek-studio/" class="has-video">Open Geotechniek Studio</a></li><li><a href="/en/academy/tools/open-pile-plan-studio/">Open Pile Plan Studio</a></li><li><a href="/en/academy/tools/open-energy-studio/">Open Energy Studio</a></li><li><a href="/en/academy/tools/open-heatloss-studio/">Open Heatloss Studio</a></li><li><a href="/en/academy/tools/open-requirements-studio/">Open Requirements Studio</a></li></ul></div>
+        <div><h4><a href="/en/academy/tools/#uitvoering">Costs, planning and construction</a></h4><ul><li><a href="/en/academy/tools/open-calc-studio/" class="has-video">Open Calc Studio</a></li><li><a href="/en/academy/tools/open-planner-studio/" class="has-video">Open Planner Studio</a></li><li><a href="/en/academy/tools/open-field-studio/">Open Field Studio</a></li><li><a href="/en/academy/tools/open-fm-studio/">Open FM Studio</a></li></ul></div>
+        <div><h4><a href="/en/academy/tools/#bureau">Office and collaboration</a></h4><ul><li><a href="/en/academy/tools/open-pdf-studio/" class="has-video">Open PDF Studio</a></li><li><a href="/en/academy/tools/open-office-studio/">Open Office Studio</a></li><li><a href="/en/academy/tools/y-app/">Y-app</a></li><li><a href="/en/academy/tools/openaec-supercloud/">OpenAEC SuperCloud</a></li><li><a href="/en/academy/tools/openaec-docs/">OpenAEC Docs</a></li><li><a href="/en/academy/tools/openaec-browser/">OpenAEC Browser</a></li><li><a href="/en/academy/tools/open-speech-studio/">Open Speech Studio</a></li><li><a href="/en/academy/tools/open-books-studio/">Open Books Studio</a></li></ul></div>
+        <!-- toolcursussen:end -->
+      </div>
+
+      <p class="ac-sublabel" style="margin-top: var(--sp-10)">In preparation</p>
       <div class="ac-grid ac-grid-soon">
-        <div class="ac-tile is-soon">
-          <div class="ac-art"><svg viewBox="0 0 300 100" aria-hidden="true" focusable="false">
-    <path class="l" d="M50 64h140"/><rect class="l w" x="46" y="60" width="8" height="8"/><rect class="l w" x="186" y="60" width="8" height="8"/>
-    <g class="a"><path d="M50 40h140M50 35v10M190 35v10M46 44l8-8M186 44l8-8"/></g>
-    <text class="ta" x="120" y="34" text-anchor="middle">2400</text>
-    <path class="t" d="M226 50h40M246 30v40"/><rect class="l" x="243" y="47" width="6" height="6"/></svg><span class="ac-status is-later">In preparation</span></div>
+        <div class="ac-tile is-soon" id="hoeveelheden">
+          <div class="ac-art"><svg viewBox="0 0 300 120" aria-hidden="true"><rect class="l" x="24" y="20" width="120" height="72"/><path class="t" d="M64 20v72M104 20v72M24 56h120"/><path class="a" d="M24 104h120M24 99v10M144 99v10"/><path class="l" d="M176 28h100M176 50h100M176 72h100M176 94h60"/><path class="a" d="M252 28h24M252 50h24M252 72h24"/></svg><span class="ac-status is-later">In preparation</span></div>
+          <div class="ac-body">
+            <ul class="ac-facts"><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-strata"/></svg>for every company</li></ul>
+            <h3>Quantity take-off</h3>
+            <p>Take metres, square metres, cubic metres and counts from a drawing or IFC model. And check your result before an estimate or order relies on it.</p>
+          </div>
+        </div>
+        <div class="ac-tile is-soon" id="code">
+          <div class="ac-art"><svg viewBox="0 0 300 120" aria-hidden="true"><rect class="l" x="40" y="16" width="220" height="88" rx="4"/><path class="t" d="M40 34h220"/><path class="a" d="M66 52l-12 12 12 12M104 52l12 12-12 12M92 46l-14 36"/><path class="l" d="M140 54h84M152 68h60M152 82h72"/></svg><span class="ac-status is-later">In preparation</span></div>
           <div class="ac-body">
             <ul class="ac-facts"><li><svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-strata"/></svg>beginner</li></ul>
-            <h3>Getting started with Open CAD Studio</h3>
-            <p>Your first drawing in Open CAD Studio: layers, grids, dimensioning and a title block according to the drawing standard.</p>
-            
+            <h3>Writing your own code for construction</h3>
+            <p>From your first script to a small program of your own: read data from a model, repeat a calculation and let AI write along, while you understand what it says.</p>
           </div>
         </div>
         <div class="ac-tile is-soon">
@@ -500,6 +598,7 @@
           </div>
         </div>
       </div>
+      </section>
 
       <h2>How it works</h2>
       <div class="ac-how">
