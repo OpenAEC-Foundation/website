@@ -13,6 +13,7 @@
  *         data/regelgeving/<slug>.ifcx            the same as IFCX
  *         data/regelgeving/<slug>.zoek.json       search index of the viewer
  *         data/regelgeving/index.json             catalogue of the collection
+ *         wiki/regelgeving/praktijk/**            the practical handbook, from content/bbl-praktijk/
  *         wiki/regelgeving/**                     overview, index, text pages, viewer
  *         en/wiki/regelgeving/index.html          English overview
  *         sitemap.xml                             the URLs of those pages
@@ -39,6 +40,7 @@ const { buildModel, esc, escAttr } = require('./regelgeving/model');
 const A = require('./regelgeving/afleiding');
 const P = require('./regelgeving/paginas');
 const { buildIfcx } = require('./regelgeving/ifcx');
+const { buildPraktijk } = require('./regelgeving/praktijk');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(ROOT, 'data', 'regelgeving');
@@ -655,6 +657,9 @@ ${content}
   }));
   urls.push(`${P.BASE}zoeken/`);
 
+  // ── practical handbook ──
+  urls.push(...buildPraktijk({ root: ROOT, ix: ixs.find(x => x.reg.slug === 'bbl'), P, chrome, emit, notice: NOTICE }));
+
   // ── overview, Dutch and English ──
   const order = REGS.slice().reverse();
   const cat = Object.fromEntries(catalogue.map(c => [c.slug, c]));
@@ -673,7 +678,7 @@ ${content}
     <p class="pill-label"><a href="/wiki/" style="color: inherit; text-decoration: none;">Wiki</a> · regelgeving</p>
     <h1>Bouwregelgeving: Bbl en de <span class="accent">Bouwbesluiten</span></h1>
     <p class="lead">De volledige tekst van het Besluit bouwwerken leefomgeving en zijn voorgangers, per artikel te lezen, te doorzoeken en te filteren op gebruiksfunctie.</p>
-    <p><a class="btn btn-primary" href="${P.BASE}zoeken/">Zoeken en filteren</a> <a class="btn btn-ghost" href="${P.BASE}bbl/">Naar het Bbl</a></p>
+    <p><a class="btn btn-primary" href="${P.BASE}zoeken/">Zoeken en filteren</a> <a class="btn btn-ghost" href="${P.BASE}praktijk/">Bbl in de praktijk</a> <a class="btn btn-ghost" href="${P.BASE}bbl/">Naar het Bbl</a></p>
     ${P.tools('nl', false)}
   </div></header>
 
@@ -688,6 +693,7 @@ ${content}
       <li><strong>Lezen.</strong> Elke regeling heeft een inhoudsopgave en pagina's per hoofdstuk, afdeling of paragraaf. Elk artikel heeft een eigen anker en een knop om de link te kopiëren. Tabellen staan er als echte tabellen in.</li>
       <li><strong>Zoeken.</strong> <a href="${P.BASE}zoeken/">De viewer</a> doorzoekt alle artikelen van de regelingen die je aanvinkt, op woord of artikelnummer.</li>
       <li><strong>Categorieën aan en uit.</strong> Kies een gebruiksfunctie (woonfunctie, kantoorfunctie, …), nieuwbouw of bestaande bouw en een thema. Je ziet dan alleen de artikelen en leden die daarvoor gelden.</li>
+      <li><strong>Toepassen.</strong> <a href="${P.BASE}praktijk/">Bbl in de praktijk</a> legt per onderwerp uit wat de eis is, hoe je die toepast en waar het vaak misgaat.</li>
       <li><strong>Hergebruiken.</strong> Elke regeling is te downloaden als IFCX en als JSON.</li>
     </ul>
 
@@ -777,8 +783,8 @@ function updateSitemap(urls) {
 
 /** Remove text pages of an earlier run that no longer exist (a chapter that was split differently). */
 function prune() {
-  for (const reg of REGS) {
-    const dir = path.join(ROOT, 'wiki', 'regelgeving', reg.slug);
+  for (const name of [...REGS.map(reg => reg.slug), 'praktijk']) {
+    const dir = path.join(ROOT, 'wiki', 'regelgeving', name);
     if (!fs.existsSync(dir)) continue;
     const visit = d => {
       for (const e of fs.readdirSync(d, { withFileTypes: true })) {

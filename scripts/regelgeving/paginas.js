@@ -13,7 +13,7 @@ const TABS = require('../academy-tabs');
 
 const ORIGIN = 'https://open-aec.com';
 const BASE = '/wiki/regelgeving/';
-const ASSET_VERSION = '20261222c';
+const ASSET_VERSION = '20261222e';
 const COURSE = '/academy/bouwbesluit-voor-beginners/';
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
