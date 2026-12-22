@@ -1,6 +1,7 @@
 // Formulas of standards and mechanics. Text from the file only reaches the page as text;
 // the typeset formulas go through KaTeX, which escapes what it is given.
 import { API, el, fail, loadTexts, sourcesOf } from '../texts.js';
+import { named, tr } from '../i18n.js';
 
 const math = (tex) => {
   const span = el('span', { class: 'math' });
@@ -28,8 +29,8 @@ function worked(formula) {
 function copyButton(code) {
   const button = el('button', { type: 'button', class: 'copy' }, 'Kopieer rekenfragment');
   button.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(code); button.textContent = 'Gekopieerd'; } catch { button.textContent = 'Kopiëren lukt niet; selecteer de tekst'; }
-    setTimeout(() => { button.textContent = 'Kopieer rekenfragment'; }, 2000);
+    try { await navigator.clipboard.writeText(code); button.textContent = tr('Gekopieerd'); } catch { button.textContent = tr('Kopiëren lukt niet; selecteer de tekst'); }
+    setTimeout(() => { button.textContent = tr('Kopieer rekenfragment'); }, 2000);
   });
   return button;
 }
@@ -52,7 +53,7 @@ function nodes(formula, graph, go) {
   // One node per formula, with every quantity it gives or takes.
   const merged = (list) => [...list.reduce((map, u) => map.set(u.formula.id, { formula: u.formula, symbol: [...new Set([...(map.get(u.formula.id)?.symbol.split(', ') ?? []), u.symbol.replaceAll('_', ' ')])].join(', ') }), new Map()).values()];
   const many = (all, kind) => { const list = merged(all); return [
-    ...list.slice(0, 4).map((u) => node(kind, u.formula.names.nl, u.symbol, () => go.formula(u.formula))),
+    ...list.slice(0, 4).map((u) => node(kind, named(u.formula.names), u.symbol, () => go.formula(u.formula))),
     list.length > 4 ? el('span', { class: 'node-more' }, `en ${list.length - 4} meer`) : null,
   ]; };
   return el('div', { class: 'nodes', role: 'group', 'aria-label': 'Herkomst en samenhang' },
@@ -60,7 +61,7 @@ function nodes(formula, graph, go) {
       node('standard', standard.id, formula.source.edition ? `uitgave ${editionText(formula.source.edition)}` : 'uitgave niet vastgelegd', () => go.search(standard.id)),
       clause?.clause ? node('clause', clause.clause, `${clause.count} ${clause.count === 1 ? 'formule' : 'formules'}`, () => go.search(`${standard.id} ${clause.clause}`)) : null) : null,
     from.length ? column(...many(from, 'from')) : null,
-    column(node('this', formula.names.nl, formula.reference?.replace(/^NEN(-EN)? [\d-]+ /, '') ?? '')),
+    column(node('this', named(formula.names), formula.reference?.replace(/^NEN(-EN)? [\d-]+ /, '') ?? '')),
     to.length ? column(...many(to, 'to')) : null);
 }
 
@@ -85,7 +86,7 @@ async function show() {
   const search = el('input', { type: 'search', autocomplete: 'off' });
   const list = el('div', {});
   const found = el('p', { class: 'found', role: 'status' });
-  const words = new Map(formulas.map((f) => [f.id, [f.names.nl, f.names.en, f.reference ?? '', f.explanation?.nl ?? '', f.code].join(' ').toLowerCase()]));
+  const words = new Map(formulas.map((f) => [f.id, [f.names.nl, f.names.en, f.reference ?? '', f.explanation?.nl ?? '', f.explanation?.en ?? '', f.code].join(' ').toLowerCase()]));
   const asked = formulas.find((f) => `#${f.id}` === location.hash);
   let group = groups.find((g) => `#${g.id}` === location.hash || g.id === asked?.group) ?? null;
   const tabs = el('nav', { class: 'norm-tabs', 'aria-label': 'Norm' });
@@ -99,16 +100,16 @@ async function show() {
     const hits = formulas.filter((f) => (wanted.length || !group || f.group === group.id) && wanted.every((w) => words.get(f.id).includes(w)));
     tabs.replaceChildren(
       ...[null, ...groups.filter((g) => count(g))].map((g) => {
-        const button = el('button', { type: 'button', class: (g?.id ?? '') === (group?.id ?? '') && !wanted.length ? 'on' : '' }, g ? g.names.nl.replace(' — ', ' ') : 'Alles', el('small', {}, ` ${g ? count(g) : formulas.length}`));
+        const button = el('button', { type: 'button', class: (g?.id ?? '') === (group?.id ?? '') && !wanted.length ? 'on' : '' }, g ? named(g.names).replace(' — ', ' ') : 'Alles', el('small', {}, ` ${g ? count(g) : formulas.length}`));
         button.addEventListener('click', () => { group = g; search.value = ''; history.replaceState(null, '', g ? `#${g.id}` : location.pathname); draw(); });
         return button;
       }));
-    found.textContent = hits.length ? `${hits.length} van ${formulas.length} formules` : 'Niets gevonden. Zoek op een ander woord, artikel of symbool.';
+    found.textContent = tr(hits.length ? `${hits.length} van ${formulas.length} formules` : 'Niets gevonden. Zoek op een ander woord, artikel of symbool.');
     list.replaceChildren(...groups.filter((g) => hits.some((f) => f.group === g.id)).map((g) => el('section', { class: 'text-section' },
-      el('h2', {}, g.names.nl),
+      el('h2', {}, named(g.names)),
       ...hits.filter((f) => f.group === g.id).map((f) => el('article', { class: 'formula-card', id: f.id, tabindex: '-1' },
-        el('header', {}, el('h3', {}, f.names.nl), f.reference ? el('span', { class: 'reference' }, f.reference) : null),
-        f.explanation ? el('p', { class: 'explanation' }, f.explanation.nl) : null,
+        el('header', {}, el('h3', {}, named(f.names)), f.reference ? el('span', { class: 'reference' }, f.reference) : null),
+        f.explanation ? el('p', { class: 'explanation' }, named(f.explanation)) : null,
         worked(f),
         nodes(f, graph, go),
         el('details', {}, el('summary', {}, 'Rekenfragment'), el('pre', { class: 'code' }, f.code), copyButton(f.code)))),
@@ -123,7 +124,7 @@ async function show() {
       el('ul', {}, ...[...graph.standards.values()].map((s) => {
         const button = el('button', { type: 'button', class: 'linklike' }, s.id);
         button.addEventListener('click', () => go.search(s.id));
-        return el('li', {}, button, s.names ? ` ${s.names.nl}` : '', el('span', { class: 'node-detail' }, s.edition ? ` · uitgave ${editionText(s.edition)}` : ' · uitgave niet vastgelegd'));
+        return el('li', {}, button, s.names ? ` ${named(s.names)}` : '', el('span', { class: 'node-detail' }, s.edition ? ` · uitgave ${editionText(s.edition)}` : ' · uitgave niet vastgelegd'));
       }))),
     found,
     list,

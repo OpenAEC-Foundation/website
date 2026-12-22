@@ -1,6 +1,8 @@
 // 2D drawing as SVG: the shape, centre lines for a profile, and the overall sizes.
 import { flatten, lineworkOf } from './core/geometry.js';
 import { familiesFor, linesOver } from './core/hatch.js';
+import { viewOf } from './core/views.js';
+import { locale } from './i18n.js';
 
 // Sections are drawn for a scale of 1:10; a hatch is given in millimetres on paper.
 const HATCH_SCALE = 10;
@@ -13,7 +15,7 @@ const make = (name, attributes, text) => {
   if (text !== undefined) element.textContent = text;
   return element;
 };
-const size = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1, useGrouping: false });
+const size = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, useGrouping: false });
 
 /** SVG path of a loop with real arcs; y points down on screen. */
 function pathOf(outline, open = false) {
@@ -50,19 +52,53 @@ function bounds(lines) {
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 }
 
-export function drawing({ solids, profiles = [] }, { dimensions = true, label = '', fill, axes = true, style = {} } = {}) {
-  const lines = lineworkOf(solids, profiles);
+/**
+ * A long, slender part drawn shorter: the stretch where nothing changes is left
+ * out between two break lines. Returns the lines, where the break is and how much
+ * length it hides, so that a size can still give the real length.
+ */
+function shortened(lines) {
+  const side = lines.filter((l) => l.view === 'side' && l.layer !== 'axis');
+  if (!side.length) return { lines };
+  const box = bounds(side);
+  const spans = [box.x1 - box.x0, box.y1 - box.y0];
+  const i = spans[0] > spans[1] ? 0 : 1;
+  const cross = Math.max(spans[1 - i], spans[i] / 60);
+  if (spans[i] < 6 * cross) return { lines };
+  const from = i ? lines.filter((l) => l.layer !== 'axis') : side;
+  const stops = [...new Set(from.flatMap((l) => l.outline.map((p) => p[i])))].sort((a, b) => a - b);
+  const gap = stops.slice(1).map((b, k) => [stops[k], b]).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0];
+  const free = gap[1] - gap[0];
+  const hidden = Math.min(spans[i] - 5 * cross, free - 1.5 * cross);
+  if (hidden < spans[i] * 0.15) return { lines };
+  const middle = (gap[0] + gap[1]) / 2;
+  const moved = lines.map((l) => (i === 0 && l.view !== 'side' ? l : { ...l, outline: l.outline.map((p) => p.map((v, k) => (k === i && v > middle ? v - hidden : v))) }));
+  return { lines: moved, hidden, i, at: middle - hidden / 2 };
+}
+
+/** A drawing of a component: its own section, or with `view` one of the views of its model. */
+export function drawing({ solids, profiles = [] }, { view, dimensions = true, label = '', fill, axes = true, style = {} } = {}) {
+  const seen = view ? viewOf(solids, view) : null;
+  const { lines, hidden = 0, i: along, at } = seen ?? shortened(lineworkOf(solids, profiles));
   const all = bounds(lines);
-  const front = lines.filter((l) => l.layer === 'elevation' && l.view !== 'face');
+  // Sizes go on the side view of an embedded part, or on the front view of a frame.
+  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation');
   const main = bounds(front.length ? front : lines);
   const scale = Math.max(all.x1 - all.x0, all.y1 - all.y0);
-  const profile = profiles.length > 0 && !solids.length;
+  const profile = !seen && profiles.length > 0 && !solids.length;
   const side = dimensions ? scale * 0.16 : scale * 0.03;
   const edge = dimensions && profile ? scale * 0.1 : scale * 0.03;
   const svg = make('svg', {
     viewBox: [all.x0 - side, -all.y1 - side, all.x1 - all.x0 + side + edge, all.y1 - all.y0 + side + edge].join(' '),
     ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }),
   });
+  if (seen) {
+    // The faces as one flat area, with their lines over it.
+    for (const [kind, clear] of [['elevation', false], ['glass', true]]) {
+      const d = seen.faces.filter((f) => f.clear === clear).map(({ outline }) => `M${outline.map(([x, y]) => `${x},${-y}`).join('L')}Z`).join('');
+      if (d) svg.append(make('path', { class: `${kind} face`, d }));
+    }
+  }
   // Glass first, so the edges of the frame stay whole. Loops of one profile
   // form one shape, so a hole stays open.
   const groups = new Map();
@@ -70,10 +106,13 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
     const key = line.group ?? Symbol('line');
     groups.set(key, [...(groups.get(key) ?? []), line]);
   }
+  // Only parts that touch need a light edge between them; on a thin lone part it would eat the steel.
+  const lone = groups.size === 1;
   for (const group of groups.values()) {
     const { layer } = group[0];
+    if (layer === 'axis') continue;
     svg.append(make('path', {
-      class: style.solid && layer === 'section' && !group[0].open ? 'section solid' : layer,
+      class: style.solid && layer === 'section' && !group[0].open ? `section solid${lone ? ' lone' : ''}` : layer,
       ...(group[0].open ? { style: 'fill:none' } : fill && layer === 'section' && !style.solid ? { style: `fill:${fill}` } : {}),
       'fill-rule': 'evenodd',
       'vector-effect': 'non-scaling-stroke',
@@ -97,6 +136,24 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
     });
     svg.append(clip, lines);
   }
+  if (hidden) {
+    // Two break lines across each view that is shortened, with nothing between them.
+    const wide = scale * 0.012;
+    for (const view of along ? ['side', 'face'] : ['side']) {
+      const box = bounds(lines.filter((l) => l.view === view && l.layer !== 'axis'));
+      const [a, b] = along ? [box.x0, box.x1] : [box.y0, box.y1];
+      const past = Math.max((b - a) * 0.18, wide);
+      const [low, high, mid] = [a - past, b + past, (a + b) / 2];
+      const jag = (offset) => [[low, 0], [mid - past / 2, 0], [mid - past / 6, wide], [mid + past / 6, -wide], [mid + past / 2, 0], [high, 0]].map(([v, u]) => (along ? [v, -(at + offset + u)] : [at + offset + u, -v]));
+      const [one, two] = [jag(-wide), jag(wide)];
+      const d = (points) => `M${points.map((p) => p.join(',')).join('L')}`;
+      svg.append(make('path', { class: 'gap', d: `${d([...one, ...[...two].reverse()])}Z` }));
+      for (const edge of [one, two]) svg.append(make('path', { class: 'break', 'vector-effect': 'non-scaling-stroke', d: d(edge) }));
+    }
+  }
+  for (const { layer, outline } of lines) {
+    if (layer === 'axis') svg.append(make('path', { class: 'axis', 'vector-effect': 'non-scaling-stroke', d: pathOf(outline, true) }));
+  }
   const line = (kind, x1, y1, x2, y2) => svg.append(make('line', { class: kind, 'vector-effect': 'non-scaling-stroke', x1, y1, x2, y2 }));
   if (profile && axes) {
     // Centre lines through the centre of gravity, a little past the edges.
@@ -112,7 +169,7 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
   for (const x of [main.x0, main.x1]) line('extension', x, -main.y1 - reach, x, top - reach);
   line('dimension', main.x0, top, main.x1, top);
   for (const x of [main.x0, main.x1]) line('dimension', x - tick, top + tick, x + tick, top - tick);
-  svg.append(make('text', { x: (main.x0 + main.x1) / 2, y: top - tick * 1.6, 'font-size': font }, size.format(main.x1 - main.x0)));
+  svg.append(make('text', { x: (main.x0 + main.x1) / 2, y: top - tick * 1.6, 'font-size': font }, size.format(main.x1 - main.x0 + (along === 0 ? hidden : 0))));
   // Beside a front view the height goes on the outside, not between the views.
   const from = lines.some((l) => l.view === 'face') ? all.x0 : main.x0;
   const left = from - gap;
@@ -121,6 +178,6 @@ export function drawing({ solids, profiles = [] }, { dimensions = true, label = 
   for (const y of [-main.y0, -main.y1]) line('dimension', left - tick, y + tick, left + tick, y - tick);
   const middle = -(main.y0 + main.y1) / 2;
   const x = left - tick * 1.6;
-  svg.append(make('text', { x, y: middle, 'font-size': font, transform: `rotate(-90 ${x} ${middle})` }, size.format(main.y1 - main.y0)));
+  svg.append(make('text', { x, y: middle, 'font-size': font, transform: `rotate(-90 ${x} ${middle})` }, size.format(main.y1 - main.y0 + (along === 1 ? hidden : 0))));
   return svg;
 }

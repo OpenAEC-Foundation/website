@@ -2,7 +2,10 @@
 // enters the page as text, never as HTML.
 import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
-import { viewer } from './viewer.js';
+import { photographer, viewer } from './viewer.js';
+import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
+import { bodyOf } from './core/views.js';
+import { composerOf } from './composer.js';
 import { sectionStyle } from './core/hatch.js';
 import { quantitiesOf } from './core/quantities.js';
 import { swatch } from './swatch.js';
@@ -18,8 +21,7 @@ const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'c
 const DENSITY = 7850;
 const app = document.getElementById('app');
 
-const number = (value, digits = 2) => new Intl.NumberFormat('nl-NL', { maximumFractionDigits: digits }).format(value);
-const dutch = (texts) => (Array.isArray(texts) ? texts.find((t) => t.language === 'nl')?.text : texts?.nl) ?? '';
+const number = (value, digits = 2) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
 const unitOf = (parameter) => UNITS[parameter.unit] ?? parameter.unit;
 
 function el(tag, attributes = {}, ...children) {
@@ -27,9 +29,9 @@ function el(tag, attributes = {}, ...children) {
   for (const [name, value] of Object.entries(attributes)) {
     if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
     else if (name in element && typeof value !== 'string') element[name] = value;
-    else element.setAttribute(name, value);
+    else element.setAttribute(name, SPOKEN.has(name) ? tr(value) : value);
   }
-  element.append(...children.filter((child) => child !== null && child !== undefined));
+  element.append(...children.filter((child) => child !== null && child !== undefined).map(tr));
   return element;
 }
 /** Symbol such as t_w: the part after the underscore is a subscript. */
@@ -38,8 +40,8 @@ const symbolOf = (symbol) => {
   return el('var', {}, base, sub ? el('sub', {}, sub) : null);
 };
 /** "Hoogte (h)": the name, followed by the symbol when there is one. */
-const labelOf = (parameter) => [dutch(parameter.names), ...(parameter.symbol ? [' (', symbolOf(parameter.symbol), ')'] : [])];
-const plainLabel = (parameter) => `${dutch(parameter.names)}${parameter.symbol ? ` (${parameter.symbol.replace('_', '')})` : ''}`;
+const labelOf = (parameter) => [named(parameter.names), ...(parameter.symbol ? [' (', symbolOf(parameter.symbol), ')'] : [])];
+const plainLabel = (parameter) => `${named(parameter.names)}${parameter.symbol ? ` (${parameter.symbol.replace('_', '')})` : ''}`;
 const squash = (text) => text.toLowerCase().replace(/\s+/g, '');
 const link = (uri, text) => (/^https:\/\//.test(uri ?? '') ? el('a', { href: uri }, text) : text);
 
@@ -49,7 +51,7 @@ function load(path) {
     cache.set(path, fetch(path).then((response) => {
       if (!response.ok) throw new Error(`${path}: ${response.status}`);
       return response.json();
-    }).catch((error) => { cache.delete(path); throw error; }));
+    }).then((data) => (Array.isArray(data.data) ? learn(data) : data)).catch((error) => { cache.delete(path); throw error; }));
   }
   return cache.get(path);
 }
@@ -67,6 +69,26 @@ async function loadMaterials(list) {
   return new Map(documents.flatMap(({ data }) => data).filter((n) => n.attributes['openaec::library::material'])
     .map((n) => [n.attributes['openaec::library::material'].id, { name: n.attributes['openaec::label'], ...n.attributes['openaec::library::material'] }]));
 }
+
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch { /* kept for this page only */ } };
+const recall = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+/** A row of buttons of which one is chosen. */
+function choice(label, options, chosen, pick) {
+  const buttons = options.map(([value, text]) => el('button', { type: 'button', 'aria-pressed': String(value === chosen), onclick: () => {
+    for (const [i, button] of buttons.entries()) button.setAttribute('aria-pressed', String(options[i][0] === value));
+    pick(value);
+  } }, text));
+  return el('div', { class: 'choice', role: 'group', 'aria-label': label }, ...buttons);
+}
+/** For a small picture: long straight bars cut short, so that what they are fixed to can be seen. */
+const shortBars = (solids) => solids.map((s) => {
+  if (s.kind !== 'bar' || s.points.length !== 2) return s;
+  const [a, b] = s.points;
+  const [length, most] = [Math.hypot(b[0] - a[0], b[1] - a[1]), (solids.length > 1 ? 9 : 12) * s.d];
+  return length > most ? { ...s, points: [a, [a[0] + ((b[0] - a[0]) * most) / length, a[1] + ((b[1] - a[1]) * most) / length]] } : s;
+});
+/** The page of a supplier, by the name it has in the library. */
+const supplierLink = (list, name) => { const s = (list.suppliers ?? []).find((x) => x.name === name); return s ? el('a', { href: `#/leverancier/${s.id}` }, name) : name; };
 
 /** Where the library begins: one tile per direction to go in. */
 async function home(list) {
@@ -101,6 +123,9 @@ async function home(list) {
       { href: '#/onderdelen/hatches', mark: 'hatches', title: 'Arceringen', text: 'De arceringen van NEN 47, in zwart en in kleur.', facts: [`${hatches.size} arceringen`] },
       { href: 'standards/', mark: 'standards', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
     ]),
+    group('Leveranciers', [
+      { href: '#/leverancier', mark: 'suppliers', title: 'Leveranciers', text: 'Per fabrikant of leverancier alle producten bij elkaar.', facts: [`${(list.suppliers ?? []).length} leveranciers`] },
+    ]),
     group('Gereedschap', [
       { href: 'cad/', mark: 'cad', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
       { href: 'api/', mark: 'api', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
@@ -126,22 +151,44 @@ async function overview(list, chosen) {
   const found = el('p', { class: 'found', role: 'status' });
   const items = el('div', { class: 'items' });
 
+  const photo = photographer();
+  let flat = !photo || recall('openaec-library-view') === '2d';
   const rows = await Promise.all(families.map(async (item) => {
     const family = await loadFamily(item);
     const first = previewOf(family);
     const shown = resolve(family, first.path);
     const words = [
-      dutch(item.names), item.names.en, dutch(item.descriptions), CATEGORIES[item.category],
+      named(item.names), item.names.en, named(item.descriptions), CATEGORIES[item.category], tr(CATEGORIES[item.category]), ...(item.suppliers ?? []),
       ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
     // One tile per component: its drawing, its name and what it holds.
     const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.category === 'connections' ? [family.types[0].product?.manufacturer ?? 'generiek'] : []), ...(item.historic ? ['oude reeks'] : [])];
     const row = el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` },
-      el('div', { class: 'thumb' }, drawing(shown, { dimensions: false, axes: item.category === 'profiles', style: sectionStyle(family, shown.values, materials, hatches) })),
-      el('div', { class: 'tile-text' }, el('h3', {}, dutch(item.names)), el('p', {}, dutch(item.descriptions))),
+      el('div', { class: 'thumb' }),
+      el('div', { class: 'tile-text' }, el('h3', {}, named(item.names)), el('p', {}, named(item.descriptions))),
       el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
-    return { item, words, row };
+    const thumb = row.querySelector('.thumb');
+    const solids = shortBars(bodyOf(shown, family));
+    return {
+      item, words, row,
+      picture: (flat) => {
+        const picture = flat ? drawing(shown, { dimensions: false, axes: item.category === 'profiles', style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
+        if (!flat) photo(picture, solids, materials);
+        thumb.classList.toggle('model', !flat);
+        thumb.replaceChildren(picture);
+      },
+    };
   }));
+  // The model is the base; the drawing is there for who looks for a detail. A picture is made when its tile comes into sight.
+  const watch = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      watch.unobserve(target);
+      rows.find((r) => r.row === target).picture(flat);
+    }
+  }, { rootMargin: '300px' });
+  const pictures = () => { for (const r of rows) if (r.picture) { watch.unobserve(r.row); watch.observe(r.row); } };
+  const modes = choice('Weergave', [['3d', '3D'], ['2d', '2D']], flat ? '2d' : '3d', (mode) => { flat = mode === '2d' || !photo; remember('openaec-library-view', mode); pictures(); });
   // A hatch is an object of the library too: one tile per hatch of the drawing standards.
   const SETS = { nen47: 'NEN 47', openaec: 'NEN 47 in kleur' };
   for (const hatch of hatches.values()) {
@@ -151,7 +198,7 @@ async function overview(list, chosen) {
       words: ['arcering', 'hatch', ...Object.values(hatch.names), SETS[hatch.set] ?? hatch.set, `teken ${hatch.sign}`, hatch.key].join(' ').toLowerCase(),
       row: el('li', {}, el('a', { class: 'tile hatch-tile', href: `#/arcering/${hatch.key}` },
         el('div', { class: 'thumb' }, swatch(hatch, { fill: hatch.fill ? `rgb(${hatch.fill.join(',')})` : '#FFFFFF', width: 240, height: 150 })),
-        el('div', { class: 'tile-text' }, el('h3', {}, hatch.names.nl), el('p', {}, hatch.names.en)),
+        el('div', { class: 'tile-text' }, el('h3', {}, named(hatch.names)), el('p', {}, lang === 'nl' ? hatch.names.en : hatch.names.nl)),
         el('p', { class: 'facts' }, el('span', {}, SETS[hatch.set] ?? hatch.set), el('span', {}, `teken ${hatch.sign}`)))),
     });
   }
@@ -170,7 +217,7 @@ async function overview(list, chosen) {
     items.replaceChildren(...[...groups].map(([category, rows]) => el('section', { class: 'group' },
       el('h2', { class: 'with-icon' }, icon(category), CATEGORIES[category] ?? category, el('small', {}, ` ${rows.length}`)),
       el('ul', { class: 'tiles' }, ...rows))));
-    found.textContent = hits.length ? `${hits.length} van ${rows.length} onderdelen` : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.';
+    found.textContent = tr(hits.length ? `${hits.length} van ${rows.length} onderdelen` : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.');
   };
   search.addEventListener('input', filter);
   kind.addEventListener('change', filter);
@@ -182,16 +229,17 @@ async function overview(list, chosen) {
     el('h1', {}, 'Bouwonderdelen voor Nederland'),
     el('p', { class: 'intro' }, 'Kies een onderdeel en bekijk maten, tekening en model. Alles is te downloaden als IFCX.'),
     el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, maat, code of IFC-type'), search), el('label', {}, el('span', {}, 'Soort'), kind), el('label', {}, el('span', {}, 'IFC-type'), ifc)),
-    found,
+    el('div', { class: 'found-row' }, found, modes),
     items,
     el('p', { class: 'small intro' }, `Uitgave ${list.edition}. `, el('a', { href: `${API}index.json` }, 'API voor programma’s')),
   );
+  pictures();
   document.title = 'Library | OpenAEC';
 }
 
 function explain(error, family) {
   const parameter = family.parameters.find((p) => p.name === error.parameter);
-  if (!parameter) return 'Deze combinatie van maten kan niet.';
+  if (!parameter) return tr('Deze combinatie van maten kan niet.');
   const name = plainLabel(parameter);
   const unit = unitOf(parameter);
   const computed = parameter.role === 'computed';
@@ -229,9 +277,8 @@ async function component(list, id, typeId, current) {
   }
   const [family, materials, hatches] = await Promise.all([loadFamily(item), loadMaterials(list), loadHatches(list)]);
   if (!current()) return;
-  const has3d = Boolean(item.files['3d']);
   const type = family.types.find((t) => t.id === typeId) ?? previewOf(family);
-  const name = dutch(family.names);
+  const name = named(family.names);
   const editable = family.parameters.filter((p) => ['type', 'instance'].includes(p.role));
   const first = resolve(family, type.path);
   const standard = first.values;
@@ -242,13 +289,19 @@ async function component(list, id, typeId, current) {
     return material?.colour ? `rgb(${material.colour.map((c) => Math.round(c * 255)).join(',')})` : undefined;
   };
 
-  const sheet = el('div', { class: 'view' });
   const canvas = el('canvas', { tabindex: '0', role: 'img', 'aria-label': `3D-model van ${name} ${type.name}. Draai met de pijltjestoetsen, zoom met plus en min.` });
-  const model = has3d ? el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien, scrol om te zoomen'),
+  const model = el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien, scrol om te zoomen'),
     el('div', { class: 'zoom' },
       el('button', { type: 'button', 'aria-label': 'Inzoomen', onclick: () => space?.zoomBy(1.4) }, '+'),
       el('button', { type: 'button', 'aria-label': 'Uitzoomen', onclick: () => space?.zoomBy(1 / 1.4) }, '−'),
-      el('button', { type: 'button', 'aria-label': 'Hele model tonen', onclick: () => space?.reset() }, 'Alles'))) : null;
+      el('button', { type: 'button', 'aria-label': 'Hele model tonen', onclick: () => space?.reset() }, 'Alles')));
+  // Beside the model one drawing: the section that belongs to its kind, or a view of the model.
+  const SECTION = { walls: 'Plattegrond', windows: 'Aanzicht', connections: 'Detail' };
+  let view = 'section';
+  let shownNow = null;
+  const paper = el('div', { class: 'paper' });
+  const views = choice('Tekening', [['section', SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']], view, (value) => { view = value; draw(); });
+  const sheet = el('div', { class: 'view sheet' }, views, paper);
   const message = el('p', { class: 'message', role: 'status' });
   const computed = el('dl');
   const inputs = new Map();
@@ -265,6 +318,13 @@ async function component(list, id, typeId, current) {
   }));
 
   let space = null;
+  function draw() {
+    const { result, solids } = shownNow;
+    const label = `${tr('Tekening van')} ${name} ${type.name}`;
+    paper.replaceChildren(result.drawn === false
+      ? el('p', { class: 'notice', style: 'padding:24px' }, 'Dit onderdeel komt niet op de tekening. Het blijft in het model en telt mee in de hoeveelheden.')
+      : view === 'section' ? drawing(result, { label, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }) : drawing({ solids }, { label, view }));
+  }
   function update() {
     for (const input of inputs.values()) input.removeAttribute('aria-invalid');
     let result;
@@ -273,7 +333,7 @@ async function component(list, id, typeId, current) {
     } catch (error) {
       inputs.get(error.parameter)?.setAttribute('aria-invalid', 'true');
       message.className = 'message problem';
-      message.textContent = `${explain(error, family)} De pagina toont nog de vorige maten.`;
+      message.textContent = tr(`${explain(error, family)} De pagina toont nog de vorige maten.`);
       sheet.classList.add('old');
       model?.classList.add('old');
       return;
@@ -282,9 +342,10 @@ async function component(list, id, typeId, current) {
     model?.classList.remove('old');
     const changed = editable.some((p) => result.values[p.name] !== standard[p.name]);
     message.className = 'message';
-    message.textContent = changed ? 'Je bekijkt aangepaste maten.' : 'Je bekijkt de standaardmaten.';
-    sheet.replaceChildren(result.drawn === false ? el('p', { class: 'notice', style: 'padding:24px' }, 'Dit onderdeel komt niet op de tekening. Het blijft in het model en telt mee in de hoeveelheden.') : drawing(result, { label: `2D-tekening van ${name} ${type.name}`, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }));
-    space?.show(result.solids, materials);
+    message.textContent = tr(changed ? 'Je bekijkt aangepaste maten.' : 'Je bekijkt de standaardmaten.');
+    shownNow = { result, solids: bodyOf(result, family) };
+    draw();
+    space?.show(shownNow.solids, materials);
     // Profiles: area and mass per metre follow from the shape itself.
     const surface = area ? result.profiles.reduce((sum, p) => sum + p.area, 0) : 0;
     const shape = surface ? [
@@ -303,6 +364,10 @@ async function component(list, id, typeId, current) {
         : `${number(result.values[p.name])} ${unitOf(p)}`)]), ...shape);
   }
 
+  const composer = composerOf({ el, choice, family, item, type, load, API, list, loadFamily, set: (values) => {
+    for (const [key, value] of Object.entries(values)) inputs.get(key).value = String(value);
+    update();
+  } });
   const choose = el('select', { onchange: (event) => { window.location.hash = `#/${id}/${event.target.value}`; } },
     ...family.types.map((t) => el('option', { value: t.id, selected: t === type }, t.status === 'review' ? `${t.name} (te controleren)` : t.name)));
   // Search for a size by name or other name, in this series and in the others of its kind.
@@ -325,6 +390,7 @@ async function component(list, id, typeId, current) {
     hits,
     el('label', {}, el('span', {}, 'Standaardmaat'), choose),
     type.aliases.some((a) => a !== type.name) ? el('p', { class: 'small' }, `Ook bekend als ${type.aliases.filter((a) => a !== type.name).join(', ')}`) : null,
+    composer?.form,
     type.status === 'review' ? el('p', { class: 'warning' }, 'Deze maten wijken af van gepubliceerde tabellen en worden nog gecontroleerd.') : null,
     el('div', { class: 'pair' }, ...editable.map((p) => (p.kind === 'boolean'
       ? el('label', { class: 'check' }, inputs.get(p.name), el('span', {}, ...labelOf(p)))
@@ -355,9 +421,9 @@ async function component(list, id, typeId, current) {
   const generic = linked('generic');
   const supply = item.category !== 'connections' ? null : el('section', {}, el('h2', {}, type.product ? 'Product' : 'Leveranciers'),
     type.product ? el('dl', {},
-      el('dt', {}, 'Leverancier'), el('dd', {}, type.product.manufacturer),
+      el('dt', {}, 'Leverancier'), el('dd', {}, supplierLink(list, type.product.manufacturer)),
       el('dt', {}, 'Artikel'), el('dd', {}, type.product.article),
-      ...(type.product.finish ? [el('dt', {}, 'Uitvoering'), el('dd', {}, type.product.finish)] : []),
+      ...(type.product.finish ? [el('dt', {}, 'Afwerking'), el('dd', {}, type.product.finish)] : []),
       ...(type.product.mark ? [el('dt', {}, 'Merk'), el('dd', {}, type.product.mark)] : []),
       el('dt', {}, 'Generiek'), el('dd', {}, ...generic))
       : products.length ? el('ul', { class: 'files' }, ...products.map((p) => el('li', {}, p))) : el('p', { class: 'small' }, 'Voor deze maat is nog geen product van een leverancier gekoppeld.'),
@@ -365,8 +431,12 @@ async function component(list, id, typeId, current) {
   app.replaceChildren(
     el('a', { class: 'back', href: '#/onderdelen' }, 'Alle onderdelen'),
     el('h1', {}, name),
-    el('p', { class: 'intro' }, dutch(family.descriptions)),
-    el('div', { class: 'bench' }, el('div', { class: has3d ? 'views' : 'views single' }, sheet, model), form),
+    el('p', { class: 'intro' }, named(family.descriptions)),
+    el('div', { class: 'bench' }, el('div', {}, el('div', { class: 'views' }, model, sheet),
+      el('div', { class: 'opens' },
+        // Not connected yet: the programs cannot take over a component from a page so far.
+        ...['Open BIM Suite Modeler', 'Open CAD Studio'].map((program) => el('button', { type: 'button', disabled: true }, `Open in ${program}`)),
+        el('p', { class: 'small' }, 'Deze knoppen werken binnenkort.'))), form),
     el('div', { class: 'details' },
       el('section', {}, el('h2', {}, 'Eigenschappen'), computed,
         area ? el('p', { class: 'small', style: 'margin-top:12px' }, `Oppervlakte en massa zijn uit de vorm berekend, met ${number(DENSITY, 0)} kg/m³.`) : null),
@@ -383,19 +453,59 @@ async function component(list, id, typeId, current) {
         el('dl', { class: 'origin' },
           el('dt', {}, 'Versie'), el('dd', {}, `${family.identity.version} (proef)`),
           ...(family.identity.lod ? [el('dt', {}, 'Detailniveau'), el('dd', {}, `LOD ${family.identity.lod}`)] : []),
+          ...(item.suppliers?.length ? [el('dt', {}, 'Leverancier'), el('dd', {}, ...item.suppliers.flatMap((n, i) => [i ? ', ' : null, supplierLink(list, n)]))] : []),
           el('dt', {}, 'Bron'), el('dd', {}, provenance.source),
           ...(provenance.sources ?? []).flatMap((s) => [
             el('dt', {}, s.use ?? 'Bron'),
-            el('dd', {}, link(s.url, s.name), `, geraadpleegd op ${new Date(`${s.consulted}T00:00:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}`),
+            el('dd', {}, link(s.url, s.name), `, geraadpleegd op ${new Date(`${s.consulted}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}`),
           ]),
           el('dt', {}, 'Licentie'), el('dd', {}, link('https://creativecommons.org/licenses/by/4.0/deed.nl', 'CC BY 4.0')),
           ...family.classification.flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason)])),
         provenance.note ? el('p', { class: 'small', style: 'margin-top:12px' }, provenance.note) : null)),
   );
-  space = has3d ? viewer(canvas) : null;
-  if (has3d && !space) model.replaceChildren(el('p', { class: 'notice', style: 'padding:24px' }, 'Deze browser kan het 3D-model niet tonen. Download het 3D-bestand hieronder.'));
+  space = viewer(canvas);
+  if (!space) model.replaceChildren(el('p', { class: 'notice', style: 'padding:24px' }, 'Deze browser kan het 3D-model niet tonen. Download het 3D-bestand hieronder.'));
   document.title = `${name} | OpenAEC Library`;
   update();
+}
+
+/** One supplier: who it is and what the library has of it. */
+async function supplierPage(list, id) {
+  const supplier = (list.suppliers ?? []).find((s) => s.id === id);
+  if (!supplier) { await suppliersPage(list); return; }
+  const [materials, photo] = [await loadMaterials(list), photographer()];
+  const own = list.families.filter((f) => f.suppliers?.includes(supplier.name));
+  const tiles = await Promise.all(own.map(async (item) => {
+    const family = await loadFamily(item);
+    const thumb = el('canvas', { 'aria-hidden': 'true' });
+    photo?.(thumb, shortBars(bodyOf(resolve(family, previewOf(family).path), family)), materials);
+    return el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` }, el('div', { class: 'thumb model' }, thumb),
+      el('div', { class: 'tile-text' }, el('h3', {}, named(item.names)), el('p', {}, named(item.descriptions))),
+      el('p', { class: 'facts' }, el('span', {}, `${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`), el('span', {}, CATEGORIES[item.category] ?? item.category))));
+  }));
+  const sizes = own.reduce((n, f) => n + f.types.length, 0);
+  app.replaceChildren(
+    el('a', { class: 'back', href: '#/leverancier' }, 'Alle leveranciers'),
+    el('h1', {}, supplier.name),
+    el('p', { class: 'intro' }, named(supplier.descriptions)),
+    el('p', {}, link(supplier.url, supplier.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))),
+    el('section', { class: 'group' }, el('h2', {}, 'In de bibliotheek', el('small', {}, ` ${sizes}`), el('small', {}, sizes === 1 ? ' maat' : ' maten')), el('ul', { class: 'tiles' }, ...tiles)),
+    el('p', { class: 'small intro' }, 'De maten komen uit openbare documentatie van de leverancier of uit het werk van 3BM; de bron staat bij elk onderdeel. Controleer een maat bij de leverancier voordat je bestelt.'),
+  );
+  document.title = `${supplier.name} | OpenAEC Library`;
+}
+function suppliersPage(list) {
+  app.replaceChildren(
+    el('a', { class: 'back', href: '#/' }, 'Naar het begin'),
+    el('h1', {}, 'Leveranciers'),
+    el('p', { class: 'intro' }, 'Fabrikanten en leveranciers van wie producten in de bibliotheek staan.'),
+    el('ul', { class: 'tiles ways' }, ...(list.suppliers ?? []).map((s) => {
+      const own = list.families.filter((f) => f.suppliers?.includes(s.name));
+      return el('li', {}, el('a', { class: 'tile way', href: `#/leverancier/${s.id}` }, el('div', { class: 'tile-text' }, el('h3', {}, s.name), el('p', {}, named(s.descriptions))),
+        el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'familie' : 'families'}`), el('span', {}, `${own.reduce((n, f) => n + f.types.length, 0)} maten`))));
+    })),
+  );
+  document.title = tr('Leveranciers | OpenAEC Library');
 }
 
 let visit = 0;
@@ -413,13 +523,13 @@ async function hatchPage(list, key) {
   const fill = hatch.fill ? `rgb(${hatch.fill.join(',')})` : '#FFFFFF';
   app.replaceChildren(
     el('a', { class: 'back', href: '#/onderdelen' }, 'Alle onderdelen'),
-    el('h1', {}, hatch.names.nl),
-    el('p', { class: 'intro' }, `Arcering volgens ${standard?.names.nl ?? hatch.set}, teken ${hatch.sign}. Op ware grootte voor een tekening op papier.`),
+    el('h1', {}, named(hatch.names)),
+    el('p', { class: 'intro' }, `Arcering volgens ${(named(standard?.names) || hatch.set)}, teken ${hatch.sign}. Op ware grootte voor een tekening op papier.`),
     el('div', { class: 'bench' },
-      el('div', { class: 'hatch-view' }, swatch(hatch, { fill, label: `Arcering ${hatch.names.nl}`, width: 600, height: 340 })),
+      el('div', { class: 'hatch-view' }, swatch(hatch, { fill, label: `Arcering ${named(hatch.names)}`, width: 600, height: 340 })),
       el('aside', {},
         el('section', {}, el('h2', {}, 'Eigenschappen'), el('dl', {},
-          el('dt', {}, 'Standaard'), el('dd', {}, standard?.names.nl ?? hatch.set),
+          el('dt', {}, 'Standaard'), el('dd', {}, (named(standard?.names) || hatch.set)),
           el('dt', {}, 'Teken'), el('dd', {}, String(hatch.sign)),
           el('dt', {}, 'Tegel'), el('dd', {}, `${number(hatch.tile[0])} x ${number(hatch.tile[1])} mm`),
           el('dt', {}, 'Hoek'), el('dd', {}, `${number(hatch.angle)}°`),
@@ -431,7 +541,7 @@ async function hatchPage(list, key) {
           el('p', { class: 'small' }, el('a', { href: 'standards/' }, 'Bekijk de hele tekenstandaard'))))),
     el('section', { class: 'ifcx' }, el('h2', {}, 'IFCX'), el('p', { class: 'small' }, 'Zo staat deze arcering in de bibliotheek.'), el('pre', { class: 'code' }, JSON.stringify(node, null, 2))),
   );
-  document.title = `${hatch.names.nl} | OpenAEC Library`;
+  document.title = `${named(hatch.names)} | OpenAEC Library`;
   app.focus();
 }
 
@@ -442,6 +552,7 @@ async function route() {
   try {
     const list = await load(`${API}${COUNTRY.toLowerCase()}/index.json`);
     if (id === 'arcering') await hatchPage(list, type);
+    else if (id === 'leverancier') await supplierPage(list, type);
     else if (id === 'onderdelen') await overview(list, type);
     else if (id) await component(list, id, type, () => mine === visit);
     else await home(list);

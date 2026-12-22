@@ -1,12 +1,13 @@
 // Bill of quantities of the connections: numbers, weight and supplier.
 import { API, el, fail } from '../texts.js';
+import { locale, named, tr } from '../i18n.js';
 
-const number = (value, digits = 2) => new Intl.NumberFormat('nl-NL', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+const number = (value, digits = 2) => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 const json = async (address) => { const response = await fetch(address); if (!response.ok) throw new Error(String(response.status)); return response.json(); };
 
 async function show() {
   const [rows, list] = await Promise.all([json(`${API}nl/connections.json`), json(`${API}nl/index.json`)]);
-  const names = new Map(list.families.map((f) => [f.id, f.names.nl]));
+  const names = new Map(list.families.map((f) => [f.id, named(f.names)]));
   const byPath = new Map(rows.map((r) => [r.path, r]));
   const counts = new Map();
   const search = el('input', { type: 'search', autocomplete: 'off' });
@@ -36,7 +37,7 @@ async function show() {
   function add() {
     const pieces = [...counts.values()].reduce((a, b) => a + b, 0);
     const mass = [...counts].reduce((sum, [row, n]) => sum + n * row.mass, 0);
-    total.textContent = pieces ? `${pieces} stuks, samen ${number(mass)} kg` : 'Nog geen aantallen ingevuld.';
+    total.textContent = tr(pieces ? `${pieces} stuks, samen ${number(mass)} kg` : 'Nog geen aantallen ingevuld.');
     save.disabled = !pieces;
   }
   const filter = () => {
@@ -49,7 +50,7 @@ async function show() {
     const cell = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
     const plain = (v) => String(Number(v.toFixed(3))).replace('.', ',');
     // The path is the key that a cost library refers to.
-    const text = [['Aantal', 'Naam', 'Soort', 'Leverancier', 'Artikel', 'Uitvoering', 'Gewicht per stuk [kg]', 'Gewicht totaal [kg]', 'Object'],
+    const text = [['Aantal', 'Naam', 'Soort', 'Leverancier', 'Artikel', 'Afwerking', 'Gewicht per stuk [kg]', 'Gewicht totaal [kg]', 'Object'].map(tr),
       ...[...counts].map(([r, n]) => [n, r.name, names.get(r.family), r.product?.manufacturer, r.product?.article, r.product?.finish, plain(r.mass), plain(n * r.mass), r.path])].map((r) => r.map(cell).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([`\uFEFF${text}`], { type: 'text/csv' }));
     el('a', { href: url, download: 'prefab-verbindingen.csv' }).click();

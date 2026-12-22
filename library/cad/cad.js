@@ -1,13 +1,14 @@
 // IFCCAD viewer: reads an IFCX document with IFCCAD drawings and draws one
 // layout on a canvas. Text from the file only reaches the page as text.
 import { flatten, read } from './ifccad.js';
+import { SPOKEN, locale, named, tr } from '../i18n.js';
 import { linesOver } from '../core/hatch.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('sheet');
 const stage = $('stage');
 const context = canvas.getContext('2d');
-const number = new Intl.NumberFormat('nl-NL');
+const number = new Intl.NumberFormat(locale);
 
 let model = null; // the parsed document
 let drawing = null; // primitives of the chosen layout
@@ -20,9 +21,9 @@ function el(tag, attributes = {}, ...children) {
   for (const [name, value] of Object.entries(attributes)) {
     if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
     else if (name in element && typeof value !== 'string') element[name] = value;
-    else element.setAttribute(name, value);
+    else element.setAttribute(name, SPOKEN.has(name) ? tr(value) : value);
   }
-  element.append(...children);
+  element.append(...children.map(tr));
   return element;
 }
 
@@ -152,7 +153,7 @@ function open(text, name, wanted) {
   } catch (error) {
     model = null; drawing = null; redraw();
     $('status').className = 'found problem';
-    $('status').textContent = `${name} kan niet gelezen worden: ${error.message}`;
+    $('status').textContent = tr(`${name} kan niet gelezen worden: ${error.message}`);
     return;
   }
   const select = $('layout');
@@ -162,11 +163,11 @@ function open(text, name, wanted) {
   $('status').className = 'found';
   if (!first) {
     drawing = null; redraw();
-    $('status').textContent = `${name} bevat geen IFCCAD-tekening.`;
+    $('status').textContent = tr(`${name} bevat geen IFCCAD-tekening.`);
     return;
   }
   select.value = first.path;
-  $('status').textContent = `${name}: ${number.format(model.layouts.length)} ${model.layouts.length === 1 ? 'tekening' : 'tekeningen'}.`;
+  $('status').textContent = tr(`${name}: ${number.format(model.layouts.length)} ${model.layouts.length === 1 ? 'tekening' : 'tekeningen'}.`);
   showLayout(first.path);
 }
 const openFile = async (file) => open(await file.text(), file.name);
@@ -223,9 +224,9 @@ const query = new URLSearchParams(window.location.search);
 if (query.get('file')) {
   const address = new URL(query.get('file'), window.location.href);
   if (address.origin === window.location.origin) {
-    $('status').textContent = 'Tekening laden…';
+    $('status').textContent = tr('Tekening laden…');
     fetch(address).then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))
       .then((text) => open(text, decodeURIComponent(address.pathname.split('/').slice(-3).join('/')), query.get('drawing')))
-      .catch((error) => { $('status').className = 'found problem'; $('status').textContent = `De tekening kan niet geladen worden (${error.message}).`; });
+      .catch((error) => { $('status').className = 'found problem'; $('status').textContent = tr(`De tekening kan niet geladen worden (${error.message}).`); });
   }
 }

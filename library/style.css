@@ -73,16 +73,37 @@ input[aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 0 0
 .view canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 .view canvas:active { cursor: grabbing; }
 .view.old { opacity: 0.35; }
+.sheet { display: flex; flex-direction: column; min-width: 0; }
+.sheet .paper { flex: 1; min-height: 0; }
+.sheet .paper > svg { display: block; width: 100%; height: 100%; padding: 14px; }
+.choice { display: flex; flex-wrap: wrap; gap: 4px; }
+.sheet .choice { padding: 10px 10px 0; }
+.choice button, .languages button { min-height: 36px; padding: 4px 10px; font-size: 0.82rem; border-width: 1px; border-color: transparent; }
+.choice button[aria-pressed="true"] { background: var(--forge); color: #FFF; }
+.found-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.found-row .found { margin: 0; }
+.languages { display: flex; gap: 2px; margin-left: auto; }
+.languages button { color: #EDEBE8; }
+.languages button[aria-pressed="true"] { border-color: #EDEBE8; }
+.tile .thumb.model { padding: 6px; background-image: none; }
+.tile .thumb canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.opens { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.composer { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); background: var(--sheet); border-radius: 4px; }
+.composer h2 { font-size: 1.05rem; margin: 0; }
+svg .elevation.face, svg .glass.face { stroke: none; }
 .hint { position: absolute; left: 14px; bottom: 10px; font-size: 0.82rem; pointer-events: none; }
 svg .section { fill: #DCDFE4; stroke: var(--ink); stroke-linejoin: round; }
 svg .section.solid { fill: #16161B; stroke: #FFFFFF; stroke-width: 0.8; }
+svg .section.solid.lone { stroke: #16161B; }
 svg .elevation { fill: #FBF9F6; stroke: var(--forge); }
 svg .insulation { fill: #F6E7C3; stroke: #8A6410; }
 svg .hatch { fill: none; stroke: var(--ink); stroke-width: 0.6; }
 svg .glass { fill: #DBE7FB; stroke: var(--blue); }
 svg .dimension { stroke: var(--amber-text); fill: none; stroke-width: 1; }
 svg .extension { stroke: var(--amber-text); stroke-width: 0.6; opacity: 0.7; }
-svg .axis { stroke: #6B6B75; stroke-width: 0.7; stroke-dasharray: 12 3 2 3; }
+svg .gap { fill: var(--sheet); }
+svg .break { fill: none; stroke: var(--forge); stroke-width: 0.8; stroke-linejoin: round; }
+svg .axis { fill: none; stroke: #6B6B75; stroke-width: 0.7; stroke-dasharray: 12 3 2 3; }
 svg text { fill: var(--amber-text); font-family: var(--body); font-weight: 500; text-anchor: middle; }
 
 .controls { display: grid; gap: 14px; }

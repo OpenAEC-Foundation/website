@@ -92,11 +92,13 @@ export const NODE_TYPES = {
   // A part turned round the x axis: loops[0] is its half section, each corner a
   // place along x and a radius. A socket, a tube and an anchor with a foot are such parts.
   'turn@1': {
+    // `thread` is the nominal diameter of a thread; the faces at that diameter carry it.
     inputs: { section: 'loops', material: 'text', ifc: 'text' },
-    run: ({ section, material, ifc }, id) => {
+    optional: { thread: 'number' },
+    run: ({ section, material, ifc, thread }, id) => {
       const corners = section[0].filter((p, i, all) => { const q = all[(i + 1) % all.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
       if (section.length !== 1 || corners.length < 3 || corners.some(([, r]) => r < 0)) throw new Error(`Node "${id}": needs one half section with radii from 0`);
-      return { solids: [{ kind: 'turn', id, material, section: corners, ...part(ifc) }] };
+      return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...part(ifc) }] };
     },
   },
   // A round bar or tube along a line in the x-z plane, with bends of radius r at
@@ -127,6 +129,16 @@ export const NODE_TYPES = {
       if (!(length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
       const [loop, ...holes] = profile;
       return { solids: [{ kind: 'extrusion', id, material, x0, length, outline: loop, ...(holes.length ? { holes } : {}), embedded: true, ...part(ifc) }] };
+    },
+  },
+  // The head of a hexagon bolt, from x0 over k along x: sw across flats, its outer face chamfered.
+  'hexHead@1': {
+    inputs: { x0: 'number', k: 'number', sw: 'number', material: 'text', ifc: 'text' },
+    run: ({ x0, k, sw, material, ifc }, id) => {
+      if (!(k > 0) || !(sw > 0)) throw new Error(`Node "${id}": needs a height and a width across flats`);
+      const [flat, corner] = [sw / 2, sw / Math.sqrt(3)];
+      const corners = [[flat, corner / 2, 0], [0, corner, 0], [-flat, corner / 2, 0], [-flat, -corner / 2, 0], [0, -corner, 0], [flat, -corner / 2, 0]];
+      return { solids: [{ kind: 'extrusion', id, material, x0, length: k, outline: corners, embedded: true, hexagon: sw, ...part(ifc) }] };
     },
   },
   'divide@1': {
@@ -163,6 +175,7 @@ export function readFamily(document) {
     descriptions: attribute('openaec::library::descriptions') ?? [],
     classification: attribute('openaec::library::classification') ?? [],
     provenance: attribute('openaec::library::provenance'),
+    composition: attribute('openaec::library::composition'),
     parameters: attribute('openaec::parametric::parameters') ?? [],
     formulas: attribute('openaec::parametric::formulas') ?? [],
     constraints: attribute('openaec::parametric::constraints') ?? [],
@@ -277,10 +290,11 @@ function runNodes(family, hidden, look, type) {
     const definition = own(NODE_TYPES, node.type) ? NODE_TYPES[node.type] : fail(`unknown type "${node.type}"`);
     if (outputs.has(node.id)) fail('occurs twice');
     const given = new Map(node.inputs.map((i) => [i.name, i]));
-    for (const name of given.keys()) if (!own(definition.inputs, name)) fail(`unknown input "${name}"`);
+    for (const name of given.keys()) if (!own(definition.inputs, name) && !own(definition.optional ?? {}, name)) fail(`unknown input "${name}"`);
     const input = {};
     let skip = hidden.has(node.id);
-    for (const [name, kind] of Object.entries(definition.inputs)) {
+    const wanted = [...Object.entries(definition.inputs), ...Object.entries(definition.optional ?? {}).filter(([name]) => given.has(name))];
+    for (const [name, kind] of wanted) {
       const source = given.get(name) ?? fail(`input "${name}" is missing`);
       if (skip) continue;
       if (kind === 'port') {

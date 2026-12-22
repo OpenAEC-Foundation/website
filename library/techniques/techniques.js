@@ -1,5 +1,6 @@
 // Execution techniques. Text from the file only reaches the page as text.
 import { API, el, fail, loadTexts, sourcesOf } from '../texts.js';
+import { named } from '../i18n.js';
 
 async function show() {
   const { list, file, document: doc } = await loadTexts('uitvoering');
@@ -15,7 +16,7 @@ async function show() {
       el('section', {}, el('h3', {}, 'Werkwijze'), el('ol', { class: 'steps' }, ...t.steps.map((s) => el('li', {}, el('strong', {}, s.title), el('p', {}, s.text))))),
       el('section', {}, el('h3', {}, 'Let op'), el('ul', {}, ...t.attention.map((a) => el('li', {}, a)))),
       el('section', {}, el('h3', {}, 'Hoort bij'), el('p', { class: 'facts' },
-        ...t.families.filter((id) => families.has(id)).map((id) => el('a', { href: `../#/${id}` }, families.get(id).names.nl)), ...t.ifc.map((c) => el('span', {}, c)))),
+        ...t.families.filter((id) => families.has(id)).map((id) => el('a', { href: `../#/${id}` }, named(families.get(id).names))), ...t.ifc.map((c) => el('span', {}, c)))),
       el('section', {}, el('h3', {}, 'Bronnen'), sourcesOf(t.sources)))),
   );
   if (wanted) document.getElementById(wanted)?.scrollIntoView();

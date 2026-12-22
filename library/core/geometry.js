@@ -93,8 +93,8 @@ function joined(loops, points) {
  * Closed mesh of an extrusion along +x; the outline lies in the y-z plane.
  * Holes run clockwise and go all the way through.
  */
-function prism(outline, length, holes = []) {
-  const loops = [outline, ...holes].map((loop) => flatten(loop));
+function prism(outline, length, holes = [], steps = ARC_STEPS) {
+  const loops = [outline, ...holes].map((loop) => flatten(loop, steps));
   const flat = loops.flat();
   const n = flat.length;
   const points = [...flat.map(([y, z]) => [0, y, z]), ...flat.map(([y, z]) => [length, y, z])];
@@ -113,7 +113,7 @@ function prism(outline, length, holes = []) {
 }
 
 const TURNS = 24;
-const around = Array.from({ length: TURNS }, (_, k) => [Math.cos((2 * Math.PI * k) / TURNS), Math.sin((2 * Math.PI * k) / TURNS)]);
+const ring = (turns) => Array.from({ length: turns }, (_, k) => [Math.cos((2 * Math.PI * k) / turns), Math.sin((2 * Math.PI * k) / turns)]);
 
 /** The line of a bar: its corners rounded with radius r, as short pieces, and its true length. */
 export function centreline(corners, r, name = 'bar') {
@@ -149,20 +149,73 @@ export function centreline(corners, r, name = 'bar') {
 
 const signedArea = (loop) => loop.reduce((sum, [x1, y1], i) => { const [x2, y2] = loop[(i + 1) % loop.length]; return sum + (x1 * y2 - x2 * y1) / 2; }, 0);
 
-function turned({ section }) {
-  const loop = signedArea(section) > 0 ? section : [...section].reverse();
+// Pitch of the ISO metric coarse thread, per nominal diameter.
+const PITCH = { 6: 1, 8: 1.25, 10: 1.5, 12: 1.75, 14: 2, 16: 2, 18: 2.5, 20: 2.5, 22: 2.5, 24: 3, 27: 3, 30: 3.5, 33: 3.5, 36: 4, 39: 4, 42: 4.5, 48: 5 };
+/** Radius at the bottom of a thread, from its nominal diameter. */
+const rootOf = (thread) => thread / 2 - 0.6134 * (PITCH[thread] ?? thread / 9);
+
+/** A half section as it looks up close: sharp corners taken off, and the thread cut as rings. */
+function detailed(loop, thread) {
+  const small = Math.min(1.2, Math.max(...loop.map((p) => p[1])) * 0.08);
+  const beveled = loop.flatMap((p, i) => {
+    const [a, b] = [loop.at(i - 1), loop[(i + 1) % loop.length]];
+    const [before, after] = [Math.hypot(p[0] - a[0], p[1] - a[1]), Math.hypot(b[0] - p[0], b[1] - p[1])];
+    if (p[1] < 1e-9 || cross(a, p, b) / (before * after) < 0.8 || Math.min(before, after) < 3 * small) return [p];
+    const toward = (q, l) => [p[0] + ((q[0] - p[0]) * small) / l, p[1] + ((q[1] - p[1]) * small) / l];
+    return [toward(a, before), toward(b, after)];
+  });
+  if (!thread) return beveled;
+  const [top, root, pitch] = [thread / 2, rootOf(thread), PITCH[thread] ?? thread / 9];
+  return beveled.flatMap((p, i) => {
+    const b = beveled[(i + 1) % beveled.length];
+    const way = b[0] - p[0];
+    const count = Math.floor(Math.abs(way) / pitch);
+    if (Math.abs(p[1] - top) > 1e-6 || Math.abs(b[1] - top) > 1e-6 || !count) return [p];
+    return [p, ...Array.from({ length: count }, (_, k) => [[p[0] + (way * (k + 0.5)) / count, root], [p[0] + (way * (k + 1)) / count, top]]).flat().slice(0, -1)];
+  });
+}
+
+/** The head of a hexagon bolt: a cone takes the corners off its outer face. */
+function hexagonHead({ x0, length, hexagon: sw }, turns) {
+  const { radius, drop, flat } = hexagonOf(sw);
+  const angles = Array.from({ length: turns }, (_, k) => (2 * Math.PI * k) / turns);
+  const at = (x, r, t) => [x, r * Math.cos(t), r * Math.sin(t)];
+  const points = [
+    ...angles.map((t) => at(x0, radius(t), t)), ...angles.map((t) => at(x0 + length - drop(t), radius(t), t)), ...angles.map((t) => at(x0 + length, flat, t)),
+    [x0, 0, 0], [x0 + length, 0, 0],
+  ];
+  const faces = [];
+  angles.forEach((_, i) => {
+    const j = (i + 1) % turns;
+    for (const from of [0, turns]) faces.push([from + i, from + j, from + turns + j], [from + i, from + turns + j, from + turns + i]);
+    faces.push([3 * turns, j, i], [3 * turns + 1, 2 * turns + i, 2 * turns + j]);
+  });
+  return { points, faces };
+}
+/** Of a hexagon with width sw: its radius and how far its chamfer goes down at an angle, and the radius of its flat face. */
+function hexagonOf(sw) {
+  const flat = 0.475 * sw;
+  const sixth = Math.PI / 3;
+  const radius = (t) => sw / 2 / Math.cos(((((t + sixth / 2) % sixth) + sixth) % sixth) - sixth / 2);
+  return { flat, radius, drop: (t) => (radius(t) - flat) * Math.tan(Math.PI / 6) };
+}
+
+function turned({ section, thread }, turns, close) {
+  const around = ring(turns);
+  const whole = signedArea(section) > 0 ? section : [...section].reverse();
+  const loop = close ? detailed(whole, thread) : whole;
   const points = [];
   const rings = loop.map(([x, r]) => {
     const first = points.length;
     if (r < 1e-9) { points.push([x, 0, 0]); return () => first; }
     points.push(...around.map(([c, s]) => [x, r * c, r * s]));
-    return (k) => first + (k % TURNS);
+    return (k) => first + (k % turns);
   });
   const faces = [];
   loop.forEach(([, r], i) => {
     const j = (i + 1) % loop.length;
     if (r < 1e-9 && loop[j][1] < 1e-9) return;
-    for (let k = 0; k < TURNS; k += 1) {
+    for (let k = 0; k < turns; k += 1) {
       const [a, b, c, d] = [rings[i](k), rings[j](k), rings[j](k + 1), rings[i](k + 1)];
       if (a !== d) faces.push([a, c, d]);
       if (b !== c) faces.push([a, b, c]);
@@ -190,7 +243,8 @@ function radiiOf({ points, d, di, dEnd = d, diEnd = di }) {
   return { outside: at(d, dEnd), inside: at(di, diEnd) };
 }
 
-function bent(bar) {
+function bent(bar, turns) {
+  const around = ring(turns);
   const { points: line, di, y } = bar;
   const { outside, inside } = radiiOf(bar);
   const across = normals(line);
@@ -199,7 +253,7 @@ function bent(bar) {
     const r = radii[i];
     const first = points.length;
     points.push(...around.map(([c, s]) => [x + across[i][0] * r * c, y + r * s, z + across[i][1] * r * c]));
-    return (k) => first + (k % TURNS);
+    return (k) => first + (k % turns);
   });
   const outer = tube(outside);
   const inner = di > 0 ? tube(inside) : null;
@@ -207,7 +261,7 @@ function bent(bar) {
   const quad = (a, b, c, e) => faces.push([a, c, b], [a, e, c]);
   const ends = inner ?? [0, line.length - 1].map((i) => { points.push([line[i][0], y, line[i][1]]); const at = points.length - 1; return () => at; });
   const [head, tail] = [ends[0], ends.at(-1)];
-  for (let k = 0; k < TURNS; k += 1) {
+  for (let k = 0; k < turns; k += 1) {
     for (let i = 0; i < line.length - 1; i += 1) {
       quad(outer[i](k), outer[i](k + 1), outer[i + 1](k + 1), outer[i + 1](k));
       if (inner) quad(inner[i](k + 1), inner[i](k), inner[i + 1](k), inner[i + 1](k + 1));
@@ -234,16 +288,22 @@ export function solidVolume(solid) {
     const moment = section.reduce((sum, [x1, r1], i) => { const [x2, r2] = section[(i + 1) % section.length]; return sum + ((r1 + r2) * (x1 * r2 - x2 * r1)) / 6; }, 0);
     return Math.abs(2 * Math.PI * moment);
   }
-  return Math.abs(volumeOf(meshOf(solid)));
+  // A head counts as the whole hexagon: its chamfer is not a size of the source.
+  return Math.abs(volumeOf(meshOf({ ...solid, hexagon: undefined })));
 }
 
-/** Mesh of one solid, in millimetres. */
-export function meshOf(solid) {
-  if (solid.kind === 'turn') return turned(solid);
-  if (solid.kind === 'bar') return bent(solid);
+/**
+ * Mesh of one solid, in millimetres; `fine` is how many times finer round parts are
+ * divided. A finer mesh is for looking at: it also shows threads and broken edges,
+ * which the sizes in the files leave out.
+ */
+export function meshOf(solid, fine = 1, close = fine > 1) {
+  if (solid.kind === 'turn') return turned(solid, TURNS * fine, close);
+  if (solid.hexagon) return hexagonHead(solid, TURNS * fine);
+  if (solid.kind === 'bar') return bent(solid, TURNS * fine);
   const { x0 = 0, x1, y0, y1, z0, z1 } = solid;
   const { points, faces } = solid.kind === 'extrusion'
-    ? prism(solid.outline, solid.length, solid.holes)
+    ? prism(solid.outline, solid.length, solid.holes, ARC_STEPS * fine)
     : prism([[y0, z0], [y1, z0], [y1, z1], [y0, z1]], x1 - x0);
   // An extrusion that stands up has its outline in the x-y plane and its length along z.
   if (solid.axis === 'z') return { points: points.map(([x, y, z]) => [y, z, x + x0]), faces };
@@ -264,53 +324,169 @@ const rectangle = (x0, y0, x1, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x
 
 const circle = (y, z, r) => [[y - r, z, 1], [y + r, z, 1]];
 
+/** The corners of a half section along its outside and along its bore, both in order of x. */
+function chains(section) {
+  const loop = signedArea(section) > 0 ? section : [...section].reverse();
+  const heads = (i, sign) => {
+    const [before, at, after] = [loop.at(i - 1), loop[i], loop[(i + 1) % loop.length]];
+    return sign * (at[0] - before[0]) > 1e-9 || sign * (after[0] - at[0]) > 1e-9;
+  };
+  return { outer: loop.filter((_, i) => heads(i, -1)).reverse(), inner: loop.filter((_, i) => heads(i, 1)) };
+}
+
+/** Heights of the edges of an extrusion that show when it is seen from the side, along y. */
+function edgesSeen(outline) {
+  const loop = flatten(outline);
+  const zs = loop.map((p) => p[1]);
+  const [low, high] = [Math.min(...zs), Math.max(...zs)];
+  const sharp = outline.filter(([, , bulge], i) => !bulge && !outline.at(i - 1)[2]);
+  const seen = sharp.filter(([y, z]) => z > low + 1e-6 && z < high - 1e-6 && !loop.some(([y1, z1], i) => {
+    const [y2, z2] = loop[(i + 1) % loop.length];
+    if (Math.abs(z2 - z1) < 1e-9 || z < Math.min(z1, z2) - 1e-9 || z > Math.max(z1, z2) + 1e-9) return false;
+    return y1 + ((y2 - y1) * (z - z1)) / (z2 - z1) < y - 1e-6;
+  }));
+  return [...new Set(seen.map((p) => Number(p[1].toFixed(6))))];
+}
+
+const near = (p, q) => Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6;
+const extent = (outlines) => {
+  const points = outlines.flatMap((o) => flatten(o, 24));
+  const [xs, ys] = [points.map((p) => p[0]), points.map((p) => p[1])];
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+};
+
 /**
- * Embedded parts: seen from the side, with the bore of tubes and sockets shown, and to
- * the left what shows from the face of the concrete, marked as a second view.
+ * Embedded parts, drawn as a section through their axis with to the left what shows from the
+ * face of the concrete, marked as a second view. Sockets, plates and sheet are cut; bars and
+ * bolts are not, as is usual on a drawing. The edges behind the cut show as view lines, and
+ * every round part has its centre line.
  */
 function embedded(solids) {
-  const side = [];
-  const face = [];
-  const holes = [];
+  const cut = [];
+  const seen = [];
+  const faces = [];
+  const paths = [];
+  const across = new Set();
+  const levels = new Set();
+  const turns = solids.some((s) => s.kind === 'turn');
+  const round = turns || solids.some((s) => s.kind === 'bar');
+  const region = (list, layer, group, ...outlines) => list.push(...outlines.map((outline) => ({ layer, view: 'side', group, outline })));
+  const edge = (list, ...outline) => list.push({ layer: 'elevation', view: 'side', open: true, outline });
+  const face = (x, outlines, layer = 'elevation') => faces.push({ x, layer, outlines });
+  const reach = [];
   for (const s of solids) {
-    const add = (outline, extra = {}) => side.push({ layer: 'elevation', outline, group: `side-${s.id}`, ...extra });
     if (s.kind === 'turn') {
-      const mirrored = s.section.map(([x, r]) => [x, -r, 0]).reverse();
-      const top = s.section.map(([x, r]) => [x, r, 0]);
-      if (s.section.some(([, r]) => r < 1e-9)) {
-        // A massive part: one outline, without its axis.
-        const from = s.section.findIndex(([, r], i) => r >= 1e-9 && s.section.at(i - 1)[1] < 1e-9);
-        const half = [...s.section.slice(from), ...s.section.slice(0, from)].filter(([, r]) => r >= 1e-9);
-        add([...half.map(([x, r]) => [x, r, 0]), ...half.reverse().map(([x, r]) => [x, -r, 0])]);
-      } else { add(top); add(mirrored); }
-      const radii = s.section.map(([, r]) => r);
-      for (const r of new Set([Math.max(...radii), Math.min(...radii)])) if (r > 1e-9) face.push(circle(0, 0, r));
+      const { outer, inner } = chains(s.section);
+      const hollow = s.section.every(([, r]) => r > 1e-9);
+      reach.push(outer[0][0], outer.at(-1)[0]);
+      const mirrored = (line) => [...line.map(([x, r]) => [x, r, 0]), ...[...line].reverse().map(([x, r]) => [x, -r, 0])];
+      const shoulders = (line) => [...new Set(line.slice(1, -1).map((p) => p[0]))].filter((x) => x > line[0][0] + 1e-6 && x < line.at(-1)[0] - 1e-6);
+      const widest = (line, x) => Math.max(...line.filter((p) => Math.abs(p[0] - x) < 1e-6).map((p) => p[1]));
+      const bore = hollow ? inner[0][1] : 0;
+      if (hollow) {
+        region(cut, 'elevation', `bore-${s.id}`, mirrored(inner));
+        for (const x of shoulders(inner)) edge(cut, [x, -widest(inner, x), 0], [x, widest(inner, x), 0]);
+        const wall = signedArea(s.section) > 0 ? s.section : [...s.section].reverse();
+        region(cut, 'section', `cut-${s.id}`, wall.map(([x, r]) => [x, r, 0]));
+        region(cut, 'section', `cut-${s.id}-2`, wall.map(([x, r]) => [x, -r, 0]).reverse());
+        inner.forEach(([x, r], i) => { if (i && r < inner[i - 1][1] - 1e-6) face(x, [circle(0, 0, inner[i - 1][1]), circle(0, 0, r)]); });
+      } else {
+        const line = outer.filter(([, r]) => r > 1e-9);
+        region(seen, 'elevation', `side-${s.id}`, mirrored(line));
+        for (const x of shoulders(line)) edge(seen, [x, -widest(line, x), 0], [x, widest(line, x), 0]);
+      }
+      // A thread shows as two thin lines at its root.
+      if (s.thread) {
+        const threaded = (hollow ? inner : outer).filter(([, r]) => Math.abs(r - s.thread / 2) < 1e-6).map((p) => p[0]);
+        const root = rootOf(s.thread);
+        if (threaded.length > 1) for (const z of [-root, root]) edge(hollow ? cut : seen, [Math.min(...threaded), z, 0], [Math.max(...threaded), z, 0]);
+      }
+      let shown = bore;
+      for (const [x, r] of outer) if (r > shown + 1e-6) { face(x, hollow ? [circle(0, 0, r), circle(0, 0, bore)] : [circle(0, 0, r)]); shown = r; }
+      across.add(0);
+      levels.add(0);
     } else if (s.kind === 'bar') {
-      const across = normals(s.points);
+      const { points } = s;
+      const square = normals(points);
       const { outside, inside } = radiiOf(s);
-      const band = (radii) => [...s.points.map(([x, z], i) => [x + across[i][0] * radii[i], z + across[i][1] * radii[i], 0]), ...s.points.map(([x, z], i) => [x - across[i][0] * radii[i], z - across[i][1] * radii[i], 0]).reverse()];
+      const offset = (radii, sign) => points.map(([x, z], i) => [x + sign * square[i][0] * radii[i], z + sign * square[i][1] * radii[i], 0]);
+      const loop = near(points[0], points.at(-1));
       // Bars behind each other are one line on the side view.
-      if (!side.some((l) => l.points === s.points)) for (const radii of [outside, inside]) if (radii[0] > 0) add(band(radii), { points: s.points });
-      const zs = s.points.map((p) => p[1]);
-      const [low, high, r] = [Math.min(...zs), Math.max(...zs), Math.max(...outside)];
-      face.push(high - low < 1e-6 ? circle(s.y, low, r) : [[s.y - r, low, 0], [s.y + r, low, 0], [s.y + r, high, 0], [s.y - r, high, 0]]);
+      if (!paths.some((p) => p.of === points)) {
+        for (const [name, radii] of [['side', outside], ['bore', inside]]) {
+          if (!(radii[0] > 0)) continue;
+          const [one, two] = [offset(radii, 1), offset(radii, -1).reverse()];
+          if (loop) region(seen, 'elevation', `${name}-${s.id}`, one.slice(1), two.slice(1));
+          else region(seen, 'elevation', `${name}-${s.id}`, [...one, ...two]);
+        }
+        paths.push({ of: points, line: points, loop });
+      }
+      const [xs, zs] = [points.map((p) => p[0]), points.map((p) => p[1])];
+      const [front, low, high, r] = [Math.min(...xs), Math.min(...zs), Math.max(...zs), Math.max(...outside)];
+      across.add(s.y);
+      // Where a leg runs towards the viewer, the bar shows its round side.
+      const level = (z) => points.some((p, i) => i && Math.abs(p[1] - z) < 1e-6 && Math.abs(points[i - 1][1] - z) < 1e-6);
+      if (high - low > 1e-6) face(front + 1e-3, [[[s.y - r, low, level(low) ? 1 : 0], [s.y + r, low, 0], [s.y + r, high, level(high) ? 1 : 0], [s.y - r, high, 0]]]);
+      for (const z of [low, high]) if (level(z)) levels.add(z);
+      for (const [end, next, i] of [[points[0], points[1], 0], [points.at(-1), points.at(-2), -1]]) {
+        if (end[0] > front + 1e-6 || Math.abs(end[1] - next[1]) > 1e-6 || next[0] < end[0]) continue;
+        face(front, [circle(s.y, end[1], outside.at(i)), ...(inside.at(i) > 0 ? [circle(s.y, end[1], inside.at(i))] : [])]);
+      }
     } else if (s.kind === 'extrusion') {
+      const from = s.x0 ?? 0;
       const zs = flatten(s.outline).map((p) => p[1]);
-      add(rectangle(s.x0 ?? 0, Math.min(...zs), (s.x0 ?? 0) + s.length, Math.max(...zs)));
-      face.push(s.outline);
-      holes.push(...(s.holes ?? []));
+      const [low, high] = [Math.min(...zs), Math.max(...zs)];
+      reach.push(from, from + s.length);
+      if (s.hexagon) {
+        const { flat, radius, drop } = hexagonOf(s.hexagon);
+        const to = from + s.length;
+        const shoulder = to - drop(Math.PI / 2);
+        region(seen, 'elevation', `side-${s.id}`, [[from, low, 0], [shoulder, low, 0], [to, -flat, 0], [to, flat, 0], [shoulder, high, 0], [from, high, 0]]);
+        for (const z of edgesSeen(s.outline)) edge(seen, [from, z, 0], [shoulder, z, 0]);
+        edge(seen, ...Array.from({ length: 37 }, (_, k) => Math.PI / 2 + (k * Math.PI) / 36).map((t) => [to - drop(t), radius(t) * Math.sin(t), 0]));
+      } else if (turns && s.part?.ifc === 'IfcPlate') region(cut, 'section', `cut-${s.id}`, rectangle(from, low, from + s.length, high));
+      else {
+        region(seen, 'elevation', `side-${s.id}`, rectangle(from, low, from + s.length, high));
+        for (const z of edgesSeen(s.outline)) edge(seen, [from, z, 0], [from + s.length, z, 0]);
+      }
+      // A long member shows its cross-section, a plate or a bolt head its face.
+      face(from, [s.outline, ...(s.holes ?? [])], !round && s.length > high - low ? 'section' : 'elevation');
     } else {
-      add(rectangle(s.x0, s.z0, s.x1, s.z1));
-      face.push(rectangle(s.y0, s.z0, s.y1, s.z1));
+      region(cut, 'section', `cut-${s.id}`, rectangle(s.x0, s.z0, s.x1, s.z1));
+      face(s.x0, [rectangle(s.y0, s.z0, s.y1, s.z1)]);
     }
   }
-  const left = Math.min(...side.flatMap((l) => l.outline.map((p) => p[0])));
-  const right = Math.max(...face.flatMap((o) => flatten(o, 24).map((p) => p[0])));
-  const high = Math.max(...face.flatMap((o) => flatten(o, 24).map((p) => p[1]))) - Math.min(...face.flatMap((o) => flatten(o, 24).map((p) => p[1])));
-  const shift = left - right - Math.max(40, high * 0.4);
+  const side = [...cut, ...seen];
+  const all = extent(side.map((l) => l.outline));
+  const front = extent(faces.flatMap((f) => f.outlines));
+  const over = Math.max(all.x1 - all.x0, all.y1 - all.y0) * 0.04;
+
+  // Centre lines, a little past the ends. What lies on the axis of a socket is one line with it.
+  const axes = [];
+  if (turns || !round) {
+    const z = turns ? 0 : (all.y0 + all.y1) / 2;
+    axes.push([[Math.min(...reach), z], [Math.max(...reach), z]]);
+    if (!turns) { across.add((front.x0 + front.x1) / 2); levels.add(z); }
+  }
+  for (const { line, loop } of paths) {
+    const before = axes.find((a) => near(a.at(-1), line[0]) || (turns && a === axes[0] && Math.abs(line[0][1]) < 1e-6 && Math.abs(line[1][1]) < 1e-6 && line[0][0] <= a.at(-1)[0] && line[0][0] >= a[0][0]));
+    if (before) before.splice(before.length - 1, 1, ...line);
+    else axes.push(loop ? line.map((p) => p) : [...line]);
+  }
+  const beyond = (p, q) => { const l = Math.hypot(p[0] - q[0], p[1] - q[1]); return [p[0] + ((p[0] - q[0]) * over) / l, p[1] + ((p[1] - q[1]) * over) / l]; };
+  const centre = (outline, view) => ({ layer: 'axis', view, open: true, outline: outline.map(([x, y]) => [x, y, 0]) });
+  const sideAxes = axes.map((a) => centre(near(a[0], a.at(-1)) ? a : [beyond(a[0], a[1]), ...a.slice(1, -1), beyond(a.at(-1), a.at(-2))], 'side'));
+  const shift = all.x0 - front.x1 - Math.max(3.5 * over, (front.y1 - front.y0) * 0.4);
+  const faceAxes = [
+    ...[...across].map((y) => [[y + shift, front.y0 - over], [y + shift, front.y1 + over]]),
+    ...[...levels].map((z) => [[front.x0 + shift - over, z], [front.x1 + shift + over, z]]),
+  ].map((line) => centre(line, 'face'));
   return [
-    ...side.map(({ points, ...line }) => line),
-    ...[...face, ...holes].map((outline, i) => ({ layer: 'elevation', view: 'face', group: `face-${i}`, outline: outline.map(([y, z, bulge = 0]) => [y + shift, z, bulge]) })),
+    ...side,
+    // What lies nearer covers what lies behind it.
+    ...faces.sort((a, b) => b.x - a.x).flatMap(({ layer, outlines }, i) => outlines.map((outline) => ({ layer, view: 'face', group: `face-${i}`, outline: outline.map(([y, z, bulge = 0]) => [y + shift, z, bulge]) }))),
+    ...sideAxes,
+    ...faceAxes,
   ];
 }
 

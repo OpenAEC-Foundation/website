@@ -1,11 +1,12 @@
 // The materials of the library, and an editor for a layered build-up. Text from
 // the files only reaches the page as text; nothing leaves the browser.
 import { familiesFor, linesOver } from '../core/hatch.js';
+import { SPOKEN, learn, locale, tr } from '../i18n.js';
 import { swatch } from '../swatch.js';
 
 const API = '../api/v1/';
 const NS = 'http://www.w3.org/2000/svg';
-const number = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 const $ = (id) => document.getElementById(id);
 const CATEGORIES = {
   concrete: 'Beton', brick: 'Metselwerk', stone: 'Steen', wood: 'Hout', steel: 'Staal', metal: 'Metaal', aluminium: 'Aluminium', insulation: 'Isolatie',
@@ -20,15 +21,15 @@ function el(tag, attributes = {}, ...children) {
   for (const [name, value] of Object.entries(attributes)) {
     if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
     else if (name in element && typeof value !== 'string') element[name] = value;
-    else element.setAttribute(name, value);
+    else element.setAttribute(name, SPOKEN.has(name) ? tr(value) : value);
   }
-  element.append(...children.filter((child) => child !== null && child !== undefined));
+  element.append(...children.filter((child) => child !== null && child !== undefined).map(tr));
   return element;
 }
 function svg(name, attributes = {}, ...children) {
   const element = document.createElementNS(NS, name);
   for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-  element.append(...children);
+  element.append(...children.map(tr));
   return element;
 }
 const css = (colour) => `rgb(${colour.map((c) => Math.round(c * 255)).join(',')})`;
@@ -76,8 +77,8 @@ function drawSection() {
     at += layer.thickness;
   }
   $('section').replaceChildren(view);
-  $('total').textContent = `${layers.length} ${layers.length === 1 ? 'laag' : 'lagen'}, samen ${number.format(total)} mm dik.`;
-  $('order').textContent = `Lagen ${ROLES[role][1]}.`;
+  $('total').textContent = tr(`${layers.length} ${layers.length === 1 ? 'laag' : 'lagen'}, samen ${number.format(total)} mm dik.`);
+  $('order').textContent = tr(`Lagen ${ROLES[role][1]}.`);
   $('code').textContent = JSON.stringify(documentOf(), null, 1);
 }
 
@@ -134,18 +135,18 @@ function drawMaterials() {
         el('p', { class: 'facts' }, ...[sign ? `NEN 47 teken ${sign}` : 'eigen arcering', ...(m.grade ? [m.grade] : [])].map((fact) => el('span', {}, fact))),
         el('p', { class: 'tile-action' }, el('button', { type: 'button', onclick: () => { layers.push({ material: m.id, thickness: 100 }); drawLayers(); $('buildup-title').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 'Als laag toevoegen'))));
     })))));
-  $('found').textContent = hits.length ? `${hits.length} van ${materials.length} materialen` : 'Niets gevonden. Zoek op een andere naam of soort.';
+  $('found').textContent = tr(hits.length ? `${hits.length} van ${materials.length} materialen` : 'Niets gevonden. Zoek op een andere naam of soort.');
 }
 
 async function start() {
   const json = async (address) => { const response = await fetch(address); if (!response.ok) throw new Error(String(response.status)); return response.json(); };
   const list = await json(`${API}nl/index.json`);
-  const [materialFiles, standardFiles] = await Promise.all([Promise.all(list.materials.map((f) => json(API + f.url))), Promise.all(list.standards.map((f) => json(API + f.url)))]);
+  const [materialFiles, standardFiles] = await Promise.all([Promise.all(list.materials.map((f) => json(API + f.url).then(learn))), Promise.all(list.standards.map((f) => json(API + f.url)))]);
   hatches = new Map(standardFiles.flatMap((d) => d.data).filter((n) => n.attributes?.['openaec::library::hatch']).map((n) => [n.attributes['openaec::library::hatch'].key, n.attributes['openaec::library::hatch']]));
   materials = materialFiles.flatMap((d) => d.data.filter((n) => n.attributes?.['openaec::library::material']).map((n) => {
     const material = n.attributes['openaec::library::material'];
     const name = n.attributes['openaec::label'];
-    return { category: 'other', base: '', ...material, name, path: n.path, document: d.header.id, colour: material.colour ?? [0.8, 0.8, 0.8], words: [name, CATEGORIES[material.category] ?? material.category, naakt(material), material.grade ?? ''].join(' ').toLowerCase() };
+    return { category: 'other', base: '', ...material, name, path: n.path, document: d.header.id, colour: material.colour ?? [0.8, 0.8, 0.8], words: [name, tr(name), CATEGORIES[material.category] ?? material.category, naakt(material), material.grade ?? ''].join(' ').toLowerCase() };
   })).sort((a, b) => a.name.localeCompare(b.name, 'nl'));
   // A cavity wall to start from, of materials the library has.
   const find = (...parts) => materials.find((m) => parts.every((p) => m.id.includes(p)))?.id;
@@ -166,4 +167,4 @@ async function start() {
   drawMaterials();
 }
 
-start().catch((error) => { $('found').className = 'found problem'; $('found').textContent = `De materialen kunnen niet geladen worden (${error.message}).`; });
+start().catch((error) => { $('found').className = 'found problem'; $('found').textContent = tr(`De materialen kunnen niet geladen worden (${error.message}).`); });
