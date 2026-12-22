@@ -34,6 +34,9 @@ export const EN = {
   '{} families': '{} families', '{} familie': '{} family', '{} maten': '{} sizes', '{} maat': '{} size', '{} materialen': '{} materials', '{} arceringen': '{} hatches', '{} leveranciers': '{} suppliers', '{} formules': '{} formulas', 'uitgave {}': 'edition {}', '{} paragrafen': '{} clauses', '{} bepalingen': '{} provisions',
 
   // Overview
+  'Toepassingsperiode': 'Period of use', van: 'from', vanaf: 'from', circa: 'about', tot: 'to', 'Lengte [mm]': 'Length [mm]', 'Hoogte [mm]': 'Height [mm]', 'De toepassingsperiode': 'The period of use', 'De nokken': 'The lugs',
+  'Rijksdienst voor het Cultureel Erfgoed, Betonvloeren': 'Cultural Heritage Agency of the Netherlands, Betonvloeren', 'Spaansen, standaarddetails': 'Spaansen, standard details',
+  'De nokken zitten onder de rib, door de isolatie heen, hart op hart hooguit 1000 mm.': 'The lugs are below the rib, through the insulation, at most 1000 mm centre to centre.', 'Hun lengte van 200 mm is een voorbeeld.': 'Their length of 200 mm is an example.',
   'oude reeks': 'old series', Weergave: 'View', 'NEN 47 in kleur': 'NEN 47 in colour', 'teken {}': 'sign {}', 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.': 'Nothing found. Search for another name, size or NL-SfB code.',
   'Naar het begin': 'To the start', 'Bouwonderdelen voor Nederland': 'Building components for the Netherlands', 'Kies een onderdeel en bekijk maten, tekening en model. Alles is te downloaden als IFCX.': 'Choose a component to see its sizes, drawing and model. Everything can be downloaded as IFCX.',
   'Zoeken op naam, maat, code of IFC-type': 'Search by name, size, code or IFC type', 'IFC-type': 'IFC type', 'API voor programma’s': 'API for programs', '{} van {} onderdelen': '{} of {} components', 'Uitgave {}.': 'Edition {}.',

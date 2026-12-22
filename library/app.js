@@ -4,7 +4,7 @@ import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
 import { photographer, viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
-import { bodyOf } from './core/views.js';
+import { BODY_LENGTH, bodyOf } from './core/views.js';
 import { composerOf } from './composer.js';
 import { sectionStyle } from './core/hatch.js';
 import { quantitiesOf } from './core/quantities.js';
@@ -87,6 +87,21 @@ const shortBars = (solids) => solids.map((s) => {
   const [length, most] = [Math.hypot(b[0] - a[0], b[1] - a[1]), (solids.length > 1 ? 9 : 12) * s.d];
   return length > most ? { ...s, points: [a, [a[0] + ((b[0] - a[0]) * most) / length, a[1] + ((b[1] - a[1]) * most) / length]] } : s;
 });
+/** For a small picture: a member or a floor cut short, so that its section shows well. */
+function shortBody(family, type) {
+  const result = resolve(family, type.path);
+  const drawnOut = !result.solids.length;
+  const member = ['beams', 'columns'].includes(family.identity.category) && family.parameters.some((p) => p.name === 'L' && p.role === 'instance');
+  if (!drawnOut && !member) return shortBars(result.solids);
+  const loops = [...result.profiles.flatMap((p) => p.loops), ...result.solids.flatMap((s) => (s.outline ? [s.outline] : []))];
+  if (!loops.length) return shortBars(bodyOf(result, family));
+  const across = (i) => { const all = loops.flatMap((loop) => loop.map((c) => c[i])); return Math.max(...all) - Math.min(...all); };
+  const rows = Math.max(0, ...result.profiles.map((p) => (p.ball ? 2 * p.ball.step : 0)));
+  const length = Math.round(Math.max(20, rows, Math.min(BODY_LENGTH, 0.7 * Math.max(across(0), across(1)))));
+  return drawnOut ? bodyOf(result, family, length) : resolve(family, type.path, { L: Math.max(length, family.parameters.find((p) => p.name === 'L').minimum ?? 0) }).solids;
+}
+/** "vanaf circa 1968": when a component was used. */
+const periodOf = ({ from, to, about }) => `${tr(to ? 'van' : 'vanaf')} ${about ? `${tr('circa')} ` : ''}${from}${to ? ` ${tr('tot')} ${to}` : ''}`;
 /** The page of a supplier, by the name it has in the library. */
 const supplierLink = (list, name) => { const s = (list.suppliers ?? []).find((x) => x.name === name); return s ? el('a', { href: `#/leverancier/${s.id}` }, name) : name; };
 
@@ -162,13 +177,13 @@ async function overview(list, chosen) {
       ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
     // One tile per component: its drawing, its name and what it holds.
-    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.category === 'connections' ? [family.types[0].product?.manufacturer ?? 'generiek'] : []), ...(item.historic ? ['oude reeks'] : [])];
+    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.category === 'connections' ? [family.types[0].product?.manufacturer ?? 'generiek'] : []), ...(family.period ? [periodOf(family.period)] : item.historic ? ['oude reeks'] : [])];
     const row = el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` },
       el('div', { class: 'thumb' }),
       el('div', { class: 'tile-text' }, el('h3', {}, named(item.names)), el('p', {}, named(item.descriptions))),
       el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
     const thumb = row.querySelector('.thumb');
-    const solids = shortBars(bodyOf(shown, family));
+    const solids = shortBody(family, previewOf(family));
     return {
       item, words, row,
       picture: (flat) => {
@@ -283,6 +298,21 @@ async function component(list, id, typeId, current) {
   const first = resolve(family, type.path);
   const standard = first.values;
   const area = item.category === 'profiles';
+  const steel = family.identity.material === 'steel';
+  // What is only a section is drawn out here as long as the reader wants.
+  const upright = item.category === 'walls';
+  let reach = BODY_LENGTH;
+  let waiting;
+  // Every ball is a part of its own, so a floor with balls stays shorter.
+  const longest = first.profiles.some((p) => p.ball) ? 4000 : LONGEST;
+  const long = first.solids.length ? null : el('label', { class: 'reach' }, el('span', {}, upright ? 'Hoogte [mm]' : 'Lengte [mm]'),
+    el('input', { type: 'number', inputmode: 'numeric', min: '100', max: String(longest), step: '100', value: String(reach), oninput: (event) => {
+      const value = event.target.valueAsNumber;
+      const fits = value >= 100 && value <= longest;
+      if (fits) event.target.removeAttribute('aria-invalid'); else event.target.setAttribute('aria-invalid', 'true');
+      clearTimeout(waiting);
+      if (fits) waiting = setTimeout(() => { reach = value; update(); }, 250);
+    } }));
   // A family with a material per type shows its section in that colour.
   const fillOf = (values) => {
     const material = materials.get(values.material);
@@ -290,7 +320,7 @@ async function component(list, id, typeId, current) {
   };
 
   const canvas = el('canvas', { tabindex: '0', role: 'img', 'aria-label': `3D-model van ${name} ${type.name}. Draai met de pijltjestoetsen, zoom met plus en min.` });
-  const model = el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien, scrol om te zoomen'),
+  const model = el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien, scrol om te zoomen'), long,
     el('div', { class: 'zoom' },
       el('button', { type: 'button', 'aria-label': 'Inzoomen', onclick: () => space?.zoomBy(1.4) }, '+'),
       el('button', { type: 'button', 'aria-label': 'Uitzoomen', onclick: () => space?.zoomBy(1 / 1.4) }, '−'),
@@ -343,14 +373,14 @@ async function component(list, id, typeId, current) {
     const changed = editable.some((p) => result.values[p.name] !== standard[p.name]);
     message.className = 'message';
     message.textContent = tr(changed ? 'Je bekijkt aangepaste maten.' : 'Je bekijkt de standaardmaten.');
-    shownNow = { result, solids: bodyOf(result, family) };
+    shownNow = { result, solids: bodyOf(result, family, reach) };
     draw();
     space?.show(shownNow.solids, materials);
     // Profiles: area and mass per metre follow from the shape itself.
     const surface = area ? result.profiles.reduce((sum, p) => sum + p.area, 0) : 0;
     const shape = surface ? [
       el('dt', {}, 'Oppervlakte (', symbolOf('A'), ')'), el('dd', {}, `${number(surface, 0)} mm²`),
-      el('dt', {}, 'Massa per meter (', symbolOf('G'), ')'), el('dd', {}, `${number((surface * DENSITY) / 1e6, 1)} kg/m`),
+      ...(steel ? [el('dt', {}, 'Massa per meter (', symbolOf('G'), ')'), el('dd', {}, `${number((surface * DENSITY) / 1e6, 1)} kg/m`)] : []),
     ] : [];
     const weighed = item.category === 'connections' ? quantitiesOf(family, result, materials) : null;
     const PIECES = { huls: 'huls', staaf: 'staaf', schacht: 'bout', kop: 'boutkop', plaat: 'plaat', beugel: 'beugels' };
@@ -439,7 +469,9 @@ async function component(list, id, typeId, current) {
         el('p', { class: 'small' }, 'Deze knoppen werken binnenkort.'))), form),
     el('div', { class: 'details' },
       el('section', {}, el('h2', {}, 'Eigenschappen'), computed,
-        area ? el('p', { class: 'small', style: 'margin-top:12px' }, `Oppervlakte en massa zijn uit de vorm berekend, met ${number(DENSITY, 0)} kg/m³.`) : null),
+        family.period ? el('dl', { class: 'period' }, el('dt', {}, 'Toepassingsperiode'), el('dd', {}, periodOf(family.period))) : null,
+        family.period?.notes ? el('p', { class: 'small' }, named(family.period.notes)) : null,
+        area && steel ? el('p', { class: 'small', style: 'margin-top:12px' }, `Oppervlakte en massa zijn uit de vorm berekend, met ${number(DENSITY, 0)} kg/m³.`) : null),
       el('section', { class: 'wide' }, el('h2', {}, 'IFCX'), codeView(item, type.path)),
       supply,
       el('section', {}, el('h2', {}, 'Downloaden'),
@@ -478,7 +510,7 @@ async function supplierPage(list, id) {
   const tiles = await Promise.all(own.map(async (item) => {
     const family = await loadFamily(item);
     const thumb = el('canvas', { 'aria-hidden': 'true' });
-    photo?.(thumb, shortBars(bodyOf(resolve(family, previewOf(family).path), family)), materials);
+    photo?.(thumb, shortBody(family, previewOf(family)), materials);
     return el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` }, el('div', { class: 'thumb model' }, thumb),
       el('div', { class: 'tile-text' }, el('h3', {}, named(item.names)), el('p', {}, named(item.descriptions))),
       el('p', { class: 'facts' }, el('span', {}, `${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`), el('span', {}, CATEGORIES[item.category] ?? item.category))));
@@ -508,6 +540,8 @@ function suppliersPage(list) {
   document.title = tr('Leveranciers | OpenAEC Library');
 }
 
+// The longest a floor or a member can be drawn out in 3D, in millimetres.
+const LONGEST = 12000;
 let visit = 0;
 /** One hatch of a drawing standard: what it looks like and how it is stored. */
 async function hatchPage(list, key) {

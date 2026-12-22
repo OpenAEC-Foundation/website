@@ -42,12 +42,23 @@ export const NODE_TYPES = {
   // The fixed section that a type carries: regions of one material each, and loose lines.
   'typeShape@1': {
     inputs: {},
-    run: (v, id, type) => {
+    // Concrete lugs under the ribs at the left and the right side, `lug` long and at most `pitch` apart.
+    optional: { lugsLeft: 'flag', lugsRight: 'flag', lug: 'number', pitch: 'number' },
+    run: ({ lugsLeft = false, lugsRight = false, lug, pitch }, id, type) => {
       if (!type.shape) throw new Error(`Node "${id}": this type has no shape`);
       const bulged = (loop) => loop.map(([x, y]) => [x, y, 0]);
+      const sides = [...(lugsLeft ? ['left'] : []), ...(lugsRight ? ['right'] : [])];
+      const { lugs = [], cuts = [] } = type.shape;
+      if (sides.length && !lugs.length) throw new Error(`Node "${id}": this type has no lugs`);
+      const around = sides.length ? cuts.find((c) => c.sides === (sides.length > 1 ? 'both' : sides[0])).loops : null;
+      const [concrete, insulation] = ['concrete', 'insulation'].map((m) => type.shape.regions.find((r) => r.material === m));
+      // The section goes through the lugs, so the insulation stops beside them.
+      const regions = around
+        ? [...type.shape.regions.filter((r) => r !== insulation), ...around.map((loop) => ({ ...insulation, loops: [loop] })), ...lugs.filter((l) => sides.includes(l.side)).map((l) => ({ ...concrete, loops: [l.loop], lug: { side: l.side, length: lug, pitch } }))]
+        : type.shape.regions;
       return {
         profiles: [
-          ...type.shape.regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, ...(r.hatch ? { hatch: r.hatch } : {}), ...(r.material === 'staal' ? { solid: true } : {}), loops: r.loops.map(bulged) })),
+          ...regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, ...(r.hatch ? { hatch: r.hatch } : {}), ...(r.material === 'staal' ? { solid: true } : {}), ...(r.lug ? { lug: r.lug } : {}), loops: r.loops.map(bulged) })),
           ...(type.shape.lines ?? []).map((line) => ({ layer: 'elevation', open: true, loops: [bulged(line)] })),
           // Hollow balls cast into the floor: each is a circle in the section, and a row along the floor.
           ...(type.shape.balls?.centres ?? []).map(([y, z]) => ({ layer: 'elevation', open: true, ball: { y, z, d: type.shape.balls.d, step: type.shape.balls.step }, loops: [Array.from({ length: 49 }, (_, i) => [y + (type.shape.balls.d / 2) * Math.cos((i * Math.PI) / 24), z + (type.shape.balls.d / 2) * Math.sin((i * Math.PI) / 24), 0])] })),
@@ -177,6 +188,7 @@ export function readFamily(document) {
     descriptions: attribute('openaec::library::descriptions') ?? [],
     classification: attribute('openaec::library::classification') ?? [],
     provenance: attribute('openaec::library::provenance'),
+    period: attribute('openaec::library::period'),
     composition: attribute('openaec::library::composition'),
     parameters: attribute('openaec::parametric::parameters') ?? [],
     formulas: attribute('openaec::parametric::formulas') ?? [],
@@ -316,6 +328,9 @@ function runNodes(family, hidden, look, type) {
       } else if (kind === 'text') {
         input[name] = source.expression === undefined ? source.text : evaluate(source.expression, look);
         if (typeof input[name] !== 'string') fail(`input "${name}" needs text`);
+      } else if (kind === 'flag') {
+        input[name] = evaluate(source.expression, look);
+        if (typeof input[name] !== 'boolean') fail(`input "${name}" needs yes or no`);
       } else {
         input[name] = evaluate(source.expression, look);
         if (typeof input[name] !== 'number') fail(`input "${name}" needs a number`);

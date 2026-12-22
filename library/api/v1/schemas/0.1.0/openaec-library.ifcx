@@ -220,6 +220,44 @@
     }
    }
   },
+  "openaec::library::period": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "from": {
+       "dataType": "Integer"
+      },
+      "about": {
+       "dataType": "Boolean"
+      },
+      "to": {
+       "dataType": "Integer",
+       "optional": true
+      },
+      "notes": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "language": {
+            "dataType": "String"
+           },
+           "text": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       },
+       "optional": true
+      }
+     }
+    }
+   }
+  },
   "openaec::library::provenance": {
    "value": {
     "dataType": "Object",
@@ -744,6 +782,82 @@
                 "options": [
                  "thickness"
                 ]
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "lugs": {
+       "dataType": "Array",
+       "optional": true,
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "side": {
+            "dataType": "Enum",
+            "enumRestrictions": {
+             "options": [
+              "left",
+              "right"
+             ]
+            }
+           },
+           "loop": {
+            "dataType": "Array",
+            "arrayRestrictions": {
+             "value": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+               "value": {
+                "dataType": "Real"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "cuts": {
+       "dataType": "Array",
+       "optional": true,
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "sides": {
+            "dataType": "Enum",
+            "enumRestrictions": {
+             "options": [
+              "left",
+              "right",
+              "both"
+             ]
+            }
+           },
+           "loops": {
+            "dataType": "Array",
+            "arrayRestrictions": {
+             "value": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+               "value": {
+                "dataType": "Array",
+                "arrayRestrictions": {
+                 "value": {
+                  "dataType": "Real"
+                 }
+                }
                }
               }
              }

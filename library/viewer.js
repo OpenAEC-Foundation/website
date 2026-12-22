@@ -141,9 +141,9 @@ export function viewer(canvas, size = [0, 0]) {
     const all = meshes.flatMap(({ mesh }) => mesh.points);
     const middle = [0, 1, 2].map((i) => {
       const values = all.map((p) => p[i]);
-      return (Math.min(...values) + Math.max(...values)) / 2;
+      return (values.reduce((m, v) => Math.min(m, v), Infinity) + values.reduce((m, v) => Math.max(m, v), -Infinity)) / 2;
     });
-    radius = Math.max(...all.map((p) => Math.hypot(...p.map((v, i) => v - middle[i]))));
+    radius = all.reduce((m, p) => Math.max(m, Math.hypot(...p.map((v, i) => v - middle[i]))), 0);
     const [ca, sa, cb, sb] = [Math.cos(start.turn[0]), Math.sin(start.turn[0]), Math.cos(start.turn[1]), Math.sin(start.turn[1])];
     half = [0, 0];
     for (const p of all) {
