@@ -2,7 +2,7 @@
 // or use + and - to zoom, and drag with Shift to move it.
 import { meshOf } from './core/geometry.js';
 
-const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; varying vec3 facing;
+const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; varying vec3 facing; varying vec3 place;
 vec3 rotate(vec3 p) {
   float a = turn.x, b = turn.y;
   vec3 q = vec3(cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y, p.z);
@@ -10,12 +10,20 @@ vec3 rotate(vec3 p) {
 }
 void main() {
   vec3 p = rotate(position);
+  place = position;
   facing = rotate(normal);
   gl_Position = vec4(p.x * view.x + shift.x, p.y * view.y + shift.y, -p.z * view.z - lift, 1.0);
 }`;
 // Light per pixel: a main light, a softer one from the other side, light from above and a small shine.
-const FRAGMENT = `precision mediump float; uniform vec4 colour; uniform float flat_; varying vec3 facing;
+const FRAGMENT = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec4 colour; uniform float flat_; uniform vec3 low; uniform vec3 high; varying vec3 facing; varying vec3 place;
 void main() {
+  // What lies outside the section box is cut away.
+  if (any(lessThan(place, low)) || any(greaterThan(place, high))) discard;
   if (flat_ > 0.5) { gl_FragColor = vec4(colour.rgb * colour.a, colour.a); return; }
   vec3 n = normalize(facing);
   vec3 key = normalize(vec3(-0.35, 0.65, 0.7));
@@ -73,7 +81,7 @@ const looks = (id, { colour }) => (Math.max(...colour) > 0 ? colour : /staal/.te
 
 /** `size` is for a canvas that is not on the page, such as the one that makes the pictures. */
 export function viewer(canvas, size = [0, 0], from = start.turn) {
-  const gl = canvas.getContext('webgl', { antialias: true });
+  const gl = canvas.getContext('webgl', { antialias: true, stencil: true });
   if (!gl) return null;
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
@@ -88,14 +96,122 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.CULL_FACE);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  for (const [name, offset] of [['position', 0], ['normal', 12]]) {
-    const at = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(at);
-    gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 24, offset);
-  }
+  // One buffer for the model, one for the faces and lines where the section box cuts it.
+  const [whole, cutting] = [gl.createBuffer(), gl.createBuffer()];
+  const attach = (buffer) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (const [name, offset] of [['position', 0], ['normal', 12]]) {
+      const at = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(at);
+      gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 24, offset);
+    }
+  };
+  attach(whole);
   const uniform = (name) => gl.getUniformLocation(program, name);
-  const [turnAt, viewAt, colourAt, shiftAt, flatAt, liftAt] = ['turn', 'view', 'colour', 'shift', 'flat_', 'lift'].map(uniform);
+  const [turnAt, viewAt, colourAt, shiftAt, flatAt, liftAt, lowAt, highAt] = ['turn', 'view', 'colour', 'shift', 'flat_', 'lift', 'low', 'high'].map(uniform);
+
+  const FAR = 1e9;
+  const open = () => [[-FAR, -FAR, -FAR], [FAR, FAR, FAR]];
+  const clip = ([low, high]) => { gl.uniform3fv(lowAt, low); gl.uniform3fv(highAt, high); };
+  let model = new Float32Array();
+  // The size of the model from its middle, the section box as parts of that size, and the planes that cut.
+  let reach = [0, 0, 0];
+  let box = null;
+  let limits = open();
+  let planes = [];
+
+  /** Works out where the planes of the section box cut the model. */
+  function cut() {
+    limits = open();
+    planes = [];
+    if (!box) return;
+    const data = [];
+    box.forEach(([from, to], axis) => [from, to].forEach((part, end) => {
+      if (end ? part >= 1 : part <= 0) return;
+      const at = (2 * part - 1) * reach[axis];
+      limits[end][axis] = at;
+      const [u, v] = [(axis + 1) % 3, (axis + 2) % 3];
+      const normal = [0, 0, 0];
+      normal[axis] = end ? 1 : -1;
+      const face = data.length / 6;
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+        const p = [0, 0, 0];
+        p[axis] = at;
+        p[u] = a * reach[u];
+        p[v] = b * reach[v];
+        data.push(...p, ...normal);
+      }
+      // The outline of the cut: where the triangles of the model go through the plane.
+      const start = data.length / 6;
+      for (const { first, count } of groups) {
+        for (let i = first * 6; i < (first + count) * 6; i += 18) {
+          const over = [0, 6, 12].map((k) => model[i + k + axis] - at);
+          if (over.every((d) => d >= 0) || over.every((d) => d < 0)) continue;
+          for (let k = 0; k < 3; k += 1) {
+            const n = (k + 1) % 3;
+            if ((over[k] >= 0) === (over[n] >= 0)) continue;
+            const t = over[k] / (over[k] - over[n]);
+            for (let c = 0; c < 3; c += 1) data.push(model[i + k * 6 + c] + t * (model[i + n * 6 + c] - model[i + k * 6 + c]));
+            data.push(...normal);
+          }
+        }
+      }
+      planes.push({ axis, end, at, normal, face, start, lines: data.length / 6 - start });
+    }));
+    gl.bindBuffer(gl.ARRAY_BUFFER, cutting);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, whole);
+  }
+
+  /** Closes the cut faces: a point of a plane lies inside a part when more back than front faces are behind it. */
+  function caps() {
+    const parts = new Map();
+    for (const group of groups) parts.set(group.key, [...(parts.get(group.key) ?? []), group]);
+    const [ca, sa, cb, sb] = [Math.cos(turn[0]), Math.sin(turn[0]), Math.cos(turn[1]), Math.sin(turn[1])];
+    gl.enable(gl.STENCIL_TEST);
+    gl.disable(gl.CULL_FACE);
+    for (const { axis, end, at, normal: [x, y, z], face, start, lines } of planes) {
+      // A plane that faces away does not show.
+      if (-sb * z - cb * (sa * x + ca * y) <= 1e-6) continue;
+      // Only this plane cuts while counting; the face itself is cut by the others.
+      const alone = open();
+      alone[end][axis] = at;
+      const others = limits.map((side) => [...side]);
+      others[end][axis] = end ? FAR : -FAR;
+      for (const list of parts.values()) {
+        const { colour } = list[0];
+        attach(whole);
+        clip(alone);
+        gl.clear(gl.STENCIL_BUFFER_BIT);
+        gl.stencilFunc(gl.ALWAYS, 0, 255);
+        gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.INCR_WRAP);
+        gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.DECR_WRAP);
+        gl.colorMask(false, false, false, false);
+        gl.disable(gl.DEPTH_TEST);
+        for (const { first, count } of list) gl.drawArrays(gl.TRIANGLES, first, count);
+        attach(cutting);
+        clip(others);
+        gl.stencilFunc(gl.NOTEQUAL, 0, 255);
+        gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        gl.colorMask(true, true, true, true);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(colour[3] >= 1);
+        gl.uniform4fv(colourAt, colour);
+        gl.uniform1f(flatAt, 0);
+        gl.uniform1f(liftAt, 0);
+        gl.drawArrays(gl.TRIANGLES, face, 6);
+      }
+      gl.stencilFunc(gl.ALWAYS, 0, 255);
+      gl.uniform4f(colourAt, 0.1, 0.1, 0.13, 0.9);
+      gl.uniform1f(flatAt, 1);
+      gl.uniform1f(liftAt, 0.003);
+      gl.drawArrays(gl.LINES, start, lines);
+    }
+    gl.disable(gl.STENCIL_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.depthMask(true);
+    attach(whole);
+  }
 
   let groups = [];
   let radius = 1;
@@ -118,6 +234,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     gl.uniform2fv(turnAt, turn);
     gl.uniform2fv(shiftAt, shift);
     gl.uniform4f(viewAt, (scale * short) / width, (scale * short) / height, 0.9 / radius, 1);
+    clip(limits);
     for (const { colour, first, count, lines } of groups) {
       const clear = colour[3] < 1;
       (clear ? gl.enable : gl.disable).call(gl, gl.BLEND);
@@ -134,16 +251,20 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       gl.drawArrays(gl.LINES, first + count, lines);
     }
     gl.depthMask(true);
+    if (planes.length) caps();
   }
+
+  /** Cuts the model open: for x, y and z the part that stays, from 0 to 1; null shows the whole model. */
+  const section = (next) => { box = next; cut(); draw(); };
 
   function show(solids, materials) {
     const meshes = solids.map((solid) => ({ solid, mesh: meshOf(solid, FINE) }));
     const all = meshes.flatMap(({ mesh }) => mesh.points);
     const middle = [0, 1, 2].map((i) => {
       const values = all.map((p) => p[i]);
-      return (Math.min(...values) + Math.max(...values)) / 2;
+      return (values.reduce((m, v) => Math.min(m, v), Infinity) + values.reduce((m, v) => Math.max(m, v), -Infinity)) / 2;
     });
-    radius = Math.max(...all.map((p) => Math.hypot(...p.map((v, i) => v - middle[i]))));
+    radius = all.reduce((m, p) => Math.max(m, Math.hypot(...p.map((v, i) => v - middle[i]))), 0);
     const [ca, sa, cb, sb] = [Math.cos(from[0]), Math.sin(from[0]), Math.cos(from[1]), Math.sin(from[1])];
     half = [0, 0];
     for (const p of all) {
@@ -151,20 +272,24 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       half[0] = Math.max(half[0], Math.abs(ca * x - sa * y));
       half[1] = Math.max(half[1], Math.abs(cb * z - sb * (sa * x + ca * y)));
     }
-    if (!meshes.length) { groups = []; draw(); return; }
+    reach = [0, 1, 2].map((i) => all.reduce((m, p) => Math.max(m, p[i] - middle[i]), 0));
+    if (!meshes.length) { groups = []; cut(); draw(); return; }
     const data = [];
     groups = [];
     const opaqueFirst = (a, b) => materials.get(b.solid.material).opacity - materials.get(a.solid.material).opacity;
     for (const { solid, mesh } of meshes.sort(opaqueFirst)) {
       const material = materials.get(solid.material);
-      const [colour, { opacity }] = [looks(solid.material, material), material];
+      // Every other board is a little darker, so that boards side by side show.
+      const [colour, { opacity }] = [looks(solid.material, material).map((v) => (solid.shade ? v * 0.9 : v)), material];
       const { triangles, edges } = shaded(mesh, middle);
       const first = data.length / 6;
       for (const value of triangles) data.push(value);
       for (const value of edges) data.push(value);
-      groups.push({ solid, colour: [...colour, opacity], first, count: triangles.length / 6, lines: edges.length / 6 });
+      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0}`, colour: [...colour, opacity], first, count: triangles.length / 6, lines: edges.length / 6 });
     }
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+    model = new Float32Array(data);
+    gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);
+    cut();
     draw();
   }
 
@@ -239,7 +364,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     else reset();
   });
   new ResizeObserver(draw).observe(canvas);
-  return { show, zoomBy, reset, at };
+  return { show, zoomBy, reset, section, at };
 }
 
 /** Pictures of models: one hidden viewer draws them all, since a page can hold only a few. */

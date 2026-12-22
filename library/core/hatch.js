@@ -74,8 +74,8 @@ export function familiesFor(hatch, { x0, y0, x1, y1 }, scale = 1) {
   const thickness = flat ? y1 - y0 : x1 - x0;
   // The angle of the lines with the faces: the sharp one of the hatch's own lines.
   const lean = Math.min(...hatch.families.map((f) => (f.angle > 90 ? 180 - f.angle : f.angle)));
-  // Two lines that cross make an X between the faces; their distance follows from the thickness.
-  const spacing = 2 * thickness * Math.cos((lean * Math.PI) / 180);
+  // A line that starts on one face ends on the other where the next X begins, so the X's join up.
+  const spacing = thickness * Math.cos((lean * Math.PI) / 180);
   const turn = flat ? 0 : 90;
   return [lean, 180 - lean].map((angle) => ({ angle: angle + turn, base: [x0, y0], spacing }));
 }
@@ -86,7 +86,7 @@ export function familiesFor(hatch, { x0, y0, x1, y1 }, scale = 1) {
  * when that hatch has line families. `hatches` maps a hatch key to its hatch.
  */
 export function sectionStyle(family, values, materials, hatches) {
-  const material = materials?.get(values?.material);
+  const material = materials?.get(values?.material ?? family.identity.material);
   const sign = /^NEN47_(\d+)_/.exec(material?.pattern ?? '')?.[1];
   if (family.identity.material === 'steel' || sign === '18') return { solid: [0, 0, 0] };
   const hatch = sign && hatches?.get(`nen47-${sign}`);

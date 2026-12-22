@@ -13,8 +13,10 @@ export function flatten(outline, steps = ARC_STEPS) {
     const start = Math.atan2(y1 - cy, x1 - cx);
     const radius = Math.hypot(x1 - cx, y1 - cy);
     const sweep = 4 * Math.atan(bulge);
-    return Array.from({ length: steps }, (_, i) => {
-      const angle = start + (sweep * i) / steps;
+    // To look at, a wide arc gets as many pieces per degree as a rounded corner.
+    const count = steps > ARC_STEPS ? Math.ceil(steps * Math.max(1, Math.abs(sweep) / (Math.PI / 2))) : steps;
+    return Array.from({ length: count }, (_, i) => {
+      const angle = start + (sweep * i) / count;
       return i === 0 ? [x1, y1] : [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
     });
   });
