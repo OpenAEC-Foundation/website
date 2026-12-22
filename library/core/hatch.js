@@ -75,7 +75,8 @@ export function familiesFor(hatch, { x0, y0, x1, y1 }, scale = 1) {
   // The angle of the lines with the faces: the sharp one of the hatch's own lines.
   const lean = Math.min(...hatch.families.map((f) => (f.angle > 90 ? 180 - f.angle : f.angle)));
   // A line that starts on one face ends on the other where the next X begins, so the X's join up.
-  const spacing = thickness * Math.cos((lean * Math.PI) / 180);
+  // Half that distance gives two rows of crosses in the thickness.
+  const spacing = (thickness * Math.cos((lean * Math.PI) / 180)) / 2;
   const turn = flat ? 0 : 90;
   return [lean, 180 - lean].map((angle) => ({ angle: angle + turn, base: [x0, y0], spacing }));
 }
@@ -91,4 +92,10 @@ export function sectionStyle(family, values, materials, hatches) {
   if (family.identity.material === 'steel' || sign === '18') return { solid: [0, 0, 0] };
   const hatch = sign && hatches?.get(`nen47-${sign}`);
   return hatch?.families ? { hatch: { key: hatch.key, families: hatch.families, ...(hatch.fit ? { fit: hatch.fit } : {}) } } : {};
+}
+
+/** A frame profile joins several materials, so each part of its section gets the hatch of its own material. */
+export function hatchParts(result, family, materials, hatches) {
+  if (family.identity.category !== 'windows') return result;
+  return { ...result, profiles: result.profiles.map((p) => (p.open || !p.material || p.hatch ? p : { ...p, hatch: sectionStyle(family, { material: p.material }, materials, hatches).hatch ?? null })) };
 }

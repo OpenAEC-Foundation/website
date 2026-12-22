@@ -27,14 +27,14 @@ export function swatch(hatch, { fill = '#FFFFFF', label = '', width = 120, heigh
     const marks = hatch.marks.map((mark) => {
       const colour = rgb(mark.colour);
       // In a layer the marks grow with it, the lines do not.
-      const wide = layer ? (0.3 * MM * h) / layer.height : mark.width;
+      const wide = layer ? (0.6 * MM * h) / layer.height : mark.width;
       if (mark.kind === 'line') return svg('polyline', { points: mark.points.map((p) => p.join(',')).join(' '), fill: 'none', stroke: colour, 'stroke-width': wide, 'stroke-linecap': 'square' });
       if (mark.kind === 'area') return svg('polygon', { points: mark.points.map((p) => p.join(',')).join(' '), fill: colour });
       return svg('g', { fill: colour }, ...mark.points.map(([x, y]) => svg('circle', { cx: x, cy: y, r: (mark.width ?? 0.3) / 2 })));
     });
     parts.unshift(svg('defs', {}, svg('pattern', {
       id, width: w, height: h, patternUnits: 'userSpaceOnUse',
-      patternTransform: layer ? `translate(${layer.x} ${layer.y}) scale(${layer.height / h})` : `scale(${MM}) rotate(${hatch.angle}) scale(${hatch.scale[0]} ${hatch.scale[1]})`,
+      patternTransform: layer ? `translate(${layer.x} ${layer.y}) scale(${layer.height / h / 2})` : `scale(${MM}) rotate(${hatch.angle}) scale(${hatch.scale[0]} ${hatch.scale[1]})`,
     }, ...marks)));
     parts.push(svg('rect', { ...(layer ?? frame), fill: `url(#${id})` }));
     if (layer) for (const y of [layer.y, layer.y + layer.height]) parts.push(svg('line', { x1: 1, x2: width - 1, y1: y, y2: y, stroke: '#16161B', 'stroke-width': 1.8 }));

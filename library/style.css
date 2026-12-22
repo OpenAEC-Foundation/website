@@ -170,7 +170,10 @@ body.website .intro { max-width: 62ch; }
 
 /* IFCX code of a size */
 .details .wide { grid-column: 1 / -1; }
-.ifcx summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.ifcx .kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.ifcx .kinds button[aria-pressed="true"] { background: var(--forge); color: #FFF; }
+.ifcx .copy { margin-left: auto; }
+.ifcx > .small { margin: 10px 0; }
 .ifcx pre.code { background: #2A2A32; color: #F4F2EF; padding: 16px 18px; border-radius: 4px; overflow: auto; max-height: 480px; font: 0.8rem/1.5 "JetBrains Mono", ui-monospace, monospace; }
 .hits { list-style: none; margin: -6px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .hits:empty { display: none; }
@@ -357,3 +360,13 @@ button.node:focus-visible, .linklike:focus-visible { outline: 2px solid #D97706;
 .schedule th { white-space: nowrap; }
 .schedule .amount { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .schedule .count input { width: 92px; min-height: 36px; padding: 4px 8px; }
+
+/* Makers with their logo and website */
+.logo { height: 92px; display: flex; align-items: center; justify-content: center; background: #FFF; border-bottom: 1px solid rgba(42, 42, 50, 0.1); padding: 16px 20px; }
+.logo img { display: block; width: 170px; height: 56px; object-fit: contain; }
+.logo.large { width: fit-content; margin-top: 14px; border: 1px solid rgba(42, 42, 50, 0.1); border-radius: 8px; margin-bottom: 14px; }
+/* The whole tile opens the maker's page; the website is a link of its own. */
+.maker h3 a { color: inherit; text-decoration: none; }
+.maker h3 a::before { content: ""; position: absolute; inset: 0; }
+.maker .site a { position: relative; z-index: 1; }
+.intro + .tiles { margin-top: 24px; }

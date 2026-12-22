@@ -6,7 +6,7 @@ import { photographer, viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
 import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
 import { composerOf } from './composer.js';
-import { sectionStyle } from './core/hatch.js';
+import { hatchParts, sectionStyle } from './core/hatch.js';
 import { quantitiesOf } from './core/quantities.js';
 import { swatch } from './swatch.js';
 import { icon } from './icons.js';
@@ -146,8 +146,8 @@ async function home(list) {
       { href: '#/onderdelen/hatches', mark: 'hatches', title: 'Arceringen', text: 'De arceringen van NEN 47, in zwart en in kleur.', facts: [`${hatches.size} arceringen`] },
       { href: 'standards/', mark: 'standards', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
     ]),
-    group('Leveranciers', [
-      { href: '#/leverancier', mark: 'suppliers', title: 'Leveranciers', text: 'Per fabrikant of leverancier alle producten bij elkaar.', facts: [`${(list.suppliers ?? []).length} leveranciers`] },
+    group('Fabrikanten / leveranciers', [
+      { href: '#/leverancier', mark: 'suppliers', title: 'Fabrikanten / leveranciers', text: 'Per fabrikant of leverancier alle producten bij elkaar.', facts: [`${(list.suppliers ?? []).length} leveranciers`] },
     ]),
     group('Gereedschap', [
       { href: 'cad/', mark: 'cad', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
@@ -195,7 +195,7 @@ async function overview(list, chosen) {
     return {
       item, words, row,
       picture: (flat) => {
-        const picture = flat ? drawing(shown, { dimensions: false, axes: item.category === 'profiles', style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
+        const picture = flat ? drawing(hatchParts(shown, family, materials, hatches), { dimensions: false, axes: item.category === 'profiles', style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
         if (!flat) photo(picture, solids, materials);
         thumb.classList.toggle('model', !flat);
         thumb.replaceChildren(picture);
@@ -288,23 +288,42 @@ function explain(error, family) {
   return `${name}: vul een getal in.`;
 }
 
-/** The IFCX of one type: the header, the family node and the node of this type. */
+/** The IFCX of one size, open on the page: the type itself and how a model places it. */
 function codeView(item, typePath) {
-  const pre = el('pre', { class: 'code' });
-  const box = el('details', {
-    class: 'ifcx',
-    ontoggle: async () => {
-      if (!box.open || pre.textContent) return;
-      const document = await load(API + item.files.family.url);
-      // The family node lists only the chosen size among its children, to keep it short.
-      const nodes = document.data.filter((n) => n.path === item.path || n.path === typePath).map((n) => (n.path === item.path && n.children
-        ? { ...n, children: Object.fromEntries(Object.entries(n.children).filter(([, path]) => path === typePath)) }
-        : n));
-      pre.textContent = JSON.stringify({ header: document.header, imports: document.imports, data: nodes }, null, 2);
-    },
-  }, el('summary', {}, 'IFCX-code van deze maat'), pre,
-  el('p', { class: 'small' }, 'Het hele bestand, met alle maten: ', el('a', { href: API + item.files.family.url }, 'family.ifcx')));
-  return box;
+  const pre = el('pre', { class: 'code', tabindex: '0' });
+  const note = el('p', { class: 'small' });
+  // An element in a model is a node of its own that inherits the type object; the matrix holds its place in metres.
+  const place = JSON.stringify({ path: '<UUID>', inherits: { type: typePath }, attributes: { 'usd::xformop': { transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] } } }, null, 2)
+    .replace(/\[\s+(-?\d+),\s+(-?\d+),\s+(-?\d+),\s+(-?\d+)\s+\]/g, '[$1, $2, $3, $4]');
+  const read = async () => {
+    const document = await load(API + item.files.family.url);
+    // The family node lists only the chosen size among its children, to keep it short.
+    const nodes = document.data.filter((n) => n.path === item.path || n.path === typePath).map((n) => (n.path === item.path && n.children
+      ? { ...n, children: Object.fromEntries(Object.entries(n.children).filter(([, path]) => path === typePath)) }
+      : n));
+    // The size comes first: that is what the page is about.
+    return JSON.stringify({ header: document.header, imports: document.imports, data: nodes.reverse() }, null, 2);
+  };
+  const kinds = [
+    ['Deze maat', read, 'Het type met zijn maten, en de familie met parameters en formules.'],
+    ...(item.files['3d'] ? [['Plaatsen in een model', async () => place, 'Deze maat is een typeobject, met IFC-klasse en 3D-vorm. Een geplaatst onderdeel verwijst ernaar met inherits.']] : []),
+  ];
+  const tabs = kinds.map(([title, make, text]) => {
+    const tab = el('button', { type: 'button', onclick: async () => {
+      for (const t of tabs) t.setAttribute('aria-pressed', String(t === tab));
+      note.textContent = tr(text);
+      pre.textContent = await make();
+      pre.scrollTop = 0;
+    } }, title);
+    return tab;
+  });
+  const copy = el('button', { type: 'button', class: 'copy', onclick: async () => {
+    try { await navigator.clipboard.writeText(pre.textContent); copy.textContent = tr('Gekopieerd'); } catch { copy.textContent = tr('Kopiëren lukt niet; selecteer de tekst'); }
+    setTimeout(() => { copy.textContent = tr('Kopieer code'); }, 2000);
+  } }, 'Kopieer code');
+  tabs[0].click();
+  return el('div', { class: 'ifcx' }, el('div', { class: 'kinds' }, ...tabs, copy), note, pre,
+    el('p', { class: 'small' }, 'Het hele bestand, met alle maten: ', el('a', { href: API + item.files.family.url }, 'family.ifcx')));
 }
 
 async function component(list, id, typeId, current) {
@@ -402,7 +421,7 @@ async function component(list, id, typeId, current) {
     const label = `${tr('Tekening van')} ${name} ${type.name}`;
     paper.replaceChildren(result.drawn === false
       ? el('p', { class: 'notice', style: 'padding:24px' }, 'Dit onderdeel komt niet op de tekening. Het blijft in het model en telt mee in de hoeveelheden.')
-      : view === 'section' ? drawing(result, { label, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }) : drawing({ solids }, { label, view }));
+      : view === 'section' ? drawing(hatchParts(result, family, materials, hatches), { label, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }) : drawing({ solids }, { label, view }));
   }
   function update() {
     for (const input of inputs.values()) input.removeAttribute('aria-invalid');
@@ -448,7 +467,7 @@ async function component(list, id, typeId, current) {
     update();
   } });
   const choose = el('select', { onchange: (event) => { window.location.hash = `#/${id}/${event.target.value}`; } },
-    ...family.types.map((t) => el('option', { value: t.id, selected: t === type }, t.status === 'review' ? `${t.name} (te controleren)` : t.name)));
+    ...family.types.map((t) => el('option', { value: t.id, selected: t === type }, t.status === 'review' ? `${t.name} (${item.category === 'windows' ? 'schematisch' : 'te controleren'})` : t.name)));
   // Search for a size by name or other name, in this series and in the others of its kind.
   const hits = el('ul', { class: 'hits' });
   const find = el('input', { type: 'search', autocomplete: 'off', placeholder: 'bijvoorbeeld IPE 200 of he200a' });
@@ -470,7 +489,9 @@ async function component(list, id, typeId, current) {
     el('label', {}, el('span', {}, 'Standaardmaat'), choose),
     type.aliases.some((a) => a !== type.name) ? el('p', { class: 'small' }, `Ook bekend als ${type.aliases.filter((a) => a !== type.name).join(', ')}`) : null,
     composer?.form,
-    type.status === 'review' ? el('p', { class: 'warning' }, 'Deze maten wijken af van gepubliceerde tabellen en worden nog gecontroleerd.') : null,
+    type.status === 'review' ? el('p', { class: 'warning' }, item.category === 'windows'
+      ? 'Schematische doorsnede: een deel van de maten is aangenomen. Gebruik voor productie de tekening van de fabrikant.'
+      : 'Deze maten wijken af van gepubliceerde tabellen en worden nog gecontroleerd.') : null,
     el('div', { class: 'pair' }, ...editable.map((p) => (p.kind === 'boolean'
       ? el('label', { class: 'check' }, inputs.get(p.name), el('span', {}, ...labelOf(p)))
       : el('label', {}, el('span', {}, ...labelOf(p), unitOf(p) ? ` [${unitOf(p)}]` : ''), inputs.get(p.name))))),
@@ -498,9 +519,9 @@ async function component(list, id, typeId, current) {
   const linked = (relation) => type.links.filter((l) => l.relation === relation).map((l) => other(l.target));
   const products = linked('product');
   const generic = linked('generic');
-  const supply = item.category !== 'connections' ? null : el('section', {}, el('h2', {}, type.product ? 'Product' : 'Leveranciers'),
+  const supply = item.category !== 'connections' ? null : el('section', {}, el('h2', {}, type.product ? 'Product' : 'Fabrikanten / leveranciers'),
     type.product ? el('dl', {},
-      el('dt', {}, 'Leverancier'), el('dd', {}, supplierLink(list, type.product.manufacturer)),
+      el('dt', {}, 'Fabrikant / leverancier'), el('dd', {}, supplierLink(list, type.product.manufacturer)),
       el('dt', {}, 'Artikel'), el('dd', {}, type.product.article),
       ...(type.product.finish ? [el('dt', {}, 'Afwerking'), el('dd', {}, type.product.finish)] : []),
       ...(type.product.mark ? [el('dt', {}, 'Merk'), el('dd', {}, type.product.mark)] : []),
@@ -521,11 +542,11 @@ async function component(list, id, typeId, current) {
         ...['Open BIM Suite Modeler', 'Open CAD Studio'].map((program) => el('button', { type: 'button', disabled: true }, `Open in ${program}`)),
         el('p', { class: 'small' }, 'Deze knoppen werken binnenkort.'))), form),
     el('div', { class: 'details' },
+      el('section', { class: 'wide' }, el('h2', {}, 'IFCX-code'), codeView(item, type.path)),
       el('section', {}, el('h2', {}, 'Eigenschappen'), computed,
         family.period ? el('dl', { class: 'period' }, el('dt', {}, 'Toepassingsperiode'), el('dd', {}, periodOf(family.period))) : null,
         family.period?.notes ? el('p', { class: 'small' }, named(family.period.notes)) : null,
         area && steel ? el('p', { class: 'small', style: 'margin-top:12px' }, `Oppervlakte en massa zijn uit de vorm berekend, met ${number(DENSITY, 0)} kg/m³.`) : null),
-      el('section', { class: 'wide' }, el('h2', {}, 'IFCX'), codeView(item, type.path)),
       supply,
       usedIn,
       el('section', {}, el('h2', {}, 'Downloaden'),
@@ -539,7 +560,7 @@ async function component(list, id, typeId, current) {
         el('dl', { class: 'origin' },
           el('dt', {}, 'Versie'), el('dd', {}, `${family.identity.version} (proef)`),
           ...(family.identity.lod ? [el('dt', {}, 'Detailniveau'), el('dd', {}, `LOD ${family.identity.lod}`)] : []),
-          ...(item.suppliers?.length ? [el('dt', {}, 'Leverancier'), el('dd', {}, ...item.suppliers.flatMap((n, i) => [i ? ', ' : null, supplierLink(list, n)]))] : []),
+          ...(item.suppliers?.length ? [el('dt', {}, 'Fabrikant / leverancier'), el('dd', {}, ...item.suppliers.flatMap((n, i) => [i ? ', ' : null, supplierLink(list, n)]))] : []),
           el('dt', {}, 'Bron'), el('dd', {}, provenance.source),
           ...(provenance.sources ?? []).flatMap((s) => [
             el('dt', {}, s.use ?? 'Bron'),
@@ -571,27 +592,35 @@ async function supplierPage(list, id) {
   }));
   const sizes = own.reduce((n, f) => n + f.types.length, 0);
   app.replaceChildren(
-    el('a', { class: 'back', href: '#/leverancier' }, 'Alle leveranciers'),
+    el('a', { class: 'back', href: '#/leverancier' }, 'Alle fabrikanten / leveranciers'),
+    el('div', { class: 'logo large' }, el('img', { src: supplier.logo, alt: `Logo ${supplier.name}` })),
     el('h1', {}, supplier.name),
     el('p', { class: 'intro' }, named(supplier.descriptions)),
-    el('p', {}, link(supplier.url, supplier.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))),
+    el('p', {}, 'Website: ', siteOf(supplier)),
     el('section', { class: 'group' }, el('h2', {}, 'In de bibliotheek', el('small', {}, ` ${sizes}`), el('small', {}, sizes === 1 ? ' maat' : ' maten')), el('ul', { class: 'tiles' }, ...tiles)),
     el('p', { class: 'small intro' }, 'De maten komen uit openbare documentatie van de leverancier of uit het werk van 3BM; de bron staat bij elk onderdeel. Controleer een maat bij de leverancier voordat je bestelt.'),
+    el('p', { class: 'small intro' }, LOGOS),
   );
   document.title = `${supplier.name} | OpenAEC Library`;
 }
+/** A link to the maker's own website, shown by its address. */
+const siteOf = ({ url }) => link(url, new URL(url).hostname.replace(/^www\./, ''));
+const LOGOS = 'Logo’s en merknamen zijn van de fabrikanten zelf en vallen niet onder CC BY 4.0.';
+
 function suppliersPage(list) {
   app.replaceChildren(
     el('a', { class: 'back', href: '#/' }, 'Naar het begin'),
-    el('h1', {}, 'Leveranciers'),
+    el('h1', {}, 'Fabrikanten / leveranciers'),
     el('p', { class: 'intro' }, 'Fabrikanten en leveranciers van wie producten in de bibliotheek staan.'),
     el('ul', { class: 'tiles ways' }, ...(list.suppliers ?? []).map((s) => {
       const own = list.families.filter((f) => f.suppliers?.includes(s.name));
-      return el('li', {}, el('a', { class: 'tile way', href: `#/leverancier/${s.id}` }, el('div', { class: 'tile-text' }, el('h3', {}, s.name), el('p', {}, named(s.descriptions))),
+      return el('li', {}, el('div', { class: 'tile way maker' }, el('div', { class: 'logo' }, el('img', { src: s.logo, alt: '' })),
+        el('div', { class: 'tile-text' }, el('h3', {}, el('a', { href: `#/leverancier/${s.id}` }, s.name)), el('p', {}, named(s.descriptions)), el('p', { class: 'site' }, siteOf(s))),
         el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'familie' : 'families'}`), el('span', {}, `${own.reduce((n, f) => n + f.types.length, 0)} maten`))));
     })),
+    el('p', { class: 'small intro' }, LOGOS),
   );
-  document.title = tr('Leveranciers | OpenAEC Library');
+  document.title = tr('Fabrikanten / leveranciers | OpenAEC Library');
 }
 
 // The longest a floor or a member can be drawn out in 3D, in millimetres.
