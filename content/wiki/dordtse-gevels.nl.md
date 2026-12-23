@@ -3,12 +3,14 @@ title: Dordtse gevels
 description: "De Dordtse gevel: een trapgevel met dubbele rondbogen, gebouwd als meesterproef. Geschiedenis, kenmerken, muurankers en vergelijkbare gevels."
 subject: bouwstijlen/gevels
 authors: [lara-nazari, maarten-vroegindeweij]
-updated: 2026-12-22
+updated: 2026-12-23
 sources:
   - Dordtse gevels | https://bouw.wiki/wiki/Dordtse_gevels | 1482
 ---
 
 De Dordtse gevel is een gemetselde trapgevel uit Dordrecht. Je herkent hem aan de dubbele rondbogen, waarmee de bovenverdieping een halve steen naar voren springt. Metselaars bouwden dit type als meesterproef om meester te worden in het gilde.
+
+Bekijk ook de [gevel van Hofstraat 10 in 3D](/academy/dordtse-gevel/). Daar kun je elke steen aanklikken en de gevel laag voor laag opbouwen.
 
 ## Geschiedenis {#geschiedenis}
 ### Ontstaan {#ontstaan}
