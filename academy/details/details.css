@@ -126,3 +126,59 @@
   .dt-sheet svg { max-width: none; }
   .dt-drawing { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Folies en tape: gekleurde lijnen, dikker dan ze zijn. */
+.dt-line { fill: none; stroke: var(--own); stroke-width: calc(0.6 * var(--paper, 1px)); }
+.dt-dashed { stroke-dasharray: calc(4 * var(--paper, 1px)) calc(1.4 * var(--paper, 1px)); }
+.dt-line-hit { fill: none; stroke: transparent; stroke-width: calc(2.4 * var(--paper, 1px)); }
+.dt-g-seal .dt-line { stroke-width: calc(1 * var(--paper, 1px)); }
+.dt-air .dt-line { stroke-width: calc(1.1 * var(--paper, 1px)); }
+.dt-air .dt-g-seal .dt-line { stroke-width: calc(1.8 * var(--paper, 1px)); }
+.dt-air .dt-g-membrane .dt-area { stroke-width: calc(0.8 * var(--paper, 1px)); }
+.dt-thumb .dt-line { stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: none; }
+.dt-sheet .dt-part:hover .dt-line, .dt-sheet .dt-on .dt-line, .dt-sheet .dt-over .dt-line { stroke: #B45309; }
+/* Beton in één stort heeft alleen een buitenomtrek. */
+.dt-cast .dt-area { stroke: #D4D4D4; stroke-width: calc(0.1 * var(--paper, 1px)); }
+.dt-outline.dt-pale { stroke: #B9B5AD; stroke-width: calc(var(--fine) * var(--paper, 1px)); }
+.dt-g-rebar .dt-area, .dt-g-rebar .dt-area:hover { stroke-width: calc(0.13 * var(--paper, 1px)); }
+.dt-thumb .dt-hatching { stroke-width: 0.35; vector-effect: non-scaling-stroke; }
+.dt-thumb .dt-dots { stroke-width: 1; }
+.dt-thumb .dt-break { stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.dt-level-hit { fill: transparent; cursor: pointer; outline: none; }
+.dt-level-hit:hover, .dt-level-hit:focus-visible { fill: rgba(217,119,6,0.14); stroke: #B45309; stroke-width: calc(0.25 * var(--paper, 1px)); }
+.dt-unmeasured .dt-level-hit { display: none; }
+@media print { .dt-level-hit, .dt-ask { display: none; } }
+.dt-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-3); border-bottom: 1px solid rgba(42,42,50,0.16); }
+.dt-ask input { font: inherit; width: 7.5em; padding: 6px 10px; border: 1px solid rgba(42,42,50,0.4); border-radius: var(--radius-sm); }
+.dt-ask input[aria-invalid] { border-color: var(--error); }
+.dt-ask button, .dt-reset { font: inherit; font-size: 0.95rem; padding: 6px 12px; background: #fff; border: 1px solid rgba(42,42,50,0.28); border-radius: var(--radius-sm); cursor: pointer; }
+.dt-ask button[type="submit"] { background: var(--deep-forge); color: #fff; }
+.dt-ask p { flex-basis: 100%; margin: 0; }
+.dt-tick { display: inline-flex; align-items: center; gap: 7px; font-size: 0.95rem; cursor: pointer; }
+.dt-tick input { width: 17px; height: 17px; accent-color: var(--amber); }
+.dt-bar .dt-tick { padding: 7px 6px; }
+.dt-size { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 4px 0; }
+.dt-size select { font: inherit; font-size: 0.95rem; padding: 5px 8px; border: 1px solid rgba(42,42,50,0.35); border-radius: var(--radius-sm); background: #fff; min-width: 9em; }
+.dt-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5em, 1fr)); gap: 6px var(--sp-3); padding-top: var(--sp-2); }
+.dt-reset { margin-top: var(--sp-3); }
+.dt-side ul.dt-air { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.dt-side ul.dt-air li { display: flex; gap: var(--sp-3); padding: 6px 0; }
+.dt-side ul.dt-air i { flex: none; width: 24px; height: 5px; margin-top: 11px; }
+.dt-side ul.dt-air p { margin: 2px 0 0; font-size: 0.95rem; line-height: 1.5; }
+.dt-side ul.dt-air button { font: inherit; font-weight: 600; text-align: left; background: none; border: 0; padding: 0; color: var(--text-on-light); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(42,42,50,0.25); text-underline-offset: 3px; }
+.dt-side ul.dt-air button:hover, .dt-side ul.dt-air button[aria-pressed="true"] { color: #B45309; }
+.dt-more summary { cursor: pointer; font-size: 0.95rem; padding: 4px 0; }
+
+/* Het gebouw met de plek van elk detail. */
+.dt-building { margin-bottom: var(--sp-10); }
+.dt-building h2 { font-size: 1.6rem; margin: 0 0 var(--sp-4); }
+.dt-stage { position: relative; overflow: hidden; border: 1px solid rgba(42,42,50,0.14); border-radius: var(--radius-md); background: #fff; margin: var(--sp-3) 0; min-height: 120px; }
+.dt-stage canvas { display: block; width: 100%; height: min(70vh, 640px); touch-action: pan-y; cursor: grab; }
+.dt-stage canvas:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+.dt-pin, .dt-dot, .dt-stem { position: absolute; left: 0; top: 0; }
+.dt-stage .dt-pin { padding: 3px 9px; border-radius: var(--radius-full); background: var(--deep-forge); color: #fff; font-size: 0.85rem; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.dt-stage .dt-pin:hover, .dt-stage .dt-pin:focus-visible { background: #B45309; color: #fff; z-index: 2; }
+.dt-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); border: 1.5px solid #fff; pointer-events: none; }
+.dt-stem { height: 0; border-top: 1.5px solid var(--deep-forge); transform-origin: 0 0; pointer-events: none; }
+.dt-number { color: var(--text-on-light); }
+@media (max-width: 768px) { .dt-stage canvas { height: 62vh; } .dt-stage .dt-pin { font-size: 0.75rem; padding: 2px 7px; } }
