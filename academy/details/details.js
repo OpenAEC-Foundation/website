@@ -2,12 +2,12 @@
 // onderdelen van de bibliotheek (/library/); vorm, materiaal en maten komen
 // daar bij het openen vandaan. Tekst komt alleen als tekst op de pagina.
 import { readFamily } from '/library/core/engine.js';
-import { behindOf, buildUp, castPieces, compose, defaultsOf, fireOf, foilsAlong, forView, hiddenOf, jointsOf, offered, readDetail, settled, shownAs, solidsOf, vary, weightOf } from '/library/core/detail.js';
+import { behindOf, buildUp, castPieces, compose, defaultsOf, DEPTH, fireOf, foilsAlong, forView, hiddenOf, jointsOf, offered, readDetail, settled, shownAs, solidsOf, vary, weightOf } from '/library/core/detail.js';
 import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/thermal.js';
 import { flatten } from '/library/core/geometry.js';
-import { bareName, breakLines, cutLine, frameOf, labelOf, measuresOf, SYSTEM_NAMES, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
+import { bareName, breakLines, cutLine, frameOf, labelOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building } from '/academy/details/gebouw.js?v=20261224n';
+import { building } from '/academy/details/gebouw.js?v=20261224v';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -70,19 +70,27 @@ const shared = (async () => {
 })();
 
 /**
- * Het bouwsysteem van de seriematige woningbouw. Eén keuze voor alle details: een plek in de woning
- * heeft per systeem een detail, en soms legt het systeem in dat detail ook een optie vast.
+ * De keuze die voor alle details van een gebouw tegelijk geldt: het bouwsysteem van de seriematige
+ * woningbouw, of de bestaande vloer bij verbouw. Een plek heeft per keuze een detail, en soms legt
+ * de keuze in dat detail ook een optie vast.
  */
-const SYSTEMS = Object.keys(SYSTEM_NAMES.nl);
-const systemName = (system) => { const name = SYSTEM_NAMES[lang][system]; return name[0].toUpperCase() + name.slice(1); };
+const FAMILIES = {
+  rijwoningen: { systems: Object.keys(SYSTEM_NAMES.nl), label: t('Bouwsysteem', 'Building system') },
+  verbouw: { systems: Object.keys(FLOOR_NAMES.nl), label: t('Bestaande vloer', 'Existing floor') },
+};
+const systemName = (system) => { const name = systemNameOf(system, lang); return name[0].toUpperCase() + name.slice(1); };
+/** Bij welk gebouw een detail hoort. */
+const buildingOf = (item) => (item.systems ? Object.keys(FAMILIES).find((id) => FAMILIES[id].systems.includes(item.systems[0].system)) : 'appartementen');
+/** De gekozen stand van een gebouw; null bij een gebouw zonder keuze. */
+const systemIn = (building) => settings.systems[building] ?? null;
 const drawnFor = (item, system) => item.systems?.some((s) => s.system === system) ?? false;
 /** De opties die het systeem in dit detail vastlegt. */
 const fixedBy = (item, system) => Object.fromEntries((item.systems?.find((s) => s.system === system)?.values ?? []).map((v) => [v.parameter, v.number]));
 /** Het adres van een detail, met het systeem erbij als er meer dan één kan. */
 const linkTo = (item, system, view = 'bouwkundig') => `#/${item.id}/${view}${item.systems?.length > 1 ? `/${system}` : ''}`;
-/** De knoppen voor het bouwsysteem. */
-const systemPicker = (pick) => el('div', { class: 'dt-system' }, el('span', { class: 'dt-system-name', id: 'dt-systeem' }, t('Bouwsysteem', 'Building system')),
-  el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': 'dt-systeem' }, SYSTEMS.map((s) => el('button', { type: 'button', 'data-system': s, 'aria-pressed': String(s === settings.system), onclick: () => { if (s !== settings.system) pick(s); } }, systemName(s)))));
+/** De knoppen voor het bouwsysteem of de bestaande vloer. */
+const systemPicker = (building, pick) => el('div', { class: 'dt-system' }, el('span', { class: 'dt-system-name', id: 'dt-systeem' }, FAMILIES[building].label),
+  el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': 'dt-systeem' }, FAMILIES[building].systems.map((s) => el('button', { type: 'button', 'data-system': s, 'aria-pressed': String(s === systemIn(building)), onclick: () => { if (s !== systemIn(building)) pick(s); } }, systemName(s)))));
 
 const made = new Map();
 /** Het detail met de keuzes van de lezer. De stand uit de bibliotheek is `open`. */
@@ -144,6 +152,8 @@ const boxOf = (loops) => {
   const p = loops.flat();
   return { x0: Math.min(...p.map((q) => q[0])), y0: Math.min(...p.map((q) => q[1])), x1: Math.max(...p.map((q) => q[0])), y1: Math.max(...p.map((q) => q[1])) };
 };
+/** Een kleur voor de helft naar lichtgrijs, voor wat er al staat. */
+const paler = (colour) => { const c = colour.startsWith('#') ? [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)) : colour.match(/\d+/g).map(Number); const grey = c.reduce((a, b) => a + b) / 3; return `rgb(${c.map((v) => Math.round((0.3 * v + 0.7 * grey) * 0.5 + 121)).join(',')})`; };
 const tint = (colour, keep) => `rgb(${colour.map((c) => Math.round(255 * (1 - keep + keep * c))).join(',')})`;
 let serial = 0;
 
@@ -222,7 +232,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     const full = how === 'full';
     const paint = view.paint === 'temperature' ? '#F4F3F0' : view.paint === 'fire' ? fireColour(b.material, properties) : view.paint === 'plain' ? '#FFFFFF' : !colour ? '#FFFFFF' : tint(materials.get(b.material)?.colour ?? [0.8, 0.8, 0.8], 0.22);
     area.append(svg('path', { class: 'dt-behind', d: pathOf([b.loop]), fill: full ? paint : '#F8F7F5', ...(view.paint === 'fire' && full ? { 'fill-opacity': 0.35 } : {}) }),
-      ...b.lines.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: `dt-view${full ? '' : ' dt-pale'}`, points: points(l) })));
+      ...b.lines.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: `dt-view${full ? '' : ' dt-pale'}${b.component.state === 'existing' ? ' dt-old-line' : ''}`, points: points(l) })));
   }
   const outlined = new Set();
   for (const part of parts) {
@@ -231,7 +241,8 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     const how = shownAs(view, part);
     if (!how) continue;
     const full = how === 'full';
-    const g = svg('g', { class: `${full ? `dt-part dt-g-${group}` : 'dt-part dt-faint'}${piece ? ' dt-cast' : ''}${part.component.type.includes('/kruipruimte/') ? ' dt-room' : ''}`, 'data-part': id });
+    const old = part.component.state === 'existing';
+    const g = svg('g', { class: `${old ? 'dt-old ' : ''}${full ? `dt-part dt-g-${group}` : 'dt-part dt-faint'}${piece ? ' dt-cast' : ''}${part.component.type.includes('/kruipruimte/') ? ' dt-room' : ''}`, 'data-part': id });
     if (full && LINED.has(group)) {
       // Een folie is te dun om te tekenen: zij krijgt een gekleurde lijn door haar midden.
       // Het midden van de twee korte kanten, zodat een folie op een helling meeloopt.
@@ -266,10 +277,12 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       if (view.paint === 'temperature') fill = warm && (full || group === 'nib') ? 'transparent' : '#F4F3F0';
       else if (view.paint === 'fire') fill = fireColour(p.material, properties);
       else if (view.paint === 'plain') fill = full ? '#FFFFFF' : '#D9D6D0';
-      else if (concrete) fill = '#C9C9C9';
+      else if (concrete) fill = /prefab/.test(p.material) ? '#A6A6A6' : /kanaalplaat/.test(p.material) ? '#BABABA' : '#CFCFCF';
       else if (style.solid) fill = '#2A2A32';
       // Een paal in aanzicht is alleen een omtrek.
       else if (/_aanzicht$/.test(material?.pattern ?? '')) fill = '#FFFFFF';
+      // Wat er al staat is lichter dan wat nieuw is.
+      if (old && full && ['hatch', 'plain'].includes(view.paint) && /^(rgb|#)/.test(fill)) fill = paler(fill);
       if (view.paint === 'temperature' && group === 'pile') fill = 'none';
       if (!full && (view.paint === 'hatch' || view.paint === 'air')) fill = '#F4F3F0';
       g.append(svg('path', { class: 'dt-area', d, fill, 'fill-rule': 'evenodd' }));
@@ -306,7 +319,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     area.append(g);
     if (piece) {
       outlined.add(part);
-      if (piece.parts.every((p) => outlined.has(p))) area.append(svg('path', { class: `dt-outline${full ? '' : ' dt-pale'}`, d: pathOf(piece.loops) }));
+      if (piece.parts.every((p) => outlined.has(p))) area.append(svg('path', { class: `dt-outline${full ? '' : ' dt-pale'}${old ? ' dt-old-line' : ''}`, d: pathOf(piece.loops) }));
     }
   }
   return [svg('defs', {}, svg('clipPath', { id: frame }, svg('rect', { x: x0, y: -y1, width: x1 - x0, height: y1 - y0 }))), area];
@@ -330,7 +343,7 @@ function thumb(d, view, base) {
 const LINED = new Set(['foil', 'seal']);
 const points = (list) => list.map(([x, y]) => `${x.toFixed(1)},${(-y).toFixed(1)}`).join(' ');
 /** Tekst op papier: `height` is de hoogte van een hoofdletter. */
-const lettering = ({ text, at: [x, y], height, bold, align, muted, turned }) => svg('text', { x, y: -y, ...(turned ? { transform: `rotate(-90 ${x} ${-y})` } : {}), 'font-size': height / 0.727, ...(bold ? { 'font-weight': 600 } : {}), ...(align ? { 'text-anchor': align } : {}), class: muted ? 'dt-caption' : 'dt-letter' }, text);
+const lettering = ({ text, at: [x, y], height, bold, align, muted, turned, kind }) => svg('text', { x, y: -y, ...(turned ? { transform: `rotate(-90 ${x} ${-y})` } : {}), 'font-size': height / 0.727, ...(bold ? { 'font-weight': 600 } : {}), ...(align ? { 'text-anchor': align } : {}), class: `${muted ? 'dt-caption' : 'dt-letter'}${kind ? ` dt-text-${kind}` : ''}` }, text);
 
 /** Tweede regel van een tekst: wat in dit aanzicht telt. */
 function extraFor(part, view, properties) {
@@ -350,7 +363,7 @@ function sheetOf(d, view, base, { system, label, warm, pick, over, datum = 0, le
   const paper = frameOf(detail, parts, block);
   const [fx0, fy0, fx1, fy1] = paper.frame;
   const margin = 3 * s;
-  const root = svg('svg', { viewBox: [fx0 - margin, -fy1 - margin, fx1 - fx0 + 2 * margin, fy1 - fy0 + 2 * margin].join(' '), class: `dt-drawing dt-${view.paint}`, 'data-paper': `${paper.width}mm ${paper.height}mm`, role: 'group', 'aria-label': label });
+  const root = svg('svg', { viewBox: [fx0 - margin, -fy1 - margin, fx1 - fx0 + 2 * margin, fy1 - fy0 + 2 * margin].join(' '), class: `dt-drawing dt-${view.paint}${view.style === 'structural' ? ' dt-structural' : ''}`, 'data-paper': `${paper.width}mm ${paper.height}mm`, role: 'group', 'aria-label': label });
   root.style.setProperty('--paper', `${s}px`);
   root.append(...partsLayer({ ...d, detail, parts }, view, base, { warm, pick, colour: settings.colour }));
   const seen = (p) => shownAs(view, p) !== null;
@@ -362,11 +375,11 @@ function sheetOf(d, view, base, { system, label, warm, pick, over, datum = 0, le
   root.append(...pileMarks(breaks));
   const measures = measuresOf(detail, parts, seen, lang, full);
   root.append(svg('g', { class: 'dt-measures' },
-    ...measures.lines.map((l) => svg(l.closed ? 'polygon' : 'polyline', { class: `dt-${l.kind}${l.filled ? ' dt-filled' : ''}${l.heavy ? ' dt-heavy' : ''}`, points: points(l.points) })),
+    ...measures.lines.map((l) => svg(l.closed ? 'polygon' : 'polyline', { class: `dt-${l.kind}${l.filled ? ' dt-filled' : ''}${l.ring ? ' dt-ring' : ''}${l.heavy ? ' dt-heavy' : ''}`, points: points(l.points) })),
     ...measures.texts.map(lettering)));
   root.append(...level(measures));
   const words = textWords(lang, (part) => (view.style === 'structural' ? labelOf(part, d.nameOf(part.component.type), lang) : d.nameOf(part.component.type)), (part) => extraFor(part, view, base.properties));
-  const { lists, notes: loose } = textsOf(detail, parts, { behind, shown: full, marked: seen, words, language: lang });
+  const { lists, notes: loose, legend: codes } = textsOf(detail, parts, { behind, shown: full, marked: seen, words, language: lang });
   const notes = svg('g', { class: 'dt-notes' });
   /** Een tekst die bij een onderdeel hoort: aanwijzen licht het op, aanklikken kiest het. */
   const linked = (type, component, ...children) => {
@@ -390,9 +403,13 @@ function sheetOf(d, view, base, { system, label, warm, pick, over, datum = 0, le
   for (const n of loose) {
     const end = n.leader[2];
     const lines = n.lines.map((line, i) => lettering({ text: line, at: [n.at[0], n.at[1] + ((n.lines.length - 1) / 2 - i) * n.line - n.height / 2], height: n.height, align: n.side === 'left' ? 'end' : null }));
-    const drawn = [svg('polyline', { class: 'dt-leader', points: points(n.leader) }), svg('circle', { class: 'dt-dot', cx: end[0], cy: -end[1], r: 0.6 * s }), ...lines];
+    // Bij een laag wapening wijst een kort lijntje elke staaf aan.
+    const drawn = [svg('polyline', { class: 'dt-leader', points: points(n.leader) }), ...(n.legs ? n.legs.map((l) => svg('polyline', { class: 'dt-leader', points: points(l) })) : [svg('circle', { class: 'dt-dot', cx: end[0], cy: -end[1], r: 0.6 * s })]), ...lines];
     if (n.behind) notes.append(...drawn); else notes.append(linked(n.type, n.component, svg('polyline', { class: 'dt-leader-hit', points: points(n.leader) }), ...drawn));
   }
+  // De codes van een constructietekening, met hun betekenis.
+  for (const c of codes.filter((x) => x.sample)) notes.append(svg(c.sample === 'demolished' ? 'polyline' : 'rect', { class: `dt-sample dt-sample-${c.sample}`, ...(c.sample === 'demolished' ? { points: points([[c.at[0], c.at[1] + c.height / 2], [c.at[0] + 12 * s, c.at[1] + c.height / 2]]) } : { x: c.at[0], y: -c.at[1] - c.height, width: 12 * s, height: c.height }) }), lettering({ text: c.meaning, at: c.end, height: c.height }));
+  for (const c of codes.filter((x) => !x.sample)) notes.append(lettering({ text: c.code, at: c.at, height: c.height, bold: true }), lettering({ text: c.meaning, at: c.end, height: c.height }));
   root.append(notes);
   root.append(svg('rect', { class: 'dt-border', x: fx0, y: -fy1, width: fx1 - fx0, height: fy1 - fy0 }));
   for (const line of paper.lines) root.append(svg('polyline', { class: 'dt-block', points: points(line) }));
@@ -419,12 +436,27 @@ function legend({ detail }, view, warm, [x, y], s) {
   ];
 }
 
+/**
+ * De balken die in de tekening alleen als aanzichtslijn achter de doorsnede staan. In 3D horen ze
+ * er echt te zijn, anders zweeft de vloer: om de 600 mm een balk, de eerste vlak achter de doorsnede.
+ */
+function joistsOf(d) {
+  if (d.detail.plane === 'horizontal') return [];
+  return d.behind.filter((b) => b.component.type.includes('/houten-deel/') && b.component.along === 'x' && !b.component.rotation).flatMap((b) => {
+    const wide = Number(b.component.type.split('/').at(-1).split('x')[0]);
+    const [xs, ys] = [0, 1].map((k) => b.loop.map((q) => q[k]));
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    return [DEPTH - 220, DEPTH - 820].map((at, i) => ({ kind: 'extrusion', id: `${b.component.id}-balk-${i + 1}`, part: b.component.id, material: b.material, x0: at, length: wide, outline: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], holes: [] }));
+  });
+}
+
 /** Het detail als 3D-model. Kleuren volgen het aanzicht; wat het aanzicht verbergt blijft weg. */
 function model(d, view, { materials, properties }, { chosen, opened }) {
   const looks = new Map();
-  const partOf = new Map(d.parts.map((p) => [p.component.id, p]));
+  const old = {};
+  const partOf = new Map([...d.parts, ...d.behind].map((p) => [p.component.id, p]));
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const solids = solidsOf(d.detail, d.parts, { opened }).flatMap((solid) => {
+  const solids = [...solidsOf(d.detail, d.parts, { opened }), ...joistsOf(d)].flatMap((solid) => {
     const { component } = partOf.get(solid.part);
     const { group } = component;
     const how = shownAs(view, { component });
@@ -434,9 +466,11 @@ function model(d, view, { materials, properties }, { chosen, opened }) {
     const metal = Math.max(...(own?.colour ?? [1])) === 0;
     let colour = metal ? (/staal|metaal/.test(solid.material) ? [0.55, 0.57, 0.62] : [0.3, 0.3, 0.33]) : own?.colour ?? [0.78, 0.77, 0.75];
     if (view.paint === 'fire') colour = rgb(fireColour(solid.material, properties));
+    if (component.state === 'existing' && view.paint !== 'fire') { const grey = (colour[0] + colour[1] + colour[2]) / 3; colour = colour.map((c) => 0.25 * c + 0.45 * grey + 0.24); }
     if (!full) colour = [0.86, 0.85, 0.82];
     if (solid.part === chosen) colour = [0.85, 0.47, 0.02];
-    const key = `${solid.part}/${solid.material}`;
+    // Aan de naam herkent de tekenaar het materiaal en geeft het de volle kleur; wat er al staat blijft daarom naamloos.
+    const key = component.state === 'existing' ? `${solid.part}/bestaand-${old[solid.material] ??= Object.keys(old).length}` : `${solid.part}/${solid.material}`;
     looks.set(key, { colour, opacity: group === 'glass' ? 0.5 : full || view.paint === 'temperature' ? 1 : 0.35 });
     return [{ ...solid, material: key }];
   });
@@ -452,10 +486,11 @@ async function overview(current) {
   if (!current()) return;
   const order = Object.keys(SUBJECTS);
   all.sort((a, b) => a.number.localeCompare(b.number, 'nl', { numeric: true }));
-  const housing = () => settings.building === 'rijwoningen';
+  const housing = () => settings.building in FAMILIES;
+  const system = () => systemIn(settings.building);
   /** De details van het gekozen gebouw, in het gekozen systeem. */
-  const shown = () => all.filter((item) => (housing() ? drawnFor(item, settings.system) : !item.systems)).sort((a, b) => (housing() ? 0 : order.indexOf(a.subject) - order.indexOf(b.subject)));
-  const linkOf = (item) => (housing() ? linkTo(item, settings.system) : `#/${item.id}`);
+  const shown = () => all.filter((item) => buildingOf(item) === settings.building && (!housing() || drawnFor(item, system()))).sort((a, b) => (housing() ? 0 : order.indexOf(a.subject) - order.indexOf(b.subject)));
+  const linkOf = (item) => (housing() ? linkTo(item, system()) : `#/${item.id}`);
   const tiles = el('ul', { class: 'dt-tiles' });
   const count = el('p', { class: 'dt-count' });
   let round = 0;
@@ -465,7 +500,7 @@ async function overview(current) {
     const thumbs = tiles.querySelectorAll('.dt-thumb');
     const base = await shared;
     for (const [i, item] of list.entries()) {
-      const d = chosen(await open(item), housing() ? fixedBy(item, settings.system) : {});
+      const d = chosen(await open(item), housing() ? fixedBy(item, system()) : {});
       if (!current() || mine !== round) return;
       thumbs[i].replaceChildren(thumb(d, base.views[0], base));
     }
@@ -477,7 +512,7 @@ async function overview(current) {
       el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`),
       el('strong', {}, item.names[lang]),
       el('span', {}, item.descriptions[lang])))));
-    const where = housing() ? t(` in ${SYSTEM_NAMES.nl[settings.system]}`, ` in ${SYSTEM_NAMES.en[settings.system]}`) : '';
+    const where = housing() ? (settings.building === 'verbouw' ? t(` bij een ${systemNameOf(system(), 'nl')}`, ` for ${systemNameOf(system(), 'en')}`) : ` in ${systemNameOf(system(), lang)}`) : '';
     count.replaceChildren(t(`${list.length} details${where}. Elk detail is opgebouwd uit onderdelen van de `, `${list.length} details${where}. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.');
     // Een tekening die niet laadt laat alleen haar eigen vak leeg.
     picture().catch((error) => console.error(error));
@@ -485,14 +520,14 @@ async function overview(current) {
   const stage = el('div', { class: 'dt-stage' });
   /** Het detail op een plek in het gebouw: de plek zelf bij de woningen, anders het nummer van het detail. */
   const find = (key) => { const item = shown().find((d) => (d.place ?? d.id) === key); return item ? { number: item.number, name: item.names[lang], href: linkOf(item) } : null; };
-  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['appartementen', t('Appartementen in CLT en HSB', 'Apartments in CLT and timber frame')]];
+  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['verbouw', t('Verbouw', 'Renovation')], ['appartementen', t('Appartementen in CLT en HSB', 'Apartments in CLT and timber frame')]];
   let made = null;
   const todo = el('details', { class: 'dt-todo' });
   const choose = () => {
     for (const b of kinds.children) b.setAttribute('aria-pressed', String(b.dataset.kind === settings.building));
     const name = KINDS.find(([id]) => id === settings.building)[1];
-    made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), find, settings.system);
-    systems.hidden = !housing();
+    made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), find, system());
+    systems.replaceChildren(...(housing() ? [picker()] : []));
     fill();
     const { drawn = 0, planned = [] } = made ?? {};
     todo.replaceChildren(...(planned.length ? [el('summary', {}, t(`${drawn} van de ${drawn + planned.length} details zijn getekend; de lichte nummers volgen nog.`, `${drawn} of ${drawn + planned.length} details have been drawn; the light numbers are still to come.`)), el('ul', {}, planned.map((p) => el('li', {}, el('b', {}, p.number), ` ${p.name}`)))] : []));
@@ -502,10 +537,11 @@ async function overview(current) {
   const marked = tick('pins', t('Nummers', 'Numbers'), () => stage.classList.toggle('dt-bare', !settings.pins));
   stage.classList.toggle('dt-bare', !settings.pins);
   /** Een ander systeem: het gebouw, de nummers en alle details gaan mee; de kijkhoek blijft. */
-  const systems = systemPicker((system) => {
-    settings.system = system;
-    for (const b of systems.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.system === system));
-    made?.change(system);
+  const systems = el('div', {});
+  const picker = () => systemPicker(settings.building, (next) => {
+    settings.systems[settings.building] = next;
+    for (const b of systems.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.system === next));
+    made?.change(next);
     fill();
   });
   const kinds = el('div', { class: 'dt-modes', role: 'group', 'aria-label': t('Gebouw', 'Building') }, KINDS.map(([id, name]) => el('button', { type: 'button', 'data-kind': id, onclick: () => { settings.building = id; choose(); } }, name)));
@@ -737,7 +773,7 @@ function drag(paper) {
 }
 
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, values: {}, datum: {}, building: 'rijwoningen', system: 'kalkzandsteen' };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', verbouw: 'balklaag' } };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
@@ -747,12 +783,10 @@ async function page(item, viewId, wanted, current) {
   const library = await open(item);
   if (!current()) return;
   const housing = Boolean(item.systems);
-  if (housing) {
-    settings.building = 'rijwoningen';
-    // Een detail dat bij het gekozen systeem niet bestaat, bepaalt zelf het systeem.
-    if (wanted && drawnFor(item, wanted)) settings.system = wanted; else if (!drawnFor(item, settings.system)) settings.system = item.systems[0].system;
-  } else settings.building = 'appartementen';
-  const system = housing ? settings.system : null;
+  settings.building = buildingOf(item);
+  // Een detail dat bij de gekozen stand niet bestaat, bepaalt zelf de stand.
+  if (housing) settings.systems[settings.building] = wanted && drawnFor(item, wanted) ? wanted : drawnFor(item, systemIn(settings.building)) ? systemIn(settings.building) : item.systems[0].system;
+  const system = systemIn(settings.building);
   const fixed = fixedBy(item, system);
   const own = housing ? `${item.id}/${system}` : item.id;
   settings.values[own] ??= {};
@@ -846,7 +880,7 @@ async function page(item, viewId, wanted, current) {
   };
 
   const draw = () => {
-    const label = `${item.names[lang]}${housing ? `, ${SYSTEM_NAMES[lang][system]}` : ''}, ${named(view.names)}`;
+    const label = `${item.names[lang]}${housing ? `, ${systemNameOf(system, lang)}` : ''}, ${named(view.names)}`;
     state.space = null;
     const flat = sheetOf(d, view, base, { system, label, warm: view.paint === 'temperature' ? state.result : null, pick, over, datum: settings.datum[item.id] ?? 0, level });
     flat.classList.toggle('dt-bare', !choices.notes);
@@ -873,7 +907,7 @@ async function page(item, viewId, wanted, current) {
       canvas.addEventListener('click', (e) => {
         if (!down || Math.hypot(e.offsetX - down[0], e.offsetY - down[1]) > 4) return;
         const hit = state.space?.at(e.offsetX, e.offsetY);
-        if (hit) pick(hit.part);
+        if (hit && d.parts.some((p) => p.component.id === hit.part)) pick(hit.part);
       });
     }
     const shown = d.parts.filter((p) => shownAs(view, p) === 'full');
@@ -917,7 +951,7 @@ async function page(item, viewId, wanted, current) {
 
   app.replaceChildren(
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
-    housing ? systemPicker((next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }) : null,
+    housing ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }) : null,
     el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
     el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: housing ? linkTo(item, system, v.id) : `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
     bar, bench, applyBox(item, () => d),
@@ -925,9 +959,9 @@ async function page(item, viewId, wanted, current) {
       el('ul', {},
         el('li', {}, el('a', { href: `${API}${item.files['2d'].url}`, download: `${item.id}-2d.ifcx` }, t('Tekening met kader en teksten (IFCCAD)', 'Drawing with frame and notes, in Dutch (IFCCAD)'))),
         el('li', {}, el('a', { href: `${API}${item.files.detail.url}`, download: `${item.id}.ifcx` }, t('Detail met verwijzingen naar de bibliotheek (IFCX)', 'Detail with its references to the library (IFCX)')))),
-      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, proef: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? 'own principle details for serial housing' : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, trial: always check a detail for your own project.`))),
+      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, proef: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${settings.building === 'verbouw' ? 'renovation' : 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, trial: always check a detail for your own project.`))),
   );
-  document.title = `${housing ? `${item.number} ` : ''}${item.names[lang]}${housing ? `, ${SYSTEM_NAMES[lang][system]}` : ''} | OpenAEC Academy`;
+  document.title = `${housing ? `${item.number} ` : ''}${item.names[lang]}${housing ? `, ${systemNameOf(system, lang)}` : ''} | OpenAEC Academy`;
   draw();
   warm();
 }

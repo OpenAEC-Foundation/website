@@ -150,7 +150,8 @@ export function castPieces(parts) {
   const boxes = cast.flatMap((part) => part.profiles.map((q) => { const [xs, ys] = [0, 1].map((k) => q.loops[0].map((p) => p[k])); return { part, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; }));
   const pieces = [];
   for (const b of boxes) {
-    const touches = pieces.filter((piece) => piece.some(({ box }) => { const [w, h] = [0, 1].map((k) => Math.min(box[k + 2], b.box[k + 2]) - Math.max(box[k], b.box[k])); return w >= 0 && h >= 0 && w + h > 0; }));
+    // New concrete against old keeps its joint.
+    const touches = pieces.filter((piece) => piece[0].part.component.state === b.part.component.state).filter((piece) => piece.some(({ box }) => { const [w, h] = [0, 1].map((k) => Math.min(box[k + 2], b.box[k + 2]) - Math.max(box[k], b.box[k])); return w >= 0 && h >= 0 && w + h > 0; }));
     for (const t of touches) pieces.splice(pieces.indexOf(t), 1);
     pieces.push([...touches.flat(), b]);
   }

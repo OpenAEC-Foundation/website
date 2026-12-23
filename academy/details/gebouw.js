@@ -1,8 +1,12 @@
-// Twee kleine gebouwen in 3D, opengesneden zodat te zien is waar elk detail zit.
+// Drie kleine gebouwen in 3D, opengesneden zodat te zien is waar elk detail zit.
 // Maten in millimeters; sommige lagen zijn dikker getekend dan ze zijn.
 import { viewer } from '/library/viewer.js';
 
 const COLOURS = {
+  // Nieuw staal in de kleur van menie, zodat het opvalt.
+  menie: [0.74, 0.24, 0.14],
+  // Verbouw: wat er al staat is lichtgrijs, met een zweem van het materiaal.
+  bestaand: [0.88, 0.87, 0.85], bestaandsteen: [0.83, 0.77, 0.74], oudhout: [0.83, 0.78, 0.7], oudprefab: [0.74, 0.74, 0.74], oudbeton: [0.83, 0.83, 0.82],
   beton: [0.74, 0.74, 0.73], prefab: [0.6, 0.6, 0.6], clt: [0.87, 0.74, 0.55], steen: [0.9, 0.9, 0.87], gietwerk: [0.62, 0.63, 0.64], plaat: [0.8, 0.63, 0.4], baksteen: [0.76, 0.45, 0.35], isolatie: [0.96, 0.88, 0.5],
   gevelhout: [0.72, 0.55, 0.38], dekvloer: [0.88, 0.87, 0.84], dak: [0.32, 0.33, 0.36], kozijn: [0.95, 0.95, 0.93], ruit: [0.58, 0.79, 0.84], grond: [0.82, 0.76, 0.66],
   metselwerk: [0.64, 0.33, 0.23], trasraam: [0.42, 0.26, 0.22], dakpan: [0.33, 0.34, 0.37], lat: [0.8, 0.66, 0.46], zink: [0.62, 0.65, 0.68], staal: [0.35, 0.42, 0.52], deur: [0.2, 0.33, 0.3], gevelplaat: [0.42, 0.46, 0.48], tegel: [0.7, 0.69, 0.66],
@@ -311,7 +315,96 @@ function apartments() {
   ] };
 }
 
-export const BUILDINGS = { rijwoningen: rowHouses, appartementen: apartments };
+/**
+ * Een bestaande tussenwoning tussen twee buren, met wat er nieuw bij komt: doorbraken met staal, een
+ * sparing in de vloer en een aanbouw. Bestaand is licht en grijs, nieuw heeft zijn eigen kleur.
+ */
+function renovation(floor = 'balklaag') {
+  const [W, D, H, CUT] = [5400, 9000, 2700, 5200];
+  const T = 220;
+  const out = [];
+  const old = (...rest) => out.push(box('bestaand', ...rest));
+  // De bestaande vloer: balken met delen, een schil met druklaag, platen met kanalen, of beton uit het werk.
+  const slab = (x0, x1, y0, y1, z) => {
+    if (floor === 'balklaag') { out.push(box('oudhout', x0, x1, y0, y1, z - 30, z)); for (let y = y0 + 60; y + 80 <= y1; y += 600) out.push(box('oudhout', x0, x1, y, y + 80, z - 230, z - 30)); return; }
+    if (floor === 'breedplaat') { out.push(box('oudprefab', x0, x1, y0, y1, z - 230, z - 170), box('oudbeton', x0, x1, y0, y1, z - 170, z)); return; }
+    if (floor === 'gestort') { out.push(box('oudbeton', x0, x1, y0, y1, z - 230, z)); return; }
+    for (let y = y0; y < y1; y += 1200) { const to = Math.min(y1, y + 1190); out.push({ ...box('oudprefab', x0, x1, y, to, z - 230, z), holes: Array.from({ length: Math.floor((to - y - 60) / 190) }, (_, i) => { const [a, b] = [y + 60 + i * 190, y + 180 + i * 190]; return [[a, z - 180], [a, z - 50], [b, z - 50], [b, z - 180]]; }) }); }
+  };
+  // Dezelfde vloer die van voor naar achter draagt, op de wanden en liggers die dwars staan.
+  const slabY = (x0, x1, y0, y1, z) => {
+    if (floor === 'balklaag') { out.push(box('oudhout', x0, x1, y0, y1, z - 30, z)); for (let x = x0 + 20; x + 80 <= x1; x += 600) out.push(box('oudhout', x, x + 80, y0, y1, z - 230, z - 30)); return; }
+    if (floor === 'kanaalplaat') { for (let x = x0; x < x1; x += 1200) out.push(box('oudprefab', x, Math.min(x1, x + 1190), y0, y1, z - 230, z)); return; }
+    slab(x0, x1, y0, y1, z);
+  };
+  // Fundering, begane grond en de grond eromheen.
+  const [X, Y] = [2 * W, D];
+  for (const x of [0, W, X]) old(x - 250, x + 250, x === 0 ? CUT : 0, Y, -900, -330);
+  out.push(box('grond', -1300, -250, CUT, Y + 1300, -900, -200), box('grond', X + 250, X + 1300, -4400, Y + 1300, -900, -200), box('grond', -250, X + 250, Y + 250, Y + 1300, -900, -200), box('grond', W - 1300, W + 250, -4400, -260, -900, -200));
+  // De vloeren van beide woningen; in de rechter woning komt een sparing.
+  const HOLE = { x0: W + 3300, x1: W + 4700, y0: 6200, y1: 8000 };
+  slab(110, W - 110, CUT, Y, 0);
+  slab(W + 110, X - 110, 0, Y, 0);
+  slab(W - 1700, W - 110, CUT, Y, H);
+  // De vloer begint later, zodat de liggers eronder uitsteken.
+  const [WALL, FLUSH, THIRD] = [2300, 4000, 5400];
+  for (const [a, b] of [[0, WALL + 50], [WALL + 50, FLUSH - 100], [FLUSH + 100, THIRD + 50]]) slabY(W + 1700, X - 110, a, b, H);
+  old(W + 110, X - 110, THIRD, THIRD + 100, 0, H - 235);
+  slab(W + 110, X - 110, THIRD + 50, HOLE.y0, H);
+  slab(W + 110, HOLE.x0, HOLE.y0, HOLE.y1, H);
+  slab(HOLE.x1, X - 110, HOLE.y0, HOLE.y1, H);
+  slab(W + 110, X - 110, HOLE.y1, Y, H);
+  for (const [a, b, c, d] of [[HOLE.x0 - 90, HOLE.x0, HOLE.y0 - 90, HOLE.y1 + 90], [HOLE.x1, HOLE.x1 + 90, HOLE.y0 - 90, HOLE.y1 + 90], [HOLE.x0, HOLE.x1, HOLE.y0 - 90, HOLE.y0], [HOLE.x0, HOLE.x1, HOLE.y1, HOLE.y1 + 90]]) out.push(box(floor === 'balklaag' ? 'lat' : 'menie', a, b, c, d, H - 430, H - (floor === 'balklaag' ? 30 : 235)));
+  // Woningscheidende wanden; in de middelste zit een doorbraak met twee gekoppelde profielen.
+  const TOP = 2 * H - 300;
+  old(-T, 0, CUT, Y, -330, TOP);
+  old(X, X + T, 0, Y, -330, TOP);
+  const PARTY = [5900, 8200];
+  // Voor de snede is de wand weggelaten, zodat je in de rechter woning kijkt.
+  const LOW = H + 900;
+  old(W - 110, W + 110, 0, CUT, -330, -230);
+  old(W - 110, W + 110, CUT, PARTY[0], -330, H - 480); old(W - 110, W + 110, PARTY[1], Y, -330, H - 480); old(W - 110, W + 110, PARTY[0], PARTY[1], -330, 0);
+  old(W - 110, W + 110, CUT, PARTY[0] - 250, H - 480, H - 235); old(W - 110, W + 110, PARTY[1] + 250, Y, H - 480, H - 235);
+  for (const x of [W - 110, W + 40]) out.push(box('menie', x, x + 70, PARTY[0] - 250, PARTY[1] + 250, H - 470, H - 235));
+  old(W - 110, W + 110, CUT, Y, H - 235, LOW);
+  // Voorgevel met ramen, en de achtergevel (y = 0) met de doorbraak naar de aanbouw.
+  const layers = [['bestaand', 100], ['bestaandsteen', 100]];
+  out.push(...facade([layers[0]], -T, X + T, -330, TOP, Y, 1, []), ...facade([layers[1]], -T, X + T, -330, TOP, Y + 160, 1, []));
+  const OPEN = [W + 700, X - 700];
+  for (const [m, a, b] of [['bestaand', -100, 0], ['bestaandsteen', -260, -160]]) {
+    out.push(box(m, W, OPEN[0], a, b, -330, H - 235), box(m, OPEN[1], X + T, a, b, -330, H - 235), box(m, OPEN[0], OPEN[1], a, b, -330, -20));
+    out.push(...facade([[m, 100]], W, X + T, H - 235, LOW, b, -1, []));
+  }
+  out.push(box('menie', OPEN[0] - 200, OPEN[1] + 200, -240, -20, H - 460, H - 250));
+  // De tussenwand op een derde van de diepte, met een ligger op de wand en op een kolom.
+  old(W + 110, W + 900, WALL, WALL + 100, 0, H - 235);
+  old(W + 1700, X - 110, WALL, WALL + 100, H, H + 600);
+  out.push(box('menie', W + 700, X - 350, WALL - 50, WALL + 150, H - 440, H - 240), box('menie', X - 480, X - 370, WALL, WALL + 110, 20, H - 440), box('menie', X - 540, X - 310, WALL - 60, WALL + 170, 0, 20), box('beton', W + 660, W + 900, WALL, WALL + 100, H - 600, H - 445));
+  // Een tweede doorbraak met de ligger in de vloer.
+  out.push(box('menie', W + 110, X - 110, FLUSH - 100, FLUSH + 100, H - 235, H - 5));
+  old(W + 1700, X - 110, FLUSH - 50, FLUSH + 50, H, H + 600);
+  // De aanbouw: fundering tegen de bestaande, vloer, gevels en een plat dak.
+  const EY = -3300;
+  out.push(box('beton', W + 250, X + 250, -760, -260, -900, -330), box('beton', W + 60, W + 500, EY, -760, -900, -330), box('beton', X - 230, X + 230, EY, -760, -900, -330), box('beton', W + 60, X + 230, EY - 300, EY + 200, -900, -330));
+  out.push(box('beton', W + 110, X + 110, EY, -260, -230, -90), box('dekvloer', W + 300, X - 60, EY + 100, -100, -90, 0));
+  const RIGHT = [['steen', 120], ['isolatie', 160], ['metselwerk', 110]];
+  out.push(...gable(RIGHT, X - 60, 1, EY, -260, -230, H - 200));
+  out.push(...facade(RIGHT, W + 3700, X + 330, -230, H - 200, EY, -1, []), box('kozijn', W + 300, W + 3700, EY - 200, EY - 90, 0, 90), box('kozijn', W + 300, W + 3700, EY - 200, EY - 90, H - 400, H - 300), box('ruit', W + 300, W + 3700, EY - 160, EY - 130, 90, H - 400));
+  for (const x of [W + 210, W + 1950, W + 3610]) out.push(box('kozijn', x, x + 90, EY - 200, EY - 90, 0, H - 300));
+  // Het dak is aan de linkerkant weggesneden, zodat de balken te zien zijn.
+  for (let x = W + 300; x < X; x += 600) out.push(box('lat', x, x + 60, EY - 200, -260, H - 480, H - 290));
+  out.push(box('plaat', W + 1500, X + 330, EY - 300, -260, H - 290, H - 265), box('isolatie', W + 1700, X + 330, EY - 300, -260, H - 265, H - 100), box('dak', W + 1900, X + 340, EY - 320, -260, H - 100, H - 70));
+  // Het maaiveld loopt om de aanbouw heen.
+  out.push(box('grond', W + 250, X + 250, -4400, EY - 330, -900, -200));
+  return { solids: out, marks: [
+    ['verbouw-doorbraak-ligger-onder', [W + 2600, WALL + 50, H - 340]], ['verbouw-doorbraak-ligger-in-vloer', [W + 2400, FLUSH, H - 60]],
+    ['verbouw-doorbraak-oplegging-wand', [W + 780, WALL + 50, H - 500]], ['verbouw-doorbraak-oplegging-kolom', [X - 420, WALL + 50, H - 460]], ['verbouw-doorbraak-kolomvoet', [X - 420, WALL + 50, 20]],
+    ['verbouw-doorbraak-woningscheiding', [W - 110, 7000, H - 360]], ['verbouw-doorbraak-achtergevel', [W + 1000, -130, H - 340]], ['verbouw-sparing-vloer', [HOLE.x0, 7000, H]],
+    ['verbouw-aanbouw-fundering-bestaand', [W + 250, -300, -500]], ['verbouw-aanbouw-dak-bestaand', [X - 300, -260, H - 150]],
+  ] };
+}
+
+export const BUILDINGS = { rijwoningen: rowHouses, verbouw: renovation, appartementen: apartments };
 
 /**
  * Toont een gebouw met een nummer bij elke plek. `find` geeft bij een plek het nummer, de naam en het adres van het detail.
@@ -364,7 +457,7 @@ export function building(stage, which, label, find, system) {
   };
   view.follow(arrange);
   view.show(solids, looks);
-  const home = () => { view.reset(); if (canvas.clientWidth > 1.2 * canvas.clientHeight) view.zoomBy(which === 'rijwoningen' ? 1.75 : 1.4); };
+  const home = () => { view.reset(); if (canvas.clientWidth > 1.2 * canvas.clientHeight) view.zoomBy(which === 'rijwoningen' ? 1.75 : which === 'verbouw' ? 1.6 : 1.4); };
   home();
   // Met alleen het scrollwiel schuift de pagina; met Ctrl erbij zoomt het gebouw.
   stage.addEventListener('wheel', (event) => { if (!event.ctrlKey && !event.metaKey) event.stopPropagation(); }, { capture: true });
