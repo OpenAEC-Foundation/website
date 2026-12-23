@@ -77,7 +77,7 @@ function shortened(lines) {
 }
 
 /** A drawing of a component: its own section, or with `view` one of the views of its model. */
-export function drawing({ solids, profiles = [] }, { view, dimensions = true, label = '', fill, axes = true, style = {} } = {}) {
+export function drawing({ solids, profiles = [] }, { view, dimensions = true, label = '', axes = true, style = {} } = {}) {
   const seen = view ? viewOf(solids, view) : null;
   const { lines, hidden = 0, i: along, at } = seen ?? (solids.some((s) => s.screw) ? { lines: drawingOf(solids, profiles) } : shortened(drawingOf(solids, profiles)));
   const all = bounds(lines);
@@ -108,12 +108,15 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
   }
   // Only parts that touch need a light edge between them; on a thin lone part it would eat the steel.
   const lone = groups.size === 1;
+  // The colour of the material, under its hatch.
+  const rgb = (value) => value && `rgb(${value.map((c) => Math.round(c * 255)).join(',')})`;
+  const colour = (line) => (['section', 'insulation'].includes(line.layer) && !style.solid && !line.solid ? rgb(line.fill ?? style.fill) : undefined);
   for (const group of groups.values()) {
     const { layer } = group[0];
     if (layer === 'axis') continue;
     svg.append(make('path', {
       class: (style.solid || group[0].solid) && layer === 'section' && !group[0].open ? `section solid${lone || group[0].solid ? ' lone' : ''}` : layer,
-      ...(group[0].open ? { style: 'fill:none' } : fill && layer === 'section' && !style.solid && !group[0].solid ? { style: `fill:${fill}` } : {}),
+      ...(group[0].open ? { style: 'fill:none' } : colour(group[0]) ? { style: `fill:${colour(group[0])}` } : {}),
       'fill-rule': 'evenodd',
       'vector-effect': 'non-scaling-stroke',
       'stroke-width': layer === 'section' ? 1.4 : 1,

@@ -322,24 +322,38 @@ function teed({ x0, x1, d, di, db, dbi, angle, length, both }, turns) {
 
 /** The outline of the recess in the head of a screw: a star with six points or a cross, as a radius per angle. */
 function recessOf({ drive, size }) {
+  // A hexagon head is turned from outside: only its middle is marked, without a recess.
+  if (drive === 'hexagon') return () => 0.2 * size;
+  if (drive === 'socket') return sixSided(size / 2);
   if (drive === 'torx') return (t) => size * (0.4325 + 0.0675 * Math.cos(6 * t));
   return (t) => {
     const off = Math.abs(((t + Math.PI / 4) % (Math.PI / 2)) - Math.PI / 4);
     return Math.min(size / 2, (0.13 * size) / Math.max(Math.sin(off), 1e-9));
   };
 }
-/** The outside of the head and the shank, as places along the screw with a radius: straight for a countersunk head, hollow for a bugle head. */
-function headOf({ dk, k, shank, head }) {
+/**
+ * The outside of the head and the shank, as places along the screw with a radius. Countersunk is
+ * straight, bugle hollow, washer a wide disc on a cone, pan a dome, and hex six sides on a round
+ * flange. The third value marks the rings with six sides; their radius is that of the flats.
+ */
+function headOf({ dk, k, shank, head, size }) {
+  const [R, neck] = [dk / 2, shank / 2];
+  if (head === 'cylinder') return [[0, R], [k, R], [k, neck]];
+  if (head === 'washer') return [[0, R], [0.4 * k, R], [0.45 * k, neck + 0.4 * (R - neck)], [k, neck]];
+  if (head === 'pan') return [...Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 2) * (0.38 + (0.62 * i) / 5); return [0.75 * k * (1 - (Math.sin(Math.PI / 2 - a) / Math.sin(Math.PI / 2 * 0.62))), R * Math.sin(a)]; }).map(([x, r]) => [Math.max(0, x), r]), [k, R], [k, neck]];
+  if (head === 'hex') return [[0, size / 2, 6], [0.82 * k, size / 2, 6], [0.84 * k, R], [k, R], [k, neck]];
   const rim = Math.min(0.4, 0.15 * k);
   const steps = head === 'bugle' ? 8 : 1;
-  return [[0, dk / 2], [rim, dk / 2], ...Array.from({ length: steps }, (_, i) => {
+  return [[0, R], [rim, R], ...Array.from({ length: steps }, (_, i) => {
     const f = (i + 1) / steps;
-    return [rim + f * (k - rim), shank / 2 + (dk - shank) / 2 * (1 - f) ** (steps > 1 ? 2 : 1)];
+    return [rim + f * (k - rim), neck + (R - neck) * (1 - f) ** (steps > 1 ? 2 : 1)];
   })];
 }
+/** The radius of a hexagon at an angle, from the radius to its flats. */
+const sixSided = (flat) => (t) => { const a = ((t % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3); return flat / Math.cos(a - Math.PI / 6); };
 /** How far the point of a screw runs, and how full the screw still is at a place along it. */
-const pointOf = ({ d }) => 1.4 * d;
-const fullAt = (s, x) => Math.min(1, Math.max(0, (s.length - x) / pointOf(s)));
+const pointOf = ({ d, blunt }) => (blunt ? 0 : 1.4 * d);
+const fullAt = (s, x) => (s.blunt ? 1 : Math.min(1, Math.max(0, (s.length - x) / pointOf(s))));
 
 /**
  * A screw: rings from the bottom of its recess, over the head and the shank to
@@ -348,12 +362,12 @@ const fullAt = (s, x) => Math.min(1, Math.max(0, (s.length - x) / pointOf(s)));
  */
 function screwed(s, turns, close) {
   const recess = recessOf(s);
-  const deep = 0.6 * s.k;
+  const deep = s.drive === 'hexagon' ? 0 : 0.6 * s.k;
   const start = s.length - s.thread;
   const even = (x, r) => ({ x, r: () => r });
   const rings = [
     { x: deep, r: (t) => (s.drive === 'torx' ? 1 : 0.45) * recess(t) }, { x: 0, r: recess },
-    ...headOf(s).map(([x, r]) => even(x, r)),
+    ...headOf(s).map(([x, r, sides]) => (sides ? { x, r: sixSided(r) } : even(x, r))),
   ];
   if (start > s.k + 1e-6) rings.push(even(start, s.shank / 2));
   if (close) {
@@ -367,6 +381,7 @@ function screwed(s, turns, close) {
         return fullAt(s, x) * (s.core / 2 + ((s.d - s.core) / 2) * ridge);
       } });
     }
+    if (s.blunt) rings.push(even(s.length, s.core / 2));
   } else rings.push(even(start + 0.02 * s.d, s.d / 2), even(s.length - pointOf(s), s.d / 2));
   const angles = Array.from({ length: turns }, (_, k) => (2 * Math.PI * k) / turns);
   const points = [[1.25 * deep, 0, 0], ...rings.flatMap(({ x, r }) => angles.map((t) => [x, r(t) * Math.cos(t), r(t) * Math.sin(t)])), [s.length, 0, 0]];
@@ -385,13 +400,13 @@ function screwSides(s) {
   const count = Math.floor((s.thread - 0.3 * s.pitch) / s.pitch);
   const tooth = (x, r) => [x, r * fullAt(s, x)];
   const side = (shift) => [
-    ...headOf(s), ...(start > s.k + 1e-6 ? [[start, s.shank / 2]] : []),
+    ...headOf(s).map(([x, r, sides]) => [x, sides ? r / Math.cos(Math.PI / 6) : r]), ...(start > s.k + 1e-6 ? [[start, s.shank / 2]] : []),
     ...Array.from({ length: count }, (_, i) => start + (i + shift) * s.pitch).flatMap((x) => [tooth(x + 0.2 * s.pitch, s.core / 2), tooth(x + 0.5 * s.pitch, s.d / 2), tooth(x + 0.8 * s.pitch, s.core / 2)]).filter(([x]) => x < s.length - 0.05 * s.d),
   ];
   const [up, down] = [side(0), side(0.5)];
   const crests = (list) => list.filter(([x, r]) => x > start && Math.abs(r - (s.d / 2) * fullAt(s, x)) < 1e-9);
   const [over, under] = [crests(up), crests(down)];
-  return { outline: [...up, [s.length, 0], ...down.map(([x, r]) => [x, -r]).reverse()], threads: under.map(([x, r], i) => [over[i], [x, -r]]) };
+  return { outline: [...up, ...(s.blunt ? [[s.length, s.core / 2], [s.length, -s.core / 2]] : [[s.length, 0]]), ...down.map(([x, r]) => [x, -r]).reverse()], threads: under.map(([x, r], i) => [over[i], [x, -r]]) };
 }
 
 /** Directions square to a line in its plane, halfway the bend at each corner. */
@@ -536,7 +551,19 @@ function lofted({ rings, closed }, turns) {
   return { points, faces };
 }
 
+/** Many blocks as one part, such as the bricks or the studs of a layer. */
+function blocks(boxes) {
+  const [points, faces] = [[], []];
+  for (const [x0, x1, y0, y1, z0, z1] of boxes) {
+    const first = points.length;
+    points.push([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]);
+    faces.push(...[[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]].map((f) => f.map((i) => first + i)));
+  }
+  return { points, faces };
+}
+
 function shapeOf(solid, fine, close) {
+  if (solid.kind === 'blocks') return blocks(solid.boxes);
   if (solid.kind === 'loft') return lofted(solid, 2 * TURNS * fine);
   if (solid.kind === 'turn') {
     const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, solid.sides ?? TURNS * fine, close);
@@ -566,7 +593,9 @@ function shapeOf(solid, fine, close) {
 }
 
 /** The meshes as a picture shows them: a screw is turned round, so that its head and the recess in it face the viewer. */
-export function shownMeshes(solids, fine) {
+export function shownMeshes(all, fine) {
+  // Loose bricks come in seven tints, spread over the wall.
+  const solids = all.flatMap((s) => (s.single && s.boxes ? Array.from({ length: 7 }, (_, k) => ({ ...s, tint: (k + 1) / 7, boxes: s.boxes.filter((_b, i) => (i * i + 3 * i + (i >> 3)) % 7 === k) })).filter((p) => p.boxes.length) : [s]));
   const meshes = solids.map((solid) => ({ solid, mesh: meshOf(solid, fine) }));
   if (!solids.some((s) => s.screw)) return meshes;
   return meshes.map(({ solid, mesh }) => ({ solid, mesh: { ...mesh, points: mesh.points.map(([x, y, z]) => [-x, -y, z]) } }));
@@ -643,7 +672,8 @@ function embedded(solids) {
       region(seen, 'elevation', `side-${s.id}`, closed(outline));
       for (const line of threads) edge(seen, ...closed(line));
       for (const [x, r] of headOf(s.screw).filter((_, i, all) => i === 1 || i === all.length - 1)) edge(seen, [x, -r, 0], [x, r, 0]);
-      const star = Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36).map((t) => { const r = recessOf(s.screw)(t); return [r * Math.cos(t), r * Math.sin(t)]; });
+      if (s.screw.drive === 'hexagon') for (const side of [-1, 1]) edge(seen, [0, (side * s.screw.size) / Math.sqrt(3) / 2, 0], [0.82 * s.screw.k, (side * s.screw.size) / Math.sqrt(3) / 2, 0]);
+      const star = Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36).map((t) => { const r = (s.screw.drive === 'hexagon' ? sixSided(s.screw.size / 2) : recessOf(s.screw))(t); return [r * Math.cos(t), r * Math.sin(t)]; });
       face(0, [circle(0, 0, s.screw.dk / 2), closed(star)]);
       reach.push(0, s.screw.length);
       across.add(0);
@@ -771,8 +801,8 @@ function embedded(solids) {
 export function lineworkOf(solids, profiles = []) {
   if (solids.some((s) => s.kind === 'turn' || s.kind === 'bar' || s.embedded)) return embedded(solids);
   const lines = [
-    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}), ...(p.solid ? { solid: true } : {}), ...(p.depicts ? { depicts: p.depicts } : {}) }))),
-    ...solids.filter((s) => s.kind === 'extrusion').flatMap((s) => [s.outline, ...(s.holes ?? [])].map((outline) => ({ layer: 'section', outline, group: `solid-${s.id}` }))),
+    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}), ...(p.solid ? { solid: true } : {}), ...(p.fill ? { fill: p.fill } : {}), ...(p.depicts ? { depicts: p.depicts } : {}) }))),
+    ...solids.filter((s) => s.kind === 'extrusion').flatMap((s) => [s.outline, ...(s.holes ?? [])].map((outline) => ({ layer: 'section', outline, group: `solid-${s.id}`, ...s.cut }))),
   ];
   const boxes = solids.filter((s) => s.kind === 'box');
   if (!boxes.length) return lines;
@@ -780,7 +810,7 @@ export function lineworkOf(solids, profiles = []) {
   const span = (s) => [s.x0 ?? 0, s.kind === 'box' ? s.x1 : (s.x0 ?? 0) + s.length];
   const [from, to] = span(solids[0]);
   if (solids.some((s) => s.part) && solids.every((s) => Math.abs(span(s)[0] - from) < 1e-6 && Math.abs(span(s)[1] - to) < 1e-6)) {
-    return [...lines, ...boxes.map((s) => ({ layer: 'section', outline: rectangle(s.y0, s.z0, s.y1, s.z1) }))];
+    return [...lines, ...boxes.map((s) => ({ layer: 'section', outline: rectangle(s.y0, s.z0, s.y1, s.z1), ...s.cut }))];
   }
   for (const s of boxes) {
     lines.push({ layer: s.material === 'glass' ? 'glass' : 'elevation', outline: rectangle(s.x0, s.z0, s.x1, s.z1) });
@@ -795,6 +825,7 @@ export function lineworkOf(solids, profiles = []) {
     lines.push({
       layer: s.material === 'glass' ? 'glass' : 'section',
       outline: rectangle(s.x0, s.y0 + shift, s.x1, s.y1 + shift),
+      ...(s.material === 'glass' ? {} : s.cut),
     });
   }
   return lines;

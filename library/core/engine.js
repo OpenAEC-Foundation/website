@@ -2,8 +2,11 @@
 // then nodes. Pure and dependency-free, so the build and the web page share it.
 import { evaluate } from './formula.js';
 import { centreline } from './geometry.js';
+import { buildUp } from './layers.js';
+import { roadOf } from './paving.js';
+import { sheetWall } from './retaining.js';
 import {
-  areaOf, cShape, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
+  areaOf, cShape, circleHollow, groovedRailShape, iShape, lShape, outline, railShape, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
 } from './profiles.js';
 
 export const PARAMETRIC_VERSION = '0.1';
@@ -58,10 +61,78 @@ export const NODE_TYPES = {
   'rectangleHollow@1': profileNode(rectangleHollow, 'h', 'b', 't', 'ro', 'ri'),
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
+  'rail@1': profileNode(railShape, 'h', 'b', 'k', 'tw', 'hk', 'hf'),
+  'groovedRail@1': profileNode(groovedRailShape, 'h', 'b', 'tw', 'c', 'c1', 'c2'),
   'circle@1': profileNode(solidCircle, 'd'),
   // A round flange: a bore di and n holes of m on a circle k.
   'flange@1': profileNode(roundFlange, 'd', 'di', 'k', 'm', 'n'),
+  // Ballasted track along x, with the top of the rails at z = 0: two rails, sleepers across and
+  // the ballast they lie in. The cut is taken through a sleeper.
+  'track@1': {
+    inputs: { profile: 'port', ...numbers('gauge', 'railHeight', 'railHead', 'pad', 'sleeperLength', 'sleeperWidth', 'sleeperTop', 'sleeperHeight', 'spacing', 'depth', 'shoulder', 'length'), rail: 'text', sleeper: 'text', ballast: 'text' },
+    replaces: 'profile',
+    run: ({ profile, gauge, railHeight, railHead, pad, sleeperLength, sleeperWidth, sleeperTop, sleeperHeight, spacing, depth, shoulder, length, rail, sleeper, ballast }, id) => {
+      if (!(spacing > sleeperWidth && length > spacing)) throw new Error(`Node "${id}": the sleepers need room between them`);
+      const model = { model: true };
+      const y = (gauge + railHead) / 2;
+      const top = -railHeight - pad;
+      const rails = [-y, y].map((at) => profile[0].map(([u, v, bulge]) => [u + at, v - railHeight / 2, bulge]));
+      const [low, level] = [top - sleeperHeight - depth, top - 25];
+      const half = sleeperLength / 2 + shoulder;
+      const bed = [[-half - 1.5 * (level - low), low, 0], [half + 1.5 * (level - low), low, 0], [half, level, 0], [-half, level, 0]];
+      const count = Math.max(1, Math.floor((length - sleeperWidth) / spacing) + 1);
+      const first = (length - (count - 1) * spacing - sleeperWidth) / 2;
+      const rectangleOf = (a, b, c, d) => [[a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0]];
+      const pads = rails.map((r) => { const xs = r.map((p) => p[0]); return [Math.min(...xs), Math.max(...xs)]; });
+      const cut = (material, loop) => ({ layer: 'section', material, loops: [loop] });
+      return {
+        solids: [
+          { kind: 'extrusion', id: 'ballast', material: ballast, outline: bed, length, ...model, part: { ifc: 'IfcCourse' } },
+          ...Array.from({ length: count }, (_, i) => ({ kind: 'frustum', id: `dwarsligger-${i + 1}`, material: sleeper, b0: sleeperWidth, d0: sleeperLength, b1: sleeperTop, d1: sleeperLength, z0: top - sleeperHeight, z1: top, move: [first + i * spacing + sleeperWidth / 2, 0, 0], ...model, part: { ifc: 'IfcTrackElement' } })),
+          ...rails.map((outline, i) => ({ kind: 'extrusion', id: `spoorstaaf-${i + 1}`, material: rail, outline, length, ...model, part: { ifc: 'IfcRail' } })),
+          { kind: 'blocks', id: 'onderlegplaten', material: 'epdm', ...model, part: { ifc: 'IfcTrackElement' }, boxes: Array.from({ length: count }, (_, i) => pads.map(([a, b]) => [first + i * spacing + (sleeperWidth - sleeperTop) / 2, first + i * spacing + (sleeperWidth + sleeperTop) / 2, a, b, top, top + pad])).flat() },
+        ],
+        // In the section the ballast stops at the sleeper.
+        profiles: [cut(ballast, [...bed.slice(0, 3), [sleeperLength / 2, level, 0], [sleeperLength / 2, top - sleeperHeight, 0], [-sleeperLength / 2, top - sleeperHeight, 0], [-sleeperLength / 2, level, 0], bed[3]]), cut(sleeper, rectangleOf(-sleeperLength / 2, sleeperLength / 2, top - sleeperHeight, top)), ...pads.map(([a, b]) => cut('epdm', rectangleOf(a, b, top, top + pad))), ...rails.map((r) => cut(rail, r))],
+      };
+    },
+  },
+  // A build-up of layers that the type carries: studs, boards, brickwork and what lies between them.
+  'buildUp@1': {
+    inputs: { length: 'number', height: 'number' },
+    // The size of the bricks and their joints, when they can be chosen; all six go together.
+    optional: { spacing: 'number', ...numbers('brickLength', 'brickHeight', 'brickWidth', 'headJoint', 'bedJoint', 'recess') },
+    run: ({ brickLength, brickHeight, brickWidth, headJoint, bedJoint, recess, ...v }, id, type) => {
+      if (!type.shape?.build) throw new Error(`Node "${id}": this type has no layers`);
+      return buildUp(type.shape.build, { ...v, ...(brickLength ? { brick: { length: brickLength, height: brickHeight, width: brickWidth, head: headJoint, bed: bedJoint, recess } } : {}) });
+    },
+  },
   // The fixed section that a type carries: regions of one material each, and loose lines.
+  // The cross-section of a road that a type holds, drawn out along x.
+  'road@1': {
+    inputs: { length: 'number' },
+    run: ({ length }, id, type) => {
+      if (!type.shape?.road) throw new Error(`Node "${id}": this type has no strips`);
+      return roadOf(type.shape.road, length);
+    },
+  },
+  // A wall of the sheet pile that a type holds. `cap` is none, concrete or steel; with a
+  // waling depth it has a waling of two channels, and with an anchor diameter its anchors.
+  'sheetWall@1': {
+    inputs: { ...numbers('count', 'width', 'height', 'length'), cap: 'text' },
+    optional: numbers('capWidth', 'capHeight', 'capThickness', 'capEmbed', 'walingDepth', 'gap', 'h', 'b', 'tw', 'tf', 'r', 'r2', 'slope', 'anchor', 'anchorBore', 'angle', 'every', 'free', 'bond', 'grout', 'plate', 'plateThickness', 'nut'),
+    run: (v, id, type) => {
+      if (!type.shape?.pile) throw new Error(`Node "${id}": this type has no sheet pile`);
+      if (!['none', 'concrete', 'steel'].includes(v.cap)) throw new Error(`Node "${id}": unknown capping "${v.cap}"`);
+      const { count, width, height, length } = v;
+      return { solids: sheetWall(type.shape.pile, {
+        count, width, height, length,
+        ...(v.cap === 'none' ? {} : { cap: { kind: v.cap, width: v.capWidth, height: v.capHeight, thickness: v.capThickness, embed: v.capEmbed } }),
+        ...(v.walingDepth ? { waling: { depth: v.walingDepth, gap: v.gap, h: v.h, b: v.b, tw: v.tw, tf: v.tf, r: v.r, r2: v.r2, slope: v.slope } } : {}),
+        ...(v.anchor ? { anchor: { d: v.anchor, di: v.anchorBore, angle: v.angle, every: v.every, free: v.free, bond: v.bond, grout: v.grout, plate: v.plate, thickness: v.plateThickness, nut: v.nut } } : {}),
+      }) };
+    },
+  },
   'typeShape@1': {
     inputs: {},
     // Concrete lugs under the ribs at the left and the right side, `lug` long and at most `pitch` apart.
@@ -163,13 +234,14 @@ export const NODE_TYPES = {
     },
   },
   // A section drawn out along x from x0, as a part that is seen and not cut.
+  // With `model` it is for the model only, and regions of the family are its drawing.
   'piece@1': {
     inputs: { profile: 'port', x0: 'number', length: 'number', material: 'text' },
-    optional: PLACING,
+    optional: { ...PLACING, model: 'flag' },
     replaces: 'profile',
-    run: ({ profile: [outline, ...holes], x0, length, material, ...place }, id) => {
+    run: ({ profile: [outline, ...holes], x0, length, material, model, ...place }, id) => {
       if (!(length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
-      return { solids: [{ kind: 'extrusion', id, material, x0, length, outline, ...(holes.length ? { holes } : {}), views: true, ...placed(place, id) }] };
+      return { solids: [{ kind: 'extrusion', id, material, x0, length, outline, ...(holes.length ? { holes } : {}), ...(model ? { model } : { views: true }), ...placed(place, id) }] };
     },
   },
   // A smooth body through rings that lie above each other: a toilet, a basin, a bath.
@@ -315,18 +387,19 @@ export const NODE_TYPES = {
       return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...(sides ? { sides } : {}), ...part(ifc), ...placed(place, id) }] };
     },
   },
-  // A wood or drywall screw along x, the top of its head at 0. `head` is countersunk or
-  // bugle, `drive` torx or phillips with its widest size; `count` lays more side by side.
+  // A wood or drywall screw along x, the top of its head at 0. `head` is countersunk,
+  // bugle, washer, pan, hex or cylinder, `drive` torx, phillips, hexagon or socket with its size,
+  // and `blunt` gives the flat end of a bolt; `count` lays more side by side.
   'screw@1': {
     inputs: { ...numbers('d', 'core', 'shank', 'dk', 'k', 'length', 'thread', 'pitch', 'size'), material: 'text', head: 'text', drive: 'text' },
-    optional: numbers('count', 'step'),
+    optional: { ...numbers('count', 'step'), blunt: 'flag' },
     run: ({ material, count = 0, step = 0, ...screw }, id) => {
       const { d, core, shank, dk, k, length, thread, pitch, size, head, drive } = screw;
-      if (!['countersunk', 'bugle'].includes(head) || !['torx', 'phillips'].includes(drive)) throw new Error(`Node "${id}": unknown head or drive`);
-      if (!(core > 0 && core < d && shank > 0 && shank < dk && d < dk && size > 0 && size < dk && k > 0 && pitch > 0)) throw new Error(`Node "${id}": the sizes of the screw do not fit each other`);
+      if (!['countersunk', 'bugle', 'washer', 'pan', 'hex', 'cylinder'].includes(head) || !['torx', 'phillips', 'hexagon', 'socket'].includes(drive) || (head === 'hex') !== (drive === 'hexagon')) throw new Error(`Node "${id}": unknown head or drive`);
+      if (!(core > 0 && core < d && shank > 0 && shank < dk && d < dk && size > 0 && (drive === 'hexagon' ? size <= dk : size < dk) && k > 0 && pitch > 0)) throw new Error(`Node "${id}": the sizes of the screw do not fit each other`);
       if (!(thread > 1.4 * d && thread + k <= length + 1e-6)) throw new Error(`Node "${id}": the thread does not fit the length`);
       if (!Number.isInteger(count) || count < 0) throw new Error(`Node "${id}": count must be a whole number`);
-      const section = [[0, 0], [length, 0], [length - 1.4 * d, d / 2], [length - thread, d / 2], [length - thread, shank / 2], [k, shank / 2], [0, dk / 2]];
+      const section = [[0, 0], [length, 0], [length - (screw.blunt ? 0 : 1.4 * d), d / 2], [length - thread, d / 2], [length - thread, shank / 2], [k, shank / 2], [0, dk / 2]];
       const one = { kind: 'turn', id, material, section, screw, ...part('IfcMechanicalFastener') };
       return { solids: count ? Array.from({ length: count }, (_, i) => ({ ...one, id: `${id}-${i + 1}`, at: [i * step, 0], views: true })) : [one] };
     },
@@ -482,6 +555,7 @@ export function readFamily(document) {
         links: n.attributes['openaec::links'] ?? [],
         product: n.attributes['openaec::library::product'],
         appearance: n.attributes['openaec::library::appearance'] ?? [],
+        classification: n.attributes['openaec::library::classification'] ?? [],
         packages: nodes.filter((p) => p.attributes?.['openaec::library::package'] && p.path.startsWith(`${n.path}/packages/`)).map((p) => ({ path: p.path, name: p.attributes['openaec::label'], ...p.attributes['openaec::library::package'] })),
         status: type.status,
         name: n.attributes['openaec::label'],
