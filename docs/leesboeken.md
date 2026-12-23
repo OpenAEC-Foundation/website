@@ -83,6 +83,8 @@ De verhoudingen zijn van de tekening afgelezen. Waar het boek geen maten geeft, 
 
 `/academy/bibliotheek/formules/` (NL en EN) toont formules uit de rekenboeken met uitleg, eenheden en een rekenveld. De bron is `content/formules/<boek>.js`, met de hand van de scan gelezen: de OCR is voor formules onbruikbaar. `build-boeken.js` maakt de pagina en zet de LaTeX met `scripts/mathml.js` om naar MathML; dat script kent alleen een kleine deelverzameling en stopt bij een onbekend teken.
 
+De korte schrijfwijze `f(...)` komt uit `scripts/formule.js`; de volgorde van de velden staat daar.
+
 Velden: `p` (blad, bijvoorbeeld `042L`), `nr` (nummer in het boek), `o` (onderwerp), `nl` en `en` (titel en uitleg, in eigen woorden), `tex`, `uit` (teken en eenheid van de uitkomst), `sym` (teken, naam in `reken`, eenheid, omschrijving NL, omschrijving EN), `reken` (JavaScript met `pi`, `sin`, `cos`, `tan`, `sqrt`), `vb` (invoer en uitkomst van een voorbeeld uit het boek) en `let` (opmerking NL en EN, bijvoorbeeld bij een drukfout). Vul `vb` in zodra het boek een voorbeeld geeft: de test rekent het na en staat 1% verschil toe.
 
 ## EPUB

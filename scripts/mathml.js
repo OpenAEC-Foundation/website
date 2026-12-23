@@ -17,7 +17,7 @@ function mathml(tex, blok = true) {
     if (s === '\\sqrt') { if (t[i] !== '[') return `<msqrt>${groep()}</msqrt>`; i++; const n = lees(']'); i++; return `<mroot>${groep()}${rij(n)}</mroot>`; }
     if (s === '\\bar') return `<mover accent="true">${groep()}<mo stretchy="false">¯</mo></mover>`;
     if (s === '\\left' || s === '\\right') return `<mo stretchy="true">${esc(t[i++])}</mo>`;
-    const n = s.slice(1); if (s[0] === '\\') { if (TEKEN[n]) return `<mi>${TEKEN[n]}</mi>`; if (OP[n]) return `<mo>${OP[n]}</mo>`; if (NAAM.includes(n)) return `<mi>${n}</mi><mo>&#x2061;</mo>`; }
+    const n = s.slice(1); if (s[0] === '\\') { if (TEKEN[n]) return `<mi>${TEKEN[n]}</mi>`; if (OP[n]) return `<mo>${OP[n]}</mo>`; if (NAAM.includes(n)) return `<mi>${n}</mi>`; }
     if (/^[=+\-/()<>:]$/.test(s)) return `<mo${/[()]/.test(s) ? ' stretchy="false"' : ''}>${s === '-' ? '−' : esc(s)}</mo>`;
     throw new Error(`Onbekend teken ${s} in ${tex}`);
   }
@@ -26,10 +26,10 @@ function mathml(tex, blok = true) {
   function lees(eind) {
     const uit = [];
     while (i < t.length && t[i] !== eind) {
-      let x = deel(), op, onder;
+      const naam = NAAM.includes((t[i] || '').slice(1)); let x = deel(), op, onder;
       for (;;) { if (t[i] === "'") { i++; op = '<mo>′</mo>'; } else if (t[i] === '^') { i++; op = groep(); } else if (t[i] === '_') { i++; onder = index(); } else break; }
       if (op && onder) x = `<msubsup>${x}${onder}${op}</msubsup>`; else if (op) x = `<msup>${x}${op}</msup>`; else if (onder) x = `<msub>${x}${onder}</msub>`;
-      uit.push(x);
+      uit.push(x); if (naam) uit.push('<mo>&#x2061;</mo>');
     }
     if (eind && t[i] !== eind) throw new Error('Sluithaak mist: ' + tex);
     return uit;
