@@ -667,6 +667,59 @@ ${o.models.map(m => '          ' + card(o.b.id, m)).join('\n')}
   return shell({ t, c, rel, headHtml: head({ t, c, title, desc, rel, extraLd: ldObj }).replace('</head>', `<link rel="stylesheet" href="/shared/boek3d/viewer.css?v=${READER_VERSION}">\n</head>`), main, scripts });
 }
 
+// Formules uit de rekenboeken op een pagina; de gegevens staan in content/formules/<boek>.js.
+const { mathml } = require('./mathml');
+const FORMULAS = path.join(ROOT, 'content', 'formules');
+const formulaBooks = () => fs.readdirSync(FORMULAS).filter(f => f.endsWith('.js')).sort().map(f => require(path.join(FORMULAS, f)));
+function formulasPage(data, lang, c) {
+  const t = TXT[lang], nl = lang === 'nl', k = nl ? 0 : 1, rel = 'academy/bibliotheek/formules/', url = `${ORIGIN}${t.prefix}/${rel}`;
+  const books = formulaBooks().map(o => ({ ...o, x: data.books.find(b => b.id === o.boek)[lang] })), total = books.reduce((n, o) => n + o.formules.length, 0);
+  const name = nl ? 'Formules' : 'Formulas', title = nl ? 'Formules uit de constructieboeken | OpenAEC Bibliotheek' : 'Formulas from the structural engineering books | OpenAEC Library';
+  const desc = nl ? `${total} formules uit oude constructieboeken, met uitleg, eenheden en een rekenveld. Elke formule verwijst naar de bladzijde in het boek.` : `${total} formulas from old structural engineering books, with explanation, units and a calculator. Every formula links to its page in the book.`;
+  const ldObj = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'CollectionPage', '@id': url, url, name, description: desc, inLanguage: lang, isAccessibleForFree: true, publisher: PUBLISHER },
+    breadcrumbLd([{ name: 'Home', url: `${ORIGIN}${t.prefix}/` }, { name: t.academy, url: `${ORIGIN}${t.prefix}/academy/` }, { name: t.books, url: `${ORIGIN}${libraryUrl(t)}` }, { name, url }]),
+  ] };
+  const num = v => nl ? String(v).replace('.', ',') : String(v);
+  const card = (o, f) => {
+    const tex = nl ? f.tex : f.tex.replace(/\{,\}/g, '.'), m = (s, b) => mathml(s, b), vb = f.vb && f.vb[0];
+    return `<article class="fm-kaart" id="${o.boek}-${f.id}"><h3>${esc(f[lang][0])}</h3><div class="fm-tex">${m(tex, true)}</div>${f[lang][1] ? `<p>${esc(f[lang][1])}</p>` : ''}${f.let ? `<p class="fm-let">${esc(f.let[k])}</p>` : ''}
+          <form data-reken="${esc(f.reken)}" data-eenheid="${esc(f.uit[1])}" autocomplete="off">${f.sym.map(s => `<label><span>${m(s[0], false)} ${esc(s[3 + k])}${s[2] ? ` <i>(${esc(s[2])})</i>` : ''}</span><input name="${s[1]}" inputmode="decimal" value="${vb ? num(vb[s[1]]) : ''}"></label>`).join('')}<div class="fm-uit"><span>${m(f.uit[0], false)}</span><output>–</output></div></form>
+          <p class="fm-voet"><a href="${readerUrl(t, o.boek)}&amp;p=${parseInt(f.p, 10)}&amp;zijde=${f.p[3]}">${nl ? 'Nr.' : 'No.'} ${esc(f.nr)} ${nl ? 'in het boek' : 'in the book'}</a><button type="button" data-tex="${esc(tex)}">${nl ? 'Kopieer LaTeX' : 'Copy LaTeX'}</button></p></article>`;
+  };
+  const groups = books.flatMap(o => Object.entries(o.onderwerpen).map(([id, names]) => ({ o, id: `fm-${o.boek}-${id}`, name: names[k], list: o.formules.filter(f => f.o === id) })));
+  const main = `${wikiBar(t, c, [{ href: `${t.prefix}/academy/`, label: t.academy }, { href: libraryUrl(t), label: t.books }, { label: name }])}
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label">${t.pill}</p>
+      <h1>${name}</h1>
+      <p class="lead">${nl ? `${total} formules uit de constructieboeken, met een veld om ze zelf na te rekenen.` : `${total} formulas from the structural engineering books, each with fields to work it out yourself.`}</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="bk-wrap" id="fm" data-lang="${lang}">
+      <p class="bi-notice"><strong>${nl ? 'Historische formules.' : 'Historical formulas.'}</strong> ${nl ? 'Ze gebruiken de eenheden en veiligheden van toen (kg, cm en ton). Reken een constructie van nu volgens de Eurocode.' : 'They use the units and safety factors of their time (kg, cm and tonnes). Design present-day structures to the Eurocodes.'}</p>
+      <div class="bk-filter fm-filter" role="search" hidden>
+        <input type="search" id="fm-zoek" aria-label="${nl ? 'Zoek een formule' : 'Search formulas'}" placeholder="${nl ? 'Zoek, bijvoorbeeld knik of doorbuiging' : 'Search, for example buckling or deflection'}">
+        <select id="fm-onderwerp" aria-label="${nl ? 'Onderwerp' : 'Subject'}"><option value="">${nl ? 'Alle onderwerpen' : 'All subjects'}</option>${groups.map(g => `<option value="${g.id}">${esc(g.name)} (${g.list.length})</option>`).join('')}</select>
+      </div>
+      <p class="bk-count" id="fm-tel" aria-live="polite"></p>
+${groups.map(g => `      <section class="fm-groep" id="${g.id}">
+        <h2>${esc(g.name)}</h2>
+        <p>${esc(g.o.x.title)}. <a href="${readerUrl(t, g.o.boek)}">${t.readThis}</a></p>
+        <div class="fm-rij">
+          ${g.list.map(f => card(g.o, f)).join('\n          ')}
+        </div>
+      </section>`).join('\n')}
+      <noscript><p>${nl ? 'Voor zoeken en narekenen is JavaScript nodig.' : 'Searching and calculating need JavaScript.'}</p></noscript>
+    </div>
+  </div></section>`;
+  const scripts = `  <script src="/shared/boek-formules.js?v=${READER_VERSION}"></script>\n`;
+  return shell({ t, c, rel, headHtml: head({ t, c, title, desc, rel, extraLd: ldObj }).replace('</head>', `<link rel="stylesheet" href="/shared/boek-formules.css?v=${READER_VERSION}">\n</head>`), main, scripts });
+}
+
 function readerPage(data, lang, c) {
   const t = TXT[lang], u = t.ui, rel = 'academy/bibliotheek/lezen/';
   const btn = (id, ic, label, extra = '') => `<button type="button" class="bl-btn" id="${id}" aria-label="${esc(label)}" title="${esc(label)}"${extra}>${icon(ic)}</button>`;
@@ -743,6 +796,7 @@ for (const lang of ['nl', 'en']) {
   const pre = lang === 'nl' ? '' : 'en/';
   pages.push([`${pre}academy/bibliotheek/lezen/index.html`, readerPage(data, lang, c)]);
   pages.push([`${pre}academy/bibliotheek/modellen/index.html`, modelsPage(data, lang, c)]);
+  pages.push([`${pre}academy/bibliotheek/formules/index.html`, formulasPage(data, lang, c)]);
   for (const b of data.books) pages.push([`${pre}academy/bibliotheek/${b.id}/index.html`, bookPage(data, b, lang, c)]);
 }
 for (const [rel, html] of pages) if (write(rel, html)) written++;
@@ -750,7 +804,7 @@ for (const [rel, html] of pages) if (write(rel, html)) written++;
 // Mappen van boeken die niet meer bestaan opruimen (alleen wat dit script zelf maakte).
 for (const pre of ['', 'en/']) {
   const dir = path.join(ROOT, pre, 'academy', 'bibliotheek');
-  const keep = new Set(['lezen', 'modellen', ...data.books.map(b => b.id)]);
+  const keep = new Set(['lezen', 'modellen', 'formules', ...data.books.map(b => b.id)]);
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!e.isDirectory() || keep.has(e.name)) continue;
     const f = path.join(dir, e.name, 'index.html');
