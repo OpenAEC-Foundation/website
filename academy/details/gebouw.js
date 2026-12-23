@@ -223,7 +223,10 @@ function rowHouses() {
   for (const x of [1.5 * W, 2.5 * W]) out.push(pile(x, -250), pile(x, D + 250));
   for (const x of [ex0 + 300, ex1 - 300]) out.push(pile(x, ey + 220));
   // Het maaiveld; voor de opengesneden woning is het weggehaald.
-  out.push(box('grond', -1500, gx1 + 1000, CUT, D + 1700, -850, -140), box('grond', W, gx1 + 1000, -5600, CUT, -850, -140));
+  // Onder de vloeren zit een lege kruipruimte, dus de grond ligt er alleen omheen.
+  const right = gx1 + 1000;
+  out.push(box('grond', -1500, -410, CUT, D + 1700, -850, -140), box('grond', -410, right, D + 500, D + 1700, -850, -140), box('grond', END + 410, right, -500, D + 500, -850, -140));
+  out.push(box('grond', W, right, -5600, ey, -850, -140), box('grond', W, ex0, ey, -500, -850, -140), box('grond', ex1, right, ey, -500, -850, -140));
 
   const line = (y, z) => [W, y, z];
   return { solids: out, marks: [
@@ -234,16 +237,15 @@ function rowHouses() {
     ['dakvoet-ks', line(-400, EAVES + 100)], ['nok-hellend-dak', [0.45 * W, CUT, ridge - 150]], ['dakrand-ks-kopgevel', [-300, CUT, under(CUT) + 150]],
     ['dakkapel-onderdorpel', [W + 2000, dy - 40, base + 150]], ['dakkapel-dakrand', [W + 2700, dy - 200, top - 100]], ['dakkapel-hellend-dak', [W + 3400, back, top + 20]], ['dakkapel-zijwang', [dx0, dy + 700, under(dy + 700) + thick + 60]],
     ['dakrand-aanbouw', [ex0, ey + 200, 2900]], ['aanbouw-doorbraak', [ex0, -300, 2800]], ['dakrand-ks', [gx0 + 2300, gy0, 3000]],
-  ], planned: [
-    { number: 'D-114', name: ['Fundering bij de voordeur', 'Foundation at the front door'], at: [W + 1200, -440, -60] },
-    { number: 'D-115', name: ['Fundering van de aanbouw tegen de woning', 'Foundation of the extension against the house'], at: [ex0, -600, -300] },
-    { number: 'D-116', name: ['Schuifpui van de aanbouw op de fundering', 'Sliding door of the extension on the foundation'], at: [ex0 + 1700, ey, 0] },
-    { number: 'D-213', name: ['Verdiepingsvloer bij het trapgat', 'Storey floor at the stairwell'], at: [1100, 5300, 2800] },
-    { number: 'D-315', name: ['Voordeur in spouwmuur', 'Front door in cavity wall'], at: [W + 1200, -440, 2450] },
-    { number: 'D-316', name: ['Inwendige hoek van gevel en aanbouw', 'Inner corner of facade and extension'], at: [END - 220, -440, 1500] },
-    { number: 'D-317', name: ['Oplegging van de stalen ligger', 'Bearing of the steel beam'], at: [ex0 - 150, -60, 2500] },
-    { number: 'D-519', name: ['Dakraam in het pannendak', 'Roof window in the tiled roof'], at: [2 * W + 2750, 1500, under(1500) + thick + 150] },
-    { number: 'D-523', name: ['Lichtkoepel in het platte dak', 'Rooflight in the flat roof'], at: [lx0 + 500, ly0, 3100] },
+    ['fundering-ks-voordeur', [W + 1200, -440, -60]],
+    ['fundering-aanbouw-woning', [ex0, -600, -300]],
+    ['fundering-schuifpui', [ex0 + 1700, ey, 0]],
+    ['verdiepingsvloer-ks-trapgat', [1100, 5300, 2800]],
+    ['voordeur-ks-bovendorpel', [W + 1200, -440, 2450]],
+    ['gevelhoek-aanbouw', [END - 220, -440, 1500]],
+    ['ligger-oplegging', [ex0 - 150, -60, 2500]],
+    ['dakraam-hellend-dak', [2 * W + 2750, 1500, under(1500) + thick + 150]],
+    ['lichtkoepel-plat-dak', [lx0 + 500, ly0, 3100]],
   ] };
 }
 

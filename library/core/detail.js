@@ -10,6 +10,8 @@ import { isEdge } from './sheet.js';
 
 const FULL = 'openaec::detail';
 export const familyPath = (typePath) => typePath.split('/types/')[0];
+/** Every family a detail can ask for, whatever is chosen in it. */
+export const familiesOf = ({ components, behind }) => [...new Set([...components, ...behind].flatMap((c) => [c.type, ...(c.variants ?? []).map((v) => v.typeBy)]).map(familyPath))];
 const textOf = (list, language) => list?.find((n) => n.language === language)?.text;
 
 /** The detail in a document, with the values its parameters have by default; `source` keeps all of its parts. */
@@ -17,6 +19,8 @@ export function readDetail(document) {
   const source = sourceOf(document);
   return { ...vary(source), source };
 }
+
+const valuesOf = ({ values = [] }) => Object.fromEntries(values.map((v) => [v.parameter, v.number ?? v.text ?? v.boolean]));
 
 function sourceOf(document) {
   const root = document.data.find((n) => n.attributes?.[FULL]);
@@ -32,17 +36,31 @@ function sourceOf(document) {
     descriptions: a['openaec::library::descriptions'],
     provenance: a['openaec::library::provenance'],
     ...a[FULL],
-    behind: Object.entries(root.children ?? {}).flatMap(([id, path]) => { const b = byPath.get(path)?.attributes?.['openaec::detail::behind']; return b ? [{ id, path, mirror: false, ...b }] : []; }),
+    behind: Object.entries(root.children ?? {}).flatMap(([id, path]) => { const b = byPath.get(path)?.attributes?.['openaec::detail::behind']; return b ? [{ id, path, mirror: false, ...b, values: valuesOf(b) }] : []; }),
     components: Object.entries(root.children ?? {}).filter(([, path]) => !byPath.get(path)?.attributes?.['openaec::detail::behind']).map(([id, path]) => {
       const component = byPath.get(path)?.attributes?.['openaec::detail::component'];
       if (!component) throw new Error(`${path}: is not a component of the library`);
-      return { id, path, position: [0, 0], rotation: 0, mirror: false, ...component, values: Object.fromEntries((component.values ?? []).map((v) => [v.parameter, v.number ?? v.text ?? v.boolean])) };
+      return { id, path, position: [0, 0], rotation: 0, mirror: false, ...component, values: valuesOf(component) };
     }),
   };
 }
 
 /** The values of a detail as it stands in the library. */
 export const defaultsOf = (detail) => Object.fromEntries((detail.parameters ?? []).map((p) => [p.name, p.default]));
+
+/** The choices of a parameter that go with the values of the others: a product comes in its own sizes. */
+export const offered = ({ choices }, scope) => choices.filter((c) => !c.when || evaluate(c.when, (name) => scope[name]) === true);
+
+/** The values a detail gets: a size that the chosen product does not come in gives way to the nearest one it does. */
+export function settled(detail, values = {}) {
+  const scope = { ...defaultsOf(detail), ...values };
+  for (const p of detail.parameters ?? []) {
+    if (!p.choices.some((c) => c.value === scope[p.name])) throw new Error(`${detail.path}: ${p.name} cannot be ${scope[p.name]}`);
+    const open = offered(p, scope).map((c) => c.value);
+    if (!open.includes(scope[p.name])) scope[p.name] = open.reduce((a, b) => (Math.abs(b - scope[p.name]) < Math.abs(a - scope[p.name]) ? b : a));
+  }
+  return scope;
+}
 
 /**
  * The detail with other values for its parameters: parts that a value switches
@@ -51,8 +69,7 @@ export const defaultsOf = (detail) => Object.fromEntries((detail.parameters ?? [
 export function vary({ source, ...given }, values = {}) {
   const detail = source ?? given;
   if (!detail.parameters?.length) return { ...detail, source: detail };
-  const scope = { ...defaultsOf(detail), ...values };
-  for (const { name, choices } of detail.parameters) if (!choices.some((c) => c.value === scope[name])) throw new Error(`${detail.path}: ${name} cannot be ${scope[name]}`);
+  const scope = settled(detail, values);
   const work = (text) => evaluate(text, (name) => scope[name]);
   const here = (item) => !item.when || work(item.when) === true;
   const set = (item) => {
@@ -65,7 +82,8 @@ export function vary({ source, ...given }, values = {}) {
       if (!target || !(last in target)) throw new Error(`${item.path}: no ${at}`);
       target[last] = work(expression);
     }
-    if (item.typeBy) copy.type = item.typeBy.replace(/\{([^}]+)\}/g, (_, text) => work(text));
+    const typeBy = item.variants?.find((v) => work(v.when) === true)?.typeBy ?? item.typeBy;
+    if (typeBy) copy.type = typeBy.replace(/\{([^}]+)\}/g, (_, text) => work(text));
     return copy;
   };
   const components = detail.components.filter(here).map(set);
@@ -106,6 +124,19 @@ export function jointsOf(part, detail) {
     }
     return joints;
   });
+}
+
+/**
+ * Lines of a part that lies behind the section, drawn dashed and without a hatch: a bearing nib as a
+ * crossed rectangle, the cores of a slab that ends on the wall as two lines. Null for any other part.
+ */
+export function hiddenOf(part) {
+  const nib = part.component.type.includes('/oplegnok/');
+  if (!nib && !part.component.type.includes('/kanaal/types/kop-')) return null;
+  const all = part.profiles[0].loops[0];
+  const [xs, ys] = [0, 1].map((k) => all.map((p) => p[k]));
+  const [a, b, c, d] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  return nib ? [[[a, b], [c, b]], [[c, b], [c, d]], [[c, d], [a, d]], [[a, d], [a, b]], [[a, b], [c, d]], [[a, d], [c, b]]] : [[[a, b], [c, b]], [[a, d], [c, d]]];
 }
 
 /** Concrete cast in place that touches is one piece: per piece the parts and the outline around them. */
@@ -181,7 +212,7 @@ export function behindOf(detail, families, parts) {
     const family = families.get(familyPath(item.type));
     if (!family) throw new Error(`${item.path}: ${item.type} is not in the library`);
     if (!SEEN[item.seen]) throw new Error(`${item.path}: ${item.seen} is not a side`);
-    const result = resolve(family, item.type);
+    const result = resolve(family, item.type, item.values);
     const { across, eye } = SEEN[item.seen];
     const loops = result.profiles.filter((p) => !p.open).flatMap((p) => p.loops.map((l) => flatten(l, 12)));
     const free = (point) => {
@@ -196,15 +227,24 @@ export function behindOf(detail, families, parts) {
       })));
     };
     const depths = [...new Set(loops.flat().filter(free).map((p) => Math.round(p[across] * 100) / 100))].sort((a, b) => a - b);
-    const upright = item.along === 'y';
-    const [start, base] = upright ? [item.position[1], item.position[0]] : item.position;
-    const place = (u, depth) => { const v = base + (item.mirror ? -depth : depth); return upright ? [v, u] : [u, v]; };
+    // The lines run along `ahead`; their depth is measured along `aside`. A rotation turns both.
+    const turn = ((item.rotation ?? 0) * Math.PI) / 180;
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    const sign = item.mirror ? -1 : 1;
+    const [ahead, aside] = (item.along === 'y' ? [[0, 1], [sign, 0]] : [[1, 0], [0, sign]]).map(([x, y]) => [x * c - y * s, x * s + y * c]);
+    const place = (u, depth) => [0, 1].map((k) => Math.round((item.position[k] + ahead[k] * u + aside[k] * depth) * 1e6) / 1e6);
     const lines = depths.flatMap((depth) => {
-      const v = place(0, depth)[upright ? 0 : 1];
-      const [k, m] = upright ? [1, 0] : [0, 1];
-      const stops = [start, start + item.length];
-      for (const part of cut) for (const loop of part) loop.forEach((a, i) => { const b = loop[(i + 1) % loop.length]; if ((a[m] > v) !== (b[m] > v)) stops.push(a[k] + ((b[k] - a[k]) * (v - a[m])) / (b[m] - a[m])); });
-      const sorted = stops.filter((u) => u >= start && u <= start + item.length).sort((a, b) => a - b);
+      const [from, to] = [place(0, depth), place(item.length, depth)];
+      const side = ([x, y]) => (x - from[0]) * ahead[1] - (y - from[1]) * ahead[0];
+      const stops = [0, item.length];
+      for (const part of cut) for (const loop of part) loop.forEach((a, i) => {
+        const b = loop[(i + 1) % loop.length];
+        const [p, q] = [side(a), side(b)];
+        if ((p > 0) === (q > 0)) return;
+        const t = p / (p - q);
+        stops.push([0, 1].reduce((sum, k) => sum + (a[k] + (b[k] - a[k]) * t - from[k]) * ahead[k], 0));
+      });
+      const sorted = stops.filter((u) => u >= 0 && u <= item.length).sort((a, b) => a - b);
       const shown = [];
       for (let i = 1; i < sorted.length; i += 1) {
         const [a, b] = [sorted[i - 1], sorted[i]];
@@ -212,9 +252,9 @@ export function behindOf(detail, families, parts) {
         if (b - a < 4 || cut.some((part) => inside(part, x, y))) continue;
         if (shown.length && shown.at(-1)[1] === a) shown.at(-1)[1] = b; else shown.push([a, b]);
       }
-      return shown.map(([a, b]) => [place(a, depth), place(b, depth)]);
+      return shown.map(([a, b]) => [a ? place(a, depth) : from, b === item.length ? to : place(b, depth)]);
     });
-    const loop = [[start, depths[0]], [start + item.length, depths[0]], [start + item.length, depths.at(-1)], [start, depths.at(-1)]].map(([u, depth]) => place(u, depth));
+    const loop = [[0, depths[0]], [item.length, depths[0]], [item.length, depths.at(-1)], [0, depths.at(-1)]].map(([u, depth]) => place(u, depth));
     return { behind: true, component: { ...item, id: item.id }, family, type: result.type, values: result.values, material: result.profiles[0].material ?? result.values.material, loop, lines };
   });
 }
@@ -419,8 +459,9 @@ export function checkDetail(detail, families, properties) {
     if (detail.levels && detail.levels.filter((l) => l.datum).length !== 1) say('needs one datum among its levels');
     for (const b of detail.buildUps ?? []) if (!buildUp(detail, parts, b.id).length) say(`${b.id}: goes through nothing`);
     // Every choice has to give a detail that can be drawn.
-    for (const p of detail.parameters ?? []) for (const { value } of p.choices) {
-      const other = vary(detail, { [p.name]: value });
+    for (const p of detail.parameters ?? []) for (const { value, when } of p.choices) {
+      const [, by, is] = when?.match(/^(\w+) == (\d+)$/) ?? [];
+      const other = vary(detail, { [p.name]: value, ...(by ? { [by]: Number(is) } : {}) });
       const made = compose(other, families);
       behindOf(other, families, made);
       for (const b of other.buildUps ?? []) if (!buildUp(other, made, b.id).length) say(`${p.name} = ${value}: ${b.id} goes through nothing`);
@@ -443,15 +484,45 @@ const areaOf = (loop) => loop.reduce((sum, [x1, y1], i) => { const [x2, y2] = lo
  * section lies in the y-z plane and faces +x; a horizontal one stands along z.
  * `opened` lets the layers step back. An anchor is a piece of its own width, a pile is square.
  */
+/** How a view shows a part: 'full', 'faint', or null when it leaves the part out. */
+export function shownAs(view, { component }) {
+  // An entry is a family, or a group and a family.
+  if (view.leaveOut?.some((entry) => { const [folder, group] = entry.split('/').reverse(); return component.type.includes(`/${folder}/types/`) && (!group || group === component.group); })) return null;
+  return view.full.includes(component.group) ? 'full' : view.faint.includes(component.group) ? 'faint' : null;
+}
+
+/**
+ * What a view puts on its sheet. A structural view only holds what bears or loads: sizes, levels and
+ * break lines then follow from those parts alone, with the levels still measured from the finished floor.
+ */
+export function forView(detail, parts, view) {
+  const own = view.scale ? { ...detail, scale: view.scale } : detail;
+  if (view.style !== 'structural') return { detail: own, parts };
+  const kept = parts.filter((p) => shownAs(view, p));
+  const there = new Set(kept.map((p) => p.component.id));
+  const datum = own.levels?.find((l) => l.datum);
+  const ys = datum && parts.find((p) => p.component.id === datum.component).profiles.flatMap((p) => p.loops.flat()).map((q) => q[1]);
+  return { detail: { ...own, style: view.style, ...(datum ? { datumY: datum.edge === 'top' ? Math.max(...ys) : Math.min(...ys) } : {}), levels: (own.levels ?? []).filter((l) => there.has(l.component)) }, parts: kept };
+}
+
+/** Room is left out of the model, and so are cores that lie lengthwise in their slab. */
+const EMPTY = /\/(kruipruimte\/|kanaal\/types\/kop-)/;
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
-  return parts.flatMap((part) => part.profiles.filter((p) => !p.open).flatMap((p) => {
+  return parts.filter((p) => !EMPTY.test(p.component.type)).flatMap((part) => part.profiles.filter((p) => !p.open).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';
     const [from, to] = part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 320, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
     const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
     const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
     const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);
+    if (part.component.type.includes('/heipaal/types/rond-') && !standing) {
+      // A round pile stands: its circle is drawn out along the height.
+      const [xs, ys] = [0, 1].map((k) => big.map((q) => q[k]));
+      const [r, cy] = [(Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...xs) + Math.min(...xs)) / 2];
+      const circle = Array.from({ length: 32 }, (_, i) => [DEPTH - 20 - r + r * Math.cos((i * Math.PI) / 16), cy + r * Math.sin((i * Math.PI) / 16)]);
+      return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: Math.min(...ys), length: Math.max(...ys) - Math.min(...ys), outline: circle, holes: [], axis: 'z' }];
+    }
     return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: from, length: to - from, outline: turned(big, 1), holes: loops.filter((l) => l !== big).map((l) => turned(l, -1)), ...(standing ? { axis: 'z' } : {}) }];
   }));
 }

@@ -79,6 +79,19 @@
       "scale": {
        "dataType": "Integer",
        "optional": true
+      },
+      "style": {
+       "dataType": "String",
+       "optional": true
+      },
+      "leaveOut": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "String"
+        }
+       },
+       "optional": true
       }
      }
     }
@@ -187,6 +200,25 @@
       },
       "typeBy": {
        "dataType": "String",
+       "optional": true
+      },
+      "variants": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "when": {
+            "dataType": "String"
+           },
+           "typeBy": {
+            "dataType": "String"
+           }
+          }
+         }
+        }
+       },
        "optional": true
       }
      }
@@ -566,6 +598,15 @@
          "glazing": {
           "dataType": "String"
          },
+         "glazings": {
+          "dataType": "Array",
+          "arrayRestrictions": {
+           "value": {
+            "dataType": "String"
+           }
+          },
+          "optional": true
+         },
          "spacer": {
           "dataType": "String"
          },
@@ -662,6 +703,10 @@
                    }
                   }
                  }
+                },
+                "when": {
+                 "dataType": "String",
+                 "optional": true
                 }
                }
               }
@@ -758,6 +803,38 @@
       },
       "length": {
        "dataType": "Real"
+      },
+      "rotation": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "values": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "parameter": {
+            "dataType": "String"
+           },
+           "number": {
+            "dataType": "Real",
+            "optional": true
+           },
+           "text": {
+            "dataType": "String",
+            "optional": true
+           },
+           "boolean": {
+            "dataType": "Boolean",
+            "optional": true
+           }
+          }
+         }
+        }
+       },
+       "optional": true
       },
       "mirror": {
        "dataType": "Boolean",

@@ -6,7 +6,7 @@
 // the scale.
 import { flatten } from './geometry.js';
 import { inside } from './heat.js';
-import { layersAlong, noteText } from './detail.js';
+import { jointsOf, layersAlong, noteText } from './detail.js';
 
 /** Sheet sizes the drawing standard names for details, smallest first; 20 mm at the binding edge and 10 mm elsewhere. */
 const PAPERS = [['A4', 297, 210], ['A4', 210, 297], ['A3', 420, 297], ['A3', 297, 420], ['A2', 594, 420], ['A2', 420, 594], ['A1', 841, 594]].map(([name, width, height]) => ({ name, width, height }));
@@ -19,6 +19,7 @@ const BLOCK_HEIGHT = BLOCK.rows.reduce((a, b) => a + b);
 /** Break lines: a thin freehand line just inside the cut edge, running on past the detail. `wave` is how far it swings. */
 const BREAK = { inset: 2, over: 4, wave: 0.55, step: 1.2 };
 const JOIN = 80;
+const COURSES = { nl: 'lagenmaat', en: 'courses' };
 /** Dimension chains: distance of the layers and of the total from the detail. */
 const CHAIN = { side: [7, 14], across: [8, 15], tick: 1.3, room: 17 };
 /** Level marks: distance from the detail or its dimensions, and room beside the text. */
@@ -69,8 +70,9 @@ const waved = (a, b, s) => { const n = Math.max(2, Math.ceil(Math.abs(b - a) / (
 /**
  * A pile in elevation is drawn as the pile symbol of Open PDF Studio: an outline without hatch, a
  * dashed head in the beam, and a round end with an open arc on the left and a filled lens on the right.
+ * A square pile has the same end in straight lines, as in the Academy lesson on structural drawings.
  */
-const PILE = { bulge: 21.5 / 250, head: 30 / 250 };
+const PILE = { bulge: 21.5 / 250, slant: 0.24, head: 30 / 250 };
 const isPile = (part) => part.component.type.includes('/heipaal/');
 const bow = (from, to, y, depth) => Array.from({ length: 13 }, (_, i) => { const t = i / 12; return [from + (to - from) * t, y - depth * 4 * t * (1 - t)]; });
 function pileEnds(detail, parts) {
@@ -80,6 +82,11 @@ function pileEnds(detail, parts) {
   const out = detail.frame[1] - 2 * s;
   return outlines(parts.filter(isPile)).map(({ part, box: [a, , b, top] }) => {
     const [middle, depth, head] = [(a + b) / 2, PILE.bulge * (b - a), PILE.head * (b - a)];
+    if (!part.component.type.includes('/types/rond-')) {
+      const [high, low] = [base + PILE.slant * (b - a), base];
+      const points = [[a, low], [middle, (low + high) / 2], [b, low]];
+      return { edge: 'bottom', pile: part, base, scale: s, span: [a, b], top, points, lens: [[middle, (low + high) / 2], [b, high], [b, low]], open: true, head: [[a, top], [a, top + head], [b, top + head], [b, top]], beyond: [[a, out], ...points, [b, out]] };
+    }
     const [left, right] = [bow(a, middle, base + depth, depth), bow(middle, b, base + depth, depth)];
     const points = [...left, ...right.slice(1)];
     return { edge: 'bottom', pile: part, base, scale: s, span: [a, b], top, points, lens: [...right, ...bow(b, middle, base + depth, -depth).slice(1, -1)], head: [[a, top], [a, top + head], [b, top + head], [b, top]], beyond: [[a, out], ...points, [b, out]] };
@@ -90,7 +97,9 @@ function pileEnds(detail, parts) {
 export function breakLines(detail, parts, behind = []) {
   const s = detail.scale;
   const piles = pileEnds(detail, parts);
-  const shapes = [...outlines(piles.length ? parts.filter((p) => !isPile(p)) : parts), ...behind.map((b) => ({ open: false, loops: [b.loop] }))];
+  // An empty crawl space has nothing to break off.
+  const cut = parts.filter((p) => !p.component.type.includes('/kruipruimte/') && !(piles.length && isPile(p)));
+  const shapes = [...outlines(cut), ...behind.map((b) => ({ open: false, loops: [b.loop] }))];
   return (detail.breaks ?? []).flatMap((edge) => {
     const { k, side, sign } = EDGES[edge];
     const base = detail.frame[side] + sign * BREAK.inset * s;
@@ -236,6 +245,7 @@ function chainsOf(detail, parts) {
     const k = Math.abs(to[0] - from[0]) > Math.abs(to[1] - from[1]) ? 0 : 1;
     const along = 1 - k;
     const layers = layersAlong(parts, from, to);
+    if (!layers.some((l) => l.part)) continue;
     const ends = (list) => [list[0]?.at, list.at(-1) && list.at(-1).at + list.at(-1).thickness].map((v) => Math.round(v * 10)).join();
     // The build-up has to reach the edge unchanged: there its dimensions stand.
     const edge = Object.keys(EDGES).filter((e) => cut.has(e) && EDGES[e].k === along && !chains.some((c) => c.edge === e)).filter((e) => {
@@ -276,13 +286,16 @@ export function levelsOf(detail, parts, language = 'nl') {
   });
   const height = ({ level, box }) => box[level.edge === 'top' ? 3 : 1];
   const datum = boxes.find((b) => b.level.datum);
+  const zero = detail.datumY ?? (datum ? height(datum) : 0);
   return boxes.map((b) => {
     // `datumAt` is the height of the datum itself, for a floor that is not at zero.
-    const value = Math.round(height(b) - height(datum) + (detail.datumAt ?? 0)) / 1000;
+    const value = Math.round(height(b) - zero + (detail.datumAt ?? 0)) / 1000;
     const name = say(b.level.names, language);
     const text = b === datum && !detail.datumAt ? `${name} = 0` : `${value ? (value < 0 ? '\u2212' : '+') : '\u00b1'}${Math.abs(value).toFixed(3).replace('.', DECIMAL[language])}  ${name}`;
     const { box } = b;
-    return { component: b.level.component, datum: b === datum, y: height(b), value, text, side: b.level.side ?? (box[0] - detail.frame[0] > detail.frame[2] - box[2] ? 'right' : 'left') };
+    // A structural drawing gives its levels in millimetres against peil.
+    const mm = Math.round(value * 1000);
+    return { component: b.level.component, datum: b === datum, y: height(b), value, text: detail.style === 'structural' ? `${mm ? (mm < 0 ? '\u2212' : '+') : ''}${Math.abs(mm)} P` : text, side: b.level.side ?? (box[0] - detail.frame[0] > detail.frame[2] - box[2] ? 'right' : 'left') };
   });
 }
 
@@ -338,6 +351,36 @@ export function paperOf(detail, parts) {
   throw new Error(`${detail.path}: does not fit a sheet at 1:${detail.scale}`);
 }
 
+/**
+ * The courses of the facade brickwork, as a repeating size beside the wall: the longest stretch with
+ * free room beside it, of ten courses at most. Null for a section that is not upright.
+ */
+export function coursesOf(detail, parts) {
+  if (detail.plane === 'horizontal' || detail.style === 'structural') return null;
+  const s = detail.scale;
+  const brick = parts.filter((p) => p.component.group === 'cladding' && jointsOf(p, detail).length);
+  const rest = outlines(parts.filter((p) => p.component.group !== 'connector'));
+  const [x0, y0, x1, y1] = detail.frame;
+  let best = null;
+  for (const part of brick) {
+    const joints = jointsOf(part, detail).map(([a, b, c, d]) => [(b + d) / 2, a, c]).sort((p, q) => p[0] - q[0]);
+    const [, left, right] = joints[0];
+    for (const [side, face] of [[1, right], [-1, left]]) {
+      const [near, far] = [face + side * 1.5 * s, face + side * 13 * s].sort((a, b) => a - b);
+      if (near < x0 || far > x1) continue;
+      const free = (a, b) => !rest.some(({ box }) => box[0] < far && box[2] > near && box[1] < b && box[3] > a);
+      let run = [];
+      for (const [y] of joints) {
+        if (y < y0 + 5 * s || y > y1 - 5 * s) continue;
+        const last = run.at(-1);
+        run = last === undefined || (free(last, y) && y - last < 70) ? [...run, y] : [y];
+        if (run.length > (best?.stops.length ?? 2) && run.length <= 11) best = { at: face + side * 11 * s, stops: [...run] };
+      }
+    }
+  }
+  return best;
+}
+
 /** Dimension chains and level marks, as lines and texts. `shown` leaves out levels of parts that do not show, `sized` the sizes of parts that are only drawn lightly. */
 export function measuresOf(detail, parts, shown = () => true, language = 'nl', sized = shown) {
   const s = detail.scale;
@@ -377,6 +420,18 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl', s
     lines.push({ kind: 'dimension', points: [place(stops[0] - t, at), place(stops.at(-1) + t, at)] });
     for (const u of stops) lines.push({ kind: 'dimension', points: [place(u, at - t), place(u, at + t)] }, { kind: 'dimension', heavy: true, points: [[place(u, at)[0] - 0.8 * t, place(u, at)[1] - 0.8 * t], [place(u, at)[0] + 0.8 * t, place(u, at)[1] + 0.8 * t]] });
     stops.slice(1).forEach((b, j) => texts.push({ kind: 'dimension', text: String(Math.round((b - stops[j]) * 10) / 10).replace('.', DECIMAL[language]), at: upright ? [at - 1.1 * s, (stops[j] + b) / 2] : [(stops[j] + b) / 2, at + 1.1 * s], height, align: 'middle', ...(upright ? { turned: true } : {}) }));
+  }
+  const courses = coursesOf(detail, parts.filter((p) => p.component.group !== 'cladding' || sized(p)));
+  if (courses) {
+    const { at, stops } = courses;
+    const t = CHAIN.tick * s;
+    const n = stops.length - 1;
+    const mm = (v) => String(Math.round(v * 10) / 10).replace('.', DECIMAL[language]);
+    lines.push({ kind: 'dimension', points: [[at, stops[0] - t], [at, stops.at(-1) + t]] });
+    for (const u of stops) lines.push({ kind: 'dimension', points: [[at - t, u], [at + t, u]] }, { kind: 'dimension', heavy: true, points: [[at - 0.8 * t, u - 0.8 * t], [at + 0.8 * t, u + 0.8 * t]] });
+    const sum = `${n} × ${mm((stops[n] - stops[0]) / n)} = ${mm(stops[n] - stops[0])}`;
+    const text = [`${COURSES[language]} ${sum}`, sum, mm((stops[n] - stops[0]) / n)].find((x) => textWidth(x, TEXT.note) <= (stops[n] - stops[0]) / s);
+    if (text) texts.push({ kind: 'dimension', text, at: [at - 1.8 * s, (stops[0] + stops[n]) / 2], height, align: 'middle', turned: true });
   }
   const seen = new Set(parts.filter(shown).map((p) => p.component.id));
   const marks = [];
@@ -492,10 +547,25 @@ export function textWords(language, nameOf = (part) => part.type.name, extraOf =
 /** The name of a type without its thickness, which stands in a column of its own. */
 export const bareName = (name) => name.replace(/,? \d+([.,]\d+)? mm$/, '');
 
+const SIZED = (id) => id.replace(/^[a-z-]+-/, '');
+const LABELS = {
+  nl: { schroef: (id) => `${id.startsWith('beton') ? 'betonschroef' : 'schroef'} ${SIZED(id)}`, hoekanker: (id) => `hoekanker ${id}`, oplegnok: () => 'oplegnok', oplegblok: (id, size) => `oplegblok beton h=${size}`, wandvlak: (id) => (id === 'poriso' ? 'Poriso' : 'kalkzandsteen'), trede: (id, size) => `trede ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('baksteen') ? 'metselwerk' : id.startsWith('poriso') ? 'Poriso' : 'kalkzandsteen'} ${d} mm`), funderingsbalk: (id) => `BB ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'kanaalplaatvloer' : id.startsWith('wand') ? 'betonwand' : id.startsWith('vloer') ? 'betonvloer' : 'betonstrook'} ${d}`, heipaal: (id, d) => `prefab paal ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `latei ${id}`, muurplaat: (id) => `muurplaat ${id}` },
+  en: { schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : 'screw'} ${SIZED(id)}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
+};
+const PLAIN = { staalligger: (id, size) => (id.startsWith('hea') ? 'HEA200' : id.startsWith('flens') ? '' : `${size} mm S235`), 'clt-paneel': (id) => `CLT ${id.split('-')[1]}`, staalprofiel: (id) => id.toUpperCase(), hoeklijn: (id) => `L${id}`, 'houten-deel': (id) => id };
+/** The short label of a part on a structural drawing; empty when it needs none. */
+export function labelOf(part, name, language = 'nl') {
+  const [, folder, id] = part.component.type.match(/\/([^/]+)\/types\/([^/]+)$/);
+  const label = LABELS[language][folder] ?? PLAIN[folder];
+  return label ? label(id, id.split('-').at(-1)) : name.replace(/, (\d)/, ' $1');
+}
+
 /** One list per build-up, with a leader through its layers. */
 function listsOf(detail, parts, shown, words, space, language) {
   const s = detail.scale;
   const lists = [];
+  // A structural drawing has labels beside its parts instead of build-ups.
+  if (detail.style === 'structural') return lists;
   for (const b of detail.buildUps ?? []) {
     const { id, from, to, names } = b;
     const k = Math.abs(to[0] - from[0]) > Math.abs(to[1] - from[1]) ? 0 : 1;
@@ -587,8 +657,9 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
     if (!shown(part) || (!part.behind && listed.has(part.component.type))) continue;
     // On a small scale insulation is only named in the lists of the build-ups.
     if (s >= 10 && part.component.group === 'insulation' && !part.component.mark) continue;
+    if (part.component.group === 'core' || !words.note(part, 1)[0]) continue;
     // Reinforcement goes by what its mark says: a stirrup and its third leg share one note.
-    const key = part.component.group === 'rebar' && part.component.mark ? say(part.component.mark, 'nl') : `${part.component.type}${part.behind ? '#behind' : ''}${part.component.mark ? say(part.component.mark, 'nl') : ''}`;
+    const key = part.component.group === 'rebar' && part.component.mark ? `${say(part.component.mark, 'nl')}${part.component.type.includes('/wapeningsdoorsnede/') ? part.component.position[1] : ''}` : `${part.component.type}${part.behind ? '#behind' : ''}${part.component.mark ? say(part.component.mark, 'nl') : ''}`;
     byType.set(key, [...(byType.get(key) ?? []), part]);
   }
   const wanted = [];
