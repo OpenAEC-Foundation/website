@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OpenAEC Academy — open cursussen voor de bouw</title>
-  <meta name="description" content="Gratis, open cursussen over tekenen, BIM en open-source software in de bouw. Korte lessen met opdrachten, gebaseerd op de OpenAEC Wiki.">
+  <meta name="description" content="Alle kennis van de Nederlandse bouw, gratis en open: cursussen, een leerplan per functie, een wiki, regelgeving, bouwdetails en AI-skills.">
   <link rel="canonical" href="https://open-aec.com/academy/">
   <link rel="alternate" hreflang="nl" href="https://open-aec.com/academy/">
   <link rel="alternate" hreflang="en" href="https://open-aec.com/en/academy/">
@@ -14,14 +14,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenAEC Foundation">
   <meta property="og:title" content="OpenAEC Academy — open cursussen voor de bouw">
-  <meta property="og:description" content="Gratis, open cursussen over tekenen, BIM en open-source software in de bouw. Korte lessen met opdrachten, gebaseerd op de OpenAEC Wiki.">
+  <meta property="og:description" content="Alle kennis van de Nederlandse bouw, gratis en open: cursussen, een leerplan per functie, een wiki, regelgeving, bouwdetails en AI-skills.">
   <meta property="og:url" content="https://open-aec.com/academy/">
   <meta property="og:locale" content="nl_NL">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="OpenAEC Academy — open cursussen voor de bouw">
-  <meta name="twitter:description" content="Gratis, open cursussen over tekenen, BIM en open-source software in de bouw. Korte lessen met opdrachten, gebaseerd op de OpenAEC Wiki.">
+  <meta name="twitter:description" content="Alle kennis van de Nederlandse bouw, gratis en open: cursussen, een leerplan per functie, een wiki, regelgeving, bouwdetails en AI-skills.">
 
   <!-- AI / LLM discoverability -->
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
@@ -30,107 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <style>
-    .ac-wrap { max-width: 1120px; margin: 0 auto; }
-    .ac-wrap p, .ac-wrap li { color: var(--text-on-light); line-height: 1.6; }
-    .ac-wrap h2 { color: var(--deep-forge); font-size: 1.7rem; margin: var(--sp-16) 0 var(--sp-2); scroll-margin-top: 96px; }
-    .ac-intro { max-width: 700px; margin: 0; }
-    .ac-wrap a:not(.ac-tile):not(.btn) { color: #B45309; font-weight: 600; }
-
-    /* Kop */
-    .ac-head.product-head { padding: var(--sp-10) var(--sp-6) var(--sp-24); text-align: left; }
-    .ac-head .product-head-inner { max-width: 1120px; }
-    .ac-head .lead { margin: 0 0 var(--sp-4); max-width: 720px; }
-
-    /* Leerplan: de trap van leerling naar adviseur */
-    .ac-plan { position: relative; display: grid; grid-template-columns: 1fr 1.05fr; gap: var(--sp-10); align-items: end; margin-top: calc(-1 * var(--sp-24) - var(--sp-4)); padding: var(--sp-10) var(--sp-10) 0; background: #fff; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); overflow: hidden; }
-    .ac-plan-text { align-self: center; padding-bottom: var(--sp-10); }
-    .ac-plan h2 { margin: 0 0 var(--sp-3); font-size: 2rem; line-height: 1.2; }
-    .ac-plan p { margin: 0; font-size: 1.05rem; }
-    .ac-plan-go { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-    .ac-plan .ac-plan-go { margin: var(--sp-6) 0; }
-    .ac-btn-light { color: var(--deep-forge); background: #fff; border: 1.5px solid #78716C; }
-    .ac-btn-light:hover { border-color: var(--deep-forge); background: var(--concrete); }
-    .ac-plan-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px var(--sp-6); font-size: 0.95rem; }
-    .ac-plan > svg { display: block; width: 100%; height: auto; }
-    .ac-plan > svg text { font: 500 14px var(--font-body); fill: var(--deep-forge); }
-    .st1 { fill: #FCE8CC; } .st2 { fill: #F9CF97; } .st3 { fill: #F0AE55; } .st4 { fill: #D97706; } .st5 { fill: #36363E; }
-    .gl { stroke: #36363E; stroke-width: 3; }
-
-    /* Tegels */
-    .ac-grid { list-style: none; margin: var(--sp-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
-    .ac-grid.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ac-grid.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .ac-grid > li { display: flex; margin: 0; }
-    .ac-tile { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; text-decoration: none; color: inherit; background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: var(--radius-lg); transition: border-color 0.15s ease; }
-    .ac-tile:hover { border-color: var(--amber); }
-    .ac-tile:focus-visible, .ac-wrap a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
-    .ac-art { position: relative; aspect-ratio: 2.3 / 1; background-color: #FBFAF7; background-image: linear-gradient(rgba(54,54,62,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(54,54,62,0.07) 1px, transparent 1px), linear-gradient(rgba(54,54,62,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(54,54,62,0.035) 1px, transparent 1px); background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px; background-position: -1px -1px; border-bottom: 1px solid rgba(42,42,50,0.08); }
-    .ac-art > svg { position: absolute; inset: var(--sp-3) var(--sp-4); width: calc(100% - 2 * var(--sp-4)); height: calc(100% - 2 * var(--sp-3)); }
-    .ac-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-    .ac-nl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; font-size: 0.92rem; color: #D6D3D1; }
-    .ac-nl strong { display: inline-flex; align-items: center; gap: 8px; color: #FFFFFF; font-weight: 600; }
-    .ac-flag { width: 20px; height: 14px; border-radius: 2px; background: linear-gradient(#AE1C28 0 33.3%, #FFFFFF 33.3% 66.6%, #21468B 66.6% 100%); box-shadow: 0 0 0 1px rgba(255,255,255,0.35); flex: none; }
-    .ac-art .l { fill: none; stroke: var(--deep-forge); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-    .ac-art .t { fill: none; stroke: rgba(54,54,62,0.42); stroke-width: 1; }
-    .ac-art .a { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .ac-art .thin { stroke-width: 1.2; }
-    .ac-art .thick { stroke-width: 2.6; }
-    .ac-art .d { stroke-dasharray: 4 3; }
-    .ac-art .w { fill: #FBFAF7; }
-    .ac-art .h { fill: url(#ac-hatch); stroke: none; }
-    .ac-art .k { fill: var(--deep-forge); stroke: none; }
-    .ac-art .ak { fill: var(--amber); stroke: none; }
-    .ac-art .am { fill: rgba(217,119,6,0.16); stroke: var(--amber); stroke-width: 1.5; stroke-linejoin: round; }
-    .ac-art .n circle { fill: #FFFFFF; stroke: var(--deep-forge); stroke-width: 1.5; }
-    .ac-art text { font-family: var(--font-code); font-size: 9px; letter-spacing: 0.06em; fill: #57534E; }
-    .ac-art text.ta { fill: #B45309; }
-    .is-two .ac-art { aspect-ratio: 3.2 / 1; }
-    .ac-shelf { position: absolute; inset: var(--sp-3) var(--sp-4); display: flex; align-items: flex-end; justify-content: center; gap: 6px; border-bottom: 3px solid var(--deep-forge); }
-    .ac-shelf img { width: 18%; max-width: 56px; aspect-ratio: 2 / 3; height: auto; object-fit: cover; border-radius: 2px; background: var(--concrete); }
-    .ac-body { display: flex; flex-direction: column; flex: 1; padding: var(--sp-5); }
-    .ac-body h3 { font-size: 1.15rem; line-height: 1.3; color: var(--deep-forge); margin: 0 0 var(--sp-2); }
-    .ac-tile:hover h3 { text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 4px; }
-    .ac-body p { flex: 1; margin: 0; font-size: 0.95rem; }
-    .ac-go { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); font-size: 0.9rem; font-weight: 600; color: #B45309; }
-    .ac-go .ico { flex: none; }
-    .ac-soon { margin: var(--sp-5) 0 0; font-size: 0.95rem; }
-
-    .ac-goal { margin: var(--sp-16) 0 0; padding: var(--sp-10); background: var(--deep-forge); border-radius: var(--radius-lg); }
-    .ac-goal h2 { margin: 0 0 var(--sp-3); color: #fff; }
-    .ac-wrap .ac-goal p { margin: 0; max-width: 760px; font-size: 1.15rem; color: #F5F5F4; }
-    .ac-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-8); margin: var(--sp-10) 0 0; }
-    .ac-how strong { display: block; font-family: var(--font-heading); font-size: 1.05rem; color: var(--deep-forge); margin-bottom: 4px; }
-    .ac-how span { color: var(--text-on-light); line-height: 1.55; }
-
-    @media (max-width: 1000px) {
-      .ac-plan { grid-template-columns: minmax(0, 1fr); gap: 0; }
-      .ac-grid, .ac-grid.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 640px) {
-      .ac-head.product-head { padding: var(--sp-8) var(--sp-4) var(--sp-16); }
-      .ac-plan { margin-top: calc(-1 * var(--sp-16)); padding: var(--sp-6) var(--sp-5) 0; }
-      .ac-plan-text { padding-bottom: var(--sp-6); }
-      .ac-plan h2 { font-size: 1.6rem; }
-      .ac-plan > svg text { font-size: 16px; }
-      .ac-grid, .ac-grid.is-two, .ac-grid.is-four, .ac-how { grid-template-columns: minmax(0, 1fr); }
-      .is-two .ac-art { aspect-ratio: 2.3 / 1; }
-      .ac-goal { padding: var(--sp-6) var(--sp-5); }
-    }
-    .ac-wrap a.ac-ai { margin-top: var(--sp-5); font-weight: 400; }
-    .ac-ai { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: center; overflow: hidden; text-decoration: none; color: inherit; background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: var(--radius-lg); }
-    .ac-ai:hover { border-color: var(--amber); }
-    .ac-ai > svg { width: 100%; height: 100%; min-height: 150px; background: #FEF3E2; }
-    .ac-ai .l { fill: none; stroke: var(--deep-forge); stroke-width: 2; }
-    .ac-ai .l.w { fill: #fff; }
-    .ac-ai .t { fill: none; stroke: var(--deep-forge); stroke-width: 1.2; opacity: 0.6; }
-    .ac-ai .am { fill: var(--amber); stroke: var(--deep-forge); stroke-width: 2; }
-    .ac-ai > span { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-6); line-height: 1.6; }
-    .ac-ai > span > span:not(.ac-go) { color: var(--text-on-light); font-weight: 400; }
-    .ac-ai strong { font-family: var(--font-heading); font-size: 1.3rem; line-height: 1.3; color: var(--deep-forge); }
-    @media (max-width: 700px) { .ac-ai { grid-template-columns: minmax(0, 1fr); } }
-    @media (prefers-reduced-motion: reduce) { .ac-tile { transition: none; } }
-  </style>
+  <link rel="stylesheet" href="/academy/voorpagina.css?v=20261223c">
 
 
   <!-- schema:start -->
@@ -234,15 +134,71 @@
 
   <header class="product-head surface-spot ac-head">
     <div class="product-head-inner">
-      <h1>OpenAEC Academy</h1>
-      <p class="lead">Alles om te leren en op te zoeken voor de bouw: opleidingen, cursussen, een wiki en een bibliotheek. Gratis voor iedereen.</p>
-      <p class="ac-nl"><strong><span class="ac-flag" aria-hidden="true"></span>Nederlandse bouwkennis</strong> De lessen gaan uit van de Nederlandse bouwpraktijk, regelgeving en normen.</p>
+      <div>
+        <p class="ac-naam">OpenAEC Academy</p>
+        <h1>Alle kennis van de Nederlandse bouw, gratis en open</h1>
+        <p class="lead">Leer een vak, zoek een regel of detail op, of laat een AI met onze kennis werken. Voor leerlingen, tekenaars, constructeurs, adviseurs en hun bureaus.</p>
+        <p class="ac-doe"><a class="btn btn-primary" href="/academy/functieprofielen/">Kies je functie</a> <a class="btn ac-btn-dark" href="#opzoeken">Zoek iets op</a></p>
+        <p class="ac-nl"><span class="ac-flag" aria-hidden="true"></span><span><strong>Nederlandse bouwkennis.</strong> Alles gaat uit van de Nederlandse praktijk, regels en normen.</span></p>
+      </div>
+      <!-- huis:start --><nav class="ac-huis" aria-label="De Academy als gebouw"><svg viewBox="-92 -208 453 337"><g aria-hidden="true"><path d="M-10.4 38L0 44L0 18L-10.4 12z" fill="#BEB9B0" stroke="#BEB9B0" stroke-width="0.7" stroke-linejoin="round"/><path d="M10.4 38L0 44L0 18L10.4 12z" fill="#9D978D" stroke="#9D978D" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 6L10.4 12L0 18L-10.4 12z" fill="#DAD6CF" stroke="#DAD6CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M31.2 62L41.6 68L41.6 42L31.2 36z" fill="#BEB9B0" stroke="#BEB9B0" stroke-width="0.7" stroke-linejoin="round"/><path d="M52 62L41.6 68L41.6 42L52 36z" fill="#9D978D" stroke="#9D978D" stroke-width="0.7" stroke-linejoin="round"/><path d="M41.6 30L52 36L41.6 42L31.2 36z" fill="#DAD6CF" stroke="#DAD6CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M72.7 86L83.1 92L83.1 66L72.7 60z" fill="#BEB9B0" stroke="#BEB9B0" stroke-width="0.7" stroke-linejoin="round"/><path d="M93.5 86L83.1 92L83.1 66L93.5 60z" fill="#9D978D" stroke="#9D978D" stroke-width="0.7" stroke-linejoin="round"/><path d="M83.1 54L93.5 60L83.1 66L72.7 60z" fill="#DAD6CF" stroke="#DAD6CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-67.5 71L-57.2 77L-57.2 51L-67.5 45z" fill="#BEB9B0" stroke="#BEB9B0" stroke-width="0.7" stroke-linejoin="round"/><path d="M-46.8 71L-57.2 77L-57.2 51L-46.8 45z" fill="#9D978D" stroke="#9D978D" stroke-width="0.7" stroke-linejoin="round"/><path d="M-57.2 39L-46.8 45L-57.2 51L-67.5 45z" fill="#DAD6CF" stroke="#DAD6CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-26 95L-15.6 101L-15.6 75L-26 69z" fill="#BEB9B0" stroke="#BEB9B0" stroke-width="0.7" stroke-linejoin="round"/><path d="M-5.2 95L-15.6 101L-15.6 75L-5.2 69z" fill="#9D978D" stroke="#9D978D" stroke-width="0.7" stroke-linejoin="round"/><path d="M-15.6 63L-5.2 69L-15.6 75L-26 69z" fill="#DAD6CF" stroke="#DAD6CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M15.6 119L26 125L26 99L15.6 93z" fill="#BEB9B0" stroke="#BEB9B0" stroke-width="0.7" stroke-linejoin="round"/><path d="M36.4 119L26 125L26 99L36.4 93z" fill="#9D978D" stroke="#9D978D" stroke-width="0.7" stroke-linejoin="round"/><path d="M26 87L36.4 93L26 99L15.6 93z" fill="#DAD6CF" stroke="#DAD6CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-77.9 45L26 105L26 95L-77.9 35z" fill="#BEB9B0" stroke="#BEB9B0" stroke-width="0.7" stroke-linejoin="round"/><path d="M103.9 60L26 105L26 95L103.9 50z" fill="#9D978D" stroke="#9D978D" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 -10L103.9 50L26 95L-77.9 35z" fill="#DAD6CF" stroke="#DAD6CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-77.9 35L-77.9 5" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M26 95L26 65" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M103.9 50L103.9 20" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M-77.9 5L26 65L26 60L-77.9 0z" fill="#F9D595" stroke="#F9D595" stroke-width="0.7" stroke-linejoin="round"/><path d="M103.9 20L26 65L26 60L103.9 15z" fill="#EDBB6A" stroke="#EDBB6A" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 -45L103.9 15L26 60L-77.9 0z" fill="#FEEBC8" stroke="#FEEBC8" stroke-width="0.7" stroke-linejoin="round"/><path d="M-5.2 -42L98.7 18L98.7 -16L-5.2 -76z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M103.9 15L98.7 18L98.7 -16L103.9 -19z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 -79L103.9 -19L98.7 -16L-5.2 -76z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-77.9 0L-72.7 3L-72.7 -31L-77.9 -34z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 -39L-72.7 3L-72.7 -31L0 -73z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-5.2 -76L0 -73L-72.7 -31L-77.9 -34z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M8.7 6L13 8.5L13 -25.5L8.7 -28z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M47.6 -11.5L13 8.5L13 -25.5L47.6 -45.5z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M43.3 -48L47.6 -45.5L13 -25.5L8.7 -28z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M20.8 57L26 60L26 26L20.8 23z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M98.7 18L26 60L26 26L98.7 -16z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M93.5 -19L98.7 -16L26 26L20.8 23z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-72.7 3L20.8 57L20.8 23L-72.7 -31z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M26 54L20.8 57L20.8 23L26 20z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-67.5 -34L26 20L20.8 23L-72.7 -31z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-64.1 8L-50.2 16L-50.2 -11L-64.1 -19z" fill="#484852" stroke="#484852" stroke-width="0.7" stroke-linejoin="round"/><path d="M-38.1 14L-17.3 26L-17.3 9L-38.1 -3z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M-6.9 32L13.9 44L13.9 27L-6.9 15z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M84.9 17L67.5 27L67.5 10L84.9 0z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M58.9 32L41.6 42L41.6 25L58.9 15z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M-77.9 -34L-77.9 -64" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M26 26L26 -4" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M103.9 -19L103.9 -49" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M-77.9 -64L26 -4L26 -10L-77.9 -70z" fill="#484852" stroke="#484852" stroke-width="0.7" stroke-linejoin="round"/><path d="M103.9 -49L26 -4L26 -10L103.9 -55z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 -115L103.9 -55L26 -10L-77.9 -70z" fill="#62626E" stroke="#62626E" stroke-width="0.7" stroke-linejoin="round"/><path d="M-5.2 -112L98.7 -52L98.7 -82L-5.2 -142z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M103.9 -55L98.7 -52L98.7 -82L103.9 -85z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 -145L103.9 -85L98.7 -82L-5.2 -142z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-77.9 -70L-72.7 -67L-72.7 -97L-77.9 -100z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 -109L-72.7 -67L-72.7 -97L0 -139z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-5.2 -142L0 -139L-72.7 -97L-77.9 -100z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-12.1 -38L-7.8 -35.5L-7.8 -65.5L-12.1 -68z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M59.8 -74.5L-7.8 -35.5L-7.8 -65.5L59.8 -104.5z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M55.4 -107L59.8 -104.5L-7.8 -65.5L-12.1 -68z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M20.8 -13L26 -10L26 -40L20.8 -43z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M98.7 -52L26 -10L26 -40L98.7 -82z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M93.5 -85L98.7 -82L26 -40L20.8 -43z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-72.7 -67L20.8 -13L20.8 -43L-72.7 -97z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M26 -16L20.8 -13L20.8 -43L26 -46z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-67.5 -100L26 -46L20.8 -43L-72.7 -97z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-64.1 -70L-43.3 -58L-43.3 -73L-64.1 -85z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M-36.4 -54L-15.6 -42L-15.6 -57L-36.4 -69z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M-6.9 -37L13.9 -25L13.9 -40L-6.9 -52z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M84.9 -52L67.5 -42L67.5 -57L84.9 -67z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M58.9 -37L41.6 -27L41.6 -42L58.9 -52z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M-77.9 -100L-77.9 -126" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M26 -40L26 -66" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M103.9 -85L103.9 -111" fill="none" stroke="#A8A29E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M0 -177L114.3 -111L70.1 -137.5L-44.2 -203.5z" fill="#F8B545" stroke="#F8B545" stroke-width="0.7" stroke-linejoin="round"/><path d="M-88.3 -126L26 -60L70.1 -137.5L-44.2 -203.5z" fill="#E58E12" stroke="#E58E12" stroke-width="0.7" stroke-linejoin="round"/><path d="M114.3 -111L26 -60L70.1 -137.5z" fill="#EDBB6A" stroke="#EDBB6A" stroke-width="0.7" stroke-linejoin="round"/><path d="M114.3 -111L26 -60L70.1 -137.5z" fill="#EDBB6A" stroke="#EDBB6A" stroke-width="0.7" stroke-linejoin="round"/><path d="M77.9 -102L62.4 -93L62.4 -109L77.9 -118z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M-77.3 -145.4L37 -79.4" fill="none" stroke="#C97A0C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-66.2 -164.8L48.1 -98.8" fill="none" stroke="#C97A0C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-55.2 -184.1L59.1 -118.1" fill="none" stroke="#C97A0C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g><a href="#opleidingen"><rect class="raak" x="132" y="-136" width="226" height="54" rx="6"/><path d="M74.1 -109.5H136.3" stroke="#F59E0B" stroke-width="2" fill="none"/><circle cx="72.1" cy="-109.5" r="4" fill="#F59E0B"/><text x="144" y="-111.5">Opleidingen</text><text x="144" y="-92.5">Met een certificaat</text></a><a href="#leerplan"><rect class="raak" x="132" y="-75" width="226" height="54" rx="6"/><path d="M69 -48.5H136.3" stroke="#F59E0B" stroke-width="2" fill="none"/><circle cx="67" cy="-48.5" r="4" fill="#F59E0B"/><text x="144" y="-50.5">Jouw functie</text><text x="144" y="-31.5">Leerplan en groeiplan</text></a><a href="#cursussen"><rect class="raak" x="132" y="-6" width="226" height="54" rx="6"/><path d="M69 20.5H136.3" stroke="#F59E0B" stroke-width="2" fill="none"/><circle cx="67" cy="20.5" r="4" fill="#F59E0B"/><text x="144" y="18.5">Cursussen</text><text x="144" y="37.5">Kort, met een opdracht</text></a><a href="#basis"><rect class="raak" x="132" y="57" width="226" height="54" rx="6"/><path d="M69 82.5H136.3" stroke="#F59E0B" stroke-width="2" fill="none"/><circle cx="67" cy="82.5" r="4" fill="#F59E0B"/><text x="144" y="80.5">Bouwkundige basis</text><text x="144" y="99.5">Voor iedereen, acht onderdelen</text></a></svg></nav><!-- huis:end -->
     </div>
   </header>
 
   <section class="section"><div class="container">
     <div class="ac-wrap">
-      <svg class="ac-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="ac-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#36363E" stroke-opacity=".55" stroke-width="1"/></pattern></defs></svg>
+      <div class="ac-kies">
+        <section aria-labelledby="leren"><img src="/shared/assets/academy/leren.svg?v=20261223a" alt="" width="200" height="150" decoding="async"><h2 id="leren">Leren</h2><p>Word beter in je vak, van eerste tekening tot advies.</p>
+          <ul><li><a href="/academy/leerplan/groeiplan/">Maak je groeiplan<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li><li><a href="#basis">Begin bij de basis<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li><li><a href="#cursussen">Volg een cursus<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li></ul></section>
+        <section aria-labelledby="opzoeken-kort"><img src="/shared/assets/academy/bibliotheek.svg?v=20261223a" alt="" width="200" height="150" decoding="async"><h2 id="opzoeken-kort">Opzoeken</h2><p>Vind snel het antwoord tijdens het werk.</p>
+          <ul><li><a href="/wiki/">Zoek in de wiki<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li><li><a href="/wiki/regelgeving/">Lees het Bbl<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li><li><a href="/academy/details/">Bekijk bouwdetails<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li></ul></section>
+        <section aria-labelledby="ai-skills"><img src="/shared/assets/academy/ai.svg?v=20261223a" alt="" width="200" height="150" decoding="async"><h2 id="ai-skills">Werken met AI</h2><p>Geef elke AI onze bouwkennis, ook op je eigen computer.</p>
+          <ul><li><a href="/academy/ai-skills/#skills">Kies een AI-skill<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li><li><a href="/academy/ai-skills/#zelf">Werk zonder big tech<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li><li><a href="/academy/ai-skills/#test">Zie wat een skill doet<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a></li></ul></section>
+      </div>
+
+      <h2 id="basis">Begin met de bouwkundige basis</h2>
+      <p class="ac-intro">Acht onderdelen die iedereen nodig heeft, welke route je daarna ook kiest. <a href="/academy/leerplan/basis/">Bekijk de hele basis</a></p>
+      <!-- basis:start --><ul class="bb-grid">
+        <li><a href="/academy/leerplan/basis/#tekeningen-lezen"><img src="/shared/assets/academy/tekening.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"><strong>Tekeningen lezen</strong><span>Plattegrond, doorsnede, gevel en detail</span></a></li>
+        <li><a href="/academy/leerplan/basis/#detail-tekenen"><img src="/shared/assets/academy/detail.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"><strong>Een detail tekenen</strong><span>Lagen, maten en benamingen</span></a></li>
+        <li><a href="/academy/leerplan/basis/#bouwmethoden"><img src="/shared/assets/academy/bouwmethoden.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"><strong>Bouwmethoden en gebouwtypen</strong><span>Hout, beton, staal en steen; woning tot hal</span></a></li>
+        <li><a href="/academy/leerplan/basis/#materialen"><img src="/shared/assets/academy/materialen.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"><strong>Materialen en maten</strong><span>Gewicht, sterkte en handelsmaten</span></a></li>
+        <li><a href="/academy/leerplan/basis/#constructief-gevoel"><img src="/shared/assets/academy/kracht.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"><strong>Constructief gevoel</strong><span>Van dak naar grond, en hoe hoog een balk is</span></a></li>
+        <li><a href="/academy/leerplan/basis/#regels"><img src="/shared/assets/academy/regels.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"><strong>Regels voor bouwen</strong><span>Bbl, gebruiksfunctie en Rc-waarde</span></a></li>
+        <li><a href="/academy/leerplan/basis/#bouwproces"><img src="/shared/assets/academy/proces.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"><strong>Bouwproces en BIM</strong><span>Van schets tot oplevering, met een model</span></a></li>
+        <li><a href="/academy/leerplan/basis/#communiceren"><img src="/shared/assets/academy/overleg.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"><strong>Communiceren en zelfstandig werken</strong><span>Mailen, verslag maken en hulp vragen</span></a></li>
+      </ul><!-- basis:end -->
+
+      <h2 id="cursussen">Cursussen</h2>
+      <p class="ac-intro">Korte lessen met een opdracht. Je leert iets en gebruikt het meteen op een tekening of berekening.</p>
+      <ul class="ac-grid">
+        <li><a class="ac-tile" href="/academy/bouwtekeningen/">
+          <div class="ac-art"><img src="/shared/assets/academy/bouwtekening.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
+          <div class="ac-body"><h3>Bouwtekeningen lezen en maken</h3><p>Van schalen en arceringen tot wat er op een bestek- of werktekening hoort.</p><span class="ac-go">6 lessen, beginner<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="/academy/constructietekeningen/">
+          <div class="ac-art"><img src="/shared/assets/academy/constructietekening.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
+          <div class="ac-body"><h3>Constructietekeningen lezen en maken</h3><p>Palenplan, fundering, wapening en details, met een echte voorbeeldtekening.</p><span class="ac-go">2 lessen + eindopdracht, gevorderd<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="/academy/rekenrapport/">
+          <div class="ac-art"><img src="/shared/assets/academy/rekenrapport.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
+          <div class="ac-body"><h3>Een constructief rekenrapport maken</h3><p>Van uitgangspunten tot berekening: een rapport dat de toetser meteen kan volgen.</p><span class="ac-go">7 lessen + eindopdracht<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="/academy/bouwbesluit-voor-beginners/">
+          <div class="ac-art"><img src="/shared/assets/academy/bouwbesluit.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
+          <div class="ac-body"><h3>Bouwbesluit voor beginners</h3><p>Hoe het Bbl in elkaar zit en hoe je zelf de eis voor jouw plan vindt.</p><span class="ac-go">6 korte lessen, 1 uur<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="/academy/functieprofielen/domeinen/brand/">
+          <div class="ac-art"><img src="/shared/assets/academy/brand.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
+          <div class="ac-body"><h3>Brandveiligheid</h3><p>Compartimenten, vluchtroutes en doorvoeren, elk met een voorbeeld en een opdracht.</p><span class="ac-go">6 korte cursussen<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+        <li><a class="ac-tile" href="/academy/open-fem-studio/">
+          <div class="ac-art"><img src="/shared/assets/academy/staalhal.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
+          <div class="ac-body"><h3>Staalhal in Open FEM Studio</h3><p>Teken een hal als 3D-rekenmodel en voer belastingen en combinaties in.</p><span class="ac-go">2 uur, gevorderd<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
+        </a></li>
+      </ul>
+      <p class="ac-soon"><strong>In voorbereiding:</strong> Aan de slag met Open CAD Studio, Van tekening naar BIM met IFC en IFCX en Open source in je bureau.</p>
+
       <section class="ac-plan" aria-labelledby="leerplan">
         <div class="ac-plan-text">
           <h2 id="leerplan">Van leerling naar adviseur</h2>
@@ -255,132 +211,18 @@
             <li><a href="/academy/leerplan/je-bureau/">Voor je bureau</a></li>
           </ul>
         </div>
-        <svg viewBox="0 0 520 290" role="img" aria-label="Een trap van leerling naar adviseur"><rect class="st1" x="20" y="218" width="96" height="52"/><text x="68" y="208" text-anchor="middle">Leerling</text><rect class="st2" x="116" y="178" width="96" height="92"/><text x="164" y="168" text-anchor="middle">Junior</text><rect class="st3" x="212" y="138" width="96" height="132"/><text x="260" y="128" text-anchor="middle">Tekenaar</text><rect class="st4" x="308" y="98" width="96" height="172"/><text x="356" y="88" text-anchor="middle">Projectleider</text><rect class="st5" x="404" y="58" width="96" height="212"/><text x="452" y="48" text-anchor="middle">Adviseur</text><path class="gl" d="M10 270h500"/></svg>
+        <!-- trap:start --><svg class="ac-trap" viewBox="-489 -158 573 488" role="img" aria-label="Een trap van leerling naar adviseur"><path d="M-97 56L-17.3 102L-17.3 -52L-97 -98z" fill="#484852" stroke="#484852" stroke-width="0.7" stroke-linejoin="round"/><path d="M79.7 46L-17.3 102L-17.3 -52L79.7 -108z" fill="#33333B" stroke="#33333B" stroke-width="0.7" stroke-linejoin="round"/><path d="M0 -154L79.7 -108L-17.3 -52L-97 -98z" fill="#62626E" stroke="#62626E" stroke-width="0.7" stroke-linejoin="round"/><path d="M-194 112L-114.3 158L-114.3 34L-194 -12z" fill="#E58E12" stroke="#E58E12" stroke-width="0.7" stroke-linejoin="round"/><path d="M-17.3 102L-114.3 158L-114.3 34L-17.3 -22z" fill="#BF6A05" stroke="#BF6A05" stroke-width="0.7" stroke-linejoin="round"/><path d="M-97 -68L-17.3 -22L-114.3 34L-194 -12z" fill="#F8B545" stroke="#F8B545" stroke-width="0.7" stroke-linejoin="round"/><path d="M-291 168L-211.3 214L-211.3 120L-291 74z" fill="#F3B24C" stroke="#F3B24C" stroke-width="0.7" stroke-linejoin="round"/><path d="M-114.3 158L-211.3 214L-211.3 120L-114.3 64z" fill="#D9922B" stroke="#D9922B" stroke-width="0.7" stroke-linejoin="round"/><path d="M-194 18L-114.3 64L-211.3 120L-291 74z" fill="#FBCB74" stroke="#FBCB74" stroke-width="0.7" stroke-linejoin="round"/><path d="M-388 224L-308.3 270L-308.3 206L-388 160z" fill="#F9D595" stroke="#F9D595" stroke-width="0.7" stroke-linejoin="round"/><path d="M-211.3 214L-308.3 270L-308.3 206L-211.3 150z" fill="#EDBB6A" stroke="#EDBB6A" stroke-width="0.7" stroke-linejoin="round"/><path d="M-291 104L-211.3 150L-308.3 206L-388 160z" fill="#FEEBC8" stroke="#FEEBC8" stroke-width="0.7" stroke-linejoin="round"/><path d="M-485 280L-405.3 326L-405.3 292L-485 246z" fill="#F1EEE8" stroke="#F1EEE8" stroke-width="0.7" stroke-linejoin="round"/><path d="M-308.3 270L-405.3 326L-405.3 292L-308.3 236z" fill="#DDD8CF" stroke="#DDD8CF" stroke-width="0.7" stroke-linejoin="round"/><path d="M-388 190L-308.3 236L-405.3 292L-485 246z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/><text transform="matrix(.866 -.5 0 1 -397.5 310.5)" fill="#292930">Leerling</text><text transform="matrix(.866 -.5 0 1 -300.5 224.5)" fill="#292930">Junior</text><text transform="matrix(.866 -.5 0 1 -203.5 138.5)" fill="#292930">Tekenaar</text><text transform="matrix(.866 -.5 0 1 -106.5 52.5)" fill="#292930">Projectleider</text><text transform="matrix(.866 -.5 0 1 -9.5 -33.5)" fill="#fff">Adviseur</text></svg><!-- trap:end -->
       </section>
-
-      <h2 id="basis">Begin met de bouwkundige basis</h2>
-      <p class="ac-intro">Acht onderdelen die iedereen nodig heeft, welke route je daarna ook kiest. <a href="/academy/leerplan/basis/">Bekijk de hele basis</a></p>
-      <!-- basis:start --><ul class="bb-grid">
-        <li><a href="/academy/leerplan/basis/#tekeningen-lezen"><svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><path class="l" d="M30 22h82v68H30zM72 22v26M72 66v24M30 58h26"/><path class="a" d="M72 48a18 18 0 0 1 18 18H72"/><path class="t" d="M30 104h82M30 99v10M112 99v10"/><path class="f" d="M134 48l28-26 28 26z"/><path class="l" d="M134 48l28-26 28 26M140 46v44h44V46M128 90h68M140 68h44"/></svg><strong>Tekeningen lezen</strong><span>Plattegrond, doorsnede, gevel en detail</span></a></li>
-        <li><a href="/academy/leerplan/basis/#detail-tekenen"><svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><path class="f" d="M88 18h26v88H88z"/><path class="l" d="M60 18h16v88H60zM88 18h26v88H88zM114 18h18v88h-18z"/><path class="t" d="M60 30h16M60 42h16M60 54h16M60 66h16M60 78h16M60 90h16M88 32l26-10M88 48l26-10M88 64l26-10M88 80l26-10M88 96l26-10"/><path class="a" d="M68 34h84M101 58h51M123 82h29"/><path class="t" d="M158 34h36M158 58h28M158 82h32"/></svg><strong>Een detail tekenen</strong><span>Lagen, maten en benamingen</span></a></li>
-        <li><a href="/academy/leerplan/basis/#bouwmethoden"><svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><path class="l" d="M22 90V46h48v44M34 46v44M46 46v44M58 46v44"/><path class="l" d="M88 90V28h44v62M88 48h44M88 69h44"/><path class="f" d="M96 34h10v9H96zM114 34h10v9h-10z"/><path class="a" d="M150 90V48l24-14 24 14v42M150 48h48"/><path class="t" d="M14 90h192"/><path class="t" d="M150 90l48-42M198 90l-48-42"/></svg><strong>Bouwmethoden en gebouwtypen</strong><span>Hout, beton, staal en steen; woning tot hal</span></a></li>
-        <li><a href="/academy/leerplan/basis/#materialen"><svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><path class="f" d="M26 40h46v46H26z"/><path class="l" d="M26 40h46v46H26z"/><path class="k" d="M36 50a3 3 0 1 0 .1 0zM62 50a3 3 0 1 0 .1 0zM36 76a3 3 0 1 0 .1 0zM62 76a3 3 0 1 0 .1 0z"/><path class="l" d="M92 40h40v7h-16v32h16v7H92v-7h16V47H92z"/><path class="l" d="M154 30h34v56h-34z"/><path class="a" d="M160 86c0-22 22-22 22 0M154 70c4-26 30-26 34 0M154 50c8-16 26-16 34 0"/></svg><strong>Materialen en maten</strong><span>Gewicht, sterkte en handelsmaten</span></a></li>
-        <li><a href="/academy/leerplan/basis/#constructief-gevoel"><svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><path class="l" d="M40 50h140v14H40zM48 64v34M172 64v34"/><path class="f" d="M40 50h140v14H40z"/><path class="a" d="M50 18v24m-5-6l5 6 5-6M80 18v24m-5-6l5 6 5-6M110 18v24m-5-6l5 6 5-6M140 18v24m-5-6l5 6 5-6M170 18v24m-5-6l5 6 5-6M50 18h120"/><path class="t" d="M50 70q60 26 120 0"/><path class="l" d="M36 98h24M160 98h24"/></svg><strong>Constructief gevoel</strong><span>Van dak naar grond, en hoe hoog een balk is</span></a></li>
-        <li><a href="/academy/leerplan/basis/#regels"><svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><path class="l" d="M56 14h70l20 20v74H56zM126 14v20h20"/><path class="t" d="M70 34h40M70 46h60M70 58h60M70 94h44"/><path class="f" d="M66 66h70v18H66z"/><path class="a" d="M66 66h70v18H66z"/><path class="l" d="M164 74l7 7 14-16"/></svg><strong>Regels voor bouwen</strong><span>Bbl, gebruiksfunctie en Rc-waarde</span></a></li>
-        <li><a href="/academy/leerplan/basis/#bouwproces"><svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><path class="t" d="M24 92h172"/><path class="l" d="M30 86a6 6 0 1 0 .1 0zM74 86a6 6 0 1 0 .1 0zM118 86a6 6 0 1 0 .1 0z"/><path class="ak" d="M162 86a6 6 0 1 0 .1 0z"/><path class="t" d="M22 58l16-16 12 14"/><path class="l" d="M62 64V44h24v20z"/><path class="l" d="M106 64V40l14-10 14 10v24zM106 40h28"/><path class="f" d="M150 34l18-10 18 10-18 10z"/><path class="a" d="M150 34l18-10 18 10v22l-18 10-18-10zM150 34l18 10 18-10M168 44v22"/></svg><strong>Bouwproces en BIM</strong><span>Van schets tot oplevering, met een model</span></a></li>
-        <li><a href="/academy/leerplan/basis/#communiceren"><svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><path class="l" d="M30 26h84v48H62l-14 14V74H30z"/><path class="t" d="M42 42h58M42 56h40"/><path class="f" d="M126 48h66v40h-12v14l-14-14h-40z"/><path class="a" d="M126 48h66v40h-12v14l-14-14h-40zM146 68l9 9 17-18"/></svg><strong>Communiceren en zelfstandig werken</strong><span>Mailen, verslag maken en hulp vragen</span></a></li>
-      </ul><!-- basis:end -->
-
-      <h2 id="cursussen">Cursussen</h2>
-      <p class="ac-intro">Korte lessen met een opdracht. Je leert iets en gebruikt het meteen op een tekening of berekening.</p>
-      <ul class="ac-grid">
-        <li><a class="ac-tile" href="/academy/bouwtekeningen/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <g class="t d"><path d="M74 26v112M246 26v112"/></g>
-    <path class="h" fill-rule="evenodd" d="M70 34h180v100H70z M78 42h164v84H78z"/>
-    <path class="l" fill-rule="evenodd" d="M70 34h180v100H70z M78 42h164v84H78z"/>
-    <rect class="h" x="156" y="42" width="6" height="44"/><rect class="l" x="156" y="42" width="6" height="44"/>
-    <rect class="w" x="96" y="126" width="44" height="8"/><path class="t" d="M96 129h44M96 131h44"/><path class="l" d="M96 126v8M140 126v8"/>
-    <rect class="w" x="242" y="58" width="8" height="40"/><path class="t" d="M245 58v40M247 58v40"/><path class="l" d="M242 58h8M242 98h8"/>
-    <path class="a" d="M162 86h36"/><path class="a d thin" d="M198 86A36 36 0 0 1 162 122"/>
-    <g class="a"><path d="M70 20h180M70 15v10M250 15v10M66 24l8-8M246 24l8-8"/></g>
-    <text class="ta" x="160" y="14" text-anchor="middle">5400</text>
-    <circle class="l w" cx="74" cy="148" r="8"/><text x="74" y="151" text-anchor="middle">A</text>
-    <circle class="l w" cx="246" cy="148" r="8"/><text x="246" y="151" text-anchor="middle">B</text>
-    <text x="300" y="151" text-anchor="end">1:100</text></svg></div>
-          <div class="ac-body"><h3>Bouwtekeningen lezen en maken</h3><p>Van schalen en arceringen tot wat er op een bestek- of werktekening hoort.</p><span class="ac-go">6 lessen, beginner<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
-        </a></li>
-        <li><a class="ac-tile" href="/academy/constructietekeningen/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <g class="t d"><path d="M40 26v100M100 26v100M160 26v100M26 40h150M26 110h150"/></g>
-    <g class="l"><path d="M34 34h132v12H34z M34 104h132v12H34z M34 46h12v58H34z M94 46h12v58H94z M154 46h12v58h-12z"/></g>
-    <g class="a"><circle cx="40" cy="40" r="6"/><circle cx="100" cy="40" r="6"/><circle cx="160" cy="40" r="6"/><circle cx="40" cy="110" r="6"/><circle cx="100" cy="110" r="6"/><circle cx="160" cy="110" r="6"/><circle cx="70" cy="40" r="6"/><circle cx="130" cy="40" r="6"/><circle cx="70" cy="110" r="6"/><circle cx="130" cy="110" r="6"/></g>
-    <g class="a thin"><path d="M36 36l8 8M44 36l-8 8M96 36l8 8M104 36l-8 8M156 36l8 8M164 36l-8 8M36 106l8 8M44 106l-8 8M96 106l8 8M104 106l-8 8M156 106l8 8M164 106l-8 8"/></g>
-    <circle class="l w" cx="40" cy="16" r="8"/><text x="40" y="19" text-anchor="middle">A</text>
-    <circle class="l w" cx="100" cy="16" r="8"/><text x="100" y="19" text-anchor="middle">B</text>
-    <circle class="l w" cx="160" cy="16" r="8"/><text x="160" y="19" text-anchor="middle">C</text>
-    <circle class="l w" cx="40" cy="140" r="8"/><text x="40" y="143" text-anchor="middle">1</text>
-    <rect class="l w" x="214" y="28" width="72" height="98"/>
-    <rect class="a" x="222" y="36" width="56" height="82" rx="5"/>
-    <g class="k"><circle cx="230" cy="44" r="4"/><circle cx="270" cy="44" r="4"/><circle cx="230" cy="110" r="4"/><circle cx="250" cy="110" r="4"/><circle cx="270" cy="110" r="4"/></g>
-    <text x="250" y="146" text-anchor="middle">A-A</text></svg></div>
-          <div class="ac-body"><h3>Constructietekeningen lezen en maken</h3><p>Palenplan, fundering, wapening en details, met een echte voorbeeldtekening.</p><span class="ac-go">2 lessen + eindopdracht, gevorderd<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
-        </a></li>
-        <li><a class="ac-tile" href="/academy/rekenrapport/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <rect class="t w" x="60" y="10" width="112" height="140"/>
-    <rect class="l w" x="48" y="18" width="112" height="136"/>
-    <rect class="k" x="60" y="30" width="62" height="6"/>
-    <path class="t" d="M60 46h72M60 58h88M60 66h80M60 74h88"/>
-    <g class="a thin"><path d="M66 88h56M66 88v11M80 88v11M94 88v11M108 88v11M122 88v11M63 96l3 3 3-3M77 96l3 3 3-3M91 96l3 3 3-3M105 96l3 3 3-3M119 96l3 3 3-3"/></g>
-    <text class="ta" x="127" y="92">q</text>
-    <path class="l" d="M66 104h56M66 104l-5 8h10zM122 104l-5 8h10z"/>
-    <rect class="l" x="104" y="126" width="48" height="22"/><path class="t" d="M104 133h48M128 133v15"/><rect class="k" x="108" y="128" width="20" height="3"/>
-    <circle class="a" cx="236" cy="70" r="36"/><circle class="t" cx="236" cy="70" r="29"/>
-    <path class="a thick" d="M220 70l11 11 20-22"/>
-    <text class="ta" x="236" y="128" text-anchor="middle">UC ≤ 1,0</text></svg></div>
-          <div class="ac-body"><h3>Een constructief rekenrapport maken</h3><p>Van uitgangspunten tot berekening: een rapport dat de toetser meteen kan volgen.</p><span class="ac-go">7 lessen + eindopdracht<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
-        </a></li>
-        <li><a class="ac-tile" href="/academy/bouwbesluit-voor-beginners/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <path class="l w" d="M150 34c-26-14-62-14-88-4v104c26-10 62-10 88 4 26-14 62-14 88-4V30c-26-10-62-10-88 4z"/>
-    <path class="l" d="M150 34v104"/>
-    <text class="ta" x="76" y="52">§ 4.2</text>
-    <path class="t" d="M76 62c20-5 42-5 60 1M76 74c20-5 42-5 60 1M76 86c20-5 42-5 60 1M76 98c20-5 42-5 60 1M76 110c20-5 42-5 60 1"/>
-    <g class="t"><path d="M166 56h58v52h-58zM166 69h58M166 82h58M166 95h58M186 56v52M205 56v52"/></g>
-    <circle class="a" cx="222" cy="86" r="28"/><path class="a thick" d="M242 106l24 26"/>
-    <path class="a" d="M208 88v-10l14-11 14 11v20h-28z"/></svg></div>
-          <div class="ac-body"><h3>Bouwbesluit voor beginners</h3><p>Hoe het Bbl in elkaar zit en hoe je zelf de eis voor jouw plan vindt.</p><span class="ac-go">6 korte lessen, 1 uur<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
-        </a></li>
-        <li><a class="ac-tile" href="/academy/functieprofielen/domeinen/brand/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path class="am" d="M168 28h92v104h-92z"/><path class="l" d="M60 28h200v104H60z"/><path class="l thick" d="M168 28v34M168 90v42"/><path class="a" d="M168 90l26-10"/><path class="l" d="M60 80h50M130 80h38M60 96v20"/><path class="a d" d="M232 108h-44M156 76h-28v32H76"/><path class="a" d="M84 101l-8 7 8 7"/><path class="a" d="M226 74c-9-6-9-15-1-24 1 6 4 7 6 3 7 8 7 17-1 21z"/></svg></div>
-          <div class="ac-body"><h3>Brandveiligheid</h3><p>Compartimenten, vluchtroutes en doorvoeren, elk met een voorbeeld en een opdracht.</p><span class="ac-go">6 korte cursussen<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
-        </a></li>
-        <li><a class="ac-tile" href="/academy/open-fem-studio/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <g class="t"><path d="M130 100V50L190 26l60 24v50M90 120V70l60-24 60 24v50"/></g>
-    <g class="t d"><path d="M50 140l80-40M170 140l80-40"/></g>
-    <g class="t"><path d="M170 140l40-70M170 90l40 30"/></g>
-    <g class="l"><path d="M50 90l80-40M170 90l80-40M110 66l80-40"/><path class="thick" d="M50 140V90l60-24 60 24v50"/></g>
-    <path class="am" d="M50 140V90H30z"/><path class="am" d="M170 140V90h20z"/>
-    <path class="am" d="M50 90l-7-19 67-5z"/><path class="am" d="M170 90l7-19-67-5z"/>
-    <path class="l" d="M50 140l-6 9h12zM170 140l-6 9h12z"/>
-    <g class="n"><circle cx="50" cy="90" r="3"/><circle cx="170" cy="90" r="3"/><circle cx="110" cy="66" r="3"/><circle cx="50" cy="140" r="3"/><circle cx="170" cy="140" r="3"/></g>
-    <g class="a"><path d="M6 104h18m-4-4l4 4-4 4M6 118h18m-4-4l4 4-4 4M6 132h18m-4-4l4 4-4 4"/></g>
-    <text class="ta" x="26" y="84">M</text>
-    <text x="300" y="150" text-anchor="end">3D</text></svg></div>
-          <div class="ac-body"><h3>Staalhal in Open FEM Studio</h3><p>Teken een hal als 3D-rekenmodel en voer belastingen en combinaties in.</p><span class="ac-go">2 uur, gevorderd<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
-        </a></li>
-      </ul>
-      <p class="ac-soon"><strong>In voorbereiding:</strong> Aan de slag met Open CAD Studio, Van tekening naar BIM met IFC en IFCX en Open source in je bureau.</p>
 
       <h2 id="opleidingen">Opleidingen</h2>
       <p class="ac-intro">Een route van meer onderdelen, met een certificaat aan het eind.</p>
       <ul class="ac-grid is-two">
         <li><a class="ac-tile" href="/academy/consultant/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <circle class="l w" cx="82" cy="54" r="17"/>
-    <path class="l" d="M48 128c0-28 15-44 34-44s34 16 34 44"/>
-    <g><circle class="ak" cx="61" cy="144" r="5"/><circle class="ak" cx="75" cy="144" r="5"/><circle class="ak" cx="89" cy="144" r="5"/><circle class="a" cx="103" cy="144" r="5"/></g>
-    <path class="a d" d="M124 80h14m-4-4l4 4-4 4"/>
-    <rect class="l w" x="146" y="28" width="140" height="98" rx="2"/>
-    <rect class="t" x="152" y="34" width="128" height="86"/>
-    <rect class="k" x="176" y="46" width="80" height="5"/>
-    <path class="t" d="M172 62h88M180 72h72M166 104h44"/>
-    <path class="a" d="M248 112l-4 16 6-4 4 6 2-16"/>
-    <circle class="am" cx="254" cy="102" r="12"/>
-    <path class="l" d="M249 102l4 4 7-8"/></svg></div>
+          <div class="ac-art"><img src="/shared/assets/academy/consultant.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
           <div class="ac-body"><h3>Opleiding OpenAEC Consultant</h3><p>Bouw, IT, Claude, GitHub, ERPNext en de SuperCloud. Elke dag een les en een examen, per week een badge.</p><span class="ac-go">4 weken, 2 certificaten<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
         <li><a class="ac-tile" href="/academy/implementatie-supercloud/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <g transform="translate(-7 4)"><path class="l w" d="M118 70a20 20 0 0 1 4-39a28 28 0 0 1 52-8a22 22 0 0 1 34 18a16 16 0 0 1-6 29z"/></g>
-    <text x="160" y="56" text-anchor="middle">CLOUD</text>
-    <path class="a d" d="M160 74v14H80v16M160 88h80v16M160 88v16"/>
-    <g class="l w"><rect x="54" y="104" width="52" height="34" rx="3"/><rect x="134" y="104" width="52" height="34" rx="3"/><rect x="214" y="104" width="52" height="34" rx="3"/></g>
-    <path class="t" d="M62 116h36M62 126h36M142 116h36M142 126h36M222 116h36M222 126h36"/>
-    <g class="ak"><circle cx="99" cy="110" r="2.5"/><circle cx="179" cy="110" r="2.5"/><circle cx="259" cy="110" r="2.5"/></g>
-    <text x="80" y="153" text-anchor="middle">ERP</text><text x="160" y="153" text-anchor="middle">DOCS</text><text x="240" y="153" text-anchor="middle">BIM</text></svg></div>
+          <div class="ac-art"><img src="/shared/assets/academy/supercloud.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
           <div class="ac-body"><h3>Implementatie SuperCloud</h3><p>Kort profiel voor wie de SuperCloud al kent: intake, inrichten, ERP en hosting, aan één voorbeeldklant.</p><span class="ac-go">4 onderdelen + eindtoets, certificaat<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
       </ul>
@@ -389,38 +231,22 @@
       <p class="ac-intro">Voor een vraag tijdens het werk.</p>
       <ul class="ac-grid is-four">
         <li><a class="ac-tile" href="/wiki/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-    <path class="l" d="M60 140h200"/>
-    <path class="l w" d="M80 140V70h160v70"/>
-    <path class="a" d="M70 70l90-42 90 42z"/>
-    <circle class="l w" cx="160" cy="54" r="7"/>
-    <g class="l"><path d="M100 70v70M130 70v70M190 70v70M220 70v70"/></g>
-    <g class="t"><path d="M96 78h8M126 78h8M186 78h8M216 78h8M96 134h8M126 134h8M186 134h8M216 134h8"/></g>
-    <path class="l w" d="M148 140v-40a12 12 0 0 1 24 0v40"/>
-    <g class="t d"><path d="M40 30h24M40 40h18M40 50h22"/><path d="M256 30h24M262 40h18M258 50h22"/></g>
-    <text x="300" y="151" text-anchor="end">wiki</text></svg></div>
+          <div class="ac-art"><img src="/shared/assets/academy/wiki.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
           <div class="ac-body"><h3>Wiki</h3><p>De kennisbank: belastingen, stabiliteit, tekenafspraken, geotechniek en bouwstijlen.</p><span class="ac-go">11 onderwerpen<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
         <li><a class="ac-tile" href="/academy/bibliotheek/">
-          <div class="ac-art"><div class="ac-shelf" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-1.jpg" alt="" width="297" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/wattjes-7.jpg" alt="" width="320" height="432" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/gugel-platen.jpg" alt="" width="295" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/bosboom.jpg" alt="" width="276" height="440" loading="lazy" decoding="async"><img src="/academy/bibliotheek/omslag/wattjes-10.jpg" alt="" width="311" height="440" loading="lazy" decoding="async"></div></div>
+          <div class="ac-art"><img src="/shared/assets/academy/bibliotheek.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
           <div class="ac-body"><h3>Bibliotheek</h3><p>Oude vakboeken en betonvoorschriften, gescand en te lezen op deze site.</p><span class="ac-go">24 boeken<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
         <li><a class="ac-tile" href="/wiki/regelgeving/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path class="l w" d="M96 18h92l30 30v98H96z"/><path class="l" d="M188 18v30h30"/><text class="ta" x="112" y="62" style="font-size:26px">§</text><path class="t" d="M140 50h40M140 60h58M112 84h90M112 94h90M112 104h70M112 122h90M112 132h54"/><path class="a" d="M112 78h90v32h-90z"/></svg></div>
+          <div class="ac-art"><img src="/shared/assets/academy/regelgeving.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
           <div class="ac-body"><h3>Regelgeving</h3><p>Het Bbl en de drie Bouwbesluiten, met zoeken en filters.</p><span class="ac-go">4 regelingen<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
         <li><a class="ac-tile" href="/academy/details/">
-          <div class="ac-art"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path class="h" d="M104 18h20v124h-20z"/><path class="l" d="M104 18h20v124h-20z"/><path class="am" d="M132 18h30v62h-30zM132 104h30v38h-30z"/><path class="l w" d="M162 18h20v62h-20zM162 104h20v38h-20zM132 80h110v24H132z"/><path class="t" d="M182 68h60v12h-60z"/><path class="a thin" d="M147 49h70M217 49h20"/><circle class="ak" cx="147" cy="49" r="3"/></svg></div>
+          <div class="ac-art"><img src="/shared/assets/academy/bouwdetail.svg?v=20261223a" alt="" width="200" height="150" loading="lazy" decoding="async"></div>
           <div class="ac-body"><h3>Bouwdetails</h3><p>Aansluitingen in hout, staal, beton en steen, met opbouw en maten.</p><span class="ac-go">Bekijk de details<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></div>
         </a></li>
       </ul>
-
-      <h2 id="ai-skills">AI-skills</h2>
-      <p class="ac-intro">Laat een AI meewerken met onze kennis, ook een open model op je eigen computer.</p>
-      <a class="ac-ai" href="/academy/ai-skills/">
-        <svg viewBox="0 0 320 130" aria-hidden="true" focusable="false"><path class="l" d="M92 65h40M188 65h40"/><path class="l w" d="M28 30h64v72H28z"/><path class="t" d="M38 44h44M38 54h34M38 64h44M38 74h28M38 84h40"/><path class="am" d="M132 37h56v56h-56z"/><path class="l" d="M146 55h28M146 65h28M146 75h18"/><path class="l w" d="M228 38h68v46h-68z"/><path class="l" d="M218 96h88M240 52l8 7-8 7M254 68h16"/></svg>
-        <span><strong>Onze bouwkennis als werkinstructie voor AI</strong><span>Belastingen bepalen, een plan toetsen aan het Bbl of een tekening controleren. De skills blijven gelijk met de wiki en werken met elk AI-model.</span><span class="ac-go">12 skills, gratis en open<svg class="ico" aria-hidden="true" focusable="false"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></span></span>
-      </a>
 
       <div class="ac-goal">
         <h2 id="doelstelling">Onze doelstelling</h2>
