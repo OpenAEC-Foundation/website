@@ -1,5 +1,6 @@
 // Shows the drawing symbols of the library and draws the parametric components.
 // Text from the files only reaches the page as text; drawings are made of marks.
+import { templateOf } from '../core/components.js';
 import { component, componentDocument, inputsOf, startOf, svgOf } from '../core/symbols.js';
 import { SPOKEN, lang, locale, named, tr } from '../i18n.js';
 
@@ -201,7 +202,7 @@ function listInput(p, values, changed) {
 
 async function showComponent(entry, node, title, path) {
   templates ??= await import('../core/open-pdf-studio/templates.js');
-  const template = templates.getTemplate(entry.template);
+  const template = templateOf(templates, entry.template);
   await templates.laadTemplateDataVoor([{ type: 'parametricSymbol', symbolId: entry.template }]);
   const { source, url, commit, license } = node.attributes['openaec::library::template'];
   const origin = { id: entry.template, source, url, commit, license };
@@ -243,7 +244,7 @@ async function showComponent(entry, node, title, path) {
     draw();
   };
   page(title, path, el('div', { class: 'maker' }, el('div', { class: 'result' }, plate, status, get), form),
-    el('p', { class: 'small' }, 'Tekencode: ', el('a', { href: url, rel: 'noopener' }, source), ', ', el('a', { href: '../core/open-pdf-studio/LICENSE.txt' }, license), '.'), codePlace);
+    el('p', { class: 'small' }, 'Tekencode: ', el('a', { href: url, rel: 'noopener' }, source), ', ', el('a', { href: template.draw ? 'https://creativecommons.org/licenses/by/4.0/' : '../core/open-pdf-studio/LICENSE.txt' }, license), '.'), codePlace);
   fill();
 }
 

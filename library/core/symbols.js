@@ -197,11 +197,25 @@ export function facadeInputs(templates, id) {
 export const inputsOf = (templates, template) => (template.gevelelement ? facadeInputs(templates, template.id) : (template.params ?? []).filter((p) => !p.hidden))
   .map((p) => (p.options ? { ...p, options: p.options.map((o) => (typeof o === 'object' ? o : { value: o, label: String(o) })) } : p));
 export function startOf(templates, template) {
+  if (template.draw) return Object.fromEntries(template.params.map((p) => [p.key, p.default]));
   return template.gevelelement ? Object.fromEntries(inputsOf(templates, template).map((p) => [p.key, p.default])) : templates.defaultParams(template);
 }
 
+const proper = (marks) => {
+  if (!marks.length) throw new Error('er valt met deze waarden niets te tekenen');
+  if (marks.some((m) => (m.kind === 'text' ? m.at : m.kind === 'area' ? m.loops.flat(2) : m.points.flat()).some((v) => !Number.isFinite(v)))) throw new Error('deze waarden geven geen geldige tekening');
+  return marks;
+};
+// Lines in the pens of the drawing standards, from 0.13 to 0.7 mm.
+const PENS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7].map((mm) => tidy(mm * POINT));
+const penned = (marks) => marks.map((m) => (m.width ? { ...m, width: PENS.reduce((best, w) => (Math.abs(w - m.width) < Math.abs(best - m.width) ? w : best)) } : m));
+
 /** A component drawn with its parameters: { size, marks, scale? }. */
 export function component(templates, template, parameters) {
+  if (template.draw) {
+    const { marks, scale } = template.draw(parameters);
+    return { ...settled(proper(marks)), ...(scale > 1 ? { scale } : {}) };
+  }
   let own = parameters;
   if (template.gevelelement) {
     const { lengte, velden, stijl, eerste, overig } = parameters;
@@ -211,10 +225,7 @@ export function component(templates, template, parameters) {
   }
   const { width, height, scale } = boxOf(template, own);
   const commands = template.render(own, { x: 0, y: 0, width, height }) ?? [];
-  const marks = marksOf(commands);
-  if (!marks.length) throw new Error('er valt met deze waarden niets te tekenen');
-  if (marks.some((m) => (m.kind === 'text' ? m.at : m.kind === 'area' ? m.loops.flat(2) : m.points.flat()).some((v) => !Number.isFinite(v)))) throw new Error('deze waarden geven geen geldige tekening');
-  return { ...settled(marks), ...(scale ? { scale } : {}) };
+  return { ...settled(penned(proper(marksOf(commands)))), ...(scale ? { scale } : {}) };
 }
 
 /* ---- writing ---------------------------------------------------------- */
@@ -227,7 +238,7 @@ export function svgOf({ size, marks }, title = '') {
   const body = marks.map((m) => {
     if (m.kind === 'line') return `<${m.closed ? 'polygon' : 'polyline'} points="${list(m.points)}" fill="none" stroke="${css(m.colour)}" stroke-width="${m.width}"${m.dash ? ` stroke-dasharray="${m.dash.join(' ')}" stroke-linecap="butt"` : ''}/>`;
     if (m.kind === 'area') return `<path d="${m.loops.map((l) => `M${l.map((p) => p.join(' ')).join('L')}Z`).join('')}" fill="${css(m.colour)}" fill-rule="evenodd"/>`;
-    return `<text x="${m.at[0]}" y="${m.at[1]}" style="font:${m.bold ? 'bold ' : ''}${m.height}px Arial,Helvetica,sans-serif;fill:${css(m.colour)}" text-anchor="${m.align}"${m.middle ? ' dominant-baseline="central"' : ''}>${escape(m.text)}</text>`;
+    return `<text x="${m.at[0]}" y="${m.at[1]}" style="font:${m.bold ? 'bold ' : ''}${m.height}px Arial,Helvetica,sans-serif;fill:${css(m.colour)};text-anchor:${m.align}"${m.middle ? ' dominant-baseline="central"' : ''}>${escape(m.text)}</text>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size.join(' ')}" stroke-linejoin="round" stroke-linecap="round">${title ? `<title>${escape(title)}</title>` : ''}${body}</svg>`;
 }
