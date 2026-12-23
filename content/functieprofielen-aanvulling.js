@@ -23,7 +23,7 @@ B5: `
 R1: `
 4|Meten|Measuring|Je meet een scheef gebouw in met diagonalen, hoogten en een vast nulpunt.|You survey a crooked building with diagonals, heights and a fixed zero point.
 3|Maatvoering|Dimensioning|Je maatvoert een bestaande toestand zonder scheve muren recht te tekenen.|You dimension an existing state without straightening crooked walls.
-2|Veiligheid|Safety|Je herkent asbest, losse vloeren en instabiele delen en gaat niet verder bij twijfel.|You recognise asbestos, loose floors and unstable parts and do not continue when in doubt.`,
+2|Veiligheid|Safety|Je herkent plekken waar asbest kan zitten, losse vloeren en instabiele delen en gaat niet verder bij twijfel.|You recognise places that may contain asbestos, loose floors and unstable parts and do not continue when in doubt.`,
 R2: `
 3|Vocht|Moisture|Je onderscheidt lekkage, optrekkend vocht en condens in een oud gebouw.|You distinguish leaks, rising damp and condensation in an old building.
 4|Vastleggen|Recording|Je legt schade vast met plek, maat, foto en vermoedelijke oorzaak.|You record damage with place, size, photo and probable cause.`,
@@ -74,7 +74,7 @@ KB: `
 4|Uitvoering|Workmanship|Je weet hoe iets gemaakt wordt en rekent hulpmiddelen en volgorde mee.|You know how something is made and include equipment and sequence in the price.`,
 OZ: `
 4|Tekeningen lezen|Reading drawings|Je vindt op de bouwplaats snel de juiste maat, versie en verwijzing.|On site you quickly find the right size, revision and reference.
-4|Materialen|Materials|Je controleert bij levering of merk, sterkte en maat kloppen met de tekening.|On delivery you check whether brand, strength and size match the drawing.
+4|Materialen|Materials|Je controleert bij levering of merknummer, sterkte en maat kloppen met de tekening.|On delivery you check whether mark, strength and size match the drawing.
 4|Maattoleranties|Tolerances|Je weet welke afwijking is afgesproken en wanneer je moet melden.|You know which deviation was agreed and when to report.
 4|Opleveren|Handover|Je maakt een restpuntenlijst waar elke vakman mee verder kan.|You make a list of remaining items every tradesperson can act on.`,
 CD: `

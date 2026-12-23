@@ -17,6 +17,7 @@ const { scale, kennis } = require('../content/functieprofielen-kennis.js');
 const { meet } = require('../content/functieprofielen-meetpunten.js');
 const { domains, slug: domainSlug, codeOf, addDomain } = require('../content/functieprofielen-domeinen.js');
 const { links: courseLinks, cursussen } = require('../content/functieprofielen-cursussen.js');
+const { figuren } = require('../content/functieprofielen-figuren.js');
 const { stappen, nodig } = require('../content/functieprofielen-cursussen-wiskunde.js');
 Object.assign(data.links, courseLinks);
 require('../content/functieprofielen-plan.js')({ data, details, meet, kennis });
@@ -30,7 +31,7 @@ const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
 const basis = require('../content/leerplan-basis.js');
 const AI = require('../content/ai-skills.js');
-const CSS = '20261223n';
+const CSS = '20261223o';
 const EXAM_JS = `\n  <script src="${HUB}wiskunde-examen.js?v=20261222a"></script>`;
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
@@ -413,6 +414,12 @@ function domainPage(d, i) {
       <p class="fp-text"><a href="${pre(i)}${DOM}">${T.toDomains[i]}</a></p>`;
 }
 
+const figure = (c, i) => {
+  if (!figuren[c]) return '';
+  const f = figuren[c](i);
+  return `\n      <figure class="fp-figure">${f.svg.replace(/\n/g, '')}<figcaption>${esc(f.uitleg[i])}</figcaption></figure>`;
+};
+
 function coursePage(c, i) {
   const k = cursussen[c];
   const list = coursesOf(c.slice(0, 3));
@@ -425,7 +432,7 @@ function coursePage(c, i) {
       <h2>${T.explain[i]}</h2>
       <div class="fp-blocks">
         ${k.uitleg.map((b) => block(b, i)).join('\n        ')}
-      </div>
+      </div>${figure(c, i)}
       <h2>${T.example[i]}</h2>
       <p class="fp-text"><strong>${esc(k.voorbeeld[0][i])}</strong></p>
       <ol class="fp-text fp-steps">${k.voorbeeld.slice(1).map((x) => `<li>${esc(x[i])}</li>`).join('')}</ol>
