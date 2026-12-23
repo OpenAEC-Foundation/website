@@ -133,4 +133,10 @@ const cursussen = {
     links: ['b47', 'b429', 'details'],
   },
 };
+const con = { ...require('./functieprofielen-cursussen-constructie.js').cursussen };
+// fase 2 staat in een eigen bestand, dat ontbreekt zolang die cursussen niet openbaar zijn
+const fase2 = require('path').join(__dirname, 'functieprofielen-cursussen-constructie-fase2.js');
+if (require('fs').existsSync(fase2)) Object.assign(con, require(fase2).cursussen);
+for (const c of Object.keys(con).sort()) cursussen[c] = con[c];
+Object.assign(cursussen, require('./functieprofielen-cursussen-wiskunde.js').cursussen);
 module.exports = { links, cursussen };

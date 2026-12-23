@@ -7,6 +7,7 @@
  */
 const domains = [
   ['TEK', ['Tekenen en modelleren', 'Drawing and modelling'], ['bwt', 'cst', 'std'], ['Tekeningen lezen=Constructietekening lezen=Ontwerptekening lezen', 'Tekenprogramma=Modelleren', 'Maatvoering', 'Symbolen', 'Eigen controle=Nauwkeurig werken=Dubbelcheck=Aansluiten op de berekening', 'Tekeningen controleren=Maten en aansluiting', 'Wapening tekenen']],
+  ['WIS', ['Wiskunde', 'Mathematics'], [], ['Rekenen en afronden', 'Eenheden', 'Schaal en procenten', 'Oppervlakte en inhoud', 'Pythagoras', 'Hoeken en helling', 'Formules', 'Machten en wortels', 'Grafieken', 'Vectoren', 'Differentiëren en integreren', 'Schatten en spreiding']],
   ['DET', ['Detailleren en materialen', 'Detailing and materials'], ['details'], ['Opbouw van een gebouw', 'Knooppunten=Detailleren=Aansluitingen=Knelpunten', 'Materialen', 'Houtskeletbouw', 'Standaarddetails', 'Meerdere materialen=Eén materiaal door en door', 'Maattoleranties']],
   ['CON', ['Constructie', 'Structures'], ['cst', 'stab', 'vert', 'rap', 'gk'], ['Krachten=Constructie', 'Belastingen', 'Mechanica', 'Stabiliteit', 'Staal', 'Hout', 'Staal, hout en beton', 'Beton', 'Metselwerk', 'Verbindingen', 'Portalen en raamwerken', 'Rekenrapport=Berekening', 'Normen=Normen en achtergrond', 'Tweede orde en trillingen', 'Gevolgklassen', 'Robuustheid', 'Constructieve samenhang=Uitgangspunten', 'Taakverdeling', 'C6:Risico’s', 'Second opinion']],
   ['GEO', ['Fundering en grond', 'Foundations and soil'], ['sond'], ['Fundering=Fundering op staal en palen', 'Geotechniek']],
@@ -26,7 +27,7 @@ const domains = [
   ['ADV', ['Advies en communicatie', 'Advice and communication'], [], ['Toelichten', 'Schrijven en spreken=Rapporteren=Rapport=Opmerkingen', 'Overleg', 'Belangen=Onderhandelen', 'Onafhankelijkheid', 'Deskundigenrol=Recht', 'Breed vakinzicht=Vakgebied', 'Besturen']],
   ['LER', ['Leren en begeleiden', 'Learning and guiding'], ['leer', 'focus', 'lesgeven'], ['Manier van werken=Actiecyclus', 'Uitleggen=Begeleiden', 'Leren begrijpen', 'LM:Beoordelen', 'Gesprek', 'Leidinggeven=Team', 'Vakinhoud', 'Kennis delen']],
 ];
-const slug = { BRA: 'brand' };
+const slug = { WIS: 'wiskunde', CON: 'constructie', BRA: 'brand' };
 const lookup = {};
 for (const [code, , , subjects] of domains) subjects.forEach((s, n) => s.split('=').forEach((t) => {
   if (lookup[t]) throw new Error(`Onderwerp staat er twee keer in: ${t}`);
