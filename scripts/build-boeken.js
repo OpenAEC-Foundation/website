@@ -684,7 +684,7 @@ function formulasPage(data, lang, c) {
   const card = (o, f) => {
     const tex = nl ? f.tex : f.tex.replace(/\{,\}/g, '.'), m = (s, b) => mathml(s, b), vb = f.vb && f.vb[0];
     return `<article class="fm-kaart" id="${o.boek}-${f.id}"><h3>${esc(f[lang][0])}</h3><div class="fm-tex">${m(tex, true)}</div>${f[lang][1] ? `<p>${esc(f[lang][1])}</p>` : ''}${f.let ? `<p class="fm-let">${esc(f.let[k])}</p>` : ''}
-          <form data-reken="${esc(f.reken)}" data-eenheid="${esc(f.uit[1])}" autocomplete="off">${f.sym.map(s => `<label><span>${m(s[0], false)} ${esc(s[3 + k])}${s[2] ? ` <i>(${esc(s[2])})</i>` : ''}</span><input name="${s[1]}" inputmode="decimal" value="${vb ? num(vb[s[1]]) : ''}"></label>`).join('')}<div class="fm-uit"><span>${m(f.uit[0], false)}</span><output>–</output></div></form>
+          ${!f.reken ? `<ul class="fm-sym">${f.sym.map(s => `<li>${m(s[0], false)} ${esc(s[3 + k])}${s[2] ? ` <i>(${esc(s[2])})</i>` : ''}</li>`).join('')}</ul>` : `<form data-reken="${esc(f.reken)}" data-eenheid="${esc(f.uit[1])}" autocomplete="off">${f.sym.map(s => `<label><span>${m(s[0], false)} ${esc(s[3 + k])}${s[2] ? ` <i>(${esc(s[2])})</i>` : ''}</span><input name="${s[1]}" inputmode="decimal" value="${vb ? num(vb[s[1]]) : ''}"></label>`).join('')}<div class="fm-uit"><span>${m(f.uit[0], false)}</span><output>–</output></div></form>`}
           <p class="fm-voet"><a href="${readerUrl(t, o.boek)}&amp;p=${parseInt(f.p, 10)}&amp;zijde=${f.p[3]}">${nl ? 'Nr.' : 'No.'} ${esc(f.nr)} ${nl ? 'in het boek' : 'in the book'}</a><button type="button" data-tex="${esc(tex)}">${nl ? 'Kopieer LaTeX' : 'Copy LaTeX'}</button></p></article>`;
   };
   const groups = books.flatMap(o => Object.entries(o.onderwerpen).map(([id, names]) => ({ o, id: `fm-${o.boek}-${id}`, name: names[k], list: o.formules.filter(f => f.o === id) })));
@@ -700,10 +700,10 @@ function formulasPage(data, lang, c) {
 
   <section class="section"><div class="container">
     <div class="bk-wrap" id="fm" data-lang="${lang}">
-      <p class="bi-notice"><strong>${nl ? 'Historische formules.' : 'Historical formulas.'}</strong> ${nl ? 'Ze gebruiken de eenheden en veiligheden van toen (kg, cm en ton). Reken een constructie van nu volgens de Eurocode.' : 'They use the units and safety factors of their time (kg, cm and tonnes). Design present-day structures to the Eurocodes.'}</p>
+      <p class="bi-notice"><strong>${nl ? 'Historische formules.' : 'Historical formulas.'}</strong> ${nl ? 'Ze gebruiken de eenheden en veiligheden van toen, in de oudere boeken nog kg, cm en ton. Reken een constructie van nu volgens de Eurocode.' : 'They use the units and safety factors of their time; the older books still use kg, cm and tonnes. Design present-day structures to the Eurocodes.'}</p>
       <div class="bk-filter fm-filter" role="search" hidden>
         <input type="search" id="fm-zoek" aria-label="${nl ? 'Zoek een formule' : 'Search formulas'}" placeholder="${nl ? 'Zoek, bijvoorbeeld knik of doorbuiging' : 'Search, for example buckling or deflection'}">
-        <select id="fm-onderwerp" aria-label="${nl ? 'Onderwerp' : 'Subject'}"><option value="">${nl ? 'Alle onderwerpen' : 'All subjects'}</option>${groups.map(g => `<option value="${g.id}">${esc(g.name)} (${g.list.length})</option>`).join('')}</select>
+        <select id="fm-onderwerp" aria-label="${nl ? 'Onderwerp' : 'Subject'}"><option value="">${nl ? 'Alle onderwerpen' : 'All subjects'}</option>${books.map(o => `<optgroup label="${esc(o.x.title)}"><option value="fm-${o.boek}-">${nl ? 'Heel het boek' : 'Whole book'} (${o.formules.length})</option>${groups.filter(g => g.o === o).map(g => `<option value="${g.id}">${esc(g.name)} (${g.list.length})</option>`).join('')}</optgroup>`).join('')}</select>
       </div>
       <p class="bk-count" id="fm-tel" aria-live="polite"></p>
 ${groups.map(g => `      <section class="fm-groep" id="${g.id}">

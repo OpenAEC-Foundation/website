@@ -5,7 +5,7 @@
   const kaal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), groepen = [...doos.querySelectorAll('.fm-groep')], kaarten = [...doos.querySelectorAll('.fm-kaart')].map(k => ({ k, tekst: kaal(k.textContent) }));
   function filter() {
     const w = kaal(q.value).split(/\s+/).filter(Boolean); let n = 0;
-    for (const { k, tekst } of kaarten) { const g = k.closest('.fm-groep'), aan = (!kies.value || g.id === kies.value) && w.every(x => tekst.includes(x)); k.hidden = !aan; if (aan) n++; }
+    for (const { k, tekst } of kaarten) { const g = k.closest('.fm-groep'), aan = (!kies.value || g.id === kies.value || (kies.value.endsWith('-') && g.id.startsWith(kies.value))) && w.every(x => tekst.includes(x)); k.hidden = !aan; if (aan) n++; }
     for (const g of groepen) g.hidden = !g.querySelector('.fm-kaart:not([hidden])');
     tel.textContent = n ? n + (en ? (n === 1 ? ' formula' : ' formulas') : (n === 1 ? ' formule' : ' formules')) : en ? 'No formula found. Try another word.' : 'Geen formule gevonden. Probeer een ander woord.';
   }

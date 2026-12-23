@@ -217,7 +217,7 @@ test('De 3D-modellen bij de boeken zijn gesloten vormen bij bestaande tekeningen
 
 test('De formules zijn leesbaar, horen bij een blad en kloppen met de rekenvoorbeelden uit het boek',()=>{
   const {mathml}=require('./mathml.js'), map=path.join(__dirname,'../content/formules');
-  for(const f of fs.readdirSync(map)){
+  for(const f of fs.readdirSync(map).filter(f=>f.endsWith('.js'))){
     const {boek,onderwerpen,formules}=require(path.join(map,f)), bladen=new Set(edition(boek).pages.map(p=>p.id)), ids=new Set();
     for(const x of formules){
       const naam=boek+' '+x.id;
@@ -225,6 +225,7 @@ test('De formules zijn leesbaar, horen bij een blad en kloppen met de rekenvoorb
       assert.ok(onderwerpen[x.o]&&bladen.has(x.p),naam+': onderwerp of blad');
       for(const tex of [x.tex,x.uit[0],...x.sym.map(s=>s[0])])assert.match(mathml(tex),/^<math/);
       assert.ok(x.nl[0]&&x.en[0]&&x.nl.length===2&&x.en.length===2&&x.sym.every(s=>s.length===5&&s[3]&&s[4]),naam+': tekst');
+      if(!x.reken){assert.ok(!x.vb,naam+': voorbeeld zonder reken');continue;}
       const namen=x.sym.map(s=>s[1]), som=new Function('pi','sin','cos','tan','sqrt',...namen,'return '+x.reken), reken=v=>som(Math.PI,Math.sin,Math.cos,Math.tan,Math.sqrt,...v);
       assert.ok(Number.isFinite(reken(namen.map((_,i)=>2+i))),naam+': rekent niet');
       if(x.vb){

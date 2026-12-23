@@ -1,7 +1,7 @@
 // Zet een kleine deelverzameling van LaTeX om naar MathML, zodat formules zonder bibliotheek in de pagina staan.
-// Kent: \frac \sqrt[n]{} \bar ^ _ ' \left( \right) \sum \sin \cos \tan, Griekse letters, \cdot \le \ge en \, ; stopt bij iets onbekends.
-const TEKEN = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', eta: 'η', theta: 'θ', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω', Delta: 'Δ', Sigma: 'Σ', Phi: 'Φ' };
-const OP = { cdot: '·', le: '≤', ge: '≥', approx: '≈', pm: '±', sum: '∑', int: '∫' }, NAAM = ['sin', 'cos', 'tan', 'cot', 'ln', 'log'];
+// Kent: \frac \sqrt[n]{} \bar ^ _ ' \left( \right) \sum \sin \cos \tan \sinh \exp en dergelijke, Griekse letters, \cdot \le \ge en \, ; stopt bij iets onbekends.
+const TEKEN = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', eta: 'η', theta: 'θ', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω', xi: 'ξ', zeta: 'ζ', vartheta: 'ϑ', varphi: 'φ', infty: '∞', partial: '∂', Gamma: 'Γ', Theta: 'Θ', Lambda: 'Λ', Psi: 'Ψ', Omega: 'Ω', Delta: 'Δ', Sigma: 'Σ', Phi: 'Φ' };
+const OP = { cdot: '·', le: '≤', ge: '≥', approx: '≈', pm: '±', sum: '∑', int: '∫', prod: '∏', times: '×', ne: '≠', ll: '≪', gg: '≫', mp: '∓', to: '→', dots: '…' }, NAAM = ['sin', 'cos', 'tan', 'cot', 'ln', 'log', 'exp', 'sinh', 'cosh', 'tanh', 'coth', 'arctan', 'arcsin', 'arccos', 'max', 'min'];
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function mathml(tex, blok = true) {
   const t = tex.match(/\\[A-Za-z]+|\\,|\{,\}|\d+(?:(?:\{,\}|\.)\d+)?|\S/g) || []; let i = 0;
@@ -18,7 +18,7 @@ function mathml(tex, blok = true) {
     if (s === '\\bar') return `<mover accent="true">${groep()}<mo stretchy="false">¯</mo></mover>`;
     if (s === '\\left' || s === '\\right') return `<mo stretchy="true">${esc(t[i++])}</mo>`;
     const n = s.slice(1); if (s[0] === '\\') { if (TEKEN[n]) return `<mi>${TEKEN[n]}</mi>`; if (OP[n]) return `<mo>${OP[n]}</mo>`; if (NAAM.includes(n)) return `<mi>${n}</mi>`; }
-    if (/^[=+\-/()<>:]$/.test(s)) return `<mo${/[()]/.test(s) ? ' stretchy="false"' : ''}>${s === '-' ? '−' : esc(s)}</mo>`;
+    if (/^[=+\-/()<>:;,|[\]]$/.test(s)) return `<mo${/[()[\]|]/.test(s) ? ' stretchy="false"' : ''}>${s === '-' ? '−' : esc(s)}</mo>`;
     throw new Error(`Onbekend teken ${s} in ${tex}`);
   }
   // Index van meer letters (min, max, toel) staat rechtop.
