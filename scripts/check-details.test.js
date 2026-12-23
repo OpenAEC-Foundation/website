@@ -30,7 +30,14 @@ test('de viewer laadt alleen bestanden die er zijn', () => {
   for (const page of ['academy/details/index.html', 'en/academy/details/index.html']) {
     for (const [, url] of read(page).matchAll(/(?:href|src)="(\/academy\/details\/[^"?]+\.(?:js|css))/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${page}: ${url}`);
   }
-  for (const file of ['details.js', 'heat-worker.js']) {
-    for (const [, url] of read(`academy/details/${file}`).matchAll(/from '(\/[^']+)'/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${file}: ${url}`);
+  for (const file of ['details.js', 'heat-worker.js', 'gebouw.js']) {
+    for (const [, url] of read(`academy/details/${file}`).matchAll(/from '(\/[^'?]+)(?:\?[^']*)?'/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${file}: ${url}`);
   }
+});
+
+test('elk detail heeft een eigen nummer en precies één plek in de 3D-gebouwen', () => {
+  const placed = [...read('academy/details/gebouw.js').matchAll(/\['([a-z0-9-]+)', \[/g)].map((m) => m[1]);
+  assert.deepEqual([...placed].sort(), index.details.map((d) => d.id).sort());
+  const numbers = index.details.map((d) => JSON.parse(read(`library/api/v1/${d.files.detail.url}`)).data.map((n) => n.attributes?.['openaec::detail']?.number).find(Boolean));
+  assert.equal(new Set(numbers.filter(Boolean)).size, index.details.length);
 });
