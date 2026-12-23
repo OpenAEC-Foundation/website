@@ -45,7 +45,7 @@ for (const [dir, lang] of [['academy', 'nl'], ['en/academy', 'en']]) {
     if (raw.includes(BOOK_MARK) || !raw.includes('id="shared-nav"')) { skipped++; continue; }
     total++;
     const crlf = raw.includes('\r\n');
-    const active = (rel.match(/(?:^|\/)academy\/(bibliotheek|details)\/index\.html$/) || [])[1] || 'leren';
+    const active = /(?:^|\/)academy\/ai-skills\//.test(rel) ? 'ai-skills' : (rel.match(/(?:^|\/)academy\/(bibliotheek|details)\/index\.html$/) || [])[1] || 'leren';
     let html;
     try { html = applyTabs(raw.replace(/\r\n/g, '\n'), lang, active); } catch (e) { throw new Error(`${rel}: ${e.message}`); }
     if (crlf) html = html.replace(/\n/g, '\r\n');

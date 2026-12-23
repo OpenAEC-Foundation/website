@@ -19,7 +19,7 @@
 
 'use strict';
 
-const VERSION = '20261222d';
+const VERSION = '20261223a';
 const CSS_LINK = `<link rel="stylesheet" href="/shared/academy-tabs.css?v=${VERSION}">`;
 const CSS_RE = /<link rel="stylesheet" href="\/shared\/academy-tabs\.css[^"]*">/;
 const BLOCK_RE = /<!-- academy-tabs:start -->[\s\S]*?<!-- academy-tabs:end -->/;
@@ -29,6 +29,7 @@ const TABS = [
   { id: 'wiki', path: '/wiki/', nl: 'Wiki', en: 'Wiki' },
   { id: 'bibliotheek', path: '/academy/bibliotheek/', nl: 'Bibliotheek', en: 'Library' },
   { id: 'details', path: '/academy/details/', nl: 'Details', en: 'Details' },
+  { id: 'ai-skills', path: '/academy/ai-skills/', nl: 'AI-skills', en: 'AI skills' },
 ];
 const LABEL = { nl: 'Delen van de OpenAEC Academy', en: 'Parts of the OpenAEC Academy' };
 

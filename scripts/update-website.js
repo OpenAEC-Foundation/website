@@ -46,6 +46,7 @@ const STEPS = [
   { name: 'Fill in-text figures (downloads, versions, tool count)',       cmd: 'node scripts/build-figures.js' },
   // Vindbaarheid. Deze drie moeten ná alle inhoudelijke stappen draaien:
   // ze bakken de uitkomst daarvan in de HTML en in llms.txt.
+  { name: 'Rebuild AI skills from the wiki',                              cmd: 'node scripts/build-ai-skills.js' },
   { name: 'Refresh the generated key facts in llms.txt',                  cmd: 'node scripts/build-llms-txt.js' },
   { name: 'Write the shared nav statically into every page',              cmd: 'node scripts/build-nav-static.js' },
   { name: 'Generate /en/, /fr/, /tr/, /es/, /de/ pages + hreflang + sitemap entries',  cmd: 'node scripts/build-i18n-pages.js' },

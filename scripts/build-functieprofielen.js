@@ -29,6 +29,7 @@ const FROM = '/academy/implementatie-supercloud/';
 const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
 const basis = require('../content/leerplan-basis.js');
+const AI = require('../content/ai-skills.js');
 const CSS = '20261223n';
 const EXAM_JS = `\n  <script src="${HUB}wiskunde-examen.js?v=20261222a"></script>`;
 const T = {
@@ -136,6 +137,7 @@ const T = {
 const LANGS = ['nl', 'en'];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pre = (i) => (i ? '/en' : '');
+const aiLine = (code, i) => { const a = AI.bij('rollen', code); return a.length ? `<p>${['AI-skills', 'AI skills'][i]}: ${a.map((s) => `<a href="${pre(i)}/academy/ai-skills/${s.id}/">${esc(s.t[i])}</a>`).join(', ')}</p>` : ''; };
 
 function link(key, i) {
   const l = data.links[key];
@@ -284,7 +286,7 @@ function level(l, i) {
             ${f.know}
             ${f.comp}
           </details>
-          <div class="fp-foot">${learn(l[4], i)}<p><a href="${pre(i)}/academy/leerplan/groeiplan/?functie=${l[0].toLowerCase()}">${T.growth[i]}</a></p></div>
+          <div class="fp-foot">${learn(l[4], i)}<p><a href="${pre(i)}/academy/leerplan/groeiplan/?functie=${l[0].toLowerCase()}">${T.growth[i]}</a></p>${aiLine(l[0], i)}</div>
         </div></li>`;
 }
 

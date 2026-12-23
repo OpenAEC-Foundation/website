@@ -110,6 +110,12 @@ jobs:
       - name: Build markdown mirrors for AI assistants
         run: node scripts/build-markdown-mirrors.js
 
+      # Houdt de AI-skills gelijk met de wiki, ook als een artikel rechtstreeks
+      # op GitHub is bewerkt. Een fout hier mag de cijfers niet tegenhouden.
+      - name: Rebuild AI skills from the wiki
+        run: node scripts/build-ai-skills.js
+        continue-on-error: true
+
       - name: Cleanup old history (keep 90 days)
         run: |
           find data/history -name "*.json" -mtime +90 -delete 2>/dev/null || true

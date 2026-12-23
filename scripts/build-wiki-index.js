@@ -69,9 +69,10 @@ const { AUTHORS, AUTHOR, AUTHORS_HOME, authorUrl, creditFor, joinNames } = requi
 const { BOOK_AUTHORS, BOOKS_BY_WIKI_AUTHOR } = require('./boek-auteurs');
 const { SUBJECTS, TILES, SECTOR_TILES, ALL_SUBJECTS, SLUG_ORDER, placeOf } = require('./wiki-structure');
 const TABS = require('./academy-tabs');
+const AI = require('../content/ai-skills.js');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '20261222d';
+const VERSION = '20261223a';
 const CSS_VERSION = '20261223a';
 const ORIGIN = 'https://open-aec.com';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
@@ -593,6 +594,11 @@ function footHtml(a, lang, list) {
   if (a.contentFile && a.source === 'bouwwiki') rows.push(`<p>${t.source}: ${t.editedText}</p>`);
   else if (a.source === 'bouwwiki' && a.basedOn) rows.push(`<p>${t.source}: ${t.sourceText(esc(a.basedOn))}</p>`);
   rows.push(`<p class="wiki-foot-actions"><a href="${REPO_BLOB}${a.contentFile || a.rel}" target="_blank" rel="noopener">${t.edit}</a> <a href="${FEEDBACK}">${t.feedback}</a></p>`);
+  const used = AI.bij('kennis', `/wiki/${a.slug}/`);
+  if (used.length) {
+    const k = lang === 'en' ? 1 : 0;
+    rows.splice(1, 0, `<p><span>${k ? 'Used by AI skills' : 'Gebruikt door AI-skills'}:</span> ${used.map(s => `<a href="${k ? '/en' : ''}/academy/ai-skills/${s.id}/">${esc(s.t[k])}</a>`).join(', ')}</p>`);
+  }
   const rel = relatedFor(a, list);
   const see = rel.length ? `
       <nav class="wiki-seealso" aria-label="${t.seeAlso}">
