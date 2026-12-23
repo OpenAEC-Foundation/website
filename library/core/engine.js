@@ -121,6 +121,49 @@ export const NODE_TYPES = {
     inputs: { x0: 'number', x1: 'number', y0: 'number', y1: 'number', z0: 'number', z1: 'number', material: 'text' },
     run: (v, id) => ({ solids: [box(v, id)] }),
   },
+  // The side of a straight flight of stairs that rises along y: `count` risers with
+  // as many treads, the top one level with the floor. `t` is the thickness of the
+  // slab, square to its slope; the nib at the top rests on the landing.
+  'flight@1': {
+    inputs: numbers('count', 'riser', 'going', 't', 'nibDepth', 'nibHeight'),
+    run: ({ count, riser, going, t, nibDepth, nibHeight }, id) => {
+      const drop = (t * Math.hypot(riser, going)) / going;
+      const [run, rise] = [count * going, count * riser];
+      if (!Number.isInteger(count) || count < 2 || !(riser > 0 && going > 0 && t > 0 && nibDepth > 0 && nibHeight > 0)) throw new Error(`Node "${id}": needs two or more whole risers and positive sizes`);
+      if (nibHeight >= drop || drop >= rise) throw new Error(`Node "${id}": the slab is too thin for its nib or too thick for its rise`);
+      const steps = Array.from({ length: count }, (_, i) => count - 1 - i).flatMap((i) => [[i * going, (i + 1) * riser, 0], [i * going, i * riser, 0]]);
+      return { profile: [[[(drop * going) / riser, 0, 0], [run, rise - drop, 0], [run, rise - nibHeight, 0], [run + nibDepth, rise - nibHeight, 0], [run + nibDepth, rise, 0], ...steps]] };
+    },
+  },
+  // A block that tapers evenly from a rectangle b0 x d0 at z0 to b1 x d1 at z1.
+  'frustum@1': {
+    inputs: { b0: 'number', d0: 'number', b1: 'number', d1: 'number', z0: 'number', z1: 'number', material: 'text' },
+    run: ({ material, ...v }, id) => {
+      if (!(v.z1 > v.z0) || ![v.b0, v.d0, v.b1, v.d1].every((s) => s > 0)) throw new Error(`Node "${id}": no room left for this part`);
+      return { solids: [{ kind: 'frustum', id, material, ...v, views: true }] };
+    },
+  },
+  // A section drawn out along x from x0, as a part that is seen and not cut.
+  'piece@1': {
+    inputs: { profile: 'port', x0: 'number', length: 'number', material: 'text' },
+    replaces: 'profile',
+    run: ({ profile: [outline, ...holes], x0, length, material }, id) => {
+      if (!(length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
+      return { solids: [{ kind: 'extrusion', id, material, x0, length, outline, ...(holes.length ? { holes } : {}), views: true }] };
+    },
+  },
+  // Upright bars of one section, `count` in a row along x, `step` apart.
+  'posts@1': {
+    inputs: { profile: 'port', x: 'number', count: 'number', step: 'number', z0: 'number', length: 'number', material: 'text' },
+    replaces: 'profile',
+    run: ({ profile: [loop, ...holes], x, count, step, z0, length, material }, id) => {
+      if (!(length > 0) || !Number.isInteger(count) || count < 1) throw new Error(`Node "${id}": needs a length and a whole count from 1`);
+      return { solids: Array.from({ length: count }, (_, i) => {
+        const moved = (l) => l.map(([u, v, bulge]) => [u + x + i * step, v, bulge]);
+        return { kind: 'extrusion', id: `${id}-${i + 1}`, material, axis: 'z', x0: z0, length, outline: moved(loop), ...(holes.length ? { holes: holes.map(moved) } : {}), views: true };
+      }) };
+    },
+  },
   // A steel plate: a box that is an element of its own.
   'plate@1': {
     inputs: { x0: 'number', x1: 'number', y0: 'number', y1: 'number', z0: 'number', z1: 'number', material: 'text' },

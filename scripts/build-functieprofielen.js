@@ -17,6 +17,7 @@ const { scale, kennis } = require('../content/functieprofielen-kennis.js');
 const { meet } = require('../content/functieprofielen-meetpunten.js');
 const { domains, slug: domainSlug, codeOf } = require('../content/functieprofielen-domeinen.js');
 const { links: courseLinks, cursussen } = require('../content/functieprofielen-cursussen.js');
+const { stappen, nodig } = require('../content/functieprofielen-cursussen-wiskunde.js');
 Object.assign(data.links, courseLinks);
 require('../content/functieprofielen-plan.js')({ data, details, meet, kennis });
 
@@ -25,7 +26,9 @@ const SITE = 'https://open-aec.com';
 const FROM = '/academy/implementatie-supercloud/';
 const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
-const CSS = '20261222l';
+const basis = require('../content/leerplan-basis.js');
+const CSS = '20261223b';
+const EXAM_JS = `\n  <script src="${HUB}wiskunde-examen.js?v=20261222a"></script>`;
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
   hubTitle: ['Functieprofielen in de bouw — OpenAEC Academy', 'Job profiles in construction — OpenAEC Academy'],
@@ -33,7 +36,6 @@ const T = {
   hubLead: ['Iedereen begint met dezelfde bouwkundige basis. Daarna kies je een route en klim je per functie een laag omhoog.', 'Everyone starts with the same building basics. Then you choose a route and climb one layer per role.'],
   draft: ['Voorstel', 'Proposal'],
   buildingLabel: ['De basis en de routes', 'The basics and the routes'],
-  toBase: ['Acht onderdelen die elke route nodig heeft', 'Eight parts that every route needs'],
   learn: ['Leren', 'Learn'],
   dutch: [' (Nederlands)', ' (in Dutch)'],
   how: ['Zo lees je een profiel', 'How to read a profile'],
@@ -67,7 +69,7 @@ const T = {
   domLead: ['Elk onderwerp dat je in een functie moet beheersen, heeft een vaste code. Zo zie je wat je al kunt en wat je nog moet leren.', 'Every subject you must master in a role has a fixed code. This shows what you can already do and what you still have to learn.'],
   domHow: ['Zo werken de codes', 'How the codes work'],
   domHowText: ['F-B4 is een functie: route bouwkundig, laag 4. BRA-02 is een onderwerp: domein brand, onderwerp 2. In de tabellen staat achter elk onderwerp welke functies het nodig hebben, met het <a href="#niveaus">niveau</a> van 1 tot 6 ernaast.', 'F-B4 is a role: architectural route, layer 4. BRA-02 is a subject: fire domain, subject 2. The tables show which roles need each subject, with the <a href="#niveaus">level</a> from 1 to 6 beside it.'],
-  domHub: ['Alle kennis is verdeeld in domeinen, zoals constructie, brand en energie. Elk onderwerp heeft een code. Onder een onderwerp komt een korte cursus met een meetpunt. Brand is als eerste klaar.', 'All knowledge is divided into domains, such as structures, fire and energy. Every subject has a code. Each subject gets a short course with a measure. Fire is the first to be ready.'],
+  domHub: ['Alle kennis is verdeeld in domeinen, zoals wiskunde, constructie en brand. Elk onderwerp heeft een code. Onder een onderwerp komt een korte cursus met een meetpunt. Je kunt beginnen met wiskunde, constructie en brand.', 'All knowledge is divided into domains, such as mathematics, structures and fire. Every subject has a code. Each subject gets a short course with a measure. You can start with mathematics, structures and fire.'],
   toDomains: ['Bekijk alle kennisdomeinen', 'See all knowledge domains'],
   neededBy: ['Nodig voor', 'Needed for'],
   course: ['Cursus', 'Course'],
@@ -79,7 +81,28 @@ const T = {
   braTitle: ['Cursussen brandveiligheid — OpenAEC Academy', 'Fire safety courses — OpenAEC Academy'],
   braDesc: ['Zes korte cursussen over brandveiligheid in de bouw: begrippen, brandcompartimenten, vluchtroutes, WBDBO, constructie bij brand en doorvoeren. Elk met voorbeeld, opdracht en meetpunt.', 'Six short courses on fire safety in construction: terms, fire compartments, escape routes, resistance to fire spread, structure in fire and penetrations. Each with an example, assignment and measure.'],
   braLead: ['Zes korte cursussen, van de eerste begrippen tot een detail dat klopt. Doe ze op volgorde of kies wat jouw functie nodig heeft.', 'Six short courses, from the first terms to a detail that is right. Take them in order or choose what your role needs.'],
-  note: ['De cursussen gaan over nieuwbouw en gebruiken het Bbl zoals dat geldt vanaf 2 december 2026. Ze zijn bedoeld om te leren. Voor een echt project lees je altijd de actuele wettekst en vraag je bij twijfel een brandadviseur.', 'The courses cover new buildings and use the Dutch building decree (Bbl) as in force from 2 December 2026. They are meant for learning. For a real project, always read the current legal text and ask a fire consultant when in doubt.'],
+  braNote: ['De cursussen gaan over nieuwbouw en gebruiken het Bbl zoals dat geldt vanaf 2 december 2026. Ze zijn bedoeld om te leren. Voor een echt project lees je altijd de actuele wettekst en vraag je bij twijfel een brandadviseur.', 'The courses cover new buildings and use the Dutch building decree (Bbl) as in force from 2 December 2026. They are meant for learning. For a real project, always read the current legal text and ask a fire consultant when in doubt.'],
+  conH1: ['Constructie', 'Structures'],
+  conTitle: ['Cursussen constructie — OpenAEC Academy', 'Structural engineering courses — OpenAEC Academy'],
+  conDesc: ['Korte cursussen over krachten, mechanica en stabiliteit in de bouw. Elk met een rekenvoorbeeld, een opdracht en een meetpunt.', 'Short courses on forces, mechanics and stability in construction. Each with a worked example, an assignment and a measure.'],
+  conLead: ['Korte cursussen over hoe een gebouw blijft staan. Begin bij krachten en mechanica en kies daarna wat jouw functie nodig heeft.', 'Short courses on how a building stays up. Start with forces and mechanics, then choose what your role needs.'],
+  conNote: ['De voorbeelden zijn vereenvoudigd om van te leren. Een echte constructie laat je altijd berekenen en controleren door een bevoegd constructeur, met de norm die voor dat project geldt.', 'The examples are simplified for learning. Always have a real structure calculated and checked by a qualified structural engineer, using the standard that applies to that project.'],
+  wisH1: ['Wiskunde', 'Mathematics'],
+  wisTitle: ['Wiskunde voor de bouw — OpenAEC Academy', 'Mathematics for construction — OpenAEC Academy'],
+  wisDesc: ['Wiskunde voor de bouw in vier stappen: rekenen en maten, vorm en ruimte, formules en grafieken, en wiskunde voor mechanica. Met voorbeelden uit de praktijk en een examen per stap.', 'Mathematics for construction in four steps: arithmetic and sizes, shape and space, formulas and graphs, and mathematics for mechanics. With practical examples and an exam per step.'],
+  wisLead: ['Vier stappen, van rekenen met maten tot de wiskunde achter de mechanica. Je leert wat jouw functie nodig heeft en sluit elke stap af met een examen.', 'Four steps, from calculating with sizes to the mathematics behind mechanics. You learn what your role needs and finish each step with an exam.'],
+  wisNote: ['Weet je niet waar je moet beginnen? Maak eerst het examen van een stap. Wat je al goed doet, sla je over.', 'Not sure where to start? Take the exam of a step first. Skip what you already do well.'],
+  step: ['Stap', 'Step'],
+  exam: ['Examen', 'Exam'],
+  toExam: ['Maak het examen van stap', 'Take the exam of step'],
+  examTitle: ['Examen wiskunde stap', 'Mathematics exam step'],
+  examLead: ['Negen vragen, drie per onderwerp. Bij 7 goed heb je het gehaald.', 'Nine questions, three per subject. You pass with 7 right.'],
+  examHow: ['Een rekenmachine mag. Je kunt het examen zo vaak maken als je wilt; de getallen zijn elke keer anders. Je beste score blijft in deze browser bewaard. Dit is een oefenexamen, geen officieel certificaat.', 'You may use a calculator. You can take the exam as often as you like; the numbers differ every time. Your best score is kept in this browser. This is a practice exam, not an official certificate.'],
+  examCourses: ['Dit examen gaat over', 'This exam covers'],
+  examJs: ['Het examen heeft JavaScript nodig. Zet dat aan in je browser.', 'The exam needs JavaScript. Turn it on in your browser.'],
+  notYet: ['Nog niet gemaakt', 'Not taken yet'],
+  needMath: ['Wiskunde die je hierbij nodig hebt', 'Mathematics you need for this'],
+  comingNote: ['De cursussen voor de andere onderwerpen in dit domein volgen.', 'The courses for the other subjects in this domain will follow.'],
   goal: ['Wat je leert', 'What you learn'],
   explain: ['Uitleg', 'Explanation'],
   example: ['Voorbeeld', 'Example'],
@@ -98,6 +121,7 @@ const T = {
   scaleTitle: ['Niveaus van kennis', 'Levels of knowledge'],
   scaleText: ['Bij elk onderwerp staat een niveau van 1 tot 6. Dat is het niveau dat een functie nodig heeft.', 'Every subject has a level from 1 to 6. That is the level a role needs.'],
   others: ['Andere routes', 'Other routes'],
+  allBase: ['Bekijk alle acht onderdelen', 'View all eight parts'],
   growth: ['Maak je groeiplan voor deze functie', 'Make your growth plan for this role'],
 };
 const LANGS = ['nl', 'en'];
@@ -161,23 +185,20 @@ function hub(i) {
           </ol>
         </div>`;
   }).join('\n        ');
-  const blocks = data.basis.blocks.map((b) => block(b, i)).join('\n        ');
   return `<section class="fp-building" aria-label="${T.buildingLabel[i]}">
         <div class="fp-towers">
         ${towers}
         </div>
-        <a class="fp-base" href="#basis"><strong>${esc(data.basis.title[i])}</strong><span>${T.toBase[i]}</span></a>
+        <div class="fp-base" id="basis">
+          <h2>${esc(data.basis.title[i])}</h2>
+          <p>${esc(data.basis.lead[i])} <a href="${pre(i)}${basis.PAD}">${T.allBase[i]}</a></p>
+          ${basis.tegels(data.basis.blocks, i)}
+        </div>
       </section>
 
       <h2>${T.how[i]}</h2>
       <p class="fp-text">${T.howText[i]}</p>
       <p class="fp-text">${T.switchText[i]}</p>
-
-      <h2 id="basis">${esc(data.basis.title[i])}</h2>
-      <p class="fp-text">${esc(data.basis.lead[i])}</p>
-      <div class="fp-blocks">
-        ${blocks}
-      </div>
 
       <h2>${esc(data.attitude.title[i])}</h2>
       <p class="fp-text">${esc(data.attitude.lead[i])}</p>
@@ -307,12 +328,39 @@ function domainsPage(i) {
 
 const coursesOf = (d) => Object.keys(cursussen).filter((c) => c.startsWith(`${d}-`));
 
+const courseItem = (c, i) => `<li><div><span class="fp-id">${c}</span><h3><a href="${courseUrl(c, i)}">${esc(subjects[c].t[i])}</a></h3><p>${esc(cursussen[c].doel[i])}</p></div><div><h4>${T.neededBy[i]}</h4>${uses(c, i)}</div></li>`;
+const examUrl = (n, i) => `${pre(i)}${DOM}${domainSlug.WIS}/examen-${n}/`;
+const examLink = (n, i) => `<p class="fp-text fp-toexam"><a href="${examUrl(n, i)}">${T.toExam[i]} ${n}</a> <span data-wis-stand="${n}">${T.notYet[i]}</span></p>`;
+
+function mathPage(i) {
+  return `<p class="fp-note">${T.wisNote[i]}</p>
+      ${stappen.map((s, n) => `<h2 id="stap-${n + 1}">${T.step[i]} ${n + 1}: ${esc(s.t[i])}</h2>
+      <p class="fp-text">${esc(s.d[i])}</p>
+      <ol class="fp-courses">
+        ${s.c.map((c) => courseItem(c, i)).join('\n        ')}
+      </ol>
+      ${examLink(n + 1, i)}`).join('\n      ')}
+      ${scaleBlock(i)}
+      <p class="fp-text"><a href="${pre(i)}${DOM}">${T.toDomains[i]}</a></p>`;
+}
+
+function examPage(n, i) {
+  return `<p class="fp-text">${T.examHow[i]}</p>
+      <p class="fp-text">${T.examCourses[i]}: ${stappen[n - 1].c.map((c) => `<a data-wis="${c}" href="${courseUrl(c, i)}">${esc(subjects[c].t[i])}</a>`).join(', ')}.</p>
+      <p class="fp-text" data-wis-stand="${n}">${T.notYet[i]}</p>
+      <div data-wis-examen="${n}"><noscript><p>${T.examJs[i]}</p></noscript></div>
+      <nav class="fp-pager"><a href="${pre(i)}${DOM}${domainSlug.WIS}/#stap-${n}"><span>${T.prev[i]}</span> ${T.step[i]} ${n}: ${esc(stappen[n - 1].t[i])}</a>${stappen[n] ? `<a href="${pre(i)}${DOM}${domainSlug.WIS}/#stap-${n + 1}"><span>${T.nextCourse[i]}</span> ${T.step[i]} ${n + 1}: ${esc(stappen[n].t[i])}</a>` : '<span></span>'}</nav>`;
+}
+
 function domainPage(d, i) {
-  return `<p class="fp-note">${T.note[i]}</p>
+  if (d === 'WIS') return mathPage(i);
+  const all = domains.find((x) => x[0] === d)[3].length === coursesOf(d).length;
+  return `<p class="fp-note">${T[`${d.toLowerCase()}Note`][i]}</p>
       <h2>${T.courses[i]}</h2>
       <ol class="fp-courses">
-        ${coursesOf(d).map((c) => `<li><div><span class="fp-id">${c}</span><h3><a href="${courseUrl(c, i)}">${esc(subjects[c].t[i])}</a></h3><p>${esc(cursussen[c].doel[i])}</p></div><div><h4>${T.neededBy[i]}</h4>${uses(c, i)}</div></li>`).join('\n        ')}
-      </ol>
+        ${coursesOf(d).map((c) => courseItem(c, i)).join('\n        ')}
+      </ol>${all ? '' : `
+      <p class="fp-text">${T.comingNote[i]}</p>`}
       ${scaleBlock(i)}
       <p class="fp-text"><a href="${pre(i)}${DOM}">${T.toDomains[i]}</a></p>`;
 }
@@ -322,7 +370,10 @@ function coursePage(c, i) {
   const list = coursesOf(c.slice(0, 3));
   const at = list.indexOf(c);
   const step = (x, name) => x ? `<a href="${courseUrl(x, i)}"><span>${T[name][i]}</span> ${esc(subjects[x].t[i])}</a>` : '<span></span>';
-  return `<p class="fp-note">${T.note[i]}</p>
+  const stap = stappen.findIndex((s) => s.c.includes(c)) + 1;
+  const math = (nodig[c] || []).filter((x) => cursussen[x]);
+  return `<p class="fp-note">${stap ? `${T.step[i]} ${stap}: ${esc(stappen[stap - 1].d[i])}` : T[`${c.slice(0, 3).toLowerCase()}Note`][i]}</p>${math.length ? `
+      <p class="fp-text"><strong>${T.needMath[i]}:</strong> ${math.map((x) => `<a href="${courseUrl(x, i)}">${esc(subjects[x].t[i])}</a>`).join(', ')}.</p>` : ''}
       <h2>${T.explain[i]}</h2>
       <div class="fp-blocks">
         ${k.uitleg.map((b) => block(b, i)).join('\n        ')}
@@ -337,6 +388,7 @@ function coursePage(c, i) {
       <div class="fp-check">${k.vragen.map(([q, a]) => `<details><summary>${esc(q[i])}</summary><p>${esc(a[i])}</p></details>`).join('')}</div>
       <h2>${T.done[i]}</h2>
       <p class="fp-text">${esc(k.meet[i])}</p>
+      ${stap ? examLink(stap, i) : ''}
       <h3 class="fp-sub">${T.neededBy[i]}</h3>
       ${uses(c, i)}
       <h3 class="fp-sub">${T.more[i]}</h3>
@@ -361,8 +413,8 @@ function page(sub, i, o) {
   const src = fs.readFileSync(path.join(ROOT, pre(i), FROM, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   const must = (s, re, to) => { if (!re.test(s)) throw new Error(`Niet gevonden: ${re}`); return s.replace(re, () => to); };
   const url = `${pre(i)}${sub}`;
-  let h = must(src, /<link rel="stylesheet" href="\/academy\/implementatie-supercloud\/profiel\.css[^>]*>/, `<link rel="stylesheet" href="${HUB}functieprofielen.css?v=${CSS}">`);
-  h = must(h, /\s*<script src="\/academy\/implementatie-supercloud\/profiel\.js[^>]*><\/script>/, '');
+  let h = must(src, /<link rel="stylesheet" href="\/academy\/implementatie-supercloud\/profiel\.css[^>]*>/, `<link rel="stylesheet" href="${HUB}functieprofielen.css?v=${CSS}">\n  <link rel="stylesheet" href="${basis.CSS}">`);
+  h = must(h, /\s*<script src="\/academy\/implementatie-supercloud\/profiel\.js[^>]*><\/script>/, o.script || '');
   h = must(h, /<!-- schema:start -->[\s\S]*?<!-- schema:end -->/, schema(url, o.name, i, o.up || []));
   const tabs = h.match(/<!-- academy-tabs:start -->[\s\S]*?<!-- academy-tabs:end -->/)[0];
   h = must(h, /<main id="main">[\s\S]*?<\/main>/, `<main id="main">
@@ -408,13 +460,18 @@ for (const i of [0, 1]) {
   // per domein met cursussen staan titel en tekst in T onder de domeincode in kleine letters
   for (const [d, own] of Object.entries(domainSlug)) {
     const x = (k) => T[d.toLowerCase() + k][i];
-    written += page(`${DOM}${own}/`, i, { title: x('Title'), desc: x('Desc'), name: x('H1'), h1: x('H1'), lead: x('Lead'), up, body: domainPage(d, i) });
+    written += page(`${DOM}${own}/`, i, { title: x('Title'), desc: x('Desc'), name: x('H1'), h1: x('H1'), lead: x('Lead'), up, body: domainPage(d, i), script: d === 'WIS' && EXAM_JS });
     if (!i) made.push(`${DOM}${own}/`);
     for (const c of coursesOf(d)) {
       const name = subjects[c].t[i];
-      written += page(`${DOM}${own}/${cursussen[c].slug}/`, i, { title: `${c} ${name} — OpenAEC Academy`, desc: cursussen[c].doel[i], name, h1: `${c} ${name}`, lead: cursussen[c].doel[i], up: [...up, [x('H1'), `${DOM}${own}/`]], body: coursePage(c, i) });
+      written += page(`${DOM}${own}/${cursussen[c].slug}/`, i, { title: `${c} ${name} — OpenAEC Academy`, desc: cursussen[c].doel[i], name, h1: `${c} ${name}`, lead: cursussen[c].doel[i], up: [...up, [x('H1'), `${DOM}${own}/`]], body: coursePage(c, i), script: d === 'WIS' && EXAM_JS });
       if (!i) made.push(`${DOM}${own}/${cursussen[c].slug}/`);
     }
+    if (d === 'WIS') stappen.forEach((s, n) => {
+      const h1 = `${T.examTitle[i]} ${n + 1}: ${s.t[i].toLowerCase()}`;
+      written += page(`${DOM}${own}/examen-${n + 1}/`, i, { title: `${h1} — OpenAEC Academy`, desc: `${h1}. ${T.examLead[i]}`, name: h1, h1, lead: T.examLead[i], up: [...up, [x('H1'), `${DOM}${own}/`]], body: examPage(n + 1, i), script: EXAM_JS });
+      if (!i) made.push(`${DOM}${own}/examen-${n + 1}/`);
+    });
   }
 }
 

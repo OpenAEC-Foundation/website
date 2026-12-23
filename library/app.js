@@ -2,7 +2,8 @@
 // enters the page as text, never as HTML.
 import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
-import { photographer, viewer } from './viewer.js';
+import { cover, hasCover, inTurn, studio } from './covers.js';
+import { viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
 import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
 import { composerOf } from './composer.js';
@@ -14,7 +15,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', precast: 'Prefab beton', sheetpiles: 'Damwanden', connections: 'Prefab-verbindingen', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
+const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', connections: 'Prefab-verbindingen', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
 const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember']] };
 // The first class is that of the whole; the others are of its parts.
@@ -97,13 +98,13 @@ const shortBars = (solids) => solids.map((s) => {
 function shortBody(family, type) {
   const result = resolve(family, type.path);
   const drawnOut = !result.solids.length;
-  const member = ['beams', 'columns', 'timber'].includes(family.identity.category) && family.parameters.some((p) => p.name === 'L' && p.role === 'instance');
+  const member = ['beams', 'columns', 'timber', 'foundations'].includes(family.identity.category) && family.parameters.some((p) => p.name === 'L' && p.role === 'instance');
   if (!drawnOut && !member) return shortBars(result.solids);
   const loops = [...result.profiles.flatMap((p) => p.loops), ...result.solids.flatMap((s) => (s.outline ? [s.outline] : []))];
   if (!loops.length) return shortBars(bodyOf(result, family));
   const across = (i) => { const all = loops.flatMap((loop) => loop.map((c) => c[i])); return Math.max(...all) - Math.min(...all); };
   const rows = Math.max(0, ...result.profiles.map((p) => (p.ball ? 2 * p.ball.step : 0)));
-  const length = Math.round(Math.max(20, rows, Math.min(BODY_LENGTH, 0.7 * Math.max(across(0), across(1)))));
+  const length = Math.round(Math.max(20, rows, Math.min(BODY_LENGTH, (family.identity.category === 'foundations' ? 2.2 : 0.7) * Math.max(across(0), across(1)))));
   return drawnOut ? bodyOf(result, family, length) : resolve(family, type.path, { L: Math.max(length, family.parameters.find((p) => p.name === 'L').minimum ?? 0) }).solids;
 }
 /** "vanaf circa 1968": when a component was used. */
@@ -117,31 +118,38 @@ async function home(list) {
   const sizes = list.families.reduce((n, f) => n + f.types.length, 0);
   const hatches = await loadHatches(list);
   const materials = await loadMaterials(list);
-  const tile = ({ href, title, text, facts = [], soon = false, mark = 'all' }) => el('li', {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
-    el('div', { class: 'way-icon' }, icon(mark)),
-    el('div', { class: 'tile-text' }, el('h3', {}, title), el('p', {}, text)),
+  const tile = ({ href, title, text, facts = [], soon = false, mark = 'all', picture = mark }) => el('li', {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
+    hasCover(picture) ? el('div', { class: 'thumb', 'data-cover': picture }, icon(mark)) : null,
+    el('div', { class: 'tile-text' }, el('h3', { class: 'with-icon' }, icon(mark), el('span', {}, title)), el('p', {}, text)),
     el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
   const group = (title, tiles) => el('section', { class: 'group' }, el('h2', {}, title), el('ul', { class: 'tiles ways' }, ...tiles.map(tile)));
   const kind = (category, title, text) => ({ href: `#/onderdelen/${category}`, title, text, mark: category, facts: [`${count(category)} ${count(category) === 1 ? 'familie' : 'families'}`] });
+  const front = el('div', { class: 'hero-picture' });
   app.replaceChildren(
     el('h1', {}, 'Bibliotheek voor de bouw'),
     el('p', { class: 'intro' }, 'Kies waar je heen wilt. Alles is open en te downloaden als IFCX.'),
+    front,
     group('Bouwonderdelen', [
       { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', facts: [`${list.families.length} families`, `${number(sizes, 0)} maten`] },
       kind('profiles', 'Profielen', 'Staalprofielen, hoedliggers, kokers, buizen en doorsneden van hout en beton.'),
       kind('worldprofiles', 'Staalprofielen buitenland', 'Reeksen uit de Verenigde Staten, het Verenigd Koninkrijk, Azië, Australië en Brazilië.'),
-      kind('beams', 'Liggers', 'Stalen liggers per reeks, en de gelaste hoedligger met platen en lassen.'),
-      kind('columns', 'Kolommen', 'Stalen kolommen uit H-profielen, kokers en buizen.'),
+      kind('beams', 'Liggers', 'Stalen liggers per reeks, de gelaste hoedligger met platen en lassen, en betonbalken.'),
+      kind('columns', 'Kolommen', 'Stalen kolommen uit H-profielen, kokers en buizen, en betonkolommen.'),
       kind('timber', 'Hout', 'Vuren balken, gelamineerde liggers met hun lamellen, en CLT met gekruiste planken.'),
       kind('precast', 'Prefab beton', 'Lateien, raamdorpels, afdekbanden, vorstranden en putten, met massa per meter.'),
+      kind('foundations', 'Fundering', 'Heipalen, poeren en een prefab kelderbak.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('roofs', 'Daken', 'Stalen dakplaten met hun echte doorsnede en massa per m².'),
       kind('walls', 'Wanden', 'Wanden van één laag, metalstudwanden met stijlen en platen, en een betonnen sandwichwand.'),
+      kind('masonry', 'Metselwerk', 'Metselstenen, lijmblokken en stalen lateien.'),
       kind('windows', 'Kozijnen & vliesgevels', 'Deuren, kozijnen en vliesgevels met hun profielen, ook van Schüco en Reynaers.'),
+      kind('stairs', 'Trappen & balustrades', 'Betontrappen met bordes, en balustrades met spijlen, glas of plaat.'),
       kind('parts', 'Detailonderdelen', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
+      kind('fasteners', 'Bevestigingsmiddelen', 'Bouten, ankers, betonschroeven, nagels, balkschoenen en raveelijzers.'),
       kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
+      kind('services', 'Installaties & liften', 'Zonnepanelen, een radiator en liftkooien.'),
     ].filter((t) => !t.href.includes('/onderdelen/') || t.facts[0][0] !== '0')),
     group('Materialen en tekenen', [
       { href: 'materials/', mark: 'materials', title: 'Materialen', text: 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.', facts: [`${materials.size} materialen`] },
@@ -161,13 +169,21 @@ async function home(list) {
       { href: 'api/', mark: 'api', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
     ]),
     group('Uitvoeren, beschrijven en rekenen', [
-      { href: 'connections/', mark: 'connections', title: 'Hoeveelheden verbindingen', text: 'Aantallen en gewicht van prefab-verbindingen, per maat en leverancier.', facts: ['staat met CSV'] },
+      { href: 'connections/', mark: 'connections', picture: 'quantities', title: 'Hoeveelheden verbindingen', text: 'Aantallen en gewicht van prefab-verbindingen, per maat en leverancier.', facts: ['staat met CSV'] },
       { href: 'techniques/', mark: 'techniques', title: 'Uitvoeringstechnieken', text: 'Hoe een bouwdeel wordt gemaakt en verwerkt, stap voor stap, met bronnen.', facts: ['2 technieken'] },
       { href: 'specifications/', mark: 'specifications', title: 'Bestekparagrafen', text: 'Eigen bestekteksten per bouwdeel, met invulvelden.', facts: ['59 paragrafen', '21 bepalingen'] },
       { href: 'norms/', mark: 'norms', title: 'Normen en formules', text: 'Formules uit de Eurocodes en de mechanica, elk met het artikel van de norm.', facts: [`${(list.texts ?? []).find((t) => t.kind === 'normen')?.count ?? ''} formules`.trim()] },
     ]),
   );
   document.title = 'Library | OpenAEC';
+  // A picture is made when its tile comes into sight.
+  const solidsOf = async (id) => { const family = await loadFamily(list.families.find((f) => f.id === id)); return shortBody(family, previewOf(family)); };
+  const about = { list, materials, hatches, solidsOf };
+  const watch = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) if (isIntersecting) { watch.unobserve(target); cover(target.dataset.cover, target, about); }
+  }, { rootMargin: '300px' });
+  for (const place of app.querySelectorAll('[data-cover]')) watch.observe(place);
+  await cover('hero', front, { ...about, format: { ...(window.innerWidth < 640 ? { width: 640, height: 260 } : { width: 1180, height: 250 }), patience: 500 } });
 }
 
 async function overview(list, chosen) {
@@ -181,7 +197,7 @@ async function overview(list, chosen) {
   const found = el('p', { class: 'found', role: 'status' });
   const items = el('div', { class: 'items' });
 
-  const photo = photographer();
+  const photo = studio();
   let flat = !photo || recall('openaec-library-view') === '2d';
   const rows = await Promise.all(families.map(async (item) => {
     const family = await loadFamily(item);
@@ -203,7 +219,7 @@ async function overview(list, chosen) {
       item, words, row,
       picture: (flat) => {
         const picture = flat ? drawing(hatchParts(shown, family, materials, hatches), { dimensions: false, axes: item.category.endsWith('profiles'), style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
-        if (!flat) photo(picture, solids, materials);
+        if (!flat) inTurn(photo, () => photo(picture, solids, materials));
         thumb.classList.toggle('model', !flat);
         thumb.replaceChildren(picture);
       },
@@ -401,11 +417,13 @@ async function component(list, id, typeId, current) {
       el('button', { type: 'button', 'aria-label': 'Uitzoomen', onclick: () => space?.zoomBy(1 / 1.4) }, '−'),
       el('button', { type: 'button', 'aria-label': 'Hele model tonen', onclick: () => space?.reset() }, 'Alles')));
   // Beside the model one drawing: the section that belongs to its kind, or a view of the model.
-  const SECTION = { windows: item.ifcTypes[0] === 'IfcMember' ? 'Doorsnede' : 'Aanzicht', connections: 'Detail' };
+  const SECTION = { windows: item.ifcTypes[0] === 'IfcMember' ? 'Doorsnede' : 'Aanzicht', connections: 'Detail', fasteners: 'Detail' };
+  // Drawn from outside, with the plan below it, instead of cut through.
+  const seen = first.solids.some((s) => s.views) || (first.solids.length > 0 && first.solids.every((s) => s.kind === 'box' && !s.part));
   let view = 'section';
   let shownNow = null;
   const paper = el('div', { class: 'paper' });
-  const views = choice('Tekening', [['section', upright ? 'Plattegrond' : SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']], view, (value) => { view = value; draw(); });
+  const views = choice('Tekening', [['section', upright ? 'Plattegrond' : seen ? 'Aanzicht' : SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']], view, (value) => { view = value; draw(); });
   const sheet = el('div', { class: 'view sheet' }, views, paper);
   const message = el('p', { class: 'message', role: 'status' });
   const computed = el('dl');

@@ -323,4 +323,12 @@ for (const [code, text] of Object.entries(raw)) {
     return { n: Number(p[0]), t: [p[1], p[2]], d: [p[3], p[4]] };
   });
 }
+// wiskunde: onderwerp en competentie staan één keer in functieprofielen-cursussen-wiskunde.js
+const wis = require('./functieprofielen-cursussen-wiskunde.js');
+for (const [role, list] of Object.entries(wis.functies)) for (const x of list.split(' ')) {
+  const [nr, n] = x.split(':');
+  const p = wis.onderwerpen[`WIS-${nr}`].split('|');
+  if (!kennis[role]) throw new Error(`Onbekende functie bij wiskunde: ${role}`);
+  kennis[role].push({ n: Number(n), t: [p[0], p[1]], d: [p[2], p[3]] });
+}
 module.exports = { scale, kennis };
