@@ -408,12 +408,10 @@ window.leesBoek = async function (app) {
   }
   // 3D-model bij een tekening; de viewer wordt pas geladen als iemand hem opent.
   const has3d=file=>models.has(file);
-  let viewer;
   function open3d(file){
-    const script=name=>new Promise((ok,fail)=>{const s=node('script');s.src='/shared/boek3d/'+name+'.js'+stamp;s.onload=ok;s.onerror=fail;document.head.append(s)});
-    viewer??=script('kern').then(()=>Promise.all([script('viewer'),shapes.vormen&&script(id),shapes.stenen&&get(root+'3d/'+id+'-stenen.json?v='+app.dataset.edition).then(d=>boek3d.stenen(id,d))]));
-    viewer.then(()=>{if($('zoom').open)$('zoom').close();boek3dViewer.open({boek:id,file,titel:(setting.figures[file][1].length?'Fig. '+setting.figures[file][1].join(', ')+'. ':'')+models.get(file),en,scan:scanOf(file),naam:id+'-'+file.replace(/\.\w+$/,''),stap:d=>{const all=[...models.keys()];open3d(all[(all.indexOf(file)+d+all.length)%all.length])}})})
-      .catch(()=>{viewer=null;message(t('3D niet geladen. Probeer het opnieuw.','3D unavailable. Try again.'))});
+    const name=file.replace(/\.\w+$/,'');
+    boek3dLaden.boek(id,app.dataset.edition).then(()=>{if($('zoom').open)$('zoom').close();boek3dViewer.open({boek:id,file,titel:(setting.figures[file][1].length?'Fig. '+setting.figures[file][1].join(', ')+'. ':'')+models.get(file),en,scan:scanOf(file),naam:id+'-'+name,link:[t('Alle 3D-modellen','All 3D models'),library+'modellen/?boek='+id],stap:d=>{const all=[...models.keys()];open3d(all[(all.indexOf(file)+d+all.length)%all.length])}})})
+      .catch(()=>message(t('3D niet geladen. Probeer het opnieuw.','3D unavailable. Try again.')));
   }
   function zoom(src,caption){
     const img=$('zoom').querySelector('img');

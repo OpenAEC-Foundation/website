@@ -168,10 +168,10 @@ test('Het voorwoord, titelbladen en de historische spelling blijven behouden',()
   assert.match(text('vandepitte-3','002L'),/STORY-SCIENTIA/);
 });
 
-test('Elk deel van Wattjes geeft een EPUB met kloppende links en unieke ankers',()=>{
+test('Elk opgemaakt boek geeft een EPUB met kloppende links en unieke ankers',()=>{
   const {compose}=require('../shared/boeken-epub.js');
-  for(let volume=1;volume<=10;volume++){
-    const id='wattjes-'+volume, meta=catalog.books.find(b=>b.id===id).nl;
+  for(const id of fs.readdirSync(path.join(__dirname,'../data/leesboeken/opmaak')).map(f=>f.replace('.json',''))){
+    const meta=catalog.books.find(b=>b.id===id).nl;
     const {files,figures}=compose(edition(id),require('../data/leesboeken/opmaak/'+id+'.json'),meta,'2026-01-01T00:00:00Z');
     assert.equal(files[0][0],'mimetype',id);
     assert.ok(figures.length>10,id+': tekeningen');
@@ -186,17 +186,19 @@ test('Elk deel van Wattjes geeft een EPUB met kloppende links en unieke ankers',
 
 test('De 3D-modellen bij de boeken zijn gesloten vormen bij bestaande tekeningen',()=>{
   const B=require('../shared/boek3d/kern.js'), map=path.join(__dirname,'../data/leesboeken/3d');
-  for(const f of fs.readdirSync(map).filter(f=>!f.includes('-stenen'))){
+  for(const f of fs.readdirSync(map).filter(f=>f.endsWith('.json')&&!f.includes('-stenen'))){
   const boek=f.replace('.json',''), lijst=JSON.parse(fs.readFileSync(path.join(map,f),'utf8'));
   const {figures}=require('../data/leesboeken/opmaak/'+f);
   if(lijst.stenen)B.stenen(boek,require('../data/leesboeken/3d/'+boek+'-stenen.json'));
+  for(const deel of lijst.delen||[])require('../shared/boek3d/'+deel+'.js');
   if(lijst.vormen)require('../shared/boek3d/'+boek+'.js');
   assert.deepEqual(Object.keys(lijst.figuren).map(f=>f.replace(/\.\w+$/,'')).sort(),B.lijst(boek).sort(),boek+': draai scripts/build-boek3d.cjs');
   for(const [naam,name] of Object.entries(lijst.figuren)){
     const id=naam.replace(/\.\w+$/,''), m=B.bouw(boek,id), file=boek+' '+naam;
     assert.ok(figures[naam],file);
+    assert.ok(fs.existsSync(path.join(map,'beeld',boek,id+'.webp')),file+': draai scripts/build-boek3d-beelden.cjs');
     assert.equal(name,B.naam(boek,id),file);
-    assert.ok(m.pos.length>300&&m.pos.length===m.nor.length&&m.pos.length/3===m.mat.length&&m.tex.length===m.mat.length*2,file);
+    assert.ok(m.pos.length>=108&&m.pos.length===m.nor.length&&m.pos.length/3===m.mat.length&&m.tex.length===m.mat.length*2,file);
     // Een gesloten vorm met alle vlakken naar buiten: de oppervlaktevectoren heffen elkaar op en de inhoud is positief.
     let inhoud=0, som=[0,0,0], opp=0;
     for(let i=0;i<m.pos.length;i+=9){

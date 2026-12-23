@@ -101,7 +101,7 @@ const EPUB = /^(wattjes-\d+|zwiers|gugel-tekst|paneeldeuren)$/;
 const EXTRA_RELATED = {};
 
 // Mapnamen onder academy/bibliotheek/ die geen boek-id mogen zijn.
-const RESERVED = new Set(['lezen', 'omslag']);
+const RESERVED = new Set(['lezen', 'omslag', 'modellen']);
 
 const TXT = {
   nl: {
@@ -439,7 +439,7 @@ ${robots ? `  <meta name="robots" content="${robots}">\n` : ''}${t.lang === 'en'
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=${c.v.style}">
 ${wiki ? `  <link rel="stylesheet" href="/shared/wiki.css?v=${c.v.wikiCss}">\n  ${TABS.CSS_LINK}\n` : ''}  <link rel="stylesheet" href="/shared/boeken.css?v=${ASSET_V}">
-${wiki ? '' : `  <link rel="stylesheet" href="/shared/boeken-tekst.css?v=${READER_VERSION}">\n`}${extraLd ? ld(extraLd) + '\n' : ''}</head>`;
+${wiki ? '' : `  <link rel="stylesheet" href="/shared/boeken-tekst.css?v=${READER_VERSION}">\n  <link rel="stylesheet" href="/shared/boek3d/viewer.css?v=${READER_VERSION}">\n`}${extraLd ? ld(extraLd) + '\n' : ''}</head>`;
 }
 
 // De taalknoppen in de overgenomen navigatie wijzen naar de pagina zelf.
@@ -562,7 +562,7 @@ ${rows.map(r => `            <div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join(
             <a class="btn btn-primary" href="${readerUrl(t, b.id)}">${t.readThis}</a>
             <a class="btn btn-secondary" href="${readerUrl(t, b.id)}&amp;scan=1">${lang==='nl'?'Originele scans':'Original scans'}</a>
             <a class="btn btn-secondary" id="bk-resume" href="${readerUrl(t, b.id)}" data-tpl="${esc(t.resume)}" hidden></a>
-            ${EPUB.test(b.id) ? `<button type="button" class="btn btn-secondary" data-epub="${b.id}" data-version="${READER_VERSION}" data-busy="${lang==='nl'?'EPUB maken':'Making EPUB'}" data-fail="${lang==='nl'?'Niet gelukt, probeer opnieuw':'Failed, try again'}">${lang==='nl'?'Download als EPUB':'Download as EPUB'}</button>`+'\n            ' : ''}<a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>
+            ${modelsOf(b.id).length ? `<a class="btn btn-secondary" href="${libraryUrl(t)}modellen/?boek=${b.id}">${modelsOf(b.id).length} ${lang === 'nl' ? '3D-modellen' : '3D models'}</a>\n            ` : ''}${EPUB.test(b.id) ? `<button type="button" class="btn btn-secondary" data-epub="${b.id}" data-version="${READER_VERSION}" data-busy="${lang==='nl'?'EPUB maken':'Making EPUB'}" data-fail="${lang==='nl'?'Niet gelukt, probeer opnieuw':'Failed, try again'}">${lang==='nl'?'Download als EPUB':'Download as EPUB'}</button>`+'\n            ' : ''}<a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>
           </div>
           <form class="bk-goto" action="${libraryUrl(t)}lezen/" method="get">
             <input type="hidden" name="boek" value="${b.id}"><input type="hidden" name="zijde" value="L">
@@ -615,6 +615,57 @@ const ICONS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 function icon(name) { return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`; }
+
+// Alle 3D-modellen uit de boeken op één pagina; de gegevens komen uit scripts/build-boek3d.cjs.
+const MODELS = path.join(ROOT, 'data', 'leesboeken', '3d');
+const modelsOf = id => { const f = path.join(MODELS, id + '.json'); return fs.existsSync(f) ? Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')).figuren) : []; };
+function modelsPage(data, lang, c) {
+  const t = TXT[lang], nl = lang === 'nl', rel = 'academy/bibliotheek/modellen/', url = `${ORIGIN}${t.prefix}/${rel}`;
+  const books = data.books.map(b => ({ b, x: b[lang], models: modelsOf(b.id) })).filter(o => o.models.length);
+  const total = books.reduce((n, o) => n + o.models.length, 0);
+  const title = nl ? '3D-modellen uit de bouwkundeboeken | OpenAEC Bibliotheek' : '3D models from the building books | OpenAEC Library';
+  const desc = nl ? `${total} tekeningen uit oude bouwkundeboeken als 3D-model: metselverbanden, gewelven, trappen, kappen, houtverbindingen en de klassieke orden. Draai, doorsnijd en download ze.`
+    : `${total} drawings from old Dutch building books as 3D models: brick bonds, vaults, stairs, roofs, timber joints and the classical orders. Turn, section and download them.`;
+  const name = nl ? '3D-modellen' : '3D models';
+  const ldObj = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'CollectionPage', '@id': url, url, name, description: desc, inLanguage: lang, isAccessibleForFree: true, publisher: PUBLISHER },
+    breadcrumbLd([{ name: 'Home', url: `${ORIGIN}${t.prefix}/` }, { name: t.academy, url: `${ORIGIN}${t.prefix}/academy/` }, { name: t.books, url: `${ORIGIN}${libraryUrl(t)}` }, { name, url }]),
+  ] };
+  const card = (id, [file, label]) => {
+    const n = file.replace(/\.\w+$/, ''), num = n.slice(5).replace(/_+$/, '');
+    return `<a class="m3-kaart" href="${readerUrl(t, id)}&amp;p=${parseInt(n, 10)}&amp;zijde=${n[3]}" data-file="${esc(file)}"><img src="/data/leesboeken/3d/beeld/${id}/${encodeURIComponent(n)}.webp?v=${READER_VERSION}" alt="" width="300" height="230" loading="lazy"><strong${nl ? '' : ' lang="nl"'}>${num ? `Fig. ${esc(num)}. ` : ''}${esc(label)}</strong></a>`;
+  };
+  const main = `${wikiBar(t, c, [{ href: `${t.prefix}/academy/`, label: t.academy }, { href: libraryUrl(t), label: t.books }, { label: name }])}
+
+  <header class="product-head surface-spot">
+    <div class="product-head-inner">
+      <p class="pill-label">${t.pill}</p>
+      <h1>${name}</h1>
+      <p class="lead">${nl ? `${total} tekeningen uit de boeken, ruimtelijk nagebouwd. Klik op een model om het te draaien en door te snijden.` : `${total} drawings from the books, rebuilt in 3D. Click a model to turn it and cut it open.`}</p>
+    </div>
+  </header>
+
+  <section class="section"><div class="container">
+    <div class="bk-wrap m3" id="m3" data-lang="${lang}" data-version="${READER_VERSION}">
+      <p>${nl ? 'De modellen volgen de tekening in het boek. Maten die niet op de tekening staan, zijn geschat. Elk model is te downloaden als GLB.' : 'The models follow the drawing in the book. Dimensions that the drawing does not give are estimates. Every model can be downloaded as GLB. Titles are in Dutch, as in the books.'}</p>
+      <div class="bk-filter m3-filter" role="search" hidden>
+        <input type="search" id="m3-zoek" aria-label="${nl ? 'Zoek een model' : 'Search models'}" placeholder="${nl ? 'Zoek, bijvoorbeeld trap of kruisgewelf' : 'Search in Dutch, for example trap (stairs)'}">
+        <select id="m3-boek" aria-label="${nl ? 'Boek' : 'Book'}"><option value="">${nl ? 'Alle boeken' : 'All books'}</option>${books.map(o => `<option value="${o.b.id}">${esc(o.b.id.startsWith('wattjes-') ? 'Wattjes ' + o.b.id.slice(8) + ': ' + o.x.desc.replace(/\.$/, '') : o.x.title)} (${o.models.length})</option>`).join('')}</select>
+      </div>
+      <p class="bk-count" id="m3-tel" aria-live="polite"></p>
+${books.map(o => `      <section class="m3-boek" id="m3-${o.b.id}" data-boek="${o.b.id}" data-titel="${esc(o.x.title + ' ' + o.x.desc)}">
+        <h2>${esc(o.x.title)}</h2>
+        <p>${esc(o.x.desc)} <a href="${readerUrl(t, o.b.id)}">${t.readThis}</a></p>
+        <div class="m3-rij">
+${o.models.map(m => '          ' + card(o.b.id, m)).join('\n')}
+        </div>
+      </section>`).join('\n')}
+      <noscript><p>${nl ? 'Voor de 3D-weergave is JavaScript nodig. Zonder JavaScript opent een model de bladzijde in het boek.' : 'The 3D view needs JavaScript.'}</p></noscript>
+    </div>
+  </div></section>`;
+  const scripts = `  <script src="/shared/boek3d/laden.js?v=${READER_VERSION}"></script>\n  <script src="/shared/boek3d/modellen.js?v=${READER_VERSION}"></script>\n`;
+  return shell({ t, c, rel, headHtml: head({ t, c, title, desc, rel, extraLd: ldObj }).replace('</head>', `<link rel="stylesheet" href="/shared/boek3d/viewer.css?v=${READER_VERSION}">\n</head>`), main, scripts });
+}
 
 function readerPage(data, lang, c) {
   const t = TXT[lang], u = t.ui, rel = 'academy/bibliotheek/lezen/';
@@ -674,6 +725,7 @@ function readerPage(data, lang, c) {
   </div>
   <script id="openaec-analytics-loader" src="/shared/analytics.js?v=${c.v.analytics}" defer></script>
   <script src="/shared/boeken-epub.js?v=${READER_VERSION}"></script>
+  <script src="/shared/boek3d/laden.js?v=${READER_VERSION}"></script>
   <script src="/shared/boeken-tekst.js?v=${READER_VERSION}"></script>
   <script src="/shared/boeken-lezer.js?v=${READER_VERSION}"></script>
 </body>
@@ -690,6 +742,7 @@ for (const lang of ['nl', 'en']) {
   const c = chrome(lang);
   const pre = lang === 'nl' ? '' : 'en/';
   pages.push([`${pre}academy/bibliotheek/lezen/index.html`, readerPage(data, lang, c)]);
+  pages.push([`${pre}academy/bibliotheek/modellen/index.html`, modelsPage(data, lang, c)]);
   for (const b of data.books) pages.push([`${pre}academy/bibliotheek/${b.id}/index.html`, bookPage(data, b, lang, c)]);
 }
 for (const [rel, html] of pages) if (write(rel, html)) written++;
@@ -697,7 +750,7 @@ for (const [rel, html] of pages) if (write(rel, html)) written++;
 // Mappen van boeken die niet meer bestaan opruimen (alleen wat dit script zelf maakte).
 for (const pre of ['', 'en/']) {
   const dir = path.join(ROOT, pre, 'academy', 'bibliotheek');
-  const keep = new Set(['lezen', ...data.books.map(b => b.id)]);
+  const keep = new Set(['lezen', 'modellen', ...data.books.map(b => b.id)]);
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!e.isDirectory() || keep.has(e.name)) continue;
     const f = path.join(dir, e.name, 'index.html');

@@ -8,8 +8,8 @@
   const { PI, sin, cos, acos, asin, tan, sqrt, hypot, min, max, abs } = Math;
   const lerp = (a, b, t) => a + (b - a) * t;
   // Materialen: steen met voegen, natuursteen, muur, beton, vulling, hout, glas, losse baksteen, mortel,
-  // staal, lood of zink, dakpan, lei, grond.
-  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13;
+  // staal, lood of zink, dakpan, lei, grond, wit porselein of email.
+  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14;
 
   // ---- Bogen ----
   const ellips = (h, f) => (s, d = 0) => [(h + d) * cos(PI / 2 * s), (f + d) * sin(PI / 2 * s)];
@@ -35,13 +35,28 @@
         const p = Q(u, v, .5), D = [Q(u + e, v, .5), Q(u, v + e, .5), Q(u, v, .5 + e)].map(q => q.map((c, k) => (c - p[k]) / e));
         det += D[0][0] * (D[1][1] * D[2][2] - D[1][2] * D[2][1]) - D[0][1] * (D[1][0] * D[2][2] - D[1][2] * D[2][0]) + D[0][2] * (D[1][0] * D[2][1] - D[1][1] * D[2][0]);
       }
-      const om = det < 0;
+      const om = det < 0, begin = this.pos.length;
       this.vlak((a, b) => Q(a, b, 1), nu, nv, mat, om); this.vlak((a, b) => Q(a, b, 0), nu, nv, mat, !om);
       this.vlak((a, b) => Q(1, a, b), nv, 1, mat, om, true); this.vlak((a, b) => Q(0, a, b), nv, 1, mat, !om, true);
       this.vlak((a, b) => Q(b, 1, a), 1, nu, mat, om, true); this.vlak((a, b) => Q(b, 0, a), 1, nu, mat, !om, true);
+      this.keerOm(begin);
       const trek = (f, n) => { let p = f(0); for (let i = 1; i <= n; i++) { const q = f(i / n); if (hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 1e-5) this.lines.push(...p, ...q); p = q; } };
       for (const w of [0, 1]) { if (/u0/.test(rand)) trek(t => Q(0, t, w), nv); if (/u1/.test(rand)) trek(t => Q(1, t, w), nv); if (/v0/.test(rand)) trek(t => Q(t, 0, w), nu); if (/v1/.test(rand)) trek(t => Q(t, 1, w), nu); }
       this.lichamen++;
+    }
+    // Knikken en sprongen in P misleiden de afgeleide hierboven: is de inhoud toch negatief, draai dan alle driehoeken om.
+    keerOm(begin) {
+      const { pos: p, nor: n, tex: t } = this, o = p.slice(begin, begin + 3); let inhoud = 0;
+      for (let i = begin; i < p.length; i += 9) {
+        const [a, b, c, d, e, f, g, h, k] = p.slice(i, i + 9).map((q, j) => q - o[j % 3]);
+        inhoud += a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g);
+      }
+      if (inhoud > -1e-9) return;
+      for (let i = begin; i < p.length; i++) n[i] = -n[i];
+      for (let i = begin; i < p.length; i += 9) {
+        for (let j = 3; j < 6; j++) { [p[i + j], p[i + j + 3]] = [p[i + j + 3], p[i + j]]; [n[i + j], n[i + j + 3]] = [n[i + j + 3], n[i + j]]; }
+        const q = i / 3 * 2; for (let j = 2; j < 4; j++) [t[q + j], t[q + j + 2]] = [t[q + j + 2], t[q + j]];
+      }
     }
     vlak(F, na, nb, mat, om, dwars = false) {
       const p = [], n = [], len = (a, b) => hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -62,7 +77,15 @@
     }
 
     // ---- Bouwstenen ----
-    blok(x0, x1, y0, y1, z0, z1, mat = MUUR) { this.lichaam((u, v, w) => [lerp(x0, x1, u), lerp(y0, y1, v), lerp(z0, z1, w)], 1, 1, mat); }
+    blok(x0, x1, y0, y1, z0, z1, mat = MUUR) {
+      // Metselwerk: de lagen liggen op alle staande vlakken horizontaal.
+      if (mat === STEEN || mat === MUUR) {
+        this.lichaam((u, v, w) => [lerp(x0, x1, u), lerp(y0, y1, w), lerp(z0, z1, v)], 1, 1, mat, '');
+        for (const z of [z0, z1]) { const r = [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [x0, y0, z]].map(q => this.tf(q)); for (let i = 1; i < 5; i++) this.lines.push(...r[i - 1], ...r[i]); }
+        return;
+      }
+      this.lichaam((u, v, w) => [lerp(x0, x1, u), lerp(y0, y1, v), lerp(z0, z1, w)], 1, 1, mat);
+    }
     // Eén helft van een welfvlak: x loopt van a(y) tot b(y); `kap` is een steekkap {x, h, f, z, uit}.
     helft(q, th, a, b, kant = 1, kap = null, mat = STEEN, rand) {
       const punt = (v, w, x) => { const [y, z] = q(v, w * th); return [x(y, z, w * th), kant * y, z]; };
@@ -270,6 +293,6 @@
     return { naam: f[0], zicht: f[1], snij: f[2], diep: f[4] || 0, stap: m.stap || null, pos: new Float32Array(m.pos), nor: new Float32Array(m.nor), tex: new Float32Array(m.tex), mat: new Float32Array(m.mat), lines: new Float32Array(m.lines), lichamen: m.lichamen };
   }
   const api = { boek, stenen, bouw, lijst: id => Object.keys(boeken[id] || {}), naam: (id, n) => boeken[id]?.[n]?.[0], Model,
-    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND } };
+    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT } };
   if (typeof module === 'object') module.exports = api; else root.boek3d = api;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -28,6 +28,7 @@ void main(){
   else if(m==11){ basis=vec3(.78,.40,.24); maat=vec2(9.,9.); dik=0.; }
   else if(m==12){ basis=vec3(.36,.40,.46); maat=vec2(9.,9.); dik=0.; }
   else if(m==13){ basis=vec3(.62,.53,.40); maat=vec2(9.,9.); dik=0.; }
+  else if(m==14){ basis=vec3(.96,.95,.91); maat=vec2(9.,9.); dik=0.; }
   else { basis=vec3(.72,.84,.88); maat=vec2(9.,9.); dik=0.; }
   // De achterkant is alleen te zien waar het lichaam is doorgesneden: teken daar het snijvlak.
   if(!gl_FrontFacing){
@@ -69,7 +70,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       vaoV = gl.createVertexArray(); gl.bindVertexArray(vaoV); buf(0, m.pos, 3); buf(1, m.nor, 3); buf(2, m.tex, 2); buf(3, m.mat, 1);
       vaoL = gl.createVertexArray(); gl.bindVertexArray(vaoL); buf(0, m.lines, 3);
       const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < m.pos.length; i++) { lo[i % 3] = min(lo[i % 3], m.pos[i]); hi[i % 3] = max(hi[i % 3], m.pos[i]); }
-      m.lo = lo; m.hi = hi; m.c = lo.map((v, i) => (v + hi[i]) / 2); m.r = hypot(...hi.map((v, i) => v - lo[i])) / 2;
+      m.lo = lo; m.hi = hi; m.c = lo.map((v, i) => (v + hi[i]) / 2); m.r = hypot(...hi.map((v, i) => v - lo[i])) / 2; if (hi[2] - lo[2] > 1.7 * m.r) m.r *= 1.12;
       begin();
     }
     function begin() { Object.assign(st, { az: model.zicht[0], el: model.zicht[1], dist: 1, schuif: [0, 0], as: model.snij, snede: 1 - model.diep }); teken(); }
@@ -101,7 +102,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
 
   // GLB met een deel per materiaal; y omhoog, in meters.
   function glb(m) {
-    const verf = [[.72, .39, .27], [.86, .79, .66], [.80, .74, .64], [.70, .71, .71], [.86, .78, .60], [.70, .52, .33], [.7, .85, .9], [.74, .41, .28], [.80, .77, .70], [.42, .46, .50], [.62, .66, .69], [.78, .40, .24], [.36, .40, .46], [.62, .53, .40]], namen = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal', 'Lood of zink', 'Dakpan', 'Lei', 'Grond'];
+    const verf = [[.72, .39, .27], [.86, .79, .66], [.80, .74, .64], [.70, .71, .71], [.86, .78, .60], [.70, .52, .33], [.7, .85, .9], [.74, .41, .28], [.80, .77, .70], [.42, .46, .50], [.62, .66, .69], [.78, .40, .24], [.36, .40, .46], [.62, .53, .40], [.96, .95, .91]], namen = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein'];
     const per = new Map(); for (let i = 0; i < m.mat.length; i++) { const k = Math.round(m.mat[i]); if (!per.has(k)) per.set(k, []); per.get(k).push(i); }
     const stuk = [], views = [], acc = [], prim = [], mats = []; let at = 0;
     for (const [k, ids] of per) {
@@ -115,13 +116,13 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     let p = 28 + j.length; for (const a of stuk) { uit.set(new Uint8Array(a.buffer), p); p += a.byteLength; } return uit;
   }
 
-  // Venster in de lezer. opties: {boek, file, titel, en, scan: Promise<url>, naam, terug()}
+  // Venster. opties: {boek, file, titel, en, scan: Promise<url>, naam, stap(d), link: [tekst, adres]}
   let doos, kijk;
   function open(o) {
     const id = o.file.replace(/\.\w+$/, ''), t = (nl, en) => o.en ? en : nl;
     if (!doos) {
       doos = document.createElement('dialog'); doos.id = 'g3';
-      doos.innerHTML = `<header><button type="button" data-a="terug" aria-label="${t('Vorig model', 'Previous model')}">‹</button><button type="button" data-a="verder" aria-label="${t('Volgend model', 'Next model')}">›</button><h2></h2><button type="button" data-a="dicht" aria-label="${t('Sluiten', 'Close')}">×</button></header>
+      doos.innerHTML = `<header><button type="button" data-a="terug" aria-label="${t('Vorig model', 'Previous model')}">‹</button><button type="button" data-a="verder" aria-label="${t('Volgend model', 'Next model')}">›</button><h2></h2><a class="g3-link"></a><button type="button" data-a="dicht" aria-label="${t('Sluiten', 'Close')}">×</button></header>
 <div class="g3-werk"><figure><img alt=""><figcaption></figcaption></figure><div class="g3-beeld"><canvas tabindex="0"></canvas><p class="g3-uitleg">${t('Slepen draait, scrollen zoomt, rechts slepen verschuift', 'Drag to turn, scroll to zoom, right-drag to move')}</p></div></div>
 <div class="g3-balk"><label>${t('Doorsnede', 'Section')} <input type="range" min="0" max="1" step=".005"></label><button type="button" data-a="as">${t('Andere richting', 'Other direction')}</button><button type="button" data-a="onder">${t('Van onderen', 'From below')}</button><button type="button" data-a="gravure" aria-pressed="false">${t('Gravure', 'Engraving')}</button><button type="button" data-a="begin">${t('Beginstand', 'Reset view')}</button><button type="button" data-a="glb">${t('Download 3D (GLB)', 'Download 3D (GLB)')}</button></div>`;
       document.body.append(doos);
@@ -145,7 +146,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     }
     const onder = () => { const b = doos.querySelector('[data-a=onder]'); b.textContent = kijk.st.el < 0 ? t('Van boven', 'From above') : t('Van onderen', 'From below'); };
     doos.onpointerup = onder;
-    doos.querySelector('h2').textContent = o.titel; doos.querySelector('figcaption').textContent = t('De tekening in het boek', 'The drawing in the book');
+    doos.querySelector('h2').textContent = o.titel; const naar = doos.querySelector('.g3-link'); naar.hidden = !o.link; if (o.link) [naar.textContent, naar.href] = o.link; doos.querySelector('figcaption').textContent = t('De tekening in het boek', 'The drawing in the book');
     const img = doos.querySelector('img'); img.removeAttribute('src'); img.alt = o.titel; doos.dataset.file = o.file; o.scan?.then(u => { if (doos.dataset.file === o.file) img.src = u; }).catch(() => {});
     if (!doos.open) doos.showModal();
     if (!kijk) { doos.querySelector('.g3-uitleg').textContent = t('Deze browser kan geen 3D tonen.', 'This browser cannot show 3D.'); return; }

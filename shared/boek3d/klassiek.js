@@ -61,7 +61,7 @@
   // Voluut: een opgerolde band in het vlak x-z, dik van y0 tot y1.
   function voluut(m, cx, cz, R, y0, y1, kant = 1, { slag = 2.6, begin = PI / 2 } = {}) {
     const q = .8 / (2 * PI) * 1.05, r = a => R * exp(-q * a);
-    m.lichaam((u, v, w) => { const a = 2 * PI * u, R2 = R * .93 * w * (1 - .3 * 0); return [cx + R2 * .8 * cos(a), cz + R2 * .8 * sin(a), 0].length && [cx + R * .78 * w * cos(a), lerp(y0 + .035, y1 - .035, v), cz + R * .78 * w * sin(a)]; }, 32, 1, RIB, '');
+    m.lichaam((u, v, w) => { const a = 2 * PI * u; return [cx + R * .78 * w * cos(a), lerp(y0 + .035, y1 - .035, v), cz + R * .78 * w * sin(a)]; }, 32, 1, RIB, '');
     m.lichaam((u, v, w) => { const a = u * slag * 2 * PI, h = begin + kant * a, d = lerp(.76, 1, w) * r(a); return [cx + d * cos(h), lerp(y0, y1, v), cz + d * sin(h)]; }, 90, 1, RIB, 'v0 v1');
     m.lichaam((u, v, w) => { const a = 2 * PI * u; return [cx + R * .16 * w * cos(a), lerp(y0 - .02, y1 + .02, v), cz + R * .16 * w * sin(a)]; }, 24, 1, RIB, 'v0 v1');
   }
@@ -124,11 +124,9 @@
     if (orde === 'dorisch') { const zf = f, h = L.fries, tri = mm => { for (const s of [-1, 0, 1]) mm.blok(s * .17 - .06, s * .17 + .06, -.05, .01, zf, zf + h - .06, RIB); mm.blok(-.25, .25, -.03, .01, zf, zf + h, RIB); mm.blok(-.27, .27, -.07, .01, zf + h - .06, zf + h, RIB); for (let i = 0; i < 6; i++) mm.schuif(-.2 + .08 * i, -.09, zf - .16, () => mm.draaiwerk([[.032, 0], [.02, .08]], { n: 8 })); mm.blok(-.25, .25, -.1, 0, zf - .08, zf - .04, RIB); }; rij(.02, 1.25, .5, 0, 0, 0, tri); }
     const K = { toscaans: [[['o', .12, .1], ['r', .04, .03], ['k', .1, .1], ['r', .16, .22], ['r', .04, .02], ['k', .12, .12]]], dorisch: [[['r', .08, .06], ['h', .07, .06]], [['r', .14, .02]], [['r', .03, .1], ['r', .16, .22], ['o', .06, .05], ['h', .11, .1], ['r', .04, .01]]], ionisch: [[['o', .08, .06], ['r', .03, .02]], [['r', .14, .02]], [['k', .09, .1], ['r', .15, .2], ['o', .05, .04], ['r', .02, .01], ['o', .13, .12], ['r', .04, .01]]] }[orde] || [[['o', .08, .06], ['r', .03, .02], ['r', .1, .04], ['k', .08, .07]], [['r', .17, .02]], [['r', .03, .26], ['r', .15, .05], ['o', .05, .04], ['r', .02, .01], ['o', .15, .13], ['r', .04, .01]]];
     let e = .02; K.forEach((d, i) => { const P = prof(d, e); const z0 = z; z = lijst(m, vak, z, P, vrij); e = P.e;
-      if (i === 1) orde === 'romeins' || orde === 'korinthisch' ? rij(e, .62, .2, .22, z0 + .02, z0 + .17, mm => mm.profiel([[0, 0], [.17, 0], [.23, .05], [.23, .13], [0, .13]].map(q => q), -.1, .1, RIB) ?? 0) : rij(e, .16, .1, .08, z0, z0 + .13); });
+      if (i === 1) orde === 'romeins' || orde === 'korinthisch' ? rij(e, .62, .2, .22, z0 + .02, z0 + .17, mm => mm.prisma([[0, 0], [.17, 0], [.23, .05], [.23, .15], [0, .15]], (d, h, w) => [.2 * (w - .5), -d, z0 + .02 + h], RIB)) : rij(e, .16, .1, .08, z0, z0 + .13); });
     return { z, uit: e };
   }
-  // Modillons staan in het vlak x-z; draai ze naar voren.
-  const KORNIS = { recht: 0 };
   // Fronton op de kroonlijst: driehoek of boog.
   function fronton(m, x0, x1, y0, y1, z, { hoog = (x1 - x0) * .215, uit = .3, soort = 'recht', dik = .32 } = {}) {
     const c = (x0 + x1) / 2, h = (x1 - x0) / 2;
@@ -136,7 +134,7 @@
       m.profiel([[x0 + dik, z], [x1 - dik, z], [c, z + hoog - dik * .4]], y0 + uit, y1, RIB);
       const a = Math.atan2(hoog, h), P = [[0, .3], [.09, .22], [.1, .1], [.26, .06], [.28, 0], [dik, 0]];
       for (const s of [-1, 1]) for (let i = 1; i < P.length; i++) { const d0 = P[i - 1][0], d1 = P[i][0], in_ = max(P[i][1], P[i - 1][1]) === P[i - 1][1] ? P[i][1] : P[i - 1][1]; const v = k => k / cos(a);
-        m.profiel([[c + s * h, z + d0 * .0], [c, z + hoog + dik * .6 - v(dik - d1)], [c, z + hoog + dik * .6 - v(dik - d0)], [c + s * h, z + .001 + (d1 - d0)]].map(([x, q]) => [x, q]), y0 + uit * (1 - i / (P.length - 1)), y1, RIB); }
+        m.profiel([[c + s * h, z], [c, z + hoog + dik * .6 - v(dik - d1)], [c, z + hoog + dik * .6 - v(dik - d0)], [c + s * h, z + .001 + (d1 - d0)]].map(([x, q]) => [x, q]), y0 + uit * (1 - i / (P.length - 1)), y1, RIB); }
     } else {
       const f = hoog, R = (h * h + f * f) / (2 * f), a0 = Math.asin(min(1, h / R)), pt = (t, d) => { const a = lerp(-a0, a0, t); return [c + (R - d) * sin(a), z + f - R + (R - d) * cos(a)]; };
       const seg = []; for (let i = 0; i <= 28; i++) { const q = pt(i / 28, dik); if (q[1] >= z - 1e-6) seg.push(q); } m.profiel([[seg[0][0], z], ...seg.slice(1, -1), [seg.at(-1)[0], z]].filter((q, i, l) => !i || hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) > 1e-4), y0 + uit, y1, RIB);
@@ -165,7 +163,7 @@
       const X = (a, c) => [min(s * a, s * c), max(s * a, s * c)]; m.blok(...X(.008, w), y, y + .1, 0, h, mat);
       m.blok(...X(.008, st), y - .06, y, 0, h, mat); m.blok(...X(w - st, w), y - .06, y, 0, h, mat);
       let z = 0; const vrij = h - (rijen.length + 1) * st * 1.2, som = rijen.reduce((a, c) => a + c, 0);
-      for (const r of [...rijen, 0]) { m.blok(...X(st, w - st), y - .06, y, z, z + st * 1.2, mat); z += st * 1.2; if (r) { const k = vrij * r / som, [p, q] = X(st, w - st); lijst(m, [p + .1, q - .1, 0, .01], 0, { h: 0 }); m.lichaam((u, v, t) => { const e = lerp(0, .07, t); return [lerp(p + .06 + e, q - .06 - e, u), y - .045 * t, lerp(z + .06 + e, z + k - .06 - e, v)]; }, 1, 1, mat); z += k; } }
+      for (const r of [...rijen, 0]) { m.blok(...X(st, w - st), y - .06, y, z, z + st * 1.2, mat); z += st * 1.2; if (r) { const k = vrij * r / som, [p, q] = X(st, w - st); m.lichaam((u, v, t) => { const e = lerp(0, .07, t); return [lerp(p + .06 + e, q - .06 - e, u), y - .045 * t, lerp(z + .06 + e, z + k - .06 - e, v)]; }, 1, 1, mat); z += k; } }
     }
   }
   // Console met twee voluten, plat tegen de muur: zijaanzicht in y-z.

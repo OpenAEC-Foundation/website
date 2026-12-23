@@ -1,0 +1,24 @@
+// Laadt de 3D-modellen van een boek (kern, vormen, stenen en viewer) en knipt de tekening uit de scan.
+// Gebruikt door de lezer en door de pagina met alle modellen.
+(function () {
+  'use strict';
+  const root = '/data/leesboeken/', klaar = new Map(), bladen = new Map();
+  const get = async url => { const r = await fetch(url); if (!r.ok) throw Error(url + ' ' + r.status); return r.json(); };
+  const eens = (map, key, maak) => { if (!map.has(key)) map.set(key, maak().catch(e => { map.delete(key); throw e; })); return map.get(key); };
+  const script = (naam, v) => eens(klaar, naam, () => new Promise((ok, fout) => { const s = document.createElement('script'); s.src = '/shared/boek3d/' + naam + '.js?v=' + v; s.onload = ok; s.onerror = () => { s.remove(); fout(Error(naam)); }; document.head.append(s); }));
+  const lijst = (id, v) => eens(klaar, 'lijst ' + id, () => get(root + '3d/' + id + '.json?v=' + v));
+  const boek = (id, v) => eens(klaar, 'boek ' + id, async () => {
+    const l = await lijst(id, v); await script('kern', v);
+    await Promise.all([script('viewer', v), ...(l.delen || []).map(d => script(d, v)), l.stenen && get(root + '3d/' + id + '-stenen.json?v=' + v).then(d => boek3d.stenen(id, d))]);
+    if (l.vormen) await script(id, v);
+    return l;
+  });
+  async function scan(id, file, v) {
+    const p = file.slice(0, 4), map = root + 'bladen/' + id + '/' + p, d = await eens(bladen, id + p, () => get(map + '.json?v=' + v));
+    const img = new Image(); img.src = map + '.webp?v=' + v; await img.decode();
+    const [, x, y, w, h] = d.f.find(f => f[0] === file), c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = Math.ceil(w); c.height = Math.ceil(h); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, d.b[0] - x, d.b[1] - y);
+    return c.toDataURL();
+  }
+  window.boek3dLaden = { lijst, boek, scan };
+})();

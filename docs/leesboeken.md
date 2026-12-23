@@ -17,7 +17,7 @@ De Nederlandse bibliotheek staat in `academy/bibliotheek/`. De Engelstalige bedi
 
 De site gebruikt een bestand per boek met tekst, uitsneden en inhoudsopgave. De overige bronbeelden komen van de vastgelegde Open Books-versie op GitHub. Van het pdf-bestand van Nazari staan 16 webafbeeldingen bij de site. Bij uitval van een tekstbestand opent de scanlezer.
 
-De editie omvat 24 uitgaven, 5.347 bronbeelden en 8.404 leesbladen. De tien delen van Wattjes hebben een opgemaakte uitgave: de tekst staat in kopjes en alinea's, met iedere tekening op haar plaats (zie hieronder). Voor illustraties in de andere boeken en voor de oorspronkelijke zetspiegel is de scan beschikbaar. OCR kan vooral in formules, maatvoering, tabellen en bijschriften fouten bevatten. Bladzijde 64 en 65 van Wattjes III ontbreken in de bron. Van Vandepitte I is blad 584 afkomstig uit de map van deel III.
+De editie omvat 24 uitgaven, 5.347 bronbeelden en 8.404 leesbladen. De tien delen van Wattjes, Zwiers, Bosboom, beide delen van Gugel en Paneeldeuren hebben een opgemaakte uitgave: de tekst staat in kopjes en alinea's, met iedere tekening op haar plaats (zie hieronder). Voor illustraties in de andere boeken en voor de oorspronkelijke zetspiegel is de scan beschikbaar. OCR kan vooral in formules, maatvoering, tabellen en bijschriften fouten bevatten. Bladzijde 64 en 65 van Wattjes III ontbreken in de bron. Van Vandepitte I is blad 584 afkomstig uit de map van deel III.
 
 ## Nagebouwde uitgave van Wattjes
 
@@ -54,15 +54,34 @@ De omslagen van de reeks van Wattjes komen uit `scripts/build-wattjes-omslagen.p
 
 De werkmap bevat per deel `w<n>/p/<blad>.png` (losse bladen), `w<n>/o/<blad>.json` (herkende regels met plaats) en `svg<n>/<scan>.svg` (de vectorscans uit de release `boeken-2026-12`).
 
-## 3D-modellen bij Wattjes VII
+## 3D-modellen
 
-Tekeningen van gewelven en koepels hebben een knop **3D**. `shared/gewelf-vormen.js` beschrijft elk gewelf met een paar bouwstenen (tongewelf, kap, schild, rib, koepel, zwik) in meters; `shared/gewelf-3d.js` tekent het met WebGL2, zonder bibliotheek. In het venster kun je draaien, doorsnijden, van onderen kijken, een gravurestijl kiezen en het model als GLB downloaden.
+Tekeningen van bouwdelen hebben een knop **3D**: in alle delen van Wattjes, in Zwiers, Bosboom, Gugel en Paneeldeuren. `/academy/bibliotheek/modellen/` (NL en EN) toont alle modellen bij elkaar, met een zoekveld en een filter per boek; `?boek=…&model=…` opent er een. In het venster kun je draaien, doorsnijden, van onderen kijken, een gravurestijl kiezen en het model als GLB downloaden.
 
-De verhoudingen komen uit de tekening. Waar het boek geen maten geeft, zijn overspanning, dikte en baksteenmaat aangenomen; de modellen laten de vorm zien en zijn geen maatvaste opmeting. Een nieuw model is één regel in `F` onder de naam van de tekening. Draai daarna `node scripts/build-boek3d.cjs`.
+Alles staat in `shared/boek3d/`, zonder bibliotheek van buiten:
+
+| Bestand | Inhoud |
+|---|---|
+| `kern.js` | materialen en bouwstenen (blok, profiel, draaiwerk, balk, gewelf, metselverband) in meters |
+| `klassiek.js`, `timmer.js`, `staal.js` | gedeelde onderdelen: zuilen en lijsten, kappen/trappen/deuren/ramen, profielen/buizen/bouten |
+| `<boek>.js` | de modellen van een boek, met de naam van de tekening als sleutel |
+| `viewer.js`, `viewer.css`, `laden.js`, `modellen.js` | tekenen met WebGL2, het venster, laden per boek en de modellenpagina |
+
+Een nieuw model is een regel `zet('<figuur>', '<naam>', m => {…}, [draai, hoogte], as, snede)` in het bestand van het boek. De snede is het deel van de diepte dat bij openen weg is; laat haar weg als er niets doorgesneden hoeft. Steenverbanden van Wattjes I komen uit `data/leesboeken/3d/wattjes-1-stenen.json`. Draai daarna:
+
+```sh
+node scripts/build-boek3d.cjs
+node scripts/build-boek3d-beelden.cjs          # miniaturen, nodig: playwright; --alles na een wijziging in de kern
+node scripts/build-boeken.js --offline
+```
+
+`build-boek3d.cjs` schrijft per boek `data/leesboeken/3d/<boek>.json` met de namen en de gedeelde onderdelen (`delen`) die de lezer vooraf laadt. De test controleert dat elk model gesloten is, bij een bestaande tekening hoort en een miniatuur heeft.
+
+De verhoudingen zijn van de tekening afgelezen. Waar het boek geen maten geeft, zijn ze aangenomen, net als dikte en baksteenmaat. De modellen laten de vorm en opbouw zien; ze zijn geen maatvaste opmeting en niet geschikt om mee te rekenen.
 
 ## EPUB
 
-`shared/boeken-epub.js` maakt een deel van Wattjes in de browser tot EPUB 3: doorlopende tekst per hoofdstuk, de tekeningen uit de scan, links naar figuren en de bladzijnummers van de druk. De knop staat op de boekpagina en in de lezer onder Opmaak. Er staan geen EPUB-bestanden in de repository.
+`shared/boeken-epub.js` maakt een opgemaakt boek in de browser tot EPUB 3: doorlopende tekst per hoofdstuk, de tekeningen uit de scan, links naar figuren en de bladzijnummers van de druk. De knop staat op de boekpagina en in de lezer onder Opmaak. Er staan geen EPUB-bestanden in de repository.
 
 ## Bouwen en testen
 
