@@ -136,10 +136,10 @@ function partsOf(layer, { length, height, spacing }, id) {
 }
 
 /** The layers with the first brickwork in bricks of another size: length, height and width, the head and bed joint, and how deep the joint lies. */
-function laid(layers, { length, height, width, head, bed, recess }) {
+function laid(layers, { length, height, width, head, bed, recess, ...materials }) {
   if (recess >= width) throw new Error('the joint lies deeper than the brick is wide');
   const k = layers.findIndex((l) => l.kind === 'bond');
-  return layers.map((l, i) => (i === k ? { ...l, unit: [length + head, height + bed, head, bed], thickness: width, recess } : l));
+  return layers.map((l, i) => (i === k ? { ...l, unit: [length + head, height + bed, head, bed], thickness: width, recess, ...materials } : l));
 }
 
 /**

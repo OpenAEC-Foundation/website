@@ -3,8 +3,6 @@
 const ICONS = {
   all: ['M5 5h9v9H5z', 'M18 5h9v9h-9z', 'M5 18h9v9H5z', 'M18 18h9v9h-9z'],
   profiles: ['M7 5h18v4h-7v14h7v4H7v-4h7V9H7z'],
-  beams: ['M3 12h26v8H3z', 'M3 15h26', 'M3 17h26', 'M7 20v5', 'M25 20v5', 'M4.5 25h5', 'M22.500 25h5'],
-  columns: ['M12 6h8v20h-8z', 'M9 26h14', 'M9 6h14', 'M7 28h18'],
   timber: ['M4 11h20v13H4z', 'M4 15.300h20', 'M4 19.600h20', 'M4 11l5-5h20l-5 5', 'M24 24l5-5V6'],
   foundations: ['M6 5h20v6H6z', 'M9 11h4v14l-2 3-2-3z', 'M19 11h4v14l-2 3-2-3z'],
   systems: ['M4 5h24v22H4z', 'M4 10h24', 'M4 22h24', 'M10 10v12', 'M16 10v12', 'M22 10v12', 'M10 10l6 12', 'M16 10l6 12'],

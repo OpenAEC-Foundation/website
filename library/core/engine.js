@@ -2,6 +2,7 @@
 // then nodes. Pure and dependency-free, so the build and the web page share it.
 import { evaluate } from './formula.js';
 import { centreline } from './geometry.js';
+import { shelfAngle } from './facade.js';
 import { buildUp } from './layers.js';
 import { roadOf } from './paving.js';
 import { sheetWall } from './retaining.js';
@@ -101,13 +102,12 @@ export const NODE_TYPES = {
   'buildUp@1': {
     inputs: { length: 'number', height: 'number' },
     // The size of the bricks and their joints, when they can be chosen; all six go together.
-    optional: { spacing: 'number', ...numbers('brickLength', 'brickHeight', 'brickWidth', 'headJoint', 'bedJoint', 'recess') },
-    run: ({ brickLength, brickHeight, brickWidth, headJoint, bedJoint, recess, ...v }, id, type) => {
+    optional: { spacing: 'number', ...numbers('brickLength', 'brickHeight', 'brickWidth', 'headJoint', 'bedJoint', 'recess'), brick: 'text', mortar: 'text' },
+    run: ({ brickLength, brickHeight, brickWidth, headJoint, bedJoint, recess, brick, mortar, ...v }, id, type) => {
       if (!type.shape?.build) throw new Error(`Node "${id}": this type has no layers`);
-      return buildUp(type.shape.build, { ...v, ...(brickLength ? { brick: { length: brickLength, height: brickHeight, width: brickWidth, head: headJoint, bed: bedJoint, recess } } : {}) });
+      return buildUp(type.shape.build, { ...v, ...(brickLength ? { brick: { length: brickLength, height: brickHeight, width: brickWidth, head: headJoint, bed: bedJoint, recess, ...(brick ? { material: brick } : {}), ...(mortar ? { mortar } : {}) } } : {}) });
     },
   },
-  // The fixed section that a type carries: regions of one material each, and loose lines.
   // The cross-section of a road that a type holds, drawn out along x.
   'road@1': {
     inputs: { length: 'number' },
@@ -115,6 +115,11 @@ export const NODE_TYPES = {
       if (!type.shape?.road) throw new Error(`Node "${id}": this type has no strips`);
       return roadOf(type.shape.road, length);
     },
+  },
+  // An angle on brackets that carries a brick outer leaf. `fixing` is a cast-in rail or an anchor.
+  'shelfAngle@1': {
+    inputs: { ...numbers('length', 'cavity', 'below', 'leg', 'upright', 't', 'rise', 'web', 'plate', 'spacing', 'end', 'bolt', 'embed'), fixing: 'text', material: 'text' },
+    run: (v) => ({ solids: shelfAngle(v) }),
   },
   // A wall of the sheet pile that a type holds. `cap` is none, concrete or steel; with a
   // waling depth it has a waling of two channels, and with an anchor diameter its anchors.
@@ -133,6 +138,7 @@ export const NODE_TYPES = {
       }) };
     },
   },
+  // The fixed section that a type carries: regions of one material each, and loose lines.
   'typeShape@1': {
     inputs: {},
     // Concrete lugs under the ribs at the left and the right side, `lug` long and at most `pitch` apart.

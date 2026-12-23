@@ -2,6 +2,7 @@
 // components use, each with those components. Text from the files only reaches the page as text.
 import { API, el, link } from '../texts.js';
 import { learn, locale, named } from '../i18n.js';
+import { baseOf } from '../forms.js';
 
 const LIMIT = 300;
 const amount = (n) => new Intl.NumberFormat(locale).format(n);
@@ -40,8 +41,10 @@ async function show() {
     for (const c of f.classification) if (c.code) { note(c.system, c.code, f); if (c.uri) uris.set(`${c.system}|${c.code}`, c.uri); }
     for (const t of f.types) for (const c of t.classification ?? []) note(c.system, c.code, f, t);
   }
-  const used = (system, code) => el('span', { class: 'uses' }, ...[...(uses.get(`${system}|${code}`)?.values() ?? [])].flatMap(({ family, types }, i) => [i ? ', ' : null,
-    el('a', { href: `../#/${family.id}${types.length && types.length < family.types.length ? `/${types[0].id}` : ''}` }, named(family.names))]));
+  // A section and the beam and column made of it stand here once.
+  const together = (rows) => rows.filter((r, i) => { const base = baseOf(list, r.family) || r.family; return rows.findIndex((o) => (baseOf(list, o.family) || o.family) === base) === i; });
+  const used = (system, code) => el('span', { class: 'uses' }, ...together([...(uses.get(`${system}|${code}`)?.values() ?? [])]).flatMap(({ family, types }, i) => [i ? '; ' : null,
+    el('a', { href: `../#/${family.id}${types.length && types.length < family.types.length ? `/${types[0].id}` : ''}` }, named((baseOf(list, family) || family).names))]));
   const systems = [
     ...(nlcs ? [{ id: 'nlcs', name: 'NLCS', about: 'Objecten van de Nederlandse CAD Standaard, met kleur, lijndikte en lijntype voor nieuw werk.', groups: nlcs.codes.groups,
       rows: nlcs.codes.codes.map((c) => ({ ...c, system: nlcs.codes.system })) }] : []),
