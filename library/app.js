@@ -16,7 +16,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', connections: 'Prefab-verbindingen', track: 'Spoor', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
+const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
 const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember']] };
 // The first class is that of the whole; the others are of its parts.
@@ -96,7 +96,7 @@ const sectorBar = (changed) => el('fieldset', { class: 'sectors' }, el('legend',
     el('span', {}, el('b', {}, name), el('small', {}, about)))),
   el('p', { class: 'small' }, 'Niets aangevinkt? Dan zie je alles.'));
 // The groups of building systems, as the API names them.
-const SYSTEMS = [['timber-frame', 'Houtbouw'], ['masonry', 'Metselwerk'], ['stud-wall', 'Metal stud & staalframe'], ['curtain-wall', 'Vliesgevels'], ['cladding', 'Gevelbekleding'], ['precast', 'Prefab beton'], ['floor', 'Vloeren'], ['ceiling', 'Plafonds'], ['track', 'Spoor']];
+const SYSTEMS = [['timber-frame', 'Houtbouw'], ['masonry', 'Metselwerk'], ['stud-wall', 'Metal stud & staalframe'], ['curtain-wall', 'Vliesgevels'], ['cladding', 'Gevelbekleding'], ['precast', 'Prefab beton'], ['floor', 'Vloeren'], ['ceiling', 'Plafonds'], ['track', 'Spoor'], ['paving', 'Verharding'], ['retaining', 'Grondkering']];
 /** The systems at the top: all components, all systems, or one group of them. Only groups that the ticked fields hold are there. */
 function systemBar(list, chosen, pick) {
   const bar = el('div', { class: 'systems', role: 'group', 'aria-label': 'Systemen' });
@@ -193,6 +193,7 @@ async function home(list) {
       kind('foundations', 'Fundering', 'Heipalen, poeren en prefab kelders.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('track', 'Spoor', 'Spoorstaven van S7 tot 60E1, groefrails, een betonnen dwarsligger en ballastspoor.'),
+      kind('paving', 'Verharding', 'Asfalt, klinkers, tegels en grasbeton met hun opbouw, banden en wegprofielen, met NLCS-code.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('roofs', 'Daken', 'Stalen dakplaten met hun echte doorsnede en massa per m².'),
       kind('walls', 'Wanden', 'Wanden van één laag, metalstudwanden met stijlen en platen, en een betonnen sandwichwand.'),
@@ -218,6 +219,7 @@ async function home(list) {
         { href: 'symbols/', mark: 'symbols', title: 'Symbolen', text: 'Brandveiligheid volgens NEN 1414, veiligheidsborden, elektra, meubels, detailtekeningen, stempels en meer.', facts: [`${number(list.symbols.count, 0)} symbolen`, `${list.symbols.sets - 1} sets`] },
         { href: 'symbols/#/tekencomponenten', mark: 'components', title: 'Tekencomponenten', text: 'Parametrische tekeningen: deur, wapening, stramien, sanitair en meer. Vul maten in en download.', facts: [`${list.symbols.components} componenten`] },
       ] : []),
+      { href: 'codes/', mark: 'codes', title: 'Coderingen', text: 'NLCS, NL-SfB en IFC: zoek een code en zie de onderdelen die erbij horen.', facts: [`${number(list.codeLists?.[0]?.count ?? 0, 0)} NLCS-codes`] },
       { href: 'standards/', mark: 'standards', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
     ]),
     group('Fabrikanten / leveranciers', [
@@ -265,7 +267,7 @@ async function overview(list, chosen, system = '') {
     const shown = resolve(family, first.path);
     const words = [
       named(item.names), item.names.en, named(item.descriptions), ...[divisionOf(item) ?? CATEGORIES[item.category]].flatMap((name) => [name, tr(name)]), ...(item.suppliers ?? []),
-      ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
+      ...[...item.classification, ...family.types.flatMap((t) => t.classification)].map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
     // One tile per component: its drawing, its name and what it holds.
     const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.category === 'connections' ? [family.types[0].product?.manufacturer ?? 'generiek'] : []), ...(family.period ? [periodOf(family.period)] : item.historic ? ['oude reeks'] : [])];
@@ -690,7 +692,7 @@ async function component(list, id, typeId, current) {
             el('dd', {}, link(s.url, s.name), `, geraadpleegd op ${new Date(`${s.consulted}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}`),
           ]),
           el('dt', {}, 'Licentie'), el('dd', {}, link('https://creativecommons.org/licenses/by/4.0/deed.nl', 'CC BY 4.0')),
-          ...family.classification.flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason)])),
+          ...[...family.classification, ...type.classification].flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason)])),
         provenance.note ? el('p', { class: 'small', style: 'margin-top:12px' }, provenance.note) : null)),
   );
   space = viewer(canvas);

@@ -3,6 +3,8 @@
 import { evaluate } from './formula.js';
 import { centreline } from './geometry.js';
 import { buildUp } from './layers.js';
+import { roadOf } from './paving.js';
+import { sheetWall } from './retaining.js';
 import {
   areaOf, cShape, circleHollow, groovedRailShape, iShape, lShape, outline, railShape, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
 } from './profiles.js';
@@ -98,13 +100,39 @@ export const NODE_TYPES = {
   // A build-up of layers that the type carries: studs, boards, brickwork and what lies between them.
   'buildUp@1': {
     inputs: { length: 'number', height: 'number' },
-    optional: { spacing: 'number' },
-    run: (v, id, type) => {
+    // The size of the bricks and their joints, when they can be chosen; all six go together.
+    optional: { spacing: 'number', ...numbers('brickLength', 'brickHeight', 'brickWidth', 'headJoint', 'bedJoint', 'recess') },
+    run: ({ brickLength, brickHeight, brickWidth, headJoint, bedJoint, recess, ...v }, id, type) => {
       if (!type.shape?.build) throw new Error(`Node "${id}": this type has no layers`);
-      return buildUp(type.shape.build, v);
+      return buildUp(type.shape.build, { ...v, ...(brickLength ? { brick: { length: brickLength, height: brickHeight, width: brickWidth, head: headJoint, bed: bedJoint, recess } } : {}) });
     },
   },
   // The fixed section that a type carries: regions of one material each, and loose lines.
+  // The cross-section of a road that a type holds, drawn out along x.
+  'road@1': {
+    inputs: { length: 'number' },
+    run: ({ length }, id, type) => {
+      if (!type.shape?.road) throw new Error(`Node "${id}": this type has no strips`);
+      return roadOf(type.shape.road, length);
+    },
+  },
+  // A wall of the sheet pile that a type holds. `cap` is none, concrete or steel; with a
+  // waling depth it has a waling of two channels, and with an anchor diameter its anchors.
+  'sheetWall@1': {
+    inputs: { ...numbers('count', 'width', 'height', 'length'), cap: 'text' },
+    optional: numbers('capWidth', 'capHeight', 'capThickness', 'capEmbed', 'walingDepth', 'gap', 'h', 'b', 'tw', 'tf', 'r', 'r2', 'slope', 'anchor', 'anchorBore', 'angle', 'every', 'free', 'bond', 'grout', 'plate', 'plateThickness', 'nut'),
+    run: (v, id, type) => {
+      if (!type.shape?.pile) throw new Error(`Node "${id}": this type has no sheet pile`);
+      if (!['none', 'concrete', 'steel'].includes(v.cap)) throw new Error(`Node "${id}": unknown capping "${v.cap}"`);
+      const { count, width, height, length } = v;
+      return { solids: sheetWall(type.shape.pile, {
+        count, width, height, length,
+        ...(v.cap === 'none' ? {} : { cap: { kind: v.cap, width: v.capWidth, height: v.capHeight, thickness: v.capThickness, embed: v.capEmbed } }),
+        ...(v.walingDepth ? { waling: { depth: v.walingDepth, gap: v.gap, h: v.h, b: v.b, tw: v.tw, tf: v.tf, r: v.r, r2: v.r2, slope: v.slope } } : {}),
+        ...(v.anchor ? { anchor: { d: v.anchor, di: v.anchorBore, angle: v.angle, every: v.every, free: v.free, bond: v.bond, grout: v.grout, plate: v.plate, thickness: v.plateThickness, nut: v.nut } } : {}),
+      }) };
+    },
+  },
   'typeShape@1': {
     inputs: {},
     // Concrete lugs under the ribs at the left and the right side, `lug` long and at most `pitch` apart.
@@ -359,18 +387,19 @@ export const NODE_TYPES = {
       return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...(sides ? { sides } : {}), ...part(ifc), ...placed(place, id) }] };
     },
   },
-  // A wood or drywall screw along x, the top of its head at 0. `head` is countersunk or
-  // bugle, `drive` torx or phillips with its widest size; `count` lays more side by side.
+  // A wood or drywall screw along x, the top of its head at 0. `head` is countersunk,
+  // bugle, washer, pan, hex or cylinder, `drive` torx, phillips, hexagon or socket with its size,
+  // and `blunt` gives the flat end of a bolt; `count` lays more side by side.
   'screw@1': {
     inputs: { ...numbers('d', 'core', 'shank', 'dk', 'k', 'length', 'thread', 'pitch', 'size'), material: 'text', head: 'text', drive: 'text' },
-    optional: numbers('count', 'step'),
+    optional: { ...numbers('count', 'step'), blunt: 'flag' },
     run: ({ material, count = 0, step = 0, ...screw }, id) => {
       const { d, core, shank, dk, k, length, thread, pitch, size, head, drive } = screw;
-      if (!['countersunk', 'bugle'].includes(head) || !['torx', 'phillips'].includes(drive)) throw new Error(`Node "${id}": unknown head or drive`);
-      if (!(core > 0 && core < d && shank > 0 && shank < dk && d < dk && size > 0 && size < dk && k > 0 && pitch > 0)) throw new Error(`Node "${id}": the sizes of the screw do not fit each other`);
+      if (!['countersunk', 'bugle', 'washer', 'pan', 'hex', 'cylinder'].includes(head) || !['torx', 'phillips', 'hexagon', 'socket'].includes(drive) || (head === 'hex') !== (drive === 'hexagon')) throw new Error(`Node "${id}": unknown head or drive`);
+      if (!(core > 0 && core < d && shank > 0 && shank < dk && d < dk && size > 0 && (drive === 'hexagon' ? size <= dk : size < dk) && k > 0 && pitch > 0)) throw new Error(`Node "${id}": the sizes of the screw do not fit each other`);
       if (!(thread > 1.4 * d && thread + k <= length + 1e-6)) throw new Error(`Node "${id}": the thread does not fit the length`);
       if (!Number.isInteger(count) || count < 0) throw new Error(`Node "${id}": count must be a whole number`);
-      const section = [[0, 0], [length, 0], [length - 1.4 * d, d / 2], [length - thread, d / 2], [length - thread, shank / 2], [k, shank / 2], [0, dk / 2]];
+      const section = [[0, 0], [length, 0], [length - (screw.blunt ? 0 : 1.4 * d), d / 2], [length - thread, d / 2], [length - thread, shank / 2], [k, shank / 2], [0, dk / 2]];
       const one = { kind: 'turn', id, material, section, screw, ...part('IfcMechanicalFastener') };
       return { solids: count ? Array.from({ length: count }, (_, i) => ({ ...one, id: `${id}-${i + 1}`, at: [i * step, 0], views: true })) : [one] };
     },
@@ -526,6 +555,7 @@ export function readFamily(document) {
         links: n.attributes['openaec::links'] ?? [],
         product: n.attributes['openaec::library::product'],
         appearance: n.attributes['openaec::library::appearance'] ?? [],
+        classification: n.attributes['openaec::library::classification'] ?? [],
         packages: nodes.filter((p) => p.attributes?.['openaec::library::package'] && p.path.startsWith(`${n.path}/packages/`)).map((p) => ({ path: p.path, name: p.attributes['openaec::label'], ...p.attributes['openaec::library::package'] })),
         status: type.status,
         name: n.attributes['openaec::label'],

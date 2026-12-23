@@ -38,7 +38,8 @@ const centre = (loops) => {
   const mid = [0, 1].map((k) => (Math.min(...points.map((p) => p[k])) + Math.max(...points.map((p) => p[k]))) / 2);
   return loops.map((loop) => loop.map(([x, y, b]) => [x - mid[0], y - mid[1], b]));
 };
-const reverse = (loop) => loop.map((p, i) => [p[0], p[1], -(loop[(i + loop.length - 1) % loop.length][2])]).reverse();
+/** The same outline the other way round. */
+export const reverse = (loop) => loop.map((p, i) => [p[0], p[1], -(loop[(i + loop.length - 1) % loop.length][2])]).reverse();
 const circle = (radius) => [[radius, 0, 1], [-radius, 0, 1]];
 
 /** Flange thickness at distance x from the web centre line, for sloped flanges. */

@@ -2,7 +2,7 @@
 // a drawing, where steel is black; here each material gets its real look: a
 // colour, a structure, and how much it shines.
 
-export const KINDS = { plain: 0, metal: 1, concrete: 2, wood: 3, wool: 4, foam: 5, brick: 6, ground: 7, smooth: 8 };
+export const KINDS = { plain: 0, metal: 1, concrete: 2, wood: 3, wool: 4, foam: 5, brick: 6, ground: 7, smooth: 8, clay: 9 };
 const LOOKS = [
   [/corten/, 'metal', [0.5, 0.29, 0.18], 0.15],
   [/rvs|stainless/, 'metal', [0.76, 0.77, 0.79], 0.9],
@@ -35,6 +35,12 @@ const LOOKS = [
   [/epdm|bitumen/, 'smooth', [0.1, 0.1, 0.11]],
   [/pvc|plastic|keramiek/, 'smooth', null],
 ];
+/** Whether brickwork is a loose brick: then no pattern of joints goes over it. */
+export function looseBrick(solid, points) {
+  if (solid.single) return true;
+  const [thin, , long] = [0, 1, 2].map((i) => { let [a, b] = [Infinity, -Infinity]; for (const p of points) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); } return b - a; }).sort((a, b) => a - b);
+  return thin <= 100 && long <= 300;
+}
 /** Colour, structure, shine and opacity of a material in a picture. */
 export function surfaceOf(id, material, finish) {
   // A part with a colour of its own, such as a painted frame: smooth, with its own shine.
@@ -105,6 +111,7 @@ vec3 surface(float kind, vec3 base, vec3 p, vec3 n, float axis, float pixel, flo
     vec3 clay = base * (0.78 + 0.42 * tone) * mix(vec3(1.0), vec3(1.05, 0.93, 0.86), hash(vec3(cell, 8.0))) * (0.9 + 0.2 * noise(p / max(4.0, 2.0 * pixel)));
     return mix(vec3(0.74, 0.71, 0.66), clay, brick);
   }
+  if (kind > 8.5) return base * (0.74 + 0.5 * fract(seed * 7.3)) * mix(vec3(1.0), vec3(1.06, 0.92, 0.84), fract(seed * 3.7)) * (0.9 + 0.2 * noise(p / max(4.0, 2.0 * pixel)));
   if (kind < 7.5) return base * (0.55 + 0.55 * noise(p / max(9.0, 3.0 * pixel)) + 0.35 * noise(p / max(3.0, 1.5 * pixel)));
   return base;
 }

@@ -1,7 +1,7 @@
 // Small WebGL viewer: drag or use the arrow keys to turn the model, scroll, pinch
 // or use + and - to zoom, and drag with Shift to move it.
 import { DEMOLISHED, shownMeshes } from './core/geometry.js';
-import { KINDS, SURFACE, grainOf, surfaceOf } from './surface.js';
+import { KINDS, SURFACE, grainOf, looseBrick, surfaceOf } from './surface.js';
 
 const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; varying vec3 facing; varying vec3 place; varying vec3 own;
 vec3 rotate(vec3 p) {
@@ -313,7 +313,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       const first = data.length / 6;
       for (const value of triangles) data.push(value);
       if (!solid.seamless) for (const value of edges) data.push(value);
-      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0} ${solid.phase?.demolished ?? ''} ${solid.finish?.colour ?? ''}`, colour: [...colour, opacity], look: [KINDS[kind], shine, grainOf(solid, mesh.points), (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless ? 0 : edges.length / 6 });
+      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0} ${solid.phase?.demolished ?? ''} ${solid.finish?.colour ?? ''}`, colour: [...colour, opacity], look: [KINDS[kind === 'brick' && looseBrick(solid, mesh.points) ? 'clay' : kind], shine, grainOf(solid, mesh.points), solid.tint ?? (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless ? 0 : edges.length / 6 });
     }
     model = new Float32Array(data);
     gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);

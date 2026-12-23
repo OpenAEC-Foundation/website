@@ -41,6 +41,7 @@ const MODELS = {
 // What stands in the picture of each tile, from left to right.
 const FAMILIES = {
   systems: ['nl-hsb-buitenwand', 'nl-metselverband', 'nl-houten-balklaag'],
+  paving: ['nl-verharding-betonstraatsteen', 'nl-verharding-asfalt', 'nl-trottoirband'],
   track: ['nl-ballastspoor', 'nl-spoorstaaf'],
   hero: ['nl-kolom-heb', 'damwand-az', 'nl-kanaalplaatvloer', 'nl-ligger-gelamineerd-vuren', 'nl-hoedligger-gelast', 'nl-vast-kozijn', 'boutanker'],
   all: ['hea', 'nl-ligger-gelamineerd-vuren', 'boutanker'],
