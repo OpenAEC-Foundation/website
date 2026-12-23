@@ -81,7 +81,7 @@ De verhoudingen zijn van de tekening afgelezen. Waar het boek geen maten geeft, 
 
 ## Formules
 
-`/academy/bibliotheek/formules/` (NL en EN) toont formules uit de rekenboeken met uitleg, eenheden en een rekenveld. De bron is `content/formules/<boek>.js` (een groot boek staat per deel in `content/formules/<boek>/` en wordt samengevoegd met `boekdelen`), met de hand van de scan gelezen: de OCR is voor formules onbruikbaar. `build-boeken.js` maakt de pagina en zet de LaTeX met `scripts/mathml.js` om naar MathML; dat script kent alleen een kleine deelverzameling en stopt bij een onbekend teken.
+`/academy/bibliotheek/formules/` (NL en EN) is het overzicht dat in alle boeken zoekt (via `data/formules.json`); `formules/<boek>/` toont de formules van één boek met uitleg, eenheden en een rekenveld. Een nieuw boek heeft twee regels in `sitemap.xml` nodig. De bron is `content/formules/<boek>.js` (een groot boek staat per deel in `content/formules/<boek>/` en wordt samengevoegd met `boekdelen`), met de hand van de scan gelezen: de OCR is voor formules onbruikbaar. `build-boeken.js` maakt de pagina en zet de LaTeX met `scripts/mathml.js` om naar MathML; dat script kent alleen een kleine deelverzameling en stopt bij een onbekend teken.
 
 De korte schrijfwijze `f(...)` komt uit `scripts/formule.js`; de volgorde van de velden staat daar.
 

@@ -27,7 +27,7 @@ function mathml(tex, blok = true) {
     const uit = [];
     while (i < t.length && t[i] !== eind) {
       const naam = NAAM.includes((t[i] || '').slice(1)); let x = deel(), op, onder;
-      for (;;) { if (t[i] === "'") { i++; op = '<mo>′</mo>'; } else if (t[i] === '^') { i++; op = groep(); } else if (t[i] === '_') { i++; onder = index(); } else break; }
+      for (;;) { if (t[i] === "'") { i++; op = op ? op.replace('</mo>', '′</mo>') : '<mo>′</mo>'; } else if (t[i] === '^') { i++; const g = groep(); op = op ? `<mrow>${op}${g}</mrow>` : g; } else if (t[i] === '_') { i++; onder = index(); } else break; }
       if (op && onder) x = `<msubsup>${x}${onder}${op}</msubsup>`; else if (op) x = `<msup>${x}${op}</msup>`; else if (onder) x = `<msub>${x}${onder}</msub>`;
       uit.push(x); if (naam) uit.push('<mo>&#x2061;</mo>');
     }

@@ -562,7 +562,8 @@ ${rows.map(r => `            <div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join(
             <a class="btn btn-primary" href="${readerUrl(t, b.id)}">${t.readThis}</a>
             <a class="btn btn-secondary" href="${readerUrl(t, b.id)}&amp;scan=1">${lang==='nl'?'Originele scans':'Original scans'}</a>
             <a class="btn btn-secondary" id="bk-resume" href="${readerUrl(t, b.id)}" data-tpl="${esc(t.resume)}" hidden></a>
-            ${modelsOf(b.id).length ? `<a class="btn btn-secondary" href="${libraryUrl(t)}modellen/?boek=${b.id}">${modelsOf(b.id).length} ${lang === 'nl' ? '3D-modellen' : '3D models'}</a>\n            ` : ''}${EPUB.test(b.id) ? `<button type="button" class="btn btn-secondary" data-epub="${b.id}" data-version="${READER_VERSION}" data-busy="${lang==='nl'?'EPUB maken':'Making EPUB'}" data-fail="${lang==='nl'?'Niet gelukt, probeer opnieuw':'Failed, try again'}">${lang==='nl'?'Download als EPUB':'Download as EPUB'}</button>`+'\n            ' : ''}<a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>
+            ${modelsOf(b.id).length ? `<a class="btn btn-secondary" href="${libraryUrl(t)}modellen/?boek=${b.id}">${modelsOf(b.id).length} ${lang === 'nl' ? '3D-modellen' : '3D models'}</a>\n            ` : ''}${EPUB.test(b.id) ? `<button type="button" class="btn btn-secondary" data-epub="${b.id}" data-version="${READER_VERSION}" data-busy="${lang==='nl'?'EPUB maken':'Making EPUB'}" data-fail="${lang==='nl'?'Niet gelukt, probeer opnieuw':'Failed, try again'}">${lang==='nl'?'Download als EPUB':'Download as EPUB'}</button>`+'\n            ' : ''}<a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>${fs.existsSync(path.join(FORMULAS, b.id + '.js')) ? `
+            <a class="btn btn-secondary" href="${t.prefix}/academy/bibliotheek/formules/${b.id}/">${lang === 'nl' ? 'Formules uit dit boek' : 'Formulas from this book'}</a>` : ''}
           </div>
           <form class="bk-goto" action="${libraryUrl(t)}lezen/" method="get">
             <input type="hidden" name="boek" value="${b.id}"><input type="hidden" name="zijde" value="L">
@@ -667,18 +668,25 @@ ${o.models.map(m => '          ' + card(o.b.id, m)).join('\n')}
   return shell({ t, c, rel, headHtml: head({ t, c, title, desc, rel, extraLd: ldObj }).replace('</head>', `<link rel="stylesheet" href="/shared/boek3d/viewer.css?v=${READER_VERSION}">\n</head>`), main, scripts });
 }
 
-// Formules uit de rekenboeken op een pagina; de gegevens staan in content/formules/<boek>.js.
+// Formules uit de rekenboeken: een overzicht dat in alle boeken zoekt en een pagina per boek. De gegevens staan in content/formules/<boek>.js.
 const { mathml } = require('./mathml');
 const FORMULAS = path.join(ROOT, 'content', 'formules');
 const formulaBooks = () => fs.readdirSync(FORMULAS).filter(f => f.endsWith('.js')).sort().map(f => require(path.join(FORMULAS, f)));
-function formulasPage(data, lang, c) {
-  const t = TXT[lang], nl = lang === 'nl', k = nl ? 0 : 1, rel = 'academy/bibliotheek/formules/', url = `${ORIGIN}${t.prefix}/${rel}`;
-  const books = formulaBooks().map(o => ({ ...o, x: data.books.find(b => b.id === o.boek)[lang] })), total = books.reduce((n, o) => n + o.formules.length, 0);
-  const name = nl ? 'Formules' : 'Formulas', title = nl ? 'Formules uit de constructieboeken | OpenAEC Bibliotheek' : 'Formulas from the structural engineering books | OpenAEC Library';
-  const desc = nl ? `${total} formules uit oude constructieboeken, met uitleg, eenheden en een rekenveld. Elke formule verwijst naar de bladzijde in het boek.` : `${total} formulas from old structural engineering books, with explanation, units and a calculator. Every formula links to its page in the book.`;
+// Zoeklijst voor het overzicht: per formule [boek, id, titel NL, titel EN, onderwerp NL, onderwerp EN].
+const formulaIndex = () => JSON.stringify(formulaBooks().flatMap(o => o.formules.map(f => [o.boek, f.id, f.nl[0], f.en[0], ...o.onderwerpen[f.o]]))).replace(/\],\[/g, '],\n[') + '\n';
+const indexVersion = () => require('crypto').createHash('sha1').update(formulaIndex()).digest('hex').slice(0, 10);
+function formulasPage(data, lang, c, only) {
+  const t = TXT[lang], nl = lang === 'nl', k = nl ? 0 : 1, home = 'academy/bibliotheek/formules/', rel = home + (only ? only + '/' : ''), url = `${ORIGIN}${t.prefix}/${rel}`;
+  const books = formulaBooks().filter(o => !only || o.boek === only).map(o => ({ ...o, x: data.books.find(b => b.id === o.boek)[lang] })), total = books.reduce((n, o) => n + o.formules.length, 0);
+  const overview = nl ? 'Formules' : 'Formulas', bookName = only && books[0].x.title + (books[0].x.volume ? ` ${books[0].x.volume}` : ''), name = only ? (nl ? `Formules uit ${bookName}` : `Formulas from ${bookName}`) : overview;
+  const title = only ? `${name} | OpenAEC` : nl ? 'Formules uit de constructieboeken | OpenAEC Bibliotheek' : 'Formulas from the structural engineering books | OpenAEC Library';
+  const from = only ? bookName : nl ? 'oude constructieboeken' : 'old structural engineering books';
+  const desc = nl ? `${total} formules uit ${from}, met uitleg, eenheden en een rekenveld. Elke formule verwijst naar de bladzijde in het boek.` : `${total} formulas from ${from}, with explanation, units and a calculator. Every formula links to its page in the book.`;
+  const crumbs = [{ name: 'Home', url: `${ORIGIN}${t.prefix}/` }, { name: t.academy, url: `${ORIGIN}${t.prefix}/academy/` }, { name: t.books, url: `${ORIGIN}${libraryUrl(t)}` }, { name: overview, url: `${ORIGIN}${t.prefix}/${home}` }];
+  if (only) crumbs.push({ name: bookName, url });
   const ldObj = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': url, url, name, description: desc, inLanguage: lang, isAccessibleForFree: true, publisher: PUBLISHER },
-    breadcrumbLd([{ name: 'Home', url: `${ORIGIN}${t.prefix}/` }, { name: t.academy, url: `${ORIGIN}${t.prefix}/academy/` }, { name: t.books, url: `${ORIGIN}${libraryUrl(t)}` }, { name, url }]),
+    breadcrumbLd(crumbs),
   ] };
   const num = v => nl ? String(v).replace('.', ',') : String(v);
   const card = (o, f) => {
@@ -688,31 +696,35 @@ function formulasPage(data, lang, c) {
           <p class="fm-voet"><a href="${readerUrl(t, o.boek)}&amp;p=${parseInt(f.p, 10)}&amp;zijde=${f.p[3]}">${nl ? 'Nr.' : 'No.'} ${esc(f.nr)} ${nl ? 'in het boek' : 'in the book'}</a><button type="button" data-tex="${esc(tex)}">${nl ? 'Kopieer LaTeX' : 'Copy LaTeX'}</button></p></article>`;
   };
   const groups = books.flatMap(o => Object.entries(o.onderwerpen).map(([id, names]) => ({ o, id: `fm-${o.boek}-${id}`, name: names[k], list: o.formules.filter(f => f.o === id) })));
-  const main = `${wikiBar(t, c, [{ href: `${t.prefix}/academy/`, label: t.academy }, { href: libraryUrl(t), label: t.books }, { label: name }])}
+  const main = `${wikiBar(t, c, [{ href: `${t.prefix}/academy/`, label: t.academy }, { href: libraryUrl(t), label: t.books }, ...(only ? [{ href: `${t.prefix}/${home}`, label: overview }, { label: bookName }] : [{ label: overview }])])}
 
   <header class="product-head surface-spot">
     <div class="product-head-inner">
       <p class="pill-label">${t.pill}</p>
-      <h1>${name}</h1>
-      <p class="lead">${nl ? `${total} formules uit de constructieboeken, met een veld om ze zelf na te rekenen.` : `${total} formulas from the structural engineering books, each with fields to work it out yourself.`}</p>
+      <h1>${esc(name)}</h1>
+      <p class="lead">${nl ? `${total} formules uit ${only ? 'dit boek' : 'de constructieboeken'}, met een veld om ze zelf na te rekenen.` : `${total} formulas from ${only ? 'this book' : 'the structural engineering books'}, each with fields to work it out yourself.`}</p>
     </div>
   </header>
 
   <section class="section"><div class="container">
-    <div class="bk-wrap" id="fm" data-lang="${lang}">
+    <div class="bk-wrap" id="fm" data-lang="${lang}"${only ? '' : ` data-index="/data/formules.json?v=${indexVersion()}"`}>
       <p class="bi-notice"><strong>${nl ? 'Historische formules.' : 'Historical formulas.'}</strong> ${nl ? 'Ze gebruiken de eenheden en veiligheden van toen, in de oudere boeken nog kg, cm en ton. Reken een constructie van nu volgens de Eurocode.' : 'They use the units and safety factors of their time; the older books still use kg, cm and tonnes. Design present-day structures to the Eurocodes.'}</p>
       <div class="bk-filter fm-filter" role="search" hidden>
         <input type="search" id="fm-zoek" aria-label="${nl ? 'Zoek een formule' : 'Search formulas'}" placeholder="${nl ? 'Zoek, bijvoorbeeld knik of doorbuiging' : 'Search, for example buckling or deflection'}">
-        <select id="fm-onderwerp" aria-label="${nl ? 'Onderwerp' : 'Subject'}"><option value="">${nl ? 'Alle onderwerpen' : 'All subjects'}</option>${books.map(o => `<optgroup label="${esc(o.x.title)}"><option value="fm-${o.boek}-">${nl ? 'Heel het boek' : 'Whole book'} (${o.formules.length})</option>${groups.filter(g => g.o === o).map(g => `<option value="${g.id}">${esc(g.name)} (${g.list.length})</option>`).join('')}</optgroup>`).join('')}</select>
+        ${only ? `<select id="fm-onderwerp" aria-label="${nl ? 'Onderwerp' : 'Subject'}"><option value="">${nl ? 'Alle onderwerpen' : 'All subjects'}</option>${groups.map(g => `<option value="${g.id}">${esc(g.name)} (${g.list.length})</option>`).join('')}</select>` : ''}
       </div>
       <p class="bk-count" id="fm-tel" aria-live="polite"></p>
-${groups.map(g => `      <section class="fm-groep" id="${g.id}">
+${only ? groups.map(g => `      <section class="fm-groep" id="${g.id}">
         <h2>${esc(g.name)}</h2>
-        <p>${esc(g.o.x.title)}. <a href="${readerUrl(t, g.o.boek)}">${t.readThis}</a></p>
         <div class="fm-rij">
           ${g.list.map(f => card(g.o, f)).join('\n          ')}
         </div>
-      </section>`).join('\n')}
+      </section>`).join('\n') : `      <ul class="fm-treffers" id="fm-treffers" hidden></ul>
+${books.map(o => `      <section class="fm-boek">
+        <h2><a href="${t.prefix}/${home}${o.boek}/">${esc(o.x.title)}${o.x.volume ? ` ${esc(o.x.volume)}` : ''}</a></h2>
+        <p>${o.formules.length} ${overview.toLowerCase()}. <a href="${readerUrl(t, o.boek)}">${t.readThis}</a></p>
+        <ul class="fm-onderwerpen">${groups.filter(g => g.o === o).map(g => `<li><a href="${t.prefix}/${home}${o.boek}/#${g.id}">${esc(g.name)} <span>${g.list.length}</span></a></li>`).join('')}</ul>
+      </section>`).join('\n')}`}
       <noscript><p>${nl ? 'Voor zoeken en narekenen is JavaScript nodig.' : 'Searching and calculating need JavaScript.'}</p></noscript>
     </div>
   </div></section>`;
@@ -797,9 +809,11 @@ for (const lang of ['nl', 'en']) {
   pages.push([`${pre}academy/bibliotheek/lezen/index.html`, readerPage(data, lang, c)]);
   pages.push([`${pre}academy/bibliotheek/modellen/index.html`, modelsPage(data, lang, c)]);
   pages.push([`${pre}academy/bibliotheek/formules/index.html`, formulasPage(data, lang, c)]);
+  for (const o of formulaBooks()) pages.push([`${pre}academy/bibliotheek/formules/${o.boek}/index.html`, formulasPage(data, lang, c, o.boek)]);
   for (const b of data.books) pages.push([`${pre}academy/bibliotheek/${b.id}/index.html`, bookPage(data, b, lang, c)]);
 }
 for (const [rel, html] of pages) if (write(rel, html)) written++;
+if (write('data/formules.json', formulaIndex())) written++;
 
 // Mappen van boeken die niet meer bestaan opruimen (alleen wat dit script zelf maakte).
 for (const pre of ['', 'en/']) {
