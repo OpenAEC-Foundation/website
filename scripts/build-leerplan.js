@@ -15,10 +15,11 @@ const data = require('../content/functieprofielen.js');
 const { details } = require('../content/functieprofielen-details.js');
 const { scale, kennis } = require('../content/functieprofielen-kennis.js');
 const { meet } = require('../content/functieprofielen-meetpunten.js');
-const { domains, slug: domainSlug, codeOf } = require('../content/functieprofielen-domeinen.js');
+const { domains, slug: domainSlug, codeOf, addDomain } = require('../content/functieprofielen-domeinen.js');
 const { links: courseLinks, cursussen } = require('../content/functieprofielen-cursussen.js');
 Object.assign(data.links, courseLinks);
 require('../content/functieprofielen-plan.js')({ data, details, meet, kennis });
+require('../content/functieprofielen-beroepen.js')({ data, details, meet, kennis }, addDomain);
 
 const basis = require('../content/leerplan-basis.js');
 
@@ -99,8 +100,8 @@ function hub(i) {
         ${plan.stappen.map((s) => `<li><h3>${esc(s[0][i])}</h3><p>${esc(s[1][i])}</p></li>`).join('\n        ')}
       </ol>
 
-      <h2>${P('Zes vakgroepen', 'Six disciplines')}</h2>
-      <p class="lp-text">${P('Elke vakgroep heeft een eigen ladder. Klik op een functie voor het hele profiel.', 'Every discipline has its own ladder. Click a role for the full profile.')}</p>
+      <h2>${P('Tien leerlijnen', 'Ten learning routes')}</h2>
+      <p class="lp-text">${P('Elke leerlijn heeft een eigen ladder. Klik op een functie voor het hele profiel.', 'Every route has its own ladder. Click a role for the full profile.')}</p>
       <ul class="lp-groups">
         ${groups}
       </ul>
@@ -123,7 +124,7 @@ function hub(i) {
       </tbody></table></div>
 
       <h2>${P('Waar dit vandaan komt', 'Where this comes from')}</h2>
-      <p class="lp-text">${P('De opzet komt van ingenieursbureau 3BM: zes vakgroepen, functies met een doel en een meetpunt, en cursussen die daarbij horen. De Academy heeft hem uitgewerkt, zodat elk bureau en elke school hem kan gebruiken. Mis je iets? Mail', 'The structure comes from engineering firm 3BM: six disciplines, roles with a purpose and a measure, and courses to match. The Academy developed it so that every firm and school can use it. Missing something? Email')} <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>`;
+      <p class="lp-text">${P('De opzet komt van ingenieursbureau 3BM: zes vakgroepen, functies met een doel en een meetpunt, en cursussen die daarbij horen. De Academy heeft hem uitgewerkt en er de leerlijnen architect, projectontwikkelaar, facility management en manager aan toegevoegd, zodat elk bureau en elke school hem kan gebruiken. Mis je iets? Mail', 'The structure comes from engineering firm 3BM: six disciplines, roles with a purpose and a measure, and courses to match. The Academy developed it and added the routes architect, property developer, facility management and manager, so that every firm and school can use it. Missing something? Email')} <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>`;
 }
 
 function basisPage(i) {
@@ -282,7 +283,7 @@ function page(sub, i, o) {
 }
 
 const PAGES = [
-  ['', T.plan, hub, ['Van leerling naar raadgevend ingenieur: wat je leert, hoe je groeit en hoe je laat zien dat je het kunt.', 'From trainee to consulting engineer: what you learn, how you grow and how you show that you can do it.'], ['Het leerplan van de OpenAEC Academy: zes vakgroepen in de bouw, functies van leerling tot adviseur, leren in drie fasen en een groeiplan om zelf in te vullen.', 'The OpenAEC Academy learning plan: six disciplines in construction, roles from trainee to adviser, learning in three phases and a growth plan to fill in.']],
+  ['', T.plan, hub, ['Van leerling naar raadgevend ingenieur: wat je leert, hoe je groeit en hoe je laat zien dat je het kunt.', 'From trainee to consulting engineer: what you learn, how you grow and how you show that you can do it.'], ['Het leerplan van de OpenAEC Academy: tien leerlijnen in de bouw, van leerling tot adviseur, architect of manager, leren in drie fasen en een groeiplan om zelf in te vullen.', 'The OpenAEC Academy learning plan: ten routes in construction, from trainee to adviser, architect or manager, learning in three phases and a growth plan to fill in.']],
   ['basis/', T.basis, basisPage, ['Acht onderdelen die iedereen in de bouw nodig heeft, welke route je ook kiest.', 'Eight parts everyone in construction needs, whichever route you choose.'], ['De bouwkundige basis in acht onderdelen: tekeningen lezen, details, bouwmethoden, materialen, constructie, regels, bouwproces en communiceren. Met oefening en vraag.', 'The building basics in eight parts: reading drawings, details, building methods, materials, structures, rules, process and communication. With exercise and question.']],
   ['groeiplan/', T.groei, growth, ['Zie per taak en onderwerp hoe ver je bent, kies wat je gaat leren en bereid je ontwikkelgesprek voor.', 'See how far you are for each task and subject, choose what to learn and prepare your development talk.'], ['Vul per functie in de bouw in welke taken en kennis je beheerst. Je ziet wat je nog moet leren en print je plan voor een ontwikkelgesprek.', 'For each role in construction, fill in which tasks and knowledge you master. See what you still have to learn and print your plan for a development talk.']],
   ['algemene-vaardigheden/', T.skills, skills, ['Zes korte modules voor iedereen in de bouw, welke functie je ook hebt.', 'Six short modules for everyone in construction, whatever your role.'], ['Zes korte modules: duidelijk schrijven, plannen, je werk controleren, samenwerken, overleggen en adviseren. Elk met voorbeeld, opdracht en meetpunt.', 'Six short modules: writing clearly, planning, checking your work, working together, meetings and advising. Each with example, assignment and measure.']],
