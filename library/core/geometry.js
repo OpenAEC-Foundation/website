@@ -246,6 +246,80 @@ function turned({ section, thread }, turns, close) {
   return { points, faces };
 }
 
+/**
+ * A tube along x with one or two tubes that leave it, open to each other. Where they
+ * meet, both have the same corners, so that the surface is closed.
+ */
+function teed({ x0, x1, d, di, db, dbi, angle, length, both }, turns) {
+  const n = 2 * Math.ceil(turns / 4);
+  const [sin, cos] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
+  const points = [];
+  const faces = [];
+  const known = new Map();
+  const at = (p) => { const key = p.map((v) => Math.round(v * 1e6) + 0).join(); if (!known.has(key)) { known.set(key, points.length); points.push(p); } return known.get(key); };
+  const face = (a, b, c, flip) => { if (a !== b && b !== c && a !== c) faces.push(flip ? [a, c, b] : [a, b, c]); };
+  const quad = (a, b, c, e, flip) => { face(a, b, c, flip); face(a, c, e, flip); };
+  const skins = [[d / 2, db / 2, false], [di / 2, dbi / 2, true]].map(([R, r, flip]) => {
+    // Round the run, the opening takes the angles up to `most` on both sides of the top.
+    const round = Array.from({ length: n + 1 }, (_, k) => -Math.PI / 2 + (Math.PI * k) / n);
+    const opening = round.map((t) => {
+      const y = r * Math.sin(t);
+      const z = Math.sqrt(Math.max(0, R * R - y * y));
+      const x = (side) => { const across = side * r * Math.cos(t); return across * sin + ((z + across * cos) / sin) * cos; };
+      return { y, z, left: x(-1), right: x(1) };
+    });
+    const most = Math.asin(Math.min(1, r / R));
+    const plain = (from, to) => { const steps = Math.max(1, Math.round(((to - from) / (2 * Math.PI)) * turns)); return to - from < 1e-9 ? [] : Array.from({ length: steps - 1 }, (_, i) => from + ((to - from) * (i + 1)) / steps).map((t) => ({ y: R * Math.sin(t), z: R * Math.cos(t) })); };
+    const lower = both ? [...plain(most, Math.PI - most), ...[...opening].reverse().map((o) => ({ ...o, z: -o.z })), ...plain(Math.PI + most, 2 * Math.PI - most)] : plain(most, 2 * Math.PI - most);
+    const lines = [...opening, ...lower].map(({ y, z, left, right }) => ({ start: at([x0, y, z]), end: at([x1, y, z]), ...(left === undefined ? {} : { left: at([left, y, z]), right: at([right, y, z]) }) }));
+    lines.forEach((a, i) => {
+      const b = lines[(i + 1) % lines.length];
+      const open = (from) => i >= from && i < from + n;
+      if (open(0) || (both && open(lines.length - plain(Math.PI + most, 2 * Math.PI - most).length - n - 1))) {
+        quad(a.start, a.left, b.left, b.start, flip);
+        quad(a.right, a.end, b.end, b.right, flip);
+        return;
+      }
+      // The ends of an opening are corners of the whole strip beside it.
+      const chain = (l) => [l.start, ...(l.left === undefined ? [] : [l.left]), l.end];
+      const [p, q] = [chain(a), chain(b)];
+      if (p.length === q.length) for (let k = 1; k < p.length; k += 1) quad(p[k - 1], p[k], q[k], q[k - 1], flip);
+      else if (p.length > 2) { face(p[0], p[1], q[0], flip); face(p[1], q[1], q[0], flip); face(p[1], p[2], q[1], flip); }
+      else { face(p[0], q[1], q[0], flip); face(p[0], p[1], q[1], flip); face(p[1], q[2], q[1], flip); }
+    });
+    const branch = (sign) => {
+      const ends = [...opening.map((o, k) => [round[k], o.right, o]), ...opening.slice(1, -1).reverse().map((o, k) => [Math.PI - round[n - 1 - k], o.left, o])];
+      const base = ends.map(([, x, { y, z }]) => at([x, y, sign * z]));
+      const top = ends.map(([t]) => { const across = r * Math.cos(t); return at([length * cos + across * sin, r * Math.sin(t), sign * (length * sin - across * cos)]); });
+      base.forEach((a, k) => { const j = (k + 1) % base.length; quad(a, base[j], top[j], top[k], flip !== (sign < 0)); });
+      return top;
+    };
+    const turnsOf = lines.map(({ start }) => { const t = Math.atan2(points[start][1], points[start][2]); return t < -1e-9 ? t + 2 * Math.PI : Math.max(0, t); });
+    return { start: lines.map((l) => l.start), end: lines.map((l) => l.end), turnsOf, tops: both ? [branch(1), branch(-1)] : [branch(1)] };
+  });
+  const [outer, inner] = skins;
+  const cap = (a, b, flip) => a.forEach((_, k) => { const j = (k + 1) % a.length; quad(a[k], a[j], b[j], b[k], flip); });
+  // The run may have other angles outside than inside: walk round both rings at once.
+  const zip = (side, flip) => {
+    const [a, b] = skins.map((skin) => skin[side].map((point, i) => [skin.turnsOf[i], point]).sort((p, q) => p[0] - q[0]));
+    const next = (ring, i) => (i < ring.length ? ring[i][0] : ring[i - ring.length][0] + 2 * Math.PI);
+    for (let i = 0, j = 0; i < a.length || j < b.length;) {
+      const [p, q] = [a[i % a.length][1], b[j % b.length][1]];
+      if (j >= b.length || (i < a.length && next(a, i + 1) <= next(b, j + 1))) { i += 1; face(p, a[i % a.length][1], q, flip); }
+      else { j += 1; face(p, b[j % b.length][1], q, flip); }
+    }
+  };
+  if (outer.start.length === inner.start.length) {
+    cap(outer.start, inner.start, false);
+    cap(outer.end, inner.end, true);
+  } else {
+    zip('start', false);
+    zip('end', true);
+  }
+  outer.tops.forEach((top, i) => cap(top, inner.tops[i], i > 0));
+  return { points, faces };
+}
+
 /** The outline of the recess in the head of a screw: a star with six points or a cross, as a radius per angle. */
 function recessOf({ drive, size }) {
   if (drive === 'torx') return (t) => size * (0.4325 + 0.0675 * Math.cos(6 * t));
@@ -421,8 +495,15 @@ export function solidVolume(solid) {
  * divided. A finer mesh is for looking at: it also shows threads and broken edges,
  * which the sizes in the files leave out.
  */
+/** Lifts a point from x towards z and then turns it round z, both in degrees. */
+export function aimed([lean, swing]) {
+  const [c, s, u, v] = [lean, swing].flatMap((a) => [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)]);
+  return ([x, y, z]) => { const out = x * c - z * s; return [out * u - y * v, out * v + y * u, x * s + z * c]; };
+}
+
 export function meshOf(solid, fine = 1, close = fine > 1) {
   const mesh = shapeOf(solid, fine, close);
+  if (solid.aim) mesh.points = mesh.points.map(aimed(solid.aim));
   if (!solid.quarter && !solid.move) return mesh;
   const [dx, dy, dz] = solid.move ?? [0, 0, 0];
   return { ...mesh, points: mesh.points.map(([x, y, z]) => (solid.quarter ? [dx - y, x + dy, z + dz] : [x + dx, y + dy, z + dz])) };
@@ -458,7 +539,7 @@ function lofted({ rings, closed }, turns) {
 function shapeOf(solid, fine, close) {
   if (solid.kind === 'loft') return lofted(solid, 2 * TURNS * fine);
   if (solid.kind === 'turn') {
-    const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, TURNS * fine, close);
+    const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, solid.sides ?? TURNS * fine, close);
     // Standing up, its axis is the z axis.
     if (solid.axis === 'z') return { ...mesh, points: mesh.points.map(([x, y, z]) => [y, z, x]) };
     // `at` is the place of its axis across the floor or wall it is part of.
@@ -466,6 +547,7 @@ function shapeOf(solid, fine, close) {
     return ay || az ? { ...mesh, points: mesh.points.map(([x, y, z]) => [x, y + ay, z + az]) } : mesh;
   }
   if (solid.kind === 'strut') return strut(solid);
+  if (solid.kind === 'tee') return teed(solid, TURNS * fine);
   if (solid.kind === 'sweep') return swept(solid, TURNS * fine);
   if (solid.hexagon) return hexagonHead(solid, TURNS * fine);
   if (solid.kind === 'bar') return bent(solid, TURNS * fine);

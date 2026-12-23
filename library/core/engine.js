@@ -3,7 +3,7 @@
 import { evaluate } from './formula.js';
 import { centreline } from './geometry.js';
 import {
-  areaOf, cShape, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
+  areaOf, cShape, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
 } from './profiles.js';
 
 export const PARAMETRIC_VERSION = '0.1';
@@ -32,11 +32,14 @@ const rectangleAt = (b, z0, t, middle = 0) => [[middle - b / 2, z0, 0], [middle 
 
 const part = (ifc) => (ifc ? { part: { ifc } } : {});
 
-/** Turned a quarter round the z axis, so that x points along y, and then moved. */
-const PLACING = { axis: 'text', ...numbers('dx', 'dy', 'dz') };
-const placed = ({ axis, dx = 0, dy = 0, dz = 0 }, id) => {
+/**
+ * Turned a quarter round the z axis, so that x points along y, and then moved. In place
+ * of that quarter turn, `lean` lifts x towards z and `swing` then turns it round z, in degrees.
+ */
+const PLACING = { axis: 'text', ...numbers('dx', 'dy', 'dz', 'lean', 'swing') };
+const placed = ({ axis, dx = 0, dy = 0, dz = 0, lean, swing }, id) => {
   if (axis !== undefined && axis !== 'y') throw new Error(`Node "${id}": unknown axis "${axis}"`);
-  return { ...(axis ? { quarter: true } : {}), ...(dx || dy || dz ? { move: [dx, dy, dz] } : {}) };
+  return { ...(axis ? { quarter: true } : {}), ...(lean !== undefined || swing !== undefined ? { aim: [lean ?? 0, swing ?? 0], views: true } : {}), ...(dx || dy || dz ? { move: [dx, dy, dz] } : {}) };
 };
 
 /** The middles of `count` things in a row, `step` apart, evenly round 0. */
@@ -56,6 +59,8 @@ export const NODE_TYPES = {
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
   'circle@1': profileNode(solidCircle, 'd'),
+  // A round flange: a bore di and n holes of m on a circle k.
+  'flange@1': profileNode(roundFlange, 'd', 'di', 'k', 'm', 'n'),
   // The fixed section that a type carries: regions of one material each, and loose lines.
   'typeShape@1': {
     inputs: {},
@@ -301,11 +306,13 @@ export const NODE_TYPES = {
   'turn@1': {
     // `thread` is the nominal diameter of a thread; the faces at that diameter carry it.
     inputs: { section: 'loops', material: 'text' },
-    optional: { thread: 'number', ifc: 'text', ...PLACING },
-    run: ({ section, material, ifc, thread, ...place }, id) => {
+    // `sides` is the number of flat sides round it, 6 for a nut; without it the part is round.
+    optional: { thread: 'number', sides: 'number', ifc: 'text', ...PLACING },
+    run: ({ section, material, ifc, thread, sides, ...place }, id) => {
+      if (sides !== undefined && !(Number.isInteger(sides) && sides > 2)) throw new Error(`Node "${id}": sides must be a whole number from 3`);
       const corners = section[0].filter((p, i, all) => { const q = all[(i + 1) % all.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
       if (section.length !== 1 || corners.length < 3 || corners.some(([, r]) => r < 0)) throw new Error(`Node "${id}": needs one half section with radii from 0`);
-      return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...part(ifc), ...placed(place, id) }] };
+      return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...(sides ? { sides } : {}), ...part(ifc), ...placed(place, id) }] };
     },
   },
   // A wood or drywall screw along x, the top of its head at 0. `head` is countersunk or
@@ -322,6 +329,23 @@ export const NODE_TYPES = {
       const section = [[0, 0], [length, 0], [length - 1.4 * d, d / 2], [length - thread, d / 2], [length - thread, shank / 2], [k, shank / 2], [0, dk / 2]];
       const one = { kind: 'turn', id, material, section, screw, ...part('IfcMechanicalFastener') };
       return { solids: count ? Array.from({ length: count }, (_, i) => ({ ...one, id: `${id}-${i + 1}`, at: [i * step, 0], views: true })) : [one] };
+    },
+  },
+  // The body of a pipe tee: a tube d/di along x from x0 to x1, and a tube db/dbi that leaves it at
+  // x = 0 under `angle` degrees and ends at `length` from the axis, open to each other. With `both`
+  // a second one leaves it on the other side.
+  'tee@1': {
+    inputs: { ...numbers('x0', 'x1', 'd', 'di', 'db', 'dbi', 'angle', 'length'), material: 'text' },
+    optional: { both: 'flag', ifc: 'text', ...PLACING },
+    run: ({ material, both = false, ifc, x0, x1, d, di, db, dbi, angle, length, ...place }, id) => {
+      if (!(di > 0 && d > di && dbi > 0 && db > dbi && db <= d + 1e-6 && dbi <= di + 1e-6)) throw new Error(`Node "${id}": the branch does not fit the pipe`);
+      if (!(angle > 0 && angle < 180)) throw new Error(`Node "${id}": the angle must lie between 0 and 180 degrees`);
+      const [sin, cos] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
+      const reach = (d / 2 + (db / 2) * Math.abs(cos)) / sin;
+      const sides = [-1, 1].map((side) => (side * db) / 2 * sin + ((d / 2 + (side * db * cos) / 2) / sin) * cos);
+      if (!(length > reach)) throw new Error(`Node "${id}": the branch ends inside the pipe`);
+      if (!(x0 < sides[0] - 1e-6 && x1 > sides[1] + 1e-6)) throw new Error(`Node "${id}": the pipe is shorter than the opening for its branch`);
+      return { solids: [{ kind: 'tee', id, material, x0, x1, d, di, db: Math.min(d, db), dbi: Math.min(di, dbi), angle, length, ...(both ? { both } : {}), views: true, ...part(ifc), ...placed(place, id) }] };
     },
   },
   // A round bar or tube along a line in the x-z plane, with bends of radius r at
