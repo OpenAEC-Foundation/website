@@ -133,6 +133,8 @@ function prism(outline, length, holes = [], steps = ARC_STEPS) {
 }
 
 const TURNS = 24;
+/** What a later phase takes away, such as a pile head above the cut-off level, has a colour of its own. */
+export const DEMOLISHED = [0.93, 0.6, 0.12];
 const ring = (turns) => Array.from({ length: turns }, (_, k) => [Math.cos((2 * Math.PI * k) / turns), Math.sin((2 * Math.PI * k) / turns)]);
 
 /** The line of a bar: its corners rounded with radius r, as short pieces, and its true length. */
@@ -369,6 +371,32 @@ function bent(bar, turns) {
   return { points, faces };
 }
 
+/**
+ * A section swept round the z axis along a helix: the blade of a screw pile, or
+ * with pitch 0 a closed hoop. The section is given as radius and height. A square
+ * one goes round straight corners; its radius is then half its width.
+ */
+function swept({ section, pitch, turns, z0 = 0, start = 0, square }, steps) {
+  const loop = signedArea(section) > 0 ? section : [...section].reverse();
+  const count = Math.max(2, Math.ceil(turns * steps));
+  const [points, faces, n] = [[], [], loop.length];
+  for (let i = 0; i <= count; i += 1) {
+    const [angle, rise] = [((start + (turns * i) / count) * 2 * Math.PI), (pitch * turns * i) / count];
+    const wide = square ? 1 / Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))) : 1;
+    for (const [r, z] of loop) points.push([wide * r * Math.cos(angle), wide * r * Math.sin(angle), z0 + z + rise]);
+  }
+  for (let i = 0; i < count; i += 1) {
+    for (let k = 0; k < n; k += 1) {
+      const [a, b] = [i * n + k, i * n + ((k + 1) % n)];
+      // The same diagonal above and below, so that the blade is equally thick everywhere.
+      if (loop[k][0] <= loop[(k + 1) % n][0]) faces.push([a, b + n, b], [a, a + n, b + n]);
+      else faces.push([a, a + n, b], [b, a + n, b + n]);
+    }
+  }
+  for (const [a, b, c] of triangulate(loop)) faces.push([a, b, c], [count * n + a, count * n + c, count * n + b]);
+  return { points, faces };
+}
+
 /** The exact volume of a solid in mm3; round parts are not counted as the polygons of their mesh. */
 export function solidVolume(solid) {
   if (solid.kind === 'bar') {
@@ -377,11 +405,12 @@ export function solidVolume(solid) {
     return (cone(d, dEnd) - cone(di, diEnd)) * length;
   }
   if (solid.screw) return volumeOf(screwed(solid.screw, 96, true));
-  if (solid.kind === 'turn') {
+  if (solid.kind === 'turn' || solid.kind === 'sweep') {
     // Guldin: the area of the half section times the way of its centre of gravity.
-    const { section } = solid;
+    // A swept section names its radius first.
+    const section = solid.kind === 'sweep' ? solid.section.map(([r, z]) => [z, r]) : solid.section;
     const moment = section.reduce((sum, [x1, r1], i) => { const [x2, r2] = section[(i + 1) % section.length]; return sum + ((r1 + r2) * (x1 * r2 - x2 * r1)) / 6; }, 0);
-    return Math.abs(2 * Math.PI * moment);
+    return Math.abs((solid.square ? 8 : 2 * Math.PI) * moment) * (solid.turns ?? 1);
   }
   // A head counts as the whole hexagon: its chamfer is not a size of the source.
   return Math.abs(volumeOf(meshOf({ ...solid, hexagon: undefined })));
@@ -395,11 +424,14 @@ export function solidVolume(solid) {
 export function meshOf(solid, fine = 1, close = fine > 1) {
   if (solid.kind === 'turn') {
     const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, TURNS * fine, close);
+    // Standing up, its axis is the z axis.
+    if (solid.axis === 'z') return { ...mesh, points: mesh.points.map(([x, y, z]) => [y, z, x]) };
     // `at` is the place of its axis across the floor or wall it is part of.
     const [ay, az] = solid.at ?? [0, 0];
     return ay || az ? { ...mesh, points: mesh.points.map(([x, y, z]) => [x, y + ay, z + az]) } : mesh;
   }
   if (solid.kind === 'strut') return strut(solid);
+  if (solid.kind === 'sweep') return swept(solid, TURNS * fine);
   if (solid.hexagon) return hexagonHead(solid, TURNS * fine);
   if (solid.kind === 'bar') return bent(solid, TURNS * fine);
   if (solid.kind === 'frustum') {

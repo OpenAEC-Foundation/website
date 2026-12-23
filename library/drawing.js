@@ -82,7 +82,7 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
   const { lines, hidden = 0, i: along, at } = seen ?? (solids.some((s) => s.screw) ? { lines: drawingOf(solids, profiles) } : shortened(drawingOf(solids, profiles)));
   const all = bounds(lines);
   // Sizes go on the side view of an embedded part, or on the front view of a frame.
-  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'front') ? lines.filter((l) => l.view === 'front') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation' && !l.open);
+  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'front') ? lines.filter((l) => l.view === 'front' && l.layer !== 'axis') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation' && !l.open);
   const main = bounds(front.length ? front : lines);
   const scale = Math.max(all.x1 - all.x0, all.y1 - all.y0);
   const profile = !seen && profiles.length > 0 && !solids.length;
@@ -94,8 +94,8 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
   });
   if (seen) {
     // The faces as one flat area, with their lines over it.
-    for (const [kind, clear] of [['elevation', false], ['glass', true]]) {
-      const d = seen.faces.filter((f) => f.clear === clear).map(({ outline }) => `M${outline.map(([x, y]) => `${x},${-y}`).join('L')}Z`).join('');
+    for (const [kind, clear] of [['elevation', false], ['demolished', false], ['glass', true]]) {
+      const d = seen.faces.filter((f) => f.clear === clear && Boolean(f.demolished) === (kind === 'demolished')).map(({ outline }) => `M${outline.map(([x, y]) => `${x},${-y}`).join('L')}Z`).join('');
       if (d) svg.append(make('path', { class: `${kind} face`, d }));
     }
   }

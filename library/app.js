@@ -98,7 +98,9 @@ const shortBars = (solids) => solids.map((s) => {
 function shortBody(family, type) {
   const result = resolve(family, type.path);
   const drawnOut = !result.solids.length;
-  const member = ['beams', 'columns', 'timber', 'foundations'].includes(family.identity.category) && family.parameters.some((p) => p.name === 'L' && p.role === 'instance');
+  const member = ['beams', 'columns', 'timber', 'foundations'].includes(family.identity.category) && family.parameters.some((p) => p.name === 'L' && p.role === 'instance')
+    // A pile keeps its length: its tip, its cage and its head belong to it.
+    && !result.solids.some((s) => s.phase);
   if (!drawnOut && !member) return shortBars(result.solids);
   const loops = [...result.profiles.flatMap((p) => p.loops), ...result.solids.flatMap((s) => (s.outline ? [s.outline] : []))];
   if (!loops.length) return shortBars(bodyOf(result, family));
@@ -441,6 +443,18 @@ async function component(list, id, typeId, current) {
   }));
 
   let space = null;
+  // Work of a later phase, such as cutting off a pile head: before it, or after it.
+  let after = false;
+  const cutting = first.solids.some((s) => s.phase?.demolished === 'cut-off') ? el('div', { class: 'phase' },
+    choice('Fase', [[false, 'Voor het afhakken'], [true, 'Na het afhakken']], after, (value) => { after = value; show(shownNow.whole); }),
+    el('p', { class: 'small' }, 'Oranje is de paalkop boven de afhakhoogte. Die is een eigen onderdeel met een eigen fase.')) : null;
+  function show(whole) {
+    // A part that is there for a later phase stays in the files; only the picture changes.
+    const result = after ? { ...whole, solids: whole.solids.filter((s) => !s.phase?.demolished) } : whole;
+    shownNow = { whole, result, solids: bodyOf(result, family, reach) };
+    draw();
+    space?.show(shownNow.solids, materials);
+  }
   function draw() {
     const { result, solids } = shownNow;
     const label = `${tr('Tekening van')} ${name} ${type.name}`;
@@ -466,9 +480,7 @@ async function component(list, id, typeId, current) {
     const changed = editable.some((p) => result.values[p.name] !== standard[p.name]);
     message.className = 'message';
     message.textContent = tr(changed ? 'Je bekijkt aangepaste maten.' : 'Je bekijkt de standaardmaten.');
-    shownNow = { result, solids: bodyOf(result, family, reach) };
-    draw();
-    space?.show(shownNow.solids, materials);
+    show(result);
     // Profiles: area and mass per metre follow from the shape itself.
     const surface = area ? result.profiles.reduce((sum, p) => sum + p.area, 0) : 0;
     const shape = surface ? [
@@ -571,6 +583,7 @@ async function component(list, id, typeId, current) {
     el('h1', {}, name),
     el('p', { class: 'intro' }, named(family.descriptions)),
     el('div', { class: 'bench' }, el('div', {}, el('div', { class: 'views' }, model, sheet),
+      cutting,
       el('div', { class: 'opens' },
         // Not connected yet: the programs cannot take over a component from a page so far.
         ...['Open BIM Suite Modeler', 'Open CAD Studio'].map((program) => el('button', { type: 'button', disabled: true }, `Open in ${program}`)),

@@ -2,7 +2,7 @@
 // of many exposures, each with the light from another place in the lamp or the
 // sky; that gives soft shadows, darker corners and smooth edges. Without
 // WebGL 2 the simple pictures of the viewer take their place.
-import { shownMeshes } from './core/geometry.js';
+import { DEMOLISHED, shownMeshes } from './core/geometry.js';
 import { KINDS, SURFACE, grainOf, surfaceOf } from './surface.js';
 import { photographer as simple, shaded } from './viewer.js';
 
@@ -160,7 +160,8 @@ export function photographer() {
       things.push({ x, flat, scale: sets.length > 1 ? 1 / Math.max(x[1] - x[0], 1.15 * (y[1] - y[0])) : 1, first: groups.length });
       meshes.forEach(({ solid, mesh }, i) => {
         const material = materials.get(solid.material);
-        const { kind, colour, shine, opacity } = surfaceOf(solid.material, material);
+        const { kind, colour: own, shine, opacity } = surfaceOf(solid.material, material);
+        const colour = solid.phase?.demolished ? DEMOLISHED : own;
         const { triangles, edges } = shaded(mesh, middle);
         const first = data.length / 6;
         for (const v of triangles) data.push(v);
