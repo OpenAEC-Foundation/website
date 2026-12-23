@@ -30,7 +30,13 @@ const member = (axis) => ({
 /** A rectangle b wide round y = middle, from z = z0 over t. */
 const rectangleAt = (b, z0, t, middle = 0) => [[middle - b / 2, z0, 0], [middle + b / 2, z0, 0], [middle + b / 2, z0 + t, 0], [middle - b / 2, z0 + t, 0]];
 
-const part = (ifc) => ({ part: { ifc } });
+const part = (ifc) => (ifc ? { part: { ifc } } : {});
+
+/** The middles of `count` things in a row, `step` apart, evenly round 0. */
+const middles = (count, step, id) => {
+  if (!Number.isInteger(count) || count < 1) throw new Error(`Node "${id}": count must be a whole number from 1`);
+  return Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * step);
+};
 
 /** Fixed node types. A changed meaning gets a new version next to the old one. */
 export const NODE_TYPES = {
@@ -272,8 +278,8 @@ export const NODE_TYPES = {
   // place along x and a radius. A socket, a tube and an anchor with a foot are such parts.
   'turn@1': {
     // `thread` is the nominal diameter of a thread; the faces at that diameter carry it.
-    inputs: { section: 'loops', material: 'text', ifc: 'text' },
-    optional: { thread: 'number' },
+    inputs: { section: 'loops', material: 'text' },
+    optional: { thread: 'number', ifc: 'text' },
     run: ({ section, material, ifc, thread }, id) => {
       const corners = section[0].filter((p, i, all) => { const q = all[(i + 1) % all.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
       if (section.length !== 1 || corners.length < 3 || corners.some(([, r]) => r < 0)) throw new Error(`Node "${id}": needs one half section with radii from 0`);
@@ -299,7 +305,8 @@ export const NODE_TYPES = {
   // A round bar or tube along a line in the x-z plane, with bends of radius r at
   // its corners, repeated `count` times along y. di is the bore; 0 for a bar.
   'bar@1': {
-    inputs: { path: 'loops', d: 'number', di: 'number', r: 'number', y: 'number', count: 'number', step: 'number', material: 'text', ifc: 'text' },
+    inputs: { path: 'loops', d: 'number', di: 'number', r: 'number', y: 'number', count: 'number', step: 'number', material: 'text' },
+    optional: { ifc: 'text' },
     run: ({ path, d, di, r, y, count, step, material, ifc }, id) => {
       if (path.length !== 1 || !(d > di) || di < 0) throw new Error(`Node "${id}": needs one line and a diameter larger than its bore`);
       if (!Number.isInteger(count) || count < 1) throw new Error(`Node "${id}": count must be a whole number from 1`);
@@ -356,6 +363,20 @@ export const NODE_TYPES = {
         return { kind: 'strut', id: count * runs > 1 ? `${id}-${k + 1}` : id, material, outline, axis, side, at: at + i * step, ends, part: { ifc: 'IfcMember' } };
       }) };
     },
+  },
+  // Socket outlets side by side along y, `step` apart, on a frame whose face lies at x:
+  // a round cup with two pins each.
+  'outlets@1': {
+    inputs: { ...numbers('count', 'step', 'x'), material: 'text', pin: 'text' },
+    run: ({ count, step, x, material, pin }, id) => ({ solids: middles(count, step, id).flatMap((y, i) => [
+      { kind: 'turn', id: `${id}-${i + 1}`, material, section: [[x, 0], [x + 1, 0], [x + 1, 20], [x + 4, 20], [x + 4, 27], [x, 27]], at: [y, 0], views: true },
+      ...[-9.5, 9.5].map((dy, k) => ({ kind: 'turn', id: `${id}-${i + 1}-bus-${k + 1}`, material: pin, section: [[x + 1, 0], [x + 1.5, 0], [x + 1.5, 2.5], [x + 1, 2.5]], at: [y + dy, 0], views: true })),
+    ]) }),
+  },
+  // Rockers of light switches, placed like the socket outlets.
+  'rockers@1': {
+    inputs: { ...numbers('count', 'step', 'x'), material: 'text' },
+    run: ({ count, step, x, material }, id) => ({ solids: middles(count, step, id).map((y, i) => box({ x0: x, x1: x + 5, y0: y - 27, y1: y + 27, z0: -27, z1: 27, material }, `${id}-${i + 1}`)) }),
   },
   // Panes in a grid, `columns` wide and `rows` high; `sight` is how far a frame covers their edges.
   'panes@1': {
