@@ -66,25 +66,53 @@ function cutSpans(edge, detail, shapes) {
 const swing = (u, s) => BREAK.wave * s * (Math.sin(u / (4.2 * s)) + 0.6 * Math.sin(u / (1.86 * s) + 1));
 const waved = (a, b, s) => { const n = Math.max(2, Math.ceil(Math.abs(b - a) / (BREAK.step * s))); return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };
 
+/**
+ * A pile in elevation is drawn as the pile symbol of Open PDF Studio: an outline without hatch, a
+ * dashed head in the beam, and a round end with an open arc on the left and a filled lens on the right.
+ */
+const PILE = { bulge: 21.5 / 250, head: 30 / 250 };
+const isPile = (part) => part.component.type.includes('/heipaal/');
+const bow = (from, to, y, depth) => Array.from({ length: 13 }, (_, i) => { const t = i / 12; return [from + (to - from) * t, y - depth * 4 * t * (1 - t)]; });
+function pileEnds(detail, parts) {
+  if (!(detail.breaks ?? []).includes('bottom')) return [];
+  const s = detail.scale;
+  const base = detail.frame[1] + BREAK.inset * s;
+  const out = detail.frame[1] - 2 * s;
+  return outlines(parts.filter(isPile)).map(({ part, box: [a, , b, top] }) => {
+    const [middle, depth, head] = [(a + b) / 2, PILE.bulge * (b - a), PILE.head * (b - a)];
+    const [left, right] = [bow(a, middle, base + depth, depth), bow(middle, b, base + depth, depth)];
+    const points = [...left, ...right.slice(1)];
+    return { edge: 'bottom', pile: part, base, scale: s, span: [a, b], top, points, lens: [...right, ...bow(b, middle, base + depth, -depth).slice(1, -1)], head: [[a, top], [a, top + head], [b, top + head], [b, top]], beyond: [[a, out], ...points, [b, out]] };
+  });
+}
+
 /** The break lines: one along every stretch of a cut edge where the detail runs on. */
 export function breakLines(detail, parts, behind = []) {
   const s = detail.scale;
-  const shapes = [...outlines(parts), ...behind.map((b) => ({ open: false, loops: [b.loop] }))];
+  const piles = pileEnds(detail, parts);
+  const shapes = [...outlines(piles.length ? parts.filter((p) => !isPile(p)) : parts), ...behind.map((b) => ({ open: false, loops: [b.loop] }))];
   return (detail.breaks ?? []).flatMap((edge) => {
     const { k, side, sign } = EDGES[edge];
     const base = detail.frame[side] + sign * BREAK.inset * s;
     // What lies beyond the line is left out of the drawing.
     const out = detail.frame[side] - sign * 2 * s;
     const place = (u, v) => (k === 0 ? [v, u] : [u, v]);
-    return cutSpans(edge, detail, shapes).map(([a, b]) => {
-      const points = waved(a - BREAK.over * s, b + BREAK.over * s, s).map((u) => place(u, base + swing(u, s)));
-      return { edge, base, scale: s, span: [a, b], points, beyond: [place(a - BREAK.over * s, out), ...points, place(b + BREAK.over * s, out)] };
+    // Beside a pile the line stops against its side.
+    const sides = edge === 'bottom' ? piles.map((p) => p.span) : [];
+    const spans = sides.reduce((all, [c, d]) => all.flatMap(([a, b]) => (d <= a || c >= b ? [[a, b]] : [[a, c], [d, b]].filter(([m, n]) => n - m > 0.5))), cutSpans(edge, detail, shapes));
+    const reach = (u, sign) => (sides.some((p) => p.includes(u)) ? u : u + sign * BREAK.over * s);
+    return spans.map(([a, b]) => {
+      const points = waved(reach(a, -1), reach(b, 1), s).map((u) => place(u, base + swing(u, s)));
+      return { edge, base, scale: s, span: [a, b], points, beyond: [place(reach(a, -1), out), ...points, place(reach(b, 1), out)] };
     });
-  });
+  }).concat(piles);
 }
 
 /** A closed outline cut off along the break lines, so that it ends in their wave. */
-export function cutOff(loop, lines) {
+export function cutOff(loop, all, part = null) {
+  const own = all.find((l) => l.pile && l.pile === part);
+  if (own) return [...own.points, [own.span[1], own.top], [own.span[0], own.top]];
+  const lines = all.filter((l) => !l.pile);
   let points = flatten(loop, 12).map(([x, y]) => [x, y]);
   for (const edge of new Set(lines.map((l) => l.edge))) {
     const { k, sign } = EDGES[edge];
@@ -107,6 +135,15 @@ export function cutOff(loop, lines) {
     });
   }
   return points;
+}
+
+/** Soil runs up to a pile: a rectangle that lies across it is left out behind it. */
+export function besidePiles(loop, lines) {
+  const [xs, ys] = [0, 1].map((k) => loop.map((p) => p[k]));
+  const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const at = lines.filter((l) => l.pile && l.span[0] > x0 && l.span[1] < x1 && y1 <= l.top + 0.5).map((l) => l.span).sort((a, b) => a[0] - b[0]);
+  const edges = [x0, ...at.flat(), x1];
+  return at.length ? Array.from({ length: at.length + 1 }, (_, i) => [[edges[2 * i], y0], [edges[2 * i + 1], y0], [edges[2 * i + 1], y1], [edges[2 * i], y1]]) : [loop];
 }
 
 /** A line cut off at the break lines; null when nothing is left. */

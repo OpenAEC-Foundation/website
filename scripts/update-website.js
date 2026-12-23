@@ -57,6 +57,9 @@ const STEPS = [
   { name: 'Re-render the release block per language version',            cmd: 'node scripts/build-release-notes-static.js' },
   // Als laatste: zet WebSite, BreadcrumbList en dateModified op elke pagina,
   // inclusief de zojuist gegenereerde taalversies, met hun eigen URL en taal.
+  // Na de taalpagina's: die worden steeds opnieuw uit de Nederlandse pagina gemaakt.
+  { name: 'Weekly changelog of OpenAEC Origin',                         cmd: 'node scripts/build-origin-changelog.js' },
+  { name: 'Extension cards on /extensions/',                            cmd: 'node scripts/build-extensions.js' },
   { name: 'Inject WebSite + BreadcrumbList + dateModified schema',        cmd: 'node scripts/build-schema.js' },
 ];
 

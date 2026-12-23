@@ -35,7 +35,7 @@ const TOOL_REPOS = [
   'openaec-bcf-platform',
   'openaec-docs',
   'openaec-cloud',
-  'Y-app',
+  'OpenAECStudio/openaec-origin',
   'openaec-installer',
   'open-paint-studio',
   'open-office-studio',

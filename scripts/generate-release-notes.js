@@ -43,7 +43,7 @@ const TOOL_REPOS = [
   'openaec-cloud',
   'openaec-cloud-desktop',
   'ext-drawing-statistics',
-  'Y-app',
+  'OpenAECStudio/openaec-origin',
   // Externe community-repo's staan als 'eigenaar/repo'; het databestand heet naar de repo.
   'HakanSeven12/OpenCADStudio',
 ];

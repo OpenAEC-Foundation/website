@@ -28,7 +28,7 @@ Generated: 2026-12-23T06:06:44.800Z
 - [Open CalcSheet Studio](./open-calcsheet-studio.md) — Structural calculations you can read back: every result shows its formula, numbers and units, and all your sheets end up in one report. (`v2026.51.0`)
 - [Open Stair Studio](./open-stair-studio.md) — Parametric stair design from design to fabrication: timber, glass, steel and concrete stairs with workshop sheets, CNC programs, material estimates and IFC export. (`v2026.52.3`)
 - [BCF Manager Studio](./bcf-manager-studio.md) — BCF 2.1 issue management platform. BCF API 2.1 server, IFC GlobalId linking, self-hosted with Docker. (`n/a`)
-- [Y-app](./y-app.md) — Communication and collaboration for construction projects. (`v0.34.0`)
+- [OpenAEC Origin](./openaec-origin.md) — Complete open source ERP system for every construction company, from sole trader to contractor with several companies. Runs on ERPNext and Frappe HR 16: projects, hours, warehouse, equipment, home buyers, service, real estate, quality and safety, and finance, in modules you switch on per company. (`n/a`)
 - [Open 3D Viewer Studio](./open-3d-viewer.md) — Viewer for the 3D models that architects, engineers and builders exchange: SketchUp, Tekla Structures, Revit, IFC, glTF, OBJ, STL, PLY, CityJSON, LandXML and DWG/DXF. Measure, section, explode and save as IFC 4, as a desktop app and in the browser. (`v2026.49.1`)
 - [Open Safety Studio](./open-safety-studio.md) — Safety plans for construction: health and safety plan (V&G), BLVC plan, risk matrix and safe maintenance, with the Dutch legal basis alongside. Live demo in the browser. (`n/a`)
 

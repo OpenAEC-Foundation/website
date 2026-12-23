@@ -86,6 +86,11 @@ jobs:
       - name: Open Infra Studio-versietabel bijwerken
         run: node scripts/build-infra-versions.js
 
+      - name: OpenAEC Origin-changelog per week ophalen
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/build-origin-changelog.js
+
       - name: Render latest changelog + softwareVersion into product pages
         run: node scripts/build-release-notes-static.js
 
