@@ -16,7 +16,7 @@ const ORIGIN = 'https://open-aec.com';
 // Pages that carry the shared navigation: the product, content and news pages
 // of the site itself, in every language. Unlisted and stand-alone pages
 // (nijmegen, supercloud, socials, drafts) follow their own rules.
-const pages = execFileSync('git', ['ls-files', '-z', '*.html'], { cwd: root, encoding: 'utf8' })
+const pages = execFileSync('git', ['ls-files', '-z', '*.html'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   .split('\0').filter(Boolean)
   .filter(f => !/^(old|nijmegen|presentation foundation|marketing|supercloud|shared)\//.test(f))
   .filter(f => !f.includes('.draft.'))
@@ -50,7 +50,7 @@ test('every page has exactly one H1 and one <main>', () => {
 
 test('every URL in the sitemap is a committed page', () => {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
-  const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0'));
+  const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\0'));
   const missing = [];
   for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     if (!url.startsWith(ORIGIN + '/')) continue;
