@@ -36,7 +36,9 @@ const stappen = [
   { t: ['Wiskunde voor mechanica', 'Mathematics for mechanics'], d: ['Voor de constructeur en iedereen die berekeningen controleert. Na deze stap begrijp je waar de formules uit de mechanica vandaan komen.', 'For the structural engineer and anyone who checks calculations. After this step you understand where the formulas in mechanics come from.'], c: ['WIS-10', 'WIS-11', 'WIS-12'] },
 ];
 // wiskunde die een andere cursus nodig heeft
-const nodig = { 'CON-01': ['WIS-02', 'WIS-10'], 'CON-03': ['WIS-07', 'WIS-08', 'WIS-09', 'WIS-11'], 'CON-04': ['WIS-04', 'WIS-10'], 'CON-02': ['WIS-03', 'WIS-04'], 'CON-05': ['WIS-07', 'WIS-08'], 'CON-06': ['WIS-07', 'WIS-08'], 'CON-07': ['WIS-07', 'WIS-08'], 'CON-14': ['WIS-08', 'WIS-09'] };
+const nodig = { 'CON-01': ['WIS-02', 'WIS-10'], 'CON-03': ['WIS-07', 'WIS-08', 'WIS-09', 'WIS-11'], 'CON-04': ['WIS-04', 'WIS-10'], 'CON-02': ['WIS-03', 'WIS-04'], 'CON-05': ['WIS-07', 'WIS-08'], 'CON-06': ['WIS-07', 'WIS-08'], 'CON-07': ['WIS-07', 'WIS-08'], 'CON-14': ['WIS-08', 'WIS-09'],
+  'TEK-01': ['WIS-02', 'WIS-03'], 'TEK-03': ['WIS-01', 'WIS-02'], 'TEK-04': ['WIS-02', 'WIS-04'], 'TEK-07': ['WIS-04'], 'DET-01': ['WIS-01'], 'DET-03': ['WIS-04'], 'DET-06': ['WIS-03'], 'DET-07': ['WIS-08', 'WIS-12'],
+  'FYS-01': ['WIS-02', 'WIS-07'], 'FYS-02': ['WIS-07'], 'FYS-04': ['WIS-04'], 'FYS-05': ['WIS-07'], 'FYS-06': ['WIS-07'], 'FYS-07': ['WIS-04', 'WIS-07'], 'FYS-08': ['WIS-07'], 'UIT-01': ['WIS-04'], 'UIT-02': ['WIS-04'], 'UIT-03': ['WIS-05'] };
 
 const cursussen = lees({
 'WIS-01': ['rekenen-en-afronden', 'fouten', `

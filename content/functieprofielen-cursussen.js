@@ -9,6 +9,10 @@ const links = {
   b429: ['/wiki/regelgeving/bbl/paragraaf-4-2-9/', 'Bbl § 4.2.9, verdere beperking en rook', 'Bbl § 4.2.9, further limits and smoke'],
   b4210: ['/wiki/regelgeving/bbl/paragraaf-4-2-10/', 'Bbl § 4.2.10, verloop van vluchtroutes', 'Bbl § 4.2.10, course of escape routes'],
   b4211: ['/wiki/regelgeving/bbl/paragraaf-4-2-11/', 'Bbl § 4.2.11, inrichting en capaciteit', 'Bbl § 4.2.11, layout and capacity'],
+  bblenergie: ['/wiki/regelgeving/praktijk/energie-en-milieu/', 'Bbl in de praktijk: energie en milieu', 'Bbl in practice: energy and environment'],
+  bblvocht: ['/wiki/regelgeving/praktijk/vocht-en-geluid/', 'Bbl in de praktijk: vocht en geluid', 'Bbl in practice: moisture and sound'],
+  bbldag: ['/wiki/regelgeving/praktijk/daglicht/', 'Bbl in de praktijk: daglicht', 'Bbl in practice: daylight'],
+  bblverg: ['/wiki/regelgeving/praktijk/vergunning-melding-en-dossier/', 'Bbl in de praktijk: vergunning, melding en dossier', 'Bbl in practice: permit, notification and file'],
   b47: ['/wiki/regelgeving/bbl/afdeling-4-7/', 'Bbl afdeling 4.7, installaties en deuren', 'Bbl division 4.7, services and doors'],
 };
 const cursussen = {
@@ -139,4 +143,5 @@ const fase2 = require('path').join(__dirname, 'functieprofielen-cursussen-constr
 if (require('fs').existsSync(fase2)) Object.assign(con, require(fase2).cursussen);
 for (const c of Object.keys(con).sort()) cursussen[c] = con[c];
 Object.assign(cursussen, require('./functieprofielen-cursussen-wiskunde.js').cursussen);
+for (const f of ['tekenen', 'detailleren', 'bouwfysica', 'uitvoering']) Object.assign(cursussen, require(`./functieprofielen-cursussen-${f}.js`).cursussen);
 module.exports = { links, cursussen };

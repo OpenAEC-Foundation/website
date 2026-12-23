@@ -202,8 +202,9 @@ export const NODE_TYPES = {
     replaces: 'profile',
     run: ({ profile, dx, dy }) => ({ profile: profile.map((loop) => loop.map(([x, y, bulge]) => [x + dx, y + dy, bulge])) }),
   },
-  // A free section: loops of corners, each corner an x and a y formula.
-  'outline@1': { inputs: { loops: 'loops' }, run: (v) => ({ profile: outline(v.loops) }) },
+  // A free section: loops of corners, each corner an x and a y formula. Its middle comes at 0;
+  // with `keep` it stays at its own place, so that parts fit each other.
+  'outline@1': { inputs: { loops: 'loops' }, optional: { keep: 'flag' }, run: (v) => ({ profile: outline(v.loops, v.keep) }) },
   // A free section of one material, at its own place; several make a layered part. `grain` says whether wood is cut along or across.
   'region@1': {
     inputs: { loops: 'loops', material: 'text' },
