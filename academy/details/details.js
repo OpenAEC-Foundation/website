@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, measuresOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building } from '/academy/details/gebouw.js?v=20261224h';
+import { building } from '/academy/details/gebouw.js?v=20261224i';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -234,6 +234,8 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       else if (view.paint === 'fire') fill = fireColour(p.material, properties);
       else if (view.paint === 'plain') fill = full ? '#FFFFFF' : '#D9D6D0';
       else if (style.solid) fill = '#2A2A32';
+      // Een paal in aanzicht is alleen een omtrek.
+      else if (/_aanzicht$/.test(material?.pattern ?? '')) fill = '#FFFFFF';
       if (!full && (view.paint === 'hatch' || view.paint === 'air')) fill = '#F4F3F0';
       g.append(svg('path', { class: 'dt-area', d, fill, 'fill-rule': 'evenodd' }));
       // Zand, split en dekvloer hebben een arcering van losse tekens.
@@ -275,6 +277,9 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
   return [svg('defs', {}, svg('clipPath', { id: frame }, svg('rect', { x: x0, y: -y1, width: x1 - x0, height: y1 - y0 }))), area];
 }
 
+/** Het ronde einde en de gestippelde kop van een paal in aanzicht. */
+const pileMarks = (breaks) => breaks.filter((b) => b.pile).flatMap((b) => [svg('polygon', { class: 'dt-break dt-filled', points: points(b.lens) }), svg('polyline', { class: 'dt-break dt-dashed', points: points(b.head) })]);
+
 /** Klein plaatje voor de tegels. */
 function thumb(d, view, base) {
   const [x0, y0, x1, y1] = d.detail.frame;
@@ -282,7 +287,7 @@ function thumb(d, view, base) {
   const edge = 4 * d.detail.scale;
   const root = svg('svg', { viewBox: `${x0 - edge} ${-y1 - edge} ${x1 - x0 + 2 * edge} ${y1 - y0 + 2 * edge}`, class: `dt-drawing dt-${view.paint}`, 'aria-hidden': 'true' }, ...partsLayer(d, view, base, { small: true, colour: settings.colour }));
   const breaks = breakLines(d.detail, d.parts.filter((p) => view.full.includes(p.component.group)), d.behind);
-  root.append(...breaks.map((b) => svg('polygon', { class: 'dt-beyond', points: points(b.beyond) })), ...breaks.map((b) => svg('polyline', { class: 'dt-break', points: points(b.points) })));
+  root.append(...breaks.map((b) => svg('polygon', { class: 'dt-beyond', points: points(b.beyond) })), ...breaks.map((b) => svg('polyline', { class: 'dt-break', points: points(b.points) })), ...pileMarks(breaks));
   return root;
 }
 
@@ -318,6 +323,7 @@ function sheetOf(d, view, base, { label, warm, pick, over, datum = 0, level }) {
   const breaks = breakLines(detail, parts.filter(seen), behind);
   for (const b of breaks) root.append(svg('polygon', { class: 'dt-beyond', points: points(b.beyond) }));
   for (const b of breaks) root.append(svg('polyline', { class: 'dt-break', points: points(b.points) }));
+  root.append(...pileMarks(breaks));
   const measures = measuresOf(detail, parts, seen, lang, (p) => view.full.includes(p.component.group));
   root.append(svg('g', { class: 'dt-measures' },
     ...measures.lines.map((l) => svg(l.closed ? 'polygon' : 'polyline', { class: `dt-${l.kind}${l.filled ? ' dt-filled' : ''}${l.heavy ? ' dt-heavy' : ''}`, points: points(l.points) })),
