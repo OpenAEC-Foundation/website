@@ -17,6 +17,7 @@ const { scale, kennis } = require('../content/functieprofielen-kennis.js');
 const { meet } = require('../content/functieprofielen-meetpunten.js');
 const { domains, slug: domainSlug, codeOf, addDomain } = require('../content/functieprofielen-domeinen.js');
 const { links: courseLinks, cursussen } = require('../content/functieprofielen-cursussen.js');
+const { figuren } = require('../content/functieprofielen-figuren.js');
 const { stappen, nodig } = require('../content/functieprofielen-cursussen-wiskunde.js');
 Object.assign(data.links, courseLinks);
 require('../content/functieprofielen-plan.js')({ data, details, meet, kennis });
@@ -30,7 +31,7 @@ const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
 const basis = require('../content/leerplan-basis.js');
 const AI = require('../content/ai-skills.js');
-const CSS = '20261223n';
+const CSS = '20261223o';
 const EXAM_JS = `\n  <script src="${HUB}wiskunde-examen.js?v=20261222a"></script>`;
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
@@ -72,7 +73,7 @@ const T = {
   domLead: ['Elk onderwerp dat je in een functie moet beheersen, heeft een vaste code. Zo zie je wat je al kunt en wat je nog moet leren.', 'Every subject you must master in a role has a fixed code. This shows what you can already do and what you still have to learn.'],
   domHow: ['Zo werken de codes', 'How the codes work'],
   domHowText: ['F-B4 is een functie: route bouwkundig, laag 4. BRA-02 is een onderwerp: domein brand, onderwerp 2. In de tabellen staat achter elk onderwerp welke functies het nodig hebben, met het <a href="#niveaus">niveau</a> van 1 tot 6 ernaast.', 'F-B4 is a role: architectural route, layer 4. BRA-02 is a subject: fire domain, subject 2. The tables show which roles need each subject, with the <a href="#niveaus">level</a> from 1 to 6 beside it.'],
-  domHub: ['Alle kennis is verdeeld in domeinen, zoals wiskunde, constructie en brand. Elk onderwerp heeft een code. Onder een onderwerp komt een korte cursus met een meetpunt. Je kunt beginnen met wiskunde, constructie en brand.', 'All knowledge is divided into domains, such as mathematics, structures and fire. Every subject has a code. Each subject gets a short course with a measure. You can start with mathematics, structures and fire.'],
+  domHub: ['Alle kennis is verdeeld in domeinen, zoals wiskunde, constructie en brand. Elk onderwerp heeft een code. Onder een onderwerp komt een korte cursus met een meetpunt. Zeven domeinen hebben al cursussen: tekenen, wiskunde, detailleren, constructie, brand, bouwfysica en uitvoering.', 'All knowledge is divided into domains, such as mathematics, structures and fire. Every subject has a code. Each subject gets a short course with a measure. Seven domains already have courses: drawing, mathematics, detailing, structures, fire, building physics and site work.'],
   toDomains: ['Bekijk alle kennisdomeinen', 'See all knowledge domains'],
   neededBy: ['Nodig voor', 'Needed for'],
   course: ['Cursus', 'Course'],
@@ -95,6 +96,26 @@ const T = {
   wisDesc: ['Wiskunde voor de bouw in vier stappen: rekenen en maten, vorm en ruimte, formules en grafieken, en wiskunde voor mechanica. Met voorbeelden uit de praktijk en een examen per stap.', 'Mathematics for construction in four steps: arithmetic and sizes, shape and space, formulas and graphs, and mathematics for mechanics. With practical examples and an exam per step.'],
   wisLead: ['Vier stappen, van rekenen met maten tot de wiskunde achter de mechanica. Je leert wat jouw functie nodig heeft en sluit elke stap af met een examen.', 'Four steps, from calculating with sizes to the mathematics behind mechanics. You learn what your role needs and finish each step with an exam.'],
   wisNote: ['Weet je niet waar je moet beginnen? Maak eerst het examen van een stap. Wat je al goed doet, sla je over.', 'Not sure where to start? Take the exam of a step first. Skip what you already do well.'],
+  tekH1: ['Tekenen en modelleren', 'Drawing and modelling'],
+  tekTitle: ['Cursussen tekenen en modelleren — OpenAEC Academy', 'Drawing and modelling courses — OpenAEC Academy'],
+  tekDesc: ['Zeven korte cursussen over bouwtekeningen: lezen, modelleren, maatvoeren, symbolen, je eigen werk en dat van anderen controleren, en wapening tekenen.', 'Seven short courses on construction drawings: reading, modelling, dimensioning, symbols, checking your own and other people’s work, and drawing reinforcement.'],
+  tekLead: ['Zeven korte cursussen, van je eerste tekening lezen tot het werk van een ander controleren.', 'Seven short courses, from reading your first drawing to checking someone else’s work.'],
+  tekNote: ['Je kunt elke cursus doen met het tekenprogramma dat je al gebruikt. De Tekeningstandaard beschrijft de afspraken over lijnen, schalen en teksten.', 'You can take each course with the drawing program you already use. The drawing standard describes the conventions for lines, scales and texts.'],
+  detH1: ['Detailleren en materialen', 'Detailing and materials'],
+  detTitle: ['Cursussen detailleren en materialen — OpenAEC Academy', 'Detailing and materials courses — OpenAEC Academy'],
+  detDesc: ['Zeven korte cursussen over bouwdetails: opbouw van een gebouw, knooppunten, materialen, houtskeletbouw, standaarddetails, raakvlakken en toleranties.', 'Seven short courses on building details: how a building is put together, junctions, materials, timber frame, standard details, interfaces and tolerances.'],
+  detLead: ['Zeven korte cursussen over hoe een gebouw in elkaar zit en waarom een aansluiting wel of niet werkt.', 'Seven short courses on how a building is put together and why a joint does or does not work.'],
+  detNote: ['Maten en gewichten in de voorbeelden zijn gangbare waarden om mee te oefenen. Vraag voor een echt project altijd de gegevens van het gekozen product op.', 'Sizes and weights in the examples are common values for practice. For a real project, always ask for the data of the chosen product.'],
+  fysH1: ['Bouwfysica', 'Building physics'],
+  fysTitle: ['Cursussen bouwfysica — OpenAEC Academy', 'Building physics courses — OpenAEC Academy'],
+  fysDesc: ['Acht korte cursussen over warmte, vocht, geluid, daglicht, koudebruggen, na-isoleren, akoestiek en zomercomfort. Elk met een rekenvoorbeeld, opdracht en meetpunt.', 'Eight short courses on heat, moisture, sound, daylight, thermal bridges, retrofitting insulation, acoustics and summer comfort. Each with a worked example, assignment and measure.'],
+  fysLead: ['Acht korte cursussen over warmte, vocht, licht, lucht en geluid. Begin bij isolatie en vocht: de rest bouwt daarop voort.', 'Eight short courses on heat, moisture, light, air and sound. Start with insulation and moisture: the rest builds on them.'],
+  fysNote: ['De eisen komen uit het Bbl zoals dat geldt vanaf 2 december 2026. De berekeningen zijn vereenvoudigd om van te leren. Voor een aanvraag reken je volgens de norm die het Bbl noemt.', 'The requirements come from the Dutch building decree (Bbl) as in force from 2 December 2026. The calculations are simplified for learning. For an application you calculate to the standard named in the Bbl.'],
+  uitH1: ['Uitvoering en kwaliteit', 'Site work and quality'],
+  uitTitle: ['Cursussen uitvoering en kwaliteit — OpenAEC Academy', 'Site work and quality courses — OpenAEC Academy'],
+  uitDesc: ['Zeven korte cursussen over de bouwplaats: controleren, uitvoeren, meten, vastleggen, veilig werken, kwaliteitsborging en opleveren.', 'Seven short courses on the building site: inspecting, building, measuring, recording, working safely, quality assurance and handover.'],
+  uitLead: ['Zeven korte cursussen voor iedereen die op de bouw kijkt, meet of beslist.', 'Seven short courses for everyone who looks, measures or decides on site.'],
+  uitNote: ['Deze cursussen vervangen geen verplichte veiligheidsopleiding. Ga pas een bouwplaats op als de uitvoerder dat goedvindt, en volg altijd de regels die daar gelden.', 'These courses do not replace mandatory safety training. Only enter a site with the site manager’s permission, and always follow the rules that apply there.'],
   step: ['Stap', 'Step'],
   exam: ['Examen', 'Exam'],
   toExam: ['Maak het examen van stap', 'Take the exam of step'],
@@ -393,6 +414,12 @@ function domainPage(d, i) {
       <p class="fp-text"><a href="${pre(i)}${DOM}">${T.toDomains[i]}</a></p>`;
 }
 
+const figure = (c, i) => {
+  if (!figuren[c]) return '';
+  const f = figuren[c](i);
+  return `\n      <figure class="fp-figure">${f.svg.replace(/\n/g, '')}<figcaption>${esc(f.uitleg[i])}</figcaption></figure>`;
+};
+
 function coursePage(c, i) {
   const k = cursussen[c];
   const list = coursesOf(c.slice(0, 3));
@@ -405,7 +432,7 @@ function coursePage(c, i) {
       <h2>${T.explain[i]}</h2>
       <div class="fp-blocks">
         ${k.uitleg.map((b) => block(b, i)).join('\n        ')}
-      </div>
+      </div>${figure(c, i)}
       <h2>${T.example[i]}</h2>
       <p class="fp-text"><strong>${esc(k.voorbeeld[0][i])}</strong></p>
       <ol class="fp-text fp-steps">${k.voorbeeld.slice(1).map((x) => `<li>${esc(x[i])}</li>`).join('')}</ol>

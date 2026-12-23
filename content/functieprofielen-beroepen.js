@@ -209,4 +209,5 @@ module.exports = function apply(target, addDomain) {
     [target.details[l[0]], target.meet[l[0]], target.kennis[l[0]]] = l.slice(6);
     return l.slice(0, 6);
   }) })));
+  require('./functieprofielen-aanvulling.js')(target.kennis);
 };

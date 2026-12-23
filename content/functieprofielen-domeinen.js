@@ -27,7 +27,7 @@ const domains = [
   ['ADV', ['Advies en communicatie', 'Advice and communication'], [], ['Toelichten', 'Schrijven en spreken=Rapporteren=Rapport=Opmerkingen', 'Overleg', 'Belangen=Onderhandelen', 'Onafhankelijkheid', 'Deskundigenrol=Recht', 'Breed vakinzicht=Vakgebied', 'Besturen']],
   ['LER', ['Leren en begeleiden', 'Learning and guiding'], ['leer', 'focus', 'lesgeven'], ['Manier van werken=Actiecyclus', 'Uitleggen=Begeleiden', 'Leren begrijpen', 'LM:Beoordelen', 'Gesprek', 'Leidinggeven=Team', 'Vakinhoud', 'Kennis delen']],
 ];
-const slug = { WIS: 'wiskunde', CON: 'constructie', BRA: 'brand' };
+const slug = { TEK: 'tekenen', WIS: 'wiskunde', DET: 'detailleren', CON: 'constructie', BRA: 'brand', FYS: 'bouwfysica', UIT: 'uitvoering' };
 const lookup = {};
 const index = ([code, , , subjects]) => subjects.forEach((s, n) => s.split('=').forEach((t) => {
   if (lookup[t]) throw new Error(`Onderwerp staat er twee keer in: ${t}`);
