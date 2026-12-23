@@ -24,7 +24,7 @@ const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.i
 const FRAME_PARTS = /\/(kozijnhout|isolatieglas)$/;
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
-const UNITS = { mm2: 'mm²', m2: 'm²', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
+const UNITS = { mm2: 'mm²', m2: 'm²', m3: 'm³', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
 const DENSITY = 7850;
 const app = document.getElementById('app');
 
@@ -139,7 +139,7 @@ async function home(list) {
       kind('columns', 'Kolommen', 'Stalen kolommen uit H-profielen, kokers en buizen, en betonkolommen.'),
       kind('timber', 'Hout', 'Vuren balken, gelamineerde liggers met hun lamellen, en CLT met gekruiste planken.'),
       kind('precast', 'Prefab beton', 'Lateien, raamdorpels, afdekbanden, vorstranden en putten, met massa per meter.'),
-      kind('foundations', 'Fundering', 'Heipalen, poeren en een prefab kelderbak.'),
+      kind('foundations', 'Fundering', 'Heipalen, poeren en prefab kelders.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('roofs', 'Daken', 'Stalen dakplaten met hun echte doorsnede en massa per m².'),
@@ -628,12 +628,12 @@ async function component(list, id, typeId, current) {
 async function supplierPage(list, id) {
   const supplier = (list.suppliers ?? []).find((s) => s.id === id);
   if (!supplier) { await suppliersPage(list); return; }
-  const [materials, photo] = [await loadMaterials(list), photographer()];
+  const [materials, photo] = [await loadMaterials(list), studio()];
   const own = list.families.filter((f) => f.suppliers?.includes(supplier.name));
   const tiles = await Promise.all(own.map(async (item) => {
     const family = await loadFamily(item);
     const thumb = el('canvas', { 'aria-hidden': 'true' });
-    photo?.(thumb, shortBody(family, previewOf(family)), materials);
+    if (photo) inTurn(photo, () => photo(thumb, shortBody(family, previewOf(family)), materials));
     return el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` }, el('div', { class: 'thumb model' }, thumb),
       el('div', { class: 'tile-text' }, el('h3', {}, named(item.names)), el('p', {}, named(item.descriptions))),
       el('p', { class: 'facts' }, el('span', {}, `${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`), el('span', {}, CATEGORIES[item.category] ?? item.category))));
