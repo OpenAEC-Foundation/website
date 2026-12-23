@@ -166,18 +166,19 @@
           <dl class="bk-facts">
             <div><dt>Auteur</dt><dd>Prof. J.G. Wattjes</dd></div>
             <div><dt>Onderwerp</dt><dd><a href="/academy/bibliotheek/#bi-bouwkunde">Bouwconstructie: Wattjes</a></dd></div>
-            <div><dt>Omvang</dt><dd>232 pagina's</dd></div>
+            <div><dt>Omvang</dt><dd>232 scans</dd></div>
             <div><dt>Taal</dt><dd>Nederlands</dd></div>
             <div><dt>Bron</dt><dd>Gescand door <a href="/open-books/">OpenBooks</a></dd></div>
           </dl>
           <div class="bk-links">
             <a class="btn btn-primary" href="/academy/bibliotheek/lezen/?boek=wattjes-3">Lees dit boek</a>
-            <a class="btn btn-secondary" id="bk-resume" href="/academy/bibliotheek/lezen/?boek=wattjes-3" data-tpl="Verder lezen op pagina {p}" hidden></a>
+            <a class="btn btn-secondary" href="/academy/bibliotheek/lezen/?boek=wattjes-3&amp;scan=1">Originele scans</a>
+            <a class="btn btn-secondary" id="bk-resume" href="/academy/bibliotheek/lezen/?boek=wattjes-3" data-tpl="Verder bij scan {p}" hidden></a>
             <a class="btn btn-secondary" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%203%20Funderingen%20en%20Kelders%20Rioleeringen" target="_blank" rel="noopener">Scans op GitHub</a>
           </div>
           <form class="bk-goto" action="/academy/bibliotheek/lezen/" method="get">
-            <input type="hidden" name="boek" value="wattjes-3">
-            <label for="bk-p">Ga naar pagina</label>
+            <input type="hidden" name="boek" value="wattjes-3"><input type="hidden" name="zijde" value="L">
+            <label for="bk-p">Ga naar scan</label>
             <input id="bk-p" name="p" type="number" min="1" max="232" inputmode="numeric" placeholder="1–232" required>
             <button class="btn btn-secondary btn-sm" type="submit">Open</button>
           </form>
@@ -256,7 +257,7 @@
       var pos = JSON.parse(localStorage.getItem('openaec-boeken-positie') || '{}') || {};
       var p = pos["wattjes-3"] && pos["wattjes-3"].p;
       var a = document.getElementById('bk-resume');
-      if (p > 1 && a) { a.href += '&p=' + p; a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
+      if (p > 1 && a) { a.href += '&p=' + p + (pos["wattjes-3"].side ? '&zijde=' + pos["wattjes-3"].side : ''); a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
     } catch (e) {}
   })();
   </script>

@@ -159,18 +159,19 @@
           <dl class="bk-facts">
             <div><dt>Author</dt><dd>Author unknown</dd></div>
             <div><dt>Subject</dt><dd><a href="/en/academy/bibliotheek/#bi-hout">Timber</a></dd></div>
-            <div><dt>Length</dt><dd>25 pages</dd></div>
+            <div><dt>Length</dt><dd>25 scans</dd></div>
             <div><dt>Language</dt><dd>Dutch</dd></div>
             <div><dt>Source</dt><dd>Scanned by <a href="/en/open-books/">OpenBooks</a></dd></div>
           </dl>
           <div class="bk-links">
             <a class="btn btn-primary" href="/en/academy/bibliotheek/lezen/?boek=paneeldeuren">Read this book</a>
-            <a class="btn btn-secondary" id="bk-resume" href="/en/academy/bibliotheek/lezen/?boek=paneeldeuren" data-tpl="Continue on page {p}" hidden></a>
+            <a class="btn btn-secondary" href="/en/academy/bibliotheek/lezen/?boek=paneeldeuren&amp;scan=1">Original scans</a>
+            <a class="btn btn-secondary" id="bk-resume" href="/en/academy/bibliotheek/lezen/?boek=paneeldeuren" data-tpl="Continue at scan {p}" hidden></a>
             <a class="btn btn-secondary" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Paneeldeuren" target="_blank" rel="noopener">Scans on GitHub</a>
           </div>
           <form class="bk-goto" action="/en/academy/bibliotheek/lezen/" method="get">
-            <input type="hidden" name="boek" value="paneeldeuren">
-            <label for="bk-p">Go to page</label>
+            <input type="hidden" name="boek" value="paneeldeuren"><input type="hidden" name="zijde" value="L">
+            <label for="bk-p">Go to scan</label>
             <input id="bk-p" name="p" type="number" min="1" max="25" inputmode="numeric" placeholder="1–25" required>
             <button class="btn btn-secondary btn-sm" type="submit">Open</button>
           </form>
@@ -240,7 +241,7 @@
       var pos = JSON.parse(localStorage.getItem('openaec-boeken-positie') || '{}') || {};
       var p = pos["paneeldeuren"] && pos["paneeldeuren"].p;
       var a = document.getElementById('bk-resume');
-      if (p > 1 && a) { a.href += '&p=' + p; a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
+      if (p > 1 && a) { a.href += '&p=' + p + (pos["paneeldeuren"].side ? '&zijde=' + pos["paneeldeuren"].side : ''); a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
     } catch (e) {}
   })();
   </script>

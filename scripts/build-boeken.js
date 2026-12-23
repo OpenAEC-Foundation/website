@@ -56,14 +56,10 @@ const IMAGE_EXT = /\.(png|jpe?g|gif|webp)$/i;
 // Mappen in open-books die geen boek zijn.
 const SKIP_FOLDERS = new Set(['.github', '.idea', 'PR', 'Python']);
 
-// Losse afbeeldingen in een boekmap die geen pagina van het boek zijn.
-const EXCLUDE = {
-  'vandepitte-2': { '2_00.jpg': 'schermafdruk van een inhoudsopgave op een website, geen scan' },
-  'vandepitte-3': {
-    '3_00.jpg': 'schermafdruk van een inhoudsopgave op een website, geen scan',
-    '].jpg': 'losse pagina met een ongeldige naam; hoort niet in de paginavolgorde',
-  },
-};
+// De leesuitgave neemt ook de overzichtsbladen mee. Blad 584 van boek I
+// staat onder de naam ].jpg in map III. De originele paden blijven bruikbaar.
+const PDF_BOOK = 'Nazari Dordtse Gevel.pdf';
+const READER_VERSION = '20261223-1';
 
 // Taal van het boek zelf (standaard Nederlands).
 const BOOK_LANG = { entstehung: 'de' };
@@ -85,8 +81,8 @@ const TXT = {
     badge: 'Nederlandse bouwkennis',
     pill: 'OpenAEC Academy · bibliotheek',
     notice: '<strong>Vrij te gebruiken:</strong> we plaatsen alleen boeken die, voor zover na te gaan, vrij zijn van auteursrechten. Klopt dat niet voor een boek? Meld het via <a href="mailto:info@open-aec.com">info@open-aec.com</a>, dan halen we het direct weg.',
-    pages: n => `${fmt(n, 'nl')} pagina's`,
-    read: 'Lezen', about: 'Over dit boek', readThis: 'Lees dit boek', resume: 'Verder lezen op pagina {p}',
+    pages: n => `${fmt(n, 'nl')} scans`,
+    read: 'Lezen', about: 'Over dit boek', readThis: 'Lees dit boek', resume: 'Verder bij scan {p}',
     continueTitle: 'Verder lezen', github: 'Scans op GitHub', pageWord: 'pagina',
     coverAlt: t => `Scan uit ${t}`,
     author: 'Auteur', year: 'Jaar', subject: 'Onderwerp', size: 'Omvang', source: 'Bron', language: 'Taal',
@@ -94,10 +90,10 @@ const TXT = {
     langNames: { nl: 'Nederlands', de: 'Duits' },
     bookTitle: (t, by) => `${t}${by ? ' — ' + by : ''} | OpenAEC Bibliotheek`,
     bookDesc: (b, t) => `${t.title}${t.by ? ' (' + t.by + ')' : ''}: ${t.desc} ${fmt(b.pages, 'nl')} gescande pagina's, gratis online te lezen.`,
-    goto: 'Ga naar pagina', open: 'Open', seeAlso: 'Zie ook', moreIn: g => `Meer in ${g}`,
+    goto: 'Ga naar scan', open: 'Open', seeAlso: 'Zie ook', moreIn: g => `Meer in ${g}`,
     backToBooks: '← Alle boeken', backShort: 'Boeken',
     readerTitle: 'Boeken lezen — lezer | OpenAEC Bibliotheek',
-    readerDesc: 'Lezer voor de gescande boeken van OpenBooks: bladeren, zoomen, twee pagina\'s naast elkaar en een eigen link per pagina.',
+    readerDesc: 'Lees de boeken van OpenBooks, zoek in de tekst, pas de opmaak aan en vergelijk met de originele scans.',
     readerH1: 'Boeken lezen',
     noscript: 'De lezer heeft JavaScript nodig. Bekijk het <a href="/academy/bibliotheek/">overzicht van de boeken</a> of de scans op <a href="https://github.com/OpenAEC-Foundation/open-books">GitHub</a>.',
     ui: {
@@ -117,8 +113,8 @@ const TXT = {
     badge: 'Dutch building knowledge',
     pill: 'OpenAEC Academy · library',
     notice: '<strong>Free to use:</strong> we only publish books that, as far as we can tell, are free of copyright. Is that wrong for a book? Tell us at <a href="mailto:info@open-aec.com">info@open-aec.com</a> and we will take it down right away.',
-    pages: n => `${fmt(n, 'en')} pages`,
-    read: 'Read', about: 'About this book', readThis: 'Read this book', resume: 'Continue on page {p}',
+    pages: n => `${fmt(n, 'en')} scans`,
+    read: 'Read', about: 'About this book', readThis: 'Read this book', resume: 'Continue at scan {p}',
     continueTitle: 'Continue reading', github: 'Scans on GitHub', pageWord: 'page',
     coverAlt: t => `Scan from ${t}`,
     author: 'Author', year: 'Year', subject: 'Subject', size: 'Length', source: 'Source', language: 'Language',
@@ -126,10 +122,10 @@ const TXT = {
     langNames: { nl: 'Dutch', de: 'German' },
     bookTitle: (t, by) => `${t}${by ? ' — ' + by : ''} | OpenAEC Library`,
     bookDesc: (b, t) => `${t.title}${t.by ? ' (' + t.by + ')' : ''}: ${t.desc} ${fmt(b.pages, 'en')} scanned pages, free to read online.`,
-    goto: 'Go to page', open: 'Open', seeAlso: 'See also', moreIn: g => `More in ${g}`,
+    goto: 'Go to scan', open: 'Open', seeAlso: 'See also', moreIn: g => `More in ${g}`,
     backToBooks: '← All books', backShort: 'Books',
     readerTitle: 'Read books — reader | OpenAEC Library',
-    readerDesc: 'Reader for the scanned books of OpenBooks: turn pages, zoom, two pages side by side and a link of its own for every page.',
+    readerDesc: 'Read OpenBooks titles, search the text, adjust the layout and compare the original scans.',
     readerH1: 'Read books',
     noscript: 'The reader needs JavaScript. See the <a href="/en/academy/bibliotheek/">list of books</a> or the scans on <a href="https://github.com/OpenAEC-Foundation/open-books">GitHub</a>.',
     ui: {
@@ -224,7 +220,7 @@ function parseLibrary(rel) {
       const title = body.match(/<h3>([\s\S]*?)<\/h3>/);
       const by = body.match(/<p class="bi-by">([\s\S]*?)<\/p>/);
       const desc = body.match(/<p>([\s\S]*?)<\/p>/);
-      const folder = body.match(/open-books\/tree\/[^/"]+\/([^"]+)"/);
+      const folder = body.match(/open-books\/(?:tree|blob)\/[^/"]+\/([^"]+)"/);
       const scans = body.match(/<span class="ac-tag">([\d.,]+) scans<\/span>/);
       if (!cover || !title || !folder) throw new Error(`${rel}: een boek zonder omslag, titel of GitHub-map (${title ? unesc(title[1]) : '?'})`);
       const relP = body.match(/<p class="bi-rel">([\s\S]*?)<\/p>/);
@@ -284,6 +280,19 @@ function buildData() {
     if (!byFolder.has(folder)) byFolder.set(folder, []);
     byFolder.get(folder).push({ name, size });
   }
+  const pdf = tree.files.find(([name]) => name === PDF_BOOK);
+  if (pdf) {
+    byFolder.set(PDF_BOOK, Array.from({length: 16}, (_, i) => ({
+      name: String(i + 1).padStart(3, '0') + '.webp', size: Math.ceil(pdf[1] / 16),
+    })));
+  }
+  const third = meta.books.find(b => b.id === 'vandepitte-3').folder;
+  const first = meta.books.find(b => b.id === 'vandepitte-1').folder;
+  const recovered = byFolder.get(third).find(f => f.name === '].jpg');
+  if (recovered && !byFolder.get(first).some(f => f.name === '1_584.jpg')) {
+    byFolder.set(third, byFolder.get(third).filter(f => f !== recovered));
+    byFolder.get(first).push({ name: '1_584.jpg', size: recovered.size });
+  }
   const known = new Set(meta.books.map(b => b.folder));
   const unknown = [...byFolder.keys()].filter(f => !known.has(f));
   if (unknown.length) console.warn(`  LET OP: mappen in open-books zonder boek op de bibliotheekpagina (overgeslagen): ${unknown.join(' | ')}`);
@@ -292,10 +301,11 @@ function buildData() {
   const books = meta.books.map(m => {
     const all = byFolder.get(m.folder);
     if (!all) throw new Error(`boek ${m.id}: map "${m.folder}" bestaat niet in open-books op ${tree.sha.slice(0, 7)}`);
-    const skip = EXCLUDE[m.id] || {};
-    const used = all.filter(f => !skip[f.name]).sort((a, b) => naturalCompare(a.name, b.name));
-    const excluded = all.filter(f => skip[f.name]).map(f => ({ file: f.name, reason: skip[f.name] }));
-    for (const name of Object.keys(skip)) if (!all.some(f => f.name === name)) warnings.push(`${m.id}: uit te sluiten bestand "${name}" bestaat niet meer`);
+    const used = [...all].sort((a, b) => naturalCompare(a.name, b.name));
+    if (m.id === 'vandepitte-2' || m.id === 'vandepitte-3') {
+      // De overzichtspagina (_00) staat voor het voorwoord (_000).
+      used.sort((a, b) => Number(b.name.endsWith('_00.jpg')) - Number(a.name.endsWith('_00.jpg')));
+    }
     if (m.scans != null && m.scans !== all.length) warnings.push(`${m.id}: de bibliotheekpagina noemt ${m.scans} scans, de map telt er ${all.length}`);
     for (const lang of ['nl', 'en']) {
       for (const x of (EXTRA_RELATED[m.id] || [])) if (!m[lang].related.some(r => r.href === x[lang].href)) m[lang].related.push(x[lang]);
@@ -309,7 +319,8 @@ function buildData() {
       id: m.id, group: m.group, lang: BOOK_LANG[m.id] || 'nl', folder: m.folder, cover: m.cover,
       pages: used.length, bytes: used.reduce((s, f) => s + f.size, 0),
       nl: m.nl, en: m.en,
-      ...(excluded.length ? { excluded } : {}),
+      ...(m.id === 'nazari' ? { local: '/data/leesboeken/nazari/' } : {}),
+      ...(m.id === 'vandepitte-1' && recovered ? { sources: {'1_584.jpg': third + '/].jpg'} } : {}),
       files: used.map(f => f.name),
     };
   });
@@ -320,7 +331,7 @@ function buildData() {
   }
   warnings.forEach(w => console.warn('  LET OP: ' + w));
   return {
-    _: 'Gegenereerd door scripts/build-boeken.js. Adres van een pagina: raw + "/" + folder + "/" + bestand uit files, elk deel URL-gecodeerd.',
+    _: 'Gegenereerd door scripts/build-boeken.js. Gebruik waar aanwezig local of sources. Standaardadres: raw + "/" + folder + "/" + bestand uit files, elk deel URL-gecodeerd.',
     repo: REPO, sha: tree.sha, date: tree.date,
     raw: `https://raw.githubusercontent.com/${REPO}/${tree.sha}`,
     totalPages: books.reduce((s, b) => s + b.pages, 0),
@@ -395,7 +406,7 @@ ${robots ? `  <meta name="robots" content="${robots}">\n` : ''}${t.lang === 'en'
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=${c.v.style}">
 ${wiki ? `  <link rel="stylesheet" href="/shared/wiki.css?v=${c.v.wikiCss}">\n  ${TABS.CSS_LINK}\n` : ''}  <link rel="stylesheet" href="/shared/boeken.css?v=${ASSET_V}">
-${extraLd ? ld(extraLd) + '\n' : ''}</head>`;
+${wiki ? '' : `  <link rel="stylesheet" href="/shared/boeken-tekst.css?v=${READER_VERSION}">\n`}${extraLd ? ld(extraLd) + '\n' : ''}</head>`;
 }
 
 // De taalknoppen in de overgenomen navigatie wijzen naar de pagina zelf.
@@ -459,7 +470,9 @@ function bookLd(b, t, url) {
 function libraryUrl(t) { return `${t.prefix}/academy/bibliotheek/`; }
 function readerUrl(t, id) { return `${libraryUrl(t)}lezen/?boek=${id}`; }
 function bookUrl(t, id) { return `${libraryUrl(t)}${id}/`; }
-function githubFolder(b) { return `https://github.com/${REPO}/tree/main/${encPath(b.folder)}`; }
+function githubFolder(b) {
+  if (b.local) return `https://github.com/${REPO}/blob/main/${encPath(b.folder)}`;
+  return `https://github.com/${REPO}/tree/main/${encPath(b.folder)}`; }
 
 function bookPage(data, b, lang, c) {
   const t = TXT[lang], x = b[lang], rel = `academy/bibliotheek/${b.id}/`;
@@ -513,11 +526,12 @@ ${rows.map(r => `            <div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join(
           </dl>
           <div class="bk-links">
             <a class="btn btn-primary" href="${readerUrl(t, b.id)}">${t.readThis}</a>
+            <a class="btn btn-secondary" href="${readerUrl(t, b.id)}&amp;scan=1">${lang==='nl'?'Originele scans':'Original scans'}</a>
             <a class="btn btn-secondary" id="bk-resume" href="${readerUrl(t, b.id)}" data-tpl="${esc(t.resume)}" hidden></a>
             <a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>
           </div>
           <form class="bk-goto" action="${libraryUrl(t)}lezen/" method="get">
-            <input type="hidden" name="boek" value="${b.id}">
+            <input type="hidden" name="boek" value="${b.id}"><input type="hidden" name="zijde" value="L">
             <label for="bk-p">${t.goto}</label>
             <input id="bk-p" name="p" type="number" min="1" max="${b.pages}" inputmode="numeric" placeholder="1–${b.pages}" required>
             <button class="btn btn-secondary btn-sm" type="submit">${t.open}</button>
@@ -541,7 +555,7 @@ ${others.map(o => `        <li><a href="${bookUrl(t, o.id)}">${esc(o[lang].title
       var pos = JSON.parse(localStorage.getItem('openaec-boeken-positie') || '{}') || {};
       var p = pos[${JSON.stringify(b.id)}] && pos[${JSON.stringify(b.id)}].p;
       var a = document.getElementById('bk-resume');
-      if (p > 1 && a) { a.href += '&p=' + p; a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
+      if (p > 1 && a) { a.href += '&p=' + p + (pos[${JSON.stringify(b.id)}].side ? '&zijde=' + pos[${JSON.stringify(b.id)}].side : ''); a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
     } catch (e) {}
   })();
   </script>
@@ -574,13 +588,14 @@ function readerPage(data, lang, c) {
   const headHtml = head({ t, c, title: t.readerTitle, desc: t.readerDesc, rel, robots: 'noindex, follow', wiki: false });
   return `${headHtml}
 <body class="bl-body">
-  <div class="bl-app" id="bl-app" data-lang="${lang}" data-data="/data/boeken.json?v=${data.sha.slice(0, 10)}" data-books="${libraryUrl(t)}">
+  <div class="bl-app" id="bl-app" data-lang="${lang}" data-data="/data/boeken.json?v=${data.sha.slice(0, 10)}-${READER_VERSION}" data-edition="${READER_VERSION}" data-books="${libraryUrl(t)}">
     <header class="bl-top">
       <a class="bl-back" id="bl-back" href="${libraryUrl(t)}">${icon('back')}<span>${t.backShort}</span></a>
       <div class="bl-heading">
         <h1 id="bl-title">${t.readerH1}</h1>
         <p id="bl-author"></p>
       </div>
+      <a class="bl-back" id="bl-read" hidden>${lang==='nl'?'Leesstand':'Reading view'}</a>
       <div class="bl-tools" id="bl-tools" role="toolbar" aria-label="${u.view}" hidden>
         ${btn('bl-fit-p', 'fitP', u.fitP, ' aria-pressed="false"')}
         ${btn('bl-fit-w', 'fitW', u.fitW, ' aria-pressed="false"')}
@@ -624,7 +639,8 @@ function readerPage(data, lang, c) {
     <p class="bl-sr" id="bl-live" aria-live="polite"></p>
   </div>
   <script id="openaec-analytics-loader" src="/shared/analytics.js?v=${c.v.analytics}" defer></script>
-  <script src="/shared/boeken-lezer.js?v=${ASSET_V}"></script>
+  <script src="/shared/boeken-tekst.js?v=${READER_VERSION}"></script>
+  <script src="/shared/boeken-lezer.js?v=${READER_VERSION}"></script>
 </body>
 </html>
 `;

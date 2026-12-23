@@ -163,18 +163,19 @@
           <dl class="bk-facts">
             <div><dt>Author</dt><dd>Prof. J.G. Wattjes</dd></div>
             <div><dt>Subject</dt><dd><a href="/en/academy/bibliotheek/#bi-bouwkunde">Building construction: Wattjes</a></dd></div>
-            <div><dt>Length</dt><dd>157 pages</dd></div>
+            <div><dt>Length</dt><dd>157 scans</dd></div>
             <div><dt>Language</dt><dd>Dutch</dd></div>
             <div><dt>Source</dt><dd>Scanned by <a href="/en/open-books/">OpenBooks</a></dd></div>
           </dl>
           <div class="bk-links">
             <a class="btn btn-primary" href="/en/academy/bibliotheek/lezen/?boek=wattjes-6">Read this book</a>
-            <a class="btn btn-secondary" id="bk-resume" href="/en/academy/bibliotheek/lezen/?boek=wattjes-6" data-tpl="Continue on page {p}" hidden></a>
+            <a class="btn btn-secondary" href="/en/academy/bibliotheek/lezen/?boek=wattjes-6&amp;scan=1">Original scans</a>
+            <a class="btn btn-secondary" id="bk-resume" href="/en/academy/bibliotheek/lezen/?boek=wattjes-6" data-tpl="Continue at scan {p}" hidden></a>
             <a class="btn btn-secondary" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%206%20Vloeren%2C%20binten%2C%20kolommen%2C%20plafonds%20en%20skeletbouw" target="_blank" rel="noopener">Scans on GitHub</a>
           </div>
           <form class="bk-goto" action="/en/academy/bibliotheek/lezen/" method="get">
-            <input type="hidden" name="boek" value="wattjes-6">
-            <label for="bk-p">Go to page</label>
+            <input type="hidden" name="boek" value="wattjes-6"><input type="hidden" name="zijde" value="L">
+            <label for="bk-p">Go to scan</label>
             <input id="bk-p" name="p" type="number" min="1" max="157" inputmode="numeric" placeholder="1–157" required>
             <button class="btn btn-secondary btn-sm" type="submit">Open</button>
           </form>
@@ -252,7 +253,7 @@
       var pos = JSON.parse(localStorage.getItem('openaec-boeken-positie') || '{}') || {};
       var p = pos["wattjes-6"] && pos["wattjes-6"].p;
       var a = document.getElementById('bk-resume');
-      if (p > 1 && a) { a.href += '&p=' + p; a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
+      if (p > 1 && a) { a.href += '&p=' + p + (pos["wattjes-6"].side ? '&zijde=' + pos["wattjes-6"].side : ''); a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
     } catch (e) {}
   })();
   </script>
