@@ -134,7 +134,7 @@ export const solidCircle = ({ d }) => {
  * A free section from loops of [x, y] corners. The largest loop is the outside,
  * the others are holes; their direction is put right and the whole is centred.
  */
-export function outline(loops) {
+export function outline(loops, keep = false) {
   const signed = (loop) => loop.reduce((sum, [x, y], i) => {
     const [nx, ny] = loop[(i + 1) % loop.length];
     return sum + (x * ny - nx * y) / 2;
@@ -145,7 +145,7 @@ export function outline(loops) {
   }
   const xs = sorted[0].loop.map(([x]) => x);
   const ys = sorted[0].loop.map(([, y]) => y);
-  const [cx, cy] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const [cx, cy] = keep ? [0, 0] : [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
   return sorted.map(({ loop, area }, i) => {
     const turned = (area > 0) === (i === 0) ? loop : [...loop].reverse();
     return turned.map(([x, y]) => [x - cx, y - cy, 0]);

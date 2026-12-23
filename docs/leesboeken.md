@@ -48,7 +48,9 @@ python scripts/build-boektekeningen.py 4 6 --alles
 
 Welke tekeningen klaar zijn staat als `vectors` in `opmaak/wattjes-<n>.json`; bij de andere toont de lezer alleen de scan. Het tweede script zet de tekeningen van de bladen om (`scripts/boekherken.py`); het getal is het aantal processen. Zonder `--alles` maakt het alleen wat nog ontbreekt.
 
-Een figuur die is nagetekend staat als korte beschrijving in `data/leesboeken/tekeningen/wattjes-<n>/<figuur>.txt`. `python scripts/build-boekifccad.py 4` maakt daar IFCCAD en SVG van, met echte lagen, maatlijnen, arceringen en teksten. Deze versie gaat voor op de automatische.
+Een figuur die is nagetekend staat als korte beschrijving in `data/leesboeken/tekeningen/wattjes-<n>/<figuur>.txt`. `python scripts/build-boekifccad.py 4` maakt daar IFCCAD en SVG van, met echte lagen, maatlijnen, arceringen en teksten. Deze versie gaat voor op de automatische. `python scripts/boektekening-hulp.py` helpt bij het natekenen: `kijk` toont de scan met een maatraster, `pas` schuift lijnen op de inkt en `meet` legt de natekening over de scan en geeft de dekking.
+
+De omslagen van de reeks van Wattjes komen uit `scripts/build-wattjes-omslagen.py` en `.cjs` (nodig: playwright); de oude band staat in de lezer.
 
 De werkmap bevat per deel `w<n>/p/<blad>.png` (losse bladen), `w<n>/o/<blad>.json` (herkende regels met plaats) en `svg<n>/<scan>.svg` (de vectorscans uit de release `boeken-2026-12`).
 

@@ -19,7 +19,7 @@ const COUNTRY = 'NL';
 // Kinds in the order of the overview.
 const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen, liggers en kolommen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
-const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember']] };
+const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember'], ['Hang- en sluitwerk', 'IfcDiscreteAccessory']] };
 // The first class is that of the whole; the others are of its parts.
 const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.ifcTypes[0] === code)?.[0];
 // Parts of details that belong with the frames.
@@ -134,10 +134,10 @@ function shortBody(family, type) {
   const member = ['beams', 'columns', 'timber', 'foundations'].includes(family.identity.category) && family.parameters.some((p) => p.name === 'L' && p.role === 'instance')
     // A pile keeps its length: its tip, its cage and its head belong to it.
     && !result.solids.some((s) => s.phase);
-  // On sanitary ware and services a bar is a rail, a leg or a hose: that keeps its length.
+  // On sanitary ware, stairs, hardware and services a bar is a rail, a leg or a hose: that keeps its length.
   // A build-up opened in steps, so that all its layers show.
   if (result.solids.some((s) => s.rank !== undefined)) return opened(result.solids);
-  if (!drawnOut && !member) return ['plumbing', 'electrical', 'ventilation', 'furniture'].includes(family.identity.category) ? result.solids : shortBars(result.solids);
+  if (!drawnOut && !member) return ['plumbing', 'electrical', 'ventilation', 'furniture', 'stairs', 'windows'].includes(family.identity.category) ? result.solids : shortBars(result.solids);
   const loops = [...result.profiles.flatMap((p) => p.loops), ...result.solids.flatMap((s) => (s.outline ? [s.outline] : []))];
   if (!loops.length) return shortBars(bodyOf(result, family));
   const across = (i) => { const all = loops.flatMap((loop) => loop.map((c) => c[i])); return Math.max(...all) - Math.min(...all); };

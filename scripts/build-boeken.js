@@ -90,7 +90,7 @@ const DOWNLOADS = {
   'nazari': [['zip', 'nazari.zip', 7]],
 };
 const PDF_BOOK = 'Nazari Dordtse Gevel.pdf';
-const READER_VERSION = '20261223-10';
+const READER_VERSION = '20261223-11';
 
 // Taal van het boek zelf (standaard Nederlands).
 const BOOK_LANG = { entstehung: 'de' };
@@ -115,7 +115,7 @@ const TXT = {
     pages: n => `${fmt(n, 'nl')} scans`,
     read: 'Lezen', about: 'Over dit boek', readThis: 'Lees dit boek', resume: 'Verder bij scan {p}',
     continueTitle: 'Verder lezen', downloads: 'Downloads', dlPdf: 'Boek als pdf', dlZip: 'Tekeningen als SVG en IFCCAD (zip)', github: 'Scans op GitHub', pageWord: 'pagina',
-    coverAlt: t => `Scan uit ${t}`,
+    coverAlt: (t, own) => `${own ? 'Omslag van' : 'Scan uit'} ${t}`,
     author: 'Auteur', year: 'Jaar', subject: 'Onderwerp', size: 'Omvang', source: 'Bron', language: 'Taal',
     sourceText: 'Gescand door <a href="/open-books/">OpenBooks</a>',
     langNames: { nl: 'Nederlands', de: 'Duits' },
@@ -147,7 +147,7 @@ const TXT = {
     pages: n => `${fmt(n, 'en')} scans`,
     read: 'Read', about: 'About this book', readThis: 'Read this book', resume: 'Continue at scan {p}',
     continueTitle: 'Continue reading', downloads: 'Downloads', dlPdf: 'Book as PDF', dlZip: 'Drawings as SVG and IFCCAD (zip)', github: 'Scans on GitHub', pageWord: 'page',
-    coverAlt: t => `Scan from ${t}`,
+    coverAlt: (t, own) => `${own ? 'Cover of' : 'Scan from'} ${t}`,
     author: 'Author', year: 'Year', subject: 'Subject', size: 'Length', source: 'Source', language: 'Language',
     sourceText: 'Scanned by <a href="/en/open-books/">OpenBooks</a>',
     langNames: { nl: 'Dutch', de: 'German' },
@@ -550,7 +550,7 @@ function bookPage(data, b, lang, c) {
     <div class="bk-wrap bk-detail" data-book="${b.id}">
       <p><a href="${libraryUrl(t)}">${t.backToBooks}</a></p>
       <div class="bk-detail-grid">
-        <a class="bk-detail-cover" href="${readerUrl(t, b.id)}" aria-label="${esc(t.readThis)}: ${esc(x.title)}"><img src="${b.cover.src}" alt="${esc(t.coverAlt(x.title))}" width="${b.cover.width}" height="${b.cover.height}" decoding="async"></a>
+        <a class="bk-detail-cover" href="${readerUrl(t, b.id)}" aria-label="${esc(t.readThis)}: ${esc(x.title)}"><img src="${b.cover.src}" alt="${esc(t.coverAlt(x.title, b.id.startsWith('wattjes-')))}" width="${b.cover.width}" height="${b.cover.height}" decoding="async"></a>
         <div>
           <p class="bk-detail-desc">${esc(x.desc)}</p>
           <dl class="bk-facts">
