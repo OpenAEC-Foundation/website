@@ -723,24 +723,29 @@ const TOOLS = [
     standards: ['IFCX', 'OIDC'],
   },
   {
-    id: 'y-app',
-    name: 'Y-app',
-    repo: 'Y-app',
-    category: 'Communication',
+    id: 'openaec-origin',
+    name: 'OpenAEC Origin',
+    repo: 'openaec-origin',
+    owner: 'OpenAECStudio',
+    category: 'ERP',
     status: 'beta',
-    license: 'LGPL-3.0',
-    platforms: ['Windows', 'macOS', 'Linux', 'Android', 'iOS'],
-    techStack: ['Rust', 'TypeScript', 'Tauri 2'],
-    description: 'Communication and collaboration for construction projects.',
-    alternatives: ['Microsoft Teams', 'Slack', 'WhatsApp'],
+    license: 'MIT',
+    platforms: ['Web', 'Self-hosted'],
+    techStack: ['Python', 'Frappe', 'ERPNext'],
+    description: 'Complete open source ERP system for every construction company, from sole trader to contractor with several companies. Runs on ERPNext and Frappe HR 16: projects, hours, warehouse, equipment, home buyers, service, real estate, quality and safety, and finance, in modules you switch on per company.',
+    alternatives: [],
     features: [
-      'Project channels and direct messages',
-      'File sharing with version tracking',
-      'Integrated BCF issue references',
-      'Mobile-first design',
+      'Project control per reference date: budget, actuals, orders and forecast at completion',
+      'Timesheets with mileage and expenses, approved by the manager',
+      'Warehouse on site by phone, also without a signal',
+      'Equipment with QR stickers, inspections and rental',
+      'Home buyers choose options in a portal and see the home in 3D',
+      'Service contracts, breakdowns and work orders on the phone',
+      'Complete for the Netherlands; every other country has the basics',
+      'Weekly changelog on the product page',
     ],
-    whenToUse: 'Project team chat with built-in BCF and document context.',
-    standards: ['BCF 2.1'],
+    whenToUse: 'Running a construction company on open source ERP, from hours and stock to project control and accounts.',
+    standards: ['IFC', 'IFCX', 'Peppol', 'SEPA', 'ISO 9001'],
   },
   {
     id: 'open-3d-viewer',
@@ -844,14 +849,14 @@ function buildToolMarkdown(tool, stats, downloads, releaseInfo) {
   const productPage = `${SITE_BASE}/${tool.id}/`;
   const liveDemo = typeof tool.liveDemo === 'string' ? tool.liveDemo : `https://${tool.id}.open-aec.com/`;
   const githubRepo = tool.repo
-    ? `https://github.com/OpenAEC-Foundation/${tool.repo}`
+    ? `https://github.com/${tool.owner || 'OpenAEC-Foundation'}/${tool.repo}`
     : null;
   const latestReleaseUrl = releaseInfo?.latestStable?.url
-    || (tool.repo ? `https://github.com/OpenAEC-Foundation/${tool.repo}/releases` : null);
+    || (tool.repo ? `https://github.com/${tool.owner || 'OpenAEC-Foundation'}/${tool.repo}/releases` : null);
   const nightlyUrl = tool.nightly === false
     ? null
     : (releaseInfo?.nightly?.url
-      || (tool.repo ? `https://github.com/OpenAEC-Foundation/${tool.repo}/releases/tag/nightly` : null));
+      || (tool.repo ? `https://github.com/${tool.owner || 'OpenAEC-Foundation'}/${tool.repo}/releases/tag/nightly` : null));
 
   const lines = [];
 
@@ -1108,7 +1113,7 @@ function main() {
       markdown: `${SITE_BASE}/md/${t.id}.md`,
       relativeMarkdown: `./${t.id}.md`,
       productPage: `${SITE_BASE}/${t.id}/`,
-      githubRepo: t.repo ? `https://github.com/OpenAEC-Foundation/${t.repo}` : null,
+      githubRepo: t.repo ? `https://github.com/${t.owner || 'OpenAEC-Foundation'}/${t.repo}` : null,
     })),
     extras: {
       indexMarkdown: `${SITE_BASE}/md/index.md`,

@@ -7,7 +7,7 @@ const ORG = 'OpenAEC-Foundation';
 // External community repos counted in the ecosystem totals (stars, commits,
 // issues, contributors). These live outside the org but are part of the
 // OpenAEC ecosystem. Full "owner/name" form.
-const EXTERNAL_REPOS = ['HakanSeven12/OpenCADStudio'];
+const EXTERNAL_REPOS = ['HakanSeven12/OpenCADStudio', 'OpenAECStudio/openaec-origin'];
 const TOKEN = process.env.GITHUB_TOKEN;
 const headers = {
   'Accept': 'application/vnd.github.v3+json',

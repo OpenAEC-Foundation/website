@@ -2,6 +2,10 @@
 
 > Open-source software ecosystem for the entire Architecture, Engineering & Construction (AEC) industry — buildings (B&U), civil infrastructure (GWW), and civil engineering (bridges, tunnels, roads, railways, water works). Mission: make all AEC software open source by end of 2026.
 
+# OpenAEC Foundation
+
+> Open-source software ecosystem for the entire Architecture, Engineering & Construction (AEC) industry — including buildings (B&U), civil infrastructure (GWW), and civil engineering (bridges, tunnels, roads, railways, water works). Mission: make all AEC software open source by end of 2026.
+
 ## ⭐ Featured tool
 
 **Open CAD Studio** — Full 2D and 3D CAD in Rust that reads and writes DWG and DXF natively (DWG R14 through 2018), with layouts and paper space, PDF plotting, command scripts, a JSON automation API and an MCP endpoint for AI assistants. Runs on Windows, macOS and Linux, and in the browser without installation. Free alternative to AutoCAD LT. A community project by independent developer Hakan Seven, part of the OpenAEC ecosystem; Open Infra Studio builds on it.
@@ -62,7 +66,8 @@ Roadmap: https://open-aec.com/roadmap/ · Machine-readable catalog: https://open
 - [Open CalcSheet Studio](https://open-aec.com/open-calcsheet-studio/) — Structural calculations you can read back: every result shows its formula, numbers and units, and all sheets become one report. IFCX and IFC4x3.
 - [Open Speech Studio](https://open-aec.com/open-speech-studio/) — v0.12.2. Local speech-to-text and meeting notes for project meetings, without the cloud. Alternative to Dragon.
 - [Open Field Studio](https://open-aec.com/open-field-studio/) — v0.3.6. Inspection and handover: defects on the floor plan, NEN 2767 checklists and signatures. Works offline.
-- [Y-app](https://open-aec.com/y-app/) — v0.34.0. The everything app for construction companies: mail, ERP, hours, quotes, projects and planning in one tool, on ERPNext.
+- [OpenAEC Origin](https://open-aec.com/openaec-origin/) — Complete ERP system for every construction company, on ERPNext: projects, hours, warehouse, equipment, home buyers, service and finance. MIT.
+- [Extensions](https://open-aec.com/extensions/) — Marketplace with extensions per tool: Open CAD Studio, Open BIM Platform, Open PDF Studio and others.
 - [BCF Manager Studio](https://open-aec.com/bcf-manager-studio/) — BCF 2.1 issue management platform. BCF API 2.1 server, IFC GlobalId linking, self-hosted with Docker. Alternative to BIMcollab, Solibri.
 - [OpenAEC Installer](https://open-aec.com/openaec-installer/) — v0.2.7. Central hub to discover, install, update and launch every OpenAEC tool from one app. Windows, macOS, Linux.
 - [Open Safety Studio](https://open-aec.com/open-safety-studio/) — Safety analysis and risk assessment on construction projects.
