@@ -327,6 +327,11 @@ export function meshOf(solid, fine = 1, close = fine > 1) {
   if (solid.kind === 'strut') return strut(solid);
   if (solid.hexagon) return hexagonHead(solid, TURNS * fine);
   if (solid.kind === 'bar') return bent(solid, TURNS * fine);
+  if (solid.kind === 'frustum') {
+    const level = (b, d, z) => [[-b / 2, -d / 2, z], [b / 2, -d / 2, z], [b / 2, d / 2, z], [-b / 2, d / 2, z]];
+    const sides = [0, 1, 2, 3].flatMap((i) => { const j = (i + 1) % 4; return [[i, j, j + 4], [i, j + 4, i + 4]]; });
+    return { points: [...level(solid.b0, solid.d0, solid.z0), ...level(solid.b1, solid.d1, solid.z1)], faces: [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], ...sides] };
+  }
   const { x0 = 0, x1, y0, y1, z0, z1 } = solid;
   const { points, faces } = solid.kind === 'extrusion'
     ? prism(solid.outline, solid.length, solid.holes, ARC_STEPS * fine)

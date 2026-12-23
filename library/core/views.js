@@ -176,8 +176,17 @@ export function viewOf(solids, name) {
 /**
  * The own drawing of a component. A frame built from profiles is drawn as seen
  * from outside, with the horizontal section through its lowest panes under it.
+ * A part that is seen and not cut gets its front, with the view from above below it.
  */
 export function drawingOf(solids, profiles = []) {
+  if (solids.some((s) => s.views)) {
+    const points = solids.flatMap((s) => meshOf(s).points);
+    const [zs, ys] = [points.map((p) => p[2]), points.map((p) => p[1])];
+    const [front, top] = ['front', 'top'].map((name) => viewOf(solids, name).lines);
+    // The gap goes with the size of the part, so that a small one does not lie far from its plan.
+    const shift = Math.min(...zs) - Math.max(...ys) - Math.min(250, Math.max(20, 0.25 * (Math.max(...zs) - Math.min(...zs))));
+    return [...front.map((l) => ({ ...l, view: 'front' })), ...top.map((l) => ({ ...l, outline: l.outline.map(([x, y, ...rest]) => [x, y + shift, ...rest]) }))];
+  }
   if (!solids.some((s) => s.kind === 'strut')) return lineworkOf(solids, profiles);
   const box = (x0, y0, x1, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]];
   const panes = solids.filter((s) => s.kind === 'box');
