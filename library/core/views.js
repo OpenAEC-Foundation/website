@@ -1,7 +1,7 @@
 // Views of a model on the sheet: seen from above, from the front and from the
 // side, with the lines that lie behind something left out. The model is the
 // base; a component that only has a cross-section gets a body from it first.
-import { flatten, lineworkOf, meshOf } from './geometry.js';
+import { aimed, flatten, lineworkOf, meshOf } from './geometry.js';
 
 /** The views; right and up are the directions on the sheet, and what has the larger depth lies in front. */
 export const VIEWS = {
@@ -67,9 +67,38 @@ export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGT
   }))];
 }
 
+/** The axes of pipes and of what sits on them, those in line with each other joined. */
+function axesOf(solids) {
+  // A bolt or a rib is too small beside the rest for an axis of its own.
+  const wide = (s) => (s.kind === 'turn' && s.aim ? s.section.reduce((m, p) => Math.max(m, p[1]), 0) : Infinity);
+  const least = 0.08 * solids.reduce((m, s) => (wide(s) < Infinity ? Math.max(m, wide(s)) : m), 0);
+  const pieces = solids.filter((s) => wide(s) >= least).flatMap((s) => {
+    const place = (p) => { const [x, y, z] = s.aim ? aimed(s.aim)(p) : p; const [dx, dy, dz] = s.move ?? [0, 0, 0]; return s.quarter ? [dx - y, x + dy, z + dz] : [x + dx, y + dy, z + dz]; };
+    if (s.kind === 'turn' && s.aim) { const xs = s.section.map((p) => p[0]); return [[[Math.min(...xs), 0, 0], [Math.max(...xs), 0, 0]].map(place)]; }
+    if (s.kind === 'tee') { const [c, h] = [Math.cos((s.angle * Math.PI) / 180), Math.sin((s.angle * Math.PI) / 180)].map((v) => v * s.length); return [[[s.x0, 0, 0], [s.x1, 0, 0]], [[0, 0, 0], [c, 0, h]], ...(s.both ? [[[0, 0, 0], [c, 0, -h]]] : [])].map((l) => l.map(place)); }
+    if (s.kind === 'bar') { const line = s.points.map(([x, z]) => place([x, s.y, z])); return line.slice(1).map((p, i) => [line[i], p]); }
+    return [];
+  });
+  const joined = new Map();
+  for (const [a, b] of pieces) {
+    const size = Math.hypot(...b.map((v, i) => v - a[i]));
+    if (size < 1e-6) continue;
+    let way = b.map((v, i) => (v - a[i]) / size);
+    if ((way.find((v) => Math.abs(v) > 1e-6) ?? 1) < 0) way = way.map((v) => -v);
+    const along = (p) => p.reduce((sum, v, i) => sum + v * way[i], 0);
+    const foot = a.map((v, i) => v - along(a) * way[i]);
+    const key = [...way.map((v) => Math.round(v * 1e3) + 0), ...foot.map((v) => Math.round(v * 10) + 0)].join();
+    const line = joined.get(key) ?? { way, foot, from: Infinity, to: -Infinity };
+    joined.set(key, { ...line, from: Math.min(line.from, along(a), along(b)), to: Math.max(line.to, along(a), along(b)) });
+  }
+  return [...joined.values()].map(({ way, foot, from, to }) => [from, to].map((t) => foot.map((v, i) => v + t * way[i])));
+}
+
 /** Where round parts have their centre lines, as lines in space. */
 function centreLines(solids) {
   const lines = [];
+  // Parts of a pipe fitting point every way: each has its own axis, and axes in line are one line.
+  if (solids.some((s) => s.aim)) return axesOf(solids);
   // A moulded thing such as a toilet has no centre lines, nor has a part that was put beside the axis.
   if (solids.some((s) => s.kind === 'loft' || s.quarter || s.move)) return lines;
   const upright = solids.filter((s) => s.views && ['turn', 'sweep'].includes(s.kind));
@@ -87,6 +116,73 @@ function centreLines(solids) {
   return lines;
 }
 
+/**
+ * Pieces of line that meet end to end become one line, without the points that
+ * make no visible difference. Where three or more pieces meet, the lines end.
+ */
+function chained(lines, slack) {
+  const name = (p) => `${Math.round(p[0] * 100)},${Math.round(p[1] * 100)}`;
+  const ends = new Map();
+  lines.forEach((line, i) => { for (const p of line) { const key = name(p); if (ends.has(key)) ends.get(key).push(i); else ends.set(key, [i]); } });
+  const used = new Set();
+  const grow = (path) => {
+    for (;;) {
+      const key = name(path.at(-1));
+      const here = ends.get(key);
+      const next = here.length === 2 ? here.find((i) => !used.has(i)) : undefined;
+      if (next === undefined) return path;
+      used.add(next);
+      const [a, b] = lines[next];
+      path.push(name(a) === key ? b : a);
+    }
+  };
+  // Keep the point that lies furthest from the straight line, as long as it lies visibly off it.
+  const plain = (path) => {
+    const [[x0, y0], [x1, y1]] = [path[0], path.at(-1)];
+    const length = Math.hypot(x1 - x0, y1 - y0);
+    let [far, at] = [slack, 0];
+    for (let i = 1; i < path.length - 1; i += 1) {
+      const [x, y] = path[i];
+      const off = length < slack ? Math.hypot(x - x0, y - y0) : Math.abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / length;
+      if (off > far) [far, at] = [off, i];
+    }
+    return at ? [...plain(path.slice(0, at + 1)), ...plain(path.slice(at)).slice(1)] : [path[0], path.at(-1)];
+  };
+  return lines.flatMap((line, i) => {
+    if (used.has(i)) return [];
+    used.add(i);
+    return [plain(grow(grow([...line]).reverse()))];
+  });
+}
+
+const wires = new WeakMap();
+/** The faces of a solid with their normals, and its edges with the faces beside them: the same for every view. */
+function wiresOf(solid) {
+  if (wires.has(solid)) return wires.get(solid);
+  const { points, faces } = meshOf(solid, 2, false);
+  const keys = new Map();
+  const corner = points.map((p) => { const key = p.map((v) => Math.round(v * 1e3)).join(); if (!keys.has(key)) keys.set(key, keys.size); return keys.get(key); });
+  const triangles = [];
+  const edges = new Map();
+  for (const corners of faces) {
+    const [p, q, r] = corners.map((i) => points[i]);
+    const [ux, uy, uz, vx, vy, vz] = [q[0] - p[0], q[1] - p[1], q[2] - p[2], r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+    const cross = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const length = Math.hypot(...cross);
+    if (length < 1e-9) continue;
+    for (let k = 0; k < 3; k += 1) {
+      const [i, j] = [corners[k], corners[(k + 1) % 3]];
+      const key = Math.min(corner[i], corner[j]) * keys.size + Math.max(corner[i], corner[j]);
+      const edge = edges.get(key);
+      if (edge) edge.sides.push(triangles.length); else edges.set(key, { ends: [i, j], sides: [triangles.length] });
+    }
+    triangles.push({ corners, normal: cross.map((n) => n / length) });
+  }
+  const made = { points, triangles, edges: [...edges.values()] };
+  wires.set(solid, made);
+  return made;
+}
+
 /** The lines and the visible faces of the solids in one view. */
 export function viewOf(solids, name) {
   const { right, up, depth } = VIEWS[name];
@@ -97,28 +193,15 @@ export function viewOf(solids, name) {
   for (const solid of solids) {
     const clear = solid.material === 'glass';
     const demolished = Boolean(solid.phase?.demolished);
-    const { points, faces: triangles } = meshOf(solid, 2, false);
+    const { points, triangles, edges: found } = wiresOf(solid);
     const at = points.map(flat);
-    const keys = new Map();
-    const corner = points.map((p) => { const key = p.map((v) => Math.round(v * 1e3)).join(); if (!keys.has(key)) keys.set(key, keys.size); return keys.get(key); });
-    const sides = new Map();
-    for (const t of triangles) {
-      const [a, b, c] = t.map((i) => at[i]);
-      const [p, q, r] = t.map((i) => points[i]);
-      const [u, v] = [q.map((n, i) => n - p[i]), r.map((n, i) => n - p[i])];
-      const cross = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-      const length = Math.hypot(...cross);
-      if (length < 1e-9) continue;
-      const normal = cross.map((n) => n / length);
+    const facings = triangles.map(({ corners, normal }) => {
       const facing = depth(normal);
+      const [a, b, c] = corners.map((i) => at[i]);
       if (facing > 1e-6) { faces.push({ outline: [a, b, c].map(([x, y]) => [x, y]), clear, ...(demolished ? { demolished } : {}) }); if (!clear) covers.push([a, b, c]); }
-      t.forEach((i, k) => {
-        const j = t[(k + 1) % 3];
-        const key = [corner[i], corner[j]].sort((m, n) => m - n).join();
-        const side = sides.get(key);
-        if (side) side.push({ normal, facing }); else { sides.set(key, [{ normal, facing }]); edges.push({ ends: [at[i], at[j]], sides: sides.get(key) }); }
-      });
-    }
+      return facing;
+    });
+    for (const { ends: [i, j], sides } of found) edges.push({ ends: [at[i], at[j]], sides: sides.map((t) => ({ normal: triangles[t].normal, facing: facings[t] })) });
   }
   const all = edges.flatMap((e) => e.ends);
   const [xs, ys] = [all.map((p) => p[0]), all.map((p) => p[1])];
@@ -129,18 +212,19 @@ export function viewOf(solids, name) {
   // Finer cells for a model with many parts, so that a cell never holds many faces.
   const cells = Math.max(48, Math.min(512, Math.round(Math.sqrt(covers.length))));
   const cell = (v, from) => Math.max(0, Math.min(cells - 1, Math.floor(((v - from) / size) * cells)));
-  const grid = new Map();
+  const grid = new Array(cells * cells);
   for (const triangle of covers) {
-    const [tx, ty] = [triangle.map((p) => p[0]), triangle.map((p) => p[1])];
-    for (let i = cell(Math.min(...tx), x0); i <= cell(Math.max(...tx), x0); i += 1) {
-      for (let j = cell(Math.min(...ty), y0); j <= cell(Math.max(...ty), y0); j += 1) {
-        const key = i * cells + j;
-        if (grid.has(key)) grid.get(key).push(triangle); else grid.set(key, [triangle]);
+    const [[ax, ay], [bx, by], [cx, cy]] = triangle;
+    const [i1, j0, j1] = [cell(Math.max(ax, bx, cx), x0), cell(Math.min(ay, by, cy), y0), cell(Math.max(ay, by, cy), y0)];
+    for (let i = cell(Math.min(ax, bx, cx), x0); i <= i1; i += 1) {
+      for (let k = i * cells + j0; k <= i * cells + j1; k += 1) {
+        const held = grid[k];
+        if (held) held.push(triangle); else grid[k] = [triangle];
       }
     }
   }
   const slack = size * 1e-4;
-  const hidden = ([x, y, z]) => (grid.get(cell(x, x0) * cells + cell(y, y0)) ?? []).some(([a, b, c]) => {
+  const hidden = ([x, y, z]) => (grid[cell(x, x0) * cells + cell(y, y0)] ?? []).some(([a, b, c]) => {
     const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     if (Math.abs(area) < 1e-9) return false;
     const u = ((b[0] - x) * (c[1] - y) - (b[1] - y) * (c[0] - x)) / area;
@@ -178,7 +262,7 @@ export function viewOf(solids, name) {
   });
   return {
     faces,
-    lines: [...lines.map((outline) => ({ layer: 'elevation', open: true, outline })), ...axes.map((outline) => ({ layer: 'axis', open: true, outline }))],
+    lines: [...chained(lines, size * 3e-4).map((outline) => ({ layer: 'elevation', open: true, outline })), ...axes.map((outline) => ({ layer: 'axis', open: true, outline }))],
   };
 }
 

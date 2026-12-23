@@ -114,6 +114,15 @@ export const rectangle = ({ b, h }) => {
   return [[[-b / 2, -h / 2, 0], [b / 2, -h / 2, 0], [b / 2, h / 2, 0], [-b / 2, h / 2, 0]]];
 };
 
+/** A round flange with a bore and n bolt holes, the first two evenly round the vertical. */
+export function roundFlange({ d, di, k, m, n }) {
+  positive('Flange', { d, di, k, m });
+  if (!Number.isInteger(n) || n < 1) fail('Flange', 'the number of holes must be a whole number');
+  if (k + m >= d || k - m <= di) fail('Flange', 'the holes do not fit between the bore and the rim');
+  const at = (r, i) => { const t = (2 * Math.PI * (i + 0.5)) / n; return [r * Math.sin(t), r * Math.cos(t)]; };
+  return [circle(d / 2), reverse(circle(di / 2)), ...Array.from({ length: n }, (_, i) => { const [x, y] = at(k / 2, i); return reverse(circle(m / 2)).map(([a, b, ...bulge]) => [a + x, b + y, ...bulge]); })];
+}
+
 export const solidCircle = ({ d }) => {
   positive('Circle', { d });
   return [circle(d / 2)];
