@@ -6,6 +6,16 @@ import { crossed, cutHeight, stonesOf } from './paving.js';
 
 const EPS = 1e-6;
 
+/**
+ * Stretchers and headers without a fixed pattern, the same every time: one to four stretchers, then
+ * a header. Every course starts a quarter further, so that joints do not lie right above each other.
+ */
+function wildRun(module, course) {
+  let seed = (course * 7919 + 17) % 2147483647;
+  const next = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  const run = Array.from({ length: 9 }, () => [...Array(1 + Math.floor(next() * 4)).fill(module), module / 2]).flat();
+  return [run, (((course * 3) % 4) * module) / 4];
+}
 /** The bricks of one course: each its start and its length, with a joint between them. */
 export function courseOf(bond, course, [module, , joint], length) {
   const half = module / 2;
@@ -18,6 +28,7 @@ export function courseOf(bond, course, [module, , joint], length) {
     english: course % 2 ? [[half], quarter] : [[module], 0],
     cross: course % 2 ? [[half], quarter] : [[module], course % 4 ? half : 0],
     flemish: [[module, half], course % 2 ? 3 * quarter : 0],
+    wild: wildRun(module, course),
   }[bond] ?? (() => { throw new Error(`Unknown bond "${bond}"`); })();
   const whole = run.reduce((a, b) => a + b, 0);
   const bricks = [];

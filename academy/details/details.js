@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, labelOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building } from '/academy/details/gebouw.js?v=20261224v';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224x';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -75,22 +75,29 @@ const shared = (async () => {
  * de keuze in dat detail ook een optie vast.
  */
 const FAMILIES = {
-  rijwoningen: { systems: Object.keys(SYSTEM_NAMES.nl), label: t('Bouwsysteem', 'Building system') },
+  rijwoningen: { systems: [...Object.keys(SYSTEM_NAMES.nl), 'staalframe'], label: t('Bouwsysteem', 'Building system') },
+  villa: { systems: [...Object.keys(SYSTEM_NAMES.nl), 'staalframe'], label: t('Bouwsysteem', 'Building system') },
   verbouw: { systems: Object.keys(FLOOR_NAMES.nl), label: t('Bestaande vloer', 'Existing floor') },
+  hal: { systems: ['staal', 'hout', 'beton'], label: t('Draagconstructie', 'Main structure') },
 };
-const systemName = (system) => { const name = systemNameOf(system, lang); return name[0].toUpperCase() + name.slice(1); };
+/** De systemen die nog geen eigen details in de bibliotheek hebben. */
+const NEW_SYSTEMS = { staalframe: t('staalframe', 'light steel frame'), staal: t('staal', 'steel'), hout: t('hout', 'timber'), beton: t('prefab beton', 'precast concrete') };
+const nameOfSystem = (system, language = lang) => NEW_SYSTEMS[system] ?? systemNameOf(system, language);
+const systemName = (system) => { const name = nameOfSystem(system); return name[0].toUpperCase() + name.slice(1); };
 /** Bij welk gebouw een detail hoort. */
 const buildingOf = (item) => (item.systems ? Object.keys(FAMILIES).find((id) => FAMILIES[id].systems.includes(item.systems[0].system)) : 'appartementen');
 /** De gekozen stand van een gebouw; null bij een gebouw zonder keuze. */
 const systemIn = (building) => settings.systems[building] ?? null;
 const drawnFor = (item, system) => item.systems?.some((s) => s.system === system) ?? false;
+/** Een detail dat in elk bouwsysteem hetzelfde is, zoals de nok, geldt ook voor staalframe. */
+const fits = (item, system) => drawnFor(item, system) || (system === 'staalframe' && buildingOf(item) === 'rijwoningen' && item.systems.length === Object.keys(SYSTEM_NAMES.nl).length && !item.id.includes('-ks-'));
 /** De opties die het systeem in dit detail vastlegt. */
 const fixedBy = (item, system) => Object.fromEntries((item.systems?.find((s) => s.system === system)?.values ?? []).map((v) => [v.parameter, v.number]));
 /** Het adres van een detail, met het systeem erbij als er meer dan één kan. */
 const linkTo = (item, system, view = 'bouwkundig') => `#/${item.id}/${view}${item.systems?.length > 1 ? `/${system}` : ''}`;
 /** De knoppen voor het bouwsysteem of de bestaande vloer. */
-const systemPicker = (building, pick) => el('div', { class: 'dt-system' }, el('span', { class: 'dt-system-name', id: 'dt-systeem' }, FAMILIES[building].label),
-  el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': 'dt-systeem' }, FAMILIES[building].systems.map((s) => el('button', { type: 'button', 'data-system': s, 'aria-pressed': String(s === systemIn(building)), onclick: () => { if (s !== systemIn(building)) pick(s); } }, systemName(s)))));
+const systemPicker = (building, pick, offered = FAMILIES[building].systems) => el('div', { class: 'dt-system' }, el('span', { class: 'dt-system-name', id: 'dt-systeem' }, FAMILIES[building].label),
+  el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': 'dt-systeem' }, offered.map((s) => el('button', { type: 'button', 'data-system': s, 'aria-pressed': String(s === systemIn(building)), onclick: () => { if (s !== systemIn(building)) pick(s); } }, systemName(s)))));
 
 const made = new Map();
 /** Het detail met de keuzes van de lezer. De stand uit de bibliotheek is `open`. */
@@ -465,6 +472,8 @@ function model(d, view, { materials, properties }, { chosen, opened }) {
     const own = materials.get(solid.material);
     const metal = Math.max(...(own?.colour ?? [1])) === 0;
     let colour = metal ? (/staal|metaal/.test(solid.material) ? [0.55, 0.57, 0.62] : [0.3, 0.3, 0.33]) : own?.colour ?? [0.78, 0.77, 0.75];
+    // Keramiek is in de bibliotheek neutraal; een dakpan is in 3D rood gebakken.
+    if (component.type.includes('/dakpan/')) colour = [0.62, 0.3, 0.23];
     if (view.paint === 'fire') colour = rgb(fireColour(solid.material, properties));
     if (component.state === 'existing' && view.paint !== 'fire') { const grey = (colour[0] + colour[1] + colour[2]) / 3; colour = colour.map((c) => 0.25 * c + 0.45 * grey + 0.24); }
     if (!full) colour = [0.86, 0.85, 0.82];
@@ -489,7 +498,7 @@ async function overview(current) {
   const housing = () => settings.building in FAMILIES;
   const system = () => systemIn(settings.building);
   /** De details van het gekozen gebouw, in het gekozen systeem. */
-  const shown = () => all.filter((item) => buildingOf(item) === settings.building && (!housing() || drawnFor(item, system()))).sort((a, b) => (housing() ? 0 : order.indexOf(a.subject) - order.indexOf(b.subject)));
+  const shown = () => all.filter((item) => (settings.building === 'villa' ? buildingOf(item) === 'rijwoningen' && placesIn('villa').includes(item.place) : buildingOf(item) === settings.building) && (!housing() || fits(item, system()))).sort((a, b) => (housing() ? 0 : order.indexOf(a.subject) - order.indexOf(b.subject)));
   const linkOf = (item) => (housing() ? linkTo(item, system()) : `#/${item.id}`);
   const tiles = el('ul', { class: 'dt-tiles' });
   const count = el('p', { class: 'dt-count' });
@@ -512,28 +521,45 @@ async function overview(current) {
       el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`),
       el('strong', {}, item.names[lang]),
       el('span', {}, item.descriptions[lang])))));
-    const where = housing() ? (settings.building === 'verbouw' ? t(` bij een ${systemNameOf(system(), 'nl')}`, ` for ${systemNameOf(system(), 'en')}`) : ` in ${systemNameOf(system(), lang)}`) : '';
+    const where = housing() ? (settings.building === 'verbouw' ? t(` bij een ${systemNameOf(system(), 'nl')}`, ` for ${systemNameOf(system(), 'en')}`) : ` in ${nameOfSystem(system())}`) : '';
+    if (!list.length) { count.replaceChildren(t('Voor deze hal zijn nog geen details getekend. De nummers wijzen aan welke er komen.', 'No details have been drawn for this hall yet. The numbers show which ones are to come.')); return; }
     count.replaceChildren(t(`${list.length} details${where}. Elk detail is opgebouwd uit onderdelen van de `, `${list.length} details${where}. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.');
     // Een tekening die niet laadt laat alleen haar eigen vak leeg.
     picture().catch((error) => console.error(error));
   };
   const stage = el('div', { class: 'dt-stage' });
-  /** Het detail op een plek in het gebouw: de plek zelf bij de woningen, anders het nummer van het detail. */
-  const find = (key) => { const item = shown().find((d) => (d.place ?? d.id) === key); return item ? { number: item.number, name: item.names[lang], href: linkOf(item) } : null; };
-  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['verbouw', t('Verbouw', 'Renovation')], ['appartementen', t('Appartementen in CLT en HSB', 'Apartments in CLT and timber frame')]];
+  /** Het detail op een plek in het gebouw. Zonder adres is het voor dit systeem nog niet getekend. */
+  const find = (key) => {
+    const item = shown().find((d) => (d.place ?? d.id) === key);
+    if (item) return { number: item.number, name: item.names[lang], href: linkOf(item) };
+    const other = all.find((d) => d.place === key);
+    if (other) return { number: other.number, name: other.names[lang] };
+    // Een betonnen hal staat stijf door zijn ingeklemde kolommen, zonder windverband.
+    const hall = key === 'windverband' && system() === 'beton' ? null : HALL_PLACES[key];
+    return hall ? { number: hall[0], name: t(hall[1], hall[2]) } : null;
+  };
+  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['villa', t('Villabouw', 'Detached houses')], ['verbouw', t('Verbouw', 'Renovation')], ['appartementen', t('Appartementen', 'Apartments')], ['hal', t('Hallenbouw', 'Halls')]];
   let made = null;
   const todo = el('details', { class: 'dt-todo' });
   const choose = () => {
     for (const b of kinds.children) b.setAttribute('aria-pressed', String(b.dataset.kind === settings.building));
     const name = KINDS.find(([id]) => id === settings.building)[1];
-    made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), find, system());
+    made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), find, system(), { gable: settings.gable });
     systems.replaceChildren(...(housing() ? [picker()] : []));
+    gabled.hidden = !['rijwoningen', 'villa', 'hal'].includes(settings.building);
     fill();
-    const { drawn = 0, planned = [] } = made ?? {};
-    todo.replaceChildren(...(planned.length ? [el('summary', {}, t(`${drawn} van de ${drawn + planned.length} details zijn getekend; de lichte nummers volgen nog.`, `${drawn} of ${drawn + planned.length} details have been drawn; the light numbers are still to come.`)), el('ul', {}, planned.map((p) => el('li', {}, el('b', {}, p.number), ` ${p.name}`)))] : []));
-    todo.hidden = !planned.length;
+    list();
     if (!made) stage.replaceChildren(el('p', {}, t('Deze browser kan het 3D-model niet tonen. Kies een detail in de lijst.', 'This browser cannot show the 3D model. Choose a detail in the list.')));
   };
+  /** Welke nummers nog getekend moeten worden. */
+  const list = () => {
+    const places = placesIn(settings.building).map(find).filter(Boolean);
+    const planned = places.filter((p) => !p.href).sort((a, b) => a.number.localeCompare(b.number, 'nl', { numeric: true }));
+    const drawn = places.length - planned.length;
+    todo.replaceChildren(...(planned.length ? [el('summary', {}, t(`${drawn} van de ${drawn + planned.length} details zijn getekend; de lichte nummers volgen nog.`, `${drawn} of ${drawn + planned.length} details have been drawn; the light numbers are still to come.`)), el('ul', {}, planned.map((p) => el('li', {}, el('b', {}, p.number), ` ${p.name}`)))] : []));
+    todo.hidden = !planned.length;
+  };
+  const gabled = tick('gable', t('Kopgevel', 'End gable'), () => made?.change({ gable: settings.gable }));
   const marked = tick('pins', t('Nummers', 'Numbers'), () => stage.classList.toggle('dt-bare', !settings.pins));
   stage.classList.toggle('dt-bare', !settings.pins);
   /** Een ander systeem: het gebouw, de nummers en alle details gaan mee; de kijkhoek blijft. */
@@ -541,15 +567,17 @@ async function overview(current) {
   const picker = () => systemPicker(settings.building, (next) => {
     settings.systems[settings.building] = next;
     for (const b of systems.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.system === next));
-    made?.change(next);
+    made?.change({ system: next });
     fill();
+    list();
   });
-  const kinds = el('div', { class: 'dt-modes', role: 'group', 'aria-label': t('Gebouw', 'Building') }, KINDS.map(([id, name]) => el('button', { type: 'button', 'data-kind': id, onclick: () => { settings.building = id; choose(); } }, name)));
+  const kinds = el('div', { class: 'dt-kinds', role: 'group', 'aria-label': t('Gebouw', 'Building') }, KINDS.map(([id, name]) => el('button', { type: 'button', 'data-kind': id, onclick: () => { settings.building = id; choose(); } }, name)));
   app.replaceChildren(
     el('section', { class: 'dt-building' }, el('h2', {}, t('Waar zit welk detail?', 'Where does each detail belong?')),
-      el('div', { class: 'dt-bar' }, kinds), systems,
-      el('div', { class: 'dt-bar' }, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view')), marked),
-      stage, todo, el('p', { class: 'dt-small' }, t('Sleep om te draaien, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The building is a diagram; its sizes are not real.'))),
+      kinds, systems,
+      el('div', { class: 'dt-bar' }, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view')), marked, gabled),
+      stage, todo, el('p', { class: 'dt-small' }, t('Sleep om te draaien, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The building is a diagram; its sizes are not real.')),
+      el('p', {}, el('a', { href: '/library/generator/' }, t('Kies een baksteen met een verband, of een dakpan, en zie de maten en de speling', 'Choose a brick and a bond, or a roof tile, and see the sizes and the play')))),
     el('div', { class: 'dt-bar' }, tick('colour', t('Kleur', 'Colour'), picture)),
     count,
     tiles,
@@ -773,7 +801,7 @@ function drag(paper) {
 }
 
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', verbouw: 'balklaag' } };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', hal: 'staal' } };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
@@ -783,10 +811,11 @@ async function page(item, viewId, wanted, current) {
   const library = await open(item);
   if (!current()) return;
   const housing = Boolean(item.systems);
-  settings.building = buildingOf(item);
+  if (!(settings.building === 'villa' && buildingOf(item) === 'rijwoningen')) settings.building = buildingOf(item);
   // Een detail dat bij de gekozen stand niet bestaat, bepaalt zelf de stand.
-  if (housing) settings.systems[settings.building] = wanted && drawnFor(item, wanted) ? wanted : drawnFor(item, systemIn(settings.building)) ? systemIn(settings.building) : item.systems[0].system;
-  const system = systemIn(settings.building);
+  const system = !housing ? null : wanted && drawnFor(item, wanted) ? wanted : drawnFor(item, systemIn(settings.building)) ? systemIn(settings.building) : item.systems[0].system;
+  // Via staalframe geopend: die keuze blijft staan voor het gebouw.
+  if (housing && !(wanted === 'staalframe' && fits(item, wanted))) settings.systems[settings.building] = system;
   const fixed = fixedBy(item, system);
   const own = housing ? `${item.id}/${system}` : item.id;
   settings.values[own] ??= {};
@@ -951,7 +980,7 @@ async function page(item, viewId, wanted, current) {
 
   app.replaceChildren(
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
-    housing ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }) : null,
+    housing ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : null,
     el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
     el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: housing ? linkTo(item, system, v.id) : `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
     bar, bench, applyBox(item, () => d),

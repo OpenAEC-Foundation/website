@@ -889,6 +889,7 @@ export const EN = {
   'De kerndiameter volgt uit de spoed.': 'The core diameter follows from the pitch.',
   'De lengten zijn een keuze uit de norm.': 'The lengths are a selection from the standard.',
   'Verharding': 'Paving',
+  'Hellende daken': 'Pitched roofs', 'Steen- en dakpangenerator': 'Brick and roof tile generator', 'Kies een baksteen en verband, of een dakpan, en zie de maten en de speling in 3D.': 'Choose a brick and bond, or a roof tile, and see the sizes and the play in 3D.', '{} producten': '{} products',
   'Grondkering': 'Earth retention',
   'Coderingen': 'Codes',
   'Asfalt, klinkers, tegels en grasbeton met hun opbouw, banden en wegprofielen, met NLCS-code.': 'Asphalt, pavers, slabs and grass-concrete with their build-up, kerbs and road cross-sections, with their NLCS code.',

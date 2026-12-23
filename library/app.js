@@ -97,7 +97,7 @@ const sectorBar = (changed) => el('fieldset', { class: 'sectors' }, el('legend',
     el('span', {}, el('b', {}, name), el('small', {}, about)))),
   el('p', { class: 'small' }, 'Niets aangevinkt? Dan zie je alles.'));
 // The groups of building systems, as the API names them.
-const SYSTEMS = [['timber-frame', 'Houtbouw'], ['masonry', 'Metselwerk'], ['stud-wall', 'Metal stud & staalframe'], ['curtain-wall', 'Vliesgevels'], ['cladding', 'Gevelbekleding'], ['precast', 'Prefab beton'], ['floor', 'Vloeren'], ['ceiling', 'Plafonds'], ['track', 'Spoor'], ['paving', 'Verharding'], ['retaining', 'Grondkering']];
+const SYSTEMS = [['timber-frame', 'Houtbouw'], ['masonry', 'Metselwerk'], ['stud-wall', 'Metal stud & staalframe'], ['curtain-wall', 'Vliesgevels'], ['cladding', 'Gevelbekleding'], ['precast', 'Prefab beton'], ['floor', 'Vloeren'], ['ceiling', 'Plafonds'], ['track', 'Spoor'], ['paving', 'Verharding'], ['retaining', 'Grondkering'], ['roof', 'Hellende daken']];
 /** The systems at the top: all components, all systems, or one group of them. Only groups that the ticked fields hold are there. */
 function systemBar(list, chosen, pick) {
   const bar = el('div', { class: 'systems', role: 'group', 'aria-label': 'Systemen' });
@@ -212,6 +212,7 @@ async function home(list) {
     group('Materialen en tekenen', [
       { href: 'materials/', mark: 'materials', title: 'Materialen', text: 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.', facts: [`${materials.size} materialen`] },
       { href: 'co2/', mark: 'co2', title: 'CO2 per materiaal', text: 'Uitstoot per kilo, m² of m³ in elke fase, uit een openbare Duitse database. Nog te verifiëren.', facts: ['51 producten', 'te verifiëren'] },
+      { href: 'generator/', mark: 'buildup', title: 'Steen- en dakpangenerator', text: 'Kies een baksteen en verband, of een dakpan, en zie de maten en de speling in 3D.', facts: [`${number((list.products ?? []).reduce((n, p) => n + p.count, 0), 0)} producten`] },
       { href: 'materials/#buildup-title', mark: 'buildup', title: 'Laagopbouw', text: 'Stel een wand, vloer of dak samen uit lagen en download die als IFCX.', facts: ['editor'] },
       { href: '#/onderdelen/hatches', mark: 'hatches', title: 'Arceringen', text: 'De arceringen van NEN 47, in zwart en in kleur.', facts: [`${hatches.size} arceringen`] },
       ...(list.symbols ? [

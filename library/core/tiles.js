@@ -1,0 +1,253 @@
+// Roof tiles: the section of a tile with its side lock, how many rows and columns fit a roof
+// within the play of the tile, and a tiled roof in space. Pure and dependency-free.
+//
+// Of a tile, x runs up the slope from its foot, y across the slope from its lock on the left to
+// its cover on the right, and z stands on the roof with 0 on top of the tile battens.
+const round = (v) => Math.round(v * 100) / 100;
+const smooth = (t) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, t)))) / 2;
+const RAD = Math.PI / 180;
+/** The rim that joins the lock of a tile to its body. */
+const RIM = 8;
+/** Between the lock of a tile and the cover of its neighbour. */
+const CLEAR = 3;
+
+/** Heights along the cover of a tile as [part of the cover, part of the height]; between them the line is smooth. */
+const FORMS = {
+  // One wave: a trough and a roll over the lock.
+  wave: [[0, 0.5], [0.36, 0], [0.5, 0], [0.96, 1], [1.27, 0.62]],
+  // A nearly flat tile with a roll over the lock.
+  roll: [[0, 0.12], [0.1, 0], [0.62, 0], [0.92, 1], [1.02, 1], [1.2, 0.55]],
+  // Two rolls over the width of one tile.
+  double: [[0, 0.3], [0.1, 0], [0.3, 0], [0.46, 1], [0.54, 1], [0.7, 0], [0.84, 0], [0.98, 1], [1.02, 1], [1.12, 0.6]],
+  // Flat, with two shallow troughs.
+  troughs: [[0, 1], [0.1, 1], [0.18, 0], [0.38, 0], [0.46, 1], [0.6, 1], [0.68, 0], [0.88, 0], [0.96, 1], [1.2, 1]],
+  flat: [[0, 1], [1.4, 1]],
+};
+const line = (points, u) => {
+  const i = points.findIndex(([a]) => a > u);
+  if (i < 0) return points.at(-1)[1];
+  if (!i) return points[0][1];
+  const [[a, p], [b, q]] = [points[i - 1], points[i]];
+  return p + (q - p) * smooth((u - a) / (b - a));
+};
+const FLAT = new Set(['flat', 'troughs']);
+
+/** The upper side of a tile at y, beside its lock. */
+function topOf({ form, cover, height, thickness: t }) {
+  const [low, high] = FLAT.has(form) ? [height - (form === 'troughs' ? 7 : 0), height] : [t, height];
+  return (y) => low + (high - low) * line(FORMS[form], y / cover);
+}
+
+const steps = (from, to, n) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
+/** The outline between two lines over y, against the clock. */
+const between = (ys, under, over) => [...ys.map((y) => [round(y), round(under(y))]), ...[...ys].reverse().map((y) => [round(y), round(over(y))])];
+const fineness = (form) => (form === 'flat' ? 1 : form === 'troughs' ? 14 : form === 'double' ? 22 : 16);
+
+/**
+ * The section across a tile in its pieces: `body` from the lock to the end of the cover, `cover`
+ * the piece that lies over the lock of the next tile, and `lock` the piece below the previous one.
+ * The lock follows the cover above it, so that two tiles always fit.
+ */
+export function piecesOf(tile) {
+  const { width, cover, thickness: t, form } = tile;
+  const over = width - cover;
+  if (over < 1) return { body: between([0, cover], () => 0, () => t) };
+  const top = topOf(tile);
+  const under = (y) => Math.max(0, top(y) - t);
+  const n = fineness(form);
+  const lid = (y) => Math.max(t * 0.8, top(y + cover) - t - CLEAR);
+  return {
+    body: rimmed(steps(over, cover, n), under, top, [Math.max(0, lid(over) - t * 0.8), lid(over)]).flat(),
+    cover: between(steps(cover, width, Math.max(1, Math.round(n / 3))), under, top),
+    lock: between(steps(0, over, Math.max(1, Math.round(n / 3))), (y) => Math.max(0, lid(y) - t * 0.8), lid),
+  };
+}
+/** The lower and upper side of the body with the rim that joins it to the lock. */
+function rimmed(ys, under, over, [low, high]) {
+  const at = ys[0] + RIM;
+  const rest = [at, ...ys.filter((y) => y > at)];
+  const [down, up] = [Math.min(low, under(at)), Math.max(high, over(at))];
+  return [[[ys[0], down], [at, down], ...rest.map((y) => [y, under(y)])], [...rest.map((y) => [y, over(y)]).reverse(), [at, up], [ys[0], up]]]
+    .map((side) => side.map(([y, z]) => [round(y), round(z)]).filter((p, i, all) => !i || p[0] !== all[i - 1][0] || p[1] !== all[i - 1][1]));
+}
+/** The whole section across a tile as one outline, for a drawing. */
+export function acrossOf(tile) {
+  const { width, cover, thickness: t, form } = tile;
+  const over = width - cover;
+  if (over < 1) return between([0, cover], () => 0, () => t);
+  const { lock, cover: lid } = piecesOf(tile);
+  const top = topOf(tile);
+  const n = fineness(form);
+  const half = (loop, k) => (k ? loop.slice(loop.length / 2) : loop.slice(0, loop.length / 2));
+  const mid = steps(over, cover, n);
+  const [under, upper] = rimmed(mid, (y) => Math.max(0, top(y) - t), top, lock.filter(([y]) => y === round(over)).map((p) => p[1]).sort((a, b) => a - b));
+  // A flat tile stands on two ribs.
+  const foot = (y) => [[y - 9, 0], [y + 9, 0]].map(([a, b]) => [round(a), b]);
+  const low = height0(tile);
+  const ribs = FLAT.has(form) && low > 4 ? [over + (cover - over) * 0.25, over + (cover - over) * 0.78].flatMap((y) => [[round(y - 9), low], ...foot(y), [round(y + 9), low]]) : [];
+  return [...half(lock, 0), ...(ribs.length ? [under[0], ...ribs, under.at(-1)] : under), ...half(lid, 0).slice(1), ...half(lid, 1).slice(0, -1), ...upper, ...half(lock, 1)];
+}
+/** A verge tile on the right: the whole tile, of which the end of the cover turns down over the edge. */
+export function vergeOf(tile, drop = 95) {
+  const { width, thickness: t } = tile;
+  const loop = acrossOf(tile);
+  // The two corners at the far end of the cover become the flange.
+  const under = loop.findIndex(([y]) => y === round(width));
+  const top = loop[under + 1][1];
+  return [...loop.slice(0, under), [round(width - t), loop[under][1]], [round(width - t), -drop], [round(width), -drop], [round(width), top], ...loop.slice(under + 2)].filter(([y], i) => y <= width - t || i >= under);
+}
+const height0 = (tile) => round(topOf(tile)(tile.cover * 0.3) - tile.thickness);
+
+/**
+ * The section along a tile through its trough, lying on a batten: x = 0 is the foot. The tile
+ * rises towards its foot, which lies on the head of the tile below; `hook` is the batten behind
+ * which its nib grips.
+ */
+export function alongOf(tile, lath) {
+  const { length, thickness: t, form } = tile;
+  const low = FLAT.has(form) ? height0(tile) : 0;
+  const rise = riseOf(tile, lath);
+  const at = (x, z) => [round(x), round(z + rise * (length - HEAD - x))];
+  const nib = length - HEAD + 2;
+  return [
+    at(0, low - Math.min(low, 5)), at(10, low - Math.min(low, 5)), at(16, low), ...(low > 4 ? [at(nib - 44, low), at(nib - 40, 0), at(nib - 8, 0)] : []),
+    ...(low > 4 ? [] : [at(nib - 0.5, low)]), at(nib, -16), at(nib + 14, -16), at(nib + 14, low),
+    at(length, low), at(length, low + t + (low > 4 ? 0 : 6)), at(length - 9, low + t + (low > 4 ? 0 : 6)), at(length - 9, low + t), at(0, low + t),
+  ];
+}
+/** How far the head of a tile reaches past the upper edge of its batten. */
+export const HEAD = 24;
+/** How much a tile rises per mm towards its foot, to lie on the one below. */
+export const riseOf = ({ thickness }, lath) => (thickness + 1) / lath;
+
+/**
+ * How `count` steps between `minimum` and `maximum` fill `total`: every number that fits, with its
+ * step, and the nearest totals when none does.
+ */
+export function fit(total, minimum, maximum) {
+  const [from, to] = [Math.max(1, Math.ceil(total / maximum - 1e-9)), Math.floor(total / minimum + 1e-9)];
+  const options = Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => ({ count: from + i, step: round(total / (from + i)) }));
+  return { options, below: round((from - 1) * maximum), above: round(from * minimum) };
+}
+/** The rows on a slope measured along the battens, from the ridge to the front of the eaves batten. */
+export function rowsOn(tile, slope) {
+  const free = slope - tile.ridge - tile.eaves;
+  const found = fit(free, tile.lath[0], tile.lath[1]);
+  const total = (v) => round(v + tile.ridge + tile.eaves);
+  // The first row lies on the eaves batten, so there is one row more than there are steps.
+  return { rows: found.options.map(({ count, step }) => ({ rows: count + 1, lath: step, play: [round(tile.lath[0] - step), round(tile.lath[1] - step)] })), below: total(found.below), above: total(found.above) };
+}
+/** The columns between two gables; the verge tiles take their own width at both ends. */
+export function columnsOn(tile, width) {
+  const free = width - tile.verge[0] - tile.verge[1];
+  const found = fit(free, tile.covers[0], tile.covers[1]);
+  const total = (v) => round(v + tile.verge[0] + tile.verge[1]);
+  return { columns: found.options.map(({ count, step }) => ({ columns: count + 2, cover: step, play: [round(tile.covers[0] - step), round(tile.covers[1] - step)] })), below: total(found.below), above: total(found.above) };
+}
+
+const arc = (r, from, to, n) => steps(from, to, n).map((a) => [round(r * Math.cos(a * RAD)), round(r * Math.sin(a * RAD))]);
+/** The section of a ridge tile, `width` wide inside, with its springing at z = 0; angular or half round. */
+export function ridgeOf(width, angular = false, t = 14) {
+  const r = width / 2;
+  if (!angular) return [...arc(r + t, 0, 180, 18), ...arc(r, 180, 0, 18)];
+  const [a, b, h] = [r + t, r * 0.32, r * 0.62];
+  return [[a, 0], [b + t * 0.6, h + t], [-b - t * 0.6, h + t], [-a, 0], [-r, 0], [-b, h], [b, h], [r, 0]].map((p) => p.map(round));
+}
+
+/**
+ * A tiled roof in space. `tile` is a model, `lath` and `cover` the chosen steps, `rows` and `columns`
+ * how many tiles there are. With `pitch` the roof stands: its ridge lies along y above x = 0 and
+ * `both` adds the other slope. Without a pitch it lies flat with its foot at x = 0. `verge` gives
+ * the outer tiles their flange, `ridge` lays the ridge tiles.
+ */
+export function tiledRoof({ tile: model, lath, cover, rows, columns, pitch = 0, both = false, verge = true, ridge = false, material = 'keramiek', wood = 'hout-vuren-c18', battens = true }) {
+  const tile = { ...model, width: model.width - model.cover + cover, cover };
+  const lock = model.width - model.cover;
+  const { length } = tile;
+  const rise = riseOf(tile, lath);
+  const lean = Math.atan(rise) / RAD;
+  const pieces = piecesOf(tile);
+  // Of the first row the battens start at the eaves; the ridge lies `tile.ridge` above the last.
+  const top = tile.eaves + (rows - 1) * lath;
+  const slope = top + tile.ridge;
+  const wide = verge ? tile.verge[0] + tile.verge[1] + (columns - 2) * cover : columns * cover;
+  const [c, s] = [Math.cos(pitch * RAD), Math.sin(pitch * RAD)];
+  const solids = [];
+  const sides = both && pitch ? [0, 1] : [0];
+  /** Puts something of the flat roof, tilted by `tilt`, on its slope: x, y and z are places on the flat roof. */
+  const put = (side, solid, [x, y, z], tilt = 0) => {
+    if (!pitch) return { ...solid, views: true, ...(tilt ? { aim: [-tilt, 0] } : {}), move: [x, y, z] };
+    const [u, up] = [x * c - z * s - slope * c, x * s + z * c - slope * s];
+    return { ...solid, views: true, aim: [pitch - tilt, side ? 180 : 0], move: side ? [-u, wide - y, up] : [u, y, up] };
+  };
+  const extrusion = (id, outline, from, to, ifc, m = material, more = {}) => ({ kind: 'extrusion', id, material: m, outline: outline.map(([y, z]) => [y, z, 0]), x0: from, length: to - from, part: { ifc }, ...more });
+  const roll = pieces.cover ?? [];
+  const highest = Math.max(...pieces.body.map((p) => p[1]));
+  const FLANGE = 95;
+  for (const side of sides) {
+    const name = side ? 'achter' : 'voor';
+    for (let r = 0; r < rows; r += 1) {
+      // Every row hooks behind its own batten; a tile laid in bond shifts half a tile.
+      const hook = tile.eaves + r * lath;
+      const foot = hook + HEAD - length;
+      const lift = rise * (length - HEAD);
+      const shift = tile.bond && r % 2 ? cover / 2 : 0;
+      const count = columns + (shift ? 1 : 0);
+      for (let k = 0; k < count; k += 1) {
+        const id = `pan-${name}-${r + 1}-${k + 1}`;
+        const tint = { tint: (((r * 7 + k * 3 + r * k) % 7) + 1) / 7 };
+        const at = verge ? tile.verge[0] - cover + k * cover - shift - lock * 0.5 : k * cover - shift;
+        const [low, high] = verge ? [-6, wide + 6] : [0, wide + lock];
+        const clip = (loop) => { const xs = loop.map((p) => p[0] + at); return Math.min(...xs) >= low - 0.01 && Math.max(...xs) <= high + 0.01 ? loop : cutAt(loop, low - at, high - at); };
+        for (const [part, loop, from, to] of [['', pieces.body, 0, length], ['-wel', pieces.cover, 0, lath], ['-sluiting', pieces.lock, length - lath, length]]) {
+          const shape = loop && clip(loop);
+          if (shape?.length > 2) solids.push(put(side, extrusion(`${id}${part}`, shape, from, to, 'IfcCovering', material, { ...tint, seamless: part !== '' }), [foot, at, lift], lean));
+        }
+      }
+      if (verge) for (const [edge, y0, y1] of [['links', -18, -6], ['rechts', wide + 6, wide + 18]]) solids.push(put(side, extrusion(`gevelpan-${name}-${edge}-${r + 1}`, [[y0, -FLANGE], [y1, -FLANGE], [y1, highest], [y0, highest]], 0, r ? length - (length - lath) : Math.min(length, lath + 20), 'IfcCovering'), [foot, 0, lift], lean));
+      if (battens) solids.push(put(side, { kind: 'box', id: `panlat-${name}-${r + 1}`, material: wood, x0: 0, x1: 50, y0: 0, y1: wide, z0: -22, z1: 0, part: { ifc: 'IfcMember' } }, [hook - 50, 0, 0]));
+    }
+    if (battens) for (const [i, y] of studs(wide, 50, 600).entries()) solids.push(put(side, { kind: 'box', id: `tengel-${name}-${i + 1}`, material: wood, x0: 0, x1: slope, y0: 0, y1: 50, z0: 0, z1: 25, part: { ifc: 'IfcMember' } }, [0, y, -47]));
+  }
+  if (ridge && pitch) {
+    const { width, step } = tile.ridgeTile;
+    const angular = FLAT.has(tile.form) || !lock;
+    const loop = ridgeOf(width, angular);
+    // The ridge tile rests on the rolls of the upper row.
+    const z = ((highest + 4) - (width / 2 + 7) * s) / c;
+    const collar = ridgeOf(width + 16, angular, 13);
+    const total = wide + (verge ? 36 : 0);
+    const n = Math.max(1, Math.ceil(total / step));
+    for (let i = 0; i < n; i += 1) {
+      const from = -(verge ? 18 : 0) + (i * total) / n;
+      const turned = (outline) => outline.map(([a, b]) => [-a, b]).reverse();
+      const place = { views: true, aim: [0, 90], move: [0, from, z] };
+      solids.push({ ...extrusion(`vorst-${i + 1}`, turned(loop), 0, total / n, 'IfcCovering'), ...place, tint: ((i % 7) + 1) / 7 }, { ...extrusion(`vorst-${i + 1}-wel`, turned(collar), 0, 45, 'IfcCovering'), ...place, tint: ((i % 7) + 1) / 7 });
+    }
+    if (battens) solids.push({ kind: 'box', id: 'ruiter', material: wood, x0: -14, x1: 14, y0: 0, y1: wide, z0: z - 60, z1: z + width / 2 - (angular ? width * 0.2 : 4), part: { ifc: 'IfcMember' } });
+  }
+  return { solids, size: { slope: round(slope), width: round(wide), rise: round(slope * s), span: round(slope * c) } };
+}
+
+/** The section across that roof: the tiles, a batten and its counter battens, each as [material, outline]. */
+export function acrossRoof(model, cover, columns, wood = 'hout-vuren-c18') {
+  const tile = { ...model, width: model.width - model.cover + cover, cover };
+  const wide = columns * cover;
+  const box = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  return [
+    ...Array.from({ length: columns }, (_, k) => [undefined, acrossOf(tile).map(([y, z]) => [round(y + k * cover), z])]),
+    [wood, box(0, wide, -22, 0)], ...studs(wide, 50, 600).map((y) => [wood, box(round(y), round(y + 50), -47, -22)]),
+  ];
+}
+
+const studs = (length, width, spacing) => { const n = Math.max(1, Math.round((length - width) / spacing)); return Array.from({ length: n + 1 }, (_, i) => (i * (length - width)) / n); };
+/** A loop without what lies left of `low` or right of `high`. */
+function cutAt(loop, low, high) {
+  const half = (points, inside, edge) => points.flatMap((p, i) => {
+    const q = points[(i + 1) % points.length];
+    const [a, b] = [inside(p[0]), inside(q[0])];
+    const cross = a === b ? [] : [[edge, p[1] + ((q[1] - p[1]) * (edge - p[0])) / (q[0] - p[0])]];
+    return [...(a ? [p] : []), ...cross];
+  });
+  return half(half(loop, (x) => x >= low, low), (x) => x <= high, high).map((p) => p.map(round)).filter((p, i, all) => { const q = all.at(i - 1); return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.01; });
+}

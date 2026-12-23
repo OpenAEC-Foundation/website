@@ -337,6 +337,8 @@ export function layersAlong(parts, [ax, ay], [bx, by]) {
     const hit = [...regions].reverse().find((r) => inside(r.loops, x, y));
     const last = layers.at(-1);
     const thickness = sorted[i] - sorted[i - 1];
+    // Parts at a slope meet up to rounding; such a sliver is no air layer.
+    if (last && !hit && thickness < 0.05) { last.thickness += thickness; continue; }
     // Lamellae of one panel are one layer of the build-up.
     if (last && last.part === (hit?.part ?? null) && last.material === (hit?.material ?? null)) last.thickness += thickness;
     else layers.push({ part: hit?.part ?? null, material: hit?.material ?? null, at: sorted[i - 1], thickness });

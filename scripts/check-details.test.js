@@ -59,6 +59,17 @@ test('elke plek in de woning heeft in elk bouwsysteem één detail, met hetzelfd
   }
 });
 
+test('de villa wijst alleen plekken aan die een detail hebben, en de nummers van de hal zijn uniek', () => {
+  const source = read('academy/details/gebouw.js');
+  const villa = source.slice(source.indexOf('function villa('), source.indexOf('export const HALL_PLACES'));
+  const marks = [...villa.slice(villa.lastIndexOf('return {')).matchAll(/(?:'([a-z-]+)'|\b([a-z]+)): \[/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(marks.length >= 15);
+  for (const place of marks) assert.ok(housing.some((d) => d.place === place), place);
+  const numbers = [...source.matchAll(/\['(H-\d+)'/g)].map((m) => m[1]);
+  assert.equal(numbers.length, 12);
+  assert.equal(new Set(numbers).size, 12);
+});
+
 test('elke plek bij verbouw heeft voor elke bestaande vloer één detail', () => {
   const places = new Set(renovation.map((d) => d.place));
   assert.equal(places.size, 10);
