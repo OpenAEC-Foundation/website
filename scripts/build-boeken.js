@@ -58,6 +58,37 @@ const SKIP_FOLDERS = new Set(['.github', '.idea', 'PR', 'Python']);
 
 // De leesuitgave neemt ook de overzichtsbladen mee. Blad 584 van boek I
 // staat onder de naam ].jpg in map III. De originele paden blijven bruikbaar.
+const { AUTHOR_BY_BOOK } = require('./boek-auteurs');
+
+// Downloads per boek: vaste bestanden van één Open Books-uitgave, dus de link
+// start meteen de download. [soort, bestand, grootte in MB].
+const DOWNLOAD_BASE = 'https://github.com/OpenAEC-Foundation/open-books/releases/download/boeken-2026-12/';
+const DOWNLOADS = {
+  'gbv-1950': [['zip', 'gbv.zip', 18]],
+  'vb-1974': [['zip', 'vb.zip', 119]],
+  'vandepitte-1': [['zip', 'vandepitte-1.zip', 178]],
+  'vandepitte-2': [['zip', 'vandepitte-2.zip', 201]],
+  'vandepitte-3': [['zip', 'vandepitte-3.zip', 209]],
+  'bernoulli': [['zip', 'bernoulli.zip', 190]],
+  'entstehung': [['zip', 'statik.zip', 24]],
+  'potma': [['zip', 'staal.zip', 170]],
+  'zwiers': [['zip', 'zwiers.zip', 134]],
+  'paneeldeuren': [['zip', 'paneeldeuren.zip', 20]],
+  'wattjes-1': [['pdf', 'Wattjes-01.pdf', 121], ['zip', 'wattjes-01.zip', 146]],
+  'wattjes-2': [['pdf', 'Wattjes-02.pdf', 80], ['zip', 'wattjes-02.zip', 96]],
+  'wattjes-3': [['pdf', 'Wattjes-03.pdf', 204], ['zip', 'wattjes-03.zip', 252]],
+  'wattjes-4': [['pdf', 'Wattjes-04.pdf', 158], ['zip', 'wattjes-04.zip', 177]],
+  'wattjes-5': [['pdf', 'Wattjes-05.pdf', 93], ['zip', 'wattjes-05.zip', 109]],
+  'wattjes-6': [['pdf', 'Wattjes-06.pdf', 135], ['zip', 'wattjes-06.zip', 162]],
+  'wattjes-7': [['pdf', 'Wattjes-07.pdf', 72], ['zip', 'wattjes-07.zip', 93]],
+  'wattjes-8': [['pdf', 'Wattjes-08.pdf', 89], ['zip', 'wattjes-08.zip', 103]],
+  'wattjes-9': [['pdf', 'Wattjes-09.pdf', 140], ['zip', 'wattjes-09.zip', 154]],
+  'wattjes-10': [['pdf', 'Wattjes-10.pdf', 140], ['zip', 'wattjes-10.zip', 177]],
+  'gugel-platen': [['zip', 'gugel-platen.zip', 312]],
+  'gugel-tekst': [['zip', 'gugel.zip', 186]],
+  'bosboom': [['zip', 'bosboom.zip', 22]],
+  'nazari': [['zip', 'nazari.zip', 7]],
+};
 const PDF_BOOK = 'Nazari Dordtse Gevel.pdf';
 const READER_VERSION = '20261223-2';
 
@@ -83,7 +114,7 @@ const TXT = {
     notice: '<strong>Vrij te gebruiken:</strong> we plaatsen alleen boeken die, voor zover na te gaan, vrij zijn van auteursrechten. Klopt dat niet voor een boek? Meld het via <a href="mailto:info@open-aec.com">info@open-aec.com</a>, dan halen we het direct weg.',
     pages: n => `${fmt(n, 'nl')} scans`,
     read: 'Lezen', about: 'Over dit boek', readThis: 'Lees dit boek', resume: 'Verder bij scan {p}',
-    continueTitle: 'Verder lezen', github: 'Scans op GitHub', pageWord: 'pagina',
+    continueTitle: 'Verder lezen', downloads: 'Downloads', dlPdf: 'Boek als pdf', dlZip: 'Tekeningen als SVG en IFCCAD (zip)', github: 'Scans op GitHub', pageWord: 'pagina',
     coverAlt: t => `Scan uit ${t}`,
     author: 'Auteur', year: 'Jaar', subject: 'Onderwerp', size: 'Omvang', source: 'Bron', language: 'Taal',
     sourceText: 'Gescand door <a href="/open-books/">OpenBooks</a>',
@@ -115,7 +146,7 @@ const TXT = {
     notice: '<strong>Free to use:</strong> we only publish books that, as far as we can tell, are free of copyright. Is that wrong for a book? Tell us at <a href="mailto:info@open-aec.com">info@open-aec.com</a> and we will take it down right away.',
     pages: n => `${fmt(n, 'en')} scans`,
     read: 'Read', about: 'About this book', readThis: 'Read this book', resume: 'Continue at scan {p}',
-    continueTitle: 'Continue reading', github: 'Scans on GitHub', pageWord: 'page',
+    continueTitle: 'Continue reading', downloads: 'Downloads', dlPdf: 'Book as PDF', dlZip: 'Drawings as SVG and IFCCAD (zip)', github: 'Scans on GitHub', pageWord: 'page',
     coverAlt: t => `Scan from ${t}`,
     author: 'Author', year: 'Year', subject: 'Subject', size: 'Length', source: 'Source', language: 'Language',
     sourceText: 'Scanned by <a href="/en/open-books/">OpenBooks</a>',
@@ -497,12 +528,13 @@ function bookPage(data, b, lang, c) {
     ],
   };
   const rows = [
-    [t.author, esc(x.author)],
+    [t.author, AUTHOR_BY_BOOK[b.id] ? `<a href="${t.prefix}/wiki/auteurs/${AUTHOR_BY_BOOK[b.id]}/">${esc(x.author)}</a>` : esc(x.author)],
     ...(x.year ? [[t.year, esc(x.year)]] : []),
     [t.subject, `<a href="${libraryUrl(t)}#bi-${b.group}">${esc(g.title)}</a>`],
     [t.size, t.pages(b.pages)],
     [t.language, t.langNames[b.lang] || b.lang],
     [t.source, t.sourceText],
+    ...(DOWNLOADS[b.id] ? [[t.downloads, DOWNLOADS[b.id].map(([k, f, mb]) => `<a href="${DOWNLOAD_BASE}${f}">${k === 'pdf' ? t.dlPdf : t.dlZip}</a>, ${mb} MB`).join('<br>')]] : []),
   ];
   const main = `${wikiBar(t, c, [{ href: `${t.prefix}/academy/`, label: t.academy }, { href: libraryUrl(t), label: t.books }, { label: x.title }], b.lang === 'nl')}
 

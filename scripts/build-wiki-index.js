@@ -66,15 +66,17 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { AUTHORS, AUTHOR, AUTHORS_HOME, authorUrl, creditFor, joinNames } = require('./wiki-authors');
+const { BOOK_AUTHORS, BOOKS_BY_WIKI_AUTHOR } = require('./boek-auteurs');
 const { SUBJECTS, TILES, SECTOR_TILES, ALL_SUBJECTS, SLUG_ORDER, placeOf } = require('./wiki-structure');
 const TABS = require('./academy-tabs');
 
 const ROOT = path.resolve(__dirname, '..');
 const VERSION = '20261222d';
+const CSS_VERSION = '20261223a';
 const ORIGIN = 'https://open-aec.com';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
 const FEEDBACK = 'https://open-feedback-studio.open-aec.com/';
-const CSS_LINK = `<link rel="stylesheet" href="/shared/wiki.css?v=${VERSION}">`;
+const CSS_LINK = `<link rel="stylesheet" href="/shared/wiki.css?v=${CSS_VERSION}">`;
 const SUMMARY_MAX = 170;
 const HEADINGS_MAX = 10;
 const HEADING_LEN = 70;
@@ -178,8 +180,11 @@ const L = {
     azCard: 'Wiki van A tot Z', azAll: (n) => `Alle ${n} artikelen van A tot Z`,
     didYouKnow: 'Wist je dat', prev: 'Vorige artikelen', next: 'Volgende artikelen',
     by: 'Door', author: 'Auteur', authors: 'Auteurs', authorsTitle: 'Auteurs van de wiki', allAuthors: 'Alle auteurs',
-    authorsLead: 'Wie de artikelen in deze wiki schreef. Klik op een naam voor alle artikelen van die auteur.',
-    authorsBooks: (url) => `De <a href="${url}">boeken</a> in de bibliotheek hebben hun eigen auteurs; die staan bij elk boek.`,
+    authorsLead: 'Wie de artikelen in deze wiki en de boeken in de bibliotheek schreef. Klik op een naam voor het werk van die auteur.',
+    authorsWiki: 'Schrijvers van de wiki', authorsBook: 'Schrijvers van de boeken',
+    authorsBooks: (url) => `Van enkele <a href="${url}">boeken</a> is de schrijver onbekend of ontbreken betrouwbare gegevens; die hebben geen eigen pagina.`,
+    booksBy: (name) => `Boeken van ${name}`, booksN: (n) => `${n} ${n === 1 ? 'boek' : 'boeken'}`, readBook: 'Lees het boek', aboutBook: 'Over dit boek',
+    aboutAuthor: 'Lees ook in de wiki', sources: 'Bronnen', bookAuthorDesc: (name, role) => `${name}: ${role.charAt(0).toLowerCase() + role.slice(1)}. Leven, werk en de boeken om online te lezen.`,
     articlesBy: (name) => `Artikelen van ${name}`,
     authorDesc: (name, role, n) => `${name}: ${role.charAt(0).toLowerCase() + role.slice(1)}. ${n} artikelen in de OpenAEC-wiki, per onderwerp.`,
     authorsDesc: 'De auteurs van de OpenAEC-wiki en de artikelen die zij schreven over bouwen, constructief rekenen en tekenen.',
@@ -218,8 +223,11 @@ const L = {
     azCard: 'Wiki from A to Z', azAll: (n) => `All ${n} articles from A to Z`,
     didYouKnow: 'Did you know', prev: 'Previous articles', next: 'Next articles',
     by: 'By', author: 'Author', authors: 'Authors', authorsTitle: 'Authors of the wiki', allAuthors: 'All authors',
-    authorsLead: 'Who wrote the articles in this wiki. Click a name for all articles by that author.',
-    authorsBooks: (url) => `The <a href="${url}">books</a> in the library have their own authors; they are named with each book.`,
+    authorsLead: 'Who wrote the articles in this wiki and the books in the library. Click a name for the work of that author.',
+    authorsWiki: 'Writers of the wiki', authorsBook: 'Writers of the books',
+    authorsBooks: (url) => `For some <a href="${url}">books</a> the writer is unknown or reliable information is missing; they have no page of their own.`,
+    booksBy: (name) => `Books by ${name}`, booksN: (n) => `${n} ${n === 1 ? 'book' : 'books'}`, readBook: 'Read the book', aboutBook: 'About this book',
+    aboutAuthor: 'Also in the wiki', sources: 'Sources', bookAuthorDesc: (name, role) => `${name}: ${role.charAt(0).toLowerCase() + role.slice(1)}. Life, work and the books to read online (in Dutch).`,
     articlesBy: (name) => `Articles by ${name}`,
     authorDesc: (name, role, n) => `${name}: ${role.charAt(0).toLowerCase() + role.slice(1)}. ${n} articles in the OpenAEC wiki, by subject.`,
     authorsDesc: 'The authors of the OpenAEC wiki and the articles they wrote on building, structural design and drawing.',
@@ -374,6 +382,19 @@ function bookEntries(lang) {
       return o;
     });
 }
+// De schrijvers van de boeken: vindbaar in de zoekbalk, met hun boektitels als kopjes.
+function bookAuthorEntries(lang) {
+  const byId = new Map((BOOKS ? BOOKS.books : []).map(b => [b.id, b]));
+  return BOOK_AUTHORS.map(p => {
+    const x = p[lang];
+    const headings = [p.fullName, ...p.books.map(id => byId.get(id)[lang].title)].filter(Boolean).slice(0, HEADINGS_MAX);
+    return {
+      slug: p.id, url: authorUrl(p.id, lang), title: p.name, summary: trim(x.role, SUMMARY_MAX),
+      category: L[lang].authors, categoryId: 'auteurs', group: L[lang].authors, headings, updated: '', words: 0, source: 'auteur',
+      hash: crypto.createHash('sha1').update([p.name, x.role, ...headings].join('|')).digest('hex').slice(0, 12),
+    };
+  });
+}
 // Regelgeving en cursussen: geen wiki-artikelen, wel vindbaar in de zoekbalk.
 // Per tekstpagina van het Bbl en de Bouwbesluiten één regel (bron:
 // data/regelgeving/, gemaakt door scripts/build-regelgeving.js). Bij het geldende
@@ -489,7 +510,7 @@ function buildIndex(list, lang, outFile) {
     authors: AUTHORS.map(p => ({ id: p.id, name: p.name, role: p[lang].role, url: authorUrl(p.id, lang),
       count: list.filter(a => a.credit.authors.includes(p.id)).length })),
     featured: FEATURED.map(k => { const a = list.find(x => `${x.source}/${x.slug}` === k && !x.nlOnly); return a ? a.url : null; }).filter(Boolean),
-    articles: articles.concat(books, courseEntries(lang), regulationEntries(lang)),
+    articles: articles.concat(books, bookAuthorEntries(lang), courseEntries(lang), regulationEntries(lang)),
   };
   // Eén artikel per regel: klein en toch leesbaar in een diff.
   const json = '{\n' + Object.entries(data).map(([k, v]) => k === 'articles'
@@ -957,6 +978,75 @@ function ldCrumbs(lang, canonical, extra) {
     itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.url })) };
 }
 
+// Boeken als omslagen; een klik op de omslag opent de lezer.
+function authorBooksHtml(name, ids, lang) {
+  if (!ids || !ids.length) return '';
+  const t = L[lang];
+  const items = ids.map(id => {
+    const b = BOOKS.books.find(k => k.id === id);
+    if (!b) throw new Error(`boek-auteurs: boek "${id}" staat niet in data/boeken.json`);
+    const x = b[lang];
+    const read = `${t.booksHome}lezen/?boek=${id}`;
+    return `      <li class="wiki-book"><a class="wiki-book-cover" href="${read}" tabindex="-1" aria-hidden="true"><img src="${b.cover.src}" alt="" width="${b.cover.width}" height="${b.cover.height}" loading="lazy" decoding="async"></a>
+        <h3><a href="${read}">${esc(x.title)}</a></h3>
+        <p class="wiki-tile-desc">${esc(x.desc)}</p>
+        <p class="wiki-book-links"><a href="${read}" aria-label="${esc(t.readBook)}: ${esc(x.title)}">${t.readBook}</a> <a href="${t.booksHome}${id}/" aria-label="${esc(t.aboutBook)}: ${esc(x.title)}">${t.aboutBook}</a></p></li>`;
+  }).join('\n');
+  return `<section class="wiki-sec" aria-labelledby="wiki-books-h">
+    <h2 class="wiki-sec-title" id="wiki-books-h">${esc(t.booksBy(name))} <small>${t.booksN(ids.length)}</small></h2>
+    <ul class="wiki-books">
+${items}
+    </ul></section>`;
+}
+
+// Pagina van een schrijver van boeken (scripts/boek-auteurs.js).
+function bookAuthorPage(p, list, lang) {
+  const t = L[lang];
+  const x = p[lang];
+  const about = p.articles.map(slug => list.find(a => a.slug === slug)).filter(Boolean);
+  const body = `  <header class="product-head surface-spot wiki-home-head wiki-author-head">
+    <div class="product-head-inner">
+      <p class="pill-label">${t.wiki} · ${t.author}</p>
+      <h1>${esc(p.name)}</h1>
+      <p class="lead">${esc(x.role)}.</p>
+      <p class="wiki-stats">${p.life ? `${p.life} · ` : ''}${t.booksN(p.books.length)}</p>
+    </div>
+  </header>
+
+  <section class="section wiki-home"><div class="container">
+    <div class="wiki-author-bio">
+${x.bio.map(b => `      <p>${esc(b)}</p>`).join('\n')}
+    </div>
+    ${authorBooksHtml(p.name, p.books, lang)}
+${about.length ? `    <h2 class="wiki-sec-title wiki-author-h">${t.aboutAuthor}</h2>
+    <ul class="wiki-author-about">
+${about.map(a => `      <li><a href="${a.url}">${esc(a.title)}</a></li>`).join('\n')}
+    </ul>
+` : ''}    <p class="wiki-author-src">${t.sources}: ${p.sources.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}.</p>
+    <p class="wiki-author-back"><a href="${AUTHORS_HOME[lang]}">${t.allAuthors}</a> · <a href="${t.booksHome}">${t.books}</a></p>
+  </div></section>`;
+  const person = { '@type': 'Person', name: p.fullName || p.name, description: x.role };
+  if (p.fullName) person.alternateName = p.name;
+  if (p.birth) person.birthDate = p.birth;
+  if (p.death) person.deathDate = p.death;
+  const same = p.sources.map(r => r[1]).filter(u => /wikipedia\.org/.test(u));
+  if (same.length) person.sameAs = same;
+  return authorShell(lang, {
+    path: `${p.id}/`,
+    title: `${p.name} — ${t.author} — OpenAEC Wiki`,
+    description: t.bookAuthorDesc(p.name, x.role),
+    ogType: 'profile',
+    crumbs: [{ name: t.wiki, url: t.home }, { name: t.authors, url: AUTHORS_HOME[lang] }, { name: p.name }],
+    body,
+    ld: (canonical) => [
+      { '@type': 'ProfilePage', '@id': `${canonical}#webpage`, url: canonical, inLanguage: lang, name: p.name,
+        isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${canonical}#breadcrumb` },
+        mainEntity: { ...person, '@id': `${canonical}#person`, url: canonical } },
+      ldCrumbs(lang, canonical, [{ name: p.name, url: canonical }]),
+    ],
+  });
+}
+
 function authorPage(p, list, lang) {
   const t = L[lang];
   const x = p[lang];
@@ -973,6 +1063,7 @@ function authorPage(p, list, lang) {
 
   <section class="section wiki-home"><div class="container">
     ${portalsHtml(c.written, lang).replace(/<h2 class="wiki-sec-title" id="wiki-portals-h">[^<]*<\/h2>/, `<h2 class="wiki-sec-title" id="wiki-portals-h">${esc(t.articlesBy(p.name))} <small>${t.articles(c.written.length)}</small></h2>`)}
+    ${authorBooksHtml(p.name, BOOKS_BY_WIKI_AUTHOR[p.id], lang)}
     <p class="wiki-author-back"><a href="${AUTHORS_HOME[lang]}">${t.allAuthors}</a> · <a href="${t.home}">${t.wiki}</a></p>
   </div></section>`;
   return authorShell(lang, {
@@ -997,6 +1088,8 @@ function authorsPage(list, lang) {
     const c = authorCounts(p.id, list);
     return `      <li><a class="wiki-author-card" href="${authorUrl(p.id, lang)}"><strong>${esc(p.name)}</strong><span class="wiki-tile-desc">${esc(p[lang].role)}</span><span class="wiki-tile-count">${countText(c, lang)}</span></a></li>`;
   }).join('\n');
+  const bookCards = BOOK_AUTHORS.map(p =>
+    `      <li><a class="wiki-author-card" href="${authorUrl(p.id, lang)}"><strong>${esc(p.name)}</strong><span class="wiki-tile-desc">${esc(p[lang].role)}</span><span class="wiki-tile-count">${p.life ? `${p.life} · ` : ''}${t.booksN(p.books.length)}</span></a></li>`).join('\n');
   const body = `  <header class="product-head surface-spot wiki-home-head wiki-author-head">
     <div class="product-head-inner">
       <p class="pill-label">${t.wiki}</p>
@@ -1006,6 +1099,11 @@ function authorsPage(list, lang) {
   </header>
 
   <section class="section wiki-home"><div class="container">
+    <h2 class="wiki-sec-title">${t.authorsBook}</h2>
+    <ul class="wiki-author-list">
+${bookCards}
+    </ul>
+    <h2 class="wiki-sec-title wiki-author-h">${t.authorsWiki}</h2>
     <ul class="wiki-author-list">
 ${cards}
     </ul>
@@ -1034,6 +1132,11 @@ for (const [lang, list] of [['nl', nl], ['en', enIndexArticles]]) {
   for (const p of AUTHORS) {
     f = path.join(dir, p.id, 'index.html');
     writeIfChanged(f, authorPage(p, list, lang), keepCrlf(f));
+  }
+  for (const p of BOOK_AUTHORS) {
+    f = path.join(dir, p.id, 'index.html');
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    writeIfChanged(f, bookAuthorPage(p, list, lang), keepCrlf(f));
   }
 }
 
