@@ -59,7 +59,7 @@ const SKIP_FOLDERS = new Set(['.github', '.idea', 'PR', 'Python']);
 // De leesuitgave neemt ook de overzichtsbladen mee. Blad 584 van boek I
 // staat onder de naam ].jpg in map III. De originele paden blijven bruikbaar.
 const PDF_BOOK = 'Nazari Dordtse Gevel.pdf';
-const READER_VERSION = '20261223-1';
+const READER_VERSION = '20261223-2';
 
 // Taal van het boek zelf (standaard Nederlands).
 const BOOK_LANG = { entstehung: 'de' };

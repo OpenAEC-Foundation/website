@@ -33,3 +33,9 @@ python3 -m http.server 8766 --bind 127.0.0.1
 Open [de lokale bibliotheek](http://127.0.0.1:8766/academy/bibliotheek/). Test een sprong via de inhoud, een zoekresultaat, de overstap naar de scan en terug, en een wijziging na herladen. Controleer ook een smal scherm en een gedraaide tekening, bijvoorbeeld Wattjes IV, scan 21R.
 
 De twee bibliotheekindexen zijn handmatig onderhouden. De detailpagina’s en beide lezerpagina’s worden gegenereerd. Pas bij wijzigingen aan de bestanden de versie `READER_VERSION` in `scripts/build-boeken.js` aan. De export vergelijkt iedere lokale bron met de catalogus en controleert ook de CAD-paden als de map `ifc-cad` aanwezig is. De test vergelijkt de volgorde met de vastgelegde catalogus, controleert de inhoudsopgaven en zoekt ontbrekende illustraties en links.
+
+## Downloads en OCR
+
+Onder **Opmaak** staan de downloads voor het geopende boek uit [de openbare release](https://github.com/OpenAEC-Foundation/open-books/releases/tag/boeken-2026-12). De ZIP-bestanden combineren IFCCAD en SVG. De Wattjes-pdf's hebben een eerdere zoeklaag. Voor de gecorrigeerde versie gebruik je de tekst in de lezer of de Markdown-export.
+
+De OCR-correcties komen uit de Markdown-bronnen in Open Books. Zie het [wijzigingenregister](https://github.com/OpenAEC-Foundation/open-books/blob/boeken-2026-12/correcties-leesuitgave.tsv). Een deels gecorrigeerd blad is geen verklaring dat iedere maat, formule of tekstregel is gecontroleerd.

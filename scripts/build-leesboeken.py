@@ -22,15 +22,6 @@ def load(file):
     return json.loads(file.read_text().partition('=')[2].strip().rstrip(';'))
 
 
-# Aflezing van de eerste koppen uit de oorspronkelijke scans.
-CORRECTIONS = {
-    ('potma','006R'): [('Hoofdstuk r','Hoofdstuk 1'), ('STAALCONSTRUGCTIES','STAALCONSTRUCTIES'), ('ror Inleiding.','1.01 Inleiding.')],
-    ('wattjes-3','009R'): [('$-1.', '§ 1.')],
-    ('wattjes-4','141R'): [('$ 36%. Glasbouwsteenen.', '§ 36*. Glasbouwsteenen.'), ('Fig. <18.', 'Fig. 418.')],
-    ('wattjes-9','010R'): [('DE HOOFDVORMEN VAN KAPPEN,','DE HOOFDVORMEN VAN KAPPEN.')],
-}
-
-
 def chapter_photos(source, edition, illustrations):
     # De uitsneden van hoofdstuk I zijn gemeten op een verkleining van 415 px breed.
     layout = (source / 'wattjes/deel-01/zetwerk.js').read_text()
@@ -115,11 +106,12 @@ def export(source):
                 expected = 'collectie/bron/'+name.replace('.webp','.png')
             assert rel==expected, (key,index,rel,expected)
             text = corrected[page['edition']] if page.get('edition') else page['text']
-            for wrong, right in CORRECTIONS.get((key,page['id']), []):
-                text = text.replace(wrong,right,1)
             entry = dict(id=page['id'],scan=index,text=text.strip())
             if wattjes and page.get('n'):entry['folio']=page['n']
-            if page.get('edition') or page.get('checked') or page.get('edited'):entry['reviewed']=True
+            if page.get('edition') or page.get('checked'):
+                entry['reviewed']=True
+            elif page.get('edited'):
+                entry['revised']=True
             if page.get('plate'):entry['plate']=page['plate']
             if page.get('duplicate'):entry['duplicate']=True
             if page.get('turn'):entry['turn']=page['turn']
