@@ -46,7 +46,7 @@ const ORIGIN = 'https://open-aec.com';
 const LANGS = ['en', 'fr', 'tr', 'es', 'de'];
 const ALL = ['nl', ...LANGS];
 const OG_LOCALE = { nl: 'nl_NL', en: 'en_US', fr: 'fr_FR', tr: 'tr_TR', es: 'es_ES', de: 'de_DE' };
-const SKIP_DIRS = new Set(['old', 'presentation foundation', '.git', '.claude', 'node_modules', 'nijmegen', 'kennisbank', '3bm', 'forum', ...LANGS]);
+const SKIP_DIRS = new Set(['old', 'presentation foundation', '.git', '.claude', 'node_modules', 'nijmegen', 'tutorial-apps', 'kennisbank', '3bm', 'forum', ...LANGS]);
 
 // ── helpers ────────────────────────────────────────────────────────────────
 
