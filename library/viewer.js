@@ -1,6 +1,6 @@
 // Small WebGL viewer: drag or use the arrow keys to turn the model, scroll, pinch
 // or use + and - to zoom, and drag with Shift to move it.
-import { shownMeshes } from './core/geometry.js';
+import { DEMOLISHED, shownMeshes } from './core/geometry.js';
 import { KINDS, SURFACE, grainOf, surfaceOf } from './surface.js';
 
 const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; varying vec3 facing; varying vec3 place; varying vec3 own;
@@ -305,14 +305,15 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     const clear = ({ solid }) => surfaceOf(solid.material, materials.get(solid.material)).opacity;
     const opaqueFirst = (a, b) => clear(b) - clear(a);
     for (const [i, { solid, mesh }] of meshes.sort(opaqueFirst).entries()) {
-      const { kind, colour: plain, shine, opacity } = surfaceOf(solid.material, materials.get(solid.material));
+      const { kind, colour: own, shine, opacity } = surfaceOf(solid.material, materials.get(solid.material));
+      const plain = solid.phase?.demolished ? DEMOLISHED : own;
       // Every other board is a little darker, so that boards side by side show.
       const colour = plain.map((v) => (solid.shade ? v * 0.93 : v));
       const { triangles, edges } = shaded(mesh, middle);
       const first = data.length / 6;
       for (const value of triangles) data.push(value);
       if (!solid.seamless) for (const value of edges) data.push(value);
-      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0}`, colour: [...colour, opacity], look: [KINDS[kind], shine, grainOf(solid, mesh.points), (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless ? 0 : edges.length / 6 });
+      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0} ${solid.phase?.demolished ?? ''}`, colour: [...colour, opacity], look: [KINDS[kind], shine, grainOf(solid, mesh.points), (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless ? 0 : edges.length / 6 });
     }
     model = new Float32Array(data);
     gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);

@@ -1,7 +1,7 @@
 // Views of a model on the sheet: seen from above, from the front and from the
 // side, with the lines that lie behind something left out. The model is the
 // base; a component that only has a cross-section gets a body from it first.
-import { lineworkOf, meshOf } from './geometry.js';
+import { flatten, lineworkOf, meshOf } from './geometry.js';
 
 /** The views; right and up are the directions on the sheet, and what has the larger depth lies in front. */
 export const VIEWS = {
@@ -70,6 +70,12 @@ export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGT
 /** Where round parts have their centre lines, as lines in space. */
 function centreLines(solids) {
   const lines = [];
+  const upright = solids.filter((s) => s.views && ['turn', 'sweep'].includes(s.kind));
+  if (upright.length) {
+    const zs = solids.flatMap((s) => meshOf(s).points.map((p) => p[2]));
+    const [low, high] = zs.reduce(([a, b], z) => [Math.min(a, z), Math.max(b, z)], [Infinity, -Infinity]);
+    return [[[0, 0, low], [0, 0, high]]];
+  }
   const turns = solids.filter((s) => s.kind === 'turn' && !s.at);
   if (turns.length) {
     const xs = [...turns.flatMap((s) => s.section.map((p) => p[0])), ...solids.filter((s) => s.embedded).flatMap((s) => [s.x0 ?? 0, (s.x0 ?? 0) + s.length])];
@@ -88,6 +94,7 @@ export function viewOf(solids, name) {
   const faces = [];
   for (const solid of solids) {
     const clear = solid.material === 'glass';
+    const demolished = Boolean(solid.phase?.demolished);
     const { points, faces: triangles } = meshOf(solid, 2, false);
     const at = points.map(flat);
     const keys = new Map();
@@ -102,7 +109,7 @@ export function viewOf(solids, name) {
       if (length < 1e-9) continue;
       const normal = cross.map((n) => n / length);
       const facing = depth(normal);
-      if (facing > 1e-6) { faces.push({ outline: [a, b, c].map(([x, y]) => [x, y]), clear }); if (!clear) covers.push([a, b, c]); }
+      if (facing > 1e-6) { faces.push({ outline: [a, b, c].map(([x, y]) => [x, y]), clear, ...(demolished ? { demolished } : {}) }); if (!clear) covers.push([a, b, c]); }
       t.forEach((i, k) => {
         const j = t[(k + 1) % 3];
         const key = [corner[i], corner[j]].sort((m, n) => m - n).join();
@@ -185,7 +192,13 @@ export function drawingOf(solids, profiles = []) {
     const [front, top] = ['front', 'top'].map((name) => viewOf(solids, name).lines);
     // The gap goes with the size of the part, so that a small one does not lie far from its plan.
     const shift = Math.min(...zs) - Math.max(...ys) - Math.min(250, Math.max(20, 0.25 * (Math.max(...zs) - Math.min(...zs))));
-    return [...front.map((l) => ({ ...l, view: 'front' })), ...top.map((l) => ({ ...l, outline: l.outline.map(([x, y, ...rest]) => [x, y + shift, ...rest]) }))];
+    // What a later phase takes away is an area of its own under the lines.
+    const gone = solids.filter((s) => s.phase?.demolished).flatMap((s) => {
+      const xs = flatten(s.outline).map((p) => p[0]);
+      const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+      return [{ layer: 'demolished', view: 'front', outline: [[x0, s.x0, 0], [x1, s.x0, 0], [x1, s.x0 + s.length, 0], [x0, s.x0 + s.length, 0]] }];
+    });
+    return [...gone, ...front.map((l) => ({ ...l, view: 'front' })), ...top.map((l) => ({ ...l, outline: l.outline.map(([x, y, ...rest]) => [x, y + shift, ...rest]) }))];
   }
   if (!solids.some((s) => s.kind === 'strut')) return lineworkOf(solids, profiles);
   const box = (x0, y0, x1, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]];

@@ -165,6 +165,88 @@ export const NODE_TYPES = {
       }) };
     },
   },
+  // A straight part that stands up from z0, as an element that is seen and not cut.
+  // `demolished` names the phase in which it goes, such as a pile head above the
+  // cut-off level; a part to be demolished may have no length, and is then not there.
+  'standing@1': {
+    inputs: { profile: 'port', z0: 'number', length: 'number', material: 'text' },
+    optional: { ifc: 'text', demolished: 'text' },
+    replaces: 'profile',
+    run: ({ profile: [outline, ...holes], z0, length, material, ifc, demolished }, id) => {
+      if (demolished !== undefined && length === 0) return { solids: [] };
+      if (!(length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
+      return { solids: [{ kind: 'extrusion', id, material, axis: 'z', x0: z0, length, outline, ...(holes.length ? { holes } : {}), views: true, ...(ifc ? part(ifc) : {}), ...(demolished ? { phase: { demolished } } : {}) }] };
+    },
+  },
+  // A half section, as height and radius, turned round the z axis.
+  'turnUp@1': {
+    inputs: { section: 'loops', material: 'text' },
+    optional: { ifc: 'text' },
+    run: ({ section, material, ifc }, id) => {
+      if (section.length !== 1 || section[0].length < 3 || section[0].some(([, r]) => r < 0)) throw new Error(`Node "${id}": needs one half section with radii from 0`);
+      return { solids: [{ kind: 'turn', id, material, axis: 'z', section: section[0], views: true, ...(ifc ? part(ifc) : {}) }] };
+    },
+  },
+  // Blades that wind up round the z axis from z0: `count` of them, evenly spread, each
+  // `turns` long, from radius r0 to r1.
+  'blade@1': {
+    inputs: { ...numbers('r0', 'r1', 't', 'pitch', 'turns', 'count', 'z0'), material: 'text' },
+    run: ({ r0, r1, t, pitch, turns, count, z0, material }, id) => {
+      if (!(r0 > 0 && r1 > r0 && t > 0 && turns > 0 && Number.isInteger(count) && count > 0)) throw new Error(`Node "${id}": needs a blade wider than its tube, and a whole count`);
+      if (pitch * Math.min(1, turns * count) < t || (turns > 1 / count && pitch / count <= t)) throw new Error(`Node "${id}": the blade runs into itself`);
+      return { solids: Array.from({ length: count }, (_, i) => ({ kind: 'sweep', id: count > 1 ? `${id}-${i + 1}` : id, material, section: [[r0, 0], [r1, 0], [r1, t], [r0, t]], pitch, turns, z0, start: i / count, views: true, ...part('IfcPlate') })) };
+    },
+  },
+  // Prestressing strands of seven wires that stand up, evenly along a square or a circle:
+  // `width` is the distance between the outer strands, centre to centre.
+  'strands@1': {
+    inputs: { ...numbers('width', 'count', 'd', 'z0', 'length'), shape: 'text', material: 'text' },
+    run: ({ width, count, d, z0, length, shape, material }, id) => {
+      const square = shape === 'square';
+      if (!['square', 'round'].includes(shape) || !(d > 0 && width > 2 * d && length > 0) || !Number.isInteger(count) || count < 3 || (square && (count < 4 || count % 2))) throw new Error(`Node "${id}": these strands do not fit`);
+      const h = width / 2;
+      // On a square one strand in each corner, and the others evenly along the sides, two sides first.
+      const [across, up] = [Math.ceil((count - 4) / 4), Math.floor((count - 4) / 4)];
+      const along = (n) => Array.from({ length: n }, (_, i) => -h + (width * (i + 1)) / (n + 1));
+      const places = square
+        ? [[-h, -h], [h, -h], [h, h], [-h, h], ...along(across).flatMap((y) => [[-h, y], [h, y]]), ...along(up).flatMap((x) => [[x, -h], [x, h]])]
+        : Array.from({ length: count }, (_, i) => [h * Math.cos((2 * Math.PI * i) / count), h * Math.sin((2 * Math.PI * i) / count)]);
+      // Six wires round one: the outline runs from one groove between two wires to the next.
+      const groove = (d / 3) * Math.cos(Math.PI / 6);
+      return { solids: places.map(([x, y], i) => ({
+        kind: 'extrusion', id: `${id}-${i + 1}`, material, axis: 'z', x0: z0, length, views: true, ...part('IfcTendon'),
+        outline: Array.from({ length: 6 }, (_, k) => [x + groove * Math.cos((k * Math.PI) / 3), y + groove * Math.sin((k * Math.PI) / 3), Math.sqrt(3)]),
+      })) };
+    },
+  },
+  // A wire wound round strands or bars from z0 up, square or round; `width` is its inside width.
+  'spiral@1': {
+    inputs: { ...numbers('width', 'wire', 'pitch', 'z0', 'length'), shape: 'text', material: 'text' },
+    run: ({ width, wire, pitch, z0, length, shape, material }, id) => {
+      if (!['square', 'round'].includes(shape) || !(wire > 0 && width > 2 * wire && pitch > wire && length > wire)) throw new Error(`Node "${id}": this spiral does not fit`);
+      const section = Array.from({ length: 8 }, (_, k) => [(width + wire) / 2 + (wire / 2) * Math.cos((k * Math.PI) / 4), (wire / 2) * (1 + Math.sin((k * Math.PI) / 4))]);
+      return { solids: [{ kind: 'sweep', id, material, section, pitch, turns: (length - wire) / pitch, z0, ...(shape === 'square' ? { square: true, start: 1 / 8 } : {}), views: true, ...part('IfcReinforcingBar') }] };
+    },
+  },
+  // A round cage of reinforcement standing up from z0: bars inside hoops, `d` over the
+  // hoops, the hoops at most `step` apart up to `hooped`.
+  'cage@1': {
+    inputs: { ...numbers('d', 'count', 'bar', 'hoop', 'step', 'z0', 'length', 'hooped'), material: 'text' },
+    run: ({ d, count, bar, hoop, step, z0, length, hooped, material }, id) => {
+      const r = d / 2 - hoop - bar / 2;
+      if (!(Number.isInteger(count) && count > 1 && bar > 0 && hoop > 0 && step > 0 && length > 0 && hooped > hoop && r > bar)) throw new Error(`Node "${id}": the cage does not fit`);
+      const more = { material, views: true, ...part('IfcReinforcingBar') };
+      const spaces = Math.max(1, Math.ceil((hooped - hoop) / step - 1e-9));
+      const round = Array.from({ length: 8 }, (_, k) => [(d - hoop) / 2 + (hoop / 2) * Math.cos((k * Math.PI) / 4), (hoop / 2) * (1 + Math.sin((k * Math.PI) / 4))]);
+      return { solids: [
+        ...Array.from({ length: count }, (_, i) => {
+          const [x, y] = [r * Math.cos((2 * Math.PI * i) / count), r * Math.sin((2 * Math.PI * i) / count)];
+          return { kind: 'extrusion', id: `${id}-staaf-${i + 1}`, axis: 'z', x0: z0, length, outline: [[x + bar / 2, y, 1], [x - bar / 2, y, 1]], ...more };
+        }),
+        ...Array.from({ length: spaces + 1 }, (_, i) => ({ kind: 'sweep', id: `${id}-beugel-${i + 1}`, section: round, pitch: 0, turns: 1, z0: z0 + ((hooped - hoop) * i) / spaces, ...more })),
+      ] };
+    },
+  },
   // A steel plate: a box that is an element of its own.
   'plate@1': {
     inputs: { x0: 'number', x1: 'number', y0: 'number', y1: 'number', z0: 'number', z1: 'number', material: 'text' },
