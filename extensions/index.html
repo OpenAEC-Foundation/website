@@ -50,29 +50,9 @@
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/extensions.css">
   <style>
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .ext-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-bottom: var(--sp-8); }
-    .ext-filter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid rgba(42,42,50,0.18); border-radius: var(--radius-full); background: #fff; font: 600 0.95rem var(--font-body); color: var(--deep-forge); cursor: pointer; }
-    .ext-filter img { border-radius: 5px; }
-    .ext-filter span { font-weight: 400; color: #57534E; }
-    .ext-filter:hover { border-color: var(--amber); }
-    .ext-filter:focus-visible { outline: 3px solid var(--warm-gold); outline-offset: 2px; }
-    .ext-filter[aria-pressed="true"] { background: var(--deep-forge); border-color: var(--deep-forge); color: #fff; }
-    .ext-filter[aria-pressed="true"] span { color: #FCD34D; }
-    .ext-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .ext-card { display: flex; flex-direction: column; padding: var(--sp-6); border-radius: var(--radius-lg); background: #fff; border: 1px solid rgba(42,42,50,0.1); box-shadow: var(--shadow-sm); }
-    .ext-card[hidden] { display: none; }
-    .ext-host { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.88rem; color: #57534E; }
-    .ext-host img { border-radius: 5px; }
-    .ext-badge { margin-left: auto; padding: 2px 10px; border-radius: var(--radius-full); background: #F5F5F4; font-style: normal; font-weight: 600; font-size: 0.8rem; color: #44403C; white-space: nowrap; }
-    .ext-badge.is-soon { background: #FEF3C7; color: #92400E; }
-    .ext-card h3 { margin: var(--sp-3) 0 var(--sp-2); font-size: 1.25rem; color: var(--deep-forge); }
-    .ext-text { margin: 0 0 var(--sp-4); line-height: 1.5; color: var(--text-on-light); }
-    .ext-foot { display: flex; justify-content: space-between; gap: var(--sp-3); margin: auto 0 0; font-size: 0.92rem; color: #57534E; }
-    .ext-foot a { font-weight: 600; color: #B45309; white-space: nowrap; }
-    @media (max-width: 960px) { .ext-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .ext-grid { grid-template-columns: minmax(0, 1fr); } }
   </style>
 
 
@@ -188,9 +168,10 @@
     <h2 class="sr-only" data-i18n="list.title">Alle extensies</h2>
     <div class="ext-filters" role="group" aria-label="Kies een tool" data-i18n="list.filter" data-i18n-attr="aria-label">
         <!-- ext-filters:start -->
-        <button type="button" class="ext-filter" data-host="all" aria-pressed="true">Alle tools <span>22</span></button>
+        <button type="button" class="ext-filter" data-host="all" aria-pressed="true">Alle tools <span>31</span></button>
         <button type="button" class="ext-filter" data-host="cad" aria-pressed="false"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="22" height="22">Open CAD Studio <span>12</span></button>
         <button type="button" class="ext-filter" data-host="platform" aria-pressed="false"><img src="/shared/assets/app-icons/bimPlatform.svg" alt="" width="22" height="22">Open BIM Platform <span>4</span></button>
+        <button type="button" class="ext-filter" data-host="geo" aria-pressed="false"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="22" height="22">Open Geotechniek Studio <span>9</span></button>
         <button type="button" class="ext-filter" data-host="calcsheet" aria-pressed="false"><img src="/shared/assets/app-icons/openCalculations.png" alt="" width="22" height="22">Open CalcSheet Studio <span>1</span></button>
         <button type="button" class="ext-filter" data-host="pdf" aria-pressed="false"><img src="/shared/assets/app-icons/openPdf.png" alt="" width="22" height="22">Open PDF Studio <span>1</span></button>
         <button type="button" class="ext-filter" data-host="planner" aria-pressed="false"><img src="/shared/assets/app-icons/openPlanner.png" alt="" width="22" height="22">Open Planner Studio <span>3</span></button>
@@ -203,6 +184,7 @@
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Open Infra Studio</h3>
           <p class="ext-text">GIS en civiel ontwerp: kaartdiensten, alignementen, lengteprofielen en Nederlandse basisdata naar NLCS.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-infra-studio/" aria-label="Bekijk: Open Infra Studio">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="platform">
@@ -239,90 +221,105 @@
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Steerline</h3>
           <p class="ext-text">Rijcurves: rijd een bus, vrachtwagen of machine over de plattegrond en teken het vlak dat hij bestrijkt.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door jespinolao</span><a href="https://github.com/jespinolao/steerline" target="_blank" rel="noopener" aria-label="Bekijk: Steerline">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>PDF Tools</h3>
           <p class="ext-text">PDF-pagina's op ware grootte in je tekening, en tekeningen omzetten naar wanden, maten en teksten.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door Macchecaspita</span><a href="https://github.com/Macchecaspita/opencad-pdf-plugin" target="_blank" rel="noopener" aria-label="Bekijk: PDF Tools">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Raster Tools</h3>
           <p class="ext-text">Rasterbeelden invoegen op maat, bijsnijden en doorzichtig maken, met kaarten van OpenStreetMap.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door BeeBeeSix</span><a href="https://github.com/BeeBeeSix/OCS_Plugin_RasterTools" target="_blank" rel="noopener" aria-label="Bekijk: Raster Tools">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Room Survey</h3>
           <p class="ext-text">Inmeten met rolmaat of laser: schets de ruimte, vul de maten in en krijg de echte vorm.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door Macchecaspita</span><a href="https://github.com/Macchecaspita/opencad-rilievo-plugin" target="_blank" rel="noopener" aria-label="Bekijk: Room Survey">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Land Survey</h3>
           <p class="ext-text">Meetpunten en LandXML inlezen, terreinmodellen, grondverzet en omrekenen van coördinaten.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door KevinGriffin-new</span><a href="https://github.com/KevinGriffin-new/opencad-landsurvey-plugin" target="_blank" rel="noopener" aria-label="Bekijk: Land Survey">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Terén</h3>
           <p class="ext-text">Meetpunten en terreinmodellen met breuklijnen, hoogtelijnen en een 3D-weergave.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door pabloxbezx</span><a href="https://github.com/pabloxbezx/teren-ocs-plugin" target="_blank" rel="noopener" aria-label="Bekijk: Terén">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Property Lines</h3>
           <p class="ext-text">Perceelgrenzen uit afstanden, richtingen en bogen, met labels, oppervlakten en tabellen.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door AwayZz20</span><a href="https://github.com/AwayZz20/Property-Lines" target="_blank" rel="noopener" aria-label="Bekijk: Property Lines">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>OpenCAD LISP &amp; IDE</h3>
           <p class="ext-text">LISP-routines en opdrachten draaien en schrijven in Open CAD Studio.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door HakanSeven12</span><a href="https://github.com/HakanSeven12/OpenCADStudio/tree/main/plugins/opencad-lisp-and-ide" target="_blank" rel="noopener" aria-label="Bekijk: OpenCAD LISP &amp; IDE">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Python Scripting</h3>
           <p class="ext-text">Python-scripts direct in Open CAD Studio.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door Felix Riestra</span><a href="https://github.com/HakanSeven12/OpenCADStudio/tree/main/plugins/opencad-python" target="_blank" rel="noopener" aria-label="Bekijk: Python Scripting">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>Python REPL</h3>
           <p class="ext-text">Een Python-venster dat live meeleest en tekent in het open document.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door schoeller</span><a href="https://github.com/schoeller/ocs_python_repl" target="_blank" rel="noopener" aria-label="Bekijk: Python REPL">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="cad">
           <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Voor Open CAD Studio</p>
           <h3>MCP Bridge</h3>
           <p class="ext-text">Laat een AI-assistent of script meekijken en tekenen in Open CAD Studio.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Plugin Manager</strong></p>
           <p class="ext-foot"><span>Door piyton</span><a href="https://github.com/piyton/ocs-mcp-bridge" target="_blank" rel="noopener" aria-label="Bekijk: MCP Bridge">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="pdf">
           <p class="ext-host"><img src="/shared/assets/app-icons/openPdf.png" alt="" width="20" height="20" loading="lazy">Voor Open PDF Studio</p>
           <h3>Seed43</h3>
           <p class="ext-text">Voor constructietekeningen: tekstherkenning, slimme stempels en staal- en houtprofielen op schaal.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Extensies</strong></p>
           <p class="ext-foot"><span>Door Seed-43</span><a href="https://github.com/Seed-43/PDF43" target="_blank" rel="noopener" aria-label="Bekijk: Seed43">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="planner">
           <p class="ext-host"><img src="/shared/assets/app-icons/openPlanner.png" alt="" width="20" height="20" loading="lazy">Voor Open Planner Studio</p>
           <h3>Tutorials</h3>
           <p class="ext-text">Leer plannen in de app zelf, stap voor stap, met één doorlopend project in zeven delen.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Bestand → Extensies → Bladeren</strong></p>
           <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-planner-studio-extensions/tree/main/extensions/tutorials" target="_blank" rel="noopener" aria-label="Bekijk: Tutorials">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="planner">
           <p class="ext-host"><img src="/shared/assets/app-icons/openPlanner.png" alt="" width="20" height="20" loading="lazy">Voor Open Planner Studio</p>
           <h3>Noto Sans SC, JP, KR</h3>
           <p class="ext-text">Drie lettertypen voor Chinese, Japanse en Koreaanse tekst in PDF-rapporten.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Bestand → Extensies → Bladeren</strong></p>
           <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-planner-studio-extensions" target="_blank" rel="noopener" aria-label="Bekijk: Noto Sans SC, JP, KR">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="planner">
           <p class="ext-host"><img src="/shared/assets/app-icons/openPlanner.png" alt="" width="20" height="20" loading="lazy">Voor Open Planner Studio</p>
           <h3>Takenlijst-importer</h3>
           <p class="ext-text">Leest een takenlijst uit een tekstbestand in. Ook een voorbeeld voor wie zelf een extensie maakt.</p>
+          <p class="ext-how">Installeer in de tool: <strong>Bestand → Extensies → Bladeren</strong></p>
           <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-planner-studio-extensions/tree/main/extensions/voorbeeld-takenlijst-importer" target="_blank" rel="noopener" aria-label="Bekijk: Takenlijst-importer">Bekijk &rarr;</a></p>
         </article>
         <article class="ext-card" data-host="calc">
@@ -331,12 +328,74 @@
           <p class="ext-text">Neem bestaande begrotingen, RAW-bestekken en inschrijfstaten over uit andere bestanden.</p>
           <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-calc-studio-extensions" target="_blank" rel="noopener" aria-label="Bekijk: Begrotingen importeren">Bekijk &rarr;</a></p>
         </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge">Zit erin</em></p>
+          <h3>Situatietekening</h3>
+          <p class="ext-text">Tekening op A2, A3 of A4 met alle sonderingen op de kaart, klaar als PDF.</p>
+          <p class="ext-how">Zet aan in de tool: <strong>Instellingen → Extensies</strong></p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Situatietekening">Bekijk &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge">Zit erin</em></p>
+          <h3>Offertes opvragen</h3>
+          <p class="ext-text">Vraag offertes op bij sondeerbedrijven in de buurt.</p>
+          <p class="ext-how">Zet aan in de tool: <strong>Instellingen → Extensies</strong></p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Offertes opvragen">Bekijk &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge">Zit erin</em></p>
+          <h3>Sondeerbedrijf</h3>
+          <p class="ext-text">Voor sondeerbedrijven: coördinaten inlezen en het sondeerrapport in eigen huisstijl maken.</p>
+          <p class="ext-how">Zet aan in de tool: <strong>Instellingen → Extensies</strong></p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Sondeerbedrijf">Bekijk &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge">Experimenteel</em></p>
+          <h3>Paaldraagvermogen</h3>
+          <p class="ext-text">Draagvermogen van een paal uit de sondering, met rekenblad en PDF.</p>
+          <p class="ext-how">Zet aan in de tool: <strong>Instellingen → Extensies</strong></p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Paaldraagvermogen">Bekijk &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge">Experimenteel</em></p>
+          <h3>Trekpalen</h3>
+          <p class="ext-text">Trekweerstand van een paal uit de sondering, alleenstaand of in een groep.</p>
+          <p class="ext-how">Zet aan in de tool: <strong>Instellingen → Extensies</strong></p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Trekpalen">Bekijk &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge">Experimenteel</em></p>
+          <h3>Horizontale paalbelasting</h3>
+          <p class="ext-text">Grondveren, kopkracht en kopmoment, met een toets van de doorsnede.</p>
+          <p class="ext-how">Zet aan in de tool: <strong>Instellingen → Extensies</strong></p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Horizontale paalbelasting">Bekijk &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge">Experimenteel</em></p>
+          <h3>Beoordeling kalendering</h3>
+          <p class="ext-text">De verwachte kalender uit de sondering, naast de getelde.</p>
+          <p class="ext-how">Zet aan in de tool: <strong>Instellingen → Extensies</strong></p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Beoordeling kalendering">Bekijk &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge">Experimenteel</em></p>
+          <h3>Fundering op staal</h3>
+          <p class="ext-text">Strook of poer: draagvermogen, doorponsen, afschuiven en kantelen.</p>
+          <p class="ext-how">Zet aan in de tool: <strong>Instellingen → Extensies</strong></p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Fundering op staal">Bekijk &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Voor Open Geotechniek Studio<em class="ext-badge is-soon">Binnenkort</em></p>
+          <h3>Damwand en beschoeiing</h3>
+          <p class="ext-text">Stalen damwand of beschoeiing: doorsnede en inheidiepte.</p>
+          <p class="ext-foot"><span>Door OpenAEC Foundation</span><a href="/open-geotechniek-studio/" aria-label="Bekijk: Damwand en beschoeiing">Bekijk &rarr;</a></p>
+        </article>
         <!-- ext-cards:end -->
     </div>
   </div></section>
 
   <section class="section section-alt"><div class="container">
-    <div class="section-head"><h2 data-i18n="safe.title">Goed om te weten</h2><p data-i18n="safe.desc">Je installeert de meeste extensies vanuit de tool zelf. Extensies van anderen controleren wij niet. Installeer alleen wat je vertrouwt.</p></div>
+    <div class="section-head"><h2 data-i18n="safe.title">Goed om te weten</h2><p data-i18n="safe.desc">Je installeert een extensie, of zet hem aan, in de tool zelf. Nieuwe versies krijg je daar ook. Extensies van anderen controleren wij niet. Installeer alleen wat je vertrouwt.</p></div>
   </div></section>
 
   <section class="section surface-dark panel">

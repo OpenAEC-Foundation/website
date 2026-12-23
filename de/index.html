@@ -135,6 +135,7 @@
   }
   </script>
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/extensions.css">
   <style>
     /* ── Page-specific overrides on top of shared/style.css ── */
 
@@ -518,6 +519,10 @@
     /* Categorieën A/E/C/I: allemaal dezelfde neutrale vorm, de letter zegt genoeg */
     .tool-card.is-hidden { display: none; }
     .tool-card.is-folded { display: none; }
+    #ext-home-filters[hidden], #ext-home[hidden], .tools-grid[hidden] { display: none; }
+    #ext-home-filters { margin: 0 0 var(--sp-6); }
+    #ext-home .ext-grid { margin-top: 18px; text-align: left; }
+    .ext-more { max-width: none; margin: var(--sp-8) 0 0; text-align: center; }
     .tools-more { display: flex; justify-content: center; margin-top: var(--sp-8); }
     .tools-more[hidden] { display: none; }
     .tools-more-btn { display: inline-flex; align-items: center; gap: 10px; }
@@ -556,23 +561,6 @@
       gap: 4px;
     }
     .tool-stat svg { flex-shrink: 0; }
-    /* Apps in een platform-tegel (SuperCloud) */
-    .tool-apps {
-      display: flex; flex-wrap: wrap; gap: 4px;
-      list-style: none; padding: 0;
-      margin: var(--sp-3) 0 0;
-    }
-    .tool-app {
-      font-family: var(--font-code);
-      font-size: 0.65rem;
-      padding: 2px 8px;
-      border-radius: var(--radius-full);
-      background: var(--concrete);
-      color: var(--deep-forge);
-      border: 1px solid rgba(42,42,50,0.08);
-      white-space: nowrap;
-    }
-    .tool-app-more { background: transparent; color: var(--amber); border-color: rgba(217,119,6,0.35); }
     .tool-card p {
       font-size: 0.875rem;
       color: var(--text-muted);
@@ -1084,6 +1072,20 @@
         <button class="cat-filter-btn" data-cat="EXT" role="tab" aria-selected="false"><span data-i18n="tools.filter.extensions">Erweiterungen</span> <span class="cat-count" data-cat-count="EXT"></span></button>
       </div>
 
+      <!-- Tabblad Extensies: filter per tool, gevuld door scripts/build-extensions.js -->
+      <div class="ext-filters" id="ext-home-filters" role="group" aria-label="Extensies" hidden>
+        <!-- ext-filters:start -->
+        <button type="button" class="ext-filter" data-host="all" aria-pressed="true">Alle Tools <span>31</span></button>
+        <button type="button" class="ext-filter" data-host="cad" aria-pressed="false"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="22" height="22">Open CAD Studio <span>12</span></button>
+        <button type="button" class="ext-filter" data-host="platform" aria-pressed="false"><img src="/shared/assets/app-icons/bimPlatform.svg" alt="" width="22" height="22">Open BIM Platform <span>4</span></button>
+        <button type="button" class="ext-filter" data-host="geo" aria-pressed="false"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="22" height="22">Open Geotechniek Studio <span>9</span></button>
+        <button type="button" class="ext-filter" data-host="calcsheet" aria-pressed="false"><img src="/shared/assets/app-icons/openCalculations.png" alt="" width="22" height="22">Open CalcSheet Studio <span>1</span></button>
+        <button type="button" class="ext-filter" data-host="pdf" aria-pressed="false"><img src="/shared/assets/app-icons/openPdf.png" alt="" width="22" height="22">Open PDF Studio <span>1</span></button>
+        <button type="button" class="ext-filter" data-host="planner" aria-pressed="false"><img src="/shared/assets/app-icons/openPlanner.png" alt="" width="22" height="22">Open Planner Studio <span>3</span></button>
+        <button type="button" class="ext-filter" data-host="calc" aria-pressed="false"><img src="/shared/assets/app-icons/openCalc.png" alt="" width="22" height="22">Open Calc Studio <span>1</span></button>
+        <!-- ext-filters:end -->
+      </div>
+
       <div class="tools-grid" id="tools-grid">
         <article class="tool-card is-soon" data-repo="open-3d-viewer" data-categories="A,E,C">
           <span class="tool-ribbon" data-i18n="tools.tags.soon">Demnächst</span>
@@ -1123,7 +1125,7 @@
             <a href="https://www.opencadstudio.com/app/" target="_blank" rel="noopener" class="tool-link-secondary" data-i18n="tools.liveDemo">Live-Demo &rarr;</a>
           </div>
         </article>
-        <article class="tool-card" data-repo="Open-Infra-Studio" data-categories="I,NL,EXT" data-catalog="general">
+        <article class="tool-card" data-repo="Open-Infra-Studio" data-host="cad" data-categories="I,NL,EXT" data-catalog="general">
           <img class="tool-thumb" src="/shared/assets/screenshots/open-infra-studio-en.jpg" alt="Open CAD Studio mit der Ribbon-Registerkarte Open Infra — GIS und derselben geöffneten Zeichnung" data-i18n="tools.items.openInfra.alt" data-i18n-attr="alt">
           <div>
             <img class="tool-icon" src="/shared/assets/app-icons/openInfra.svg" alt="" width="52" height="52" loading="lazy">
@@ -1445,7 +1447,7 @@
           </div>
         </article>
         <article class="tool-card" data-repo="monty-ifc-viewer" data-categories="C">
-          <img class="tool-thumb" src="/shared/assets/screenshots/monty-ifc-viewer-dark.png" alt="Monty IFC Viewer im dunklen Design: die Bauabfolge eines CLT-Modells bei Schritt 7 nach dem Parameter Mark, rechts die Eigenschaften einer ausgewählten Wand">
+          <img class="tool-thumb" src="/shared/assets/screenshots/monty-ifc-viewer-tegel.webp" alt="Ein Aufbau aus Brettsperrholz in 3D in Monty IFC Viewer, ein gewähltes Dachelement in Blau" width="1200" height="744" loading="lazy">
           <div>
             <img class="tool-icon" src="/shared/assets/app-icons/montyIfc.png" alt="" width="52" height="52" loading="lazy">
             <div class="tool-cats"><span class="tool-cat tool-cat-c">C</span></div>
@@ -1543,7 +1545,7 @@
         </article>
         <article class="tool-card is-soon" data-categories="A,E,C,I">
           <span class="tool-ribbon" data-i18n="tools.tags.soon">Demnächst</span>
-          <img class="tool-thumb tool-thumb-logo" src="/shared/assets/app-icons/bimPlatform.svg" alt="Open BIM Platform">
+          <img class="tool-thumb" src="/shared/assets/screenshots/open-bim-platform-tegel.webp" alt="Ein Wohngebiet in 3D in Open BIM Platform, mit einem Haustyp je Grundstück" width="1200" height="744" loading="lazy">
           <div>
             <img class="tool-icon" src="/shared/assets/app-icons/bimPlatform.svg" alt="" width="52" height="52" loading="lazy">
             <div class="tool-cats"><span class="tool-cat tool-cat-a">A</span><span class="tool-cat tool-cat-e">E</span><span class="tool-cat tool-cat-c">C</span><span class="tool-cat tool-cat-i">I</span></div>
@@ -1567,29 +1569,18 @@
             <a href="/de/openaec-docs/" class="tool-link" data-i18n="tools.productPageLink">Produktseite &rarr;</a>
           </div>
         </article>
-        <article class="tool-card" data-categories="EXT">
-          <img class="tool-thumb tool-thumb-logo" src="/shared/assets/app-icons/extensions.svg" alt="Alle extensies">
-          <div>
-            <img class="tool-icon" src="/shared/assets/app-icons/extensions.svg" alt="" width="52" height="52" loading="lazy">
-            <h3 data-i18n="tools.items.marketplace.title">Alle Erweiterungen</h3>
-            <p data-i18n="tools.items.marketplace.desc">Der Marketplace: Erweiterungen für Open CAD Studio, Open BIM Platform, Open PDF Studio und andere Tools. Tool wählen.</p>
-          </div>
-          <div class="tool-links">
-            <a href="/de/extensions/" class="tool-link" data-i18n="tools.items.marketplace.link">Zum Marketplace →</a>
-          </div>
-        </article>
-        <article class="tool-card is-soon" data-categories="EXT">
+        <article class="tool-card is-soon" data-host="calcsheet" data-categories="EXT">
           <span class="tool-ribbon" data-i18n="tools.tags.soon">Demnächst</span>
-          <img class="tool-thumb tool-thumb-logo" src="/shared/assets/app-icons/requirements.svg" alt="Open Requirements Studio">
+          <img class="tool-thumb" src="/shared/assets/screenshots/open-requirements-studio-tegel.webp" alt="Illustration: ein Prüfbericht mit abgehakten Anforderungen, dahinter eine Zeichnung" width="1200" height="744" loading="lazy">
           <div>
             <img class="tool-icon" src="/shared/assets/app-icons/requirements.svg" alt="" width="52" height="52" loading="lazy">
             <h3 data-i18n="tools.items.openRequirements.title">Open Requirements Studio</h3>
             <p data-i18n="tools.items.openRequirements.desc">Nachweise, Berechnungen und Pläne für Gebäude in einem modularen Programm, aufgebaut auf der Arbeitsumgebung von Open CalcSheet Studio.</p>
           </div>
         </article>
-        <article class="tool-card is-soon" data-categories="EXT">
+        <article class="tool-card is-soon" data-host="platform" data-categories="EXT">
           <span class="tool-ribbon" data-i18n="tools.tags.soon">Demnächst</span>
-          <img class="tool-thumb tool-thumb-logo" src="/shared/assets/app-icons/fm.svg" alt="Open FM Studio">
+          <img class="tool-thumb" src="/shared/assets/screenshots/open-fm-studio-tegel.webp" alt="Illustration: ein aufgeschnittenes Gebäude mit dem Zustand jeder Anlage: in Ordnung, Wartung fällig oder Störung" width="1200" height="744" loading="lazy">
           <div>
             <img class="tool-icon" src="/shared/assets/app-icons/fm.svg" alt="" width="52" height="52" loading="lazy">
             <h3 data-i18n="tools.items.openFm.title">Open FM Studio</h3>
@@ -1630,17 +1621,6 @@
             <div class="tool-cats"><span class="tool-cat tool-cat-a">A</span><span class="tool-cat tool-cat-e">E</span><span class="tool-cat tool-cat-c">C</span><span class="tool-cat tool-cat-i">I</span></div>
             <div style="display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2);flex-wrap:wrap;"><h3 data-i18n="tools.items.superCloud.title" style="margin-bottom:0;">OpenAEC SuperCloud</h3></div>
             <p data-i18n="tools.items.superCloud.desc">Gemeinsame Datenumgebung (CDE) für den Bau: ERPNext, XYZ und Docs in einem europäischen Arbeitsplatz, mit BIM, Kalkulationen, Zeichnungen, KI, Chat und E-Mail. Ein Konto, Open Source, in der Cloud oder auf Ihren eigenen Servern.</p>
-            <ul class="tool-apps">
-              <li class="tool-app">Open Office Studio</li>
-              <li class="tool-app">ERP</li>
-              <li class="tool-app">Open CAD Studio</li>
-              <li class="tool-app">Open Calc Studio</li>
-              <li class="tool-app">Open Planner Studio</li>
-              <li class="tool-app">Open PDF Studio</li>
-              <li class="tool-app">Open FEM Studio</li>
-              <li class="tool-app">OpenAEC Storage</li>
-              <li class="tool-app tool-app-more" data-i18n="tools.items.superCloud.more">+ weitere Apps</li>
-            </ul>
           </div>
           <div class="tool-links">
             <a href="/de/openaec-cloud/" class="tool-link" data-i18n="tools.productPageLink">Produktseite &rarr;</a>
@@ -1677,6 +1657,205 @@
             <a href="https://github.com/OpenAEC-Foundation/open-speech-studio" target="_blank" rel="noopener" class="tool-link-secondary" aria-label="GitHub" title="GitHub"><svg class="ico tool-gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
           </div>
         </article>
+      </div>
+
+      <div id="ext-home" hidden>
+        <div class="ext-grid">
+        <!-- ext-cards:start -->
+        <article class="ext-card" data-host="platform">
+          <p class="ext-host"><img src="/shared/assets/app-icons/bimPlatform.svg" alt="" width="20" height="20" loading="lazy">Für Open BIM Platform<em class="ext-badge">Enthalten</em></p>
+          <h3>Drawings</h3>
+          <p class="ext-text" lang="en">PDF drawings next to the model, linked per storey. Click the floor plan and you stand there in 3D.</p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-bim-platform/blob/main/docs/uitbreidingen.md" target="_blank" rel="noopener" aria-label="Ansehen: Drawings">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="platform">
+          <p class="ext-host"><img src="/shared/assets/app-icons/bimPlatform.svg" alt="" width="20" height="20" loading="lazy">Für Open BIM Platform<em class="ext-badge">Enthalten</em></p>
+          <h3>Assets</h3>
+          <p class="ext-text" lang="en">An asset register on the model, with maintenance, condition, reports and documents.</p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-bim-platform/blob/main/docs/uitbreidingen.md" target="_blank" rel="noopener" aria-label="Ansehen: Assets">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="platform">
+          <p class="ext-host"><img src="/shared/assets/app-icons/bimPlatform.svg" alt="" width="20" height="20" loading="lazy">Für Open BIM Platform<em class="ext-badge">Enthalten</em></p>
+          <h3>Housing</h3>
+          <p class="ext-text" lang="en">Design a neighbourhood, pick a house type per plot and choose its options.</p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-bim-platform/blob/main/docs/uitbreidingen.md" target="_blank" rel="noopener" aria-label="Ansehen: Housing">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>Steerline</h3>
+          <p class="ext-text" lang="en">Vehicle swept paths: drive a bus, truck or machine over the plan and draw the area it sweeps.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von jespinolao</span><a href="https://github.com/jespinolao/steerline" target="_blank" rel="noopener" aria-label="Ansehen: Steerline">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>PDF Tools</h3>
+          <p class="ext-text" lang="en">PDF pages at real size in your drawing, and drawings turned into walls, dimensions and texts.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von Macchecaspita</span><a href="https://github.com/Macchecaspita/opencad-pdf-plugin" target="_blank" rel="noopener" aria-label="Ansehen: PDF Tools">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>Raster Tools</h3>
+          <p class="ext-text" lang="en">Insert raster images to size, clip them and make them transparent, with OpenStreetMap base maps.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von BeeBeeSix</span><a href="https://github.com/BeeBeeSix/OCS_Plugin_RasterTools" target="_blank" rel="noopener" aria-label="Ansehen: Raster Tools">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>Room Survey</h3>
+          <p class="ext-text" lang="en">Survey with a tape or laser: sketch the room, enter the measurements and get the true shape.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von Macchecaspita</span><a href="https://github.com/Macchecaspita/opencad-rilievo-plugin" target="_blank" rel="noopener" aria-label="Ansehen: Room Survey">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>Land Survey</h3>
+          <p class="ext-text" lang="en">Survey points and LandXML import, terrain surfaces, earthwork volumes and coordinate transforms.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von KevinGriffin-new</span><a href="https://github.com/KevinGriffin-new/opencad-landsurvey-plugin" target="_blank" rel="noopener" aria-label="Ansehen: Land Survey">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>Terén</h3>
+          <p class="ext-text" lang="en">Survey points and terrain surfaces with breaklines, contours and a 3D viewer.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von pabloxbezx</span><a href="https://github.com/pabloxbezx/teren-ocs-plugin" target="_blank" rel="noopener" aria-label="Ansehen: Terén">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>Property Lines</h3>
+          <p class="ext-text" lang="en">Property boundaries from distances, bearings and arcs, with labels, areas and tables.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von AwayZz20</span><a href="https://github.com/AwayZz20/Property-Lines" target="_blank" rel="noopener" aria-label="Ansehen: Property Lines">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>OpenCAD LISP &amp; IDE</h3>
+          <p class="ext-text" lang="en">Run and write LISP routines and commands inside Open CAD Studio.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von HakanSeven12</span><a href="https://github.com/HakanSeven12/OpenCADStudio/tree/main/plugins/opencad-lisp-and-ide" target="_blank" rel="noopener" aria-label="Ansehen: OpenCAD LISP &amp; IDE">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>Python Scripting</h3>
+          <p class="ext-text" lang="en">Embedded Python scripting for Open CAD Studio.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von Felix Riestra</span><a href="https://github.com/HakanSeven12/OpenCADStudio/tree/main/plugins/opencad-python" target="_blank" rel="noopener" aria-label="Ansehen: Python Scripting">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>Python REPL</h3>
+          <p class="ext-text" lang="en">A Python prompt that reads and edits the open document live.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von schoeller</span><a href="https://github.com/schoeller/ocs_python_repl" target="_blank" rel="noopener" aria-label="Ansehen: Python REPL">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="cad">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCad.svg" alt="" width="20" height="20" loading="lazy">Für Open CAD Studio</p>
+          <h3>MCP Bridge</h3>
+          <p class="ext-text" lang="en">Lets an AI assistant or script read the selection and draw in Open CAD Studio.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Plugin Manager</strong></p>
+          <p class="ext-foot"><span>Von piyton</span><a href="https://github.com/piyton/ocs-mcp-bridge" target="_blank" rel="noopener" aria-label="Ansehen: MCP Bridge">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="pdf">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openPdf.png" alt="" width="20" height="20" loading="lazy">Für Open PDF Studio</p>
+          <h3>Seed43</h3>
+          <p class="ext-text" lang="en">For structural drawings: text recognition, smart stamps and steel and timber sections to scale.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">Extensions</strong></p>
+          <p class="ext-foot"><span>Von Seed-43</span><a href="https://github.com/Seed-43/PDF43" target="_blank" rel="noopener" aria-label="Ansehen: Seed43">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="planner">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openPlanner.png" alt="" width="20" height="20" loading="lazy">Für Open Planner Studio</p>
+          <h3>Tutorials</h3>
+          <p class="ext-text" lang="en">Learn scheduling inside the app, step by step, with one running project in seven parts.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">File → Extensions → Browse</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-planner-studio-extensions/tree/main/extensions/tutorials" target="_blank" rel="noopener" aria-label="Ansehen: Tutorials">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="planner">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openPlanner.png" alt="" width="20" height="20" loading="lazy">Für Open Planner Studio</p>
+          <h3>Noto Sans SC, JP, KR</h3>
+          <p class="ext-text" lang="en">Three fonts for Chinese, Japanese and Korean text in PDF reports.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">File → Extensions → Browse</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-planner-studio-extensions" target="_blank" rel="noopener" aria-label="Ansehen: Noto Sans SC, JP, KR">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="planner">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openPlanner.png" alt="" width="20" height="20" loading="lazy">Für Open Planner Studio</p>
+          <h3>Task list importer</h3>
+          <p class="ext-text" lang="en">Imports a task list from a text file. Also an example for building your own extension.</p>
+          <p class="ext-how">Im Tool installieren: <strong lang="en">File → Extensions → Browse</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-planner-studio-extensions/tree/main/extensions/voorbeeld-takenlijst-importer" target="_blank" rel="noopener" aria-label="Ansehen: Task list importer">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="calc">
+          <p class="ext-host"><img src="/shared/assets/app-icons/openCalc.png" alt="" width="20" height="20" loading="lazy">Für Open Calc Studio<em class="ext-badge">Enthalten</em></p>
+          <h3>Estimate importers</h3>
+          <p class="ext-text" lang="en">Bring in existing estimates, Dutch RAW specifications and tender schedules from other files.</p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="https://github.com/OpenAEC-Foundation/open-calc-studio-extensions" target="_blank" rel="noopener" aria-label="Ansehen: Estimate importers">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge">Enthalten</em></p>
+          <h3>Site drawing</h3>
+          <p class="ext-text" lang="en">Drawing on A2, A3 or A4 with all CPTs on the map, ready as a PDF.</p>
+          <p class="ext-how">Im Tool einschalten: <strong lang="en">Settings → Extensions</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: Site drawing">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge">Enthalten</em></p>
+          <h3>Request quotations</h3>
+          <p class="ext-text" lang="en">Request quotations from CPT contractors nearby.</p>
+          <p class="ext-how">Im Tool einschalten: <strong lang="en">Settings → Extensions</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: Request quotations">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge">Enthalten</em></p>
+          <h3>CPT contractor</h3>
+          <p class="ext-text" lang="en">For CPT contractors: read in coordinates and make the CPT report in your own house style.</p>
+          <p class="ext-how">Im Tool einschalten: <strong lang="en">Settings → Extensions</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: CPT contractor">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge">Experimentell</em></p>
+          <h3>Pile bearing capacity</h3>
+          <p class="ext-text" lang="en">Bearing capacity of a pile from the CPT, with calculation sheet and PDF.</p>
+          <p class="ext-how">Im Tool einschalten: <strong lang="en">Settings → Extensions</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: Pile bearing capacity">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge">Experimentell</em></p>
+          <h3>Tension piles</h3>
+          <p class="ext-text" lang="en">Tension resistance of a pile from the CPT, single or in a group.</p>
+          <p class="ext-how">Im Tool einschalten: <strong lang="en">Settings → Extensions</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: Tension piles">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge">Experimentell</em></p>
+          <h3>Laterally loaded piles</h3>
+          <p class="ext-text" lang="en">Soil springs, head force and head moment, with a check of the section.</p>
+          <p class="ext-how">Im Tool einschalten: <strong lang="en">Settings → Extensions</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: Laterally loaded piles">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge">Experimentell</em></p>
+          <h3>Pile driving record check</h3>
+          <p class="ext-text" lang="en">The expected driving record from the CPT, next to the counted one.</p>
+          <p class="ext-how">Im Tool einschalten: <strong lang="en">Settings → Extensions</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: Pile driving record check">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge">Experimentell</em></p>
+          <h3>Spread foundation</h3>
+          <p class="ext-text" lang="en">Strip or pad: bearing capacity, punching, sliding and overturning.</p>
+          <p class="ext-how">Im Tool einschalten: <strong lang="en">Settings → Extensions</strong></p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: Spread foundation">Ansehen &rarr;</a></p>
+        </article>
+        <article class="ext-card" data-host="geo">
+          <p class="ext-host"><img src="/shared/assets/app-icons/cptViewer.png" alt="" width="20" height="20" loading="lazy">Für Open Geotechniek Studio<em class="ext-badge is-soon">Demnächst</em></p>
+          <h3>Sheet pile wall</h3>
+          <p class="ext-text" lang="en">Steel sheet pile wall or shoring: section and embedment depth.</p>
+          <p class="ext-foot"><span>Von OpenAEC Foundation</span><a href="/de/open-geotechniek-studio/" aria-label="Ansehen: Sheet pile wall">Ansehen &rarr;</a></p>
+        </article>
+        <!-- ext-cards:end -->
+        </div>
+        <p class="ext-more"><a href="/de/extensions/" class="btn btn-secondary btn-lg" data-i18n="tools.items.marketplace.link">Zum Marketplace →</a></p>
       </div>
 
       <div class="tools-more" hidden>
@@ -1759,8 +1938,29 @@
           el.textContent = cards.filter(c => shows(c, el.getAttribute('data-cat-count'))).length;
         });
 
+        // Tabblad Extensies: alle extensies, te filteren per tool. De extensies met een eigen
+        // tegel staan in het raster, de andere eronder.
+        const extFilters = document.getElementById('ext-home-filters');
+        const extHome = document.getElementById('ext-home');
+        const extBtns = Array.from(extFilters.querySelectorAll('.ext-filter'));
+        const extCards = Array.from(extHome.querySelectorAll('.ext-card'));
+        const extTiles = cards.filter(c => shows(c, 'EXT'));
+        const extCount = document.querySelector('[data-cat-count="EXT"]');
+        if (extCount) extCount.textContent = extTiles.length + extCards.length;
+        function showHost(host) {
+          const hide = (c) => host !== 'all' && c.dataset.host !== host;
+          extBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.host === host ? 'true' : 'false'));
+          extCards.forEach(c => { c.hidden = hide(c); });
+          extTiles.forEach(c => c.classList.toggle('is-hidden', hide(c)));
+          grid.hidden = extTiles.every(hide);
+        }
+        extBtns.forEach(b => b.addEventListener('click', () => showHost(b.dataset.host)));
+
         function apply(cat) {
+          grid.hidden = false;
+          extFilters.hidden = extHome.hidden = cat !== 'EXT';
           cards.forEach(c => c.classList.toggle('is-hidden', !shows(c, cat)));
+          if (cat === 'EXT') showHost('all');
           btns.forEach(b => {
             const active = b.dataset.cat === cat;
             b.classList.toggle('is-active', active);
@@ -1792,7 +1992,7 @@
           // Eén kolom (telefoon): twee tools tonen, anders één volle rij.
           const perRow = columns() === 1 ? 2 : columns();
           if (!open) visible.slice(perRow).forEach(c => c.classList.add('is-folded'));
-          wrap.hidden = visible.length <= perRow;
+          wrap.hidden = visible.length <= perRow || !document.getElementById('ext-home').hidden;
           count.textContent = '(' + visible.length + ')';
           openLbl.hidden = open;
           closeLbl.hidden = !open;
@@ -2241,7 +2441,7 @@
             openCalc: { title: "Open Calc Studio", desc: "Kostenramingen en begrotingen voor bouw, GWW en civiele projecten.", link: "Bekijk project \u2192" },
             openField: { title: "Open Field Studio", desc: "Inspectie en oplevering: gebreken op de plattegrond, checklists (NEN 2767) en handtekeningen. Werkt offline.", link: "Bekijk project \u2192" },
             origin: { title: "OpenAEC Origin", desc: "Compleet ERP-systeem voor elk bedrijf in de bouw: projecten, uren, magazijn, materieel, kopers, service en financiën, op ERPNext.", link: "Bekijk project \u2192" },
-            marketplace: { title: "Alle extensies", desc: "De marketplace: extensies voor Open CAD Studio, Open BIM Platform, Open PDF Studio en andere tools. Kies je tool en zie wat erbij past.", link: "Naar de marketplace →" },
+            marketplace: { link: "Naar de marketplace →" },
             openBimModeller: { title: "Open BIM Modeller", desc: "BIM-modeller in Rust, onderdeel van de Open BIM Suite: wanden, vloeren, kolommen, balken en vliesgevels, met niveaus, aanzichten en bladen." },
             openBimValidator: { title: "Open BIM Validator", desc: "Modellen samen controleren: IFC-modellen naast elkaar, toetsen aan IDS, botsingen zoeken en issues vastleggen in BCF." },
             openaecDocs: { title: "OpenAEC Docs", desc: "Open source document management systeem voor BIM-projecten. Beheer, deel en archiveer projectdocumenten.", link: "Bekijk project \u2192" },
@@ -2254,7 +2454,7 @@
             openSpeech: { title: "Open Speech Studio", desc: "Lokale spraak-naar-tekst en notulen voor bouwoverleg, zonder cloud.", link: "Bekijk project \u2192" },
             openPaint: { title: "Open Paint Studio", desc: "Eenvoudige beeldbewerker: schetsen en markeren, met bewerkbare vectorobjecten en MCP voor AI." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "Centraal cloudplatform voor het OpenAEC-ecosysteem. Projectbeheer, gebruikersbeheer, SSO en synchronisatie tussen alle tools.", link: "Bekijk project \u2192" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Common Data Environment (CDE) voor de bouw: ERPNext, XYZ en Docs in één Europese werkplek, met BIM, calculaties, tekeningen, AI, chat en e-mail. Eén account, open source, in de cloud of op je eigen servers.", more: "+ meer apps", link: "Bekijk project \u2192" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Common Data Environment (CDE) voor de bouw: ERPNext, XYZ en Docs in één Europese werkplek, met BIM, calculaties, tekeningen, AI, chat en e-mail. Eén account, open source, in de cloud of op je eigen servers.", link: "Bekijk project \u2192" },
             browser: { title: "OpenAEC Browser", desc: "Browser op basis van Chromium voor Windows, Linux en de OpenAEC SuperCloud, met een rustige startpagina en advertentieblokkering." },
             bimPlatform: { title: "Open BIM Platform", desc: "Modellen beheren in de SuperCloud: 3D-modellen bekijken, samenvoegen en bespreken, met BCF-issues, botsingscontrole en versies." },
             openDocs: { title: "OpenAEC Docs", desc: "Documentbeheer voor bouwprojecten in de SuperCloud, gebouwd op OpenAEC Storage: vaste projectmappen, versies en vergrendeling, delen met partners en opslag in de EU met je eigen sleutel." },
@@ -2490,7 +2690,7 @@
             openCalc: { title: "Open Calc Studio", desc: "Cost estimates and budgets for buildings, infrastructure and civil works.", link: "View project \u2192" },
             openField: { title: "Open Field Studio", desc: "Inspection and handover: defects on the floor plan, checklists (NEN 2767) and signatures. Works offline.", link: "View project \u2192" },
             origin: { title: "OpenAEC Origin", desc: "Complete ERP system for every construction company: projects, hours, warehouse, equipment, buyers, service and finance, on ERPNext.", link: "View project \u2192" },
-            marketplace: { title: "All extensions", desc: "The marketplace: extensions for Open CAD Studio, Open BIM Platform, Open PDF Studio and other tools. Pick your tool and see what fits.", link: "Go to the marketplace →" },
+            marketplace: { link: "Go to the marketplace →" },
             openBimModeller: { title: "Open BIM Modeller", desc: "BIM modeller in Rust, part of Open BIM Suite: walls, slabs, columns, beams and curtain walls, with levels, views and sheets." },
             openBimValidator: { title: "Open BIM Validator", desc: "Check models together: IFC models side by side, checked against IDS, clashes found and issues recorded in BCF." },
             openaecDocs: { title: "OpenAEC Docs", desc: "Open source document management system for BIM projects. Manage, share and archive project documents.", link: "View project \u2192" },
@@ -2503,7 +2703,7 @@
             openSpeech: { title: "Open Speech Studio", desc: "Local speech-to-text and meeting notes for project meetings, without the cloud.", link: "View project \u2192" },
             openPaint: { title: "Open Paint Studio", desc: "Simple image editor: sketch and mark up, with editable vector objects and MCP for AI." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "Central cloud platform for the OpenAEC ecosystem. Project management, user management, SSO and synchronisation between all tools.", link: "View project \u2192" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Common Data Environment (CDE) for construction: ERPNext, XYZ and Docs in one European workspace, with BIM, estimates, drawings, AI, chat and email. One account, open source, in the cloud or on your own servers.", more: "+ more apps", link: "View project \u2192" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Common Data Environment (CDE) for construction: ERPNext, XYZ and Docs in one European workspace, with BIM, estimates, drawings, AI, chat and email. One account, open source, in the cloud or on your own servers.", link: "View project \u2192" },
             browser: { title: "OpenAEC Browser", desc: "Chromium-based browser for Windows, Linux and the OpenAEC SuperCloud, with a calm start page and ad blocking." },
             bimPlatform: { title: "Open BIM Platform", desc: "Model management in the SuperCloud: view, combine and discuss 3D models, with BCF issues, clash detection and versions." },
             openDocs: { title: "OpenAEC Docs", desc: "Document management for construction projects in the SuperCloud, built on OpenAEC Storage: fixed project folders, versions and locking, sharing with partners and storage in the EU with your own key." },
@@ -2766,7 +2966,7 @@
             openCalc: { title: "Open Calc Studio", desc: "Estimations de coûts et budgets pour le bâtiment, l'infrastructure et le génie civil.", link: "Voir le projet \u2192" },
             openField: { title: "Open Field Studio", desc: "Inspection et réception : défauts sur le plan, listes de contrôle (NEN 2767) et signatures. Fonctionne hors ligne.", link: "Voir le projet \u2192" },
             origin: { title: "OpenAEC Origin", desc: "ERP complet pour chaque entreprise de la construction : projets, heures, stock, matériel, acquéreurs, service et finances, sur ERPNext.", link: "Voir le projet \u2192" },
-            marketplace: { title: "Toutes les extensions", desc: "La marketplace : des extensions pour Open CAD Studio, Open BIM Platform, Open PDF Studio et d’autres outils. Choisissez votre outil.", link: "Vers la marketplace →" },
+            marketplace: { link: "Vers la marketplace →" },
             openBimModeller: { title: "Open BIM Modeller", desc: "Modeleur BIM en Rust, intégré à Open BIM Suite : murs, dalles, poteaux, poutres et murs-rideaux, avec niveaux, vues et planches." },
             openBimValidator: { title: "Open BIM Validator", desc: "Vérifier les maquettes ensemble : modèles IFC côte à côte, contrôle selon l’IDS, détection des conflits et issues enregistrées en BCF." },
             openaecDocs: { title: "OpenAEC Docs", desc: "Syst\u00e8me open source de gestion documentaire pour projets BIM. G\u00e9rez, partagez et archivez les documents de projet.", link: "Voir le projet \u2192" },
@@ -2779,7 +2979,7 @@
             openSpeech: { title: "Open Speech Studio", desc: "Reconnaissance vocale locale et comptes rendus pour les réunions de chantier, sans cloud.", link: "Voir le projet \u2192" },
             openPaint: { title: "Open Paint Studio", desc: "Éditeur d'images simple : esquisser et annoter, avec objets vectoriels modifiables et MCP pour l'IA." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "Plateforme cloud centrale pour l'\u00e9cosyst\u00e8me OpenAEC. Gestion de projets, gestion des utilisateurs, SSO et synchronisation entre tous les outils.", link: "Voir le projet \u2192" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Environnement de données commun (CDE) pour la construction : ERPNext, XYZ et Docs dans un seul espace de travail européen, avec BIM, métrés, plans, IA, chat et e-mail. Un seul compte, open source, dans le cloud ou sur vos propres serveurs.", more: "+ d’autres apps", link: "Voir le projet \u2192" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Environnement de données commun (CDE) pour la construction : ERPNext, XYZ et Docs dans un seul espace de travail européen, avec BIM, métrés, plans, IA, chat et e-mail. Un seul compte, open source, dans le cloud ou sur vos propres serveurs.", link: "Voir le projet \u2192" },
             browser: { title: "OpenAEC Browser", desc: "Navigateur basé sur Chromium pour Windows, Linux et l’OpenAEC SuperCloud, avec une page d’accueil sobre et un bloqueur de publicités." },
             bimPlatform: { title: "Open BIM Platform", desc: "Gestion des maquettes dans le SuperCloud : visualiser, assembler et commenter des modèles 3D, avec issues BCF, détection de conflits et versions." },
             openDocs: { title: "OpenAEC Docs", desc: "Gestion documentaire des projets de construction dans le SuperCloud, bâtie sur OpenAEC Storage : dossiers de projet fixes, versions et verrouillage, partage avec les partenaires et stockage dans l’UE avec votre propre clé." },
@@ -3034,7 +3234,7 @@
             openCalc: { title: "Open Calc Studio", desc: "Bina, altyapı ve inşaat işleri için maliyet tahminleri ve bütçeler.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
             openField: { title: "Open Field Studio", desc: "Denetim ve teslim: kat planında kusurlar, kontrol listeleri (NEN 2767) ve imzalar. Çevrimdışı çalışır.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
             origin: { title: "OpenAEC Origin", desc: "Her inşaat şirketi için eksiksiz ERP: projeler, saatler, depo, ekipman, alıcılar, servis ve finans, ERPNext üzerinde.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
-            marketplace: { title: "Tüm uzantılar", desc: "Pazar yeri: Open CAD Studio, Open BIM Platform, Open PDF Studio ve diğer araçlar için uzantılar. Aracınızı seçin.", link: "Pazar yerine git →" },
+            marketplace: { link: "Pazar yerine git →" },
             openBimModeller: { title: "Open BIM Modeller", desc: "Rust ile yazılmış BIM modelleyici, Open BIM Suite’in parçası: duvarlar, döşemeler, kolonlar, kirişler ve giydirme cepheler; katlar, görünüşler ve paftalarla." },
             openBimValidator: { title: "Open BIM Validator", desc: "Modelleri birlikte kontrol edin: IFC modelleri yan yana, IDS’e göre denetim, çakışma tespiti ve BCF ile kaydedilen sorunlar." },
             openaecDocs: { title: "OpenAEC Docs", desc: "BIM projeleri i\u00e7in a\u00e7\u0131k kaynak belge y\u00f6netim sistemi. Proje belgelerini y\u00f6netin, payla\u015f\u0131n ve ar\u015fivleyin.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
@@ -3047,7 +3247,7 @@
             openSpeech: { title: "Open Speech Studio", desc: "Proje toplantıları için yerel konuşmadan metne ve toplantı notları, bulutsuz.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
             openPaint: { title: "Open Paint Studio", desc: "Basit görüntü düzenleyici: çizin ve işaretleyin; düzenlenebilir vektör nesneleri ve yapay zekâ için MCP ile." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "OpenAEC ekosistemi i\u00e7in merkezi bulut platformu. Proje y\u00f6netimi, kullan\u0131c\u0131 y\u00f6netimi, SSO ve t\u00fcm ara\u00e7lar aras\u0131nda senkronizasyon.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "İnşaat için Ortak Veri Ortamı (CDE): ERPNext, XYZ ve Docs; BIM, maliyet hesapları, çizimler, yapay zekâ, sohbet ve e-posta ile tek bir Avrupa çalışma alanında. Tek hesap, açık kaynak, bulutta ya da kendi sunucularınızda.", more: "+ daha fazla uygulama", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "İnşaat için Ortak Veri Ortamı (CDE): ERPNext, XYZ ve Docs; BIM, maliyet hesapları, çizimler, yapay zekâ, sohbet ve e-posta ile tek bir Avrupa çalışma alanında. Tek hesap, açık kaynak, bulutta ya da kendi sunucularınızda.", link: "Projeyi g\u00f6r\u00fcnt\u00fcle \u2192" },
             browser: { title: "OpenAEC Browser", desc: "Windows, Linux ve OpenAEC SuperCloud için Chromium tabanlı tarayıcı; sade bir başlangıç sayfası ve reklam engelleme ile." },
             bimPlatform: { title: "Open BIM Platform", desc: "SuperCloud’da model yönetimi: 3B modelleri görüntüleyin, birleştirin ve tartışın; BCF kayıtları, çakışma kontrolü ve sürümlerle." },
             openDocs: { title: "OpenAEC Docs", desc: "SuperCloud’da, OpenAEC Storage üzerine kurulu inşaat projeleri için doküman yönetimi: sabit proje klasörleri, sürümler ve kilitleme, iş ortaklarıyla paylaşım ve kendi anahtarınızla AB’de depolama." },
@@ -3279,7 +3479,7 @@
             openCalc: { title: "Open Calc Studio", desc: "Estimaciones de costes y presupuestos para edificación, infraestructuras y obra civil.", link: "Ver proyecto →" },
             openField: { title: "Open Field Studio", desc: "Inspección y entrega: defectos en el plano, listas de control (NEN 2767) y firmas. Funciona sin conexión.", link: "Ver proyecto →" },
             origin: { title: "OpenAEC Origin", desc: "ERP completo para cualquier empresa de la construcción: proyectos, horas, almacén, equipos, compradores, servicio y finanzas, sobre ERPNext.", link: "Ver proyecto →" },
-            marketplace: { title: "Todas las extensiones", desc: "El marketplace: extensiones para Open CAD Studio, Open BIM Platform, Open PDF Studio y otras herramientas. Elija la suya.", link: "Ir al marketplace →" },
+            marketplace: { link: "Ir al marketplace →" },
             openBimModeller: { title: "Open BIM Modeller", desc: "Modelador BIM en Rust, parte de Open BIM Suite: muros, forjados, pilares, vigas y muros cortina, con niveles, vistas y planos." },
             openBimValidator: { title: "Open BIM Validator", desc: "Revisar modelos en equipo: modelos IFC lado a lado, comprobación frente a IDS, detección de colisiones e incidencias registradas en BCF." },
             openaecDocs: { title: "OpenAEC Docs", desc: "Sistema de gestión documental de código abierto para proyectos BIM. Gestiona, comparte y archiva documentos de proyecto.", link: "Ver proyecto →" },
@@ -3292,7 +3492,7 @@
             openSpeech: { title: "Open Speech Studio", desc: "Voz a texto local y actas para reuniones de obra, sin la nube.", link: "Ver proyecto →" },
             openPaint: { title: "Open Paint Studio", desc: "Editor de imágenes sencillo: esbozar y marcar, con objetos vectoriales editables y MCP para IA." },
             cloudPlatform: { title: "OpenAEC Cloud Platform", desc: "Plataforma cloud central del ecosistema OpenAEC. Gestión de proyectos, gestión de usuarios, SSO y sincronización entre todas las herramientas.", link: "Ver proyecto →" },
-            superCloud: { title: "OpenAEC SuperCloud", desc: "Entorno común de datos (CDE) para la construcción: ERPNext, XYZ y Docs en un único espacio de trabajo europeo, con BIM, presupuestos, planos, IA, chat y correo. Una sola cuenta, código abierto, en la nube o en sus propios servidores.", more: "+ más apps", link: "Ver proyecto →" },
+            superCloud: { title: "OpenAEC SuperCloud", desc: "Entorno común de datos (CDE) para la construcción: ERPNext, XYZ y Docs en un único espacio de trabajo europeo, con BIM, presupuestos, planos, IA, chat y correo. Una sola cuenta, código abierto, en la nube o en sus propios servidores.", link: "Ver proyecto →" },
             browser: { title: "OpenAEC Browser", desc: "Navegador basado en Chromium para Windows, Linux y el OpenAEC SuperCloud, con una página de inicio tranquila y bloqueo de anuncios." },
             bimPlatform: { title: "Open BIM Platform", desc: "Gestión de modelos en el SuperCloud: ver, combinar y comentar modelos 3D, con incidencias BCF, detección de colisiones y versiones." },
             openDocs: { title: "OpenAEC Docs", desc: "Gestión documental para proyectos de construcción en SuperCloud, basada en OpenAEC Storage: carpetas de proyecto fijas, versiones y bloqueo, compartir con colaboradores y almacenamiento en la UE con su propia clave." },
@@ -3635,7 +3835,7 @@
               link: "Projekt ansehen →"
             },
             origin: { title: "OpenAEC Origin", desc: "Komplettes ERP für jedes Bauunternehmen: Projekte, Stunden, Lager, Geräte, Käufer, Service und Finanzen, auf Basis von ERPNext.", link: "Projekt ansehen →" },
-            marketplace: { title: "Alle Erweiterungen", desc: "Der Marketplace: Erweiterungen für Open CAD Studio, Open BIM Platform, Open PDF Studio und andere Tools. Tool wählen.", link: "Zum Marketplace →" },
+            marketplace: { link: "Zum Marketplace →" },
             openBimModeller: {
               title: "Open BIM Modeller",
               desc: "BIM-Modeller in Rust, Teil der Open BIM Suite: Wände, Decken, Stützen, Träger und Vorhangfassaden, mit Ebenen, Ansichten und Plänen."
@@ -3687,7 +3887,6 @@
             superCloud: {
               title: "OpenAEC SuperCloud",
               desc: "Gemeinsame Datenumgebung (CDE) für den Bau: ERPNext, XYZ und Docs in einem europäischen Arbeitsplatz, mit BIM, Kalkulationen, Zeichnungen, KI, Chat und E-Mail. Ein Konto, Open Source, in der Cloud oder auf Ihren eigenen Servern.",
-              more: "+ weitere Apps",
               link: "Projekt ansehen →"
             },
             browser: {
