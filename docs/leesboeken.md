@@ -54,6 +54,16 @@ De omslagen van de reeks van Wattjes komen uit `scripts/build-wattjes-omslagen.p
 
 De werkmap bevat per deel `w<n>/p/<blad>.png` (losse bladen), `w<n>/o/<blad>.json` (herkende regels met plaats) en `svg<n>/<scan>.svg` (de vectorscans uit de release `boeken-2026-12`).
 
+## 3D-modellen bij Wattjes VII
+
+Tekeningen van gewelven en koepels hebben een knop **3D**. `shared/gewelf-vormen.js` beschrijft elk gewelf met een paar bouwstenen (tongewelf, kap, schild, rib, koepel, zwik) in meters; `shared/gewelf-3d.js` tekent het met WebGL2, zonder bibliotheek. In het venster kun je draaien, doorsnijden, van onderen kijken, een gravurestijl kiezen en het model als GLB downloaden.
+
+De verhoudingen komen uit de tekening. Waar het boek geen maten geeft, zijn overspanning, dikte en baksteenmaat aangenomen; de modellen laten de vorm zien en zijn geen maatvaste opmeting. Een nieuw model is één regel in `F` onder de naam van de tekening. Draai daarna `node scripts/build-boek3d.cjs`.
+
+## EPUB
+
+`shared/boeken-epub.js` maakt een deel van Wattjes in de browser tot EPUB 3: doorlopende tekst per hoofdstuk, de tekeningen uit de scan, links naar figuren en de bladzijnummers van de druk. De knop staat op de boekpagina en in de lezer onder Opmaak. Er staan geen EPUB-bestanden in de repository.
+
 ## Bouwen en testen
 
 De website werkt met de meegeleverde data. Voor opnieuw exporteren heb je Python 3.10 of hoger, Pillow en een opgebouwde lokale Open Books-collectie nodig met `collectie/`, `wattjes/deel-01/` en `wattjes/reeks/`. Draai in de website-repository

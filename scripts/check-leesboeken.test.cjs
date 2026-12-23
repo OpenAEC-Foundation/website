@@ -167,3 +167,43 @@ test('Het voorwoord, titelbladen en de historische spelling blijven behouden',()
   assert.match(text('bosboom','004R'),/Gesongen ter eeren van haren MEESTER/);
   assert.match(text('vandepitte-3','002L'),/STORY-SCIENTIA/);
 });
+
+test('Elk deel van Wattjes geeft een EPUB met kloppende links en unieke ankers',()=>{
+  const {compose}=require('../shared/boeken-epub.js');
+  for(let volume=1;volume<=10;volume++){
+    const id='wattjes-'+volume, meta=catalog.books.find(b=>b.id===id).nl;
+    const {files,figures}=compose(edition(id),require('../data/leesboeken/opmaak/'+id+'.json'),meta,'2026-01-01T00:00:00Z');
+    assert.equal(files[0][0],'mimetype',id);
+    assert.ok(figures.length>10,id+': tekeningen');
+    const ids=new Map(files.map(([name,text])=>[name.replace('OEBPS/',''),[...text.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])]));
+    for(const [name,list] of ids)assert.equal(new Set(list).size,list.length,id+' '+name+': dubbel anker');
+    for(const [name,text] of files)for(const [,link] of text.matchAll(/href="([^":]+\.xhtml(?:#[^"]+)?)"/g)){
+      const [file,anchor]=link.split('#');
+      assert.ok(ids.has(file)&&(!anchor||ids.get(file).includes(anchor)),id+' '+name+' -> '+link);
+    }
+  }
+});
+
+test('De 3D-modellen van Wattjes VII zijn gesloten vormen bij bestaande tekeningen',()=>{
+  const vormen=require('../shared/gewelf-vormen.js'), list=require('../data/leesboeken/3d/wattjes-7.json');
+  const {figures}=require('../data/leesboeken/opmaak/wattjes-7.json');
+  assert.deepEqual(Object.keys(list).map(f=>f.replace('.svg','')).sort(),[...vormen.lijst].sort(),'draai scripts/build-boek3d.cjs');
+  for(const [file,name] of Object.entries(list)){
+    const id=file.replace('.svg',''), m=vormen.bouw(id);
+    assert.ok(figures[file],file);
+    assert.equal(name,vormen.naam(id),file);
+    assert.ok(m.pos.length>300&&m.pos.length===m.nor.length&&m.pos.length/3===m.mat.length&&m.tex.length===m.mat.length*2,file);
+    // Een gesloten vorm met alle vlakken naar buiten: de oppervlaktevectoren heffen elkaar op en de inhoud is positief.
+    let inhoud=0, som=[0,0,0], opp=0;
+    for(let i=0;i<m.pos.length;i+=9){
+      const [a,b,c]=[0,3,6].map(k=>[m.pos[i+k],m.pos[i+k+1],m.pos[i+k+2]]);
+      const u=b.map((v,k)=>v-a[k]), w=c.map((v,k)=>v-a[k]);
+      const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+      assert.ok(n.every(Number.isFinite),file);
+      som=som.map((v,k)=>v+n[k]);opp+=Math.hypot(...n);
+      inhoud+=(a[0]*n[0]+a[1]*n[1]+a[2]*n[2])/6;
+    }
+    assert.ok(Math.hypot(...som)<opp*2e-3,file+': niet gesloten');
+    assert.ok(inhoud>0,file+': binnenstebuiten');
+  }
+});
