@@ -111,3 +111,13 @@ test('De leesstand heeft een eigen stijlblad voor scherm, scan, mobiel en druk',
   }
   assert.equal(css.split('{').length,css.split('}').length);
 });
+
+test('Het voorwoord, titelbladen en de historische spelling blijven behouden',()=>{
+  const text=(id,key)=>edition(id).pages.find(p=>p.id===key).text;
+  assert.match(text('wattjes-2','005L'),/Bij de nieuwe uitgave is Constructie van Gebouwen gesplitst in tien deelen/);
+  assert.match(text('wattjes-1','051R'),/§ 10\. Toepassing en bewerking van natuursteen\./);
+  assert.match(text('vb-1974','001R'),/NEN 3880/);
+  assert.match(text('gugel-tekst','005R'),/E\. GUGEL/);
+  assert.match(text('bosboom','004R'),/Gesongen ter eeren van haren MEESTER/);
+  assert.match(text('vandepitte-3','002L'),/STORY-SCIENTIA/);
+});

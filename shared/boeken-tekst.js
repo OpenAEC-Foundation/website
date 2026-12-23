@@ -18,6 +18,9 @@ window.leesBoek = async function (app) {
   const meta = book[en?'en':'nl'];
   const {pages,toc} = edition;
   const library = app.dataset.books;
+  const releases = 'https://github.com/OpenAEC-Foundation/open-books/releases/';
+  const tag = 'boeken-2026-12';
+  const download = file => releases+'download/'+tag+'/'+file;
   const local = ['localhost','127.0.0.1'].includes(location.hostname);
   const localServer = 'http://127.0.0.1:8765';
   const cadUrl = path => localServer+'/ifc-cad/blad.html?blad='+path+'&boek='+edition.volume;
@@ -103,6 +106,7 @@ window.leesBoek = async function (app) {
           <label>${t('Afdrukbereik','Print range')}<select id="lr-range"><option value="page">${t('Dit blad','This page')}</option><option value="chapter">${t('Dit hoofdstuk','This chapter')}</option><option value="all">${t('Hele boek','Whole book')}</option></select></label>
           ${btn('print','print',t('Afdrukken','Print'))}
           <button id="lr-export">↓ Markdown</button>
+          <div id="lr-downloads"></div>
         </div>
       </aside>
       <main id="lr-viewport" tabindex="0" aria-label="${t('Boektekst','Book text')}">
@@ -136,6 +140,21 @@ window.leesBoek = async function (app) {
       <a id="lr-local" hidden>${t('Open in de lokale Codex-redactie ↗','Open in the local Codex editor ↗')}</a>
     </form></dialog>
     <dialog id="lr-zoom"><form method="dialog"><button aria-label="${t('Sluiten','Close')}">${icon('close')}</button><a id="lr-detail" target="_blank" rel="noopener" hidden>IFCCAD ↗</a><a id="lr-file" target="_blank" rel="noopener">${t('Volledige afbeelding','Full image')} ↗</a></form><img alt=""></dialog>`;
+  function extraFile(file,label){
+    const a=node('a','',label);
+    a.href=download(file);
+    $('downloads').append(a);
+  }
+  extraFile(edition.cad+'.zip','↓ IFCCAD + SVG (ZIP)');
+  if(edition.volume<=10){
+    extraFile('Wattjes-'+String(edition.volume).padStart(2,'0')+'.pdf','↓ '+t('Boek als PDF','Book as PDF'));
+  }
+  if(id==='wattjes-1')extraFile('wattjes-01-figuren.zip','↓ '+t('Losse tekeningen (ZIP)','Individual drawings (ZIP)'));
+  if(id==='wattjes-10')extraFile('wattjes-10-platen.zip','↓ '+t('Uitvouwplaten (ZIP)','Foldouts (ZIP)'));
+  const all=node('a','',t('Alle downloads ↗','All downloads ↗'));
+  all.href=releases+'tag/'+tag;
+  all.target='_blank';all.rel='noopener';
+  $('downloads').append(all);
   $('back').href=library;
   $('book').href=library+id+'/';
   $('title').textContent=meta.title;
@@ -271,10 +290,11 @@ window.leesBoek = async function (app) {
     img.src=src;img.alt=caption;
     $('file').href=src;
     const vector=src.match(/\/figuren\/([0-9a-z-]+)\.svg$/);
-    $('detail').hidden=!local||!vector;
-    if(local&&vector){
+    $('detail').hidden=!vector;
+    if(vector){
       const folder=id==='wattjes-10'?'wattjes-10-platen':'wattjes-01-figuren';
-      $('detail').href=cadUrl(folder+'/'+vector[1]);
+      $('detail').href=local?cadUrl(folder+'/'+vector[1]):download(folder+'.zip');
+      $('detail').textContent=local?'IFCCAD ↗':'↓ IFCCAD (ZIP)';
     }
     $('zoom').showModal();
   }
@@ -414,7 +434,7 @@ window.leesBoek = async function (app) {
     }
     const foot=node('footer','lr-folio');
     const origin=node('a','',t('Scan ','Scan ')+p.scan+' ↗');origin.href=link(p,true);
-    const status=edits[p.id]?t('Eigen versie','Your copy'):p.reviewed?t('Redactietekst','Edited text'):txt?t('Automatische tekstherkenning','Automatic transcription'):t('Afbeelding','Image');
+    const status=edits[p.id]?t('Eigen versie','Your copy'):p.reviewed?t('Redactietekst','Edited text'):p.revised?t('Deels gecorrigeerde OCR','Partly corrected OCR'):txt?t('Automatische tekstherkenning','Automatic transcription'):t('Afbeelding','Image');
     foot.append(node('small','',status),node('b','',folio(p)),origin);
     article.append(foot);
     return article;
