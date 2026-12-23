@@ -687,7 +687,7 @@ async function hatchPage(list, key) {
           el('dt', {}, 'Hoek'), el('dd', {}, `${number(hatch.angle)}°`),
           el('dt', {}, 'Schaal'), el('dd', {}, number(hatch.scale[0])),
           ...(hatch.families ? [el('dt', {}, 'Lijnen'), el('dd', {}, hatch.families.map((f) => `${number(f.angle)}°, om de ${number(f.spacing, 3)} mm`).join('; '))] : []),
-          ...(hatch.fit ? [el('dt', {}, 'In een laag'), el('dd', {}, 'van vlak tot vlak')] : []))),
+          ...(hatch.fit === 'thickness' ? [el('dt', {}, 'In een laag'), el('dd', {}, 'van vlak tot vlak')] : []))),
         el('section', {}, el('h2', {}, 'Namen'), el('dl', {}, ...Object.entries(hatch.names).flatMap(([language, name]) => [el('dt', {}, language.toUpperCase()), el('dd', {}, name)]))),
         el('section', {}, el('h2', {}, 'Downloaden'), el('p', {}, el('a', { href: API + file.url, download: 'hatches.ifcx' }, 'Alle arceringen als IFCX')),
           el('p', { class: 'small' }, el('a', { href: 'standards/' }, 'Bekijk de hele tekenstandaard'))))),

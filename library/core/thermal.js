@@ -44,7 +44,7 @@ export function studsOf(layers, parts, properties) {
   for (const layer of layers) {
     if (!layer.part || layer.part.component.group !== 'insulation') continue;
     const timber = parts.find((p) => p.component.type.includes('/houten-deel/') && p.component.group === 'timber' && Math.max(p.values.b, p.values.h) === layer.thickness);
-    if (timber) found.set(layer, { width: Math.min(timber.values.b, timber.values.h), conductivity: properties.get(timber.profiles[0].material).conductivity });
+    if (timber) found.set(layer, { width: Math.min(timber.values.b, timber.values.h), material: timber.profiles[0].material, conductivity: properties.get(timber.profiles[0].material).conductivity });
   }
   return found;
 }

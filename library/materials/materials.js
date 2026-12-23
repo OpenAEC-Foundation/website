@@ -33,7 +33,7 @@ function svg(name, attributes = {}, ...children) {
   return element;
 }
 const css = (colour) => `rgb(${colour.map((c) => Math.round(c * 255)).join(',')})`;
-const signOf = (material) => /^NEN47_(\d+)_/.exec(material.pattern ?? '')?.[1];
+const signOf = (material) => /^NEN47_(\d+a?)_/.exec(material.pattern ?? '')?.[1];
 /** The name by NAA.K.T.: name and characteristic; the application is not recorded with the materials. */
 const naakt = (material) => [material.base, material.type].filter(Boolean).join('_');
 

@@ -3,6 +3,7 @@
 // dependency-free apart from its neighbours, so the checks and the page share it.
 import { framesIn } from './thermal.js';
 import { resolve } from './engine.js';
+import { evaluate } from './formula.js';
 import { flatten } from './geometry.js';
 import { inside, solve } from './heat.js';
 import { isEdge } from './sheet.js';
@@ -11,7 +12,13 @@ const FULL = 'openaec::detail';
 export const familyPath = (typePath) => typePath.split('/types/')[0];
 const textOf = (list, language) => list?.find((n) => n.language === language)?.text;
 
+/** The detail in a document, with the values its parameters have by default; `source` keeps all of its parts. */
 export function readDetail(document) {
+  const source = sourceOf(document);
+  return { ...vary(source), source };
+}
+
+function sourceOf(document) {
   const root = document.data.find((n) => n.attributes?.[FULL]);
   if (!root) throw new Error('This document holds no detail');
   const a = root.attributes;
@@ -34,6 +41,82 @@ export function readDetail(document) {
   };
 }
 
+/** The values of a detail as it stands in the library. */
+export const defaultsOf = (detail) => Object.fromEntries((detail.parameters ?? []).map((p) => [p.name, p.default]));
+
+/**
+ * The detail with other values for its parameters: parts that a value switches
+ * off are left out, and every size with a formula is worked out anew.
+ */
+export function vary({ source, ...given }, values = {}) {
+  const detail = source ?? given;
+  if (!detail.parameters?.length) return { ...detail, source: detail };
+  const scope = { ...defaultsOf(detail), ...values };
+  for (const { name, choices } of detail.parameters) if (!choices.some((c) => c.value === scope[name])) throw new Error(`${detail.path}: ${name} cannot be ${scope[name]}`);
+  const work = (text) => evaluate(text, (name) => scope[name]);
+  const here = (item) => !item.when || work(item.when) === true;
+  const set = (item) => {
+    if (!item.formulas?.length && !item.typeBy) return item;
+    const copy = structuredClone(item);
+    for (const { at, expression } of item.formulas ?? []) {
+      const keys = at.split('.');
+      const last = keys.pop();
+      const target = keys.reduce((o, k) => o?.[k], copy);
+      if (!target || !(last in target)) throw new Error(`${item.path}: no ${at}`);
+      target[last] = work(expression);
+    }
+    if (item.typeBy) copy.type = item.typeBy.replace(/\{([^}]+)\}/g, (_, text) => work(text));
+    return copy;
+  };
+  const components = detail.components.filter(here).map(set);
+  const there = new Set(components.map((c) => c.id));
+  const own = set(detail);
+  return {
+    ...own, source: detail, components, behind: detail.behind.filter(here).map(set),
+    ...(own.levels ? { levels: own.levels.filter((l) => there.has(l.component)) } : {}),
+    ...(own.sizes ? { sizes: own.sizes.filter(here) } : {}),
+  };
+}
+
+/** Parts drawn on top of a build-up that take no room in it, and that the heat calculation leaves out. */
+const EXTRA = new Set(['foil', 'seal', 'rebar', 'pile', 'core']);
+const inBuildUp = (part) => !EXTRA.has(part.component.group);
+
+/** Concrete cast in place that touches is one piece: per piece the parts and the outline around them. */
+export function castPieces(parts) {
+  const cast = parts.filter((p) => p.component.group === 'structure' && p.profiles.every((q) => q.material === 'beton-tpg' && q.loops.length === 1 && q.loops[0].every(([x, y], i, l) => { const [u, v] = l[(i + 1) % l.length]; return x === u || y === v; })));
+  const boxes = cast.flatMap((part) => part.profiles.map((q) => { const [xs, ys] = [0, 1].map((k) => q.loops[0].map((p) => p[k])); return { part, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; }));
+  const pieces = [];
+  for (const b of boxes) {
+    const touches = pieces.filter((piece) => piece.some(({ box }) => { const [w, h] = [0, 1].map((k) => Math.min(box[k + 2], b.box[k + 2]) - Math.max(box[k], b.box[k])); return w >= 0 && h >= 0 && w + h > 0; }));
+    for (const t of touches) pieces.splice(pieces.indexOf(t), 1);
+    pieces.push([...touches.flat(), b]);
+  }
+  return pieces.filter((p) => p.length > 1).map((piece) => {
+    const lines = (k) => [...new Set(piece.flatMap(({ box }) => [box[k], box[k + 2]]))].sort((a, b) => a - b);
+    const [xs, ys] = [lines(0), lines(1)];
+    const full = (i, j) => i >= 0 && j >= 0 && i + 1 < xs.length && j + 1 < ys.length && piece.some(({ box }) => box[0] <= xs[i] && box[2] >= xs[i + 1] && box[1] <= ys[j] && box[3] >= ys[j + 1]);
+    // Every side of a filled cell without a neighbour is a piece of the outline, with the concrete on its left.
+    const next = new Map();
+    const add = (a, b) => next.set(a.join(), [a, b]);
+    for (let i = 0; i + 1 < xs.length; i += 1) for (let j = 0; j + 1 < ys.length; j += 1) {
+      if (!full(i, j)) continue;
+      const [a, b, c, d] = [[xs[i], ys[j]], [xs[i + 1], ys[j]], [xs[i + 1], ys[j + 1]], [xs[i], ys[j + 1]]];
+      if (!full(i, j - 1)) add(a, b);
+      if (!full(i + 1, j)) add(b, c);
+      if (!full(i, j + 1)) add(c, d);
+      if (!full(i - 1, j)) add(d, a);
+    }
+    const loops = [];
+    while (next.size) {
+      const loop = [];
+      for (let edge = next.values().next().value; edge; edge = next.get(edge[1].join())) { next.delete(edge[0].join()); loop.push(edge[0]); }
+      loops.push(loop.filter(([x, y], i, l) => { const [[a, b], [c, d]] = [l.at(i - 1), l[(i + 1) % l.length]]; return !((a === x && x === c) || (b === y && y === d)); }));
+    }
+    return { parts: piece.map((p) => p.part), loops };
+  });
+}
+
 /** A loop turned and moved to its place; whole quarter turns stay exact. */
 function placed(loop, { position, rotation, mirror }) {
   const t = (rotation * Math.PI) / 180;
@@ -53,7 +136,7 @@ export function compose(detail, families) {
     if (!result.profiles.length) throw new Error(`${component.path}: ${component.type} has no section`);
     return {
       component, family, type: result.type, values: result.values,
-      profiles: result.profiles.map((p) => ({ id: `${component.id}-${p.id}`, material: p.material ?? result.values.material, grain: p.grain, open: p.open, loops: p.loops.map((loop) => placed(loop, component)) })),
+      profiles: result.profiles.map((p) => ({ id: `${component.id}-${p.id}`, material: p.material ?? result.values.material, grain: component.grain ?? p.grain, open: p.open, loops: p.loops.map((loop) => placed(loop, component)) })),
     };
   });
 }
@@ -124,7 +207,7 @@ function heatModel(detail, parts, properties) {
     }
     return p;
   };
-  const regions = parts.filter((p) => !skip.has(p.component.group)).flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => {
+  const regions = parts.filter((p) => inBuildUp(p) && !skip.has(p.component.group)).flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => {
     const conductivity = properties.get(q.material)?.conductivity;
     if (!conductivity) throw new Error(`No conductivity for ${q.material}`);
     return { component: p.component.id, name: p.type.name, material: q.material, conductivity, loops: q.loops.map((loop) => flatten(loop, 24).map(run)) };
@@ -140,7 +223,7 @@ function heatModel(detail, parts, properties) {
 export function layersAlong(parts, [ax, ay], [bx, by]) {
   const length = Math.hypot(bx - ax, by - ay);
   const at = (t) => [ax + ((bx - ax) * t) / length, ay + ((by - ay) * t) / length];
-  const regions = parts.flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => ({ part: p, material: q.material, grain: q.grain, loops: q.loops.map((l) => flatten(l, 24)) })));
+  const regions = parts.filter(inBuildUp).flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => ({ part: p, material: q.material, grain: q.grain, loops: q.loops.map((l) => flatten(l, 24)) })));
   const stops = [0, length];
   for (const { loops } of regions) {
     for (const loop of loops) {
@@ -171,6 +254,27 @@ export function layersAlong(parts, [ax, ay], [bx, by]) {
   while (layers.length && !layers[0].part) layers.shift();
   while (layers.length && !layers.at(-1).part) layers.pop();
   return layers;
+}
+
+/** Foils that a line from inside to outside goes through, with their distance from its start. */
+export function foilsAlong(parts, from, to) {
+  return parts.filter((p) => p.component.group === 'foil').flatMap((part) => { const [hit] = layersAlong([{ ...part, component: { ...part.component, group: 'finish' } }], from, to); return hit ? [{ part, material: hit.material, at: hit.at, thickness: hit.thickness }] : []; });
+}
+
+/**
+ * What a build-up weighs per square metre, layer by layer, in kilograms. The
+ * studs beside the insulation count along, at their distance; what lies behind
+ * or in front of the line, such as rails and fixings, does not.
+ */
+export function weightOf(layers, properties, studs = new Map(), spacing = 600) {
+  const density = (material) => { const v = properties.get(material)?.density; if (!v) throw new Error(`No density for ${material}`); return v; };
+  const rows = layers.map((l) => {
+    if (!l.material) return { ...l, mass: 0 };
+    const stud = studs.get(l);
+    const share = stud ? stud.width / spacing : 0;
+    return { ...l, mass: (l.thickness / 1000) * ((1 - share) * density(l.material) + (stud ? share * density(stud.material) : 0)) };
+  });
+  return { rows, mass: rows.reduce((sum, r) => sum + r.mass, 0) };
 }
 
 export function buildUp(detail, parts, id) {
@@ -270,8 +374,12 @@ export function checkDetail(detail, families, properties) {
   for (const language of ['nl', 'en']) if (!textOf(detail.names, language)) say(`name in ${language} is missing`);
   if (!detail.provenance?.source || !detail.provenance?.rights) say('source or rights are missing');
   if (!detail.number) say('has no sheet number');
+  for (const p of detail.parameters ?? []) {
+    if (!/^[a-z]\w*$/.test(p.name) || !textOf(p.names, 'nl') || !textOf(p.names, 'en')) say(`${p.name}: name is missing`);
+    if (!p.choices.some((c) => c.value === p.default)) say(`${p.name}: ${p.default} is not one of its choices`);
+  }
   for (const edge of detail.breaks ?? []) if (!isEdge(edge)) say(`${edge} is not an edge`);
-  for (const c of detail.components) {
+  for (const c of (detail.source ?? detail).components) {
     const family = families.get(familyPath(c.type ?? ''));
     if (!family?.types.some((t) => t.path === c.type)) say(`${c.id}: ${c.type} is not a type in the library`);
     if (!c.group) say(`${c.id}: has no group`);
@@ -284,6 +392,14 @@ export function checkDetail(detail, families, properties) {
     for (const l of detail.levels ?? []) if (!detail.components.some((c) => c.id === l.component) || !['top', 'bottom'].includes(l.edge)) say(`level at ${l.component}: no such component or edge`);
     if (detail.levels && detail.levels.filter((l) => l.datum).length !== 1) say('needs one datum among its levels');
     for (const b of detail.buildUps ?? []) if (!buildUp(detail, parts, b.id).length) say(`${b.id}: goes through nothing`);
+    // Every choice has to give a detail that can be drawn.
+    for (const p of detail.parameters ?? []) for (const { value } of p.choices) {
+      const other = vary(detail, { [p.name]: value });
+      const made = compose(other, families);
+      behindOf(other, families, made);
+      for (const b of other.buildUps ?? []) if (!buildUp(other, made, b.id).length) say(`${p.name} = ${value}: ${b.id} goes through nothing`);
+      if (other.levels && other.levels.filter((l) => l.datum).length !== 1) say(`${p.name} = ${value}: needs one datum`);
+    }
   } catch (error) { say(error.message); }
   return problems;
 }
@@ -292,7 +408,7 @@ export function checkDetail(detail, families, properties) {
 export const noteText = (name, count) => `${count > 1 ? `${count}× ` : ''}${name}`;
 
 /** How far the layers step back in the opened model, so that each one shows. */
-const STEP = { structure: 0, ground: 0, frame: 0, glass: 0, membrane: 90, timber: 90, insulation: 180, board: 300, finish: 420, cladding: 420 };
+const STEP = { structure: 0, core: 0, pile: 0, rebar: 0, foil: 200, seal: 200, ground: 0, frame: 0, glass: 0, membrane: 90, timber: 90, insulation: 180, board: 300, finish: 420, cladding: 420 };
 export const DEPTH = 1000;
 const areaOf = (loop) => loop.reduce((sum, [x1, y1], i) => { const [x2, y2] = loop[(i + 1) % loop.length]; return sum + (x1 * y2 - x2 * y1) / 2; }, 0);
 
@@ -306,7 +422,7 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
   return parts.flatMap((part) => part.profiles.filter((p) => !p.open).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';
-    const [from, to] = anchor ? [DEPTH - 330, DEPTH - 240] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
+    const [from, to] = part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : group === 'pile' ? [-2, DEPTH + 2] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
     const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
     const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
     const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);

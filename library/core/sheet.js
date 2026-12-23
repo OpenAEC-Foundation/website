@@ -225,9 +225,10 @@ export function levelsOf(detail, parts, language = 'nl') {
   const height = ({ level, box }) => box[level.edge === 'top' ? 3 : 1];
   const datum = boxes.find((b) => b.level.datum);
   return boxes.map((b) => {
-    const value = Math.round(height(b) - height(datum)) / 1000;
+    // `datumAt` is the height of the datum itself, for a floor that is not at zero.
+    const value = Math.round(height(b) - height(datum) + (detail.datumAt ?? 0)) / 1000;
     const name = say(b.level.names, language);
-    const text = b === datum ? `${name} = 0` : `${value ? (value < 0 ? '\u2212' : '+') : '\u00b1'}${Math.abs(value).toFixed(3).replace('.', DECIMAL[language])}  ${name}`;
+    const text = b === datum && !detail.datumAt ? `${name} = 0` : `${value ? (value < 0 ? '\u2212' : '+') : '\u00b1'}${Math.abs(value).toFixed(3).replace('.', DECIMAL[language])}  ${name}`;
     const { box } = b;
     return { component: b.level.component, datum: b === datum, y: height(b), value, text, side: b.level.side ?? (box[0] - detail.frame[0] > detail.frame[2] - box[2] ? 'right' : 'left') };
   });
@@ -312,6 +313,16 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl') {
         texts.push({ kind: 'dimension', text, at: upright ? [at - off, middle] : [middle, at + off], height, align: 'middle', ...(upright ? { turned: true } : {}), buildUp });
       });
     });
+  }
+  // Sizes of the structure stand in the drawing itself, and only with the parts they belong to.
+  for (const { along, at, stops, group } of detail.sizes ?? []) {
+    if (!parts.some((p) => p.component.group === group && shown(p))) continue;
+    const upright = along === 'y';
+    const place = (u, v) => (upright ? [v, u] : [u, v]);
+    const t = CHAIN.tick * s;
+    lines.push({ kind: 'dimension', points: [place(stops[0] - t, at), place(stops.at(-1) + t, at)] });
+    for (const u of stops) lines.push({ kind: 'dimension', points: [place(u, at - t), place(u, at + t)] }, { kind: 'dimension', heavy: true, points: [[place(u, at)[0] - 0.8 * t, place(u, at)[1] - 0.8 * t], [place(u, at)[0] + 0.8 * t, place(u, at)[1] + 0.8 * t]] });
+    stops.slice(1).forEach((b, j) => texts.push({ kind: 'dimension', text: String(Math.round(b - stops[j])), at: upright ? [at - 1.1 * s, (stops[j] + b) / 2] : [(stops[j] + b) / 2, at + 1.1 * s], height, align: 'middle', ...(upright ? { turned: true } : {}) }));
   }
   const seen = new Set(parts.filter(shown).map((p) => p.component.id));
   const marks = [];
@@ -414,7 +425,7 @@ export function textWords(language, nameOf = (part) => part.type.name, extraOf =
   return {
     air, total,
     name: (part, count) => noteText(bareName(nameOf(part)), count), extra: (part) => extraOf(part).join(', '),
-    note: (part, count) => (part.behind ? [`${nameOf(part)}, ${seen}`] : [noteText(nameOf(part), count), ...extraOf(part)]),
+    note: (part, count) => (part.component.mark ? [say(part.component.mark, language)] : part.behind ? [`${nameOf(part)}, ${seen}`] : [noteText(nameOf(part), count), ...extraOf(part)]),
   };
 }
 /** The name of a type without its thickness, which stands in a column of its own. */
@@ -513,7 +524,7 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
   const byType = new Map();
   for (const part of seen) {
     if (!shown(part) || (!part.behind && listed.has(part.component.type))) continue;
-    const key = `${part.component.type}${part.behind ? '#behind' : ''}`;
+    const key = `${part.component.type}${part.behind ? '#behind' : ''}${part.component.mark ? say(part.component.mark, 'nl') : ''}`;
     byType.set(key, [...(byType.get(key) ?? []), part]);
   }
   const wanted = [];
@@ -584,7 +595,7 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
     notes.push({ ...n, ...best });
   }
   // With all notes in place, each one gets a second chance at a better spot.
-  for (let turn = 0; turn < 2; turn += 1) for (let i = 0; i < notes.length; i += 1) {
+  for (let turn = 0; turn < 5; turn += 1) for (let i = 0; i < notes.length; i += 1) {
     const n = notes[i];
     const others = notes.filter((_, j) => j !== i);
     const lines = [...drawn, ...others.flatMap((o) => [[o.leader[0], o.leader[1]], [o.leader[1], o.leader[2]]])];
@@ -593,6 +604,25 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
     if (!crossed && n.cost < 45) continue;
     const { side, box, at, leader, component } = n;
     notes[i] = { ...n, ...place(n, others, { cost: Math.max(n.cost, 45 * crossed), side, box, at, leader, component }) };
+  }
+  // Two leaders that still cross: take both notes away and set them down again, the other one first.
+  const legs = (n) => [[n.leader[0], n.leader[1]], [n.leader[1], n.leader[2]]];
+  const crosses = (n, all) => all.filter((o) => o !== n && legs(n).some((l) => legs(o).some((m) => crossing(l, m)))).length;
+  for (let i = 0; i < notes.length; i += 1) for (let j = i + 1; j < notes.length; j += 1) {
+    if (!crosses(notes[i], [notes[j]])) continue;
+    const rest = notes.filter((_, k) => k !== i && k !== j);
+    const before = crosses(notes[i], notes) + crosses(notes[j], notes);
+    for (const [a, b] of [[i, j], [j, i]]) {
+      const first = place(notes[a], rest);
+      const one = first && { ...notes[a], ...first };
+      const second = one && place(notes[b], [...rest, one]);
+      if (!second) continue;
+      const other = { ...notes[b], ...second };
+      const all = [...rest, one, other];
+      if (crosses(one, all) + crosses(other, all) >= before) continue;
+      [notes[a], notes[b]] = [one, other];
+      break;
+    }
   }
   return { lists, notes: notes.map(({ component, components, type, behind: far, lines, side, at, leader, high, box }) => ({ component, components, type, behind: far, lines, side, at, leader, box, height: TEXT.note * s, line: LINE * s, high })) };
 }

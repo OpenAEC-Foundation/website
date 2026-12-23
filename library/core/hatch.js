@@ -63,20 +63,21 @@ export function linesOver(families, { x0, y0, x1, y1 }, scale = 1) {
 
 /**
  * The line families of a hatch for one hatched area, in drawing units. A hatch
- * that fits the thickness, as insulation does, is drawn from face to face: its
- * crossing lines start in a corner and meet both faces, so whole crosses fill
- * the layer whatever its thickness. Any other hatch keeps its distance on
- * paper; `scale` is drawing units per millimetre on paper.
+ * that fits the thickness, as insulation does, is one zigzag from face to face:
+ * each line starts where the one before it ends, whatever the thickness. The
+ * lines of a board run `across` it, those of wood cut lengthwise `along` it. Any
+ * other hatch keeps its direction; `scale` is drawing units per millimetre on paper.
  */
 export function familiesFor(hatch, { x0, y0, x1, y1 }, scale = 1) {
-  if (hatch.fit !== 'thickness') return hatch.families.map((f) => ({ ...f, base: f.base.map((v) => v * scale), spacing: f.spacing * scale }));
   const flat = y1 - y0 <= x1 - x0;
+  // Lines along or across a layer lie evenly about its middle.
+  if (hatch.fit === 'along' || hatch.fit === 'across') return hatch.families.map((f) => ({ ...f, angle: (hatch.fit === 'along') === flat ? 0 : 90, base: [(x0 + x1) / 2, (y0 + y1) / 2], spacing: f.spacing * scale }));
+  if (hatch.fit !== 'thickness') return hatch.families.map((f) => ({ ...f, base: f.base.map((v) => v * scale), spacing: f.spacing * scale }));
   const thickness = flat ? y1 - y0 : x1 - x0;
   // The angle of the lines with the faces: the sharp one of the hatch's own lines.
   const lean = Math.min(...hatch.families.map((f) => (f.angle > 90 ? 180 - f.angle : f.angle)));
-  // A line that starts on one face ends on the other where the next X begins, so the X's join up.
-  // Half that distance gives two rows of crosses in the thickness.
-  const spacing = (thickness * Math.cos((lean * Math.PI) / 180)) / 2;
+  // A line and the one that leans the other way take up one tooth of the zigzag together.
+  const spacing = 2 * thickness * Math.cos((lean * Math.PI) / 180);
   const turn = flat ? 0 : 90;
   return [lean, 180 - lean].map((angle) => ({ angle: angle + turn, base: [x0, y0], spacing }));
 }
@@ -111,7 +112,7 @@ export function marksOver(hatch, { x0, y0, x1, y1 }, scale = 1) {
 
 /** The hatch that the pattern of a material names, with whatever marks it has. */
 export function hatchOf(material, hatches) {
-  const sign = /^NEN47_(\d+)_/.exec(material?.pattern ?? '')?.[1];
+  const sign = /^NEN47_(\d+a?)_/.exec(material?.pattern ?? '')?.[1];
   return (sign && (hatches?.get(`nen47-${sign}`) ?? hatches?.get(`openaec-${sign}`))) || null;
 }
 
@@ -122,9 +123,10 @@ export function hatchOf(material, hatches) {
  */
 export function sectionStyle(family, values, materials, hatches) {
   const material = materials?.get(values?.material ?? family.identity.material);
-  const sign = /^NEN47_(\d+)_/.exec(material?.pattern ?? '')?.[1];
+  const sign = /^NEN47_(\d+a?)_/.exec(material?.pattern ?? '')?.[1];
   if (family.identity.material === 'steel' || sign === '18') return { solid: [0, 0, 0] };
-  const hatch = sign && hatches?.get(`nen47-${sign}`);
+  // Wood cut lengthwise has a sign of its own.
+  const hatch = sign && hatches?.get(`nen47-${values?.grain === 'along' && ['12', '13'].includes(sign) ? 14 : sign}`);
   return hatch?.families ? { hatch: { key: hatch.key, families: hatch.families, ...(hatch.fit ? { fit: hatch.fit } : {}) } } : {};
 }
 

@@ -223,6 +223,8 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
 
   let groups = [];
   let radius = 1;
+  let centre = [0, 0, 0];
+  let drawn = null;
   let half = [1, 1];
   const turn = [...from];
   let zoom = 1;
@@ -262,7 +264,20 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     }
     gl.depthMask(true);
     if (planes.length) caps();
+    drawn?.();
   }
+
+  /** Where a point of the model lies on the canvas, in its pixels. */
+  const place = (point) => {
+    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
+    const [px, py, pz] = point.map((v, i) => v - centre[i]);
+    const [ca, sa, cb, sb] = [Math.cos(turn[0]), Math.sin(turn[0]), Math.cos(turn[1]), Math.sin(turn[1])];
+    const scale = (0.94 * zoom * Math.min(width, height)) / radius;
+    const [x, y] = [ca * px - sa * py, cb * pz - sb * (sa * px + ca * py)];
+    return [((x * scale) / width + shift[0] + 1) * width / 2, (1 - (y * scale) / height - shift[1]) * height / 2];
+  };
+  /** Calls `then` after every drawing, for texts that move along with the model. */
+  const follow = (then) => { drawn = then; };
 
   /** Cuts the model open: for x, y and z the part that stays, from 0 to 1; null shows the whole model. */
   const section = (next) => { box = next; cut(); draw(); };
@@ -274,6 +289,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       const values = all.map((p) => p[i]);
       return (values.reduce((m, v) => Math.min(m, v), Infinity) + values.reduce((m, v) => Math.max(m, v), -Infinity)) / 2;
     });
+    centre = middle;
     radius = all.reduce((m, p) => Math.max(m, Math.hypot(...p.map((v, i) => v - middle[i]))), 0);
     const [ca, sa, cb, sb] = [Math.cos(from[0]), Math.sin(from[0]), Math.cos(from[1]), Math.sin(from[1])];
     half = [0, 0];
@@ -375,7 +391,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     else reset();
   });
   new ResizeObserver(draw).observe(canvas);
-  return { show, zoomBy, reset, section, at };
+  return { show, zoomBy, reset, section, at, place, follow };
 }
 
 /** Pictures of models: one hidden viewer draws them all, since a page can hold only a few. */
