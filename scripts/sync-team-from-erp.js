@@ -45,6 +45,7 @@ const TITLES = {
   'IFCx Specialist': { key: 'erpIfcxSpecialist', fr: 'Spécialiste IFCx', tr: 'IFCx Uzmanı', es: 'Especialista en IFCx', de: 'IFCx-Spezialist' },
   'Junior Software Engineer': { key: 'erpJuniorSoftwareEngineer', fr: 'Ingénieur logiciel junior', tr: 'Junior Yazılım Mühendisi', es: 'Ingeniero de software júnior', de: 'Junior-Softwareingenieur' },
   'Junior SuperCloud Consultant': { key: 'erpJuniorSupercloudConsultant', fr: 'Consultant SuperCloud junior', tr: 'Junior SuperCloud Danışmanı', es: 'Consultor júnior de SuperCloud', de: 'Junior-Berater SuperCloud' },
+  'Medior Software Engineer': { key: 'erpMediorSoftwareEngineer', fr: 'Ingénieur logiciel confirmé', tr: 'Orta Düzey Yazılım Mühendisi', es: 'Ingeniero de software de nivel medio', de: 'Softwareingenieur (Medior)' },
   'Operations Manager': { key: 'erpOperationsManager', fr: 'Responsable des opérations', tr: 'Operasyon Müdürü', es: 'Director de operaciones', de: 'Operations Manager' },
   'Quality & Security Manager': { key: 'erpQualitySecurityManager', fr: 'Responsable qualité et sécurité', tr: 'Kalite ve Güvenlik Müdürü', es: 'Responsable de calidad y seguridad', de: 'Qualitäts- und Sicherheitsmanager' },
   'Sales Director': { key: 'erpSalesDirector', fr: 'Directeur commercial', tr: 'Satış Direktörü', es: 'Director de ventas', de: 'Vertriebsleiter' },
