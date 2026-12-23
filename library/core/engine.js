@@ -6,6 +6,7 @@ import { shelfAngle } from './facade.js';
 import { buildUp } from './layers.js';
 import { roadOf } from './paving.js';
 import { sheetWall } from './retaining.js';
+import { acrossRoof, tiledRoof } from './tiles.js';
 import {
   areaOf, cShape, circleHollow, groovedRailShape, iShape, lShape, outline, railShape, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
 } from './profiles.js';
@@ -106,6 +107,17 @@ export const NODE_TYPES = {
     run: ({ brickLength, brickHeight, brickWidth, headJoint, bedJoint, recess, brick, mortar, ...v }, id, type) => {
       if (!type.shape?.build) throw new Error(`Node "${id}": this type has no layers`);
       return buildUp(type.shape.build, { ...v, ...(brickLength ? { brick: { length: brickLength, height: brickHeight, width: brickWidth, head: headJoint, bed: bedJoint, recess, ...(brick ? { material: brick } : {}), ...(mortar ? { mortar } : {}) } } : {}) });
+    },
+  },
+  // A roof of the tile that a type holds, on its battens. The batten spacing and the cover stay within the play of the tile.
+  'tiledRoof@1': {
+    inputs: { ...numbers('lath', 'cover', 'rows', 'columns', 'pitch', 'slopes'), material: 'text' },
+    run: ({ slopes, ...v }, id, type) => {
+      const tile = type.shape?.tile;
+      if (!tile) throw new Error(`Node "${id}": this type has no tile`);
+      for (const [name, value, [low, high]] of [['batten spacing', v.lath, tile.lath], ['cover', v.cover, tile.covers]]) if (value < low - 1e-6 || value > high + 1e-6) throw new Error(`Node "${id}": the ${name} must be ${low} to ${high} mm for this tile`);
+      const { solids } = tiledRoof({ ...v, tile, both: slopes === 2, ridge: true });
+      return { solids, profiles: acrossRoof(tile, v.cover, v.columns).map(([material, loop]) => ({ layer: 'section', material: material ?? v.material, loops: [loop.map(([x, y]) => [x, y, 0])] })) };
     },
   },
   // The cross-section of a road that a type holds, drawn out along x.
