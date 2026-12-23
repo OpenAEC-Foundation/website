@@ -90,11 +90,13 @@ const DOWNLOADS = {
   'nazari': [['zip', 'nazari.zip', 7]],
 };
 const PDF_BOOK = 'Nazari Dordtse Gevel.pdf';
-const READER_VERSION = '20261223-13';
+const READER_VERSION = '20261223-14';
 
 // Taal van het boek zelf (standaard Nederlands).
 const BOOK_LANG = { entstehung: 'de' };
 
+// Boeken met nagebouwde tekst: daarvan maakt de browser een EPUB.
+const EPUB = /^(wattjes-\d+|zwiers|gugel-tekst|paneeldeuren)$/;
 // Extra verwijzingen die niet op de bibliotheekpagina staan: { '<id>': [{ nl: { href, label }, en: { href, label } }] }.
 const EXTRA_RELATED = {};
 
@@ -560,7 +562,7 @@ ${rows.map(r => `            <div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join(
             <a class="btn btn-primary" href="${readerUrl(t, b.id)}">${t.readThis}</a>
             <a class="btn btn-secondary" href="${readerUrl(t, b.id)}&amp;scan=1">${lang==='nl'?'Originele scans':'Original scans'}</a>
             <a class="btn btn-secondary" id="bk-resume" href="${readerUrl(t, b.id)}" data-tpl="${esc(t.resume)}" hidden></a>
-            ${b.id.startsWith('wattjes-') ? `<button type="button" class="btn btn-secondary" data-epub="${b.id}" data-version="${READER_VERSION}" data-busy="${lang==='nl'?'EPUB maken':'Making EPUB'}" data-fail="${lang==='nl'?'Niet gelukt, probeer opnieuw':'Failed, try again'}">${lang==='nl'?'Download als EPUB':'Download as EPUB'}</button>`+'\n            ' : ''}<a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>
+            ${EPUB.test(b.id) ? `<button type="button" class="btn btn-secondary" data-epub="${b.id}" data-version="${READER_VERSION}" data-busy="${lang==='nl'?'EPUB maken':'Making EPUB'}" data-fail="${lang==='nl'?'Niet gelukt, probeer opnieuw':'Failed, try again'}">${lang==='nl'?'Download als EPUB':'Download as EPUB'}</button>`+'\n            ' : ''}<a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>
           </div>
           <form class="bk-goto" action="${libraryUrl(t)}lezen/" method="get">
             <input type="hidden" name="boek" value="${b.id}"><input type="hidden" name="zijde" value="L">
@@ -581,7 +583,7 @@ ${others.map(o => `        <li><a href="${bookUrl(t, o.id)}">${esc(o[lang].title
 ` : ''}      <p class="bk-notice">${t.notice}</p>
     </div>
   </div></section>`;
-  const scripts = `${b.id.startsWith('wattjes-') ? `  <script src="/shared/boeken-epub.js?v=${READER_VERSION}" defer></script>\n` : ''}  <script>
+  const scripts = `${EPUB.test(b.id) ? `  <script src="/shared/boeken-epub.js?v=${READER_VERSION}" defer></script>\n` : ''}  <script>
   (function () {
     try {
       var pos = JSON.parse(localStorage.getItem('openaec-boeken-positie') || '{}') || {};

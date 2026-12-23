@@ -1,4 +1,4 @@
-// Maakt van een deel van Wattjes een EPUB 3, in de browser: doorlopende tekst met hoofdstukken,
+// Maakt van een nagebouwd boek een EPUB 3, in de browser: doorlopende tekst met hoofdstukken,
 // de tekeningen uit de scan, werkende figuurverwijzingen en de bladzijnummers van het gedrukte boek.
 (function (root) {
   'use strict';
@@ -158,6 +158,7 @@ p.noot{font-size:.85em;margin:.6em 0 .6em 1.2em;text-indent:0}
     const stamp = '?v=' + version, base = '/data/leesboeken/';
     const get = async (url, as = 'json') => { const r = await fetch(url); if (!r.ok) throw Error(url + ' ' + r.status); return r[as](); };
     const [catalog, edition, setting, cover] = await Promise.all([get('/data/boeken.json' + stamp), get(base + id + '.json' + stamp), get(base + 'opmaak/' + id + '.json' + stamp), get('/academy/bibliotheek/omslag/' + id + '.jpg' + stamp, 'arrayBuffer')]);
+    for (const p of edition.pages) if (setting.folio?.[p.id]) p.folio = setting.folio[p.id];
     const book = compose(edition, setting, catalog.books.find(b => b.id === id).nl, new Date().toISOString().replace(/\.\d+Z$/, 'Z'));
     const byPage = new Map();
     for (const f of book.figures) { const p = f.slice(0, 4); if (!byPage.has(p)) byPage.set(p, []); byPage.get(p).push(f); }

@@ -184,14 +184,18 @@ test('Elk deel van Wattjes geeft een EPUB met kloppende links en unieke ankers',
   }
 });
 
-test('De 3D-modellen van Wattjes VII zijn gesloten vormen bij bestaande tekeningen',()=>{
-  const vormen=require('../shared/gewelf-vormen.js'), list=require('../data/leesboeken/3d/wattjes-7.json');
-  const {figures}=require('../data/leesboeken/opmaak/wattjes-7.json');
-  assert.deepEqual(Object.keys(list).map(f=>f.replace('.svg','')).sort(),[...vormen.lijst].sort(),'draai scripts/build-boek3d.cjs');
-  for(const [file,name] of Object.entries(list)){
-    const id=file.replace('.svg',''), m=vormen.bouw(id);
-    assert.ok(figures[file],file);
-    assert.equal(name,vormen.naam(id),file);
+test('De 3D-modellen bij de boeken zijn gesloten vormen bij bestaande tekeningen',()=>{
+  const B=require('../shared/boek3d/kern.js'), map=path.join(__dirname,'../data/leesboeken/3d');
+  for(const f of fs.readdirSync(map).filter(f=>!f.includes('-stenen'))){
+  const boek=f.replace('.json',''), lijst=JSON.parse(fs.readFileSync(path.join(map,f),'utf8'));
+  const {figures}=require('../data/leesboeken/opmaak/'+f);
+  if(lijst.stenen)B.stenen(boek,require('../data/leesboeken/3d/'+boek+'-stenen.json'));
+  if(lijst.vormen)require('../shared/boek3d/'+boek+'.js');
+  assert.deepEqual(Object.keys(lijst.figuren).map(f=>f.replace(/\.\w+$/,'')).sort(),B.lijst(boek).sort(),boek+': draai scripts/build-boek3d.cjs');
+  for(const [naam,name] of Object.entries(lijst.figuren)){
+    const id=naam.replace(/\.\w+$/,''), m=B.bouw(boek,id), file=boek+' '+naam;
+    assert.ok(figures[naam],file);
+    assert.equal(name,B.naam(boek,id),file);
     assert.ok(m.pos.length>300&&m.pos.length===m.nor.length&&m.pos.length/3===m.mat.length&&m.tex.length===m.mat.length*2,file);
     // Een gesloten vorm met alle vlakken naar buiten: de oppervlaktevectoren heffen elkaar op en de inhoud is positief.
     let inhoud=0, som=[0,0,0], opp=0;
@@ -205,5 +209,6 @@ test('De 3D-modellen van Wattjes VII zijn gesloten vormen bij bestaande tekening
     }
     assert.ok(Math.hypot(...som)<opp*2e-3,file+': niet gesloten');
     assert.ok(inhoud>0,file+': binnenstebuiten');
+  }
   }
 });

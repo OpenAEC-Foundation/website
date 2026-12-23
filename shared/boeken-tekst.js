@@ -15,14 +15,18 @@ window.leesBoek = async function (app) {
   // Nagebouwd boek: elk blad met echte tekst op de oorspronkelijke plaats (scripts/build-boekopmaak.py).
   const [catalog, edition, setting] = await Promise.all([
     get(app.dataset.data), get(root+id+'.json?v='+app.dataset.edition),
-    /^wattjes-/.test(id) ? get(root+'opmaak/'+id+'.json?v='+app.dataset.edition).catch(()=>null) : null
+    /^(wattjes-\d+|zwiers|bosboom|gugel-tekst|gugel-platen|paneeldeuren)$/.test(id) ? get(root+'opmaak/'+id+'.json?v='+app.dataset.edition).catch(()=>null) : null
   ]);
   // Tekeningen met een 3D-model (scripts/build-boek3d.cjs).
-  const models = new Map(id==='wattjes-7'&&setting ? Object.entries(await get(root+'3d/'+id+'.json?v='+app.dataset.edition).catch(()=>({}))) : []);
+  const shapes = setting ? await get(root+'3d/'+id+'.json?v='+app.dataset.edition).catch(()=>({})) : {};
+  const models = new Map(Object.entries(shapes.figuren||{}));
   const book = catalog.books.find(b=>b.id===id);
   if (!book || edition.id!==id || !edition.pages.length) throw Error('uitgave');
   const meta = book[en?'en':'nl'];
   const {pages,toc} = edition;
+  // Bladzijnummers die bij het nabouwen op het blad zelf zijn gevonden.
+  for(const p of pages)if(setting?.folio?.[p.id])p.folio=setting.folio[p.id];
+  const wattjes = /^wattjes-/.test(id);
   const library = app.dataset.books;
   const releases = 'https://github.com/OpenAEC-Foundation/open-books/releases/';
   const tag = 'boeken-2026-12';
@@ -406,8 +410,9 @@ window.leesBoek = async function (app) {
   const has3d=file=>models.has(file);
   let viewer;
   function open3d(file){
-    viewer??=['gewelf-vormen','gewelf-3d'].reduce((p,n)=>p.then(()=>new Promise((ok,fail)=>{const s=node('script');s.src='/shared/'+n+'.js'+stamp;s.onload=ok;s.onerror=fail;document.head.append(s)})),Promise.resolve());
-    viewer.then(()=>{if($('zoom').open)$('zoom').close();gewelf3d.open({file,titel:'Fig. '+setting.figures[file][1].join(', ')+'. '+models.get(file),en,scan:scanOf(file),naam:id+'-'+file.replace(/\.\w+$/,''),stap:d=>{const all=[...models.keys()];open3d(all[(all.indexOf(file)+d+all.length)%all.length])}})})
+    const script=name=>new Promise((ok,fail)=>{const s=node('script');s.src='/shared/boek3d/'+name+'.js'+stamp;s.onload=ok;s.onerror=fail;document.head.append(s)});
+    viewer??=script('kern').then(()=>Promise.all([script('viewer'),shapes.vormen&&script(id),shapes.stenen&&get(root+'3d/'+id+'-stenen.json?v='+app.dataset.edition).then(d=>boek3d.stenen(id,d))]));
+    viewer.then(()=>{if($('zoom').open)$('zoom').close();boek3dViewer.open({boek:id,file,titel:(setting.figures[file][1].length?'Fig. '+setting.figures[file][1].join(', ')+'. ':'')+models.get(file),en,scan:scanOf(file),naam:id+'-'+file.replace(/\.\w+$/,''),stap:d=>{const all=[...models.keys()];open3d(all[(all.indexOf(file)+d+all.length)%all.length])}})})
       .catch(()=>{viewer=null;message(t('3D niet geladen. Probeer het opnieuw.','3D unavailable. Try again.'))});
   }
   function zoom(src,caption){
@@ -553,7 +558,7 @@ window.leesBoek = async function (app) {
         add(()=>anchor(wiki+page,null,t('Lees meer in de wiki','Read more in the wiki')));
       }else if(m[1]){
         const v=volumeOf(m[1]);
-        other=v>=1&&v<=10&&v!==edition.volume?v:0;
+        other=wattjes&&v>=1&&v<=10&&v!==edition.volume?v:0;
         if(other)add(()=>anchor('?boek=wattjes-'+v+(m[2]?'&fig='+m[2].replace(/\s/g,''):''),null,t('Open deel ','Open volume ')+v));
       }else if(m[3]){
         // Elk nummer in 'fig. 54, 55 en 57b' is een eigen link; het eerste neemt 'fig.' mee.
@@ -616,7 +621,7 @@ window.leesBoek = async function (app) {
     else if(!scanOnly(file))add(on?t('Toon de scan','Show the scan'):t('Digitaliseren','Digitise'),()=>setDigital(file,!on),'lr-main');
     if(has3d(file))add(t('Bekijk in 3D','View in 3D'),()=>open3d(file),scanOnly(file)?'lr-main':'');
     add(t('Vergroten','Enlarge'),()=>zoom(file));
-    if(on){const a=node('a','',t('Download SVG','Download SVG'));a.href=drawingUrl(file);a.download='wattjes-'+edition.volume+'-'+file;menu.append(a);
+    if(on){const a=node('a','',t('Download SVG','Download SVG'));a.href=drawingUrl(file);a.download=id+'-'+file;menu.append(a);
       if(setting.ifccad?.includes(file)){const c=node('a','','IFCCAD');c.href=a.href.replace(/svg$/,'ifccad');c.download=a.download.replace(/svg$/,'ifccad');menu.append(c)}}
     menu.classList.toggle('lr-below',parseFloat(box.style.top)<6);
     menu.classList.toggle('lr-right',parseFloat(box.style.left)>55);

@@ -1,19 +1,27 @@
-// Schrijft welke tekeningen van Wattjes deel VII een 3D-model hebben (bestand -> naam) voor de boekenlezer.
-// De modellen zelf staan als vormen in shared/gewelf-vormen.js.
+// Schrijft per boek welke tekeningen een 3D-model hebben (bestand -> naam) voor de lezer en de modellenpagina.
+// De modellen zelf: shared/boek3d/<boek>.js (vormen) en data/leesboeken/3d/<boek>-stenen.json (uit de tekening).
 const fs = require('fs');
 const path = require('path');
-const root = path.join(__dirname, '..');
-const vormen = require('../shared/gewelf-vormen.js');
-const { figures } = JSON.parse(fs.readFileSync(path.join(root, 'data/leesboeken/opmaak/wattjes-7.json'), 'utf8'));
-const uit = {};
-// In de volgorde van het boek.
-for (const file of Object.keys(figures).sort((a, b) => a.slice(0, 4).localeCompare(b.slice(0, 4)) || parseInt(a.slice(5), 10) - parseInt(b.slice(5), 10))) {
-  const id = file.replace(/\.\w+$/, '');
-  if (vormen.lijst.includes(id)) uit[file] = vormen.naam(id);
+const root = path.join(__dirname, '..'), map = path.join(root, 'data/leesboeken/3d');
+const B = require('../shared/boek3d/kern.js');
+let totaal = 0;
+for (const f of fs.readdirSync(path.join(root, 'data/leesboeken/opmaak')).sort()) {
+  const id = f.replace('.json', ''), { figures } = JSON.parse(fs.readFileSync(path.join(root, 'data/leesboeken/opmaak', f), 'utf8'));
+  const js = path.join(root, 'shared/boek3d', id + '.js'), st = path.join(map, id + '-stenen.json');
+  const vormen = fs.existsSync(js), stenen = fs.existsSync(st);
+  if (stenen) B.stenen(id, JSON.parse(fs.readFileSync(st, 'utf8')));
+  if (vormen) require(js);
+  const namen = B.lijst(id), uit = {};
+  // In de volgorde van het boek.
+  for (const file of Object.keys(figures).sort((a, b) => a.slice(0, 4).localeCompare(b.slice(0, 4)) || (parseInt(a.slice(5), 10) || 0) - (parseInt(b.slice(5), 10) || 0) || a.localeCompare(b))) {
+    const n = file.replace(/\.\w+$/, '');
+    if (namen.includes(n)) uit[file] = B.naam(id, n);
+  }
+  const mist = namen.filter(n => !Object.keys(uit).some(k => k.replace(/\.\w+$/, '') === n));
+  if (mist.length) throw new Error(id + ': geen tekening bij model ' + mist.join(', '));
+  const leeg = Object.keys(uit).filter(k => !uit[k]);
+  if (leeg.length) throw new Error(id + ': model zonder naam ' + leeg.join(', '));
+  fs.writeFileSync(path.join(map, id + '.json'), JSON.stringify({ vormen, stenen, figuren: uit }, null, 1) + '\n');
+  totaal += Object.keys(uit).length; if (namen.length) console.log(id, namen.length);
 }
-const mist = vormen.lijst.filter(id => !uit[id + '.svg']);
-if (mist.length) throw new Error('Geen tekening bij model: ' + mist.join(', '));
-const doel = path.join(root, 'data/leesboeken/3d/wattjes-7.json');
-fs.mkdirSync(path.dirname(doel), { recursive: true });
-fs.writeFileSync(doel, JSON.stringify(uit, null, 1) + '\n');
-console.log(Object.keys(uit).length + ' modellen');
+console.log(totaal + ' modellen');

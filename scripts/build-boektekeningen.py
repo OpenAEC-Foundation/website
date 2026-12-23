@@ -1,8 +1,8 @@
 """Digitaliseer de tekeningen van een nagebouwd boek.
 
-    python scripts/build-boektekeningen.py <deel> [processen=8] [--alles]
+    python scripts/build-boektekeningen.py <deel of boek> [processen=8] [--alles]
 
-Leest data/leesboeken/bladen/wattjes-<n>/ en schrijft per tekening een SVG met
+Leest data/leesboeken/bladen/<boek>/ en schrijft per tekening een SVG met
 herkende lijnen, stippellijnen, bogen en arceringen naar data/leesboeken/figuren/.
 Bestaande tekeningen blijven staan, tenzij --alles.
 """
@@ -45,7 +45,7 @@ def ready(book, out):
 
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if a != '--alles']; book = f'wattjes-{args[0]}'; out = DATA/'figuren'/book; out.mkdir(parents=True, exist_ok=True)
+    args = [a for a in sys.argv[1:] if a != '--alles']; book = f'wattjes-{args[0]}' if args[0].isdigit() else args[0]; out = DATA/'figuren'/book; out.mkdir(parents=True, exist_ok=True)
     pages = sorted((DATA/'bladen'/book).glob('*.json')); names = {p: {f[0] for f in json.loads(p.read_text(encoding='utf-8'))['f'] if f[0].endswith('.svg')} for p in pages}
     every = set().union(*names.values())
     # Figuren die met de hand of met AI zijn nagetekend (build-boekifccad.py) blijven zoals ze zijn.

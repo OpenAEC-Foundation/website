@@ -1,10 +1,12 @@
-"""Bouw een deel van Wattjes na, blad voor blad zoals het boek: echte tekst op de
+"""Bouw een boek na, blad voor blad zoals het gedrukt is: echte tekst op de
 oorspronkelijke plaats, de scan voor al het andere, en elke tekening ook als vector.
 
-    python scripts/build-boekopmaak.py 4 <werkmap>
+    python scripts/build-boekopmaak.py 4 <werkmap>          (Wattjes deel 4)
+    python scripts/build-boekopmaak.py zwiers <werkmap>     (een ander boek)
 
 De werkmap bevat per deel `w<n>/p/<blad>.png` (losse bladen), `w<n>/o/<blad>.json`
 (regels met plaats) en `svg<n>/<scan>.svg` (vectoren uit de openbare release).
+Zonder die vectoren zoekt het script de tekeningen in de scan zelf.
 Uitvoer in data/leesboeken: opmaak/wattjes-<n>.json (inhoud per blad), bladen/wattjes-<n>/
 (ondergrond en woorden met plaats). Draai daarna build-boektekeningen.py voor de vectoren.
 Handmatige aanvullingen staan in scripts/boekopmaak-correcties.json.
@@ -25,7 +27,7 @@ import boektekst as bt
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT/'data/leesboeken'
 VOL, WORK = sys.argv[1], Path(sys.argv[2])
-ID = f'wattjes-{VOL}'
+ID = f'wattjes-{VOL}' if VOL.isdigit() else VOL
 BLADEN = DATA/'bladen'/ID
 BOOK = json.loads((DATA/f'{ID}.json').read_text(encoding='utf-8'))
 FIX = json.loads((ROOT/'scripts/boekopmaak-correcties.json').read_text(encoding='utf-8')).get(ID, {})
@@ -35,6 +37,7 @@ TITLES = {}
 for at, title, level in BOOK['toc']:
     TITLES.setdefault(BOOK['pages'][at]['id'], []).append((title, level))
 VOCAB = None
+VECTOR = (WORK/f'svg{VOL}').is_dir()
 
 
 def start(vocab):
@@ -74,17 +77,123 @@ def binding(page):
     return im.size
 
 
+def vlekken(im, ocr):
+    """Losse vormen op het blad zelf, voor boeken zonder vectorscan."""
+    a = bb.ground(im); H, W = a.shape
+    regels = [[l] if l and not isinstance(l[0], list) else l for l in json.loads(ocr.read_text(encoding='utf-8'))['lines']]
+    breed = [(l[0][1], l[-1][1]+l[-1][3]) for l in regels if l and l[-1][1]+l[-1][3]-l[0][1] > .4*W]
+    links, rechts = (np.percentile([b[0] for b in breed], 10)-.05*W, np.percentile([b[1] for b in breed], 90)+.05*W) if len(breed) > 9 else (-1, W+1)
+    marks, n = ndimage.label(a < .6, structure=np.ones((3, 3))); size = np.bincount(marks.ravel(), minlength=n+1); out = []
+    for i, s in enumerate(ndimage.find_objects(marks), 1):
+        y0, y1, x0, x1 = s[0].start, s[0].stop, s[1].start, s[1].stop
+        edge = (x0 < 3 or y0 < 3 or x1 > W-3 or y1 > H-3)
+        if size[i] < 4 or x1 < links or x0 > rechts or edge and min((x1-x0)/W, (y1-y0)/H) < .035 and (size[i] > 400 or max((x1-x0)/W, (y1-y0)/H) > .2):      # rand van de scanner
+            continue
+        out.append(((x0, y0, x1, y1), (), None))
+    return out
+
+
+def papiervlak(g, grens=.62, rand=3):
+    """Alleen het papier zelf: buiten het blad en langs de rug is de scan donker."""
+    H, W = g.shape
+    licht = ndimage.maximum_filter(g, 21)[::10, ::10]; licht = ndimage.gaussian_filter(licht, 2)
+    marks, n = ndimage.label(licht > grens*np.median(licht)); groot = np.argmax(np.bincount(marks.ravel())[1:])+1
+    blad = ndimage.binary_erosion(np.pad(ndimage.binary_fill_holes(marks == groot), 1), iterations=rand)[1:-1, 1:-1]
+    return blad[np.minimum(np.arange(H)//10, blad.shape[0]-1)][:, np.minimum(np.arange(W)//10, blad.shape[1]-1)]
+
+
+def zonder_rand(im):
+    """Reken de schaduw langs de rug weg en maak alles buiten het papier leeg, zonder letters te raken."""
+    g = np.asarray(im).astype(np.float32); blad = papiervlak(g, .5, 1)
+    if blad.mean() < .5:
+        return im
+    wit = float(np.median(g)); klein = np.where(blad, g, 0)[::3, ::3]
+    # Sluiten met een venster groter dan een letter laat alleen het papier over; dikke tekening blijft donker.
+    papier = ndimage.gaussian_filter(ndimage.grey_closing(klein, 15), 3)
+    papier = np.repeat(np.repeat(papier, 3, 0), 3, 1)[:g.shape[0], :g.shape[1]]
+    rand = np.ones_like(g); b = g.shape[1]//6; rand[:, b:-b] = 0; rand = ndimage.uniform_filter1d(rand, 41, axis=1)
+    vlak = g*wit/np.clip(papier, .42*wit, wit)
+    # In de buitenste strook is wat na het sluiten nog donker is de tafel of de rug.
+    strook = np.ones(g.shape, bool); k, m = g.shape[0]//16, g.shape[1]//22; strook[k:-k, m:-m] = False
+    blad = blad & ~(strook & (ndimage.minimum_filter(papier, 9) < .55*wit))
+    uit = np.where(blad, np.minimum(255, g*(1-rand)+vlak*rand), wit)
+    # Restjes tafel of rug: lange donkere vormen die aan de rand of aan het weggehaalde deel vastzitten.
+    buiten = ~blad; buiten[:4] = buiten[-4:] = True; buiten[:, :4] = buiten[:, -4:] = True
+    buiten = ndimage.binary_dilation(buiten, iterations=6); ruim = np.ones(g.shape, bool); ruim[2*k:-2*k, 2*m:-2*m] = False
+    marks, n = ndimage.label(uit < .8*wit, np.ones((3, 3)))
+    if n:
+        raakt = np.unique(marks[buiten & (marks > 0)]); vakken = ndimage.find_objects(marks); weg = np.zeros(n+1, bool)
+        for q in raakt:
+            y, x = vakken[q-1]; deel = marks[y, x] == q
+            weg[q] = max(y.stop-y.start, x.stop-x.start) > 45 and (deel & ruim[y, x]).sum() > .8*deel.sum()
+        uit[ndimage.binary_dilation(weg[marks], iterations=4)] = wit
+    return Image.fromarray(uit.astype('uint8'))
+
+
+def plaat(p, im):
+    """Een prentenboek: het hele blad is een tekening. Tekstbladen blijven scan, lege bladen leeg."""
+    g = np.asarray(im).astype(np.float32); H, W = g.shape
+    blad = papiervlak(g)
+    yy, xx = np.minimum(np.arange(H)//10, -(-H//10)-1), np.minimum(np.arange(W)//10, -(-W//10)-1)
+    papier = ndimage.gaussian_filter(np.where(blad, ndimage.percentile_filter(g[::10, ::10], 80, 9)[yy][:, xx], np.median(g)), 9)
+    a = np.where(blad, g/papier, 1)
+    kern = a[H//10:-H//10, W//10:-W//10]; kern = kern[kern < .86]; donker = min(.72, np.percentile(kern, 12)) if kern.size > 400 else .4
+    a = np.clip((a-donker)/(.9-donker), 0, 1)
+    marks, n = ndimage.label(a < .72, structure=np.ones((3, 3))); size = np.bincount(marks.ravel(), minlength=n+1); weg = np.zeros(n+1, bool); big = []
+    rand = ndimage.binary_dilation(~blad, iterations=4); rand[:4] = rand[-4:] = True; rand[:, :4] = rand[:, -4:] = True
+    raakt = np.bincount(marks[rand], minlength=n+1) > 0
+    for i, s in enumerate(ndimage.find_objects(marks), 1):
+        y0, y1, x0, x1 = s[0].start, s[0].stop, s[1].start, s[1].stop
+        smal = min((x1-x0)/W, (y1-y0)/H) < .05; buiten = x1 < .05*W or x0 > .95*W or y1 < .035*H or y0 > .965*H
+        vol = size[i]/((x1-x0)*(y1-y0)) > .3 and min((x1-x0)/W, (y1-y0)/H) < .14
+        weg[i] = size[i] < 5 or raakt[i] and (smal or vol) or buiten and (smal or raakt[i])
+        if not weg[i] and max(x1-x0, y1-y0) > 14:
+            big.append((x0, y0, x1, y1))
+    houd = ndimage.binary_dilation((marks > 0) & ~weg[marks], iterations=2)
+    a = np.where(houd, a, 1)
+    if p['id'] in FIX.get('leeg', ()) or len(big) < 9 and sum((b[2]-b[0])*(b[3]-b[1]) for b in big) < .02*W*H:
+        data = {'s': [W, H], 't': [], 'f': []}
+        (BLADEN/f"{p['id']}.json").write_text(json.dumps(data, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
+        return p['id'], [], {}, data['s']
+    # Een losse vlek ver van de tekening telt niet mee voor het kader.
+    vlak = np.zeros((H//10+1, W//10+1), np.float32)
+    for b in big:
+        vlak[b[1]//10:b[3]//10+1, b[0]//10:b[2]//10+1] = 1
+    groep, k = ndimage.label(ndimage.binary_dilation(vlak, iterations=4)); telt = np.bincount(groep[vlak > 0], minlength=k+1)
+    big = [b for b in big if telt[groep[b[1]//10, b[0]//10]] > .02*telt.sum()]
+    x0, y0, x1, y1 = [f(b[i] for b in big) for i, f in enumerate((min, min, max, max))]
+    box = [max(0, x0-4), max(0, y0-4), min(W, x1+4), min(H, y1+4)]
+    m = 48; w, h = box[2]-box[0], box[3]-box[1]; size = [w+2*m, h+2*m]
+    Image.fromarray((a[box[1]:box[3], box[0]:box[2]]*255).astype('uint8')).save(BLADEN/f"{p['id']}.webp", quality=50, method=6)
+    tekst = p['id'] in FIX.get('tekst', ()); name = p['id']+'.svg'
+    data = {'s': size, 't': [], 'b': [m, m, w, h], 'f': [] if tekst else [[name, m, m, w, h]]}
+    (BLADEN/f"{p['id']}.json").write_text(json.dumps(data, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
+    if tekst:
+        return p['id'], bt.build(p, [], [], VOCAB, []), {}, size
+    kop = FIX.get('namen', {}).get(p['id']) or (p['text'] if ID != 'bosboom' and len(p['text']) < 140 else '')
+    fig = {'file': name, 'nums': [], 'caption': kop, 'rows': [], 'box': box, 'size': [w, h], 'cap': None}
+    return p['id'], bt.build(p, [], [fig], VOCAB, []), {name: {'nums': [], 'size': [w, h], 'box': box}}, size
+
+
 def scan(job):
     number, pages, area, mirror, sizes = job
-    full, shapes = bf.read_svg(WORK/f'svg{VOL}/{number}.svg')
+    if VECTOR:
+        full, shapes = bf.read_svg(WORK/f'svg{VOL}/{number}.svg')
     result = []
     for p in pages:
         fix = FIX.get(p['id'], {})
-        band = binding(p)
+        band = None if FIX.get('geen_band') else binding(p)
         if band:
             result.append((p['id'], [], {}, band)); continue
-        size, own = bf.to_page(shapes, {'size': full, **p})
-        own = bf.straighten(own, size, bf.tilt(WORK/f"w{VOL}/o/{p['id']}.json"))
+        im = straight(p)
+        if FIX.get('platen'):
+            result.append(plaat(p, im)); continue
+        if VECTOR:
+            size, own = bf.to_page(shapes, {'size': full, **p})
+            own = bf.straighten(own, size, bf.tilt(WORK/f"w{VOL}/o/{p['id']}.json"))
+        else:
+            im = zonder_rand(im)
+            size, own = im.size, vlekken(im, WORK/f"w{VOL}/o/{p['id']}.json")
         lines = lines_of(p, size)
         heads = bf.titles(lines, TITLES.get(p['id'], ()))
         a = area.get(p['id'][-1]) or [0, 0, *size]
@@ -92,7 +201,12 @@ def scan(job):
         band = None if turned else (a[1]-80, a[1]-22)
         a = [size[0]-a[3]-70, a[0]-55, size[0]-a[1]+12, a[2]+55] if turned else [a[0]-55, a[1]-75, a[2]+55, a[3]+75]
         figs = [] if fix.get('geen') else bf.find_figures(p, lines, size, own, a, band)
-        im = straight(p); gray = np.asarray(im)
+        # Een regel tekst die de herkenning oversloeg is geen tekening.
+        figs = [f for f in figs if f['box'][3]-f['box'][1] >= FIX.get('min_hoog', 0)]
+        for f in figs:
+            if not VECTOR and not f['caption'] and 0 < len(p['text']) < 140:
+                f['caption'] = p['text']
+        gray = np.asarray(im)
         used = set()
         for f in figs:
             f['nums'] += [n for o in f.get('also', []) for n in o['nums'] if n not in f['nums']]
@@ -123,14 +237,34 @@ def scan(job):
     return result
 
 
+def folios():
+    """Bladzijnummers voor een boek dat ze nog niet heeft: het getal bovenaan het blad, mits de reeks klopt."""
+    if any(p.get('folio') for p in BOOK['pages']):
+        return
+    seen = []
+    for k, p in enumerate(BOOK['pages']):
+        d = json.loads((WORK/f"w{VOL}/o/{p['id']}.json").read_text(encoding='utf-8')); top = []
+        for ws in d['lines']:
+            ws = [ws] if ws and not isinstance(ws[0], list) else ws
+            t = ''.join(str(w[0]) for w in ws).strip(' .-—')
+            if re.fullmatch(r'\d{1,3}', t) and ws[0][2] < 260:
+                top.append((ws[0][2], int(t)))
+        seen.append(min(top)[1] if top else None)
+    off = [n-k if n is not None else None for k, n in enumerate(seen)]
+    for k, p in enumerate(BOOK['pages']):
+        near = Counter(o for o in off[max(0, k-9):k+10] if o is not None).most_common(1)
+        if near and near[0][1] >= 5 and k+near[0][0] > 0:
+            p['folio'] = k+near[0][0]
+
+
 def main():
-    t0 = time.time()
+    t0 = time.time(); folios()
     for folder in (BLADEN,):        # alleen eigen uitvoer van dit script
         if folder.exists():
             shutil.rmtree(folder)
         folder.mkdir(parents=True)
     (DATA/'opmaak').mkdir(exist_ok=True)
-    vocab = bt.vocabulary(p['text'] for f in sorted(DATA.glob('wattjes-*.json')) for p in json.loads(f.read_text(encoding='utf-8'))['pages'])
+    vocab = bt.vocabulary(p['text'] for f in sorted([*DATA.glob('wattjes-*.json'), *([] if VOL.isdigit() else [DATA/f'{ID}.json'])]) for p in json.loads(f.read_text(encoding='utf-8'))['pages'])
     found, turned = {}, {}
     for p in BOOK['pages']:
         with Image.open(WORK/f"w{VOL}/p/{p['id']}.png") as im:
@@ -174,7 +308,7 @@ def main():
         pages[pid] = blocks
         for file, info in figs.items():
             files[file] = [info['size'], info['nums']]
-    (DATA/f'opmaak/{ID}.json').write_text(json.dumps({'id': ID, 'cover': FIX.get('voorblad', BOOK['pages'][0]['id']), 'sizes': {pid: size for pid, _, _, size in done if size}, 'pages': pages, 'figures': files}, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
+    (DATA/f'opmaak/{ID}.json').write_text(json.dumps({'id': ID, 'cover': FIX.get('voorblad', BOOK['pages'][0]['id']), **({} if VOL.isdigit() else {'folio': {p['id']: p['folio'] for p in BOOK['pages'] if p.get('folio')}}), 'sizes': {pid: size for pid, _, _, size in done if size}, 'pages': pages, 'figures': files}, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
     top = max(have) if have else 0
     print(ID, len(files), 'figuren,', sum(f.endswith('.webp') for f in files), 'foto\'s, zonder nummer', [f for f, i in files.items() if not i[1]])
     print('hoogste', top, 'ontbreekt', [n for n in range(1, top+1) if n not in have])
