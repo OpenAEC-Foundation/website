@@ -2,8 +2,9 @@
 // then nodes. Pure and dependency-free, so the build and the web page share it.
 import { evaluate } from './formula.js';
 import { centreline } from './geometry.js';
+import { buildUp } from './layers.js';
 import {
-  areaOf, cShape, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
+  areaOf, cShape, circleHollow, groovedRailShape, iShape, lShape, outline, railShape, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
 } from './profiles.js';
 
 export const PARAMETRIC_VERSION = '0.1';
@@ -58,9 +59,51 @@ export const NODE_TYPES = {
   'rectangleHollow@1': profileNode(rectangleHollow, 'h', 'b', 't', 'ro', 'ri'),
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
+  'rail@1': profileNode(railShape, 'h', 'b', 'k', 'tw', 'hk', 'hf'),
+  'groovedRail@1': profileNode(groovedRailShape, 'h', 'b', 'tw', 'c', 'c1', 'c2'),
   'circle@1': profileNode(solidCircle, 'd'),
   // A round flange: a bore di and n holes of m on a circle k.
   'flange@1': profileNode(roundFlange, 'd', 'di', 'k', 'm', 'n'),
+  // Ballasted track along x, with the top of the rails at z = 0: two rails, sleepers across and
+  // the ballast they lie in. The cut is taken through a sleeper.
+  'track@1': {
+    inputs: { profile: 'port', ...numbers('gauge', 'railHeight', 'railHead', 'pad', 'sleeperLength', 'sleeperWidth', 'sleeperTop', 'sleeperHeight', 'spacing', 'depth', 'shoulder', 'length'), rail: 'text', sleeper: 'text', ballast: 'text' },
+    replaces: 'profile',
+    run: ({ profile, gauge, railHeight, railHead, pad, sleeperLength, sleeperWidth, sleeperTop, sleeperHeight, spacing, depth, shoulder, length, rail, sleeper, ballast }, id) => {
+      if (!(spacing > sleeperWidth && length > spacing)) throw new Error(`Node "${id}": the sleepers need room between them`);
+      const model = { model: true };
+      const y = (gauge + railHead) / 2;
+      const top = -railHeight - pad;
+      const rails = [-y, y].map((at) => profile[0].map(([u, v, bulge]) => [u + at, v - railHeight / 2, bulge]));
+      const [low, level] = [top - sleeperHeight - depth, top - 25];
+      const half = sleeperLength / 2 + shoulder;
+      const bed = [[-half - 1.5 * (level - low), low, 0], [half + 1.5 * (level - low), low, 0], [half, level, 0], [-half, level, 0]];
+      const count = Math.max(1, Math.floor((length - sleeperWidth) / spacing) + 1);
+      const first = (length - (count - 1) * spacing - sleeperWidth) / 2;
+      const rectangleOf = (a, b, c, d) => [[a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0]];
+      const pads = rails.map((r) => { const xs = r.map((p) => p[0]); return [Math.min(...xs), Math.max(...xs)]; });
+      const cut = (material, loop) => ({ layer: 'section', material, loops: [loop] });
+      return {
+        solids: [
+          { kind: 'extrusion', id: 'ballast', material: ballast, outline: bed, length, ...model, part: { ifc: 'IfcCourse' } },
+          ...Array.from({ length: count }, (_, i) => ({ kind: 'frustum', id: `dwarsligger-${i + 1}`, material: sleeper, b0: sleeperWidth, d0: sleeperLength, b1: sleeperTop, d1: sleeperLength, z0: top - sleeperHeight, z1: top, move: [first + i * spacing + sleeperWidth / 2, 0, 0], ...model, part: { ifc: 'IfcTrackElement' } })),
+          ...rails.map((outline, i) => ({ kind: 'extrusion', id: `spoorstaaf-${i + 1}`, material: rail, outline, length, ...model, part: { ifc: 'IfcRail' } })),
+          { kind: 'blocks', id: 'onderlegplaten', material: 'epdm', ...model, part: { ifc: 'IfcTrackElement' }, boxes: Array.from({ length: count }, (_, i) => pads.map(([a, b]) => [first + i * spacing + (sleeperWidth - sleeperTop) / 2, first + i * spacing + (sleeperWidth + sleeperTop) / 2, a, b, top, top + pad])).flat() },
+        ],
+        // In the section the ballast stops at the sleeper.
+        profiles: [cut(ballast, [...bed.slice(0, 3), [sleeperLength / 2, level, 0], [sleeperLength / 2, top - sleeperHeight, 0], [-sleeperLength / 2, top - sleeperHeight, 0], [-sleeperLength / 2, level, 0], bed[3]]), cut(sleeper, rectangleOf(-sleeperLength / 2, sleeperLength / 2, top - sleeperHeight, top)), ...pads.map(([a, b]) => cut('epdm', rectangleOf(a, b, top, top + pad))), ...rails.map((r) => cut(rail, r))],
+      };
+    },
+  },
+  // A build-up of layers that the type carries: studs, boards, brickwork and what lies between them.
+  'buildUp@1': {
+    inputs: { length: 'number', height: 'number' },
+    optional: { spacing: 'number' },
+    run: (v, id, type) => {
+      if (!type.shape?.build) throw new Error(`Node "${id}": this type has no layers`);
+      return buildUp(type.shape.build, v);
+    },
+  },
   // The fixed section that a type carries: regions of one material each, and loose lines.
   'typeShape@1': {
     inputs: {},
@@ -163,13 +206,14 @@ export const NODE_TYPES = {
     },
   },
   // A section drawn out along x from x0, as a part that is seen and not cut.
+  // With `model` it is for the model only, and regions of the family are its drawing.
   'piece@1': {
     inputs: { profile: 'port', x0: 'number', length: 'number', material: 'text' },
-    optional: PLACING,
+    optional: { ...PLACING, model: 'flag' },
     replaces: 'profile',
-    run: ({ profile: [outline, ...holes], x0, length, material, ...place }, id) => {
+    run: ({ profile: [outline, ...holes], x0, length, material, model, ...place }, id) => {
       if (!(length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
-      return { solids: [{ kind: 'extrusion', id, material, x0, length, outline, ...(holes.length ? { holes } : {}), views: true, ...placed(place, id) }] };
+      return { solids: [{ kind: 'extrusion', id, material, x0, length, outline, ...(holes.length ? { holes } : {}), ...(model ? { model } : { views: true }), ...placed(place, id) }] };
     },
   },
   // A smooth body through rings that lie above each other: a toilet, a basin, a bath.

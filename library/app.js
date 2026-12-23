@@ -5,6 +5,7 @@ import { drawing } from './drawing.js';
 import { cover, hasCover, inTurn, studio } from './covers.js';
 import { viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
+import { opened } from './core/layers.js';
 import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
 import { composerOf } from './composer.js';
 import { hatchParts, sectionStyle } from './core/hatch.js';
@@ -15,7 +16,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', connections: 'Prefab-verbindingen', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
+const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', connections: 'Prefab-verbindingen', track: 'Spoor', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
 const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember']] };
 // The first class is that of the whole; the others are of its parts.
@@ -79,6 +80,37 @@ async function loadMaterials(list) {
 
 const remember = (key, value) => { try { localStorage.setItem(key, value); } catch { /* kept for this page only */ } };
 const recall = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+// The fields of work, as the API names them.
+const SECTORS = [['building', 'Bouw', 'architectuur en constructie'], ['infra', 'Infra', 'grond, weg en water'], ['mep', 'Installaties (MEP)', 'klimaat, water en elektra']];
+const sectors = new Set((recall('openaec-library-sectors') ?? '').split(',').filter((s) => SECTORS.some(([code]) => code === s)));
+/** Whether an item is of a ticked field; nothing ticked is everything, and a hatch is of every field. */
+const inSector = (item) => !sectors.size || !item.sectors || item.sectors.some((s) => sectors.has(s));
+/** The tick boxes at the top; the choice holds on every page. */
+const sectorBar = (changed) => el('fieldset', { class: 'sectors' }, el('legend', {}, 'Vakgebied'),
+  ...SECTORS.map(([code, name, about]) => el('label', {},
+    el('input', { type: 'checkbox', checked: sectors.has(code), onchange: ({ target }) => {
+      if (target.checked) sectors.add(code); else sectors.delete(code);
+      remember('openaec-library-sectors', [...sectors].join(','));
+      changed();
+    } }),
+    el('span', {}, el('b', {}, name), el('small', {}, about)))),
+  el('p', { class: 'small' }, 'Niets aangevinkt? Dan zie je alles.'));
+// The groups of building systems, as the API names them.
+const SYSTEMS = [['timber-frame', 'Houtbouw'], ['masonry', 'Metselwerk'], ['stud-wall', 'Metal stud & staalframe'], ['curtain-wall', 'Vliesgevels'], ['cladding', 'Gevelbekleding'], ['precast', 'Prefab beton'], ['floor', 'Vloeren'], ['ceiling', 'Plafonds'], ['track', 'Spoor']];
+/** The systems at the top: all components, all systems, or one group of them. Only groups that the ticked fields hold are there. */
+function systemBar(list, chosen, pick) {
+  const bar = el('div', { class: 'systems', role: 'group', 'aria-label': 'Systemen' });
+  const fill = (now) => {
+    const held = list.families.filter((f) => f.system && inSector(f));
+    const button = (value, text, count) => el('button', { type: 'button', 'aria-pressed': String(now === value), onclick: () => { fill(value); pick(value); } }, el('span', {}, text), ...(count === undefined ? [] : [el('small', {}, ` ${count}`)]));
+    bar.hidden = !held.length;
+    bar.replaceChildren(el('b', {}, 'Systemen'), button('', 'Geen filter'), button('all', 'Alle systemen', held.length),
+      ...SYSTEMS.map(([code, name]) => [code, name, held.filter((f) => f.system === code).length]).filter(([, , n]) => n).map(([code, name, n]) => button(code, name, n)));
+  };
+  fill(chosen);
+  return Object.assign(bar, { fill });
+}
+const inSystem = (item, system) => !system || (system === 'all' ? Boolean(item.system) : item.system === system);
 /** A row of buttons of which one is chosen. */
 function choice(label, options, chosen, pick) {
   const buttons = options.map(([value, text]) => el('button', { type: 'button', 'aria-pressed': String(value === chosen), onclick: () => {
@@ -102,6 +134,8 @@ function shortBody(family, type) {
     // A pile keeps its length: its tip, its cage and its head belong to it.
     && !result.solids.some((s) => s.phase);
   // On sanitary ware and services a bar is a rail, a leg or a hose: that keeps its length.
+  // A build-up opened in steps, so that all its layers show.
+  if (result.solids.some((s) => s.rank !== undefined)) return opened(result.solids);
   if (!drawnOut && !member) return ['plumbing', 'electrical', 'ventilation', 'furniture'].includes(family.identity.category) ? result.solids : shortBars(result.solids);
   const loops = [...result.profiles.flatMap((p) => p.loops), ...result.solids.flatMap((s) => (s.outline ? [s.outline] : []))];
   if (!loops.length) return shortBars(bodyOf(result, family));
@@ -117,23 +151,39 @@ const supplierLink = (list, name) => { const s = (list.suppliers ?? []).find((x)
 
 /** Where the library begins: one tile per direction to go in. */
 async function home(list) {
-  const count = (category) => list.families.filter((f) => f.category === category).length;
-  const sizes = list.families.reduce((n, f) => n + f.types.length, 0);
   const hatches = await loadHatches(list);
   const materials = await loadMaterials(list);
-  const tile = ({ href, title, text, facts = [], soon = false, mark = 'all', picture = mark }) => el('li', {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
+  const tile = ({ href, title, text, facts = [], soon = false, mark = 'all', picture = mark, counted }) => el('li', counted ? { 'data-counted': counted } : {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
     hasCover(picture) ? el('div', { class: 'thumb', 'data-cover': picture }, icon(mark)) : null,
     el('div', { class: 'tile-text' }, el('h3', { class: 'with-icon' }, icon(mark), el('span', {}, title)), el('p', {}, text)),
     el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
   const group = (title, tiles) => el('section', { class: 'group' }, el('h2', {}, title), el('ul', { class: 'tiles ways' }, ...tiles.map(tile)));
-  const kind = (category, title, text) => ({ href: `#/onderdelen/${category}`, title, text, mark: category, facts: [`${count(category)} ${count(category) === 1 ? 'familie' : 'families'}`] });
+  const kind = (category, title, text) => ({ href: `#/onderdelen/${category}`, title, text, mark: category, counted: category });
+  // What a tile holds of the ticked fields; a tile that holds nothing of them is not shown.
+  const holds = (counted) => {
+    if (counted === 'suppliers') return [`${makersOf(list).length} leveranciers`];
+    const own = list.families.filter((f) => inSector(f) && (counted === 'all' || (counted === 'systems' ? f.system : f.category === counted)));
+    return own.length ? [`${own.length} ${own.length === 1 ? 'familie' : 'families'}`, ...(counted === 'all' ? [`${number(own.reduce((n, f) => n + f.types.length, 0), 0)} maten`] : [])] : [];
+  };
+  const systems = systemBar(list, '', (code) => { location.hash = code ? `#/systemen/${code}` : '#/'; });
+  const recount = () => {
+    systems.fill('');
+    for (const place of app.querySelectorAll('[data-counted]')) {
+      const facts = holds(place.dataset.counted);
+      place.hidden = !facts.length;
+      place.querySelector('.facts').replaceChildren(...facts.map((fact) => el('span', {}, fact)));
+    }
+  };
   const front = el('div', { class: 'hero-picture' });
   app.replaceChildren(
     el('h1', {}, 'Bibliotheek voor de bouw'),
     el('p', { class: 'intro' }, 'Kies waar je heen wilt. Alles is open en te downloaden als IFCX.'),
+    sectorBar(recount),
+    systems,
     front,
     group('Bouwonderdelen', [
-      { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', facts: [`${list.families.length} families`, `${number(sizes, 0)} maten`] },
+      { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', counted: 'all' },
+      { href: '#/systemen/all', title: 'Systemen', text: 'HSB-wanden met stijlen en regels, metselverbanden, metal stud, vliesgevels, vloeren, plafonds en spoor.', mark: 'systems', counted: 'systems' },
       kind('profiles', 'Profielen', 'Staalprofielen, hoedliggers, kokers, buizen en doorsneden van hout en beton.'),
       kind('worldprofiles', 'Staalprofielen buitenland', 'Reeksen uit de Verenigde Staten, het Verenigd Koninkrijk, Azië, Australië en Brazilië.'),
       kind('beams', 'Liggers', 'Stalen liggers per reeks, de gelaste hoedligger met platen en lassen, en betonbalken.'),
@@ -142,6 +192,7 @@ async function home(list) {
       kind('precast', 'Prefab beton', 'Lateien, raamdorpels, afdekbanden, vorstranden en putten, met massa per meter.'),
       kind('foundations', 'Fundering', 'Heipalen, poeren en prefab kelders.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
+      kind('track', 'Spoor', 'Spoorstaven van S7 tot 60E1, groefrails, een betonnen dwarsligger en ballastspoor.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('roofs', 'Daken', 'Stalen dakplaten met hun echte doorsnede en massa per m².'),
       kind('walls', 'Wanden', 'Wanden van één laag, metalstudwanden met stijlen en platen, en een betonnen sandwichwand.'),
@@ -157,7 +208,7 @@ async function home(list) {
       kind('electrical', 'Elektra & verlichting', 'Kabelgoten, contactdozen, armaturen, melders, camera’s, noodverlichting en verdelers.'),
       kind('furniture', 'Inrichting', 'Tafels, stoelen, kasten, keukenapparaten, beeldschermen, stellingen en een europallet.'),
       kind('services', 'Installaties & liften', 'Zonnepanelen, een radiator en liftkooien.'),
-    ].filter((t) => !t.href.includes('/onderdelen/') || t.facts[0][0] !== '0')),
+    ]),
     group('Materialen en tekenen', [
       { href: 'materials/', mark: 'materials', title: 'Materialen', text: 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.', facts: [`${materials.size} materialen`] },
       { href: 'co2/', mark: 'co2', title: 'CO2 per materiaal', text: 'Uitstoot per kilo, m² of m³ in elke fase, uit een openbare Duitse database. Nog te verifiëren.', facts: ['51 producten', 'te verifiëren'] },
@@ -170,7 +221,7 @@ async function home(list) {
       { href: 'standards/', mark: 'standards', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
     ]),
     group('Fabrikanten / leveranciers', [
-      { href: '#/leverancier', mark: 'suppliers', title: 'Fabrikanten / leveranciers', text: 'Per fabrikant of leverancier alle producten bij elkaar.', facts: [`${(list.suppliers ?? []).length} leveranciers`] },
+      { href: '#/leverancier', mark: 'suppliers', title: 'Fabrikanten / leveranciers', text: 'Per fabrikant of leverancier alle producten bij elkaar.', counted: 'suppliers' },
     ]),
     group('Gereedschap', [
       { href: 'cad/', mark: 'cad', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
@@ -183,6 +234,7 @@ async function home(list) {
       { href: 'norms/', mark: 'norms', title: 'Normen en formules', text: 'Formules uit de Eurocodes en de mechanica, elk met het artikel van de norm.', facts: [`${(list.texts ?? []).find((t) => t.kind === 'normen')?.count ?? ''} formules`.trim()] },
     ]),
   );
+  recount();
   document.title = 'Library | OpenAEC';
   // A picture is made when its tile comes into sight.
   const solidsOf = async (id) => { const family = await loadFamily(list.families.find((f) => f.id === id)); return shortBody(family, previewOf(family)); };
@@ -194,7 +246,7 @@ async function home(list) {
   await cover('hero', front, { ...about, format: { ...(window.innerWidth < 640 ? { width: 640, height: 260 } : { width: 1180, height: 250 }), patience: 500 } });
 }
 
-async function overview(list, chosen) {
+async function overview(list, chosen, system = '') {
   const search = el('input', { type: 'search', autocomplete: 'off' });
   const families = [...list.families].sort((a, b) => rank(a) - rank(b));
   const [materials, hatches] = await Promise.all([loadMaterials(list), loadHatches(list)]);
@@ -258,7 +310,7 @@ async function overview(list, chosen) {
   }
   const filter = () => {
     const wanted = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = rows.filter((r) => (!kind.value || r.item.category === kind.value) && (!ifc.value || r.item.ifcTypes.includes(ifc.value)) && wanted.every((w) => r.words.includes(w)));
+    const hits = rows.filter((r) => inSector(r.item) && inSystem(r.item, system) && (!kind.value || r.item.category === kind.value) && (!ifc.value || r.item.ifcTypes.includes(ifc.value)) && wanted.every((w) => r.words.includes(w)));
     // A search for one exact size, such as "he200a", opens that size.
     const exact = squash(search.value);
     for (const r of hits) {
@@ -286,17 +338,34 @@ async function overview(list, chosen) {
     items.replaceChildren(...[...groups].map(([category, rows]) => el('section', { class: 'group' },
       el('h2', { class: 'with-icon' }, icon(category), CATEGORIES[category] ?? category, el('small', {}, ` ${rows.length}`)),
       ...inside(category, rows))));
-    found.textContent = tr(hits.length ? `${hits.length} van ${rows.length} onderdelen` : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.');
+    found.textContent = tr(hits.length ? `${hits.length} van ${rows.length} onderdelen` : sectors.size ? 'Niets gevonden in dit vakgebied. Zet bovenaan een vinkje uit of zoek op iets anders.' : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.');
+  };
+  // Only what the ticked fields hold can be chosen.
+  const narrow = () => {
+    const open = rows.filter((r) => inSector(r.item) && inSystem(r.item, system)).map((r) => r.item);
+    for (const option of kind.options) option.hidden = option.value !== '' && !open.some((item) => item.category === option.value);
+    for (const option of ifc.options) option.hidden = option.value !== '' && !open.some((item) => item.ifcTypes.includes(option.value));
+  };
+  const systems = systemBar(list, system, (code) => { system = code; history.replaceState(null, '', code ? `#/systemen/${code}` : '#/onderdelen'); switched(); });
+  const switched = () => {
+    if (system && !rows.some((r) => inSector(r.item) && inSystem(r.item, system))) system = '';
+    systems.fill(system);
+    narrow();
+    for (const select of [kind, ifc]) if (select.selectedOptions[0]?.hidden) select.value = '';
+    filter();
   };
   search.addEventListener('input', filter);
   kind.addEventListener('change', filter);
   ifc.addEventListener('change', filter);
   if (chosen && kinds.includes(chosen)) kind.value = chosen;
+  narrow();
   filter();
   app.replaceChildren(
     el('a', { class: 'back', href: '#/' }, 'Naar het begin'),
     el('h1', {}, 'Bouwonderdelen voor Nederland'),
     el('p', { class: 'intro' }, 'Kies een onderdeel en bekijk maten, tekening en model. Alles is te downloaden als IFCX.'),
+    sectorBar(switched),
+    systems,
     el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, maat, code of IFC-type'), search), el('label', {}, el('span', {}, 'Soort'), kind), el('label', {}, el('span', {}, 'IFC-type'), ifc)),
     el('div', { class: 'found-row' }, found, modes),
     items,
@@ -386,12 +455,6 @@ async function component(list, id, typeId, current) {
       clearTimeout(waiting);
       if (fits) waiting = setTimeout(() => { reach = value; update(); }, 250);
     } }));
-  // A family with a material per type shows its section in that colour.
-  const fillOf = (values) => {
-    const material = materials.get(values.material);
-    return material?.colour ? `rgb(${material.colour.map((c) => Math.round(c * 255)).join(',')})` : undefined;
-  };
-
   // The section box: what stays of the model along each direction, in percent.
   const standing = upright || (['columns', 'windows'].includes(item.category) && item.ifcTypes[0] !== 'IfcMember');
   const sides = standing ? ['Breedte', 'Diepte', 'Hoogte'] : ['Lengte', 'Breedte', 'Hoogte'];
@@ -431,7 +494,7 @@ async function component(list, id, typeId, current) {
   let view = 'section';
   let shownNow = null;
   const paper = el('div', { class: 'paper' });
-  const views = choice('Tekening', [['section', upright ? 'Plattegrond' : seen ? 'Aanzicht' : SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']], view, (value) => { view = value; draw(); });
+  const views = choice('Tekening', [['section', first.profiles.some((p) => p.plain) ? 'Aanzicht' : upright ? 'Plattegrond' : seen ? 'Aanzicht' : SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']], view, (value) => { view = value; draw(); });
   const sheet = el('div', { class: 'view sheet' }, views, paper);
   const message = el('p', { class: 'message', role: 'status' });
   const computed = el('dl');
@@ -451,22 +514,27 @@ async function component(list, id, typeId, current) {
   let space = null;
   // Work of a later phase, such as cutting off a pile head: before it, or after it.
   let after = false;
+  // A build-up is shown with its layers opened in steps, or as it is.
+  const layered = first.solids.some((s) => s.rank > 0);
+  let stepped = layered;
   const cutting = first.solids.some((s) => s.phase?.demolished === 'cut-off') ? el('div', { class: 'phase' },
     choice('Fase', [[false, 'Voor het afhakken'], [true, 'Na het afhakken']], after, (value) => { after = value; show(shownNow.whole); }),
     el('p', { class: 'small' }, 'Oranje is de paalkop boven de afhakhoogte. Die is een eigen onderdeel met een eigen fase.')) : null;
+  const layers = layered ? el('div', { class: 'phase' }, choice('Lagen', [[true, 'Lagen opengewerkt'], [false, 'Hele opbouw']], stepped, (value) => { stepped = value; show(shownNow.whole); })) : null;
   function show(whole) {
     // A part that is there for a later phase stays in the files; only the picture changes.
     const result = after ? { ...whole, solids: whole.solids.filter((s) => !s.phase?.demolished) } : whole;
-    shownNow = { whole, result, solids: bodyOf(result, family, reach) };
+    const body = bodyOf(result, family, reach);
+    shownNow = { whole, result, solids: body };
     draw();
-    space?.show(shownNow.solids, materials);
+    space?.show(stepped ? opened(body) : body, materials);
   }
   function draw() {
     const { result, solids } = shownNow;
     const label = `${tr('Tekening van')} ${name} ${type.name}`;
     paper.replaceChildren(result.drawn === false
       ? el('p', { class: 'notice', style: 'padding:24px' }, 'Dit onderdeel komt niet op de tekening. Het blijft in het model en telt mee in de hoeveelheden.')
-      : view === 'section' ? drawing(hatchParts(result, family, materials, hatches), { label, fill: fillOf(result.values), axes: area, style: sectionStyle(family, result.values, materials, hatches) }) : drawing({ solids }, { label, view }));
+      : view === 'section' ? drawing(hatchParts(result, family, materials, hatches), { label, axes: area, style: sectionStyle(family, result.values, materials, hatches) }) : drawing({ solids }, { label, view }));
   }
   function update() {
     for (const input of inputs.values()) input.removeAttribute('aria-invalid');
@@ -590,6 +658,7 @@ async function component(list, id, typeId, current) {
     el('p', { class: 'intro' }, named(family.descriptions)),
     el('div', { class: 'bench' }, el('div', {}, el('div', { class: 'views' }, model, sheet),
       cutting,
+      layers,
       el('div', { class: 'opens' },
         // Not connected yet: the programs cannot take over a component from a page so far.
         ...['Open BIM Suite Modeler', 'Open CAD Studio'].map((program) => el('button', { type: 'button', disabled: true }, `Open in ${program}`)),
@@ -661,17 +730,24 @@ async function supplierPage(list, id) {
 const siteOf = ({ url }) => link(url, new URL(url).hostname.replace(/^www\./, ''));
 const LOGOS = 'Logo’s en merknamen zijn van de fabrikanten zelf en vallen niet onder CC BY 4.0.';
 
+/** The suppliers with something in the ticked fields. */
+const makersOf = (list) => (list.suppliers ?? []).filter((s) => !sectors.size || list.families.some((f) => f.suppliers?.includes(s.name) && inSector(f)));
+
 function suppliersPage(list) {
+  const makers = el('ul', { class: 'tiles ways' });
+  const fill = () => makers.replaceChildren(...makersOf(list).map((s) => {
+    const own = list.families.filter((f) => f.suppliers?.includes(s.name) && inSector(f));
+    return el('li', {}, el('div', { class: 'tile way maker' }, el('div', { class: 'logo' }, el('img', { src: s.logo, alt: '' })),
+      el('div', { class: 'tile-text' }, el('h3', {}, el('a', { href: `#/leverancier/${s.id}` }, s.name)), el('p', {}, named(s.descriptions)), el('p', { class: 'site' }, siteOf(s))),
+      el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'familie' : 'families'}`), el('span', {}, `${own.reduce((n, f) => n + f.types.length, 0)} maten`))));
+  }));
+  fill();
   app.replaceChildren(
     el('a', { class: 'back', href: '#/' }, 'Naar het begin'),
     el('h1', {}, 'Fabrikanten / leveranciers'),
     el('p', { class: 'intro' }, 'Fabrikanten en leveranciers van wie producten in de bibliotheek staan.'),
-    el('ul', { class: 'tiles ways' }, ...(list.suppliers ?? []).map((s) => {
-      const own = list.families.filter((f) => f.suppliers?.includes(s.name));
-      return el('li', {}, el('div', { class: 'tile way maker' }, el('div', { class: 'logo' }, el('img', { src: s.logo, alt: '' })),
-        el('div', { class: 'tile-text' }, el('h3', {}, el('a', { href: `#/leverancier/${s.id}` }, s.name)), el('p', {}, named(s.descriptions)), el('p', { class: 'site' }, siteOf(s))),
-        el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'familie' : 'families'}`), el('span', {}, `${own.reduce((n, f) => n + f.types.length, 0)} maten`))));
-    })),
+    sectorBar(fill),
+    makers,
     el('p', { class: 'small intro' }, LOGOS),
   );
   document.title = tr('Fabrikanten / leveranciers | OpenAEC Library');
@@ -725,6 +801,7 @@ async function route() {
     if (id === 'arcering') await hatchPage(list, type);
     else if (id === 'leverancier') await supplierPage(list, type);
     else if (id === 'onderdelen') await overview(list, type);
+    else if (id === 'systemen') await overview(list, undefined, SYSTEMS.some(([code]) => code === type) ? type : 'all');
     else if (id) await component(list, id, type, () => mine === visit);
     else await home(list);
   } catch (error) {

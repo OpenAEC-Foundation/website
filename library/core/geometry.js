@@ -536,7 +536,19 @@ function lofted({ rings, closed }, turns) {
   return { points, faces };
 }
 
+/** Many blocks as one part, such as the bricks or the studs of a layer. */
+function blocks(boxes) {
+  const [points, faces] = [[], []];
+  for (const [x0, x1, y0, y1, z0, z1] of boxes) {
+    const first = points.length;
+    points.push([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]);
+    faces.push(...[[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]].map((f) => f.map((i) => first + i)));
+  }
+  return { points, faces };
+}
+
 function shapeOf(solid, fine, close) {
+  if (solid.kind === 'blocks') return blocks(solid.boxes);
   if (solid.kind === 'loft') return lofted(solid, 2 * TURNS * fine);
   if (solid.kind === 'turn') {
     const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, solid.sides ?? TURNS * fine, close);
@@ -771,8 +783,8 @@ function embedded(solids) {
 export function lineworkOf(solids, profiles = []) {
   if (solids.some((s) => s.kind === 'turn' || s.kind === 'bar' || s.embedded)) return embedded(solids);
   const lines = [
-    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}), ...(p.solid ? { solid: true } : {}), ...(p.depicts ? { depicts: p.depicts } : {}) }))),
-    ...solids.filter((s) => s.kind === 'extrusion').flatMap((s) => [s.outline, ...(s.holes ?? [])].map((outline) => ({ layer: 'section', outline, group: `solid-${s.id}` }))),
+    ...profiles.flatMap((p) => p.loops.map((outline) => ({ layer: p.layer ?? 'section', outline, group: p.id, ...(p.open ? { open: true } : {}), ...(p.hatch ? { hatch: p.hatch } : {}), ...(p.solid ? { solid: true } : {}), ...(p.fill ? { fill: p.fill } : {}), ...(p.depicts ? { depicts: p.depicts } : {}) }))),
+    ...solids.filter((s) => s.kind === 'extrusion').flatMap((s) => [s.outline, ...(s.holes ?? [])].map((outline) => ({ layer: 'section', outline, group: `solid-${s.id}`, ...s.cut }))),
   ];
   const boxes = solids.filter((s) => s.kind === 'box');
   if (!boxes.length) return lines;
@@ -780,7 +792,7 @@ export function lineworkOf(solids, profiles = []) {
   const span = (s) => [s.x0 ?? 0, s.kind === 'box' ? s.x1 : (s.x0 ?? 0) + s.length];
   const [from, to] = span(solids[0]);
   if (solids.some((s) => s.part) && solids.every((s) => Math.abs(span(s)[0] - from) < 1e-6 && Math.abs(span(s)[1] - to) < 1e-6)) {
-    return [...lines, ...boxes.map((s) => ({ layer: 'section', outline: rectangle(s.y0, s.z0, s.y1, s.z1) }))];
+    return [...lines, ...boxes.map((s) => ({ layer: 'section', outline: rectangle(s.y0, s.z0, s.y1, s.z1), ...s.cut }))];
   }
   for (const s of boxes) {
     lines.push({ layer: s.material === 'glass' ? 'glass' : 'elevation', outline: rectangle(s.x0, s.z0, s.x1, s.z1) });
@@ -795,6 +807,7 @@ export function lineworkOf(solids, profiles = []) {
     lines.push({
       layer: s.material === 'glass' ? 'glass' : 'section',
       outline: rectangle(s.x0, s.y0 + shift, s.x1, s.y1 + shift),
+      ...(s.material === 'glass' ? {} : s.cut),
     });
   }
   return lines;

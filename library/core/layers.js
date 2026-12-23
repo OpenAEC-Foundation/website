@@ -1,0 +1,162 @@
+// A built-up wall, floor or ceiling: layers from the outside to the inside, or from the
+// top down. Every layer gives its parts in space and its cut through the build-up.
+// Places are counted along the wall (u), up the wall or across the floor (v) and into it (w).
+
+const EPS = 1e-6;
+
+/** The bricks of one course: each its start and its length, with a joint between them. */
+export function courseOf(bond, course, [module, , joint], length) {
+  const half = module / 2;
+  const quarter = module / 4;
+  // What repeats along a course, and where it starts.
+  const [run, start] = {
+    stretcher: [[module], course % 2 ? half : 0],
+    stack: [[module], 0],
+    raking: [[module], (course % 4) * quarter],
+    english: course % 2 ? [[half], quarter] : [[module], 0],
+    cross: course % 2 ? [[half], quarter] : [[module], course % 4 ? half : 0],
+    flemish: [[module, half], course % 2 ? 3 * quarter : 0],
+  }[bond] ?? (() => { throw new Error(`Unknown bond "${bond}"`); })();
+  const whole = run.reduce((a, b) => a + b, 0);
+  const bricks = [];
+  let at = start - whole;
+  for (let i = 0; at < length - EPS; i += 1) {
+    const size = run[i % run.length];
+    const [from, to] = [Math.max(0, at), Math.min(length, at + size - joint)];
+    if (to - from > EPS) bricks.push([from, to]);
+    at += size;
+  }
+  return bricks;
+}
+export const BONDS = ['stretcher', 'stack', 'raking', 'english', 'cross', 'flemish'];
+
+/** Places next to each other over a length: pieces of `size` with a gap between them; no size is one piece. */
+function pieces(length, size, gap = 0) {
+  if (!size) return [[0, length]];
+  const out = [];
+  for (let at = 0; at < length - EPS; at += size) out.push([at, Math.min(length, at + size - gap)]);
+  return out;
+}
+/** What is left of a length between the given places. */
+function between(length, places) {
+  const ends = [0, ...places.flat(), length];
+  return Array.from({ length: ends.length / 2 }, (_, i) => [ends[2 * i], ends[2 * i + 1]]).filter(([a, b]) => b - a > EPS);
+}
+/** Studs on their centres, from one end; the last one closes the other end. */
+function studs(length, width, spacing) {
+  const out = [];
+  for (let at = 0; at < length - 1.5 * width; at += spacing) out.push([at, at + width]);
+  return [...out, [length - width, length]];
+}
+
+/** The parts of one layer: boxes as [u0, u1, v0, v1, w0, w1], per material, and channels. */
+function partsOf(layer, { length, height, spacing }, id) {
+  const { kind, thickness: t, material } = layer;
+  if (kind === 'gap') return [];
+  if (kind === 'sheet') {
+    const [w, h] = layer.size ?? [];
+    return [{ id, material, ifc: layer.ifc ?? 'IfcCovering', boxes: pieces(length, w, layer.gap).flatMap(([a, b]) => pieces(height, h, layer.gap).map(([c, d]) => [a, b, c, d, 0, t])) }];
+  }
+  if (kind === 'battens') {
+    // Battens across run along the wall, the others up; what lies between them can be filled.
+    const span = layer.across ? height : length;
+    const places = studs(span, layer.width, layer.spacing);
+    const turned = ([a, b]) => (layer.across ? [0, length, a, b, 0, t] : [a, b, 0, height, 0, t]);
+    return [
+      { id, material, ifc: 'IfcMember', boxes: places.map(turned) },
+      ...(layer.fill ? [{ id: `${id}-vulling`, material: layer.fill, ifc: 'IfcBuildingElementPart', filling: true, boxes: between(span, places).map(turned) }] : []),
+    ];
+  }
+  if (kind === 'frame') {
+    const { width, plate = 0 } = layer;
+    const step = layer.fixed ? layer.spacing : spacing ?? layer.spacing;
+    const places = studs(length, width, step);
+    const bays = between(length, places);
+    const filling = layer.fill ? [{ id: `${id}-vulling`, material: layer.fill, ifc: 'IfcBuildingElementPart', filling: true, boxes: bays.map(([a, b]) => [a, b, plate, height - plate, 0, t]) }] : [];
+    if (!layer.steel) {
+      return [
+        { id, material, ifc: 'IfcMember', boxes: places.map(([a, b]) => [a, b, plate, height - plate, 0, t]) },
+        ...(plate ? [{ id: `${id}-regel`, material, ifc: 'IfcMember', boxes: [[0, length, 0, plate, 0, t], [0, length, height - plate, height, 0, t]] }] : []),
+        ...filling,
+      ];
+    }
+    // A folded channel: its web across the wall and its flanges along the boards.
+    const s = layer.steel;
+    const channel = (a) => [[a, 0], [a + width, 0], [a + width, s], [a + s, s], [a + s, t - s], [a + width, t - s], [a + width, t], [a, t]];
+    return [
+      { id, material, ifc: 'IfcMember', channels: places.map(([a]) => channel(a)), from: s, to: height - s },
+      { id: `${id}-regel`, material, ifc: 'IfcMember', boxes: [[0, length, 0, s, 0, t], [0, length, height - s, height, 0, t]] },
+      ...(layer.fill ? [{ id: `${id}-vulling`, material: layer.fill, ifc: 'IfcBuildingElementPart', filling: true, boxes: places.map(([a], i) => [a + s, places[i + 1]?.[0] ?? length, s, height - s, s, t - s]).filter(([a, b]) => b - a > 2 * width) }] : []),
+    ];
+  }
+  if (kind === 'bond') {
+    const [, rise, joint] = layer.unit;
+    const back = layer.recess ?? 0;
+    const [bricks, joints] = [[], []];
+    for (let c = 0; c * rise < height - EPS; c += 1) {
+      const [low, high] = [c * rise, Math.min(height, (c + 1) * rise - joint)];
+      const course = courseOf(layer.bond, c, layer.unit, length);
+      bricks.push(...course.map(([a, b]) => [a, b, low, high, 0, t]));
+      joints.push(...between(length, course).map(([a, b]) => [a, b, low, high, back, t]));
+      if (high < height - EPS) joints.push([0, length, high, Math.min(height, high + joint), back, t]);
+    }
+    return [{ id, material, ifc: 'IfcBuildingElementPart', boxes: bricks }, { id: `${id}-voeg`, material: layer.mortar, ifc: 'IfcBuildingElementPart', boxes: joints }];
+  }
+  throw new Error(`Unknown kind of layer "${kind}"`);
+}
+
+/**
+ * The solids and the cut of a build-up. `lay` is wall or floor; `face` draws the
+ * front instead of the cut, as for a brick pattern. The cut of a wall is its plan
+ * halfway up; that of a floor stands on its edge, with the top above.
+ */
+export function buildUp({ lay = 'wall', face = false, layers }, { length, height, spacing }) {
+  const total = layers.reduce((sum, l) => sum + l.thickness, 0);
+  if (!(length > 0 && height > 0 && total > 0)) throw new Error('needs layers, a length and a height');
+  const floor = lay === 'floor';
+  const solids = [];
+  const profiles = [];
+  const loop = (a, b, c, d) => (floor ? [[a, -d, 0], [b, -d, 0], [b, -c, 0], [a, -c, 0]] : [[a, c - total / 2, 0], [b, c - total / 2, 0], [b, d - total / 2, 0], [a, d - total / 2, 0]]);
+  let at = 0;
+  let rank = 0;
+  layers.forEach((layer, k) => {
+    const parts = partsOf(layer, { length, height, spacing }, `laag-${k + 1}`);
+    const filled = parts.some((p) => p.filling);
+    for (const p of parts) {
+      const common = { material: p.material, model: true, part: { ifc: p.ifc }, rank: rank + (filled && !p.filling ? 1 : 0) };
+      const place = ([a, b, c, d, e, f]) => (floor ? [a, b, c, d, -at - f, -at - e] : [a, b, at + e - total / 2, at + f - total / 2, c, d]);
+      if (p.boxes?.length) solids.push({ ...common, kind: 'blocks', id: p.id, boxes: p.boxes.map(place) });
+      for (const [i, outline] of (p.channels ?? []).entries()) solids.push({ ...common, kind: 'extrusion', id: `${p.id}-${i + 1}`, axis: 'z', outline: outline.map(([u, w]) => [u, at + w - total / 2, 0]), x0: p.from, length: p.to - p.from });
+      if (face) continue;
+      const cut = (loops) => profiles.push(...loops.map((l) => ({ layer: 'section', material: p.material, loops: [l] })));
+      cut((p.boxes ?? []).filter(([, , c, d]) => c < height / 2 + EPS && d > height / 2 + EPS).map(([a, b, , , e, f]) => loop(a, b, at + e, at + f)));
+      cut((p.channels ?? []).map((outline) => outline.map(([u, w]) => [u, at + w - total / 2, 0])));
+    }
+    if (parts.length) rank += filled ? 2 : 1;
+    at += layer.thickness;
+  });
+  // The front of a pattern: the joints as one area, with the bricks on it.
+  if (face) {
+    const [bricks, joints] = partsOf(layers[0], { length, height, spacing }, 'laag-1');
+    profiles.push({ layer: 'section', plain: true, material: joints.material, loops: [[[0, 0, 0], [length, 0, 0], [length, height, 0], [0, height, 0]]] },
+      ...bricks.boxes.map(([a, b, c, d]) => ({ layer: 'section', plain: true, material: bricks.material, loops: [[[a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0]]] })));
+  }
+  return { solids, profiles };
+}
+
+/** The build-up opened in steps, so that every layer shows: the first layer is the shortest, the last keeps its length. */
+export function opened(solids) {
+  const layered = solids.filter((s) => s.rank !== undefined);
+  const last = Math.max(0, ...layered.map((s) => s.rank));
+  if (!last) return solids;
+  const length = Math.max(...layered.flatMap((s) => (s.boxes ? s.boxes.map((b) => b[1]) : s.outline.map((p) => p[0]))));
+  return solids.flatMap((s) => {
+    if (s.rank === undefined) return [s];
+    const end = length * (0.22 + (0.78 * s.rank) / last);
+    if (s.boxes) {
+      const boxes = s.boxes.filter((b) => b[0] < end - EPS).map((b) => [b[0], Math.min(b[1], end), ...b.slice(2)]);
+      return boxes.length ? [{ ...s, boxes }] : [];
+    }
+    return Math.max(...s.outline.map((p) => p[0])) <= end + EPS ? [s] : [];
+  });
+}

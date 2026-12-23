@@ -2,6 +2,7 @@
 // on paper with y down, laid side by side, scaled and then turned clockwise by
 // its angle. For drawing, a hatch of whole lines is easier as line families:
 // parallel lines at a fixed distance, with y up.
+import { NAMES } from './views.js';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
@@ -122,17 +123,37 @@ export function hatchOf(material, hatches) {
  * when that hatch has line families. `hatches` maps a hatch key to its hatch.
  */
 export function sectionStyle(family, values, materials, hatches) {
-  const material = materials?.get(values?.material ?? family.identity.material);
+  const name = values?.material ?? family.identity.material;
+  const material = materials?.get(NAMES[name] ?? name);
   const sign = /^NEN47_(\d+a?)_/.exec(material?.pattern ?? '')?.[1];
-  if (family.identity.material === 'steel' || sign === '18') return { solid: [0, 0, 0] };
+  if (name === 'steel' || sign === '18') return { solid: [0, 0, 0] };
   // Wood cut lengthwise has a sign of its own.
   const hatch = sign && hatches?.get(`nen47-${values?.grain === 'along' && ['12', '13'].includes(sign) ? 14 : sign}`);
-  return hatch?.families ? { hatch: { key: hatch.key, families: hatch.families, ...(hatch.fit ? { fit: hatch.fit } : {}) } } : {};
+  return {
+    ...(hatch?.families ? { hatch: { key: hatch.key, families: hatch.families, ...(hatch.fit ? { fit: hatch.fit } : {}) } } : {}),
+    // Black on anything but steel means that the material has no colour of its own.
+    ...(material?.colour?.some(Boolean) ? { fill: material.colour } : {}),
+  };
 }
 
-/** A frame profile or a layered wall joins several materials, so each part of its section gets the hatch of its own material. */
+/** What a part that is cut looks like by its own material: solid black for steel, else in the colour of the material. */
+function lookOf(name, family, materials) {
+  const { solid, fill } = sectionStyle(family, { material: name }, materials);
+  return solid ? { solid: true } : fill ? { fill } : {};
+}
+
+/**
+ * Every part of a section gets the colour of its own material, as the coloured
+ * hatches of the library have it. A frame profile or a built-up wall or floor
+ * joins several materials, so there each part gets its own hatch as well.
+ */
 export function hatchParts(result, family, materials, hatches) {
-  const layered = family.identity.category === 'walls' && new Set(result.profiles.map((p) => p.material)).size > 1;
-  if (family.identity.category !== 'windows' && !layered) return result;
-  return { ...result, profiles: result.profiles.map((p) => (p.open || !p.material || p.hatch ? p : { ...p, hatch: sectionStyle(family, { material: p.material }, materials, hatches).hatch ?? null })) };
+  const layered = ['walls', 'systems', 'track'].includes(family.identity.category) && new Set(result.profiles.map((p) => p.material)).size > 1;
+  const own = layered || family.identity.category === 'windows';
+  const hatchFor = (p) => (own && !p.hatch ? { hatch: (p.plain ? null : sectionStyle(family, { material: p.material, grain: p.grain }, materials, hatches).hatch) ?? null } : {});
+  return {
+    ...result,
+    profiles: result.profiles.map((p) => (p.open || !p.material ? p : { ...p, ...(p.solid ? {} : lookOf(p.material, family, materials)), ...hatchFor(p) })),
+    solids: result.solids.map((s) => ({ ...s, cut: lookOf(s.material, family, materials) })),
+  };
 }

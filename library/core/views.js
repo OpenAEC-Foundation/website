@@ -16,7 +16,7 @@ const CREASE = Math.cos((32 * Math.PI) / 180);
 export const BODY_LENGTH = 1000;
 
 // The floors name their materials in general; the library has them as these.
-const NAMES = { concrete: 'beton-prefab', insulation: 'isolatie-eps' };
+export const NAMES = { concrete: 'beton-prefab', insulation: 'isolatie-eps' };
 
 /** Whether a component stands up: its section is a plan, drawn out upwards. */
 export const stands = (family) => family.identity.category === 'walls' || family.classification.some((c) => c.code === 'IfcWall');
@@ -272,6 +272,8 @@ export function viewOf(solids, name) {
  * A part that is seen and not cut gets its front, with the view from above below it.
  */
 export function drawingOf(solids, profiles = []) {
+  // A build-up comes with its own cut; its parts are for the model.
+  if (solids.some((s) => s.model)) return lineworkOf([], profiles);
   if (solids.some((s) => s.views)) {
     const points = solids.flatMap((s) => meshOf(s).points);
     const [zs, ys] = [points.map((p) => p[2]), points.map((p) => p[1])];
@@ -300,7 +302,7 @@ export function drawingOf(solids, profiles = []) {
     ...panes.filter((s) => s.sight !== undefined && s.y0 === Math.min(...panes.map((p) => p.y0))).map((s) => ({ layer: 'glass', view: 'front', outline: box(s.x0 + s.sight, s.z0 + s.sight, s.x1 - s.sight, s.z1 - s.sight) })),
     ...viewOf(solids, 'front').lines.map((l) => ({ ...l, view: 'front' })),
     ...cut.map((s) => (s.kind === 'box'
-      ? { layer: s.material === 'glass' ? 'glass' : 'section', hatch: null, outline: box(s.x0, s.y0 + shift, s.x1, s.y1 + shift) }
-      : { layer: 'section', hatch: null, outline: (s.side > 0 ? s.outline : [...s.outline].reverse()).map(([u, v]) => [s.at + s.side * u, v + shift, 0]) })),
+      ? { layer: s.material === 'glass' ? 'glass' : 'section', ...(s.material === 'glass' ? {} : s.cut), hatch: null, outline: box(s.x0, s.y0 + shift, s.x1, s.y1 + shift) }
+      : { layer: 'section', ...s.cut, hatch: null, outline: (s.side > 0 ? s.outline : [...s.outline].reverse()).map(([u, v]) => [s.at + s.side * u, v + shift, 0]) })),
   ];
 }
