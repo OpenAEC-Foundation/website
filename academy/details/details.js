@@ -2,12 +2,12 @@
 // onderdelen van de bibliotheek (/library/); vorm, materiaal en maten komen
 // daar bij het openen vandaan. Tekst komt alleen als tekst op de pagina.
 import { readFamily } from '/library/core/engine.js';
-import { behindOf, buildUp, castPieces, compose, crossOf, defaultsOf, DEPTH, fireOf, foilsAlong, forView, hiddenOf, jointsOf, offered, readDetail, settled, shownAs, solidsOf, vary, weightOf } from '/library/core/detail.js';
+import { behindOf, buildUp, castPieces, compose, crossOf, defaultsOf, DEPTH, fireOf, foilsAlong, forView, hiddenOf, insulating, jointsOf, offered, readDetail, settled, shownAs, solidsOf, vary, weightOf } from '/library/core/detail.js';
 import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/thermal.js';
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, labelOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224z';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224za';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -18,7 +18,7 @@ const app = document.getElementById('details-app');
 const named = (list) => list?.find((n) => n.language === lang)?.text ?? list?.[0]?.text ?? '';
 const number = (v, digits = 2, least = 0) => new Intl.NumberFormat(EN ? 'en-GB' : 'nl-NL', { maximumFractionDigits: digits, minimumFractionDigits: least }).format(v);
 
-const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijnen & vliesgevels', 'Windows, doors & curtain walls'), corner: t('Gevelhoek', 'Facade corner'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof') };
+const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijnen & vliesgevels', 'Windows, doors & curtain walls'), corner: t('Gevelhoek', 'Facade corner'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof'), facade: t('Gevel', 'Facade'), frame: t('Draagconstructie', 'Main structure') };
 const GROUPS = {
   structure: t('Constructie', 'Structure'), timber: t('Houtskelet', 'Timber frame'), board: t('Beplating', 'Boards'), insulation: t('Isolatie', 'Insulation'), finish: t('Afwerking', 'Finishes'), frame: t('Kozijn', 'Frame'), glass: t('Glas', 'Glass'),
   core: t('Kanalen van de vloer', 'Cores of the floor'), nib: t('Oplegnokken', 'Bearing nibs'), pile: t('Paal of strook', 'Pile or strip'), rebar: t('Wapening', 'Reinforcement'), foil: t('Folies', 'Foils'), seal: t('Luchtdichte tape', 'Airtight tape'),
@@ -319,7 +319,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     const joints = full && !structural && ['hatch', 'plain'].includes(view.paint) ? jointsOf(part, detail) : [];
     if (joints.length) g.append(svg('path', { class: 'dt-joint', d: joints.map(([a, b, c, e]) => `M${a.toFixed(1)},${(-b).toFixed(1)}H${c.toFixed(1)}V${(-e).toFixed(1)}H${a.toFixed(1)}Z`).join('') }), ...crossed.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: 'dt-cross', points: points(l) })));
     // Een paneel uit lamellen krijgt één dikke omtrek; de lijnen tussen de lamellen zijn dun.
-    if (full && group === 'structure' && part.profiles.length > 1) {
+    if (full && group === 'structure' && part.profiles.length > 1 && part.profiles.every((p) => p.loops.length === 1 && p.loops[0].length === 4 && p.loops[0].every(([x, y], i, l) => { const [u, v] = l[(i + 1) % 4]; return Math.abs(x - u) < 0.01 || Math.abs(y - v) < 0.01; }))) {
       g.classList.add('dt-lamellae');
       const { x0: a, y0: b, x1: c, y1: e } = boxOf(part.profiles.flatMap((p) => p.loops));
       g.append(svg('rect', { class: 'dt-outline', x: a, y: -e, width: c - a, height: e - b }));
@@ -451,12 +451,17 @@ function legend({ detail }, view, warm, [x, y], s) {
  */
 function joistsOf(d) {
   if (d.detail.plane === 'horizontal') return [];
-  return d.behind.filter((b) => b.component.type.includes('/houten-deel/') && b.component.along === 'x' && !b.component.rotation).flatMap((b) => {
+  // Van een doorgesneden stalen kolom staan de flenzen aan weerszijden van het lijf.
+  const flanges = d.behind.filter((b) => b.component.type.endsWith('/staalprofiel/types/hea300') && b.component.along === 'y').flatMap((b) => {
+    const { x0, y0, x1, y1 } = boxOf([b.loop]);
+    return [-145, 131].map((at, i) => ({ kind: 'extrusion', id: `${b.component.id}-flens-${i + 1}`, part: b.component.id, material: b.material, x0: DEPTH - 285 + at, length: 14, outline: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], holes: [] }));
+  });
+  return [...flanges, ...d.behind.filter((b) => b.component.type.includes('/houten-deel/') && b.component.along === 'x' && !b.component.rotation).flatMap((b) => {
     const wide = Number(b.component.type.split('/').at(-1).split('x')[0]);
     const [xs, ys] = [0, 1].map((k) => b.loop.map((q) => q[k]));
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     return [DEPTH - 220, DEPTH - 820].map((at, i) => ({ kind: 'extrusion', id: `${b.component.id}-balk-${i + 1}`, part: b.component.id, material: b.material, x0: at, length: wide, outline: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], holes: [] }));
-  });
+  })];
 }
 
 /** Het detail als 3D-model. Kleuren volgen het aanzicht; wat het aanzicht verbergt blijft weg. */
@@ -597,19 +602,18 @@ function tick(key, text, then) {
 
 const row = (name, value) => el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, value));
 
-function buildUpCards(d, { properties }) {
-  const outer = new Set(['cladding', 'connector']);
-  const counted = d.parts.filter((p) => !outer.has(p.component.group));
+function buildUpCards(d, { properties, materials }) {
+  const counted = insulating(d.parts);
   return d.detail.buildUps.map((b) => {
     const layers = buildUp(d.detail, d.parts, b.id);
     const heat = heatOfBuildUp(b.use, buildUp(d.detail, counted, b.id), d.parts, properties);
-    const resistance = (l) => { const r = heat?.rows.find((x) => (l.part ? x.part === l.part : !x.part && Math.abs(x.thickness - l.thickness) < 0.5)); return r ? number(r.resistance, 2, 2) : '–'; };
+    const resistance = (l) => { const r = heat?.rows.find((x) => (l.part ? x.part === l.part && x.material === l.material : !x.part && Math.abs(x.thickness - l.thickness) < 0.5)); return r ? number(r.resistance, 2, 2) : '–'; };
     const inner = b.use.startsWith('inner');
     const cells = (tag, ...texts) => el('tr', {}, texts.map((x, i) => el(i ? 'td' : tag, i ? {} : { scope: 'row' }, x)));
     return el('section', { class: 'dt-card' }, el('h3', {}, named(b.names)),
       el('table', { class: 'dt-layers' },
         el('thead', {}, el('tr', {}, [t('Laag', 'Layer'), 'mm', 'R'].map((x) => el('th', { scope: 'col' }, x)))),
-        el('tbody', {}, layers.map((l) => cells('th', l.part ? el('a', { href: libraryUrl(l.part) }, bareName(d.nameOf(l.part.component.type))) : t('Luchtspouw', 'Cavity'), number(l.thickness, 1), resistance(l))),
+        el('tbody', {}, layers.map((l) => cells('th', l.part ? el('a', { href: libraryUrl(l.part) }, layers.filter((o) => o.part === l.part).length > 1 ? `${bareName(d.nameOf(l.part.component.type))}: ${materialName(l.material, materials)}` : bareName(d.nameOf(l.part.component.type))) : t('Luchtspouw', 'Cavity'), number(l.thickness, 1), resistance(l))),
           foilsAlong(d.parts, b.from, b.to).map((f) => cells('th', el('a', { href: libraryUrl(f.part) }, bareName(d.nameOf(f.part.component.type))), number(f.thickness, 1), '–')),
           cells('th', t('Totaal', 'Total'), number(layers.reduce((s, l) => s + l.thickness, 0), 1), ''),
           heat ? el('tr', { class: 'dt-rc' }, el('th', { scope: 'row', colspan: '2' }, inner ? t('Warmteweerstand Rc', 'Thermal resistance Rc') : heat.share ? t('Rc met stijlen', 'Rc with studs') : 'Rc'), el('td', {}, el('strong', {}, number(heat.rc, 2, 2)))) : null)),
@@ -823,7 +827,7 @@ async function page(item, viewId, wanted, current) {
   settings.values[own] ??= {};
   const { materials, properties } = base;
   // Het HSB-aanzicht hoort alleen bij details met hout in de constructie.
-  const wooden = library.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
+  const wooden = buildingOf(item) !== 'hal' && library.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
   const views = base.views.filter((v) => v.id !== 'hsb' || wooden);
   const view = views.find((v) => v.id === viewId) ?? views[0];
   // Het constructieve aanzicht heeft een eigen schaal en laat alleen zien wat draagt of belast.

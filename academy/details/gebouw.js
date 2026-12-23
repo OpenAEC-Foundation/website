@@ -547,11 +547,11 @@ function hall(system = 'staal') {
     for (const [y, out_] of [[0, -1], [WIDE, 1]]) {
       const inward = -out_;
       const span = (a, b) => [y + inward * a, y + inward * b].sort((p, q) => p - q);
-      out.push(box('beton', x - 800, x + 800, y - 800, y + 800, -1100, -600), box('beton', x - 300, x + 300, y - 300, y + 300, -600, -80));
+      out.push(box('beton', x - 800, x + 800, ...span(-655, 945), -1200, -800), box('beton', x - 300, x + 300, ...span(-410, 450), -800, steel ? -380 : -80));
       const head = roofAt(0) + top;
       if (steel) {
-        const [f0, f1] = [span(0, 14), span(286, 300)];
-        out.push(box('menie', x - 150, x + 150, ...f0, -60, head), box('menie', x - 150, x + 150, ...f1, -60, head - 400), box('menie', x - 6, x + 6, ...span(14, 286), -60, head), box('staal', x - 200, x + 200, ...span(-60, 360), -80, -60));
+        const [f0, f1] = [span(0, 14), span(276, 290)];
+        out.push(box('menie', x - 150, x + 150, ...f0, -330, head), box('menie', x - 150, x + 150, ...f1, -330, head), box('menie', x - 6, x + 6, ...span(14, 276), -330, head), box('staal', x - 160, x + 160, ...span(-35, 325), -350, -330));
       } else if (timber) out.push(box('gelamineerd', x - 100, x + 100, ...span(0, 560), 60, head - BEAM + 90), box('staal', x - 8, x + 8, ...span(90, 470), -80, 320), box('staal', x - 130, x + 130, ...span(20, 540), -80, -60));
       else out.push(box('prefab', x - 220, x + 220, ...span(0, 440), -80, head - BEAM + 40), box('prefab', x - 220, x - 130, ...span(0, 440), head - BEAM + 40, head), box('prefab', x + 130, x + 220, ...span(0, 440), head - BEAM + 40, head));
     }
@@ -574,43 +574,48 @@ function hall(system = 'staal') {
   }
   const OPEN = [12000, 7200];
   const RAIL = steel ? 'gording' : 'lat';
-  if (system !== 'beton') for (const z of [1300, 2900, 4500, 5700]) out.push(box(RAIL, -100, LONG + 100, -130, -10, z, z + 70), box(RAIL, -100, LONG + 100, WIDE + 10, WIDE + 130, z, z + 70), box(RAIL, -230, -110, 0, WIDE, z, z + 70), box(RAIL, LONG + 110, LONG + 230, 0, WIDE, z, z + 70));
+  if (system !== 'beton') for (const z of [1300, 2900, 4500, 5914]) out.push(box(RAIL, -150, LONG + 150, -120, 0, z, z + 70), box(RAIL, -150, LONG + 150, WIDE, WIDE + 120, z, z + 70), box(RAIL, -270, -150, 0, WIDE, z, z + 70), box(RAIL, LONG + 150, LONG + 270, 0, WIDE, z, z + 70));
   // De vloer, de funderingsbalken en de plint.
-  out.push(box('gietwerk', 100, LONG - 100, 100, WIDE - 100, -200, 0), box('isolatie', 100, LONG - 100, 100, WIDE - 100, -300, -200));
-  for (const [a, b, c, d] of [[-300, LONG + 300, -300, -130], [-300, LONG + 300, WIDE + 130, WIDE + 300], [-400, -230, -300, WIDE + 300], [LONG + 230, LONG + 400, -300, WIDE + 300]]) out.push(box('beton', a, b, c, d, -700, 350));
+  out.push(box('gietwerk', 100, LONG - 100, 100, WIDE - 100, -200, 0), box('isolatie', 100, LONG - 100, 100, WIDE - 100, -350, -200));
+  for (const [a, b, c, d] of [[-460, LONG + 460, -310, -40], [-460, LONG + 460, WIDE + 40, WIDE + 310], [-460, -190, -40, WIDE + 40], [LONG + 190, LONG + 460, -40, WIDE + 40]]) out.push(box('prefab', a, b, c, d, -350, 350), box('beton', a, b, c - (b - a > d - c ? 100 : 0), d + (b - a > d - c ? 80 : 0), -980, -380));
   // De gevel: sandwichpanelen, of bij beton liggende wandplaten met een kern van isolatie.
   const skin = (x0, x1, y0, y1, z0, z1) => {
-    if (system !== 'beton') return Array.from({ length: Math.ceil((z1 - z0) / 1100) }, (_, i) => box('paneel', x0, x1, y0, y1, z0 + i * 1100, Math.min(z1, z0 + i * 1100 + 1092)));
+    // Sandwichpanelen staan rechtop, want ze zitten op liggende gevelregels.
+    if (system !== 'beton') return Array.from({ length: Math.ceil((x1 - x0) / 1100) }, (_, i) => box('paneel', x0 + i * 1100, Math.min(x1, x0 + i * 1100 + 1092), y0, y1, z0, z1));
     return Array.from({ length: Math.ceil((z1 - z0) / 1900) }, (_, i) => box('prefab', x0, x1, y0, y1, z0 + i * 1900, Math.min(z1, z0 + i * 1900 + 1885)));
   };
-  const EDGE = H + 380;
-  const DOORS = [[20000, 24000], [25500, 29000]];
+  // Aan de lange kanten loopt het dak over het paneel heen naar een goot.
+  const EDGE = system === 'beton' ? H + 380 : H - 38;
+  const DOORS = [[19000, 23000], [25500, 29000]];
   // Vooraan staat de gevel pas vanaf de open hoek.
   let from = OPEN[0];
-  for (const [a, b] of DOORS) { out.push(...skin(from, a, -260, -130, 350, EDGE), ...skin(a, b, -260, -130, 4300, EDGE)); from = b; }
-  out.push(...skin(from, LONG + 360, -260, -130, 350, EDGE), ...skin(-360, LONG + 360, WIDE + 130, WIDE + 260, 350, EDGE));
-  for (const [a, b] of DOORS) { for (let z = 0; z < 4300; z += 540) out.push(box(z === 1620 ? 'ruit' : 'deur', a, b, -200, -150, z + 6, Math.min(4300, z + 534))); out.push(box('kozijn', a - 90, a, -270, -130, 0, 4390), box('kozijn', b, b + 90, -270, -130, 0, 4390), box('kozijn', a, b, -270, -130, 4300, 4390)); }
+  for (const [a, b] of DOORS) { out.push(...skin(from, a, -250, -120, 350, EDGE), ...skin(a, b, -250, -120, 4300, EDGE)); from = b; }
+  out.push(...skin(from, LONG + 400, -250, -120, 350, EDGE), ...skin(-400, LONG + 400, WIDE + 120, WIDE + 250, 350, EDGE));
+  for (const [a, b] of DOORS) { for (let z = 0; z < 4300; z += 540) out.push(box(z === 1620 ? 'ruit' : 'deur', a, b, 22, 62, z + 6, Math.min(4300, z + 534))); out.push(box('kozijn', a - 90, a, -255, 0, 0, 4390), box('kozijn', b, b + 90, -255, 0, 0, 4390), box('kozijn', a, b, -255, 0, 4300, 4390)); }
   const endWall = (material, a, b, y0, y1, extra = {}) => ({ ...shape(material, a, b, [[y0, 350], [y1, 350], [y1, roofAt(y1) + 380], ...(y0 < MIDDLE && y1 > MIDDLE ? [[MIDDLE, roofAt(MIDDLE) + 380]] : []), [y0, roofAt(y0) + 380]]), ...extra });
   const cladding = system === 'beton' ? 'prefab' : 'paneel';
-  out.push(endWall(cladding, -360, -230, OPEN[1], WIDE + 260, { gable: true }), endWall(cladding, LONG + 230, LONG + 360, -260, WIDE + 260));
+  out.push(endWall(cladding, -400, -270, OPEN[1], WIDE + 250, { gable: true }), endWall(cladding, LONG + 270, LONG + 400, -250, WIDE + 250));
   // Het dak: stalen dakplaat, isolatie en dakbedekking, met een lichtstraat in de nok.
   const LIGHT = 900;
-  const deck = (x0, x1, y0, y1) => { out.push(slanted('dakplaat', x0, x1, y0, y1, 0, 90), slanted('isolatie', x0 + 250, x1, y0, y1, 90, 250), slanted('dak', x0 + 500, x1, y0, y1, 250, 270)); };
-  deck(OPEN[0], LONG + 230, -130, MIDDLE - LIGHT); deck(3000, LONG + 230, MIDDLE + LIGHT, WIDE + 130);
+  const deck = (x0, x1, y0, y1) => { out.push(slanted('dakplaat', x0, x1, y0, y1, 0, 35), slanted('isolatie', x0 + 250, x1, y0, y1, 35, 195), slanted('dak', x0 + 500, x1, y0, y1, 195, 205)); };
+  const OVER = system === 'beton' ? 120 : 260;
+  deck(OPEN[0], LONG + 270, -OVER, MIDDLE - LIGHT); deck(3000, LONG + 270, MIDDLE + LIGHT, WIDE + OVER);
   const z = (y, h) => [y, roofAt(y) + h];
   out.push(shape('ruit', OPEN[0], LONG - 1000, [z(MIDDLE - LIGHT, 300), [MIDDLE, roofAt(MIDDLE) + 620], z(MIDDLE + LIGHT, 300), [MIDDLE, roofAt(MIDDLE) + 580]]));
   for (const y of [MIDDLE - LIGHT - 60, MIDDLE + LIGHT]) out.push(shape('kozijn', OPEN[0], LONG - 1000, [z(y, 0), z(y + 60, 0), z(y + 60, 330), z(y, 330)]));
-  out.push(slanted('dak', LONG - 1000, LONG + 230, MIDDLE - LIGHT, MIDDLE + LIGHT, 0, 270));
+  out.push(slanted('dak', LONG - 1000, LONG + 270, MIDDLE - LIGHT, MIDDLE + LIGHT, 0, 205));
   // Goten langs de lange kanten en een afdekking op de kopgevel.
-  out.push(box('zink', OPEN[0], LONG + 380, -290, -100, EDGE, EDGE + 40), box('zink', -380, LONG + 380, WIDE + 100, WIDE + 290, EDGE, EDGE + 40), slanted('zink', LONG + 200, LONG + 390, -280, WIDE + 280, 380, 420), { ...slanted('zink', -390, -200, OPEN[1], WIDE + 280, 380, 420), gable: true });
+  if (system === 'beton') out.push(box('zink', OPEN[0], LONG + 420, -280, -90, EDGE, EDGE + 40), box('zink', -420, LONG + 420, WIDE + 90, WIDE + 280, EDGE, EDGE + 40));
+  else out.push(box('zink', OPEN[0], LONG + 400, -484, -284, H - 55, H + 115), box('zink', -400, LONG + 400, WIDE + 284, WIDE + 484, H - 55, H + 115));
+  out.push(slanted('zink', LONG + 250, LONG + 420, -270, WIDE + 270, 380, 420), { ...slanted('zink', -420, -250, OPEN[1], WIDE + 270, 380, 420), gable: true });
   // Windverbanden: kruisen in het tweede vak, in beide langsgevels en in het dak.
   const rod = (x, y, z0, dx, dz) => ({ ...box('staal', 0, Math.hypot(dx, dz), -18, 18, -18, 18), id: `verband-${x}-${y}-${z0}`, aim: [(Math.atan2(dz, dx) * 180) / Math.PI, 0], move: [x, y, z0] });
   if (system !== 'beton') for (const y of [150, WIDE - 150]) out.push(rod(STEP + 150, y, 250, STEP - 300, H - 1100), rod(STEP + 150, y, H - 850, STEP - 300, 1100 - H));
   // Het maaiveld.
-  out.push(box('grond', -2500, LONG + 2500, WIDE + 300, WIDE + 2500, -1100, -100), box('grond', LONG + 400, LONG + 2500, -3500, WIDE + 300, -1100, -100), box('tegel', OPEN[0] + 5000, LONG + 400, -3500, -300, -200, -60));
+  out.push(box('grond', -2500, LONG + 2500, WIDE + 390, WIDE + 2500, -1200, -70), box('grond', LONG + 460, LONG + 2500, -3500, WIDE + 390, -1200, -70), box('tegel', OPEN[0] + 5000, LONG + 460, -3500, -310, -200, -20));
   return { solids: out, marks: Object.entries({
-    kolomvoet: [STEP, 0, -60], plint: [OPEN[0] + 1500, -300, 300], knie: [STEP, 0, H - 300], 'nok-spant': [STEP, MIDDLE, roofAt(MIDDLE) - 400], gording: [2 * STEP, 4500, roofAt(4500)],
-    'dakrand-langs': [OPEN[0] + 3000, -260, EDGE], 'dakrand-kop': [-300, 12500, roofAt(12500) + 380], 'gevel-kolom': [3 * STEP, -260, 3300], 'hoek-hal': [LONG + 300, -260, 3000], overheaddeur: [22000, -260, 4350], windverband: [STEP + 400, 150, 600], lichtstraat: [18000, MIDDLE - LIGHT, roofAt(MIDDLE) + 300],
+    kolomvoet: [STEP, 0, -60], plint: [OPEN[0] + 1500, -310, 200], knie: [STEP, 0, H - 300], 'nok-spant': [STEP, MIDDLE, roofAt(MIDDLE) - 400], gording: [2 * STEP, 4500, roofAt(4500)],
+    'dakrand-langs': [OPEN[0] + 3000, -400, EDGE + 100], 'dakrand-kop': [-300, 12500, roofAt(12500) + 380], 'gevel-kolom': [3 * STEP, -260, 3300], 'hoek-hal': [LONG + 300, -260, 3000], overheaddeur: [21000, -260, 4350], windverband: [STEP + 400, 150, 600], lichtstraat: [18000, MIDDLE - LIGHT, roofAt(MIDDLE) + 300],
   }) };
 }
 

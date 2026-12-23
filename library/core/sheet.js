@@ -256,7 +256,13 @@ function chainsOf(detail, parts) {
     // Layers too thin for their own number are measured together.
     const room = (thickness) => thickness / s >= textWidth(String(Math.round(thickness)), TEXT.note) + 1.2;
     const spans = [];
-    for (const { at, thickness } of layers) {
+    // A skin of less than a millimetre is measured with the panel it belongs to.
+    const measured = [];
+    for (const l of layers) {
+      const last = measured.at(-1);
+      if (last && l.part && last.part === l.part && Math.min(last.thickness, l.thickness) < 1) last.thickness += l.thickness; else measured.push({ ...l });
+    }
+    for (const { at, thickness } of measured) {
       const last = spans.at(-1);
       if (last && last.thin && !room(thickness)) last.thickness += thickness; else spans.push({ at, thickness, thin: !room(thickness) });
     }
@@ -314,7 +320,7 @@ export function axisOf(detail, parts) {
   if (detail.style !== 'structural' || detail.plane === 'horizontal') return null;
   const boxes = (test) => parts.filter((p) => test(p.component.type, p)).map(boxOf);
   const tall = ([x0, y0, x1, y1]) => y1 - y0 > x1 - x0;
-  const own = [boxes((t) => t.includes('/heipaal/')), boxes((t) => t.includes('/staalprofiel/') || t.endsWith('/koker-100')), boxes((t) => /\/funderings(balk|rib)\//.test(t)), boxes((t, p) => BEARING.test(t) && p.component.group === 'structure' && !(p.component.rotation % 90)).filter(tall)].find((list) => list.length);
+  const own = [boxes((t) => t.includes('/heipaal/')), boxes((t) => (t.includes('/staalprofiel/') && !t.includes('/koker-')) || t.endsWith('/koker-100')), boxes((t) => /\/funderings(balk|rib)\//.test(t)), boxes((t, p) => BEARING.test(t) && p.component.group === 'structure' && !(p.component.rotation % 90)).filter(tall)].find((list) => list.length);
   if (!own) return null;
   // Walls above and below each other share one axis; two leaves have it between them.
   const x = Math.round((Math.min(...own.map((b) => b[0])) + Math.max(...own.map((b) => b[2]))) * 5) / 10;
@@ -583,7 +589,7 @@ function rowsOf(layers, shown, words) {
   for (const layer of layers) {
     const last = rows.at(-1);
     const middle = layer.at + layer.thickness / 2;
-    if (last && layer.part && last.part?.component.type === layer.part.component.type) { last.count += 1; last.thickness += layer.thickness; last.stops.push(middle); } else rows.push({ part: layer.part, count: 1, thickness: layer.thickness, stops: [middle] });
+    if (last && layer.part && last.part?.component.type === layer.part.component.type) { if (last.of !== layer.part) last.count += 1; last.of = layer.part; last.thickness += layer.thickness; last.stops.push(middle); } else rows.push({ part: layer.part, of: layer.part, count: 1, thickness: layer.thickness, stops: [middle] });
   }
   return rows.filter((r) => !r.part || shown(r.part)).map((r) => ({ ...r, name: r.part ? words.name(r.part, r.count) : words.air, extra: r.part ? words.extra(r.part) : '' }));
 }
@@ -610,11 +616,12 @@ const LABELS = {
     steenlaag: (id, d) => (/^(kimblok|rollaag)/.test(id) ? '' : `${/^(baksteen|waalformaat)/.test(id) ? 'MW' : id.startsWith('poriso') ? 'PORISO' : 'KZST'} ${d}`),
     funderingsbalk: (id) => `BB ${id}`, funderingsrib: (id) => `rib ${id}`, betonlaag: (id, d) => (id.startsWith('strook') ? `betonstrook ${d}` : `${id.startsWith('kanaalplaat') ? 'KPV' : id.startsWith('wand') ? 'BW' : id.startsWith('breedplaat') ? 'BPV, schil' : id.startsWith('druklaag') ? 'druklaag' : 'TPG'} ${d}`),
     heipaal: (id, d) => `prefab paal ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `latei ${id}`, muurplaat: (id) => `HB ${id}`, 'houten-deel': (id, d, state) => `${id.startsWith('38x') ? 'SLS' : 'HB'} ${id}${id === '71x196' && state === 'existing' ? ' hoh 600' : ''}`,
+    poer: (id) => `poer ${id}`, dakplaat: () => 'staaldak 35', dakplaatgolf: () => 'staaldak 35/207', betonplint: () => 'prefab plint 270', spantligger: () => 'IPE450', spantkolom: () => 'HEA300', vute: () => 'vute uit IPE450', gordinglengte: (id) => `${id.toUpperCase()}x70x2,5`, gording: (id) => `C${id.slice(1)}x2,5`, trekstang: () => 'trekstang M24',
     balkdrager: () => 'balkdrager', aangieting: () => 'aanstorten',
   },
-  en: { balkdrager: () => 'joist hanger', aangieting: () => 'concrete infill', schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : id.startsWith('bout') ? 'bolt' : id.startsWith('lijmanker') ? 'bonded anchor' : 'screw'} ${SIZED(id).replace('m', 'M')}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'metselwerk' ? 'brickwork' : id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'soldier course' : id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
+  en: { poer: (id) => `pad ${id}`, dakplaat: () => 'steel deck 35', dakplaatgolf: () => 'steel deck 35/207', betonplint: () => 'precast plinth 270', spantligger: () => 'IPE450', spantkolom: () => 'HEA300', vute: () => 'haunch from IPE450', gordinglengte: (id) => `${id.toUpperCase()}x70x2.5`, gording: (id) => `C${id.slice(1)}x2.5`, trekstang: () => 'tie rod M24', balkdrager: () => 'joist hanger', aangieting: () => 'concrete infill', schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : id.startsWith('bout') ? 'bolt' : id.startsWith('lijmanker') ? 'bonded anchor' : 'screw'} ${SIZED(id).replace('m', 'M')}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'metselwerk' ? 'brickwork' : id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'soldier course' : id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
 };
-const PLAIN = { staalligger: (id, size) => (/^(hea|heb|ipe|unp)\d/.test(id) ? id.split('-')[0].toUpperCase() : id === 'koker-100' ? 'K100/5' : id.startsWith('flens') ? '' : `strip ${size} mm`), 'clt-paneel': (id) => `CLT D ${id.split('-')[1]} mm`, staalprofiel: (id) => id.toUpperCase(), hoeklijn: (id) => `L${id}`, 'houten-deel': (id) => id };
+const PLAIN = { staalligger: (id, size) => (/^(hea|heb|ipe|unp)\d/.test(id) ? id.split('-')[0].toUpperCase() : id === 'koker-100' ? 'K100/5' : id.startsWith('flens') ? '' : `strip ${size} mm`), 'clt-paneel': (id) => `CLT D ${id.split('-')[1]} mm`, staalprofiel: (id) => (id === 'koker-120x5' ? 'K120/5' : id.toUpperCase()), hoeklijn: (id) => (id === 'gordingsteun' ? 'L150x80x8' : `L${id}`), 'houten-deel': (id) => id };
 /** The short label of a part on a structural drawing; empty when it needs none. */
 export function labelOf(part, name, language = 'nl') {
   const [, folder, id] = part.component.type.match(/\/([^/]+)\/types\/([^/]+)$/);
@@ -921,7 +928,9 @@ export const FLOOR_NAMES = {
   en: { balklaag: 'timber joists', breedplaat: 'plank floor', kanaalplaat: 'hollow-core slab', gestort: 'cast concrete slab' },
 };
 /** The name of a building system, or of the existing floor in a renovation. */
-export const systemNameOf = (system, language) => SYSTEM_NAMES[language][system] ?? FLOOR_NAMES[language][system];
+export const systemNameOf = (system, language) => SYSTEM_NAMES[language][system] ?? FLOOR_NAMES[language][system] ?? HALL_NAMES[language][system];
+/** What the frame of a hall is made of. */
+export const HALL_NAMES = { nl: { staal: 'staal', hout: 'hout', beton: 'prefab beton' }, en: { staal: 'steel', hout: 'timber', beton: 'precast concrete' } };
 export const SYSTEM_NAMES = {
   nl: { kalkzandsteen: 'kalkzandsteen', gietbouw: 'gietbouw', hsb: 'HSB', clt: 'CLT' },
   en: { kalkzandsteen: 'sand-lime brick', gietbouw: 'cast concrete', hsb: 'timber frame', clt: 'CLT' },
