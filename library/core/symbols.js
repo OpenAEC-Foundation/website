@@ -257,7 +257,7 @@ export function strokes({ points, closed, dash }) {
 
 /**
  * One IFCCAD drawing with every symbol of a set, in rows, each with its name.
- * Each entity points at the symbol it belongs to.
+ * Each entity points at the symbol it belongs to. A symbol with a scale is put down in its real size.
  */
 export function cadNodes(root, title, symbols) {
   const layers = { symbol: `${root}/layer/symbolen`, name: `${root}/layer/namen` };
@@ -279,20 +279,22 @@ export function cadNodes(root, title, symbols) {
     'ifccad::mText': { style, height: tidy(height), attachment, content: [{ ...(bold ? { characterFormat: { font: { family: 'Arial', bold: true } } } : {}), inlines: [{ kind: 'run', text }] }] },
   }, colour);
   const wide = Math.max(900, ...symbols.map((s) => s.size[0]));
-  let [x, y, row] = [0, 0, 0];
-  for (const { path, name, size, marks } of symbols) {
-    const cell = Math.max(size[0], name.length * 2.6) + 16;
-    if (x && x + cell > wide) { x = 0; y -= row + 24; row = 0; }
-    const at = ([u, v]) => [tidy(x + u), tidy(y - v)];
+  const ordered = [...symbols].sort((a, b) => (a.scale ?? 1) - (b.scale ?? 1));
+  let [x, y, row, last] = [0, 0, 0, ordered[0]?.scale ?? 1];
+  for (const { path, name, size, marks, scale: k = 1 } of ordered) {
+    const cell = (Math.max(size[0], name.length * 2.6) + 16) * k;
+    if (x && (x + cell > wide * k || k !== last)) { x = 0; y -= row + 24 * Math.max(k, last); row = 0; }
+    last = k;
+    const at = ([u, v]) => [tidy(x + u * k), tidy(y - v * k)];
     for (const m of marks) {
       if (m.kind === 'line') for (const { points, closed } of strokes(m)) put('symbol', path, { 'ifccad::geom::planarPolyline': { vertices: points.map(at), closed } }, m.colour, m.width);
       else if (m.kind === 'area') put('symbol', path, { 'ifccad::hatch': { areaRule: 'normal', fill: { kind: 'solid' }, loops: m.loops.map((l) => ({ boundary: { kind: 'polyline', vertices: l.map(at) } })) } }, m.colour);
       // CAD measures a text by its capitals.
-      else write('symbol', path, m.text, at(m.at), m.height * 0.72, `${m.middle ? 'middle' : 'bottom'}${{ start: 'Left', middle: 'Center', end: 'Right' }[m.align]}`, m.colour, m.bold);
+      else write('symbol', path, m.text, at(m.at), m.height * 0.72 * k, `${m.middle ? 'middle' : 'bottom'}${{ start: 'Left', middle: 'Center', end: 'Right' }[m.align]}`, m.colour, m.bold);
     }
-    write('name', path, name, [x, y - size[1] - 8], 4, 'bottomLeft');
+    write('name', path, name, [x, y - (size[1] + 8) * k], 4 * k, 'bottomLeft');
     x += cell;
-    row = Math.max(row, size[1]);
+    row = Math.max(row, size[1] * k);
   }
   const layer = (path, name, colour, weight) => ({ path, attributes: { 'ifccad::layer': { name, appearance: { color: { rgb: colour }, linePattern: `${root}/linePattern/0`, lineWeight: weight, opacity: 1 } } } });
   return [

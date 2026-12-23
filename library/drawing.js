@@ -79,7 +79,7 @@ function shortened(lines) {
 /** A drawing of a component: its own section, or with `view` one of the views of its model. */
 export function drawing({ solids, profiles = [] }, { view, dimensions = true, label = '', fill, axes = true, style = {} } = {}) {
   const seen = view ? viewOf(solids, view) : null;
-  const { lines, hidden = 0, i: along, at } = seen ?? shortened(drawingOf(solids, profiles));
+  const { lines, hidden = 0, i: along, at } = seen ?? (solids.some((s) => s.screw) ? { lines: drawingOf(solids, profiles) } : shortened(drawingOf(solids, profiles)));
   const all = bounds(lines);
   // Sizes go on the side view of an embedded part, or on the front view of a frame.
   const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'front') ? lines.filter((l) => l.view === 'front') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation' && !l.open);

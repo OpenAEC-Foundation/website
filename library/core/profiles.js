@@ -84,6 +84,16 @@ export function lShape({ h, b, t, r = 0, r2 = 0 }) {
   return centre([rounded([[0, 0, 0], [b, 0, 0], [b, t, r2], [t, t, r], [t, h, r2], [0, h, 0]], 'L-shape')]);
 }
 
+/** Cold-formed channel with lips, web on the left; `ro` and `ri` are the outer and inner radius of the bends. */
+export function cShape({ h, b, t, c, ro = 0, ri = 0 }) {
+  positive('C-shape', { h, b, t, c });
+  if (2 * c >= h || t >= c || 2 * t >= b) fail('C-shape', 'the sizes do not fit together');
+  return centre([rounded([
+    [0, 0, ro], [b, 0, ro], [b, c, 0], [b - t, c, 0], [b - t, t, ri], [t, t, ri],
+    [t, h - t, ri], [b - t, h - t, ri], [b - t, h - c, 0], [b, h - c, 0], [b, h, ro], [0, h, ro],
+  ], 'C-shape')]);
+}
+
 /** Rectangular hollow section. */
 export function rectangleHollow({ h, b, t, ro = 0, ri = 0 }) {
   positive('Hollow section', { h, b, t });

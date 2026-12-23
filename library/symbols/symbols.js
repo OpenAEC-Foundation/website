@@ -8,6 +8,7 @@ const place = document.getElementById('symbols');
 const trail = document.getElementById('trail');
 const GROUPS = [
   ['components', 'Tekencomponenten', 'Tekeningen met eigen maten. Vul in, bekijk en download.'],
+  ['blocks', 'Tekeningen op ware grootte', 'Meubels, sanitair, groen en onderdelen voor details.'],
   ['fire', 'Brandveiligheid', 'Symbolen voor plattegronden van brandweer en ontruiming.'],
   ['safety', 'Veiligheidsborden', 'Verbod, gebod, waarschuwing, vluchtweg en blusmiddelen.'],
   ['electrical', 'Elektra', 'Symbolen voor installatietekeningen, per land.'],
@@ -53,7 +54,7 @@ function page(title, path, ...content) {
 }
 // A tile for a set, or for one group within the components.
 const tilesOf = (set) => (set.groups
-  ? set.groups.map((g) => tile({ ...set, names: g.names, samples: g.samples, symbols: set.symbols.filter((s) => s.group === g.key) }, `${set.id}/groep:${g.key}`, 'componenten'))
+  ? set.groups.map((g) => tile({ ...set, names: g.names, samples: g.samples, symbols: set.symbols.filter((s) => s.group === g.key) }, `${set.id}/groep:${g.key}`, set.group === 'components' ? 'componenten' : 'tekeningen'))
   : [tile(set)]);
 const tile = (set, href = set.id, unit = 'symbolen') => el('li', {}, el('a', { class: 'tile', href: `#/${href}` },
   el('div', { class: 'thumb samples' }, set.samples.map((s) => drawing(s))),
@@ -130,6 +131,8 @@ async function showSymbol(set, entry) {
     el('p', { class: 'get' }, 'Download als ', file(`${entry.id}.svg`, svgOf(symbol, title), 'image/svg+xml'), ' ', file(`${entry.id}.ifcx`, `${JSON.stringify(alone, null, 1)}\n`, 'application/json')),
     el('dl', { class: 'origin' },
       entry.names.nl !== entry.names.en ? [el('dt', {}, lang === 'nl' ? 'Engels' : 'Nederlands'), el('dd', { lang: lang === 'nl' ? 'en' : 'nl' }, document.createTextNode(lang === 'nl' ? entry.names.en : entry.names.nl))] : [],
+      // The drawing has half a millimetre of paper round it.
+      symbol.scale ? [el('dt', {}, 'Ware maat'), el('dd', {}, `${symbol.size.map((v) => Math.round((v - 1) * symbol.scale * 10) / 10).map((v) => v.toLocaleString(locale)).join(' x ')} mm`), el('dt', {}, 'Getekend op schaal'), el('dd', {}, `1:${symbol.scale}`)] : [],
       set.standard ? [el('dt', {}, 'Norm'), el('dd', {}, set.standard)] : []),
     el('p', { class: 'small' }, root.attributes['openaec::library::provenance'].note),
     el('p', { class: 'beside' }, beside(-1, 'Vorige'), ' ', beside(1, 'Volgende')),

@@ -2,7 +2,7 @@
 // of many exposures, each with the light from another place in the lamp or the
 // sky; that gives soft shadows, darker corners and smooth edges. Without
 // WebGL 2 the simple pictures of the viewer take their place.
-import { meshOf } from './core/geometry.js';
+import { shownMeshes } from './core/geometry.js';
 import { KINDS, SURFACE, grainOf, surfaceOf } from './surface.js';
 import { photographer as simple, shaded } from './viewer.js';
 
@@ -148,7 +148,7 @@ export function photographer() {
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     const data = []; const groups = []; const things = [];
     for (const solids of sets) {
-      const meshes = solids.map((solid) => ({ solid, mesh: meshOf(solid, 3) })).filter(({ mesh }) => mesh.faces.length);
+      const meshes = shownMeshes(solids, 3).filter(({ mesh }) => mesh.faces.length);
       const all = meshes.flatMap(({ mesh }) => mesh.points);
       if (!all.length) continue;
       const low = [0, 1, 2].map((i) => all.reduce((m, p) => Math.min(m, p[i]), Infinity));

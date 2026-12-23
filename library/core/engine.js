@@ -3,7 +3,7 @@
 import { evaluate } from './formula.js';
 import { centreline } from './geometry.js';
 import {
-  areaOf, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
+  areaOf, cShape, circleHollow, iShape, lShape, outline, rectangle, rectangleHollow, solidCircle, tShape, uShape,
 } from './profiles.js';
 
 export const PARAMETRIC_VERSION = '0.1';
@@ -38,6 +38,7 @@ export const NODE_TYPES = {
   'uShape@1': profileNode(uShape, 'h', 'b', 'tw', 'tf', 'r', 'r2', 'slope'),
   'tShape@1': profileNode(tShape, 'h', 'b', 'tw', 'tf', 'r', 'r2', 'r3'),
   'lShape@1': profileNode(lShape, 'h', 'b', 't', 'r', 'r2'),
+  'cShape@1': profileNode(cShape, 'h', 'b', 't', 'c', 'ro', 'ri'),
   'rectangleHollow@1': profileNode(rectangleHollow, 'h', 'b', 't', 'ro', 'ri'),
   'circleHollow@1': profileNode(circleHollow, 'd', 't'),
   'rectangle@1': profileNode(rectangle, 'b', 'h'),
@@ -197,6 +198,22 @@ export const NODE_TYPES = {
       return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...part(ifc) }] };
     },
   },
+  // A wood or drywall screw along x, the top of its head at 0. `head` is countersunk or
+  // bugle, `drive` torx or phillips with its widest size; `count` lays more side by side.
+  'screw@1': {
+    inputs: { ...numbers('d', 'core', 'shank', 'dk', 'k', 'length', 'thread', 'pitch', 'size'), material: 'text', head: 'text', drive: 'text' },
+    optional: numbers('count', 'step'),
+    run: ({ material, count = 0, step = 0, ...screw }, id) => {
+      const { d, core, shank, dk, k, length, thread, pitch, size, head, drive } = screw;
+      if (!['countersunk', 'bugle'].includes(head) || !['torx', 'phillips'].includes(drive)) throw new Error(`Node "${id}": unknown head or drive`);
+      if (!(core > 0 && core < d && shank > 0 && shank < dk && d < dk && size > 0 && size < dk && k > 0 && pitch > 0)) throw new Error(`Node "${id}": the sizes of the screw do not fit each other`);
+      if (!(thread > 1.4 * d && thread + k <= length + 1e-6)) throw new Error(`Node "${id}": the thread does not fit the length`);
+      if (!Number.isInteger(count) || count < 0) throw new Error(`Node "${id}": count must be a whole number`);
+      const section = [[0, 0], [length, 0], [length - 1.4 * d, d / 2], [length - thread, d / 2], [length - thread, shank / 2], [k, shank / 2], [0, dk / 2]];
+      const one = { kind: 'turn', id, material, section, screw, ...part('IfcMechanicalFastener') };
+      return { solids: count ? Array.from({ length: count }, (_, i) => ({ ...one, id: `${id}-${i + 1}`, at: [i * step, 0], views: true })) : [one] };
+    },
+  },
   // A round bar or tube along a line in the x-z plane, with bends of radius r at
   // its corners, repeated `count` times along y. di is the bore; 0 for a bar.
   'bar@1': {
@@ -314,6 +331,7 @@ export function readFamily(document) {
         shape: n.attributes['openaec::library::shape'],
         links: n.attributes['openaec::links'] ?? [],
         product: n.attributes['openaec::library::product'],
+        packages: nodes.filter((p) => p.attributes?.['openaec::library::package'] && p.path.startsWith(`${n.path}/packages/`)).map((p) => ({ path: p.path, name: p.attributes['openaec::label'], ...p.attributes['openaec::library::package'] })),
         status: type.status,
         name: n.attributes['openaec::label'],
         aliases: type.aliases ?? [],

@@ -1,7 +1,6 @@
 // A building detail: a list of library components with their place. This module
 // puts them together and works out build-ups, heat loss and fire data. Pure and
 // dependency-free apart from its neighbours, so the checks and the page share it.
-import { framesIn } from './thermal.js';
 import { resolve } from './engine.js';
 import { flatten } from './geometry.js';
 import { inside, solve } from './heat.js';
@@ -187,28 +186,6 @@ export function groundFloorU({ B, w, conductivity, resistance, rsi = 0.17, rse =
     : conductivity / (0.457 * B + dt);
 }
 
-/**
- * Psi by the sizes of NTA 8800. A facade is measured over the thickness of the
- * floors, a roof or facade up to the middle of a wall between dwellings, and the rest
- * on the inside. A window is measured between its reveals on the inside, so what
- * the frame has behind the reveal is part of the junction. A strip of facade
- * between two windows is a surface of its own.
- */
-function psiOfNta(detail, parts, properties, { L2D, taken, flanks, resistanceOf }) {
-  const { nta } = detail.heat;
-  if (!nta) return null;
-  const surfaces = flanks.map((f) => ({ id: f.id, U: f.U, length: nta.middle ? f.outer : f.inner }));
-  if (nta.strip) surfaces.push({ id: nta.strip.buildUp, U: 1 / (0.26 + resistanceOf(nta.strip.buildUp)), length: Math.abs(nta.strip.to - nta.strip.from) / 1000 });
-  const frames = nta.reveals ? framesIn(detail, parts, properties) : [];
-  const hidden = (nta.reveals ?? []).map(({ pane, at }) => {
-    const frame = frames.find((f) => f.pane === pane);
-    if (!frame) throw new Error(`${detail.path}: no pane ${pane}`);
-    return { pane, size: frame.hidden(at) / 1000, Uf: frame.Uf };
-  });
-  const windows = taken - hidden.reduce((sum, h) => sum + h.size * h.Uf, 0);
-  return { psi: L2D - windows - surfaces.reduce((sum, f) => sum + f.U * f.length, 0), surfaces, windows };
-}
-
 /** Heat loss of a detail: L2D, U per flank, psi by inner and outer sizes, and the f factor. */
 export function heatOf(detail, parts, properties, { fine = 2, coarse = 40 } = {}) {
   const { heat } = detail;
@@ -224,12 +201,12 @@ export function heatOf(detail, parts, properties, { fine = 2, coarse = 40 } = {}
 
   const edgeAt = (edge) => { const c = heat.cuts.find((x) => x.edge === edge); return c.at + EDGES[edge][1] * c.extend; };
   const counted = parts.filter((p) => !(heat.leaveOut ?? []).includes(p.component.group));
-  const resistanceOf = (id) => buildUp(detail, counted, id).reduce((sum, l) => {
-    if (!l.material) throw new Error(`${detail.path}: an open layer in ${id}`);
-    return sum + l.thickness / 1000 / properties.get(l.material).conductivity;
-  }, 0);
   const flanks = heat.flanks.map((flank) => {
-    const resistance = resistanceOf(flank.buildUp);
+    const layers = buildUp(detail, counted, flank.buildUp);
+    const resistance = layers.reduce((sum, l) => {
+      if (!l.material) throw new Error(`${detail.path}: an open layer in ${flank.buildUp}`);
+      return sum + l.thickness / 1000 / properties.get(l.material).conductivity;
+    }, 0);
     const lengths = { inner: Math.abs(edgeAt(flank.edge) - flank.inner) / 1000, outer: flank.outer === undefined ? null : Math.abs(edgeAt(flank.edge) - flank.outer) / 1000 };
     const U = flank.ground
       ? groundFloorU({ B: 2 * lengths.inner, w: flank.ground.wall / 1000, conductivity: flank.ground.conductivity, resistance, rsi: flank.rsi, rse: flank.rse })
@@ -246,7 +223,7 @@ export function heatOf(detail, parts, properties, { fine = 2, coarse = 40 } = {}
   // Surface temperature with the higher resistance of a sheltered corner.
   const damp = solve({ parts: regions, zones: zones.map((z) => (z.side === 'inside' ? { ...z, resistance: 0.25 } : z)), ...grid });
   const lowest = Math.min(...zones.flatMap((z, i) => (z.side === 'inside' ? [damp.lowest[i]] : [])));
-  return { L2D, alone: taken, balance: Math.abs(loss - L2D) / L2D, flanks, psi: { inner: psi('inner'), outer: psi('outer') }, nta: psiOfNta(detail, parts, properties, { L2D, taken, flanks, resistanceOf }), lowest, f: (lowest - heat.outside) / difference, field: result, run };
+  return { L2D, alone: taken, balance: Math.abs(loss - L2D) / L2D, flanks, psi: { inner: psi('inner'), outer: psi('outer') }, lowest, f: (lowest - heat.outside) / difference, field: result, run };
 }
 
 /** What the materials along a build-up say about fire. The start of charring follows EN 1995-1-2, 3.4.3.3. */
