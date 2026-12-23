@@ -83,6 +83,52 @@ test('Wattjes deel I bevat de aparte afbeeldingen van hoofdstuk I en II',()=>{
   assert.deepEqual(chapter[1].figures,['53a.svg']);
 });
 
+for(let volume=1;volume<=10;volume++)test('Wattjes '+volume+' • nagebouwde bladen: tekst, ondergrond en tekeningen',()=>{
+  const id='wattjes-'+volume, dir='data/leesboeken/figuren/'+id+'/';
+  const set=require('../data/leesboeken/opmaak/'+id+'.json'), {pages,toc}=edition(id);
+  assert.equal(set.id,id);
+  assert.deepEqual(Object.keys(set.pages).sort(),pages.map(p=>p.id).sort());
+  const placed=[];
+  for(const [page,blocks] of Object.entries(set.pages))for(const [kind,...rest] of blocks){
+    assert.ok(['h','p','n','f'].includes(kind),page);
+    if(kind==='f')placed.push(rest[0]);
+    else assert.ok(rest[0].trim(),page);
+  }
+  assert.equal(new Set(placed).size,placed.length);
+  const known=Object.keys(set.figures);
+  assert.deepEqual(placed.sort(),[...known].sort());
+  // Een foto blijft scan; elke tekening die klaar is heeft een vectorbestand.
+  for(const file of set.vectors||[])assert.ok(known.includes(file)&&fs.readFileSync(path.join(base,dir,file),'utf8').trimEnd().endsWith('</svg>'),file);
+  for(const file of set.ifccad||[])assert.ok(set.vectors.includes(file)&&JSON.parse(fs.readFileSync(path.join(base,dir,file.replace(/svg$/,'ifccad')),'utf8')).data.length>5,file);
+  for(const [file,[[w,h]]] of Object.entries(set.figures))assert.ok(w>0&&h>0,file);
+  assert.ok(set.sizes[set.cover],'band '+set.cover);
+  // Elk blad heeft zijn woorden, ondergrond en figuren binnen het papier.
+  const sheets='data/leesboeken/bladen/'+id+'/', files=new Set(fs.readdirSync(path.join(base,sheets))), found=[];
+  let words=0, sure=0;
+  for(const [page,size] of Object.entries(set.sizes)){
+    assert.ok(files.delete(page+'.json'),page);
+    const {s,t,b,f}=JSON.parse(fs.readFileSync(path.join(base,sheets+page+'.json'),'utf8'));
+    assert.deepEqual(s,size,page);
+    if(b)assert.ok(files.delete(page+'.webp'),page+' ondergrond');
+    for(const [,korps,,row] of t){
+      assert.ok(korps>5&&korps<90,page+' korps '+korps);
+      for(const [x,width,word,style] of row){
+        assert.ok(word&&width>0&&x>-40&&x<s[0]+40,page+' '+word);
+        words++;if(style<4)sure++;
+      }
+    }
+    for(const [file,x,y,w,h] of f){assert.ok(x>-30&&y>-30&&x+w<s[0]+30&&y+h<s[1]+30,file);found.push(file)}
+  }
+  assert.equal(files.size,0,[...files].slice(0,5).join());
+  assert.deepEqual(found.sort(),[...known].sort());
+  assert.ok(sure/words>.85,'zeker gelezen: '+sure+' van '+words);
+  // Elke kop uit de inhoud staat op het blad waar de inhoud naar wijst.
+  for(const [index,title] of toc){
+    const text=title.replace(/\s+/g,' ').trim();
+    assert.ok(set.pages[pages[index].id].some(b=>b[0]==='h'&&b[1]===text),pages[index].id+' '+text);
+  }
+});
+
 for(const lang of ['nl','en'])test(lang+' • catalogus, boekinformatie, lezer en productpagina',()=>{
   const prefix=lang==='en'?'/en':'';
   const lib=prefix+'/academy/bibliotheek/';

@@ -12,7 +12,11 @@ window.leesBoek = async function (app) {
     if (!response.ok) throw Error(response.status);
     return response.json();
   };
-  const [catalog, edition] = await Promise.all([get(app.dataset.data), get(root+id+'.json?v='+app.dataset.edition)]);
+  // Nagebouwd boek: elk blad met echte tekst op de oorspronkelijke plaats (scripts/build-boekopmaak.py).
+  const [catalog, edition, setting] = await Promise.all([
+    get(app.dataset.data), get(root+id+'.json?v='+app.dataset.edition),
+    /^wattjes-/.test(id) ? get(root+'opmaak/'+id+'.json?v='+app.dataset.edition).catch(()=>null) : null
+  ]);
   const book = catalog.books.find(b=>b.id===id);
   if (!book || edition.id!==id || !edition.pages.length) throw Error('uitgave');
   const meta = book[en?'en':'nl'];
@@ -33,11 +37,19 @@ window.leesBoek = async function (app) {
   };
   const read = key => { try {return JSON.parse(localStorage.getItem(key)) || {}} catch {return {}} };
   const save = (key,value) => { try {localStorage.setItem(key,JSON.stringify(value));return true} catch {return false} };
-  const positionKey='openaec-boeken-positie', prefsKey='openaec-leesstijl', editsKey='openaec-redactie-'+id;
+  const positionKey='openaec-boeken-positie', prefsKey=setting?'openaec-leesstijl-boek':'openaec-leesstijl', editsKey='openaec-redactie-'+id;
   const last = read(positionKey)[id];
   const prefs = read(prefsKey);
   const edits = read(editsKey);
-  const textOf = p => typeof edits[p.id]==='string' ? edits[p.id] : p.text;
+  const blocksOf = p => setting && typeof edits[p.id]!=='string' ? setting.pages[p.id] : null;
+  const plain = new Map();
+  function textOf(p){
+    if(typeof edits[p.id]==='string')return edits[p.id];
+    const blocks=blocksOf(p);
+    if(!blocks?.length)return p.text;
+    if(!plain.has(p.id))plain.set(p.id,blocks.map(b=>b[b.length-1]).filter(Boolean).join('\n\n'));
+    return plain.get(p.id);
+  }
   const side = p => p.id.slice(-1);
   const folio = p => p.folio ? String(p.folio) : String(p.scan)+(p.box?side(p):'');
   const pageName = p => (p.folio?t('Blz. ','Page '):t('Scan ','Scan '))+folio(p);
@@ -56,7 +68,14 @@ window.leesBoek = async function (app) {
   if(scan && !which && ((id==='vandepitte-1'&&scan>=579)||['vandepitte-2','vandepitte-3'].includes(id))) scan++;
   let current = pages.findIndex(p=>p.scan===scan && side(p)===(which==='R'?'R':'L'));
   if(current<0) current=pages.findIndex(p=>p.scan===scan);
-  if(current<0) current=edition.start;
+  if(query.get('blz')){
+    const i=pages.findIndex(p=>p.folio===Number(query.get('blz')));
+    if(i>=0)current=i;
+  }
+  // Het boek begint bij zijn eigen band; sommige scans hebben daarvoor nog een leeg beeld.
+  const first=setting?Math.max(0,pages.findIndex(p=>p.id===setting.cover)):0;
+  if(current<0) current=setting?first:edition.start;
+  current=Math.max(first,current);
   const icons = {
     back:'M19 12H5m7-7-7 7 7 7', left:'m15 6-6 6 6 6', right:'m9 6 6 6-6 6',
     list:'M4 5h16M4 12h16M4 19h16', close:'M6 6l12 12M6 18 18 6',
@@ -64,6 +83,7 @@ window.leesBoek = async function (app) {
     copy:'M9 15l6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2',
     scan:'M3 4h18v16H3zM3 15l6-6 5 5 3-3 4 4', mark:'M6 3h12v18l-6-4-6 4z',
     split:'M3 4h18v16H3zM12 4v16M6 8h3m-3 4h3m-3 4h3',
+    spread:'M12 5v15M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1z',
     print:'M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z',
     edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4'
   };
@@ -81,6 +101,7 @@ window.leesBoek = async function (app) {
       <a id="lr-book"><b id="lr-title"></b><small id="lr-by"></small></a>
       ${btn('menu','list',contents)}
       <button id="lr-layout" aria-label="${style}"><b>Aa</b><span>${style}</span></button>
+      ${setting?btn('spread','spread',t('Twee bladen','Two pages')):''}
       ${btn('compare','split',compare)}
       <a id="lr-scan" aria-label="${original}">${icon('scan')}<span>${original}</span></a>
     </header>
@@ -93,8 +114,9 @@ window.leesBoek = async function (app) {
           <nav id="lr-links" aria-label="${contents}"></nav>
         </div>
         <div id="lr-style" hidden>
+          ${setting?range('zoomed',t('Grootte van het blad','Page size'),60,260,10,100)+`<label${setting.vectors?.length?'':' hidden'}><input id="lr-vector" type="checkbox"> ${t('Alle tekeningen gedigitaliseerd tonen','Show all drawings digitised')}</label>`:''}
           <label>${t('Lettertype','Typeface')}<select id="lr-font"><option value="book">Georgia</option><option value="classic">Times New Roman</option><option value="sans">Arial</option></select></label>
-          ${range('size',t('Lettergrootte','Type size'),15,32,1,20)}
+          ${range('size',t('Lettergrootte','Type size'),13,32,1,20)}
           ${range('line',t('Regelafstand','Line spacing'),1.2,2.1,.05,1.55)}
           ${range('margin',t('Marges','Margins'),4,19,1,11)}
           <label>${t('Kolommen','Columns')}<select id="lr-cols"><option value="1">1</option><option value="2">2</option></select></label>
@@ -139,7 +161,7 @@ window.leesBoek = async function (app) {
       <a id="lr-cad" target="_blank" rel="noopener" hidden>${t('Open dit blad in IFCCAD ↗','Open this page in IFCCAD ↗')}</a>
       <a id="lr-local" hidden>${t('Open in de lokale Codex-redactie ↗','Open in the local Codex editor ↗')}</a>
     </form></dialog>
-    <dialog id="lr-zoom"><form method="dialog"><button aria-label="${t('Sluiten','Close')}">${icon('close')}</button><a id="lr-detail" target="_blank" rel="noopener" hidden>IFCCAD ↗</a><a id="lr-file" target="_blank" rel="noopener">${t('Volledige afbeelding','Full image')} ↗</a></form><img alt=""></dialog>`;
+    <dialog id="lr-zoom"><form method="dialog"><button aria-label="${t('Sluiten','Close')}">${icon('close')}</button><button type="button" id="lr-digital" hidden></button><button type="button" id="lr-place" hidden>${t('Ga naar de plaats in het boek','Go to its place in the book')}</button><a id="lr-detail" target="_blank" rel="noopener" hidden>IFCCAD ↗</a><a id="lr-file" target="_blank" rel="noopener">${t('Volledige afbeelding','Full image')} ↗</a></form><p id="lr-zoom-text"></p><div id="lr-zoom-view" tabindex="0"><img alt="" draggable="false"></div><div class="lr-zoom-bar"><button type="button" id="lr-smaller" aria-label="${t('Uitzoomen','Zoom out')}">−</button><output id="lr-scale">100%</output><button type="button" id="lr-larger" aria-label="${t('Inzoomen','Zoom in')}">+</button><button type="button" id="lr-fit">${t('Passend','Fit')}</button><span>${t('Ctrl + scrollen om te zoomen, slepen om te verschuiven','Ctrl + scroll to zoom, drag to move')}</span></div></dialog>`;
   function extraFile(file,label){
     const a=node('a','',label);
     a.href=download(file);
@@ -188,9 +210,10 @@ window.leesBoek = async function (app) {
   $('settings').onclick=()=>togglePanel('settings');
   $('close').onclick=()=>togglePanel(activePanel,false);
   togglePanel('index',!narrow.matches);
-  narrow.addEventListener('change',()=>togglePanel(activePanel,!narrow.matches));
-  const fields=['size','margin','line','cols','paper','font','justify','rules'];
-  const defaults={size:20,margin:11,line:1.55,cols:'1',paper:'ivory',font:'book',justify:false,rules:false};
+  narrow.addEventListener('change',()=>{togglePanel(activePanel,!narrow.matches);if(setting)go(current)});
+  const fields=setting?['paper','zoomed','vector']:['size','margin','line','cols','paper','font','justify','rules'];
+  const defaults=setting?{paper:'white',zoomed:100,vector:false}
+    :{size:20,margin:11,line:1.55,cols:'1',paper:'ivory',font:'book',justify:false,rules:false};
   function layout(){
     const anchor=sheets.querySelector('[data-i="'+current+'"]');
     const before=anchor?.getBoundingClientRect().top;
@@ -198,13 +221,20 @@ window.leesBoek = async function (app) {
       const input=$(k);
       prefs[k]=input.type==='checkbox'?input.checked:input.value;
     }
+    app.dataset.paper=prefs.paper;
+    if(setting){
+      app.style.setProperty('--zoom',prefs.zoomed/100);
+      $('zoomedout').value=prefs.zoomed+'%';
+      if(anchor)view.scrollTop+=anchor.getBoundingClientRect().top-before;
+      save(prefsKey,prefs);
+      return;
+    }
     const fonts={book:'Georgia, "Liberation Serif", serif',classic:'"Times New Roman",serif',sans:'Arial,sans-serif'};
     app.style.setProperty('--reading-font',fonts[prefs.font]);
     app.style.setProperty('--reading-size',prefs.size+'px');
     app.style.setProperty('--leading',prefs.line);
     app.style.setProperty('--edge',prefs.margin+'%');
     app.style.setProperty('--columns',prefs.cols);
-    app.dataset.paper=prefs.paper;
     app.classList.toggle('lr-guides',prefs.rules);
     app.classList.toggle('lr-justify',prefs.justify);
     for(const k of ['size','line','margin']) $(k+'out').value=prefs[k]+({size:' px',line:'',margin:'%'}[k]);
@@ -221,7 +251,17 @@ window.leesBoek = async function (app) {
     layout();
   }
   $('reset').onclick=()=>configure(defaults);
-  configure(prefs);
+  configure(setting?{...defaults,...prefs}:prefs);
+  app.classList.toggle('lr-set',!!setting);
+  if(setting){
+    // Letters die het dichtst bij het zetsel van het boek liggen.
+    const fonts=node('link');fonts.rel='stylesheet';
+    fonts.href='https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Sorts+Mill+Goudy:ital@0;1&display=swap';
+    document.head.append(fonts);
+    for(const k of ['size','line','margin','cols','font','justify','rules'])$(k).closest('label').hidden=true;
+    app.style.setProperty('--reading-font','Georgia, "Liberation Serif", serif');
+    $('vector').addEventListener('change',()=>{digital.clear();shown.clear();for(const box of sheets.querySelectorAll('.lr-figure'))paint(box)});
+  }
   function highlight(element,text){
     let start=0,at;
     const lower=text.toLowerCase();
@@ -259,7 +299,7 @@ window.leesBoek = async function (app) {
     }else{
       $('result').textContent='';
       pages.forEach((p,i)=>{if(marked(i))item(i,'◆ '+pageName(p),'lr-flag')});
-      item(0,t('Eerste scan','First scan'),'lr-special');
+      item(first,(setting?t('Voorblad','Cover'):t('Eerste scan','First scan')),'lr-special');
       for(const [i,title,level] of toc) item(i,title,level?'lr-sub':'lr-heading');
       item(pages.length-1,t('Laatste scan','Last scan'),'lr-special');
     }
@@ -285,18 +325,112 @@ window.leesBoek = async function (app) {
     },160);
   };
   $('search').onkeydown=e=>{if(e.key==='Enter')$('links').firstElementChild?.click()};
+  // Het venster met één tekening: zoomen op de muis, verschuiven door te slepen.
+  const lens={scale:1,fit:1,shown:null};
+  function resize(scale,x,y){
+    const view=$('zoom-view'), img=view.firstElementChild, box=view.getBoundingClientRect();
+    if(!img.naturalWidth)return;
+    x=(x??box.left+box.width/2)-box.left;y=(y??box.top+box.height/2)-box.top;
+    const old=img.getBoundingClientRect(), px=(x+box.left-old.left)/(old.width||1), py=(y+box.top-old.top)/(old.height||1);
+    lens.scale=Math.min(16,Math.max(1,scale));
+    img.style.width=img.naturalWidth*lens.fit*lens.scale+'px';
+    img.style.height=img.naturalHeight*lens.fit*lens.scale+'px';
+    const now=img.getBoundingClientRect();
+    view.scrollLeft+=now.left+px*now.width-box.left-x;
+    view.scrollTop+=now.top+py*now.height-box.top-y;
+    $('scale').textContent=Math.round(lens.scale*100)+'%';
+    view.classList.toggle('lr-big',lens.scale>1);
+  }
+  function fitZoom(){
+    const view=$('zoom-view'), img=view.firstElementChild;
+    if(!img.naturalWidth||!$('zoom').open)return;
+    lens.fit=Math.min(view.clientWidth/img.naturalWidth,view.clientHeight/img.naturalHeight);
+    resize(lens.scale);
+  }
+  {
+    const view=$('zoom-view'), touches=new Map();
+    let drag=null, pinch=0;
+    view.firstElementChild.onload=fitZoom;
+    addEventListener('resize',fitZoom);
+    $('larger').onclick=()=>resize(lens.scale*1.4);
+    $('smaller').onclick=()=>resize(lens.scale/1.4);
+    $('fit').onclick=()=>resize(1);
+    // Ook naast de tekening mag Ctrl+scrollen niet de hele pagina vergroten.
+    $('zoom').addEventListener('wheel',e=>{
+      if(!e.ctrlKey&&!e.metaKey)return;
+      e.preventDefault();
+      const step=e.deltaMode===1?e.deltaY*33:e.deltaY;
+      resize(lens.scale*Math.exp(-Math.max(-150,Math.min(150,step))*.0025),e.clientX,e.clientY);
+    },{passive:false});
+    view.ondblclick=e=>resize(lens.scale>1?1:3,e.clientX,e.clientY);
+    view.onkeydown=e=>{
+      const to={'+':1.4,'=':1.4,'-':1/1.4,'0':0}[e.key];
+      if(to===undefined||e.ctrlKey||e.metaKey)return;
+      e.preventDefault();resize(to?lens.scale*to:1);
+    };
+    const spread=()=>{const [a,b]=[...touches.values()];return [Math.hypot(a.x-b.x,a.y-b.y),(a.x+b.x)/2,(a.y+b.y)/2]};
+    view.onpointerdown=e=>{
+      if(e.button)return;
+      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});view.setPointerCapture(e.pointerId);
+      if(touches.size===2)pinch=spread()[0];
+      drag={x:e.clientX,y:e.clientY};view.classList.add('lr-drag');
+    };
+    view.onpointermove=e=>{
+      if(!touches.has(e.pointerId))return;
+      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(touches.size===2){const [d,x,y]=spread();if(pinch)resize(lens.scale*d/pinch,x,y);pinch=d;return}
+      if(!drag)return;
+      view.scrollLeft-=e.clientX-drag.x;view.scrollTop-=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};
+    };
+    view.onpointerup=view.onpointercancel=e=>{touches.delete(e.pointerId);pinch=0;drag=null;view.classList.remove('lr-drag')};
+  }
   function zoom(src,caption){
     const img=$('zoom').querySelector('img');
-    img.src=src;img.alt=caption;
-    $('file').href=src;
-    const vector=src.match(/\/figuren\/([0-9a-z-]+)\.svg$/);
-    $('detail').hidden=!vector;
-    if(vector){
-      const folder=id==='wattjes-10'?'wattjes-10-platen':'wattjes-01-figuren';
-      $('detail').href=local?cadUrl(folder+'/'+vector[1]):download(folder+'.zip');
+    const file=setting?.figures[src]?src:null;
+    const vector=file?isDigital(file)&&drawingUrl(file)+stamp:src;
+    // Bij het wisselen tussen scan en tekening blijft de uitsnede staan.
+    if(lens.shown!==src){lens.shown=src;lens.scale=1}
+    $('zoom-text').textContent=img.alt=file?captionOf(file):caption;
+    $('digital').hidden=!file||scanOnly(file);
+    $('place').hidden=!file;
+    if(file){
+      $('digital').textContent=vector?t('Toon de scan','Show the scan'):t('Digitaliseren','Digitise');
+      $('digital').onclick=()=>{setDigital(file,!vector);zoom(file)};
+      $('place').onclick=()=>{$('zoom').close();showDrawing(file)};
+    }
+    if(vector){img.src=vector;$('file').href=vector}
+    else{
+      // De scan van deze tekening: knip haar uit de ondergrond van het blad.
+      img.removeAttribute('src');$('file').removeAttribute('href');
+      const pid=file.slice(0,4), ground=new Image();
+      ground.src=folder+pid+'.webp'+stamp;
+      Promise.all([plate(pid),ground.decode()]).then(([data])=>{
+        const [,x,y,w,h]=data.f.find(f=>f[0]===file), c=node('canvas');
+        c.width=Math.ceil(w);c.height=Math.ceil(h);
+        const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+        g.drawImage(ground,data.b[0]-x,data.b[1]-y);
+        if($('zoom-text').textContent===captionOf(file)&&!isDigital(file)){img.src=c.toDataURL();}
+      }).catch(()=>message(t('Beeld niet geladen.','Image unavailable.')));
+    }
+    $('file').hidden=!vector;
+    const own=!file&&src.match(/\/figuren\/([0-9a-z-]+)\.svg$/);
+    $('detail').hidden=!own;
+    if(own){
+      const bundle=id==='wattjes-10'?'wattjes-10-platen':'wattjes-01-figuren';
+      $('detail').href=local?cadUrl(bundle+'/'+own[1]):download(bundle+'.zip');
       $('detail').textContent=local?'IFCCAD ↗':'↓ IFCCAD (ZIP)';
     }
-    $('zoom').showModal();
+    if(!$('zoom').open){lens.scale=1;$('zoom').showModal();fitZoom()}
+  }
+  function showDrawing(file){
+    const i=pageOfDrawing(file);
+    if(i<0)return;
+    go(i);
+    const page=sheets.querySelector('[data-i="'+i+'"]');
+    page?.ready?.then(()=>{
+      const fig=[...page.querySelectorAll('.lr-figure')].find(f=>f.dataset.file===file);
+      if(fig){fig.scrollIntoView({block:'center'});choose(fig)}
+    });
   }
   function illustration(url,label,cls=''){
     const fig=node('figure',cls);
@@ -337,6 +471,228 @@ window.leesBoek = async function (app) {
   for(const p of pages){
     for(const file of p.figures||[])figureFiles.set(file.split(/[.-]/)[0],file);
   }
+  const drawings=new Map();
+  if(setting){
+    for(const [file,[,nums]] of Object.entries(setting.figures))for(const n of nums)if(!drawings.has(n))drawings.set(n,file);
+  }
+  const findDrawing=n=>drawings.get(n)||drawings.get(n.replace(/[a-z]$/,''))||drawings.get(n+'a');
+  const drawingUrl=file=>root+'figuren/'+id+'/'+file;
+  const pageOfDrawing=file=>pages.findIndex(p=>p.id===file.slice(0,4));
+  const captions=new Map();
+  if(setting)for(const blocks of Object.values(setting.pages))for(const b of blocks)if(b[0]==='f')captions.set(b[1],b[2]);
+  const roman={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10};
+  const volumeOf=s=>roman[s.replace(/l/g,'I')]||Number(s)||0;
+  const wiki=en?'/en/wiki/':'/wiki/';
+  // Begrippen met een eigen artikel in de wiki; per blad één keer gelinkt.
+  const terms=setting?[
+    [/\b(?:Prof\. )?(?:Ir\. )?J\. ?G\. Wattjes\b/,'auteurs/jg-wattjes/'],[/\bstabiliteit\b/i,'stabiliteit/'],
+    [/\bwinddruk(?:king)?\b|\bwindbelasting\b/i,'windbelasting/'],[/\bsneeuw(?:last|belasting|druk)\b/i,'sneeuwbelasting/'],
+    [/\bbrandvrij(?:e|heid)?\b|\bbrandwerend(?:e|heid)?\b/i,'brandwerendheid/'],[/\bgrondonderzoek\b|\bsondeeringen?\b|\bgrondboringen?\b/i,'sonderingen-en-grondonderzoek/'],
+    [/\btrapgevels?\b/i,'oud-hollandse-trapgevels/'],[/\bgoth?iek(?:e)?\b|\bgothische?\b/i,'1230-1560-gotiek/'],[/\brenaissance\b/i,'1525-1630-renaissance/'],
+    [/\bRomaansche?\b/,'romaans-950-1250/'],[/\bbarok\b/i,'1600-1750-barok/'],[/\btrillingen\b/i,'trillingen/'],[/\bdoorbuiging\b/i,'vervormingseisen/']
+  ]:[];
+  const REF=/\b(?:Deel\s+([IVXl]{1,4}|\d{1,2})\b(?:,?\s*\(?(?:zie\s+)?fig\.\s*(\d{1,3}\s?[a-z]?)\b)?|figg?\.\s*(\d{1,3}\s?[a-z]?\b(?:(?:\s*(?:—|–|-|,|\ben\b)\s*)(?:\d{1,3}\s?[a-z]?|[a-z])\b(?!\s*(?:mm|cm|m)\b))*)|blz?\.\s*(\d{1,3})\b|§\s*(\d{1,2})\b)/gi;
+  function anchor(href,run,title){
+    const a=vec('a',{class:'lr-reference',href});
+    if(title){const label=vec('title',{});label.textContent=title;a.append(label)}
+    if(run)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();run()};
+    return a;
+  }
+  function figureLink(n){
+    const file=findDrawing(n.toLowerCase().replace(/\s/g,''));
+    if(!file){
+      // Bijschrift niet herkend: spring naar het blad waar de vorige of volgende figuur staat.
+      const base=parseInt(n,10), near=[1,-1,2,-2,3,-3].map(d=>findDrawing(String(base-d))).find(Boolean);
+      const i=near?pageOfDrawing(near):-1;
+      return i<0?null:anchor(link(pages[i]),()=>go(i),t('Op of bij ','On or near ')+pageName(pages[i]));
+    }
+    return anchor(link(pages[pageOfDrawing(file)]),()=>zoom(file),captionOf(file));
+  }
+  // Verwijzingen in de tekst van een blad: [van, tot, maak], waarbij maak(tekst) de link geeft.
+  function references(text){
+    const spots=[], seen=new Set(), found=[];
+    for(const m of text.matchAll(REF))spots.push([m.index,m.index+m[0].length,m]);
+    for(const [re,to] of terms){
+      if(seen.has(to))continue;
+      const m=text.match(re);
+      if(!m||spots.some(s=>m.index<s[1]&&m.index+m[0].length>s[0]))continue;
+      seen.add(to);spots.push([m.index,m.index+m[0].length,null,to]);
+    }
+    spots.sort((a,b)=>a[0]-b[0]);
+    let at=0, other=0;
+    for(const [from,to,m,page] of spots){
+      if(from<at)continue;
+      const str=text.slice(from,to);
+      // 'Deel IX, fig. 650, blz. 235': ook de bladzijde hoort bij dat andere deel.
+      if(!/^[\s,;()]*(?:en |blz?\.)?\s*$/.test(text.slice(at,from)))other=0;
+      at=to;
+      const add=make=>found.push([from,to,make]);
+      if(other&&m&&(m[3]||m[4])){
+        const n=(m[3]||m[4]).match(/\d+\s?[a-z]?/)[0].replace(/\s/g,''), v=other;
+        add(()=>anchor('?boek=wattjes-'+v+(m[3]?'&fig=':'&blz=')+n,null,t('Open deel ','Open volume ')+v));
+      }else if(page){
+        add(()=>anchor(wiki+page,null,t('Lees meer in de wiki','Read more in the wiki')));
+      }else if(m[1]){
+        const v=volumeOf(m[1]);
+        other=v>=1&&v<=10&&v!==edition.volume?v:0;
+        if(other)add(()=>anchor('?boek=wattjes-'+v+(m[2]?'&fig='+m[2].replace(/\s/g,''):''),null,t('Open deel ','Open volume ')+v));
+      }else if(m[3]){
+        // Elk nummer in 'fig. 54, 55 en 57b' is een eigen link; het eerste neemt 'fig.' mee.
+        let first=true;
+        for(const part of str.matchAll(/\d{1,3}\s?[a-z]?\b/g)){
+          found.push([first?from:from+part.index,from+part.index+part[0].length,()=>figureLink(part[0])]);
+          first=false;
+        }
+      }else if(m[4]){
+        const i=pages.findIndex(p=>p.folio===Number(m[4]));
+        if(i>=0)add(()=>anchor(link(pages[i]),()=>go(i),pageName(pages[i])));
+      }else{
+        const row=toc.find(x=>new RegExp('^§\\s*'+m[5]+'\\b').test(x[1]));
+        if(row)add(()=>anchor(link(pages[row[0]]),()=>go(row[0]),row[1]));
+      }
+    }
+    return found;
+  }
+
+  // ---- Het blad zoals het in het boek staat ----
+  const NS='http://www.w3.org/2000/svg';
+  const vec=(tag,attributes)=>{const n=document.createElementNS(NS,tag);for(const k in attributes)n.setAttribute(k,attributes[k]);return n};
+  const folder=root+'bladen/'+id+'/', stamp='?v='+app.dataset.edition;
+  const plates=new Map(), digital=new Set(), shown=new Set();
+  const plate=pid=>{
+    if(!plates.has(pid))plates.set(pid,setting.sizes[pid]?get(folder+pid+'.json'+stamp).catch(e=>{plates.delete(pid);throw e}):Promise.resolve(null));
+    return plates.get(pid);
+  };
+  const isPhoto=file=>file.endsWith('.webp');
+  const captionOf=file=>captions.get(file)||(setting.figures[file][1].length?'Fig. '+setting.figures[file][1].join(', '):t('Tekening','Drawing'));
+  // Een foto, of een tekening die nog niet gedigitaliseerd is, blijft scan.
+  const scanOnly=file=>isPhoto(file)||!setting.vectors?.includes(file);
+  const isDigital=file=>!scanOnly(file)&&(prefs.vector?!shown.has(file):digital.has(file));
+  function setDigital(file,on){
+    if(prefs.vector)shown[on?'delete':'add'](file);
+    else digital[on?'add':'delete'](file);
+    for(const box of sheets.querySelectorAll('.lr-figure'))if(box.dataset.file===file)paint(box);
+  }
+  function paint(box){
+    const file=box.dataset.file, on=isDigital(file);
+    let img=box.querySelector('img');
+    if(on&&!img){
+      img=new Image();img.alt='';img.src=drawingUrl(file)+stamp;
+      img.onload=()=>box.classList.add('lr-vector');
+      img.onerror=()=>{img.remove();message(t('Tekening niet geladen. Probeer het opnieuw.','Drawing unavailable. Try again.'))};
+      box.querySelector('button').prepend(img);
+    }
+    if(!on){img?.remove();box.classList.remove('lr-vector')}
+    if(box.classList.contains('lr-chosen'))choose(box);
+  }
+  // Menu bij de gekozen tekening.
+  const menu=node('div','lr-menu');
+  function choose(box){
+    unchoose();
+    const file=box.dataset.file, on=isDigital(file);
+    box.classList.add('lr-chosen');
+    const add=(label,run,cls='')=>{const b=node('button',cls,label);b.type='button';b.onclick=e=>{e.stopPropagation();run()};menu.append(b)};
+    menu.replaceChildren();
+    if(isPhoto(file))menu.append(node('span','',t('Foto','Photo')));
+    else if(!scanOnly(file))add(on?t('Toon de scan','Show the scan'):t('Digitaliseren','Digitise'),()=>setDigital(file,!on),'lr-main');
+    add(t('Vergroten','Enlarge'),()=>zoom(file));
+    if(on){const a=node('a','',t('Download SVG','Download SVG'));a.href=drawingUrl(file);a.download='wattjes-'+edition.volume+'-'+file;menu.append(a);
+      if(setting.ifccad?.includes(file)){const c=node('a','','IFCCAD');c.href=a.href.replace(/svg$/,'ifccad');c.download=a.download.replace(/svg$/,'ifccad');menu.append(c)}}
+    menu.classList.toggle('lr-below',parseFloat(box.style.top)<6);
+    menu.classList.toggle('lr-right',parseFloat(box.style.left)>55);
+    box.append(menu);
+  }
+  function unchoose(){
+    menu.remove();
+    for(const b of sheets.querySelectorAll('.lr-chosen'))b.classList.remove('lr-chosen');
+  }
+  view.addEventListener('click',e=>{if(!e.target.closest('.lr-figure'))unchoose()});
+  function words(svg,data){
+    // Eén doorlopende tekst met de plaats van elk woord, voor verwijzingen en zoeken.
+    let text='';
+    const at=[];
+    data.t.forEach(([y,size,kind,row],n)=>row.forEach(([x,width,str,style],k)=>{
+      const broken=k===row.length-1&&/[a-zà-ÿ]-$/.test(str)&&n<data.t.length-1;
+      const part=broken?str.slice(0,-1):str;
+      at.push({from:text.length,to:text.length+part.length,x,y,width,size,str,style,line:n,last:k===row.length-1});
+      text+=part+(broken?'':' ');
+    }));
+    if(term){
+      const lower=text.toLowerCase();
+      for(let i=lower.indexOf(term);i>=0;i=lower.indexOf(term,i+term.length)){
+        for(const w of at)if(w.from<i+term.length&&w.to>i){
+          const n=Math.max(1,w.to-w.from), a=Math.max(0,i-w.from)/n, b=Math.min(1,(i+term.length-w.from)/n);
+          svg.append(vec('rect',{class:'lr-hitmark',x:w.x+a*w.width-1,y:w.y-w.size*.75,width:(b-a)*w.width+2,height:w.size}));
+        }
+      }
+    }
+    const links=references(text);
+    let line,group;
+    for(const w of at){
+      if(line!==w.line){line=w.line;group=vec('g',{});svg.append(group)}
+      const el=vec('text',{x:w.x,y:w.y,'font-size':w.size,textLength:w.width,lengthAdjust:'spacingAndGlyphs'});
+      const style=['','lr-i','lr-b','','lr-off','lr-off','lr-off','lr-off'][w.style]||'';
+      const cls=[style,/\d/.test(w.str)?'lr-d':''].filter(Boolean).join(' ');
+      if(cls)el.setAttribute('class',cls);
+      el.textContent=w.str;
+      const ref=links.find(l=>l[0]<w.to&&l[1]>w.from);
+      const a=ref?.[2]();
+      if(a){a.append(el);group.append(a);if(w.style>3)a.append(vec('path',{class:'lr-line',d:'M'+w.x+' '+(w.y+3)+'h'+w.width}))}
+      else group.append(el);
+    }
+  }
+  function setSheet(i,p){
+    const article=node('article','lr-sheet lr-page '+((p.folio?p.folio%2===0:side(p)==='L')?'lr-verso':'lr-recto'));
+    article.lang=book.lang;article.dataset.i=i;
+    article.setAttribute('aria-label',pageName(p));
+    const size=setting.sizes[p.id]||setting.sizes[pages[edition.start].id];
+    const band=p.id===setting.cover||!setting.pages[p.id].length&&i>pages.length-4;
+    if(i===first)article.classList.add('lr-cover');
+    // Op een telefoon vallen de lege marges weg, zodat de letters zo groot mogelijk zijn.
+    const tight=narrow.matches&&!band?[size[0]*.075,size[1]*.05]:[0,0];
+    const w=size[0]-2*tight[0], h=size[1]-2*tight[1];
+    const face=node('div','lr-face');
+    face.style.aspectRatio=w+'/'+h;
+    article.append(face);
+    const place=(el,[x,y,ww,hh])=>Object.assign(el.style,{left:100*(x-tight[0])/w+'%',top:100*(y-tight[1])/h+'%',width:100*ww/w+'%',height:100*hh/h+'%'});
+    article.ready=plate(p.id).then(data=>{
+      if(!data)return;
+      if(data.b){
+        const img=new Image();img.alt=data.t.length?'':pageName(p);img.className='lr-ground';img.src=folder+p.id+'.webp'+stamp;
+        img.onerror=()=>face.append(node('span','lr-fail',t('Beeld niet geladen. Open de scan of probeer het opnieuw.','Image unavailable. Open the scan or try again.')));
+        place(img,data.b);face.append(img);
+      }
+      const svg=vec('svg',{viewBox:[tight[0],tight[1],w,h].join(' '),class:'lr-type'});
+      words(svg,data);
+      face.append(svg);
+      for(const [file,...box] of data.f){
+        const fig=node('div','lr-figure');fig.dataset.file=file;
+        place(fig,box);
+        const b=node('button','lr-pick');b.type='button';
+        b.setAttribute('aria-label',captionOf(file));b.title=scanOnly(file)?captionOf(file):t('Klik om te digitaliseren','Click to digitise');
+        b.onclick=()=>fig.classList.contains('lr-chosen')?unchoose():choose(fig);
+        fig.append(b);face.append(fig);
+        if(isDigital(file))paint(fig);
+      }
+    }).catch(()=>{
+      const again=node('button','lr-fail',t('Blad niet geladen. Probeer opnieuw.','Page not loaded. Try again.'));
+      again.onclick=()=>go(i);face.append(again);
+    });
+    if(p.duplicate)article.append(node('p','lr-note',t('Tweede opname van dit blad.','Second scan of this page.')));
+    if(id==='wattjes-3'&&p.folio===63)article.append(node('p','lr-note',t('Bladzijden 64 en 65 ontbreken in de bron.','Pages 64 and 65 are missing in the source.')));
+    return article;
+  }
+  // Kopieer geselecteerde woorden als gewone tekst met spaties en regeleinden.
+  sheets.addEventListener('copy',e=>{
+    const selection=getSelection();
+    if(!selection.rangeCount)return;
+    const part=selection.getRangeAt(0).cloneContents();
+    if(!part.querySelector?.('text'))return;
+    const groups=[...part.querySelectorAll('g')];
+    const row=g=>[...g.querySelectorAll('text')].map(x=>x.textContent).join(' ');
+    e.clipboardData.setData('text/plain',groups.length?groups.map(row).filter(Boolean).join('\n'):row(part));
+    e.preventDefault();
+  });
   function paragraph(para,text){
     if(term||!figureFiles.size){highlight(para,text);return}
     let offset=0;
@@ -355,7 +711,9 @@ window.leesBoek = async function (app) {
     para.append(text.slice(offset));
   }
   function sheet(i){
-    const p=pages[i], article=node('article','lr-sheet');
+    const p=pages[i];
+    if(blocksOf(p))return setSheet(i,p);
+    const article=node('article','lr-sheet');
     article.lang=book.lang;article.dataset.i=i;
     const running=node('header','lr-running');
     const scanLink=node('a','',pageName(p)+' ↗');
@@ -449,7 +807,7 @@ window.leesBoek = async function (app) {
   }
   function update(){
     const p=pages[current];
-    $('prev').disabled=current===0;$('next').disabled=current===pages.length-1;
+    $('prev').disabled=current===first;$('next').disabled=current===pages.length-1;
     $('progress').value=current;
     if(document.activeElement!==$('page'))$('page').value=folio(p);
     $('unit').textContent=p.folio?t('Blz.','Page'):'Scan';
@@ -471,15 +829,33 @@ window.leesBoek = async function (app) {
     history.replaceState(null,'',link(p));
     markLink();
   }
+  const wide=matchMedia('(min-width: 1180px)');
+  const spreadOn=()=>setting&&prefs.spread!==false&&wide.matches&&$('original').hidden;
+  function spread(){
+    if(!setting)return;
+    app.classList.toggle('lr-spread',spreadOn());
+    $('spread').setAttribute('aria-pressed',String(spreadOn()));
+    $('spread').hidden=!wide.matches;
+  }
+  if(setting){
+    $('spread').onclick=()=>{prefs.spread=!spreadOn();save(prefsKey,prefs);if(prefs.spread&&!$('original').hidden)setCompare(false);spread();go(current)};
+    wide.addEventListener('change',()=>{spread();go(current)});
+  }
   function go(i,match=false){
     if(!pages[i])return;
+    i=Math.max(first,i);
+    spread();
     current=count=i;
+    // Begin bij het linkerblad van het paar.
+    if(spreadOn()&&i>1&&pages[i].folio%2===1&&pages[i-1].folio===pages[i].folio-1)count=i-1;
+    const from=count;
     view.scrollTop=0;sheets.replaceChildren();
     extend();
     update();
     if(match&&term){
-      const hit=sheets.firstElementChild.querySelector('mark');
-      if(hit)hit.scrollIntoView({block:'center'});
+      const page=sheets.children[i-from];
+      const jump=()=>page.querySelector('mark,.lr-hitmark')?.scrollIntoView({block:'center'});
+      page.ready?page.ready.then(jump):jump();
     }
   }
   view.addEventListener('scroll',()=>{
@@ -490,14 +866,19 @@ window.leesBoek = async function (app) {
       if(printing)return;
       const top=view.getBoundingClientRect().top+Math.min(130,view.clientHeight*.25);
       const sheet=visiblePages().find(s=>s.getBoundingClientRect().bottom>=top);
-      if(sheet && current!==Number(sheet.dataset.i)){
+      if(sheet && current!==Number(sheet.dataset.i) && !(spreadOn()&&current===Number(sheet.dataset.i)+1)){
         current=Number(sheet.dataset.i);update();
       }
       if(view.scrollHeight-view.scrollTop-view.clientHeight<1100&&count<pages.length)extend();
     });
   },{passive:true});
-  $('next').onclick=()=>go(current+1);
-  $('prev').onclick=()=>go(current-1);
+  const turn=way=>{
+    const pair=spreadOn()&&current>1&&pages[current].folio;
+    const at=pair&&pages[current].folio%2===1?current-1:current;
+    go(Math.max(first,Math.min(pages.length-1,pair?at+2*way:current+way)));
+  };
+  $('next').onclick=()=>turn(1);
+  $('prev').onclick=()=>turn(-1);
   $('progress').onchange=()=>go(Number($('progress').value));
   $('progress').oninput=()=>{$('page').value=folio(pages[Number($('progress').value)])};
   $('page').onfocus=()=>$('page').select();
@@ -515,6 +896,7 @@ window.leesBoek = async function (app) {
     $('compare').setAttribute('aria-pressed',String(on));
     app.classList.toggle('lr-comparing',on);
     if(on)togglePanel(activePanel,false);
+    if(setting&&app.classList.contains('lr-spread')!==!!spreadOn()){spread();go(current)}
     update();
   }
   $('img').onerror=()=>message(t('Scan niet geladen. Controleer je verbinding.','Unable to load scan. Check your connection.'));
@@ -571,12 +953,19 @@ window.leesBoek = async function (app) {
     }
   };
   $('instruction').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('copy').click()}};
-  $('undo').onclick=()=>{$('draft').value=pages[editing].text};
+  function sourceText(p){
+    const kept=edits[p.id];
+    delete edits[p.id];
+    const text=textOf(p);
+    if(kept!==undefined)edits[p.id]=kept;
+    return text;
+  }
+  $('undo').onclick=()=>{$('draft').value=sourceText(pages[editing])};
   editor.querySelector('form').onsubmit=e=>{
     if(e.submitter!==$('save'))return;
     const p=pages[editing],draft=$('draft').value.trim();
     const saved={...edits};
-    if(!draft||draft===p.text)delete saved[p.id];else saved[p.id]=draft;
+    if(!draft||draft===sourceText(p).trim())delete saved[p.id];else saved[p.id]=draft;
     if(!save(editsKey,saved)){e.preventDefault();alert(t('Geen opslagruimte. Kopieer eerst de tekst.','Storage full. Copy your text before closing.'));return}
     delete edits[p.id];Object.assign(edits,saved);
     go(editing);contentsList();
@@ -585,9 +974,10 @@ window.leesBoek = async function (app) {
     if(printing)return;
     const old=current, range=$('range').value;
     const chapters=toc.filter(row=>!row[2]);
-    const start=range==='page'?current:range==='all'?0:chapters.findLast(row=>row[0]<=current)?.[0]??0;
+    const start=range==='page'?current:range==='all'?first:chapters.findLast(row=>row[0]<=current)?.[0]??first;
     const end=range==='page'?current+1:range==='all'?pages.length:chapters.find(row=>row[0]>current)?.[0]??pages.length;
     const printSheets=pages.slice(start,end).map((_,i)=>sheet(start+i));
+    await Promise.all(printSheets.map(el=>el.ready));
     const images=printSheets.flatMap(el=>[...el.querySelectorAll('img')]);
     if(images.filter(img=>img.src.startsWith(catalog.raw)).length>50&&!confirm(t('Laad alle afbeeldingen om af te drukken? Dit kan veel data kosten.','Load all images for printing? This can use a lot of data.')))return;
     printing=true;
@@ -614,11 +1004,16 @@ window.leesBoek = async function (app) {
   };
   document.addEventListener('keydown',e=>{
     if(editor.open||$('zoom').open||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea,select'))return;
-    if(e.key==='ArrowRight')go(current+1);
-    if(e.key==='ArrowLeft')go(current-1);
+    if(e.key==='ArrowRight')turn(1);
+    if(e.key==='ArrowLeft')turn(-1);
     if(e.key==='Escape')togglePanel(activePanel,false);
     if(e.key==='/'){e.preventDefault();togglePanel('index');$('search').focus()}
   });
   contentsList();
   go(current);
+  const wanted=query.get('fig');
+  if(wanted&&setting){
+    const file=findDrawing(wanted.toLowerCase());
+    if(file)showDrawing(file)
+  }
 };

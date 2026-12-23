@@ -17,7 +17,40 @@ De Nederlandse bibliotheek staat in `academy/bibliotheek/`. De Engelstalige bedi
 
 De site gebruikt een bestand per boek met tekst, uitsneden en inhoudsopgave. De overige bronbeelden komen van de vastgelegde Open Books-versie op GitHub. Van het pdf-bestand van Nazari staan 16 webafbeeldingen bij de site. Bij uitval van een tekstbestand opent de scanlezer.
 
-De editie omvat 24 uitgaven, 5.347 bronbeelden en 8.404 leesbladen. Voor Wattjes I staan de foto's van hoofdstuk I en de 150 figuren van hoofdstuk II in de lopende tekst. Voor andere illustraties en de oorspronkelijke zetspiegel is de scan beschikbaar. OCR kan vooral in formules, maatvoering, tabellen en bijschriften fouten bevatten. Bladzijde 64 en 65 van Wattjes III ontbreken in de bron. Van Vandepitte I is blad 584 afkomstig uit de map van deel III.
+De editie omvat 24 uitgaven, 5.347 bronbeelden en 8.404 leesbladen. De tien delen van Wattjes hebben een opgemaakte uitgave: de tekst staat in kopjes en alinea's, met iedere tekening op haar plaats (zie hieronder). Voor illustraties in de andere boeken en voor de oorspronkelijke zetspiegel is de scan beschikbaar. OCR kan vooral in formules, maatvoering, tabellen en bijschriften fouten bevatten. Bladzijde 64 en 65 van Wattjes III ontbreken in de bron. Van Vandepitte I is blad 584 afkomstig uit de map van deel III.
+
+## Nagebouwde uitgave van Wattjes
+
+- De tien delen staan er blad voor blad zoals ze gedrukt zijn: dezelfde zetspiegel, regelval en paginanummers. Een deel opent met zijn eigen linnen band.
+- De tekst bestaat uit echte letters, woord voor woord op de oorspronkelijke plaats. Een woord dat de tekstherkenning niet zeker heeft (en iedere formule) blijft als scan zichtbaar, met daaroverheen onzichtbare tekst om te zoeken en te kopiëren.
+- Tekeningen en foto's komen standaard uit de scan. Klik op een tekening en kies **Digitaliseren**: de vectortekening (SVG) komt op dezelfde plaats te staan. **Toon de scan** zet haar terug. Bij **Opmaak** kunnen alle tekeningen in één keer om. Foto's blijven beeld, omdat er in lijnen weinig van overblijft.
+- **Vergroten** opent de tekening in een eigen venster: zoom met Ctrl + scrollen (op de muis), knijpen of de knoppen, en verschuif door te slepen. Bij het wisselen tussen scan en vectortekening blijft de uitsnede staan.
+- Een vectortekening bestaat uit herkende objecten in eigen groepen: `lijn`, `stippellijn` (één lijn met een streeppatroon), `boog`, `cirkel`, `arcering` (vlak met een patroon) en `vlak`. Wat niet zeker herkend is, zoals letters, houdt in `inkt` de vorm van de scan. Zo valt er niets weg.
+- Op een breed scherm staan twee bladen naast elkaar, met de even bladzijde links; met **Twee bladen** zet je dat uit. Op een telefoon vallen de lege marges weg.
+- Figuurnummers, paragrafen, bladzijden en verwijzingen naar andere delen zijn links. `?boek=wattjes-4&fig=201` gaat naar een figuur en `&blz=98` naar een gedrukte bladzijde. Begrippen met een eigen artikel verwijzen naar de wiki.
+- Handmatige verbeteringen (figuurnummers, bijschriften, een foto die een tekening is, het blad met de band) staan in `scripts/boekopmaak-correcties.json`. Een bijschrift dat de tekstherkenning miste heeft geen eigen nummer; de verwijzing springt dan naar het blad van de vorige of volgende figuur.
+
+Per deel zijn er drie uitvoermappen in `data/leesboeken/`. Pas ze niet met de hand aan:
+
+| Bestand | Inhoud |
+|---|---|
+| `opmaak/wattjes-<n>.json` | tekst per blad in leesvolgorde (voor zoeken en Markdown), bladmaten, en maat en nummers van iedere figuur |
+| `bladen/wattjes-<n>/<blad>.json` | `s` maat, `t` regels `[grondlijn, korps, soort, [[x, breedte, woord, stijl]]]`, `b` plaats van de ondergrond, `f` figuren `[bestand, x, y, breedte, hoogte]`. Stijl 0 romein, 1 cursief, 2 vet; vanaf 4 is het woord onzeker |
+| `bladen/wattjes-<n>/<blad>.webp` | de scan zonder de woorden die als letters worden gezet |
+| `figuren/wattjes-<n>/*.svg` | de vectortekeningen |
+
+Opnieuw bouwen gaat per deel, met Python 3.12, Pillow, NumPy, SciPy, scikit-image, Shapely en Numba:
+
+```sh
+python scripts/build-boekopmaak.py 4 <werkmap>
+python scripts/build-boektekeningen.py 4 6 --alles
+```
+
+Welke tekeningen klaar zijn staat als `vectors` in `opmaak/wattjes-<n>.json`; bij de andere toont de lezer alleen de scan. Het tweede script zet de tekeningen van de bladen om (`scripts/boekherken.py`); het getal is het aantal processen. Zonder `--alles` maakt het alleen wat nog ontbreekt.
+
+Een figuur die is nagetekend staat als korte beschrijving in `data/leesboeken/tekeningen/wattjes-<n>/<figuur>.txt`. `python scripts/build-boekifccad.py 4` maakt daar IFCCAD en SVG van, met echte lagen, maatlijnen, arceringen en teksten. Deze versie gaat voor op de automatische.
+
+De werkmap bevat per deel `w<n>/p/<blad>.png` (losse bladen), `w<n>/o/<blad>.json` (herkende regels met plaats) en `svg<n>/<scan>.svg` (de vectorscans uit de release `boeken-2026-12`).
 
 ## Bouwen en testen
 
