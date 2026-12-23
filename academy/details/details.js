@@ -54,7 +54,7 @@ const load = (url) => {
 const shared = (async () => {
   const list = await load('nl/index.json');
   const nodes = async (files) => (await Promise.all(files.map((f) => load(f.url)))).flatMap((d) => d.data);
-  const [materialNodes, standards, viewNodes, windowNodes] = await Promise.all([nodes(list.materials), nodes(list.standards), nodes([list.detailViews]), nodes(list.materialValues.filter((f) => f.kind === 'windows'))]);
+  const [materialNodes, standards, viewNodes, windowNodes, junctionNodes] = await Promise.all([nodes(list.materials), nodes(list.standards), nodes([list.detailViews]), nodes(list.materialValues.filter((f) => f.kind === 'windows')), nodes(list.materialValues.filter((f) => f.kind === 'junctions'))]);
   const pick = (from, attribute, key) => new Map(from.filter((n) => n.attributes?.[attribute]).map((n) => [n.attributes[attribute][key], { ...n.attributes[attribute], names: n.attributes[attribute].names ?? n.attributes['openaec::library::names'], text: n.attributes['openaec::library::descriptions'] }]));
   return {
     list,
@@ -62,6 +62,7 @@ const shared = (async () => {
     properties: pick(materialNodes, 'openaec::library::properties', 'material'),
     hatches: pick(standards, 'openaec::library::hatch', 'key'),
     windows: new Map(windowNodes.map((n) => n.attributes['openaec::window::value']).map((w) => [`${w.kind}/${w.id}`, w])),
+    junctions: new Map(junctionNodes.map((n) => n.attributes['openaec::junction::default']).map((j) => [j.id, j])),
     views: [...pick(viewNodes, 'openaec::detail::view', 'id').values()],
   };
 })();
@@ -317,8 +318,7 @@ function legend({ detail }, view, warm, [x, y], s) {
     svg('defs', {}, svg('linearGradient', { id: `dt-ramp-${serial}` }, ...RAMP.map((c, i) => svg('stop', { offset: i / (RAMP.length - 1), 'stop-color': `rgb(${c.join(',')})` })))),
     svg('rect', { class: 'dt-block', x, y: -(y + 4 * s), width: 70 * s, height: 4 * s, style: `fill:url(#dt-ramp-${serial})` }),
     say(`${detail.heat.outside} °C`, 0, 6.5), lettering({ text: `${detail.heat.inside} °C`, at: [x + 70 * s, y + 6.5 * s], height: 2.5 * s, align: 'end' }),
-    say(detail.heat.alone ? t(`Psi van de inbouw: ${number(psi.outer, 3, 3)} W/(m·K)`, `Psi of the installation: ${number(psi.outer, 3, 3)} W/(m·K)`)
-      : [t(`Psi, binnenmaten: ${number(psi.inner, 3, 3)} W/(m·K)`, `Psi, inner sizes: ${number(psi.inner, 3, 3)} W/(m·K)`), psi.outer === null ? null : t(`buitenmaten: ${number(psi.outer, 3, 3)} W/(m·K)`, `outer sizes: ${number(psi.outer, 3, 3)} W/(m·K)`)].filter(Boolean).join('; '), 0, 14),
+    say([t(`Psi volgens NTA 8800: ${number(warm.nta.psi, 3, 3)} W/(m·K)`, `Psi by NTA 8800: ${number(warm.nta.psi, 3, 3)} W/(m·K)`), detail.heat.alone || psi.outer === null ? null : t(`buitenmaten: ${number(psi.outer, 3, 3)} W/(m·K)`, `outer sizes: ${number(psi.outer, 3, 3)} W/(m·K)`)].filter(Boolean).join('; '), 0, 14),
   ];
 }
 
@@ -422,27 +422,44 @@ function windowCards(d, { properties, windows }) {
     el('p', { class: 'dt-small' }, el('a', { href: '/library/values/#kozijnen' }, t('Alle waarden van glas, kozijn en voegen', 'All values of glass, frames and joints'))))];
 }
 
+/** Vaste psi-waarden uit bijlage I van NTA 8800 voor de aansluitingen in dit detail. */
+function junctionCard({ detail }, { junctions }) {
+  const list = (detail.junctions ?? []).map(({ position, met }) => ({ ...junctions.get(position), met }));
+  if (!list.length) return null;
+  const known = (j) => j.id !== 'geen';
+  const value = (j) => (j.met ? j.psi : j.psiOtherwise);
+  const column = (j) => (known(j) && j.descriptions ? t(`, kolom ${j.met ? 'A' : 'B'}`, `, column ${j.met ? 'A' : 'B'}`) : '');
+  return el('section', { class: 'dt-card' }, el('h3', {}, t('Vaste waarde uit NTA 8800', 'Default value of NTA 8800')),
+    el('table', {}, el('tbody', {},
+      list.map((j) => row(`${named(j.names)}${known(j) ? ` (${j.id})` : ''}`, `${number(value(j), 2, 2)}${column(j)}`)),
+      list.length > 1 ? row(t('Samen', 'Together'), el('strong', {}, `${number(list.reduce((sum, j) => sum + value(j), 0), 2, 2)} W/(m·K)`)) : null)),
+    list.filter((j) => j.descriptions).map((j) => el('p', { class: 'dt-small' }, t(`Positie ${j.id}: kolom A (${number(j.psi, 2, 2)}) geldt als ${named(j.descriptions)}. ${j.met ? 'Dat klopt hier.' : 'Dat is hier niet zo, dus geldt kolom B.'}`, `Position ${j.id}: column A (${number(j.psi, 2, 2)}) holds when ${named(j.descriptions)}. ${j.met ? 'That is so here.' : 'That is not so here, so column B holds.'}`))),
+    el('p', { class: 'dt-small' }, t('Deze waarde mag je gebruiken zonder te rekenen, als alle bouwdelen de Rc- en U-waarden voor nieuwbouw halen. Bron: ', 'You may use this value without a calculation, when all parts reach the Rc and U values for new buildings. Source: '), el('a', { href: list[0].url }, t('bijlage I, wijziging van 1 juli 2021', 'annex I, change of 1 July 2021')), '.'));
+}
+
 function heatCard(d, state) {
   const { detail } = d;
   if (!detail.heat) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, detail.notes.map(named).join(' ')));
   if (state.error) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, t('De berekening is niet gelukt. Laad de pagina opnieuw.', 'The calculation failed. Reload the page.')));
   if (!state.result) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', { role: 'status' }, t('Bezig met rekenen…', 'Calculating…')));
-  const { psi, f, lowest, flanks, L2D, alone } = state.result;
+  const { psi, nta, f, lowest, flanks, L2D, alone } = state.result;
   const W = 'W/(m·K)';
   const same = detail.heat.alone;
   const seen = new Set();
   const name = (id) => named(detail.buildUps.find((b) => b.id === id).names);
   return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')),
     el('table', {}, el('tbody', {},
-      same ? row(t('Psi van de inbouw', 'Psi of the installation'), el('strong', {}, `${number(psi.outer, 3, 3)} ${W}`)) : [
-        psi.outer === null ? null : row(t('Psi, buitenmaten', 'Psi, outer sizes'), el('strong', {}, `${number(psi.outer, 3, 3)} ${W}`)),
-        row(t('Psi, binnenmaten', 'Psi, inner sizes'), el('strong', {}, `${number(psi.inner, 3, 3)} ${W}`))],
+      row(t('Psi volgens NTA 8800', 'Psi by NTA 8800'), el('strong', {}, `${number(nta.psi, 3, 3)} ${W}`)),
+      same ? row(t('Psi, maten van het kozijn', 'Psi, sizes of the frame'), `${number(psi.outer, 3, 3)} ${W}`) : [
+        psi.outer === null ? null : row(t('Psi, buitenmaten', 'Psi, outer sizes'), `${number(psi.outer, 3, 3)} ${W}`),
+        row(t('Psi, binnenmaten', 'Psi, inner sizes'), `${number(psi.inner, 3, 3)} ${W}`)],
       row(t('Temperatuurfactor f', 'Temperature factor f'), number(f, 2, 2)),
       row(t('Koudste plek binnen', 'Coldest spot inside'), `${number(lowest, 1, 1)} °C`),
       flanks.filter((x) => !seen.has(x.id) && seen.add(x.id)).map((x) => row(`U ${name(x.id).toLowerCase()}`, `${number(x.U, 3, 3)} W/(m²·K)`)),
       row(t('Warmteverlies van het model (L2D)', 'Heat loss of the model (L2D)'), `${number(L2D, 3, 3)} ${W}`),
       same ? row(t('Waarvan kozijn en glas', 'Of which frame and glass'), `${number(alone, 3, 3)} ${W}`) : null)),
     el('p', { class: 'dt-small' }, t(`Gerekend in je browser volgens de methode van NEN-EN-ISO 10211, met ${detail.heat.inside} °C binnen en ${detail.heat.outside} °C buiten. De temperatuurfactor is bepaald met 0,25 m²K/W aan de binnenkant.`, `Calculated in your browser by the method of ISO 10211, with ${detail.heat.inside} °C inside and ${detail.heat.outside} °C outside. The temperature factor uses 0.25 m²K/W on the inside.`)),
+    el('p', { class: 'dt-small' }, t('Voor NTA 8800 gelden vaste meetregels. De gevel telt binnenwerks, met de dikte van de verdiepingsvloeren erbij. Bij een woningscheiding telt het hart. Een kozijn telt tussen de dagkanten binnen. De begane grond rekent met een vloer van 8 m breed op zand. Deze regels komen uit openbare uitleg van de norm, niet uit de normtekst zelf. Laat ze controleren voor een officiële energieberekening.', 'NTA 8800 has fixed measuring rules. The facade counts on the inside, with the thickness of the storey floors added. At a wall between dwellings the middle counts. A window counts between its reveals inside. The ground floor assumes a floor 8 m wide on sand. These rules come from public guidance on the standard, not from its own text. Have them checked for an official energy calculation.')),
     el('ul', { class: 'dt-small' }, detail.notes.map((n) => el('li', {}, named(n)))));
 }
 
@@ -553,7 +570,7 @@ async function page(item, viewId, current) {
           const count = shown.filter((q) => q.component.type === p.component.type).length;
           return el('li', {}, el('button', { type: 'button', 'data-part': p.component.id, 'data-type': p.component.type, 'aria-pressed': 'false', onclick: () => pick(p.component.id) }, d.nameOf(p.component.type)), count > 1 ? el('span', {}, ` ${count}×`) : null);
         })))));
-    const cards = { hatch: view.id === 'bouwkundig' ? [...buildUpCards(d, base), ...windowCards(d, base)] : [], plain: [], temperature: [heatCard(d, state), ...buildUpCards(d, base), ...windowCards(d, base)], fire: fireCards(d, base) }[view.paint];
+    const cards = { hatch: view.id === 'bouwkundig' ? [...buildUpCards(d, base), ...windowCards(d, base)] : [], plain: [], temperature: [heatCard(d, state), junctionCard(d, base), ...buildUpCards(d, base), ...windowCards(d, base)], fire: fireCards(d, base) }[view.paint];
     side.replaceChildren(el('p', { class: 'dt-about' }, named(view.text)), card, ...cards.filter(Boolean), ...(view.paint === 'temperature' ? [] : [list]));
     mark();
   };
