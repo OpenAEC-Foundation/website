@@ -442,7 +442,9 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl', s
     const width = levels[side] * s;
     const start = (LEVEL.gap + (chains.some((c) => c.edge === side) ? CHAIN.room : 0)) * s;
     const from = side === 'left' ? detail.frame[0] - start - width : detail.frame[2] + start;
-    lines.push({ kind: level.datum ? 'datum' : 'level', link, points: [[from, y], [from + width, y]] });
+    // The datum runs on as one long line through the whole drawing.
+    const reach = level.datum ? [Math.min(from, detail.frame[0] - 4 * s), Math.max(from + width, detail.frame[2] + 4 * s)] : [from, from + width];
+    lines.push({ kind: level.datum ? 'datum' : 'level', link, points: reach.map((x) => [x, y]) });
     const tip = from + 2.6 * s;
     // Close below another mark, the sign and its text hang under the line.
     const under = marks.some((m) => m.side === side && y + 4.4 * s > m.box[1]) ? -1 : 1;
@@ -549,8 +551,8 @@ export const bareName = (name) => name.replace(/,? \d+([.,]\d+)? mm$/, '');
 
 const SIZED = (id) => id.replace(/^[a-z-]+-/, '');
 const LABELS = {
-  nl: { schroef: (id) => `${id.startsWith('beton') ? 'betonschroef' : 'schroef'} ${SIZED(id)}`, hoekanker: (id) => `hoekanker ${id}`, oplegnok: () => 'oplegnok', oplegblok: (id, size) => `oplegblok beton h=${size}`, wandvlak: (id) => (id === 'poriso' ? 'Poriso' : 'kalkzandsteen'), trede: (id, size) => `trede ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('baksteen') ? 'metselwerk' : id.startsWith('poriso') ? 'Poriso' : 'kalkzandsteen'} ${d} mm`), funderingsbalk: (id) => `BB ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'kanaalplaatvloer' : id.startsWith('wand') ? 'betonwand' : id.startsWith('vloer') ? 'betonvloer' : 'betonstrook'} ${d}`, heipaal: (id, d) => `prefab paal ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `latei ${id}`, muurplaat: (id) => `muurplaat ${id}` },
-  en: { schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : 'screw'} ${SIZED(id)}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
+  nl: { schroef: (id) => `${id.startsWith('beton') ? 'betonschroef' : 'schroef'} ${SIZED(id)}`, hoekanker: (id) => `hoekanker ${id}`, oplegnok: () => 'oplegnok', oplegblok: (id, size) => `oplegblok beton h=${size}`, wandvlak: (id) => (id === 'poriso' ? 'Poriso' : 'kalkzandsteen'), trede: (id, size) => `trede ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'rollaag' : id.startsWith('baksteen') ? 'metselwerk' : id.startsWith('poriso') ? 'Poriso' : 'kalkzandsteen'} ${d} mm`), funderingsbalk: (id) => `BB ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'kanaalplaatvloer' : id.startsWith('wand') ? 'betonwand' : id.startsWith('vloer') ? 'betonvloer' : 'betonstrook'} ${d}`, heipaal: (id, d) => `prefab paal ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `latei ${id}`, muurplaat: (id) => `muurplaat ${id}` },
+  en: { schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : 'screw'} ${SIZED(id)}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'soldier course' : id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
 };
 const PLAIN = { staalligger: (id, size) => (id.startsWith('hea') ? 'HEA200' : id.startsWith('flens') ? '' : `${size} mm S235`), 'clt-paneel': (id) => `CLT ${id.split('-')[1]}`, staalprofiel: (id) => id.toUpperCase(), hoeklijn: (id) => `L${id}`, 'houten-deel': (id) => id };
 /** The short label of a part on a structural drawing; empty when it needs none. */
@@ -657,7 +659,7 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
     if (!shown(part) || (!part.behind && listed.has(part.component.type))) continue;
     // On a small scale insulation is only named in the lists of the build-ups.
     if (s >= 10 && part.component.group === 'insulation' && !part.component.mark) continue;
-    if (part.component.group === 'core' || !words.note(part, 1)[0]) continue;
+    if ((part.component.group === 'core' && !part.component.mark) || !words.note(part, 1)[0]) continue;
     // Reinforcement goes by what its mark says: a stirrup and its third leg share one note.
     const key = part.component.group === 'rebar' && part.component.mark ? `${say(part.component.mark, 'nl')}${part.component.type.includes('/wapeningsdoorsnede/') ? part.component.position[1] : ''}` : `${part.component.type}${part.behind ? '#behind' : ''}${part.component.mark ? say(part.component.mark, 'nl') : ''}`;
     byType.set(key, [...(byType.get(key) ?? []), part]);

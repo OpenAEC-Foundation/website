@@ -107,6 +107,8 @@ const COURSE = { vertical: { brick: 50, joint: 12.5 }, horizontal: { brick: 210,
  * a wall that runs on below the drawing, or that ends under another one, counts down from its top.
  */
 export function jointsOf(part, detail) {
+  // A soldier course is one brick on end, with a joint above it.
+  if (part.component.type.includes('/steenlaag/types/rollaag-')) return part.profiles.map(({ loops: [loop] }) => { const [xs, ys] = [0, 1].map((k) => loop.map((p) => p[k])); return [Math.min(...xs), Math.max(...ys) - COURSE.vertical.joint, Math.max(...xs), Math.max(...ys)]; });
   if (!/\/steenlaag\/types\/baksteen-/.test(part.component.type)) return [];
   const { brick, joint } = COURSE[detail.plane === 'horizontal' ? 'horizontal' : 'vertical'];
   return part.profiles.flatMap(({ loops: [loop] }) => {
@@ -128,15 +130,18 @@ export function jointsOf(part, detail) {
 
 /**
  * Lines of a part that lies behind the section, drawn dashed and without a hatch: a bearing nib as a
- * crossed rectangle, the cores of a slab that ends on the wall as two lines. Null for any other part.
+ * crossed rectangle, an open head joint as a rectangle, the cores of a slab that ends on the wall as two
+ * lines. Null for any other part.
  */
 export function hiddenOf(part) {
   const nib = part.component.type.includes('/oplegnok/');
-  if (!nib && !part.component.type.includes('/kanaal/types/kop-')) return null;
+  const joint = part.component.type.includes('/stootvoeg/');
+  if (!nib && !joint && !part.component.type.includes('/kanaal/types/kop-')) return null;
   const all = part.profiles[0].loops[0];
   const [xs, ys] = [0, 1].map((k) => all.map((p) => p[k]));
   const [a, b, c, d] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  return nib ? [[[a, b], [c, b]], [[c, b], [c, d]], [[c, d], [a, d]], [[a, d], [a, b]], [[a, b], [c, d]], [[a, d], [c, b]]] : [[[a, b], [c, b]], [[a, d], [c, d]]];
+  const round = [[[a, b], [c, b]], [[c, b], [c, d]], [[c, d], [a, d]], [[a, d], [a, b]]];
+  return joint ? round : nib ? [...round, [[a, b], [c, d]], [[a, d], [c, b]]] : [[[a, b], [c, b]], [[a, d], [c, d]]];
 }
 
 /** Concrete cast in place that touches is one piece: per piece the parts and the outline around them. */
@@ -278,6 +283,22 @@ function heatModel(detail, parts, properties) {
     if (!conductivity) throw new Error(`No conductivity for ${q.material}`);
     return { component: p.component.id, name: p.type.name, material: q.material, conductivity, loops: q.loops.map((loop) => flatten(loop, 24).map(run)) };
   }));
+  // Nibs at a distance along the wall: where one lies, each layer conducts as the mean of nib and layer along the length.
+  if (heat.nibs) {
+    const share = heat.nibs.length / heat.nibs.spacing;
+    const boxOf = (loop) => { const [xs, ys] = [0, 1].map((k) => loop.map((p) => p[k])); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    const upright = (loop) => loop.every(([x, y], i) => { const [u, v] = loop[(i + 1) % loop.length]; return x === u || y === v; });
+    const layers = regions.filter((r) => r.loops.length === 1 && upright(r.loops[0])).map((r) => ({ ...r, box: boxOf(r.loops[0]) }));
+    for (const part of parts.filter((p) => p.component.group === 'nib')) for (const q of part.profiles) {
+      const own = boxOf(q.loops[0].map(run));
+      const conductivity = properties.get(q.material)?.conductivity;
+      if (!conductivity) throw new Error(`No conductivity for ${q.material}`);
+      for (const r of layers) {
+        const [x0, y0, x1, y1] = [0, 1, 2, 3].map((k) => (k < 2 ? Math.max : Math.min)(own[k], r.box[k]));
+        if (x1 - x0 > 0.01 && y1 - y0 > 0.01) regions.push({ component: part.component.id, name: part.type.name, material: q.material, conductivity: share * conductivity + (1 - share) * r.conductivity, loops: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]] });
+      }
+    }
+  }
   const zones = heat.zones.map((z) => {
     const [[x0, y0], [x1, y1]] = [run([z.x0, z.y0]), run([z.x1, z.y1])];
     return { side: z.side, x0, y0, x1, y1, temperature: z.side === 'inside' ? heat.inside : heat.outside, resistance: z.resistance };
@@ -506,7 +527,7 @@ export function forView(detail, parts, view) {
 }
 
 /** Room is left out of the model, and so are cores that lie lengthwise in their slab. */
-const EMPTY = /\/(kruipruimte\/|kanaal\/types\/kop-)/;
+const EMPTY = /\/(kruipruimte\/|stootvoeg\/|kanaal\/types\/kop-)/;
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
   // A core that the break line cuts in two would stick out beside the end of its slab.
@@ -516,7 +537,7 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
   return parts.filter((p) => !EMPTY.test(p.component.type)).flatMap((part) => part.profiles.filter((p) => !p.open && !beside(part, p)).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';
-    const [from, to] = part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 320, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
+    const [from, to] = part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 260, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
     const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
     const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
     const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);

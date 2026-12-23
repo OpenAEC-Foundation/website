@@ -235,7 +235,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       const { x0: a, y0: b, x1: c, y1: e } = boxOf(part.profiles.flatMap((p) => p.loops));
       g.classList.add('dt-hidden-part');
       // De isolatie loopt voor de nok langs; haar arcering stopt aan de rand, zodat alleen het kruis overblijft.
-      const clear = full && part.component.type.includes('/oplegnok/') && !warm;
+      const clear = full && /\/(oplegnok|stootvoeg)\//.test(part.component.type) && !warm;
       g.append(svg('rect', { class: `dt-hidden-hit${clear ? ' dt-hidden-clear' : ''}`, x: a, y: -e, width: c - a, height: e - b }), ...hidden.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: 'dt-hidden', points: points(l) })));
       if (pick) g.addEventListener('click', () => pick(id));
       area.append(g);
@@ -248,7 +248,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       const style = concrete ? {} : sectionStyle(part.family, { material: p.material, grain: p.grain }, materials, hatches);
       // Gewapend beton uit het werk is in NEN 47 zelf een grijze toon.
       let fill = colour ? tint(material?.colour ?? [0.8, 0.8, 0.8], 0.6) : /^NEN47_5_/.test(material?.pattern ?? '') ? '#D4D4D4' : '#FFFFFF';
-      if (view.paint === 'temperature') fill = warm && full ? 'transparent' : '#F4F3F0';
+      if (view.paint === 'temperature') fill = warm && (full || group === 'nib') ? 'transparent' : '#F4F3F0';
       else if (view.paint === 'fire') fill = fireColour(p.material, properties);
       else if (view.paint === 'plain') fill = full ? '#FFFFFF' : '#D9D6D0';
       else if (concrete) fill = '#C9C9C9';
