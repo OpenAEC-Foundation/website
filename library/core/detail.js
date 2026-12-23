@@ -57,7 +57,8 @@ export function settled(detail, values = {}) {
   for (const p of detail.parameters ?? []) {
     if (!p.choices.some((c) => c.value === scope[p.name])) throw new Error(`${detail.path}: ${p.name} cannot be ${scope[p.name]}`);
     const open = offered(p, scope).map((c) => c.value);
-    if (!open.includes(scope[p.name])) scope[p.name] = open.reduce((a, b) => (Math.abs(b - scope[p.name]) < Math.abs(a - scope[p.name]) ? b : a));
+    // A size that goes with another choice, such as the width of a beam that is not there, stays as it is.
+    if (open.length && !open.includes(scope[p.name])) scope[p.name] = open.reduce((a, b) => (Math.abs(b - scope[p.name]) < Math.abs(a - scope[p.name]) ? b : a));
   }
   return scope;
 }
@@ -91,7 +92,7 @@ export function vary({ source, ...given }, values = {}) {
   const own = set(detail);
   return {
     ...own, source: detail, components, behind: detail.behind.filter(here).map(set),
-    ...(own.levels ? { levels: own.levels.filter((l) => there.has(l.component)) } : {}),
+    ...(own.levels ? { levels: own.levels.filter((l) => there.has(l.component) && here(l)) } : {}),
     ...(own.sizes ? { sizes: own.sizes.filter(here) } : {}),
   };
 }
@@ -130,7 +131,7 @@ export function jointsOf(part, detail) {
 
 /**
  * Lines of a part that lies behind the section, drawn dashed and without a hatch: a bearing nib as a
- * crossed rectangle, an open head joint as a rectangle, the cores of a slab that ends on the wall as two
+ * crossed rectangle, and so an open head joint, the cores of a slab that ends on the wall as two
  * lines. Null for any other part.
  */
 export function hiddenOf(part) {
@@ -141,7 +142,17 @@ export function hiddenOf(part) {
   const [xs, ys] = [0, 1].map((k) => all.map((p) => p[k]));
   const [a, b, c, d] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   const round = [[[a, b], [c, b]], [[c, b], [c, d]], [[c, d], [a, d]], [[a, d], [a, b]]];
-  return joint ? round : nib ? [...round, [[a, b], [c, d]], [[a, d], [c, b]]] : [[[a, b], [c, b]], [[a, d], [c, d]]];
+  return joint || nib ? [...round, [[a, b], [c, d]], [[a, d], [c, b]]] : [[[a, b], [c, b]], [[a, d], [c, d]]];
+}
+
+/** A soldier course is drawn as a brick on end with a cross; above an open head joint the cross starts there. */
+export function crossOf(part, parts) {
+  if (!part.component.type.includes('/steenlaag/types/rollaag-')) return [];
+  const box = (p) => { const all = p.profiles.flatMap((q) => q.loops.flat()); const [xs, ys] = [0, 1].map((k) => all.map((q) => q[k])); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  const [a, low, c, high] = box(part);
+  const b = parts.filter((p) => p.component.type.includes('/stootvoeg/')).map(box).filter((j) => Math.abs(j[0] - a) < 1 && Math.abs(j[1] - low) < 1).reduce((y, j) => Math.max(y, j[3]), low);
+  const d = high - COURSE.vertical.joint;
+  return [[[a, b], [c, d]], [[a, d], [c, b]]];
 }
 
 /** Concrete cast in place that touches is one piece: per piece the parts and the outline around them. */

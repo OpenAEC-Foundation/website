@@ -314,7 +314,7 @@ export function axisOf(detail, parts) {
   if (detail.style !== 'structural' || detail.plane === 'horizontal') return null;
   const boxes = (test) => parts.filter((p) => test(p.component.type, p)).map(boxOf);
   const tall = ([x0, y0, x1, y1]) => y1 - y0 > x1 - x0;
-  const own = [boxes((t) => t.includes('/heipaal/')), boxes((t) => t.includes('/staalprofiel/') || t.endsWith('/koker-100')), boxes((t) => t.includes('/funderingsbalk/')), boxes((t, p) => BEARING.test(t) && p.component.group === 'structure' && !(p.component.rotation % 90)).filter(tall)].find((list) => list.length);
+  const own = [boxes((t) => t.includes('/heipaal/')), boxes((t) => t.includes('/staalprofiel/') || t.endsWith('/koker-100')), boxes((t) => /\/funderings(balk|rib)\//.test(t)), boxes((t, p) => BEARING.test(t) && p.component.group === 'structure' && !(p.component.rotation % 90)).filter(tall)].find((list) => list.length);
   if (!own) return null;
   // Walls above and below each other share one axis; two leaves have it between them.
   const x = Math.round((Math.min(...own.map((b) => b[0])) + Math.max(...own.map((b) => b[2]))) * 5) / 10;
@@ -608,7 +608,7 @@ const LABELS = {
     schroef: (id) => `${id.startsWith('beton') ? 'betonschroef' : id.startsWith('bout') ? 'bout' : id.startsWith('lijmanker') ? 'lijmanker' : 'schroef'} ${SIZED(id).replace('m', 'M')}`, hoekanker: (id) => `hoekanker ${id}`, oplegnok: () => 'oplegnok', oplegblok: (id, size) => `oplegblok h=${size}`,
     wandvlak: (id) => ({ poriso: 'PORISO', beton: 'BW', metselwerk: 'MW' }[id] ?? 'KZST'), trede: (id, size) => `trede ${size} mm`,
     steenlaag: (id, d) => (/^(kimblok|rollaag)/.test(id) ? '' : `${/^(baksteen|waalformaat)/.test(id) ? 'MW' : id.startsWith('poriso') ? 'PORISO' : 'KZST'} ${d}`),
-    funderingsbalk: (id) => `BB ${id}`, betonlaag: (id, d) => (id.startsWith('strook') ? `betonstrook ${d}` : `${id.startsWith('kanaalplaat') ? 'KPV' : id.startsWith('wand') ? 'BW' : id.startsWith('breedplaat') ? 'BPV, schil' : id.startsWith('druklaag') ? 'druklaag' : 'TPG'} ${d}`),
+    funderingsbalk: (id) => `BB ${id}`, funderingsrib: (id) => `rib ${id}`, betonlaag: (id, d) => (id.startsWith('strook') ? `betonstrook ${d}` : `${id.startsWith('kanaalplaat') ? 'KPV' : id.startsWith('wand') ? 'BW' : id.startsWith('breedplaat') ? 'BPV, schil' : id.startsWith('druklaag') ? 'druklaag' : 'TPG'} ${d}`),
     heipaal: (id, d) => `prefab paal ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `latei ${id}`, muurplaat: (id) => `HB ${id}`, 'houten-deel': (id, d, state) => `${id.startsWith('38x') ? 'SLS' : 'HB'} ${id}${id === '71x196' && state === 'existing' ? ' hoh 600' : ''}`,
     balkdrager: () => 'balkdrager', aangieting: () => 'aanstorten',
   },

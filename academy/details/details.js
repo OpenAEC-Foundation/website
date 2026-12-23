@@ -2,12 +2,12 @@
 // onderdelen van de bibliotheek (/library/); vorm, materiaal en maten komen
 // daar bij het openen vandaan. Tekst komt alleen als tekst op de pagina.
 import { readFamily } from '/library/core/engine.js';
-import { behindOf, buildUp, castPieces, compose, defaultsOf, DEPTH, fireOf, foilsAlong, forView, hiddenOf, jointsOf, offered, readDetail, settled, shownAs, solidsOf, vary, weightOf } from '/library/core/detail.js';
+import { behindOf, buildUp, castPieces, compose, crossOf, defaultsOf, DEPTH, fireOf, foilsAlong, forView, hiddenOf, jointsOf, offered, readDetail, settled, shownAs, solidsOf, vary, weightOf } from '/library/core/detail.js';
 import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/thermal.js';
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, labelOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224x';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224z';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -274,6 +274,8 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       area.append(g);
       continue;
     }
+    // Een rollaag krijgt een kruis in plaats van een arcering.
+    const crossed = full && !structural && ['hatch', 'plain'].includes(view.paint) ? crossOf(part, parts) : [];
     for (const p of part.profiles) {
       const material = materials.get(p.material);
       const d = pathOf(p.loops);
@@ -302,7 +304,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
         g.append(svg('clipPath', { id: clip }, svg('path', { d, 'clip-rule': 'evenodd' })),
           svg('path', { class: `dt-hatching${lines[0]?.length === 1 ? ' dt-dots' : ''}`, 'clip-path': `url(#${clip})`, d: lines.map((l) => (l.length === 1 ? `M${l[0][0].toFixed(1)},${(-l[0][1]).toFixed(1)}h0.01` : `M${l.map(([a, b]) => `${a.toFixed(1)},${(-b).toFixed(1)}`).join('L')}`)).join('') }));
       }
-      if (full && view.paint === 'hatch' && style.hatch) {
+      if (full && view.paint === 'hatch' && style.hatch && !crossed.length) {
         serial += 1;
         const clip = `dt-hatch-${serial}`;
         // Op een helling loopt de arcering met het onderdeel mee.
@@ -315,7 +317,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     }
     // Metselwerk: elke steen apart, met de voegen ertussen.
     const joints = full && !structural && ['hatch', 'plain'].includes(view.paint) ? jointsOf(part, detail) : [];
-    if (joints.length) g.append(svg('path', { class: 'dt-joint', d: joints.map(([a, b, c, e]) => `M${a.toFixed(1)},${(-b).toFixed(1)}H${c.toFixed(1)}V${(-e).toFixed(1)}H${a.toFixed(1)}Z`).join('') }));
+    if (joints.length) g.append(svg('path', { class: 'dt-joint', d: joints.map(([a, b, c, e]) => `M${a.toFixed(1)},${(-b).toFixed(1)}H${c.toFixed(1)}V${(-e).toFixed(1)}H${a.toFixed(1)}Z`).join('') }), ...crossed.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: 'dt-cross', points: points(l) })));
     // Een paneel uit lamellen krijgt één dikke omtrek; de lijnen tussen de lamellen zijn dun.
     if (full && group === 'structure' && part.profiles.length > 1) {
       g.classList.add('dt-lamellae');
