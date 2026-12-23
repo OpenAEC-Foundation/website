@@ -29,13 +29,16 @@ const domains = [
 ];
 const slug = { WIS: 'wiskunde', CON: 'constructie', BRA: 'brand' };
 const lookup = {};
-for (const [code, , , subjects] of domains) subjects.forEach((s, n) => s.split('=').forEach((t) => {
+const index = ([code, , , subjects]) => subjects.forEach((s, n) => s.split('=').forEach((t) => {
   if (lookup[t]) throw new Error(`Onderwerp staat er twee keer in: ${t}`);
   lookup[t] = `${code}-${String(n + 1).padStart(2, '0')}`;
 }));
+domains.forEach(index);
+// nieuwe domeinen uit een ander bestand komen altijd achteraan, zodat bestaande codes gelijk blijven
+const addDomain = (d) => { if (domains.some((x) => x[0] === d[0])) return; domains.push(d); index(d); };
 const codeOf = (role, title) => {
   const c = lookup[`${role}:${title}`] || lookup[title];
   if (!c) throw new Error(`Geen code voor onderwerp: ${role} ${title}`);
   return c;
 };
-module.exports = { domains, slug, codeOf };
+module.exports = { domains, slug, codeOf, addDomain };

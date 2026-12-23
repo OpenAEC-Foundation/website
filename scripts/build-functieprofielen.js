@@ -15,11 +15,13 @@ const data = require('../content/functieprofielen.js');
 const { comp, details } = require('../content/functieprofielen-details.js');
 const { scale, kennis } = require('../content/functieprofielen-kennis.js');
 const { meet } = require('../content/functieprofielen-meetpunten.js');
-const { domains, slug: domainSlug, codeOf } = require('../content/functieprofielen-domeinen.js');
+const { domains, slug: domainSlug, codeOf, addDomain } = require('../content/functieprofielen-domeinen.js');
 const { links: courseLinks, cursussen } = require('../content/functieprofielen-cursussen.js');
 const { stappen, nodig } = require('../content/functieprofielen-cursussen-wiskunde.js');
 Object.assign(data.links, courseLinks);
 require('../content/functieprofielen-plan.js')({ data, details, meet, kennis });
+require('../content/functieprofielen-beroepen.js')({ data, details, meet, kennis }, addDomain);
+const uitwerking = require('../content/functieprofielen-uitwerking.js');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://open-aec.com';
@@ -27,12 +29,12 @@ const FROM = '/academy/implementatie-supercloud/';
 const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
 const basis = require('../content/leerplan-basis.js');
-const CSS = '20261223b';
+const CSS = '20261223n';
 const EXAM_JS = `\n  <script src="${HUB}wiskunde-examen.js?v=20261222a"></script>`;
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
   hubTitle: ['Functieprofielen in de bouw — OpenAEC Academy', 'Job profiles in construction — OpenAEC Academy'],
-  hubDesc: ['Wat is het doel van een functie in de bouw, wat doe je en wat lever je op? Complete profielen voor bouwkundig, constructief, detailengineering, installatie, energie, vastgoed, bouwfysica en ICT, van leerling tot raadgevend ingenieur.', 'What is the purpose of a role in construction, what do you do and what do you deliver? Full profiles for architectural, structural, detail, services, energy, real estate, building physics and IT roles, from trainee to consulting engineer.'],
+  hubDesc: ['Wat is het doel van een functie in de bouw, wat doe je en wat lever je op? Complete profielen voor bouwkundig, constructief, detailengineering, installatie, energie, vastgoed, bouwfysica, ICT, architect, ontwikkelaar, facility management en manager, van leerling tot directeur.', 'What is the purpose of a role in construction, what do you do and what do you deliver? Full profiles for architectural, structural, detail, services, energy, real estate, building physics and IT roles, from trainee to consulting engineer.'],
   hubLead: ['Iedereen begint met dezelfde bouwkundige basis. Daarna kies je een route en klim je per functie een laag omhoog.', 'Everyone starts with the same building basics. Then you choose a route and climb one layer per role.'],
   draft: ['Voorstel', 'Proposal'],
   buildingLabel: ['De basis en de routes', 'The basics and the routes'],
@@ -122,6 +124,13 @@ const T = {
   scaleText: ['Bij elk onderwerp staat een niveau van 1 tot 6. Dat is het niveau dat een functie nodig heeft.', 'Every subject has a level from 1 to 6. That is the level a role needs.'],
   others: ['Andere routes', 'Other routes'],
   allBase: ['Bekijk alle acht onderdelen', 'View all eight parts'],
+  full: ['Meetpunten, kennis en competenties', 'Measures, knowledge and competencies'],
+  fullHint: ['Hoe je ziet dat iemand dit beheerst, en wat je ervoor moet leren', 'How to see that someone has mastered this, and what to learn for it'],
+  approach: ['Zo pak je het aan', 'How to go about it'],
+  practice: ['Voorbeeld uit de praktijk', 'Example from practice'],
+  pitfalls: ['Hier gaat het vaak mis', 'Where it often goes wrong'],
+  together: ['Je werkt samen met', 'You work with'],
+  grow: ['Hierna kun je worden', 'After this you can become'],
   growth: ['Maak je groeiplan voor deze functie', 'Make your growth plan for this role'],
 };
 const LANGS = ['nl', 'en'];
@@ -148,6 +157,13 @@ const learn = (keys, i) => !keys.length ? '' : `<p class="fp-learn"><strong>${T.
 const block = (b, i) => `<div class="fp-block"><h3>${esc(b[0][i])}</h3><p>${esc(b[1][i])}</p>${learn(b[2] || [], i)}</div>`;
 const ladders = data.routes.filter((r) => !r.roles);
 const roles = data.routes.find((r) => r.roles);
+// de leerlijnen op het overzicht, in drie groepen van vier
+const GROUPS = [
+  [['Ontwerpen en uitwerken', 'Design and development'], ['Van idee naar tekeningen waarmee je kunt bouwen.', 'From idea to drawings you can build from.'], ['architect', 'bouwkundig', 'constructief', 'detailengineering']],
+  [['Adviseren en digitaliseren', 'Advice and digitalisation'], ['De techniek, de regels en de gegevens op orde.', 'Getting technology, rules and data right.'], ['installatie', 'bouwfysica-en-regelgeving', 'energieadviseur', 'bouw-en-ict']],
+  [['Ontwikkelen, beheren en leiden', 'Development, operation and management'], ['Projecten mogelijk maken en gebouwen goed laten werken.', 'Making projects possible and buildings work well.'], ['projectontwikkelaar', 'vastgoedkunde', 'facility-management', 'manager']],
+];
+if (GROUPS.flatMap((g) => g[2]).sort().join() !== ladders.map((r) => r.slug).sort().join()) throw new Error('GROUPS en de routes lopen niet gelijk');
 const fcode = (c) => `F-${c}`;
 
 // per functie: de route, de laag eronder en de laag erboven
@@ -175,7 +191,7 @@ const uses = (code, i) => `<ul class="fp-uses">${subjects[code].uses.map(([c, n]
 const courseUrl = (code, i) => `${pre(i)}${DOM}${domainSlug[code.slice(0, 3)]}/${cursussen[code].slug}/`;
 
 function hub(i) {
-  const towers = ladders.map((r) => {
+  const tower = (r) => {
     const url = `${pre(i)}${HUB}${r.slug}/`;
     const floors = [...r.levels].reverse().map((l) => `<li><a href="${url}#${l[0].toLowerCase()}"><b>${fcode(l[0])}</b><span>${esc(l[1][i])}</span></a></li>`).join('\n            ');
     return `<div class="fp-tower${r.draft ? ' is-draft' : ''}">
@@ -184,11 +200,13 @@ function hub(i) {
             ${floors}
           </ol>
         </div>`;
-  }).join('\n        ');
-  return `<section class="fp-building" aria-label="${T.buildingLabel[i]}">
+  };
+  const towers = GROUPS.map(([t, d, list]) => `<div class="fp-group"><h2>${esc(t[i])}</h2><p>${esc(d[i])}</p></div>
         <div class="fp-towers">
+        ${list.map((s) => tower(ladders.find((r) => r.slug === s))).join('\n        ')}
+        </div>`).join('\n        ');
+  return `<section class="fp-building" aria-label="${T.buildingLabel[i]}">
         ${towers}
-        </div>
         <div class="fp-base" id="basis">
           <h2>${esc(data.basis.title[i])}</h2>
           <p>${esc(data.basis.lead[i])} <a href="${pre(i)}${basis.PAD}">${T.allBase[i]}</a></p>
@@ -237,30 +255,43 @@ function level(l, i) {
   if (!know) throw new Error(`Kennis ontbreekt: ${l[0]}`);
   let no = 0;
   const field = (name, body, cls) => `<div class="fp-field${cls ? ` ${cls}` : ''}"><h4><span>${++no}.</span> ${T[name][i]}</h4>${body}</div>`;
-  const table = `<table class="fp-know"><thead><tr><th scope="col">${T.subject[i]}</th><th scope="col">${T.must[i]}</th><th scope="col">${T.level[i]}</th></tr></thead><tbody>${know.map((k) => `<tr><th scope="row">${esc(k.t[i])} ${subjectLink(codeOf(l[0], k.t[0]), i)}</th><td>${esc(k.d[i])}</td><td title="${esc(scale[k.n - 1][i])}"><span class="fp-short">${T.level[i]} </span>${k.n}</td></tr>`).join('')}</tbody></table>`;
+  const table = `<table class="fp-know"><thead><tr><th scope="col">${T.subject[i]}</th><th scope="col">${T.must[i]}</th><th scope="col">${T.level[i]}</th></tr></thead><tbody>${know.map((k) => `<tr><th scope="row">${esc(k.t[i])} ${subjectLink(codeOf(l[0], k.t[0]), i)}</th><td>${esc(k.d[i])}</td><td title="${esc(scale[k.n - 1][i])}"><span class="fp-short">${T.level[i]} </span>${k.n}<span class="fp-bar" style="--n:${k.n}"></span></td></tr>`).join('')}</tbody></table>`;
   const list = (a) => `<ul>${a.map((x) => `<li>${esc(x[i])}</li>`).join('')}</ul>`;
   const words = d.comp.split(' ').map((c) => { if (!comp[c]) throw new Error(`Onbekende competentie: ${c}`); return comp[c][i]; }).join(', ');
-  return `<li class="fp-level" id="${l[0].toLowerCase()}"><div class="fp-code"><b>${fcode(l[0])}</b></div><div class="fp-body">
-          <h3>${esc(l[1][i])}</h3>
-          <p>${esc(l[2][i])}</p>
-          <div class="fp-form">
-            ${field('plek', `${card(l[0], i)}<p>${esc(d.plek[i])}</p>`)}
-            ${field('doel', `<p>${esc(d.doel[i])}</p><p>${esc(meet[l[0]].waarom[i])}</p>`)}
-            ${field('tasks', list(l[3]))}
-            ${field('resp', list(d.resp))}
-            ${field('products', list(l[5]))}
-            ${field('measure', `<dl class="fp-meet">${meet[l[0]].punten.map((m) => `<div><dt>${esc(m.t[i])}</dt><dd>${esc(m.d[i])}</dd></div>`).join('')}</dl>`, 'fp-wide')}
-            ${field('know', list(d.know) + table, 'fp-wide')}
-            ${field('comp', `<p>${esc(words[0].toUpperCase() + words.slice(1))}.</p>`, 'fp-wide')}
-          </div>
-          ${learn(l[4], i)}
-          <p class="fp-learn"><a href="${pre(i)}/academy/leerplan/groeiplan/?functie=${l[0].toLowerCase()}">${T.growth[i]}</a></p>
+  const w = uitwerking[l[0]];
+  const f = {};
+  f.plek = field('plek', `${card(l[0], i)}<p>${esc(d.plek[i])}</p>`);
+  f.doel = field('doel', `<p class="fp-goal">${esc(d.doel[i])}</p><p>${esc(meet[l[0]].waarom[i])}</p>`);
+  f.tasks = field('tasks', list(l[3]));
+  f.resp = field('resp', list(d.resp));
+  f.products = field('products', list(l[5]), 'fp-result-box');
+  f.measure = field('measure', `<dl class="fp-meet">${meet[l[0]].punten.map((m) => `<div><dt>${esc(m.t[i])}</dt><dd>${esc(m.d[i])}</dd></div>`).join('')}</dl>`);
+  f.know = field('know', list(d.know) + table);
+  f.comp = field('comp', `<p>${esc(words[0].toUpperCase() + words.slice(1))}.</p>`);
+  const work = !w ? '' : `
+          <div class="fp-work">
+            <div><h4>${T.approach[i]}</h4><ol>${w.stappen.map((x) => `<li>${esc(x[i])}</li>`).join('')}</ol></div>
+            <div><h4>${T.practice[i]}</h4><p>${esc(w.voorbeeld[i])}</p><h4>${T.pitfalls[i]}</h4>${list(w.fouten)}
+              <h4>${T.together[i]}</h4><p>${esc(w.samen[i])}</p><h4>${T.grow[i]}</h4><p>${esc(w.groei[i])}</p></div>
+          </div>`;
+  return `<li class="fp-level" id="${l[0].toLowerCase()}">
+          <div class="fp-head"><b>${fcode(l[0])}</b><div><h3>${esc(l[1][i])}</h3><p>${esc(l[2][i])}</p></div></div>
+          <div class="fp-body">
+          <div class="fp-top">${f.plek}${f.doel}</div>
+          <div class="fp-three">${f.tasks}${f.resp}${f.products}</div>${work}
+          <details class="fp-more"><summary><strong>${T.full[i]}</strong><span>${T.fullHint[i]}</span></summary>
+            ${f.measure}
+            ${f.know}
+            ${f.comp}
+          </details>
+          <div class="fp-foot">${learn(l[4], i)}<p><a href="${pre(i)}/academy/leerplan/groeiplan/?functie=${l[0].toLowerCase()}">${T.growth[i]}</a></p></div>
         </div></li>`;
 }
 
 function route(r, i) {
   const levels = r.levels.map((l) => level(l, i)).join('\n        ');
-  const jumpTo = [...r.levels, ...(r.side ? r.side.levels : [])].map((l) => `<li><a href="#${l[0].toLowerCase()}"><b>${fcode(l[0])}</b> ${esc(l[1][i])}</a></li>`).join('');
+  const stairs = (ls) => `<ol class="fp-stairs" style="--c:${ls.length}">${ls.map((l, n) => `<li style="--n:${n}"><a href="#${l[0].toLowerCase()}"><b>${fcode(l[0])}</b><span>${esc(l[1][i])}</span></a></li>`).join('')}</ol>`;
+  const tiles = `<ul class="fp-tiles">${r.levels.map((l) => `<li><a href="#${l[0].toLowerCase()}"><b>${fcode(l[0])}</b><strong>${esc(l[1][i])}</strong><span>${esc(l[2][i])}</span></a></li>`).join('')}</ul>`;
   const steps = !r.steps ? '' : `
       <h2>${esc(r.steps.title[i])}</h2>
       <p class="fp-text">${esc(r.steps.lead[i])}</p>
@@ -270,6 +301,7 @@ function route(r, i) {
   const side = !r.side ? '' : `
       <h2>${esc(r.side.title[i])}</h2>
       <p class="fp-text">${esc(r.side.lead[i])}</p>
+      <nav aria-label="${T.jump[i]}">${stairs(r.side.levels)}</nav>
       <ol class="fp-ladder">
         ${r.side.levels.map((l) => level(l, i)).join('\n        ')}
       </ol>`;
@@ -281,18 +313,12 @@ function route(r, i) {
       </div>`;
   const others = data.routes.filter((o) => o !== r).map((o) => `<li><a href="${pre(i)}${HUB}${o.slug}/">${esc(o.title[i])}</a></li>`).join('');
   return `<p class="fp-note">${esc(r.note[i])}</p>
-      <nav class="fp-jump" aria-label="${T.jump[i]}"><ul>${jumpTo}</ul></nav>
-      <h2 id="niveaus">${T.scaleTitle[i]}</h2>
-      <p class="fp-text">${T.scaleText[i]}</p>
-      <ol class="fp-scale">${scale.map((x) => `<li>${esc(x[i])}</li>`).join('')}</ol>
-      <h2>${r.roles ? T.list[i] : T.ladder[i]}</h2>
+      <h2 class="fp-first">${r.roles ? T.list[i] : T.ladder[i]}</h2>
+      <nav aria-label="${T.jump[i]}">${r.roles ? tiles : `${stairs(r.levels)}<p class="fp-ground"><strong>${T.start[i]}:</strong> <a href="${pre(i)}${basis.PAD}">${esc(data.basis.title[i])}</a>. ${T.startText[i]}</p>`}</nav>
       <ol class="fp-ladder${r.roles ? ' is-roles' : ''}">
-        ${r.roles ? '' : `<li class="fp-level fp-start"><div class="fp-code"><b>${T.start[i]}</b></div><div class="fp-body">
-          <h3><a href="${pre(i)}${HUB}#basis">${esc(data.basis.title[i])}</a></h3>
-          <p>${T.startText[i]}</p>
-        </div></li>
-        `}${levels}
+        ${levels}
       </ol>${steps}${side}${tracks}
+      ${scaleBlock(i)}
       <h2>${T.others[i]}</h2>
       <ul class="fp-others">${others}</ul>`;
 }
@@ -449,7 +475,7 @@ const made = [HUB];
 for (const i of [0, 1]) {
   written += page(HUB, i, { title: T.hubTitle[i], desc: T.hubDesc[i], name: T.profiles[i], h1: T.profiles[i], lead: T.hubLead[i], body: hub(i) });
   for (const r of data.routes) {
-    const title = `${T.profile[i]} ${i ? r.title[i].toLowerCase() : r.title[i].toLowerCase()} — OpenAEC Academy`;
+    const title = `${T.profile[i]} ${r.title[i].toLowerCase().replace(/\b(fm|ict|it)\b/g, (m) => m.toUpperCase())} — OpenAEC Academy`;
     written += page(`${HUB}${r.slug}/`, i, { title, desc: `${r.short[i]} ${r.lead[i]}`, name: r.title[i], h1: r.title[i], lead: r.lead[i], up: [[T.profiles[i], HUB]], body: route(r, i) });
     if (!i) made.push(`${HUB}${r.slug}/`);
   }

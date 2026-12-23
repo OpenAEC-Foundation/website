@@ -6,19 +6,19 @@
 **License:** Apache-2.0
 **Platforms:** Windows, macOS, Linux
 **Category:** Office Suite
-**Current version:** v2026.51.2 (2026-12-18)
+**Current version:** v2026.52.1 (2026-12-22)
 **Tool ID:** `open-office-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-office-studio`
 
 ## Live stats
 
 - Stars: **18**
-- Commits: **1378**
+- Commits: **1382**
 - Forks: **5**
-- Open issues: **24**
-- Releases: **17**
-- Total downloads: **4,901**
-- Downloads by platform: Windows (2549), Linux (deb) (839), Linux (AppImage) (831), macOS (582), Other (90), Linux (snap) (10)
+- Open issues: **27**
+- Releases: **18**
+- Total downloads: **5,109**
+- Downloads by platform: Windows (2673), Linux (deb) (875), Linux (AppImage) (859), macOS (596), Other (95), Linux (snap) (11)
 
 ## Key features
 
@@ -47,7 +47,7 @@ Local office work on your own computer, without an account or cloud service. Tes
 
 - Product page: https://open-aec.com/open-office-studio/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-office-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-office-studio/releases/tag/v2026.51.2
+- Latest release: https://github.com/OpenAEC-Foundation/open-office-studio/releases/tag/v2026.52.1
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-office-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)

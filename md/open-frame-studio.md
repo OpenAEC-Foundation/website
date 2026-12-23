@@ -6,19 +6,19 @@
 **License:** CC-BY-SA-4.0
 **Platforms:** Windows, macOS, Linux, Browser
 **Category:** Window & Door Frame Design
-**Current version:** v2026.52.1 (2026-12-21)
+**Current version:** v2026.52.4 (2026-12-22)
 **Tool ID:** `open-frame-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-frame-studio`
 
 ## Live stats
 
 - Stars: **25**
-- Commits: **279**
+- Commits: **314**
 - Forks: **9**
-- Open issues: **4**
-- Releases: **48**
-- Total downloads: **3,077**
-- Downloads by platform: Windows (1951), Linux (AppImage) (340), Linux (deb) (247), Linux (rpm) (176), macOS (156), Archive (118), Windows (MSI) (70), Other (19)
+- Open issues: **11**
+- Releases: **51**
+- Total downloads: **3,295**
+- Downloads by platform: Windows (2121), Linux (AppImage) (353), Linux (deb) (262), Linux (rpm) (185), macOS (160), Archive (125), Windows (MSI) (70), Other (19)
 
 ## Key features
 
@@ -54,7 +54,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-frame-studio/
 - Live demo: https://open-frame-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-frame-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-frame-studio/releases/tag/v2026.52.1
+- Latest release: https://github.com/OpenAEC-Foundation/open-frame-studio/releases/tag/v2026.52.4
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-frame-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)
@@ -66,7 +66,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Frame.Studio_2026.48.4_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.48.4/Open.Frame.Studio_2026.48.4_x64_user-setup.exe) (v2026.48.4 — 6.4 MB)
 - [Windows · Open.Frame.Studio_2026.46.2_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.46.2/Open.Frame.Studio_2026.46.2_x64_user-setup.exe) (v2026.46.2 — 4.7 MB)
 - [Windows (MSI) · Open.Frame.Studio_0.6.0_x64_en-US.msi](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_x64_en-US.msi) (v0.6.0 — 6.6 MB)
-- [Windows · Open.Frame.Studio_2026.50.3_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.50.3/Open.Frame.Studio_2026.50.3_x64-setup.exe) (v2026.50.3 — 6.4 MB)
+- [Windows · windows-user.json](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.52.3/windows-user.json) (v2026.52.3)
 
 ---
 

@@ -1,6 +1,6 @@
 // Small WebGL viewer: drag or use the arrow keys to turn the model, scroll, pinch
 // or use + and - to zoom, and drag with Shift to move it.
-import { meshOf } from './core/geometry.js';
+import { shownMeshes } from './core/geometry.js';
 import { KINDS, SURFACE, grainOf, surfaceOf } from './surface.js';
 
 const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; varying vec3 facing; varying vec3 place; varying vec3 own;
@@ -268,7 +268,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
   const section = (next) => { box = next; cut(); draw(); };
 
   function show(solids, materials) {
-    const meshes = solids.map((solid) => ({ solid, mesh: meshOf(solid, FINE) }));
+    const meshes = shownMeshes(solids, FINE);
     const all = meshes.flatMap(({ mesh }) => mesh.points);
     const middle = [0, 1, 2].map((i) => {
       const values = all.map((p) => p[i]);

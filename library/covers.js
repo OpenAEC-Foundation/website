@@ -52,7 +52,7 @@ const FAMILIES = {
   foundations: ['nl-poer-opstorting', 'nl-poer-trapezium'],
   masonry: ['nl-metselsteen', 'nl-stalen-latei'],
   stairs: ['nl-betontrap'],
-  fasteners: ['nl-bout-moer', 'nl-doorsteekanker', 'nl-balkschoen'],
+  fasteners: ['nl-schroef-torx', 'nl-bout-moer', 'nl-doorsteekanker'],
   services: ['nl-liftkooi', 'nl-zonnepaneel'],
   floors: ['nl-kanaalplaatvloer', 'nl-bollenplaatvloer'],
   roofs: ['nl-dakplaat-staal'],

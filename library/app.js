@@ -147,7 +147,7 @@ async function home(list) {
       kind('stairs', 'Trappen & balustrades', 'Betontrappen met bordes, en balustrades met spijlen, glas of plaat.'),
       kind('parts', 'Detailonderdelen', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
-      kind('fasteners', 'Bevestigingsmiddelen', 'Bouten, ankers, betonschroeven, nagels, balkschoenen en raveelijzers.'),
+      kind('fasteners', 'Bevestigingsmiddelen', 'Schroeven, bouten, ankers, nagels, balkschoenen en raveelijzers.'),
       kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
       kind('services', 'Installaties & liften', 'Zonnepanelen, een radiator en liftkooien.'),
     ].filter((t) => !t.href.includes('/onderdelen/') || t.facts[0][0] !== '0')),
@@ -156,7 +156,7 @@ async function home(list) {
       { href: 'materials/#buildup-title', mark: 'buildup', title: 'Laagopbouw', text: 'Stel een wand, vloer of dak samen uit lagen en download die als IFCX.', facts: ['editor'] },
       { href: '#/onderdelen/hatches', mark: 'hatches', title: 'Arceringen', text: 'De arceringen van NEN 47, in zwart en in kleur.', facts: [`${hatches.size} arceringen`] },
       ...(list.symbols ? [
-        { href: 'symbols/', mark: 'symbols', title: 'Symbolen', text: 'Brandveiligheid volgens NEN 1414, veiligheidsborden, elektra, installaties, stempels en meer.', facts: [`${number(list.symbols.count, 0)} symbolen`, `${list.symbols.sets - 1} sets`] },
+        { href: 'symbols/', mark: 'symbols', title: 'Symbolen', text: 'Brandveiligheid volgens NEN 1414, veiligheidsborden, elektra, meubels, detailtekeningen, stempels en meer.', facts: [`${number(list.symbols.count, 0)} symbolen`, `${list.symbols.sets - 1} sets`] },
         { href: 'symbols/#/tekencomponenten', mark: 'components', title: 'Tekencomponenten', text: 'Parametrische tekeningen: deur, wapening, stramien, sanitair en meer. Vul maten in en download.', facts: [`${list.symbols.components} componenten`] },
       ] : []),
       { href: 'standards/', mark: 'standards', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
@@ -553,6 +553,15 @@ async function component(list, id, typeId, current) {
       el('dt', {}, 'Generiek'), el('dd', {}, ...generic))
       : products.length ? el('ul', { class: 'files' }, ...products.map((p) => el('li', {}, p))) : el('p', { class: 'small' }, 'Voor deze maat is nog geen product van een leverancier gekoppeld.'),
     el('p', { class: 'small' }, el('a', { href: 'connections/' }, 'Hoeveelhedenstaat van alle verbindingen')));
+  // How a size is sold: loose or on a strip, and the packages one in the other.
+  const forms = [['loose', 'Losse schroef'], ['collated', 'Op band']].flatMap(([relation, title]) => linked(relation).map((a) => [title, a]));
+  const inside = (p) => type.packages.find((x) => x.path === p.contains);
+  const pieces = (p) => p.quantity * (inside(p) ? pieces(inside(p)) : 1);
+  const packing = !type.packages.length && !forms.length ? null : el('section', {}, el('h2', {}, 'Verpakking'),
+    el('dl', {}, ...type.packages.flatMap((p) => [
+      el('dt', {}, p.name), el('dd', {}, inside(p) ? `${number(p.quantity, 0)} × ${number(pieces(inside(p)), 0)} = ${number(pieces(p), 0)}` : number(p.quantity, 0), ' (', link(p.url, p.source), ')'),
+    ]), ...forms.flatMap(([title, a]) => [el('dt', {}, title), el('dd', {}, a)])),
+    type.packages.length ? el('p', { class: 'small' }, 'Een prijs hoort bij een verpakking en komt uit de kostenbibliotheek. Er is nog geen prijs gekoppeld.') : null);
   // The other way round: which details use this size, and which another size of it.
   const inDetails = (list.details ?? []).filter((d) => d.families.includes(item.path));
   const usedIn = !inDetails.length ? null : el('section', {}, el('h2', {}, 'In details'),
@@ -573,6 +582,7 @@ async function component(list, id, typeId, current) {
         family.period?.notes ? el('p', { class: 'small' }, named(family.period.notes)) : null,
         area && steel ? el('p', { class: 'small', style: 'margin-top:12px' }, `Oppervlakte en massa zijn uit de vorm berekend, met ${number(DENSITY, 0)} kg/m³.`) : null),
       supply,
+      packing,
       usedIn,
       el('section', {}, el('h2', {}, 'Downloaden'),
         el('ul', { class: 'files' },

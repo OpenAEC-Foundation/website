@@ -244,6 +244,80 @@ function turned({ section, thread }, turns, close) {
   return { points, faces };
 }
 
+/** The outline of the recess in the head of a screw: a star with six points or a cross, as a radius per angle. */
+function recessOf({ drive, size }) {
+  if (drive === 'torx') return (t) => size * (0.4325 + 0.0675 * Math.cos(6 * t));
+  return (t) => {
+    const off = Math.abs(((t + Math.PI / 4) % (Math.PI / 2)) - Math.PI / 4);
+    return Math.min(size / 2, (0.13 * size) / Math.max(Math.sin(off), 1e-9));
+  };
+}
+/** The outside of the head and the shank, as places along the screw with a radius: straight for a countersunk head, hollow for a bugle head. */
+function headOf({ dk, k, shank, head }) {
+  const rim = Math.min(0.4, 0.15 * k);
+  const steps = head === 'bugle' ? 8 : 1;
+  return [[0, dk / 2], [rim, dk / 2], ...Array.from({ length: steps }, (_, i) => {
+    const f = (i + 1) / steps;
+    return [rim + f * (k - rim), shank / 2 + (dk - shank) / 2 * (1 - f) ** (steps > 1 ? 2 : 1)];
+  })];
+}
+/** How far the point of a screw runs, and how full the screw still is at a place along it. */
+const pointOf = ({ d }) => 1.4 * d;
+const fullAt = (s, x) => Math.min(1, Math.max(0, (s.length - x) / pointOf(s)));
+
+/**
+ * A screw: rings from the bottom of its recess, over the head and the shank to
+ * its point. Up close the thread winds round the core; from afar it is a plain
+ * shaft as wide as the thread, so that the files stay small.
+ */
+function screwed(s, turns, close) {
+  const recess = recessOf(s);
+  const deep = 0.6 * s.k;
+  const start = s.length - s.thread;
+  const even = (x, r) => ({ x, r: () => r });
+  const rings = [
+    { x: deep, r: (t) => (s.drive === 'torx' ? 1 : 0.45) * recess(t) }, { x: 0, r: recess },
+    ...headOf(s).map(([x, r]) => even(x, r)),
+  ];
+  if (start > s.k + 1e-6) rings.push(even(start, s.shank / 2));
+  if (close) {
+    const count = Math.ceil((s.thread / s.pitch) * 10);
+    for (let i = 1; i < count; i += 1) {
+      const x = start + (s.thread * i) / count;
+      const grown = Math.min(1, (x - start) / s.pitch);
+      rings.push({ x, r: (t) => {
+        const phase = (((x - start) / s.pitch - t / (2 * Math.PI)) % 1 + 1) % 1;
+        const ridge = Math.max(0, 1 - Math.abs(phase - 0.5) * 3.4) * grown;
+        return fullAt(s, x) * (s.core / 2 + ((s.d - s.core) / 2) * ridge);
+      } });
+    }
+  } else rings.push(even(start + 0.02 * s.d, s.d / 2), even(s.length - pointOf(s), s.d / 2));
+  const angles = Array.from({ length: turns }, (_, k) => (2 * Math.PI * k) / turns);
+  const points = [[1.25 * deep, 0, 0], ...rings.flatMap(({ x, r }) => angles.map((t) => [x, r(t) * Math.cos(t), r(t) * Math.sin(t)])), [s.length, 0, 0]];
+  const [last, at] = [points.length - 1, (i, k) => 1 + i * turns + (k % turns)];
+  const faces = [];
+  for (let k = 0; k < turns; k += 1) {
+    faces.push([0, at(0, k + 1), at(0, k)], [last, at(rings.length - 1, k), at(rings.length - 1, k + 1)]);
+    for (let i = 0; i < rings.length - 1; i += 1) faces.push([at(i, k), at(i + 1, k + 1), at(i + 1, k)], [at(i, k), at(i, k + 1), at(i + 1, k + 1)]);
+  }
+  return { points, faces };
+}
+
+/** Both sides of a screw as it is drawn: teeth on either side, half a turn apart, with the lines between them. */
+function screwSides(s) {
+  const start = s.length - s.thread;
+  const count = Math.floor((s.thread - 0.3 * s.pitch) / s.pitch);
+  const tooth = (x, r) => [x, r * fullAt(s, x)];
+  const side = (shift) => [
+    ...headOf(s), ...(start > s.k + 1e-6 ? [[start, s.shank / 2]] : []),
+    ...Array.from({ length: count }, (_, i) => start + (i + shift) * s.pitch).flatMap((x) => [tooth(x + 0.2 * s.pitch, s.core / 2), tooth(x + 0.5 * s.pitch, s.d / 2), tooth(x + 0.8 * s.pitch, s.core / 2)]).filter(([x]) => x < s.length - 0.05 * s.d),
+  ];
+  const [up, down] = [side(0), side(0.5)];
+  const crests = (list) => list.filter(([x, r]) => x > start && Math.abs(r - (s.d / 2) * fullAt(s, x)) < 1e-9);
+  const [over, under] = [crests(up), crests(down)];
+  return { outline: [...up, [s.length, 0], ...down.map(([x, r]) => [x, -r]).reverse()], threads: under.map(([x, r], i) => [over[i], [x, -r]]) };
+}
+
 /** Directions square to a line in its plane, halfway the bend at each corner. */
 function normals(line) {
   return line.map((p, i) => {
@@ -302,6 +376,7 @@ export function solidVolume(solid) {
     const cone = (a, b) => (Math.PI * (a * a + a * b + b * b)) / 12;
     return (cone(d, dEnd) - cone(di, diEnd)) * length;
   }
+  if (solid.screw) return volumeOf(screwed(solid.screw, 96, true));
   if (solid.kind === 'turn') {
     // Guldin: the area of the half section times the way of its centre of gravity.
     const { section } = solid;
@@ -319,7 +394,7 @@ export function solidVolume(solid) {
  */
 export function meshOf(solid, fine = 1, close = fine > 1) {
   if (solid.kind === 'turn') {
-    const mesh = turned(solid, TURNS * fine, close);
+    const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, TURNS * fine, close);
     // `at` is the place of its axis across the floor or wall it is part of.
     const [ay, az] = solid.at ?? [0, 0];
     return ay || az ? { ...mesh, points: mesh.points.map(([x, y, z]) => [x, y + ay, z + az]) } : mesh;
@@ -339,6 +414,13 @@ export function meshOf(solid, fine = 1, close = fine > 1) {
   // An extrusion that stands up has its outline in the x-y plane and its length along z.
   if (solid.axis === 'z') return { points: points.map(([x, y, z]) => [y, z, x + x0]), faces };
   return { points: points.map(([x, y, z]) => [x + x0, y, z]), faces };
+}
+
+/** The meshes as a picture shows them: a screw is turned round, so that its head and the recess in it face the viewer. */
+export function shownMeshes(solids, fine) {
+  const meshes = solids.map((solid) => ({ solid, mesh: meshOf(solid, fine) }));
+  if (!solids.some((s) => s.screw)) return meshes;
+  return meshes.map(({ solid, mesh }) => ({ solid, mesh: { ...mesh, points: mesh.points.map(([x, y, z]) => [-x, -y, z]) } }));
 }
 
 /** Signed volume; positive when all faces point outwards. */
@@ -406,7 +488,18 @@ function embedded(solids) {
   const face = (x, outlines, layer = 'elevation') => faces.push({ x, layer, outlines });
   const reach = [];
   for (const s of solids) {
-    if (s.kind === 'turn') {
+    if (s.screw) {
+      const { outline, threads } = screwSides(s.screw);
+      const closed = (points) => points.map(([x, y]) => [x, y, 0]);
+      region(seen, 'elevation', `side-${s.id}`, closed(outline));
+      for (const line of threads) edge(seen, ...closed(line));
+      for (const [x, r] of headOf(s.screw).filter((_, i, all) => i === 1 || i === all.length - 1)) edge(seen, [x, -r, 0], [x, r, 0]);
+      const star = Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36).map((t) => { const r = recessOf(s.screw)(t); return [r * Math.cos(t), r * Math.sin(t)]; });
+      face(0, [circle(0, 0, s.screw.dk / 2), closed(star)]);
+      reach.push(0, s.screw.length);
+      across.add(0);
+      levels.add(0);
+    } else if (s.kind === 'turn') {
       const { outer, inner } = chains(s.section);
       const hollow = s.section.every(([, r]) => r > 1e-9);
       reach.push(outer[0][0], outer.at(-1)[0]);
