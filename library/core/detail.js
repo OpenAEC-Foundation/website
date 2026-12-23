@@ -509,7 +509,11 @@ export function forView(detail, parts, view) {
 const EMPTY = /\/(kruipruimte\/|kanaal\/types\/kop-)/;
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
-  return parts.filter((p) => !EMPTY.test(p.component.type)).flatMap((part) => part.profiles.filter((p) => !p.open).flatMap((p) => {
+  // A core that the break line cuts in two would stick out beside the end of its slab.
+  const span = (loops) => { const xs = loops.flat().map(([x]) => x); return [Math.min(...xs), Math.max(...xs)]; };
+  const slabs = parts.filter((p) => p.component.type.includes('/betonlaag/types/kanaalplaat-')).map((p) => span(p.profiles.flatMap((q) => q.loops)));
+  const beside = (part, profile) => { if (!part.component.type.includes('/kanaal/')) return false; const [a, b] = span(profile.loops); return !slabs.some(([from, to]) => a > from - 0.1 && b < to + 0.1); };
+  return parts.filter((p) => !EMPTY.test(p.component.type)).flatMap((part) => part.profiles.filter((p) => !p.open && !beside(part, p)).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';
     const [from, to] = part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 320, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
