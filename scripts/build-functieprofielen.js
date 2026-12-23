@@ -25,7 +25,8 @@ const SITE = 'https://open-aec.com';
 const FROM = '/academy/implementatie-supercloud/';
 const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
-const CSS = '20261222l';
+const basis = require('../content/leerplan-basis.js');
+const CSS = '20261223a';
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
   hubTitle: ['Functieprofielen in de bouw — OpenAEC Academy', 'Job profiles in construction — OpenAEC Academy'],
@@ -33,7 +34,6 @@ const T = {
   hubLead: ['Iedereen begint met dezelfde bouwkundige basis. Daarna kies je een route en klim je per functie een laag omhoog.', 'Everyone starts with the same building basics. Then you choose a route and climb one layer per role.'],
   draft: ['Voorstel', 'Proposal'],
   buildingLabel: ['De basis en de routes', 'The basics and the routes'],
-  toBase: ['Acht onderdelen die elke route nodig heeft', 'Eight parts that every route needs'],
   learn: ['Leren', 'Learn'],
   dutch: [' (Nederlands)', ' (in Dutch)'],
   how: ['Zo lees je een profiel', 'How to read a profile'],
@@ -98,6 +98,7 @@ const T = {
   scaleTitle: ['Niveaus van kennis', 'Levels of knowledge'],
   scaleText: ['Bij elk onderwerp staat een niveau van 1 tot 6. Dat is het niveau dat een functie nodig heeft.', 'Every subject has a level from 1 to 6. That is the level a role needs.'],
   others: ['Andere routes', 'Other routes'],
+  allBase: ['Bekijk alle acht onderdelen', 'View all eight parts'],
   growth: ['Maak je groeiplan voor deze functie', 'Make your growth plan for this role'],
 };
 const LANGS = ['nl', 'en'];
@@ -161,23 +162,20 @@ function hub(i) {
           </ol>
         </div>`;
   }).join('\n        ');
-  const blocks = data.basis.blocks.map((b) => block(b, i)).join('\n        ');
   return `<section class="fp-building" aria-label="${T.buildingLabel[i]}">
         <div class="fp-towers">
         ${towers}
         </div>
-        <a class="fp-base" href="#basis"><strong>${esc(data.basis.title[i])}</strong><span>${T.toBase[i]}</span></a>
+        <div class="fp-base" id="basis">
+          <h2>${esc(data.basis.title[i])}</h2>
+          <p>${esc(data.basis.lead[i])} <a href="${pre(i)}${basis.PAD}">${T.allBase[i]}</a></p>
+          ${basis.tegels(data.basis.blocks, i)}
+        </div>
       </section>
 
       <h2>${T.how[i]}</h2>
       <p class="fp-text">${T.howText[i]}</p>
       <p class="fp-text">${T.switchText[i]}</p>
-
-      <h2 id="basis">${esc(data.basis.title[i])}</h2>
-      <p class="fp-text">${esc(data.basis.lead[i])}</p>
-      <div class="fp-blocks">
-        ${blocks}
-      </div>
 
       <h2>${esc(data.attitude.title[i])}</h2>
       <p class="fp-text">${esc(data.attitude.lead[i])}</p>
@@ -361,7 +359,7 @@ function page(sub, i, o) {
   const src = fs.readFileSync(path.join(ROOT, pre(i), FROM, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   const must = (s, re, to) => { if (!re.test(s)) throw new Error(`Niet gevonden: ${re}`); return s.replace(re, () => to); };
   const url = `${pre(i)}${sub}`;
-  let h = must(src, /<link rel="stylesheet" href="\/academy\/implementatie-supercloud\/profiel\.css[^>]*>/, `<link rel="stylesheet" href="${HUB}functieprofielen.css?v=${CSS}">`);
+  let h = must(src, /<link rel="stylesheet" href="\/academy\/implementatie-supercloud\/profiel\.css[^>]*>/, `<link rel="stylesheet" href="${HUB}functieprofielen.css?v=${CSS}">\n  <link rel="stylesheet" href="${basis.CSS}">`);
   h = must(h, /\s*<script src="\/academy\/implementatie-supercloud\/profiel\.js[^>]*><\/script>/, '');
   h = must(h, /<!-- schema:start -->[\s\S]*?<!-- schema:end -->/, schema(url, o.name, i, o.up || []));
   const tabs = h.match(/<!-- academy-tabs:start -->[\s\S]*?<!-- academy-tabs:end -->/)[0];

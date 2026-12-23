@@ -20,6 +20,8 @@ const { links: courseLinks, cursussen } = require('../content/functieprofielen-c
 Object.assign(data.links, courseLinks);
 require('../content/functieprofielen-plan.js')({ data, details, meet, kennis });
 
+const basis = require('../content/leerplan-basis.js');
+
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://open-aec.com';
 const FROM = '/academy/implementatie-supercloud/';
@@ -33,6 +35,7 @@ const ico = (n) => `<svg class="ico" aria-hidden="true" focusable="false"><use h
 const T = {
   plan: ['Leerplan', 'Learning plan'],
   groei: ['Groeiplan', 'Growth plan'],
+  basis: data.basis.title,
   skills: ['Algemene vaardigheden', 'General skills'],
   bureau: ['Leerplan voor je bureau', 'Learning plan for your firm'],
 };
@@ -82,6 +85,10 @@ function hub(i) {
         <li><h2><a href="${u('je-bureau/')}">${T.bureau[i]}</a></h2><p>${P('Maak een eigen opleidings- en ontwikkelplan, met een sjabloon.', 'Make your own training and development plan, with a template.')}</p></li>
       </ul>
 
+      <h2 id="basis">${T.basis[i]}</h2>
+      <p class="lp-text">${esc(data.basis.lead[i])} <a href="${u('basis/')}">${P('Bekijk alle acht onderdelen', 'View all eight parts')}</a></p>
+      ${basis.tegels(data.basis.blocks, i)}
+
       <h2>${P('Hoe wij naar leren kijken', 'How we see learning')}</h2>
       <div class="lp-four">
         ${plan.visie.map((v) => `<div><h3>${esc(v[0][i])}</h3><p>${esc(v[1][i])}</p></div>`).join('\n        ')}
@@ -117,6 +124,31 @@ function hub(i) {
 
       <h2>${P('Waar dit vandaan komt', 'Where this comes from')}</h2>
       <p class="lp-text">${P('De opzet komt van ingenieursbureau 3BM: zes vakgroepen, functies met een doel en een meetpunt, en cursussen die daarbij horen. De Academy heeft hem uitgewerkt, zodat elk bureau en elke school hem kan gebruiken. Mis je iets? Mail', 'The structure comes from engineering firm 3BM: six disciplines, roles with a purpose and a measure, and courses to match. The Academy developed it so that every firm and school can use it. Missing something? Email')} <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>`;
+}
+
+function basisPage(i) {
+  const P = (nl, en) => [nl, en][i];
+  return `${basis.tegels(data.basis.blocks, i)}
+      <p class="lp-text" style="margin-top: var(--sp-6)">${P('Kun je alle acht oefeningen zonder hulp, dan ben je klaar voor een route. Welke onderdelen je eerst doet, maakt niet uit.', 'When you can do all eight exercises without help, you are ready for a route. The order of the parts does not matter.')}</p>
+      ${basis.delen.map((d, n) => {
+    const [t, uitleg, keys] = data.basis.blocks[n];
+    const links = [...(keys || []).map((k) => data.links[k]), ...(d.extra || [])];
+    return `<section class="bb-part" id="${d.id}">
+        ${basis.tekening(d)}
+        <div>
+          <h2>${esc(t[i])}</h2>
+          <p class="bb-goal">${esc(uitleg[i])}</p>
+          <div class="bb-cols">
+            <div><h3>${P('Dit hoort erbij', 'What it includes')}</h3>${items(d.punten, i)}</div>
+            <div><h3>${P('Oefening', 'Exercise')}</h3><p>${esc(d.doe[i])}</p>
+              <details><summary>${esc(d.vraag[i])}</summary><p>${esc(d.antwoord[i])}</p></details></div>
+          </div>
+          <p class="bb-learn"><strong>${P('Leer het hier', 'Learn it here')}:</strong> ${links.map((l) => link(l, i)).join(', ')}</p>
+        </div>
+      </section>`;
+  }).join('\n      ')}
+      <h2>${P('Klaar met de basis?', 'Finished with the basics?')}</h2>
+      <p class="lp-text">${P('Kies dan een route bij de', 'Then choose a route in the')} <a href="${pre(i)}${FP}">${P('functieprofielen', 'job profiles')}</a> ${P('en maak je', 'and make your')} <a href="${pre(i)}${HUB}groeiplan/">${T.groei[i].toLowerCase()}</a>.</p>`;
 }
 
 function skills(i) {
@@ -221,7 +253,7 @@ function page(sub, i, o) {
   const src = fs.readFileSync(path.join(ROOT, pre(i), FROM, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   const must = (s, re, to) => { if (!re.test(s)) throw new Error(`Niet gevonden: ${re}`); return s.replace(re, () => to); };
   const url = `${pre(i)}${sub}`;
-  let h = must(src, /<link rel="stylesheet" href="\/academy\/implementatie-supercloud\/profiel\.css[^>]*>/, `<link rel="stylesheet" href="${HUB}leerplan.css?v=${V}">`);
+  let h = must(src, /<link rel="stylesheet" href="\/academy\/implementatie-supercloud\/profiel\.css[^>]*>/, `<link rel="stylesheet" href="${HUB}leerplan.css?v=${V}">\n  <link rel="stylesheet" href="${basis.CSS}">`);
   h = must(h, /<script src="\/academy\/implementatie-supercloud\/profiel\.js[^>]*><\/script>/, o.js ? `<script src="${HUB}groeiplan.js?v=${V}"></script>` : '');
   h = must(h, /<!-- schema:start -->[\s\S]*?<!-- schema:end -->/, schema(url, o.name, i, o.up));
   const tabs = h.match(/<!-- academy-tabs:start -->[\s\S]*?<!-- academy-tabs:end -->/)[0];
@@ -251,6 +283,7 @@ function page(sub, i, o) {
 
 const PAGES = [
   ['', T.plan, hub, ['Van leerling naar raadgevend ingenieur: wat je leert, hoe je groeit en hoe je laat zien dat je het kunt.', 'From trainee to consulting engineer: what you learn, how you grow and how you show that you can do it.'], ['Het leerplan van de OpenAEC Academy: zes vakgroepen in de bouw, functies van leerling tot adviseur, leren in drie fasen en een groeiplan om zelf in te vullen.', 'The OpenAEC Academy learning plan: six disciplines in construction, roles from trainee to adviser, learning in three phases and a growth plan to fill in.']],
+  ['basis/', T.basis, basisPage, ['Acht onderdelen die iedereen in de bouw nodig heeft, welke route je ook kiest.', 'Eight parts everyone in construction needs, whichever route you choose.'], ['De bouwkundige basis in acht onderdelen: tekeningen lezen, details, bouwmethoden, materialen, constructie, regels, bouwproces en communiceren. Met oefening en vraag.', 'The building basics in eight parts: reading drawings, details, building methods, materials, structures, rules, process and communication. With exercise and question.']],
   ['groeiplan/', T.groei, growth, ['Zie per taak en onderwerp hoe ver je bent, kies wat je gaat leren en bereid je ontwikkelgesprek voor.', 'See how far you are for each task and subject, choose what to learn and prepare your development talk.'], ['Vul per functie in de bouw in welke taken en kennis je beheerst. Je ziet wat je nog moet leren en print je plan voor een ontwikkelgesprek.', 'For each role in construction, fill in which tasks and knowledge you master. See what you still have to learn and print your plan for a development talk.']],
   ['algemene-vaardigheden/', T.skills, skills, ['Zes korte modules voor iedereen in de bouw, welke functie je ook hebt.', 'Six short modules for everyone in construction, whatever your role.'], ['Zes korte modules: duidelijk schrijven, plannen, je werk controleren, samenwerken, overleggen en adviseren. Elk met voorbeeld, opdracht en meetpunt.', 'Six short modules: writing clearly, planning, checking your work, working together, meetings and advising. Each with example, assignment and measure.']],
   ['je-bureau/', T.bureau, bureau, ['Maak een opleidings- en ontwikkelplan dat past bij jullie mensen en jullie werk.', 'Make a training and development plan that fits your people and your work.'], ['Zo maak je een opleidings- en ontwikkelplan voor een bureau in de bouw: vijf stappen, acht hoofdstukken, een eigen bedrijfsmodule en vragen voor de evaluatie.', 'How to make a training and development plan for a construction firm: five steps, eight chapters, a company module and evaluation questions.']],
@@ -258,6 +291,15 @@ const PAGES = [
 for (const i of [0, 1]) {
   for (const [sub, name, body, lead, desc] of PAGES) page(HUB + sub, i, { name: name[i], lead: lead[i], desc: desc[i], up: !!sub, js: sub === 'groeiplan/', body: body(i) });
   save(`${HUB}functies.${LANGS[i]}.json`, JSON.stringify({ niveaus: scale.map((x) => x[i]), functies: rolesJson(i) }) + '\n');
+}
+
+// de tegels op de met de hand geschreven Academy-voorpagina
+for (const i of [0, 1]) {
+  const f = `${pre(i)}/academy/index.html`;
+  const old = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+  const re = /<!-- basis:start -->[\s\S]*?<!-- basis:end -->/;
+  if (!re.test(old)) throw new Error(`Geen plek voor de basis in ${f}`);
+  save(f, old.replace(re, () => `<!-- basis:start -->${basis.tegels(data.basis.blocks, i)}<!-- basis:end -->`));
 }
 
 const mapFile = path.join(ROOT, 'sitemap.xml');
