@@ -36,8 +36,10 @@ test('de viewer laadt alleen bestanden die er zijn', () => {
 });
 
 test('elk detail heeft een eigen nummer en precies één plek in de 3D-gebouwen', () => {
-  const placed = [...read('academy/details/gebouw.js').matchAll(/\['([a-z0-9-]+)', \[/g)].map((m) => m[1]);
+  const placed = [...read('academy/details/gebouw.js').matchAll(/\['([a-z0-9-]+)', (?:\[(?!')|line\()/g)].map((m) => m[1]);
   assert.deepEqual([...placed].sort(), index.details.map((d) => d.id).sort());
   const numbers = index.details.map((d) => JSON.parse(read(`library/api/v1/${d.files.detail.url}`)).data.map((n) => n.attributes?.['openaec::detail']?.number).find(Boolean));
   assert.equal(new Set(numbers.filter(Boolean)).size, index.details.length);
+  const planned = [...read('academy/details/gebouw.js').matchAll(/number: '(D-\d+)'/g)].map((m) => m[1]);
+  assert.equal(new Set([...numbers, ...planned]).size, numbers.length + planned.length, 'een gepland nummer is dubbel of al getekend');
 });

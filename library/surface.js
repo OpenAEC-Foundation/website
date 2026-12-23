@@ -91,7 +91,7 @@ vec3 surface(float kind, vec3 base, vec3 p, vec3 n, float axis, float pixel, flo
   }
   if (kind < 5.5) return base * (0.93 + 0.13 * noise(p / max(3.5, 2.0 * pixel)));
   if (kind < 6.5) {
-    float s = max(1.0, 9.0 * pixel / 60.0);
+    float s = max(1.0, 5.0 * pixel / 60.0);
     vec2 at = (abs(n.z) > 0.7 ? p.xy : vec2(abs(n.x) > abs(n.y) ? p.y : p.x, p.z)) / s;
     float row = floor(at.y / 60.0);
     at.x += mod(row, 2.0) * 110.0;

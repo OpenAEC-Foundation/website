@@ -79,8 +79,34 @@ export function vary({ source, ...given }, values = {}) {
 }
 
 /** Parts drawn on top of a build-up that take no room in it, and that the heat calculation leaves out. */
-const EXTRA = new Set(['foil', 'seal', 'rebar', 'pile', 'core']);
+const EXTRA = new Set(['foil', 'seal', 'rebar', 'pile', 'nib', 'core']);
 const inBuildUp = (part) => !EXTRA.has(part.component.group);
+
+/** Brick of 210 x 100 x 50 in a joint of 12.5: what repeats in a wall that is cut, upright or lying. */
+const COURSE = { vertical: { brick: 50, joint: 12.5 }, horizontal: { brick: 210, joint: 10 } };
+/**
+ * The mortar joints of brickwork, as rectangles. The courses start at the bottom;
+ * a wall that runs on below the drawing, or that ends under another one, counts down from its top.
+ */
+export function jointsOf(part, detail) {
+  if (!/\/steenlaag\/types\/baksteen-/.test(part.component.type)) return [];
+  const { brick, joint } = COURSE[detail.plane === 'horizontal' ? 'horizontal' : 'vertical'];
+  return part.profiles.flatMap(({ loops: [loop] }) => {
+    const [xs, ys] = [0, 1].map((k) => loop.map((p) => p[k]));
+    const box = [[Math.min(...xs), Math.max(...xs)], [Math.min(...ys), Math.max(...ys)]];
+    const k = box[1][1] - box[1][0] > box[0][1] - box[0][0] ? 1 : 0;
+    const [from, to] = box[k];
+    const edge = detail.frame[k];
+    const down = part.component.group === 'structure' || (k === 1 && from < edge && detail.frame[3] > to);
+    const joints = [];
+    for (let u = brick; u < to - from; u += brick + joint) {
+      const [a, b] = down ? [to - u - joint, to - u] : [from + u, from + u + joint];
+      const own = [Math.max(a, from), Math.min(b, to)];
+      if (own[1] > own[0]) joints.push(k ? [box[0][0], own[0], box[0][1], own[1]] : [own[0], box[1][0], own[1], box[1][1]]);
+    }
+    return joints;
+  });
+}
 
 /** Concrete cast in place that touches is one piece: per piece the parts and the outline around them. */
 export function castPieces(parts) {
@@ -408,21 +434,21 @@ export function checkDetail(detail, families, properties) {
 export const noteText = (name, count) => `${count > 1 ? `${count}× ` : ''}${name}`;
 
 /** How far the layers step back in the opened model, so that each one shows. */
-const STEP = { structure: 0, core: 0, pile: 0, rebar: 0, foil: 200, seal: 200, ground: 0, frame: 0, glass: 0, membrane: 90, timber: 90, insulation: 180, board: 300, finish: 420, cladding: 420 };
+const STEP = { structure: 0, core: 0, pile: 0, nib: 0, rebar: 0, foil: 200, seal: 200, ground: 0, frame: 0, glass: 0, membrane: 90, timber: 90, insulation: 180, board: 300, finish: 420, cladding: 420 };
 export const DEPTH = 1000;
 const areaOf = (loop) => loop.reduce((sum, [x1, y1], i) => { const [x2, y2] = loop[(i + 1) % loop.length]; return sum + (x1 * y2 - x2 * y1) / 2; }, 0);
 
 /**
  * The detail as a model: every section drawn out over its depth. An upright
  * section lies in the y-z plane and faces +x; a horizontal one stands along z.
- * `opened` lets the layers step back. An anchor is a piece of its own width.
+ * `opened` lets the layers step back. An anchor is a piece of its own width, a pile is square.
  */
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
   return parts.flatMap((part) => part.profiles.filter((p) => !p.open).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';
-    const [from, to] = part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : group === 'pile' ? [-2, DEPTH + 2] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
+    const [from, to] = part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 320, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
     const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
     const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
     const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);

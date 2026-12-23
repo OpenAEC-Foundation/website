@@ -311,8 +311,8 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       const { triangles, edges } = shaded(mesh, middle);
       const first = data.length / 6;
       for (const value of triangles) data.push(value);
-      for (const value of edges) data.push(value);
-      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0}`, colour: [...colour, opacity], look: [KINDS[kind], shine, grainOf(solid, mesh.points), (i * 0.618) % 1], first, count: triangles.length / 6, lines: edges.length / 6 });
+      if (!solid.seamless) for (const value of edges) data.push(value);
+      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0}`, colour: [...colour, opacity], look: [KINDS[kind], shine, grainOf(solid, mesh.points), (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless ? 0 : edges.length / 6 });
     }
     model = new Float32Array(data);
     gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);

@@ -2,12 +2,12 @@
 // onderdelen van de bibliotheek (/library/); vorm, materiaal en maten komen
 // daar bij het openen vandaan. Tekst komt alleen als tekst op de pagina.
 import { readFamily } from '/library/core/engine.js';
-import { behindOf, buildUp, castPieces, compose, defaultsOf, fireOf, foilsAlong, readDetail, solidsOf, vary, weightOf } from '/library/core/detail.js';
+import { behindOf, buildUp, castPieces, compose, defaultsOf, fireOf, foilsAlong, jointsOf, readDetail, solidsOf, vary, weightOf } from '/library/core/detail.js';
 import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/thermal.js';
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, measuresOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building } from '/academy/details/gebouw.js?v=20261223c';
+import { building } from '/academy/details/gebouw.js?v=20261224h';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -21,7 +21,7 @@ const number = (v, digits = 2, least = 0) => new Intl.NumberFormat(EN ? 'en-GB' 
 const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijnen & vliesgevels', 'Windows, doors & curtain walls'), corner: t('Gevelhoek', 'Facade corner'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof') };
 const GROUPS = {
   structure: t('Constructie', 'Structure'), timber: t('Houtskelet', 'Timber frame'), board: t('Beplating', 'Boards'), insulation: t('Isolatie', 'Insulation'), finish: t('Afwerking', 'Finishes'), frame: t('Kozijn', 'Frame'), glass: t('Glas', 'Glass'),
-  core: t('Kanalen', 'Cores'), pile: t('Paal of strook', 'Pile or strip'), rebar: t('Wapening', 'Reinforcement'), foil: t('Folies', 'Foils'), seal: t('Luchtdichte tape', 'Airtight tape'),
+  core: t('Kanalen', 'Cores'), nib: t('Oplegnokken', 'Bearing nibs'), pile: t('Paal of strook', 'Pile or strip'), rebar: t('Wapening', 'Reinforcement'), foil: t('Folies', 'Foils'), seal: t('Luchtdichte tape', 'Airtight tape'),
   cladding: t('Gevelbekleding', 'Cladding'), membrane: t('Waterkering en banden', 'Damp-proofing and strips'), connector: t('Ankers en schroeven', 'Brackets and screws'), ground: t('Grond', 'Ground'),
 };
 const FIRE = [
@@ -214,8 +214,10 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     const g = svg('g', { class: `${full ? `dt-part dt-g-${group}` : 'dt-part dt-faint'}${piece ? ' dt-cast' : ''}`, 'data-part': id });
     if (full && LINED.has(group)) {
       // Een folie is te dun om te tekenen: zij krijgt een gekleurde lijn door haar midden.
-      const { x0: a, y0: b, x1: c, y1: e } = boxOf(part.profiles.flatMap((p) => p.loops));
-      const middle = c - a > e - b ? [[a, (b + e) / 2], [c, (b + e) / 2]] : [[(a + c) / 2, b], [(a + c) / 2, e]];
+      // Het midden van de twee korte kanten, zodat een folie op een helling meeloopt.
+      const [p, q, r, u] = part.profiles[0].loops[0];
+      const half = (m, n) => [(m[0] + n[0]) / 2, (m[1] + n[1]) / 2];
+      const middle = Math.hypot(q[0] - p[0], q[1] - p[1]) > Math.hypot(r[0] - q[0], r[1] - q[1]) ? [half(p, u), half(q, r)] : [half(p, q), half(r, u)];
       g.style.setProperty('--own', colour ? tint(materials.get(part.values.material)?.colour ?? [0, 0, 0], 1) : '#2A2A32');
       g.append(svg('polyline', { class: 'dt-line-hit', points: points(middle) }), svg('polyline', { class: `dt-line${part.component.type.endsWith('/dampopen') ? ' dt-dashed' : ''}`, points: points(middle) }));
       if (pick) g.addEventListener('click', () => pick(id));
@@ -246,11 +248,17 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       if (full && view.paint === 'hatch' && style.hatch) {
         serial += 1;
         const clip = `dt-hatch-${serial}`;
-        const box = boxOf(p.loops);
+        // Op een helling loopt de arcering met het onderdeel mee.
+        const slant = part.component.rotation % 90 ? (part.component.rotation * Math.PI) / 180 : 0;
+        const spin = ([a, b], angle) => (angle ? [a * Math.cos(angle) - b * Math.sin(angle), a * Math.sin(angle) + b * Math.cos(angle)] : [a, b]);
+        const box = boxOf(slant ? p.loops.map((l) => l.map((q) => spin(q, -slant))) : p.loops);
         g.append(svg('clipPath', { id: clip }, svg('path', { d, 'clip-rule': 'evenodd' })),
-          svg('path', { class: 'dt-hatching', 'clip-path': `url(#${clip})`, d: linesOver(familiesFor(style.hatch, box, scale), box).map(([[a, b], [c, e]]) => `M${a.toFixed(1)},${(-b).toFixed(1)}L${c.toFixed(1)},${(-e).toFixed(1)}`).join('') }));
+          svg('path', { class: 'dt-hatching', 'clip-path': `url(#${clip})`, d: linesOver(familiesFor(style.hatch, box, scale), box).map((l) => l.map((q) => spin(q, slant))).map(([[a, b], [c, e]]) => `M${a.toFixed(1)},${(-b).toFixed(1)}L${c.toFixed(1)},${(-e).toFixed(1)}`).join('') }));
       }
     }
+    // Metselwerk: elke steen apart, met de voegen ertussen.
+    const joints = full && ['hatch', 'plain'].includes(view.paint) ? jointsOf(part, detail) : [];
+    if (joints.length) g.append(svg('path', { class: 'dt-joint', d: joints.map(([a, b, c, e]) => `M${a.toFixed(1)},${(-b).toFixed(1)}H${c.toFixed(1)}V${(-e).toFixed(1)}H${a.toFixed(1)}Z`).join('') }));
     // Een paneel uit lamellen krijgt één dikke omtrek; de lijnen tussen de lamellen zijn dun.
     if (full && group === 'structure' && part.profiles.length > 1) {
       g.classList.add('dt-lamellae');
@@ -297,7 +305,9 @@ function sheetOf(d, view, base, { label, warm, pick, over, datum = 0, level }) {
   const { parts } = d;
   const detail = datum ? { ...d.detail, datumAt: datum } : d.detail;
   const s = detail.scale;
-  const paper = frameOf(detail, parts, wordsOf(detail, named(view.names), lang));
+  const block = wordsOf(detail, named(view.names), lang);
+  if (view.id === 'constructief') block.discipline = [block.discipline[0], t('Constructie', 'Structure')];
+  const paper = frameOf(detail, parts, block);
   const [fx0, fy0, fx1, fy1] = paper.frame;
   const margin = 3 * s;
   const root = svg('svg', { viewBox: [fx0 - margin, -fy1 - margin, fx1 - fx0 + 2 * margin, fy1 - fy0 + 2 * margin].join(' '), class: `dt-drawing dt-${view.paint}`, 'data-paper': `${paper.width}mm ${paper.height}mm`, role: 'group', 'aria-label': label });
@@ -308,7 +318,7 @@ function sheetOf(d, view, base, { label, warm, pick, over, datum = 0, level }) {
   const breaks = breakLines(detail, parts.filter(seen), behind);
   for (const b of breaks) root.append(svg('polygon', { class: 'dt-beyond', points: points(b.beyond) }));
   for (const b of breaks) root.append(svg('polyline', { class: 'dt-break', points: points(b.points) }));
-  const measures = measuresOf(detail, parts, seen, lang);
+  const measures = measuresOf(detail, parts, seen, lang, (p) => view.full.includes(p.component.group));
   root.append(svg('g', { class: 'dt-measures' },
     ...measures.lines.map((l) => svg(l.closed ? 'polygon' : 'polyline', { class: `dt-${l.kind}${l.filled ? ' dt-filled' : ''}${l.heavy ? ' dt-heavy' : ''}`, points: points(l.points) })),
     ...measures.texts.map(lettering)));
@@ -393,37 +403,53 @@ const libraryUrl = (part) => `/library/#/${part.family.identity.id}/${part.type.
 const materialName = (id, materials) => { const m = materials.get(id); const n = m?.names; return Array.isArray(n) ? named(n) : n?.[lang] ?? id; };
 
 async function overview(current) {
-  const base = await shared;
-  const all = await Promise.all((base.list.details ?? []).map(async (item) => ({ item, ...(await open(item)) })));
+  // Het gebouw en de lijst staan er meteen; de tekeningen komen erbij zodra ze geladen zijn.
+  const all = [...((await load('nl/index.json')).details ?? [])];
   if (!current()) return;
   const order = Object.keys(SUBJECTS);
-  all.sort((a, b) => order.indexOf(a.item.subject) - order.indexOf(b.item.subject) || a.detail.number.localeCompare(b.detail.number));
-  const tilesOf = () => all.map((d) => el('li', {}, el('a', { class: 'dt-tile', href: `#/${d.item.id}` },
-      el('span', { class: 'dt-thumb' }, thumb(d, base.views[0], base)),
-      el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, d.detail.number), ` ${SUBJECTS[d.item.subject]}`),
-      el('strong', {}, d.item.names[lang]),
-      el('span', {}, d.item.descriptions[lang]))));
-  const tiles = el('ul', { class: 'dt-tiles' }, tilesOf());
+  all.sort((a, b) => order.indexOf(a.subject) - order.indexOf(b.subject) || a.number.localeCompare(b.number));
+  const thumbs = new Map(all.map((item) => [item.id, el('span', { class: 'dt-thumb' })]));
+  const tiles = el('ul', { class: 'dt-tiles' }, all.map((item) => el('li', {}, el('a', { class: 'dt-tile', href: `#/${item.id}` },
+    thumbs.get(item.id),
+    el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`),
+    el('strong', {}, item.names[lang]),
+    el('span', {}, item.descriptions[lang])))));
+  const picture = async () => {
+    const base = await shared;
+    for (const item of all) {
+      const d = await open(item);
+      if (!current()) return;
+      thumbs.get(item.id).replaceChildren(thumb(d, base.views[0], base));
+    }
+  };
   const stage = el('div', { class: 'dt-stage' });
-  const known = new Map(all.map((d) => [d.item.id, { number: d.detail.number, name: d.item.names[lang] }]));
+  const known = new Map(all.map((item) => [item.id, { number: item.number, name: item.names[lang] }]));
   const KINDS = [['rijwoningen', t('Rijwoningen in kalkzandsteen', 'Terraced houses in sand-lime brick')], ['appartementen', t('Appartementen in CLT en HSB', 'Apartments in CLT and timber frame')]];
   let made = null;
+  const todo = el('details', { class: 'dt-todo' });
   const choose = () => {
     for (const b of kinds.children) b.setAttribute('aria-pressed', String(b.dataset.kind === settings.building));
     const name = KINDS.find(([id]) => id === settings.building)[1];
     made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), (id) => known.get(id));
+    const { drawn = 0, planned = [] } = made ?? {};
+    todo.replaceChildren(...(planned.length ? [el('summary', {}, t(`${drawn} van de ${drawn + planned.length} details zijn getekend; de lichte nummers volgen nog.`, `${drawn} of ${drawn + planned.length} details have been drawn; the light numbers are still to come.`)), el('ul', {}, planned.map((p) => el('li', {}, el('b', {}, p.number), ` ${p.name}`)))] : []));
+    todo.hidden = !planned.length;
     if (!made) stage.replaceChildren(el('p', {}, t('Deze browser kan het 3D-model niet tonen. Kies een detail in de lijst.', 'This browser cannot show the 3D model. Choose a detail in the list.')));
   };
+  const marked = tick('pins', t('Nummers', 'Numbers'), () => stage.classList.toggle('dt-bare', !settings.pins));
+  stage.classList.toggle('dt-bare', !settings.pins);
   const kinds = el('div', { class: 'dt-modes', role: 'group', 'aria-label': t('Gebouw', 'Building') }, KINDS.map(([id, name]) => el('button', { type: 'button', 'data-kind': id, onclick: () => { settings.building = id; choose(); } }, name)));
   app.replaceChildren(
     el('section', { class: 'dt-building' }, el('h2', {}, t('Waar zit welk detail?', 'Where does each detail belong?')),
-      el('div', { class: 'dt-bar' }, kinds, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view'))),
-      stage, el('p', { class: 'dt-small' }, t('Sleep om te draaien, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The building is a diagram; its sizes are not real.'))),
-    el('div', { class: 'dt-bar' }, tick('colour', t('Kleur', 'Colour'), () => tiles.replaceChildren(...tilesOf()))),
+      el('div', { class: 'dt-bar' }, kinds, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view')), marked),
+      stage, todo, el('p', { class: 'dt-small' }, t('Sleep om te draaien, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The building is a diagram; its sizes are not real.'))),
+    el('div', { class: 'dt-bar' }, tick('colour', t('Kleur', 'Colour'), picture)),
     el('p', { class: 'dt-count' }, t(`${all.length} details. Elk detail is opgebouwd uit onderdelen van de `, `${all.length} details. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.'),
     tiles,
   );
   choose();
+  // Een tekening die niet laadt laat alleen haar eigen vak leeg.
+  picture().catch((error) => console.error(error));
   document.title = t('Bouwkundige details | OpenAEC Academy', 'Building details | OpenAEC Academy');
 }
 
@@ -614,7 +640,7 @@ function drag(paper) {
 }
 
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, values: {}, datum: {}, building: 'rijwoningen' };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, values: {}, datum: {}, building: 'rijwoningen' };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
@@ -624,12 +650,14 @@ async function page(item, viewId, current) {
   const library = await open(item);
   if (!current()) return;
   settings.values[item.id] ??= {};
-  let d = chosen(library, settings.values[item.id]);
   const { materials, properties } = base;
   // Het HSB-aanzicht hoort alleen bij details met hout in de constructie.
-  const wooden = d.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
+  const wooden = library.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
   const views = base.views.filter((v) => v.id !== 'hsb' || wooden);
   const view = views.find((v) => v.id === viewId) ?? views[0];
+  // Een aanzicht kan een eigen schaal hebben: het constructieve staat op 1:20.
+  const scaled = (now) => (view.scale ? { ...now, detail: { ...now.detail, scale: view.scale } } : now);
+  let d = scaled(chosen(library, settings.values[item.id]));
   const state = { chosen: null };
   const choices = settings;
   const sheet = el('div', { class: 'dt-sheet' });
@@ -664,7 +692,7 @@ async function page(item, viewId, current) {
     const values = settings.values[item.id];
     const standard = defaultsOf(library.detail);
     if (name === null) settings.values[item.id] = {}; else if (value === standard[name]) delete values[name]; else values[name] = value;
-    d = chosen(library, settings.values[item.id]);
+    d = scaled(chosen(library, settings.values[item.id]));
     if (!d.parts.some((p) => p.component.id === state.chosen)) state.chosen = null;
     state.result = null;
     state.error = null;
