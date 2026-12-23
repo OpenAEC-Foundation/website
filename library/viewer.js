@@ -302,10 +302,10 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     if (!meshes.length) { groups = []; cut(); draw(); return; }
     const data = [];
     groups = [];
-    const clear = ({ solid }) => surfaceOf(solid.material, materials.get(solid.material)).opacity;
+    const clear = ({ solid }) => surfaceOf(solid.material, materials.get(solid.material), solid.finish).opacity;
     const opaqueFirst = (a, b) => clear(b) - clear(a);
     for (const [i, { solid, mesh }] of meshes.sort(opaqueFirst).entries()) {
-      const { kind, colour: own, shine, opacity } = surfaceOf(solid.material, materials.get(solid.material));
+      const { kind, colour: own, shine, opacity } = surfaceOf(solid.material, materials.get(solid.material), solid.finish);
       const plain = solid.phase?.demolished ? DEMOLISHED : own;
       // Every other board is a little darker, so that boards side by side show.
       const colour = plain.map((v) => (solid.shade ? v * 0.93 : v));
@@ -313,7 +313,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       const first = data.length / 6;
       for (const value of triangles) data.push(value);
       if (!solid.seamless) for (const value of edges) data.push(value);
-      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0} ${solid.phase?.demolished ?? ''}`, colour: [...colour, opacity], look: [KINDS[kind], shine, grainOf(solid, mesh.points), (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless ? 0 : edges.length / 6 });
+      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0} ${solid.phase?.demolished ?? ''} ${solid.finish?.colour ?? ''}`, colour: [...colour, opacity], look: [KINDS[kind], shine, grainOf(solid, mesh.points), (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless ? 0 : edges.length / 6 });
     }
     model = new Float32Array(data);
     gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);

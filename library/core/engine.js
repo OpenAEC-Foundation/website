@@ -32,6 +32,13 @@ const rectangleAt = (b, z0, t, middle = 0) => [[middle - b / 2, z0, 0], [middle 
 
 const part = (ifc) => (ifc ? { part: { ifc } } : {});
 
+/** Turned a quarter round the z axis, so that x points along y, and then moved. */
+const PLACING = { axis: 'text', ...numbers('dx', 'dy', 'dz') };
+const placed = ({ axis, dx = 0, dy = 0, dz = 0 }, id) => {
+  if (axis !== undefined && axis !== 'y') throw new Error(`Node "${id}": unknown axis "${axis}"`);
+  return { ...(axis ? { quarter: true } : {}), ...(dx || dy || dz ? { move: [dx, dy, dz] } : {}) };
+};
+
 /** The middles of `count` things in a row, `step` apart, evenly round 0. */
 const middles = (count, step, id) => {
   if (!Number.isInteger(count) || count < 1) throw new Error(`Node "${id}": count must be a whole number from 1`);
@@ -153,10 +160,25 @@ export const NODE_TYPES = {
   // A section drawn out along x from x0, as a part that is seen and not cut.
   'piece@1': {
     inputs: { profile: 'port', x0: 'number', length: 'number', material: 'text' },
+    optional: PLACING,
     replaces: 'profile',
-    run: ({ profile: [outline, ...holes], x0, length, material }, id) => {
+    run: ({ profile: [outline, ...holes], x0, length, material, ...place }, id) => {
       if (!(length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
-      return { solids: [{ kind: 'extrusion', id, material, x0, length, outline, ...(holes.length ? { holes } : {}), views: true }] };
+      return { solids: [{ kind: 'extrusion', id, material, x0, length, outline, ...(holes.length ? { holes } : {}), views: true, ...placed(place, id) }] };
+    },
+  },
+  // A smooth body through rings that lie above each other: a toilet, a basin, a bath.
+  // Each ring is a loop of four pairs: its height at the back and at the front, its back
+  // and front along y, its width and the middle of it along x, and how square its back and
+  // its front are (2 is an ellipse, more is squarer). Rings that go down again inside make
+  // the bowl. With ends "ring" the last ring joins the first, as in a toilet seat.
+  'loft@1': {
+    inputs: { rings: 'loops', material: 'text' },
+    optional: { ends: 'text' },
+    run: ({ rings, material, ends }, id) => {
+      if (rings.length < 2 || rings.some((r) => r.length !== 4 || !(r[2][0] > 0) || r[1][0] === r[1][1] || r[3].some((n) => !(n >= 1)))) throw new Error(`Node "${id}": needs two rings or more, each with a size`);
+      if (ends !== undefined && ends !== 'ring') throw new Error(`Node "${id}": unknown ends "${ends}"`);
+      return { solids: [{ kind: 'loft', id, material, rings, ...(ends ? { closed: true } : {}), views: true }] };
     },
   },
   // Upright bars of one section, `count` in a row along x, `step` apart.
@@ -187,10 +209,10 @@ export const NODE_TYPES = {
   // A half section, as height and radius, turned round the z axis.
   'turnUp@1': {
     inputs: { section: 'loops', material: 'text' },
-    optional: { ifc: 'text' },
-    run: ({ section, material, ifc }, id) => {
+    optional: { ifc: 'text', ...PLACING },
+    run: ({ section, material, ifc, ...place }, id) => {
       if (section.length !== 1 || section[0].length < 3 || section[0].some(([, r]) => r < 0)) throw new Error(`Node "${id}": needs one half section with radii from 0`);
-      return { solids: [{ kind: 'turn', id, material, axis: 'z', section: section[0], views: true, ...(ifc ? part(ifc) : {}) }] };
+      return { solids: [{ kind: 'turn', id, material, axis: 'z', section: section[0], views: true, ...(ifc ? part(ifc) : {}), ...placed(place, id) }] };
     },
   },
   // Blades that wind up round the z axis from z0: `count` of them, evenly spread, each
@@ -279,11 +301,11 @@ export const NODE_TYPES = {
   'turn@1': {
     // `thread` is the nominal diameter of a thread; the faces at that diameter carry it.
     inputs: { section: 'loops', material: 'text' },
-    optional: { thread: 'number', ifc: 'text' },
-    run: ({ section, material, ifc, thread }, id) => {
+    optional: { thread: 'number', ifc: 'text', ...PLACING },
+    run: ({ section, material, ifc, thread, ...place }, id) => {
       const corners = section[0].filter((p, i, all) => { const q = all[(i + 1) % all.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
       if (section.length !== 1 || corners.length < 3 || corners.some(([, r]) => r < 0)) throw new Error(`Node "${id}": needs one half section with radii from 0`);
-      return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...part(ifc) }] };
+      return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...part(ifc), ...placed(place, id) }] };
     },
   },
   // A wood or drywall screw along x, the top of its head at 0. `head` is countersunk or
@@ -306,12 +328,12 @@ export const NODE_TYPES = {
   // its corners, repeated `count` times along y. di is the bore; 0 for a bar.
   'bar@1': {
     inputs: { path: 'loops', d: 'number', di: 'number', r: 'number', y: 'number', count: 'number', step: 'number', material: 'text' },
-    optional: { ifc: 'text' },
-    run: ({ path, d, di, r, y, count, step, material, ifc }, id) => {
+    optional: { ifc: 'text', ...PLACING },
+    run: ({ path, d, di, r, y, count, step, material, ifc, ...place }, id) => {
       if (path.length !== 1 || !(d > di) || di < 0) throw new Error(`Node "${id}": needs one line and a diameter larger than its bore`);
       if (!Number.isInteger(count) || count < 1) throw new Error(`Node "${id}": count must be a whole number from 1`);
       const { points, length } = centreline(path[0], r, id);
-      return { solids: Array.from({ length: count }, (_, k) => ({ kind: 'bar', id: count > 1 ? `${id}-${k + 1}` : id, material, points, length, d, di, y: y + k * step, ...part(ifc) })) };
+      return { solids: Array.from({ length: count }, (_, k) => ({ kind: 'bar', id: count > 1 ? `${id}-${k + 1}` : id, material, points, length, d, di, y: y + k * step, ...part(ifc), ...placed(place, id) })) };
     },
   },
   // A tube along a line like that of a bar, that widens evenly from d/di at its start to dEnd/diEnd.
@@ -422,6 +444,7 @@ export function readFamily(document) {
     provenance: attribute('openaec::library::provenance'),
     period: attribute('openaec::library::period'),
     composition: attribute('openaec::library::composition'),
+    appearance: attribute('openaec::library::appearance') ?? [],
     parameters: attribute('openaec::parametric::parameters') ?? [],
     formulas: attribute('openaec::parametric::formulas') ?? [],
     constraints: attribute('openaec::parametric::constraints') ?? [],
@@ -434,6 +457,7 @@ export function readFamily(document) {
         shape: n.attributes['openaec::library::shape'],
         links: n.attributes['openaec::links'] ?? [],
         product: n.attributes['openaec::library::product'],
+        appearance: n.attributes['openaec::library::appearance'] ?? [],
         packages: nodes.filter((p) => p.attributes?.['openaec::library::package'] && p.path.startsWith(`${n.path}/packages/`)).map((p) => ({ path: p.path, name: p.attributes['openaec::label'], ...p.attributes['openaec::library::package'] })),
         status: type.status,
         name: n.attributes['openaec::label'],
@@ -585,5 +609,9 @@ export function resolve(family, typePath, overrides = {}) {
   if (!type) throw new Error(`Unknown type ${typePath}`);
   const values = resolveValues(family, type, overrides);
   const { planes, hidden, look, drawn } = applyConstraints(family, values);
-  return { type, values, planes, drawn, ...runNodes(family, hidden, look, type) };
+  const made = runNodes(family, hidden, look, type);
+  const finish = new Map([...(family.appearance ?? []), ...(type.appearance ?? [])].map(({ part, ...rest }) => [part, rest]));
+  // The colour of a part, by its own name or by that of the node it comes from; a type goes before the family.
+  const finished = (s) => { const own = finish.get(s.id) ?? finish.get(s.id.replace(/-\d+$/, '')); return own ? { ...s, finish: own } : s; };
+  return { type, values, planes, drawn, ...made, ...(finish.size ? { solids: made.solids.map(finished) } : {}) };
 }
