@@ -246,7 +246,7 @@ test('offers the 0.8.0 package for the visitor OS and prefers that release over 
   assert.deepEqual(Object.keys(before).sort(), ['linux-tar', 'macos-tar', 'windows', 'windows-zip']);
 });
 
-const SKIP_DIRS = new Set(['old', 'nijmegen', 'presentatie-aandeelhouders', 'presentation foundation', 'node_modules', 'marketing', 'docs']);
+const SKIP_DIRS = new Set(['old', 'nijmegen', 'presentation foundation', 'node_modules', 'marketing', 'docs']);
 function htmlFiles(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue;
