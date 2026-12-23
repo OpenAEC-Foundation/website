@@ -5,6 +5,7 @@ import { drawing } from './drawing.js';
 import { cover, hasCover, inTurn, studio } from './covers.js';
 import { viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
+import { ONE_KIND, baseOf, componentsOf, formsOf, kindOf } from './forms.js';
 import { opened } from './core/layers.js';
 import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
 import { composerOf } from './composer.js';
@@ -16,7 +17,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', beams: 'Liggers', columns: 'Kolommen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', connections: 'Prefab-verbindingen', track: 'Spoor', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
+const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen, liggers en kolommen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
 const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember']] };
 // The first class is that of the whole; the others are of its parts.
@@ -24,7 +25,7 @@ const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.i
 // Parts of details that belong with the frames.
 const FRAME_PARTS = /\/(kozijnhout|isolatieglas)$/;
 const ORDER = Object.keys(CATEGORIES);
-const rank = (item) => (ORDER.includes(item.category) ? ORDER.indexOf(item.category) : ORDER.length) * 2 + (item.historic ? 1 : 0);
+const rank = (item) => (ORDER.includes(kindOf(item)) ? ORDER.indexOf(kindOf(item)) : ORDER.length) * 2 + (item.historic ? 1 : 0);
 const UNITS = { mm2: 'mm²', m2: 'm²', m3: 'm³', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
 const DENSITY = 7850;
 const app = document.getElementById('app');
@@ -96,7 +97,7 @@ const sectorBar = (changed) => el('fieldset', { class: 'sectors' }, el('legend',
     el('span', {}, el('b', {}, name), el('small', {}, about)))),
   el('p', { class: 'small' }, 'Niets aangevinkt? Dan zie je alles.'));
 // The groups of building systems, as the API names them.
-const SYSTEMS = [['timber-frame', 'Houtbouw'], ['masonry', 'Metselwerk'], ['stud-wall', 'Metal stud & staalframe'], ['curtain-wall', 'Vliesgevels'], ['cladding', 'Gevelbekleding'], ['precast', 'Prefab beton'], ['floor', 'Vloeren'], ['ceiling', 'Plafonds'], ['track', 'Spoor']];
+const SYSTEMS = [['timber-frame', 'Houtbouw'], ['masonry', 'Metselwerk'], ['stud-wall', 'Metal stud & staalframe'], ['curtain-wall', 'Vliesgevels'], ['cladding', 'Gevelbekleding'], ['precast', 'Prefab beton'], ['floor', 'Vloeren'], ['ceiling', 'Plafonds'], ['track', 'Spoor'], ['paving', 'Verharding'], ['retaining', 'Grondkering']];
 /** The systems at the top: all components, all systems, or one group of them. Only groups that the ticked fields hold are there. */
 function systemBar(list, chosen, pick) {
   const bar = el('div', { class: 'systems', role: 'group', 'aria-label': 'Systemen' });
@@ -162,8 +163,8 @@ async function home(list) {
   // What a tile holds of the ticked fields; a tile that holds nothing of them is not shown.
   const holds = (counted) => {
     if (counted === 'suppliers') return [`${makersOf(list).length} leveranciers`];
-    const own = list.families.filter((f) => inSector(f) && (counted === 'all' || (counted === 'systems' ? f.system : f.category === counted)));
-    return own.length ? [`${own.length} ${own.length === 1 ? 'familie' : 'families'}`, ...(counted === 'all' ? [`${number(own.reduce((n, f) => n + f.types.length, 0), 0)} maten`] : [])] : [];
+    const own = componentsOf(list).filter((f) => inSector(f) && (counted === 'all' || (counted === 'systems' ? f.system : kindOf(f) === counted)));
+    return own.length ? [`${own.length} ${own.length === 1 ? 'component' : 'componenten'}`, ...(counted === 'all' ? [`${number(own.reduce((n, f) => n + f.types.length, 0), 0)} maten`] : [])] : [];
   };
   const systems = systemBar(list, '', (code) => { location.hash = code ? `#/systemen/${code}` : '#/'; });
   const recount = () => {
@@ -184,15 +185,14 @@ async function home(list) {
     group('Bouwonderdelen', [
       { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', counted: 'all' },
       { href: '#/systemen/all', title: 'Systemen', text: 'HSB-wanden met stijlen en regels, metselverbanden, metal stud, vliesgevels, vloeren, plafonds en spoor.', mark: 'systems', counted: 'systems' },
-      kind('profiles', 'Profielen', 'Staalprofielen, hoedliggers, kokers, buizen en doorsneden van hout en beton.'),
+      kind('profiles', 'Profielen, liggers en kolommen', 'Staalprofielen, hoedliggers, kokers en buizen, als doorsnede, ligger of kolom, en balken en kolommen van beton.'),
       kind('worldprofiles', 'Staalprofielen buitenland', 'Reeksen uit de Verenigde Staten, het Verenigd Koninkrijk, Azië, Australië en Brazilië.'),
-      kind('beams', 'Liggers', 'Stalen liggers per reeks, de gelaste hoedligger met platen en lassen, en betonbalken.'),
-      kind('columns', 'Kolommen', 'Stalen kolommen uit H-profielen, kokers en buizen, en betonkolommen.'),
       kind('timber', 'Hout', 'Vuren balken, gelamineerde liggers met hun lamellen, en CLT met gekruiste planken.'),
       kind('precast', 'Prefab beton', 'Lateien, raamdorpels, afdekbanden, vorstranden en putten, met massa per meter.'),
       kind('foundations', 'Fundering', 'Heipalen, poeren en prefab kelders.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('track', 'Spoor', 'Spoorstaven van S7 tot 60E1, groefrails, een betonnen dwarsligger en ballastspoor.'),
+      kind('paving', 'Verharding', 'Asfalt, klinkers, tegels en grasbeton met hun opbouw, banden en wegprofielen, met NLCS-code.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('roofs', 'Daken', 'Stalen dakplaten met hun echte doorsnede en massa per m².'),
       kind('walls', 'Wanden', 'Wanden van één laag, metalstudwanden met stijlen en platen, en een betonnen sandwichwand.'),
@@ -218,6 +218,7 @@ async function home(list) {
         { href: 'symbols/', mark: 'symbols', title: 'Symbolen', text: 'Brandveiligheid volgens NEN 1414, veiligheidsborden, elektra, meubels, detailtekeningen, stempels en meer.', facts: [`${number(list.symbols.count, 0)} symbolen`, `${list.symbols.sets - 1} sets`] },
         { href: 'symbols/#/tekencomponenten', mark: 'components', title: 'Tekencomponenten', text: 'Parametrische tekeningen: deur, wapening, stramien, sanitair en meer. Vul maten in en download.', facts: [`${list.symbols.components} componenten`] },
       ] : []),
+      { href: 'codes/', mark: 'codes', title: 'Coderingen', text: 'NLCS, NL-SfB en IFC: zoek een code en zie de onderdelen die erbij horen.', facts: [`${number(list.codeLists?.[0]?.count ?? 0, 0)} NLCS-codes`] },
       { href: 'standards/', mark: 'standards', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
     ]),
     group('Fabrikanten / leveranciers', [
@@ -246,13 +247,17 @@ async function home(list) {
   await cover('hero', front, { ...about, format: { ...(window.innerWidth < 640 ? { width: 640, height: 260 } : { width: 1180, height: 250 }), patience: 500 } });
 }
 
+/** What a series comes as: "doorsnede, ligger en kolom". */
+const FORMS = { profiles: 'Doorsnede', beams: 'Ligger', columns: 'Kolom' };
+const formNames = (forms) => { const names = forms.map((f) => tr(FORMS[f.category]).toLowerCase()); return `${names.slice(0, -1).join(', ')} ${tr('en')} ${names.at(-1)}`; };
+
 async function overview(list, chosen, system = '') {
   const search = el('input', { type: 'search', autocomplete: 'off' });
-  const families = [...list.families].sort((a, b) => rank(a) - rank(b));
+  const families = componentsOf(list).sort((a, b) => rank(a) - rank(b));
   const [materials, hatches] = await Promise.all([loadMaterials(list), loadHatches(list)]);
-  const kinds = [...new Set(families.map((f) => f.category)), 'hatches'];
+  const kinds = [...new Set(families.map(kindOf)), 'hatches'];
   const kind = el('select', {}, el('option', { value: '' }, 'Alles'), ...kinds.map((k) => el('option', { value: k }, CATEGORIES[k] ?? k)));
-  const classes = [...new Set(families.flatMap((f) => f.ifcTypes))].sort();
+  const classes = [...new Set(list.families.flatMap((f) => f.ifcTypes))].sort();
   const ifc = el('select', {}, el('option', { value: '' }, 'Alles'), ...classes.map((c) => el('option', { value: c }, c)));
   const found = el('p', { class: 'found', role: 'status' });
   const items = el('div', { class: 'items' });
@@ -263,12 +268,14 @@ async function overview(list, chosen, system = '') {
     const family = await loadFamily(item);
     const first = previewOf(family);
     const shown = resolve(family, first.path);
+    const forms = formsOf(list, item);
     const words = [
-      named(item.names), item.names.en, named(item.descriptions), ...[divisionOf(item) ?? CATEGORIES[item.category]].flatMap((name) => [name, tr(name)]), ...(item.suppliers ?? []),
-      ...item.classification.map((c) => c.code), ...item.ifcTypes, ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
+      named(item.names), item.names.en, named(item.descriptions), ...[divisionOf(item) ?? CATEGORIES[kindOf(item)]].flatMap((name) => [name, tr(name)]), ...(item.suppliers ?? []),
+      ...forms.filter((f) => f !== item).flatMap((f) => [named(f.names), f.names.en, ...f.classification.map((c) => c.code), ...f.types.flatMap((t) => [t.name, ...(t.aliases ?? [])])]),
+      ...[...item.classification, ...family.types.flatMap((t) => t.classification)].map((c) => c.code), ...forms.flatMap((f) => f.ifcTypes), ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
     // One tile per component: its drawing, its name and what it holds.
-    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(item.category === 'connections' ? [family.types[0].product?.manufacturer ?? 'generiek'] : []), ...(family.period ? [periodOf(family.period)] : item.historic ? ['oude reeks'] : [])];
+    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(forms.length > 1 ? [formNames(forms)] : []), ...(item.category === 'connections' ? [family.types[0].product?.manufacturer ?? 'generiek'] : []), ...(family.period ? [periodOf(family.period)] : item.historic ? ['oude reeks'] : [])];
     const row = el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` },
       el('div', { class: 'thumb' }),
       el('div', { class: 'tile-text' }, el('h3', {}, named(item.names)), el('p', {}, named(item.descriptions))),
@@ -276,7 +283,7 @@ async function overview(list, chosen, system = '') {
     const thumb = row.querySelector('.thumb');
     const solids = shortBody(family, previewOf(family));
     return {
-      item, words, row,
+      item, words, row, forms, ifcTypes: forms.flatMap((f) => f.ifcTypes),
       picture: (flat) => {
         const picture = flat ? drawing(hatchParts(shown, family, materials, hatches), { dimensions: false, axes: item.category.endsWith('profiles'), style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
         if (!flat) inTurn(photo, () => photo(picture, solids, materials));
@@ -310,12 +317,16 @@ async function overview(list, chosen, system = '') {
   }
   const filter = () => {
     const wanted = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = rows.filter((r) => inSector(r.item) && inSystem(r.item, system) && (!kind.value || r.item.category === kind.value) && (!ifc.value || r.item.ifcTypes.includes(ifc.value)) && wanted.every((w) => r.words.includes(w)));
+    const hits = rows.filter((r) => inSector(r.item) && inSystem(r.item, system) && (!kind.value || kindOf(r.item) === kind.value) && (!ifc.value || (r.ifcTypes ?? []).includes(ifc.value)) && wanted.every((w) => r.words.includes(w)));
     // A search for one exact size, such as "he200a", opens that size.
     const exact = squash(search.value);
     for (const r of hits) {
-      const type = r.item.types.find((t) => [t.name, ...(t.aliases ?? [])].some((n) => squash(n) === exact));
-      r.row.firstChild.href = type ? `#/${r.item.id}/${type.id}` : `#/${r.item.id}`;
+      // Someone who looks for a beam or its IFC class gets the beam, not its section.
+      const forms = (r.forms ?? [r.item]).filter((f) => !ifc.value || f.ifcTypes.includes(ifc.value));
+      const sizes = forms.flatMap((f) => f.types.map((type) => ({ f, type })));
+      const hit = exact && sizes.find(({ type }) => [type.name, ...(type.aliases ?? [])].some((n) => squash(n) === exact));
+      const asked = forms.find((f) => wanted.length && FORMS[f.category] && f.category !== 'profiles' && [FORMS[f.category], tr(FORMS[f.category])].some((n) => wanted.includes(n.toLowerCase())));
+      r.row.firstChild.href = hit ? `#/${hit.f.id}/${hit.type.id}` : `#/${(asked ?? forms[0]).id}`;
     }
     const tiles = (own) => el('ul', { class: 'tiles' }, ...own.map((r) => r.row));
     // Frames are also in the details: the detail itself, and the parts it is made of.
@@ -334,7 +345,7 @@ async function overview(list, chosen, system = '') {
     };
     // Tiles in groups by kind, in the order of the overview.
     const groups = new Map();
-    for (const r of hits) groups.set(r.item.category, [...(groups.get(r.item.category) ?? []), r]);
+    for (const r of hits) groups.set(kindOf(r.item), [...(groups.get(kindOf(r.item)) ?? []), r]);
     items.replaceChildren(...[...groups].map(([category, rows]) => el('section', { class: 'group' },
       el('h2', { class: 'with-icon' }, icon(category), CATEGORIES[category] ?? category, el('small', {}, ` ${rows.length}`)),
       ...inside(category, rows))));
@@ -342,9 +353,9 @@ async function overview(list, chosen, system = '') {
   };
   // Only what the ticked fields hold can be chosen.
   const narrow = () => {
-    const open = rows.filter((r) => inSector(r.item) && inSystem(r.item, system)).map((r) => r.item);
-    for (const option of kind.options) option.hidden = option.value !== '' && !open.some((item) => item.category === option.value);
-    for (const option of ifc.options) option.hidden = option.value !== '' && !open.some((item) => item.ifcTypes.includes(option.value));
+    const open = rows.filter((r) => inSector(r.item) && inSystem(r.item, system));
+    for (const option of kind.options) option.hidden = option.value !== '' && !open.some((r) => kindOf(r.item) === option.value);
+    for (const option of ifc.options) option.hidden = option.value !== '' && !open.some((r) => (r.ifcTypes ?? []).includes(option.value));
   };
   const systems = systemBar(list, system, (code) => { system = code; history.replaceState(null, '', code ? `#/systemen/${code}` : '#/onderdelen'); switched(); });
   const switched = () => {
@@ -357,7 +368,8 @@ async function overview(list, chosen, system = '') {
   search.addEventListener('input', filter);
   kind.addEventListener('change', filter);
   ifc.addEventListener('change', filter);
-  if (chosen && kinds.includes(chosen)) kind.value = chosen;
+  // An old address of beams or columns leads to the kind they are in now.
+  if (kinds.includes(ONE_KIND[chosen] ?? chosen)) kind.value = ONE_KIND[chosen] ?? chosen;
   narrow();
   filter();
   app.replaceChildren(
@@ -405,7 +417,7 @@ function codeView(item, typePath) {
     return JSON.stringify({ header: document.header, imports: document.imports, data: nodes.reverse() }, null, 2);
   };
   const kinds = [
-    ['Deze maat', read, 'Het type met zijn maten, en de familie met parameters en formules.'],
+    ['Deze maat', read, 'Het type met zijn maten, en het component met parameters en formules.'],
     ...(item.files['3d'] ? [['Plaatsen in een model', async () => place, 'Deze maat is een typeobject, met IFC-klasse en 3D-vorm. Een geplaatst onderdeel verwijst ernaar met inherits.']] : []),
   ];
   const tabs = kinds.map(([title, make, text]) => {
@@ -424,6 +436,16 @@ function codeView(item, typePath) {
   tabs[0].click();
   return el('div', { class: 'ifcx' }, el('div', { class: 'kinds' }, ...tabs, copy), note, pre,
     el('p', { class: 'small' }, 'Het hele bestand, met alle maten: ', el('a', { href: API + item.files.family.url }, 'family.ifcx')));
+}
+
+/** Choices such as a colour, by component and parameter. */
+const kept = new Map();
+
+/** The same size as a section, a beam or a column. */
+function formBar(list, item, type) {
+  const forms = formsOf(list, baseOf(list, item) || item);
+  if (forms.length < 2) return null;
+  return el('nav', { class: 'choice forms', 'aria-label': 'Vorm' }, ...forms.map((f) => el('a', { href: `#/${f.id}/${f.types.some((t) => t.id === type.id) ? type.id : ''}`, ...(f === item ? { 'aria-current': 'page' } : {}) }, FORMS[f.category])));
 }
 
 async function component(list, id, typeId, current) {
@@ -502,13 +524,21 @@ async function component(list, id, typeId, current) {
 
   for (const parameter of editable) {
     const boolean = parameter.kind === 'boolean';
+    if (parameter.kind === 'choice') {
+      // A colour that was chosen stays when the reader goes to another size.
+      const key = `${id}/${parameter.name}`;
+      const now = parameter.choices.includes(kept.get(key)) ? kept.get(key) : standard[parameter.name];
+      inputs.set(parameter.name, el('select', { onchange: ({ target }) => kept.set(key, target.value) },
+        ...parameter.choices.map((c) => el('option', { value: c, selected: c === now }, materials.get(c)?.name ?? c))));
+      continue;
+    }
     inputs.set(parameter.name, boolean
       ? el('input', { type: 'checkbox', checked: standard[parameter.name] })
       : el('input', { type: 'number', inputmode: 'decimal', step: parameter.kind === 'integer' ? '1' : 'any', value: String(standard[parameter.name]) }));
   }
   const read = () => Object.fromEntries(editable.map((p) => {
     const input = inputs.get(p.name);
-    return [p.name, p.kind === 'boolean' ? input.checked : input.valueAsNumber];
+    return [p.name, p.kind === 'boolean' ? input.checked : p.kind === 'choice' ? input.value : input.valueAsNumber];
   }));
 
   let space = null;
@@ -577,6 +607,16 @@ async function component(list, id, typeId, current) {
     for (const [key, value] of Object.entries(values)) inputs.get(key).value = String(value);
     update();
   } });
+  // Many sizes that are each "one thing, another": two short lists in place of a long one.
+  const halves = family.types.map((t) => t.name.split(', '));
+  const split = halves.length > 40 && halves.every((h) => h.length === 2);
+  const pick = (k) => el('select', { onchange: ({ target }) => {
+    const other = halves[family.types.indexOf(type)][1 - k];
+    const same = halves.findIndex((h) => h[k] === target.value && h[1 - k] === other);
+    const next = family.types[same < 0 ? halves.findIndex((h) => h[k] === target.value) : same];
+    window.location.hash = `#/${id}/${next.id}`;
+  } }, ...[...new Set(halves.map((h) => h[k]))].map((name) => el('option', { value: name, selected: name === halves[family.types.indexOf(type)][k] }, name[0].toUpperCase() + name.slice(1))));
+  const pair = split ? [pick(0), pick(1)] : [];
   const choose = el('select', { onchange: (event) => { window.location.hash = `#/${id}/${event.target.value}`; } },
     ...family.types.map((t) => el('option', { value: t.id, selected: t === type }, t.status === 'review' ? `${t.name} (${item.category === 'windows' ? 'schematisch' : 'te controleren'})` : t.name)));
   // Search for a size by name or other name, in this series and in the others of its kind.
@@ -594,10 +634,10 @@ async function component(list, id, typeId, current) {
       : found.map((entry) => el('li', {}, el('button', { type: 'button', onclick: () => open(entry) }, entry.name)))));
   });
   find.addEventListener('keydown', (event) => { if (event.key === 'Enter' && found.length) open(found[0]); });
-  const form = el('form', { class: 'controls', oninput: (event) => { if (event.target !== choose) update(); }, onsubmit: (event) => event.preventDefault() },
+  const form = el('form', { class: 'controls', oninput: (event) => { if (event.target !== choose && !pair.includes(event.target)) update(); }, onsubmit: (event) => event.preventDefault() },
     el('label', {}, el('span', {}, 'Zoek een maat'), find),
     hits,
-    el('label', {}, el('span', {}, 'Standaardmaat'), choose),
+    ...(split ? [el('label', {}, el('span', {}, item.id === 'nl-metselverband' ? 'Verband' : 'Soort'), pair[0]), el('label', {}, el('span', {}, item.id === 'nl-metselverband' ? 'Steenformaat' : 'Maat'), pair[1])] : [el('label', {}, el('span', {}, 'Standaardmaat'), choose)]),
     type.aliases.some((a) => a !== type.name) ? el('p', { class: 'small' }, `Ook bekend als ${type.aliases.filter((a) => a !== type.name).join(', ')}`) : null,
     composer?.form,
     type.status === 'review' ? el('p', { class: 'warning' }, item.category === 'windows'
@@ -613,6 +653,7 @@ async function component(list, id, typeId, current) {
         for (const p of editable) {
           if (p.kind === 'boolean') inputs.get(p.name).checked = standard[p.name];
           else inputs.get(p.name).value = String(standard[p.name]);
+          kept.delete(`${id}/${p.name}`);
         }
         update();
       },
@@ -656,6 +697,7 @@ async function component(list, id, typeId, current) {
     el('a', { class: 'back', href: '#/onderdelen' }, 'Alle onderdelen'),
     el('h1', {}, name),
     el('p', { class: 'intro' }, named(family.descriptions)),
+    ...[formBar(list, item, type)].filter(Boolean),
     el('div', { class: 'bench' }, el('div', {}, el('div', { class: 'views' }, model, sheet),
       cutting,
       layers,
@@ -690,7 +732,7 @@ async function component(list, id, typeId, current) {
             el('dd', {}, link(s.url, s.name), `, geraadpleegd op ${new Date(`${s.consulted}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}`),
           ]),
           el('dt', {}, 'Licentie'), el('dd', {}, link('https://creativecommons.org/licenses/by/4.0/deed.nl', 'CC BY 4.0')),
-          ...family.classification.flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason)])),
+          ...[...family.classification, ...type.classification].flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason)])),
         provenance.note ? el('p', { class: 'small', style: 'margin-top:12px' }, provenance.note) : null)),
   );
   space = viewer(canvas);
@@ -739,7 +781,7 @@ function suppliersPage(list) {
     const own = list.families.filter((f) => f.suppliers?.includes(s.name) && inSector(f));
     return el('li', {}, el('div', { class: 'tile way maker' }, el('div', { class: 'logo' }, el('img', { src: s.logo, alt: '' })),
       el('div', { class: 'tile-text' }, el('h3', {}, el('a', { href: `#/leverancier/${s.id}` }, s.name)), el('p', {}, named(s.descriptions)), el('p', { class: 'site' }, siteOf(s))),
-      el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'familie' : 'families'}`), el('span', {}, `${own.reduce((n, f) => n + f.types.length, 0)} maten`))));
+      el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'component' : 'componenten'}`), el('span', {}, `${own.reduce((n, f) => n + f.types.length, 0)} maten`))));
   }));
   fill();
   app.replaceChildren(

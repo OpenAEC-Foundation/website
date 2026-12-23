@@ -3,7 +3,7 @@
 // sky; that gives soft shadows, darker corners and smooth edges. Without
 // WebGL 2 the simple pictures of the viewer take their place.
 import { DEMOLISHED, shownMeshes } from './core/geometry.js';
-import { KINDS, SURFACE, grainOf, surfaceOf } from './surface.js';
+import { KINDS, SURFACE, grainOf, looseBrick, surfaceOf } from './surface.js';
 import { photographer as simple, shaded } from './viewer.js';
 
 const EXPOSURES = 64;
@@ -166,7 +166,7 @@ export function photographer() {
         const first = data.length / 6;
         for (const v of triangles) data.push(v);
         for (const v of edges) data.push(v);
-        groups.push({ thing: things.length - 1, kind: KINDS[kind], colour: [...colour.map((v) => (solid.shade ? v * 0.93 : v)), opacity], shine, axis: grainOf(solid, mesh.points), seed: (i * 0.618) % 1, first, count: triangles.length / 6, lines: edges.length / 6 });
+        groups.push({ thing: things.length - 1, kind: KINDS[kind === 'brick' && looseBrick(solid, mesh.points) ? 'clay' : kind], colour: [...colour.map((v) => (solid.shade ? v * 0.93 : v)), opacity], shine, axis: grainOf(solid, mesh.points), seed: solid.tint ?? (i * 0.618) % 1, first, count: triangles.length / 6, lines: edges.length / 6 });
       });
     }
     if (!groups.length) return false;

@@ -41,13 +41,12 @@ const MODELS = {
 // What stands in the picture of each tile, from left to right.
 const FAMILIES = {
   systems: ['nl-hsb-buitenwand', 'nl-metselverband', 'nl-houten-balklaag'],
+  paving: ['nl-verharding-betonstraatsteen', 'nl-verharding-asfalt', 'nl-trottoirband'],
   track: ['nl-ballastspoor', 'nl-spoorstaaf'],
   hero: ['nl-kolom-heb', 'damwand-az', 'nl-kanaalplaatvloer', 'nl-ligger-gelamineerd-vuren', 'nl-hoedligger-gelast', 'nl-vast-kozijn', 'boutanker'],
   all: ['hea', 'nl-ligger-gelamineerd-vuren', 'boutanker'],
-  profiles: ['ipe', 'koker-warm', 'unp'],
+  profiles: ['nl-kolom-heb', 'nl-ligger-ipe', 'koker-warm'],
   worldprofiles: ['us-w-shapes', 'uk-pfc', 'us-l-angles'],
-  beams: ['nl-hoedligger-gelast', 'nl-ligger-ipe'],
-  columns: ['nl-kolom-heb', 'nl-kolom-koker-warm', 'nl-kolom-buis'],
   timber: ['nl-balk-vuren-gezaagd', 'nl-ligger-gelamineerd-vuren', 'nl-clt-vloer-klh'],
   precast: ['nl-raamdorpel-beton', 'nl-put-beton'],
   sheetpiles: ['damwand-az', 'damwand-larssen'],

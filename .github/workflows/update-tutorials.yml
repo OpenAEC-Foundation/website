@@ -1,0 +1,101 @@
+# Houdt de tutorials gelijk met de apps. Na een nieuwe release: de schermen opnieuw bouwen, elke stap afspelen,
+# nieuwe schermafbeeldingen maken en publiceren. Klopt een stap niet meer, dan blijft de oude tutorial staan en komt er een issue.
+name: Update tutorials
+
+on:
+  schedule:
+    - cron: '20 */6 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [app-release]
+
+permissions: {}
+
+concurrency:
+  group: update-tutorials
+
+jobs:
+  # Voert code uit de app-repository uit, dus zonder schrijfrechten.
+  build:
+    runs-on: windows-latest # zelfde lettertypen als de app bij gebruikers
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Build the screens from the latest release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/build-tutorial-app.js && node scripts/build-tutorials.js
+      - id: diff
+        run: |
+          if [ -n "$(git status --porcelain -- tutorial-apps data/tutorials academy/tutorials en/academy/tutorials)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install the browser
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.57.0 && npx playwright install chromium
+      - name: Play every step
+        run: NODE_PATH="$(cygpath -m "$RUNNER_TEMP")/pw/node_modules" node scripts/check-tutorials.cjs ${{ steps.diff.outputs.changed == 'true' && '--beelden' || '' }}
+      - if: steps.diff.outputs.changed == 'true'
+        run: node --test scripts/check-tutorials.test.js
+      - if: steps.diff.outputs.changed == 'true'
+        run: tar -cf tutorials.tar tutorial-apps data/tutorials academy/tutorials en/academy/tutorials shared/assets/tutorials
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tutorials
+          path: tutorials.tar
+          retention-days: 3
+
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.WORKFLOW_PAT || secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: tutorials
+          path: ${{ runner.temp }}/in
+      - name: Commit to main
+        run: |
+          P="data/tutorials academy/tutorials en/academy/tutorials shared/assets/tutorials"
+          rm -rf tutorial-apps $P
+          tar -xf "$RUNNER_TEMP/in/tutorials.tar" tutorial-apps $P
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A tutorial-apps $P
+          git diff --staged --quiet && exit 0
+          git commit -m "chore(tutorials): rebuild from the latest app release"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  report:
+    needs: [build, publish]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue (once)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          T="Tutorials kloppen niet meer"
+          [ "$(gh issue list --state open --search "\"$T\" in:title" --json number --jq length)" != 0 ] && exit 0
+          gh issue create --title "$T" --body "Een stap werkt niet meer in de nieuwste versie van een app. De oude tutorial staat nog online. Welke stap: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Aanpak: .claude/skills/tutorial-maken/SKILL.md"

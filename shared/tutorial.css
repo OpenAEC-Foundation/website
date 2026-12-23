@@ -1,0 +1,69 @@
+/* Tutorials: korte stappen links, de echte app rechts. Speler: shared/tutorial.js */
+.tut-kop { padding: var(--sp-8) var(--sp-6) var(--sp-6); }
+.tut-kop, .tut, .tut-na { max-width: 1320px; margin: 0 auto; }
+.tut-kop h1 { margin: 0 0 var(--sp-2); font-size: clamp(1.9rem, 3.6vw, 2.8rem); color: var(--deep-forge); }
+.tut-kop p { margin: 0; font-size: 1.15rem; color: var(--text-on-light); }
+.tut-kruimel { font-size: 0.92rem !important; margin-bottom: var(--sp-3) !important; }
+.tut-kruimel a, .tut-na a:not(.btn) { color: #B45309; font-weight: 600; }
+.tut mark, .tut-kop mark, .tut-lijst mark { padding: 0 3px; border-radius: 3px; background: #FCD98A; color: #292930; font-weight: 700; }
+.tut kbd { padding: 1px 7px; border-radius: 5px; background: var(--deep-forge); color: #fff; font: 600 0.92em var(--font-body); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tut { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: var(--sp-8); align-items: start; padding: 0 var(--sp-6); }
+.tut-stappen { list-style: none; margin: 0; padding: 0; }
+.tut-stappen > li { margin: 0; border-bottom: 1px solid rgba(42,42,50,0.14); }
+.tut-stap { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 var(--sp-3); padding: var(--sp-4) var(--sp-3); cursor: pointer; border-radius: var(--radius-md); }
+.tut-stap .nr { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #E9E4DB; color: var(--deep-forge); font: 700 1rem var(--font-heading); }
+.tut-stap button { padding: 3px 0; border: 0; background: none; text-align: left; font: 600 1.12rem/1.35 var(--font-heading); color: var(--deep-forge); cursor: pointer; }
+.tut-stap button:focus-visible, .tut-start:focus-visible, .tut-speel:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.tut-stap p { grid-column: 2; margin: 4px 0 0; line-height: 1.75; color: var(--text-on-light); }
+.tut-stap .btn { margin: var(--sp-3) 0 2px; }
+.tut-stap:hover button { text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 4px; }
+.tut-stap.is-nu { background: #FFF3DC; }
+.tut-stap.is-nu .nr { background: var(--amber); color: #fff; }
+.tut-stap.is-klaar .nr { background: var(--deep-forge); color: #fff; }
+
+.tut-beeld { position: sticky; top: 92px; }
+.tut-doek { position: relative; aspect-ratio: 1000 / 660; overflow: hidden; border-radius: var(--radius-lg); background: #CFC8BB; }
+.tut-laag { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform .8s cubic-bezier(.3,.7,.2,1); }
+.tut-raam { position: absolute; border: 0; border-radius: 9px; background: #fff; box-shadow: 0 14px 40px rgba(40,34,24,.32); opacity: 0; }
+.tut-raam.is-open { opacity: 1; }
+.tut[data-staat="speelt"] .tut-raam { pointer-events: none; }
+.tut-ring { position: absolute; border: 4px solid var(--amber); border-radius: 10px; box-shadow: 0 0 0 2000px rgba(30,28,36,.34); opacity: 0; pointer-events: none; transition: opacity .25s, left .6s, top .6s, width .6s, height .6s; }
+.tut-ring.is-aan { opacity: 1; }
+.tut-muis { position: absolute; left: 0; top: 0; pointer-events: none; transform: translate(500px, 600px); transition: transform .85s cubic-bezier(.4,.1,.2,1); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.tut-muis svg { display: block; margin: -3px 0 0 -5px; }
+.tut-muis::before { content: ""; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--signal-orange); opacity: 0; }
+.tut-muis.is-tik::before { animation: tut-tik .5s ease-out; }
+@keyframes tut-tik { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(1.3); } }
+.tut:not([data-staat="speelt"]) .tut-muis { opacity: 0; }
+.tut-poster { z-index: 2; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tut-start { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; width: 100%; border: 0; background: rgba(30,28,36,.38); cursor: pointer; }
+.tut-start span { display: flex; align-items: center; gap: 12px; padding: 15px 26px; border-radius: 999px; background: var(--amber); color: #fff; font: 700 1.2rem var(--font-heading); }
+.tut-start:hover span { background: #B45309; }
+.tut[data-staat] .tut-start { display: none; }
+.tut-onder { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-3); }
+.tut-onder p { margin: 0; font-size: 0.92rem; color: var(--text-on-light); }
+.tut-speel { flex: none; padding: 9px 20px; border: 1.5px solid #78716C; border-radius: var(--radius-md); background: #fff; font: 600 1rem var(--font-body); color: var(--deep-forge); cursor: pointer; }
+.tut-na { padding: var(--sp-10) var(--sp-6) var(--sp-16); color: var(--text-on-light); }
+.tut-na p { margin: 0 0 var(--sp-2); }
+
+/* Overzicht */
+.tut-lijst { list-style: none; max-width: 1320px; margin: 0 auto; padding: 0 var(--sp-6) var(--sp-16); display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--sp-5); }
+.tut-lijst a { display: block; height: 100%; overflow: hidden; border: 1px solid rgba(42,42,50,0.14); border-radius: var(--radius-lg); background: #fff; color: inherit; text-decoration: none; }
+.tut-lijst a:hover { border-color: var(--amber); }
+.tut-lijst img { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 660; object-fit: cover; }
+.tut-lijst div { padding: var(--sp-5); }
+.tut-lijst h2 { margin: 0 0 var(--sp-2); font-size: 1.25rem; color: var(--deep-forge); }
+.tut-lijst p { margin: 0 0 var(--sp-2); }
+.tut-lijst .meta { margin: 0; font-size: 0.92rem; color: #B45309; font-weight: 600; }
+
+@media (max-width: 960px) {
+  .tut { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+  .tut-beeld { order: -1; top: 84px; z-index: 5; padding-bottom: var(--sp-3); background: var(--blueprint-white); }
+}
+@media (max-width: 700px) {
+  .tut-kop { padding: var(--sp-6) var(--sp-4) var(--sp-4); }
+  .tut, .tut-na, .tut-lijst { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  .tut-doek { aspect-ratio: 1.15; }
+  .tut-onder p { font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tut-laag, .tut-ring, .tut-muis { transition: none; } .tut-muis.is-tik::before { animation: none; } }

@@ -2,6 +2,8 @@
 // top down. Every layer gives its parts in space and its cut through the build-up.
 // Places are counted along the wall (u), up the wall or across the floor (v) and into it (w).
 
+import { crossed, cutHeight, stonesOf } from './paving.js';
+
 const EPS = 1e-6;
 
 /** The bricks of one course: each its start and its length, with a joint between them. */
@@ -90,7 +92,8 @@ function partsOf(layer, { length, height, spacing }, id) {
     ];
   }
   if (kind === 'bond') {
-    const [, rise, joint] = layer.unit;
+    // The unit is the brick with its joints: its length, its height and the head joint; the bed joint may differ.
+    const [, rise, headJoint, joint = headJoint] = layer.unit;
     const back = layer.recess ?? 0;
     const [bricks, joints] = [[], []];
     for (let c = 0; c * rise < height - EPS; c += 1) {
@@ -100,9 +103,43 @@ function partsOf(layer, { length, height, spacing }, id) {
       joints.push(...between(length, course).map(([a, b]) => [a, b, low, high, back, t]));
       if (high < height - EPS) joints.push([0, length, high, Math.min(height, high + joint), back, t]);
     }
-    return [{ id, material, ifc: 'IfcBuildingElementPart', boxes: bricks }, { id: `${id}-voeg`, material: layer.mortar, ifc: 'IfcBuildingElementPart', boxes: joints }];
+    return [{ id, material, ifc: 'IfcBuildingElementPart', single: true, boxes: bricks }, { id: `${id}-voeg`, material: layer.mortar, ifc: 'IfcBuildingElementPart', boxes: joints }];
+  }
+  if (kind === 'stones') {
+    // Paving stones in a pattern. The cut runs through the most stones near the middle.
+    const shapes = stonesOf(layer.lay, layer.unit, length, height);
+    return [{ id, material, ifc: 'IfcBuildingElementPart', single: true, shapes, cut: crossed(shapes, cutHeight(shapes, height, layer.unit[1] + layer.unit[2])) }];
+  }
+  if (kind === 'grid') {
+    // Slabs with square openings, `openings` along and across, filled with soil.
+    const [long, wide, joint] = layer.unit;
+    const [nu, nv] = layer.openings;
+    const [ou, ov] = layer.opening;
+    const [gu, gv] = [(long - nu * ou) / (nu + 1), (wide - nv * ov) / (nv + 1)];
+    if (!(gu > 0 && gv > 0)) throw new Error('the openings do not fit in the slab');
+    const [slabs, holes] = [[], []];
+    for (let a = 0; a + long <= length + EPS; a += long + joint) for (let c = 0; c + wide <= height + EPS; c += wide + joint) {
+      const inside = Array.from({ length: nu * nv }, (_, i) => { const [u, v] = [a + gu + (i % nu) * (ou + gu), c + gv + Math.floor(i / nu) * (ov + gv)]; return [u, u + ou, v, v + ov]; });
+      holes.push(...inside);
+      slabs.push({ outline: [[a, c], [a + long, c], [a + long, c + wide], [a, c + wide]], holes: inside.map(([p, q, r, s]) => [[p, r], [p, s], [q, s], [q, r]]) });
+    }
+    if (!slabs.length) throw new Error('no slab fits in this length and width');
+    const first = holes[0];
+    const v = (first[2] + first[3]) / 2;
+    const [bars, soil] = [crossed(slabs.map((s) => s.outline), v), holes.filter((h) => h[2] < v && h[3] > v).map(([p, q]) => [p, q])];
+    return [
+      { id, material, ifc: 'IfcBuildingElementPart', single: true, shapes: slabs.map((s) => s.outline), holes: slabs.map((s) => s.holes), cut: bars.flatMap(([p, q]) => between(q - p, soil.filter(([s]) => s > p && s < q).map((x) => x.map((w) => w - p))).map((x) => x.map((w) => w + p))) },
+      { id: `${id}-vulling`, material: layer.fill, ifc: 'IfcBuildingElementPart', boxes: holes.map(([p, q, r, s]) => [p, q, r, s, 0, t]), cut: soil },
+    ];
   }
   throw new Error(`Unknown kind of layer "${kind}"`);
+}
+
+/** The layers with the first brickwork in bricks of another size: length, height and width, the head and bed joint, and how deep the joint lies. */
+function laid(layers, { length, height, width, head, bed, recess, ...materials }) {
+  if (recess >= width) throw new Error('the joint lies deeper than the brick is wide');
+  const k = layers.findIndex((l) => l.kind === 'bond');
+  return layers.map((l, i) => (i === k ? { ...l, unit: [length + head, height + bed, head, bed], thickness: width, recess, ...materials } : l));
 }
 
 /**
@@ -110,7 +147,8 @@ function partsOf(layer, { length, height, spacing }, id) {
  * front instead of the cut, as for a brick pattern. The cut of a wall is its plan
  * halfway up; that of a floor stands on its edge, with the top above.
  */
-export function buildUp({ lay = 'wall', face = false, layers }, { length, height, spacing }) {
+export function buildUp({ lay = 'wall', face = false, layers: given }, { length, height, spacing, brick }) {
+  const layers = brick ? laid(given, brick) : given;
   const total = layers.reduce((sum, l) => sum + l.thickness, 0);
   if (!(length > 0 && height > 0 && total > 0)) throw new Error('needs layers, a length and a height');
   const floor = lay === 'floor';
@@ -125,10 +163,14 @@ export function buildUp({ lay = 'wall', face = false, layers }, { length, height
     for (const p of parts) {
       const common = { material: p.material, model: true, part: { ifc: p.ifc }, rank: rank + (filled && !p.filling ? 1 : 0) };
       const place = ([a, b, c, d, e, f]) => (floor ? [a, b, c, d, -at - f, -at - e] : [a, b, at + e - total / 2, at + f - total / 2, c, d]);
-      if (p.boxes?.length) solids.push({ ...common, kind: 'blocks', id: p.id, boxes: p.boxes.map(place) });
+      if (p.boxes?.length) solids.push({ ...common, kind: 'blocks', id: p.id, ...(p.single ? { single: true } : {}), boxes: p.boxes.map(place) });
+      if (p.shapes && !floor) throw new Error('paving lies flat');
+      const flat = (points) => points.map(([u, v]) => [u, v, 0]);
+      for (const [i, shape] of (p.shapes ?? []).entries()) solids.push({ ...common, kind: 'extrusion', id: `${p.id}-${i + 1}`, axis: 'z', outline: flat(shape), ...(p.holes ? { holes: p.holes[i].map(flat) } : {}), x0: -at - layer.thickness, length: layer.thickness });
       for (const [i, outline] of (p.channels ?? []).entries()) solids.push({ ...common, kind: 'extrusion', id: `${p.id}-${i + 1}`, axis: 'z', outline: outline.map(([u, w]) => [u, at + w - total / 2, 0]), x0: p.from, length: p.to - p.from });
       if (face) continue;
       const cut = (loops) => profiles.push(...loops.map((l) => ({ layer: 'section', material: p.material, loops: [l] })));
+      if (p.cut) { cut(p.cut.map(([a, b]) => loop(a, b, at, at + layer.thickness))); continue; }
       cut((p.boxes ?? []).filter(([, , c, d]) => c < height / 2 + EPS && d > height / 2 + EPS).map(([a, b, , , e, f]) => loop(a, b, at + e, at + f)));
       cut((p.channels ?? []).map((outline) => outline.map(([u, w]) => [u, at + w - total / 2, 0])));
     }

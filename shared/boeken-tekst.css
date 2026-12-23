@@ -115,9 +115,9 @@
 #lr-instruction{width:100%;margin:5px 0}
 #lr-copy{border:1px solid var(--rule)}
 #lr-cad,#lr-local{display:block;color:var(--accent);margin-top:16px}
-#lr-zoom{width:94vw;padding:10px}
+#lr-zoom{width:96vw;max-width:none;height:95dvh;max-height:none;padding:10px;overflow:hidden}
+#lr-zoom[open]{display:flex;flex-direction:column}
 #lr-zoom form{position:sticky;top:-10px;background:var(--paper);z-index:1}
-#lr-zoom img{width:auto;max-width:100%;margin:auto;display:block;background:white}
 @container(max-width:700px){.lr-copy{column-count:1}.lr-sheet{padding-inline:min(var(--edge),8%)}}
 @media(max-width:930px){
   #lr-panel{position:absolute;inset:0 auto 0 0;width:min(350px,100%);box-shadow:4px 0 14px #0001}
@@ -157,3 +157,64 @@
 #lr-downloads{border-top:1px solid var(--rule);padding-top:12px;margin-top:12px;display:grid;gap:4px}
 #lr-downloads a{color:var(--accent);padding-block:5px}
 #lr-downloads a:hover{text-decoration:underline}
+
+/* Nagebouwd boek (.lr-set): elk blad in de oude zetspiegel, met de scan als
+   ondergrond, echte letters eroverheen en aanklikbare tekeningen. */
+.lr-set{--surface:#2d2f33;--sheet:820px;--zoom:1}
+.lr-set[data-paper=white]{--surface:#2d2f33}
+.lr-set[data-paper=night]{--surface:#0f1012}
+.lr-set #lr-sheets{width:calc(100%*var(--zoom));max-width:calc(var(--sheet)*var(--zoom) + 48px);padding:26px 24px 60px}
+.lr-set .lr-page{padding:0;box-shadow:0 1px 3px #0007,0 10px 30px #0005;overflow:visible}
+.lr-face{position:relative;overflow:hidden}
+.lr-ground,.lr-type{position:absolute;display:block;max-width:none}
+.lr-type{inset:0;width:100%;height:100%;overflow:visible}
+.lr-type text{font-family:'Goudy Bookletter 1911','Goudy Old Style',Georgia,serif;fill:#16130f;cursor:text;font-variant-numeric:lining-nums}
+.lr-type .lr-d{font-family:'Sorts Mill Goudy','Goudy Old Style',Georgia,serif}
+.lr-type .lr-i{font-family:'Sorts Mill Goudy','Goudy Old Style',Georgia,serif;font-style:italic}
+.lr-type .lr-b{font-weight:700}
+/* Onzekere woorden staan leesbaar op de scan; de tekst zelf blijft vindbaar en te kopiëren. */
+.lr-type .lr-off{fill:transparent}
+.lr-type a{cursor:pointer}
+.lr-type a text{cursor:pointer;text-decoration:underline;text-decoration-color:#b0673a88;text-decoration-thickness:1px;text-underline-offset:3px}
+.lr-type a .lr-line{stroke:#b0673a88;fill:none}
+.lr-type a:hover text:not(.lr-off),.lr-type a:focus-visible text:not(.lr-off){fill:#a3401c}
+.lr-hitmark{fill:#ffd766}
+.lr-set[data-paper=ivory] .lr-ground,.lr-set[data-paper=ivory] .lr-figure img{mix-blend-mode:multiply}
+.lr-set[data-paper=night] .lr-page:not(.lr-cover) .lr-face{background:#fff;filter:invert(.87) hue-rotate(180deg)}
+.lr-figure{position:absolute}
+.lr-sheet .lr-pick{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;padding:0;border-radius:1px;cursor:pointer;background:none;transition:none}
+.lr-sheet .lr-pick:hover{background:#d9770612;outline:1.5px solid #d97706aa}
+.lr-chosen .lr-pick{outline:2px solid #d97706}
+.lr-chosen{z-index:2}
+.lr-vector .lr-pick{background:var(--paper)}
+.lr-set[data-paper=night] .lr-vector .lr-pick{background:#fff}
+.lr-pick img{display:block;width:100%;height:100%;visibility:hidden}
+.lr-vector .lr-pick img{visibility:visible}
+.lr-menu{position:absolute;left:0;bottom:calc(100% + 6px);display:flex;align-items:center;gap:2px;padding:4px;border-radius:7px;background:#212228;color:#faf8f1;box-shadow:0 3px 14px #0006;width:max-content;font:14px/1.3 var(--font-body,system-ui),sans-serif}
+.lr-menu.lr-below{bottom:auto;top:6px;left:6px}
+.lr-menu.lr-right{left:auto;right:0}
+.lr-menu>*{padding:8px 11px;border-radius:5px;white-space:nowrap}
+.lr .lr-menu button,.lr .lr-menu a{min-height:36px}
+.lr .lr-menu button:hover,.lr .lr-menu a:hover{background:#ffffff1c;text-decoration:none}
+.lr .lr-menu .lr-main{background:#d97706;color:#1b1206;font-weight:650}
+.lr .lr-menu .lr-main:hover{background:#f0932b}
+.lr-page .lr-fail{position:absolute;inset:0;margin:auto;height:max-content;text-align:center}
+.lr-page .lr-note{font:13px/1.4 var(--font-body,system-ui),sans-serif;color:var(--accent);padding:8px 12px;border-top:1px solid var(--rule)}
+.lr-spread #lr-sheets{max-width:calc((var(--sheet)*2)*var(--zoom) + 60px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:2px;row-gap:28px}
+.lr-spread .lr-sheet{margin:0;width:100%}
+.lr-spread .lr-verso{grid-column:1}
+.lr-spread .lr-recto{grid-column:2}
+.lr-spread .lr-cover{grid-column:1/-1;justify-self:center;width:50%}
+.lr-set .lr-cover{background:none;width:min(100%,calc((100dvh - 180px)*.72))}
+#lr-zoom-text{text-align:center;font:italic 15px/1.4 var(--reading-font);padding:6px 10px 10px}
+#lr-zoom form{flex-wrap:wrap}
+#lr-digital{background:#d97706!important;color:#1b1206;font-weight:650}
+#lr-zoom-view{flex:1;min-height:0;overflow:auto;display:grid;background:#fff;touch-action:none;cursor:zoom-in;overscroll-behavior:contain;scrollbar-gutter:stable both-edges}
+#lr-zoom-view.lr-big{cursor:grab}
+#lr-zoom-view.lr-drag{cursor:grabbing}
+#lr-zoom-view img{display:block;margin:auto;max-width:none;max-height:none;user-select:none;background:#fff}
+.lr-zoom-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:8px;font-size:14px}
+.lr-zoom-bar output{min-width:4em;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:768px){.lr-zoom-bar span{display:none}}
+@media(max-width:930px){.lr-set #lr-sheets{padding:8px 0 40px;max-width:none}.lr-set .lr-page{margin-bottom:10px}}
+@media print{.lr-set #lr-sheets{width:100%!important}.lr-spread #lr-sheets{display:block!important}.lr-set .lr-page{break-inside:avoid;width:100%}.lr-menu{display:none}.lr-ground,.lr-figure img{print-color-adjust:exact}.lr-sheet .lr-ground,.lr-sheet .lr-figure img{max-height:none}.lr-type a text{text-decoration:none}.lr-type .lr-line{display:none}}

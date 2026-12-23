@@ -148,7 +148,7 @@ function lookOf(name, family, materials) {
  * joins several materials, so there each part gets its own hatch as well.
  */
 export function hatchParts(result, family, materials, hatches) {
-  const layered = ['walls', 'systems', 'track'].includes(family.identity.category) && new Set(result.profiles.map((p) => p.material)).size > 1;
+  const layered = ['walls', 'systems', 'track', 'paving'].includes(family.identity.category) && new Set(result.profiles.map((p) => p.material)).size > 1;
   const own = layered || family.identity.category === 'windows';
   const hatchFor = (p) => (own && !p.hatch ? { hatch: (p.plain ? null : sectionStyle(family, { material: p.material, grain: p.grain }, materials, hatches).hatch) ?? null } : {});
   return {
