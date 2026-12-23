@@ -165,18 +165,19 @@
             <div><dt>Author</dt><dd>Prof. E.H. Gugel</dd></div>
             <div><dt>Year</dt><dd>1880</dd></div>
             <div><dt>Subject</dt><dd><a href="/en/academy/bibliotheek/#bi-architectuur">Architecture and ornament</a></dd></div>
-            <div><dt>Length</dt><dd>330 pages</dd></div>
+            <div><dt>Length</dt><dd>330 scans</dd></div>
             <div><dt>Language</dt><dd>Dutch</dd></div>
             <div><dt>Source</dt><dd>Scanned by <a href="/en/open-books/">OpenBooks</a></dd></div>
           </dl>
           <div class="bk-links">
             <a class="btn btn-primary" href="/en/academy/bibliotheek/lezen/?boek=gugel-tekst">Read this book</a>
-            <a class="btn btn-secondary" id="bk-resume" href="/en/academy/bibliotheek/lezen/?boek=gugel-tekst" data-tpl="Continue on page {p}" hidden></a>
+            <a class="btn btn-secondary" href="/en/academy/bibliotheek/lezen/?boek=gugel-tekst&amp;scan=1">Original scans</a>
+            <a class="btn btn-secondary" id="bk-resume" href="/en/academy/bibliotheek/lezen/?boek=gugel-tekst" data-tpl="Continue at scan {p}" hidden></a>
             <a class="btn btn-secondary" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20E.H.%20Gugel%20Architectonische%20Vormenleer%201880%20beschrijving" target="_blank" rel="noopener">Scans on GitHub</a>
           </div>
           <form class="bk-goto" action="/en/academy/bibliotheek/lezen/" method="get">
-            <input type="hidden" name="boek" value="gugel-tekst">
-            <label for="bk-p">Go to page</label>
+            <input type="hidden" name="boek" value="gugel-tekst"><input type="hidden" name="zijde" value="L">
+            <label for="bk-p">Go to scan</label>
             <input id="bk-p" name="p" type="number" min="1" max="330" inputmode="numeric" placeholder="1–330" required>
             <button class="btn btn-secondary btn-sm" type="submit">Open</button>
           </form>
@@ -186,6 +187,7 @@
       <ul class="bk-related">
         <li><a href="/en/academy/bibliotheek/gugel-platen/">Architectonische Vormenleer (platen)</a> <span>The plates of Gugel's theory of form: orders, mouldings, ornaments and facades.</span></li>
         <li><a href="/en/academy/bibliotheek/bosboom/">Cort onderwys vande vyf colommen</a> <span>Seventeenth-century textbook on the five classical orders.</span></li>
+        <li><a href="/en/academy/bibliotheek/nazari/">The Dordrecht façade</a> <span>A study of stepped gables, ornament and the building at Hofstraat 10 in Dordrecht.</span></li>
       </ul>
       <p class="bk-notice"><strong>Free to use:</strong> we only publish books that, as far as we can tell, are free of copyright. Is that wrong for a book? Tell us at <a href="mailto:info@open-aec.com">info@open-aec.com</a> and we will take it down right away.</p>
     </div>
@@ -243,7 +245,7 @@
       var pos = JSON.parse(localStorage.getItem('openaec-boeken-positie') || '{}') || {};
       var p = pos["gugel-tekst"] && pos["gugel-tekst"].p;
       var a = document.getElementById('bk-resume');
-      if (p > 1 && a) { a.href += '&p=' + p; a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
+      if (p > 1 && a) { a.href += '&p=' + p + (pos["gugel-tekst"].side ? '&zijde=' + pos["gugel-tekst"].side : ''); a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
     } catch (e) {}
   })();
   </script>

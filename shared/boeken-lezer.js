@@ -1,4 +1,4 @@
-// De lezer voor de gescande boeken van OpenBooks (kennisbank/boeken/lezen/).
+// De lezer voor de gescande boeken van OpenBooks (academy/bibliotheek/lezen/).
 //
 // Adres:  ?boek=<id>&p=<pagina>   (pagina telt vanaf 1; zonder p: verder waar je was)
 // Zonder ?boek toont de pagina de lijst van boeken.
@@ -10,6 +10,15 @@
 
   var app = document.getElementById('bl-app');
   if (!app) return;
+  var request = new URLSearchParams(location.search);
+  if (request.get('boek') && !request.has('scan') && window.leesBoek) {
+    window.leesBoek(app).catch(function () {
+      // De scanlezer blijft ook bij een ontbrekende teksteditie werken.
+      request.set('scan','1');
+      location.replace('?' + request);
+    });
+    return;
+  }
 
   var LANG = app.getAttribute('data-lang') === 'en' ? 'en' : 'nl';
   var BOOKS_URL = app.getAttribute('data-books');
@@ -80,15 +89,20 @@
 
   // ---------- adressen ----------
 
+  function sourcePath(b, i) {
+    var name = b.files[i - 1];
+    var relative = b.local ? b.folder : (b.sources && b.sources[name]) || b.folder + '/' + name;
+    return relative.split('/').map(encodeURIComponent).join('/');
+  }
   function fileUrl(i) {
     var b = state.book;
-    return state.data.raw + '/' + encodeURIComponent(b.folder) + '/' + encodeURIComponent(b.files[i - 1]);
+    return b.local ? b.local + b.files[i - 1] : state.data.raw + '/' + sourcePath(b, i);
   }
   function githubPage(i) {
     var b = state.book;
-    return 'https://github.com/' + state.data.repo + '/blob/' + state.data.sha + '/' + encodeURIComponent(b.folder) + '/' + encodeURIComponent(b.files[i - 1]);
+    return 'https://github.com/' + state.data.repo + '/blob/' + state.data.sha + '/' + sourcePath(b, i);
   }
-  function readerHref(id, p) { return BOOKS_URL + 'lezen/?boek=' + encodeURIComponent(id) + (p > 1 ? '&p=' + p : ''); }
+  function readerHref(id) { return BOOKS_URL + 'lezen/?boek=' + encodeURIComponent(id); }
 
   // ---------- weergave ----------
 
@@ -230,7 +244,13 @@
   function updateUrl() {
     var u = new URL(window.location.href);
     u.searchParams.set('boek', state.book.id);
+    if (Number(u.searchParams.get('p')) !== state.page) u.searchParams.set('zijde','L');
     u.searchParams.set('p', String(state.page));
+    u.searchParams.set('scan','1');
+    var read = new URL(u);
+    read.searchParams.delete('scan');
+    $('bl-read').hidden = false;
+    $('bl-read').href = read.pathname + read.search;
     try { window.history.replaceState(null, '', u.pathname + u.search); } catch (e) {}
   }
 
@@ -253,7 +273,7 @@
     updateUrl();
 
     var pos = load(POS_KEY);
-    pos[b.id] = { p: state.page, t: Date.now() };
+    pos[b.id] = { p: state.page, side: new URLSearchParams(location.search).get('zijde') || 'L', t: Date.now() };
     store(POS_KEY, pos);
 
     if (state.gridBuilt) markCurrent();
@@ -416,7 +436,7 @@
       d.books.filter(function (b) { return b.group === g.id; }).forEach(function (b) {
         var p = pos[b.id] && pos[b.id].p;
         var a = el('a', 'bl-item');
-        a.href = readerHref(b.id, p);
+        a.href = readerHref(b.id);
         var img = new Image();
         img.alt = '';
         img.loading = 'lazy';
@@ -458,7 +478,7 @@
     ui.title.textContent = x.title;
     ui.author.textContent = x.by;
     ui.info.href = BOOKS_URL + book.id + '/';
-    ui.folder.href = 'https://github.com/' + state.data.repo + '/tree/main/' + encodeURIComponent(book.folder);
+    ui.folder.href = book.local ? githubPage(1) : 'https://github.com/' + state.data.repo + '/tree/main/' + encodeURIComponent(book.folder);
     ui.page.max = ui.range.max = book.pages;
     ui.total.textContent = tpl(T.of, { n: book.pages });
     ui.list.hidden = true;

@@ -4,6 +4,22 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
+// The Extensions tab: a filter button per tool and a card per extension without its own tile.
+function extensionPanel(html) {
+  const buttons = [...html.matchAll(/class="ext-filter" data-host="(\w+)"[^>]*>[\s\S]*?<span>(\d+)<\/span>/g)].map(([, host, count]) => ({
+    dataset: { host }, count: Number(count), setAttribute() {},
+    addEventListener(event, callback) { this.click = callback; },
+  }));
+  const cards = [...html.matchAll(/class="ext-card" data-host="(\w+)"/g)].map(([, host]) => ({ dataset: { host }, hidden: false }));
+  return {
+    buttons, cards,
+    elements: {
+      'ext-home-filters': { hidden: true, querySelectorAll: () => buttons },
+      'ext-home': { hidden: true, querySelectorAll: () => cards },
+    },
+  };
+}
+
 // Run the homepage filter against the actual cards in each language page.
 for (const language of ['', 'en', 'fr', 'tr', 'es', 'de']) {
   test(`${language || 'nl'}: Pile Plan appears in the general and Dutch catalogs`, () => {
@@ -27,9 +43,11 @@ for (const language of ['', 'en', 'fr', 'tr', 'es', 'de']) {
     const counts = categories.map(cat => ({ getAttribute: () => cat, textContent: '' }));
     const source = html.match(/\/\/ Tool category filter[^\n]*\n\s*(\(function\(\)\s*\{[\s\S]*?\}\)\(\);)/);
     assert.ok(source, 'homepage category filter exists');
+    const extensions = extensionPanel(html);
     vm.runInNewContext(source[1], {
       document: {
-        querySelector: () => ({ querySelectorAll: () => cards }),
+        querySelector: selector => selector === '.tools-grid' ? { querySelectorAll: () => cards } : null,
+        getElementById: id => extensions.elements[id],
         querySelectorAll: selector => selector === '.cat-filter-btn' ? buttons : counts,
       },
     });
@@ -62,15 +80,17 @@ for (const language of ['', 'en', 'fr', 'tr', 'es', 'de']) {
         },
       };
     });
-    const categories = ['AECI', 'all', 'COMMON', 'STD'];
+    const categories = ['AECI', 'all', 'COMMON', 'STD', 'EXT'];
     const buttons = categories.map(cat => ({
       dataset: { cat }, classList: { toggle() {} }, setAttribute() {},
       addEventListener(event, callback) { this.click = callback; },
     }));
     const source = html.match(/\/\/ Tool category filter[^\n]*\n\s*(\(function\(\)\s*\{[\s\S]*?\}\)\(\);)/);
+    const extensions = extensionPanel(html);
     vm.runInNewContext(source[1], {
       document: {
-        querySelector: () => ({ querySelectorAll: () => cards }),
+        querySelector: selector => selector === '.tools-grid' ? { querySelectorAll: () => cards } : null,
+        getElementById: id => extensions.elements[id],
         querySelectorAll: selector => selector === '.cat-filter-btn' ? buttons : [],
       },
     });
@@ -85,5 +105,15 @@ for (const language of ['', 'en', 'fr', 'tr', 'es', 'de']) {
     assert.deepEqual(shown().sort(), ['browser', 'openOffice', 'openPaint', 'openSpeech']);
     buttons.find(button => button.dataset.cat === 'STD').click();
     assert.deepEqual(shown().sort(), ['ifccad', 'ifcx']);
+    assert.equal(extensions.elements['ext-home'].hidden, true, 'the extensions stay hidden outside their tab');
+    buttons.find(button => button.dataset.cat === 'EXT').click();
+    assert.deepEqual(shown().sort(), ['openFm', 'openInfra', 'openRequirements']);
+    assert.equal(extensions.elements['ext-home'].hidden, false, 'the extensions show in their tab');
+    assert.ok(extensions.buttons.length > 2, 'there is a filter per tool');
+    for (const button of extensions.buttons) {
+      button.click();
+      const visible = shown().length + extensions.cards.filter(card => !card.hidden).length;
+      assert.equal(visible, button.count, `the count of ${button.dataset.host} matches its extensions`);
+    }
   });
 }

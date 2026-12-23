@@ -168,18 +168,19 @@
             <div><dt>Auteur</dt><dd>CUR-VB / Nederlands Normalisatie-instituut</dd></div>
             <div><dt>Jaar</dt><dd>1984</dd></div>
             <div><dt>Onderwerp</dt><dd><a href="/academy/bibliotheek/#bi-normen">Betonvoorschriften</a></dd></div>
-            <div><dt>Omvang</dt><dd>264 pagina's</dd></div>
+            <div><dt>Omvang</dt><dd>264 scans</dd></div>
             <div><dt>Taal</dt><dd>Nederlands</dd></div>
             <div><dt>Bron</dt><dd>Gescand door <a href="/open-books/">OpenBooks</a></dd></div>
           </dl>
           <div class="bk-links">
             <a class="btn btn-primary" href="/academy/bibliotheek/lezen/?boek=vb-1974">Lees dit boek</a>
-            <a class="btn btn-secondary" id="bk-resume" href="/academy/bibliotheek/lezen/?boek=vb-1974" data-tpl="Verder lezen op pagina {p}" hidden></a>
+            <a class="btn btn-secondary" href="/academy/bibliotheek/lezen/?boek=vb-1974&amp;scan=1">Originele scans</a>
+            <a class="btn btn-secondary" id="bk-resume" href="/academy/bibliotheek/lezen/?boek=vb-1974" data-tpl="Verder bij scan {p}" hidden></a>
             <a class="btn btn-secondary" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/1974%20VB%20Voorschriften%20Beton" target="_blank" rel="noopener">Scans op GitHub</a>
           </div>
           <form class="bk-goto" action="/academy/bibliotheek/lezen/" method="get">
-            <input type="hidden" name="boek" value="vb-1974">
-            <label for="bk-p">Ga naar pagina</label>
+            <input type="hidden" name="boek" value="vb-1974"><input type="hidden" name="zijde" value="L">
+            <label for="bk-p">Ga naar scan</label>
             <input id="bk-p" name="p" type="number" min="1" max="264" inputmode="numeric" placeholder="1–264" required>
             <button class="btn btn-secondary btn-sm" type="submit">Open</button>
           </form>
@@ -250,7 +251,7 @@
       var pos = JSON.parse(localStorage.getItem('openaec-boeken-positie') || '{}') || {};
       var p = pos["vb-1974"] && pos["vb-1974"].p;
       var a = document.getElementById('bk-resume');
-      if (p > 1 && a) { a.href += '&p=' + p; a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
+      if (p > 1 && a) { a.href += '&p=' + p + (pos["vb-1974"].side ? '&zijde=' + pos["vb-1974"].side : ''); a.textContent = a.getAttribute('data-tpl').replace('{p}', p); a.hidden = false; }
     } catch (e) {}
   })();
   </script>
