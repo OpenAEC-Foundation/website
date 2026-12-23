@@ -49,6 +49,20 @@
 .dt-break, .dt-dimension, .dt-datum, .dt-level { fill: none; stroke: #2A2A32; stroke-width: calc(var(--fine) * var(--paper, 1px)); pointer-events: none; }
 .dt-dimension.dt-heavy { stroke-width: calc(var(--cut) * var(--paper, 1px)); }
 .dt-drawing .dt-filled { fill: #2A2A32; }
+/* Verbouw: wat er al staat is grijs en dun, wat weg moet gestippeld. */
+.dt-old .dt-area, .dt-old .dt-outline, .dt-old .dt-hidden, .dt-old-line { stroke: #85858E; stroke-width: calc(var(--fine) * var(--paper, 1px)); }
+.dt-old .dt-hatching { opacity: 0.4; }
+.dt-demolished, .dt-sample-demolished { fill: none; stroke: #C2410C; stroke-width: calc(var(--thin) * var(--paper, 1px)); stroke-dasharray: calc(2 * var(--paper, 1px)) calc(1.2 * var(--paper, 1px)); pointer-events: none; }
+.dt-sample-existing { fill: #E6E6E4; stroke: #85858E; stroke-width: calc(var(--fine) * var(--paper, 1px)); }
+.dt-sample-new { fill: #C9C9C9; stroke: #2A2A32; stroke-width: calc(var(--thick) * var(--paper, 1px)); }
+/* Constructietekening: aslijn met bolletje, peilmaten cursief, metselwerk dat niet draagt grijs. */
+.dt-axis { fill: none; stroke: #2B3FA8; stroke-width: calc(var(--thin) * var(--paper, 1px)); stroke-dasharray: calc(6 * var(--paper, 1px)) calc(1.2 * var(--paper, 1px)) calc(0.6 * var(--paper, 1px)) calc(1.2 * var(--paper, 1px)); pointer-events: none; }
+.dt-axis.dt-ring { stroke-dasharray: none; fill: #fff; }
+.dt-dimension.dt-ring { stroke-width: calc(var(--fine) * var(--paper, 1px)); fill: #fff; }
+.dt-structural .dt-text-level { font-style: italic; }
+.dt-structural .dt-text-dimension { paint-order: stroke; stroke: #fff; stroke-width: calc(0.9 * var(--paper, 1px)); }
+.dt-structural .dt-g-cladding .dt-area { stroke: #7C7C85; stroke-width: calc(var(--fine) * var(--paper, 1px)); }
+.dt-structural .dt-hatching { opacity: 0.45; }
 .dt-unmeasured .dt-measures { display: none; }
 .dt-border { fill: none; stroke: #2A2A32; stroke-width: calc(var(--thick) * var(--paper, 1px)); pointer-events: none; }
 .dt-block { fill: none; stroke: #2A2A32; stroke-width: calc(var(--thin) * var(--paper, 1px)); }
@@ -206,3 +220,13 @@
 .dt-newer .dt-reset { margin: 0 0 0 var(--sp-2); }
 /* De lege kruipruimte heeft geen eigen omtrek. */
 .dt-drawing .dt-room .dt-area { stroke: none; }
+
+/* Het bouwsysteem staat bovenaan en geldt voor alle details van de woningen. */
+.dt-system { display: flex; padding-top: var(--sp-1); flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-4); }
+.dt-system[hidden] { display: none; }
+.dt-system-name { font-weight: 600; }
+.dt-system button { font: inherit; padding: 9px 18px; color: var(--deep-forge); background: #fff; border: 1px solid rgba(42,42,50,0.28); border-radius: var(--radius-sm); cursor: pointer; }
+.dt-system button:hover { border-color: var(--amber); }
+.dt-system button[aria-pressed="true"] { background: #B45309; border-color: #B45309; color: #fff; }
+@media (max-width: 768px) { .dt-system .dt-modes { width: 100%; margin: 0; } .dt-system button { flex: 1 1 auto; padding: 9px 8px; font-size: 0.92rem; } }
+@media print { .dt-system { display: none; } }

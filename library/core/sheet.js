@@ -209,7 +209,7 @@ function visiblePoints(detail, shapes) {
 const boxOf = (part) => { const all = part.profiles.flatMap((p) => p.loops.flat()); return [Math.min(...all.map((q) => q[0])), Math.min(...all.map((q) => q[1])), Math.max(...all.map((q) => q[0])), Math.max(...all.map((q) => q[1]))]; };
 /** Whether two equal sheets lie face to face, as two layers of plasterboard do. */
 function stacked(a, b) {
-  if (a.component.group === 'ground') return false;
+  if (a.component.group === 'ground' || a.component.type.includes('/wandvlak/')) return false;
   const [p, q] = [boxOf(a), boxOf(b)];
   const overlap = [0, 1].map((k) => Math.min(p[k + 2], q[k + 2]) - Math.max(p[k], q[k]));
   return Math.min(...overlap) > -2 && Math.min(...overlap) < 2 && Math.max(...overlap) > 100;
@@ -295,9 +295,33 @@ export function levelsOf(detail, parts, language = 'nl') {
     const { box } = b;
     // A structural drawing gives its levels in millimetres against peil.
     const mm = Math.round(value * 1000);
-    return { component: b.level.component, datum: b === datum, y: height(b), value, text: detail.style === 'structural' ? `${mm ? (mm < 0 ? '\u2212' : '+') : ''}${Math.abs(mm)} P` : text, side: b.level.side ?? (box[0] - detail.frame[0] > detail.frame[2] - box[2] ? 'right' : 'left') };
+    return { component: b.level.component, datum: b === datum, y: height(b), value, text: detail.style === 'structural' ? `${mm ? (mm < 0 ? '\u2212' : '+') : ''}${Math.abs(mm)} P` : text, side: detail.style === 'structural' ? 'left' : b.level.side ?? (box[0] - detail.frame[0] > detail.frame[2] - box[2] ? 'right' : 'left') };
   });
 }
+
+/** The heights a structural drawing measures between, without those that coincide. */
+const heightsOf = (detail, parts) => {
+  const ys = (detail.levels ?? []).length ? levelsOf(detail, parts).map((l) => l.y).sort((a, b) => a - b) : [];
+  return ys.filter((y, i) => !i || y - ys[i - 1] > 1);
+};
+
+const BEARING = /\/(steenlaag\/types\/(kalkzandsteen|poriso|baksteen|waalformaat)|betonlaag\/types\/wand|clt-paneel\/|wandvlak\/types\/(?!metselwerk))/;
+/**
+ * The axis of a structural drawing: through the pile, else the steel section, else the bearing
+ * walls. Null for a section seen from above or one without any of them.
+ */
+export function axisOf(detail, parts) {
+  if (detail.style !== 'structural' || detail.plane === 'horizontal') return null;
+  const boxes = (test) => parts.filter((p) => test(p.component.type, p)).map(boxOf);
+  const tall = ([x0, y0, x1, y1]) => y1 - y0 > x1 - x0;
+  const own = [boxes((t) => t.includes('/heipaal/')), boxes((t) => t.includes('/staalprofiel/') || t.endsWith('/koker-100')), boxes((t) => t.includes('/funderingsbalk/')), boxes((t, p) => BEARING.test(t) && p.component.group === 'structure' && !(p.component.rotation % 90)).filter(tall)].find((list) => list.length);
+  if (!own) return null;
+  // Walls above and below each other share one axis; two leaves have it between them.
+  const x = Math.round((Math.min(...own.map((b) => b[0])) + Math.max(...own.map((b) => b[2]))) * 5) / 10;
+  return x > detail.frame[0] + 20 && x < detail.frame[2] - 20 ? { x, name: 'A' } : null;
+}
+/** The axis on paper: its line runs from below the detail up to a bubble with its letter. */
+const AXIS = { over: 5, bubble: 3.5 };
 
 const layouts = new WeakMap();
 /** Room for the level marks on each side, in the longest language. */
@@ -308,14 +332,14 @@ function levelRoom(detail, parts) {
 }
 
 /** The place of the detail on a sheet, or null when it does not fit. */
-function placeOn(paper, detail, chains, levels) {
+function placeOn(paper, detail, chains, levels, axis) {
   const s = detail.scale;
   const [x0, y0, x1, y1] = detail.frame;
   const [w, h] = [(x1 - x0) / s, (y1 - y0) / s];
   const has = (edge) => chains.some((c) => c.edge === edge);
   const need = Object.fromEntries(['left', 'right'].map((e) => [e, 3 + (has(e) ? CHAIN.room : 0) + (levels[e] ? LEVEL.gap + levels[e] : 0)]));
-  need.top = has('top') ? 21 : 6;
-  need.bottom = has('bottom') ? 21 : 6;
+  need.top = (has('top') ? 21 : 6) + (axis ? 2 * AXIS.bubble + 2 : 0);
+  need.bottom = (has('bottom') ? 21 : 6) + (axis ? AXIS.over : 0);
   const [left, top, right, bottom] = MARGINS;
   const [W, H] = [paper.width - left - right, paper.height - top - bottom];
   let place = null;
@@ -328,7 +352,7 @@ function placeOn(paper, detail, chains, levels) {
   if (!place) return null;
   const frame = [x0 - place[0] * s, y0 - place[1] * s, x0 + (W - place[0]) * s, y0 + (H - place[1]) * s];
   return {
-    name: paper.name, width: paper.width, height: paper.height, chains, levels,
+    name: paper.name, width: paper.width, height: paper.height, chains, levels, axis,
     paper: [frame[0] - left * s, frame[1] - bottom * s, frame[2] + right * s, frame[3] + top * s],
     frame, block: [frame[2] - BLOCK.width * s, frame[1], frame[2], frame[1] + BLOCK_HEIGHT * s],
   };
@@ -338,12 +362,20 @@ function placeOn(paper, detail, chains, levels) {
 export function paperOf(detail, parts) {
   const known = layouts.get(parts);
   if (known?.detail === detail) return known.sheet;
-  const chains = chainsOf(detail, parts);
+  let chains = chainsOf(detail, parts);
   const levels = levelRoom(detail, parts);
+  const axis = axisOf(detail, parts);
+  if (detail.style === 'structural') {
+    // The heights stand in one chain with the level marks; the layers of a floor need no chain of their own then.
+    const stops = heightsOf(detail, parts);
+    if (stops.length > 1) chains = [...chains.filter((c) => c.k === 0), { buildUp: 'peilen', edge: 'left', k: 1, stops, marks: true }];
+  }
   for (const paper of PAPERS) {
     // A detail at 1:5 needs the room of an A3 for its texts.
     if (paper.name === 'A4' && detail.scale < 10) continue;
-    const sheet = placeOn(paper, detail, chains, levels);
+    // Beside the title block a structural sheet explains its codes, so it lies.
+    if (detail.style === 'structural' && paper.height > paper.width) continue;
+    const sheet = placeOn(paper, detail, chains, levels, axis);
     if (!sheet) continue;
     layouts.set(parts, { detail, sheet });
     return sheet;
@@ -384,21 +416,26 @@ export function coursesOf(detail, parts) {
 /** Dimension chains and level marks, as lines and texts. `shown` leaves out levels of parts that do not show, `sized` the sizes of parts that are only drawn lightly. */
 export function measuresOf(detail, parts, shown = () => true, language = 'nl', sized = shown) {
   const s = detail.scale;
-  const { chains, levels } = paperOf(detail, parts);
+  const { chains, levels, axis } = paperOf(detail, parts);
+  const structural = detail.style === 'structural';
+  /** The mark at the end of a dimension: a stroke, or a small ring on a structural drawing. */
+  const ends = (x, y, t) => (structural
+    ? { kind: 'dimension', ring: true, closed: true, points: Array.from({ length: 12 }, (_, i) => [x + 0.55 * s * Math.cos((i * Math.PI) / 6), y + 0.55 * s * Math.sin((i * Math.PI) / 6)]) }
+    : { kind: 'dimension', heavy: true, points: [[x - 0.8 * t, y - 0.8 * t], [x + 0.8 * t, y + 0.8 * t]] });
   const lines = [];
   const texts = [];
   const height = TEXT.note * s;
-  for (const { edge, k, stops, buildUp } of chains) {
+  for (const { edge, k, stops, buildUp, marks: levelled } of chains) {
     const { side } = EDGES[edge];
     const sign = -EDGES[edge].sign;
     const upright = k === 1;
     const place = (u, v) => (upright ? [v, u] : [u, v]);
     const total = stops.length > 2;
     [stops, ...(total ? [[stops[0], stops.at(-1)]] : [])].forEach((row, i) => {
-      const at = detail.frame[side] + sign * (upright ? CHAIN.side : CHAIN.across)[i] * s;
+      const at = detail.frame[side] + sign * ((upright ? CHAIN.side : CHAIN.across)[i] + (levelled ? LEVEL.gap + levels[edge] - CHAIN.side[0] : 0)) * s;
       const t = CHAIN.tick * s;
       lines.push({ kind: 'dimension', buildUp, points: [place(row[0] - t, at), place(row.at(-1) + t, at)] });
-      for (const u of row) lines.push({ kind: 'dimension', points: [place(u, at - t), place(u, at + t)] }, { kind: 'dimension', heavy: true, points: [[place(u, at)[0] - 0.8 * t, place(u, at)[1] - 0.8 * t], [place(u, at)[0] + 0.8 * t, place(u, at)[1] + 0.8 * t]] });
+      for (const u of row) lines.push({ kind: 'dimension', points: [place(u, at - t), place(u, at + t)] }, ends(...place(u, at), t));
       row.slice(1).forEach((b, j) => {
         const a = row[j];
         const text = String(Math.round((b - a) * 10) / 10).replace('.', DECIMAL[language]);
@@ -412,13 +449,17 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl', s
     });
   }
   // Sizes of the structure stand in the drawing itself, and only with the parts they belong to.
-  for (const { along, at, stops, group } of detail.sizes ?? []) {
+  for (const { along, at, stops: outer, group } of detail.sizes ?? []) {
     if (!parts.some((p) => p.component.group === group && sized(p))) continue;
     const upright = along === 'y';
     const place = (u, v) => (upright ? [v, u] : [u, v]);
+    // The chain with the levels has the height already.
+    if (structural && upright && chains.some((c) => c.marks)) continue;
+    // Across, a width is measured from the axis as well.
+    const stops = structural && !upright && axis && outer.every((x) => Math.abs(x - axis.x) > 20) && axis.x > outer[0] && axis.x < outer.at(-1) ? [...outer, axis.x].sort((a, b) => a - b) : outer;
     const t = CHAIN.tick * s;
     lines.push({ kind: 'dimension', points: [place(stops[0] - t, at), place(stops.at(-1) + t, at)] });
-    for (const u of stops) lines.push({ kind: 'dimension', points: [place(u, at - t), place(u, at + t)] }, { kind: 'dimension', heavy: true, points: [[place(u, at)[0] - 0.8 * t, place(u, at)[1] - 0.8 * t], [place(u, at)[0] + 0.8 * t, place(u, at)[1] + 0.8 * t]] });
+    for (const u of stops) lines.push({ kind: 'dimension', points: [place(u, at - t), place(u, at + t)] }, ends(...place(u, at), t));
     stops.slice(1).forEach((b, j) => texts.push({ kind: 'dimension', text: String(Math.round((b - stops[j]) * 10) / 10).replace('.', DECIMAL[language]), at: upright ? [at - 1.1 * s, (stops[j] + b) / 2] : [(stops[j] + b) / 2, at + 1.1 * s], height, align: 'middle', ...(upright ? { turned: true } : {}) }));
   }
   const courses = coursesOf(detail, parts.filter((p) => p.component.group !== 'cladding' || sized(p)));
@@ -440,7 +481,7 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl', s
     const { side, y, text, component: link } = level;
     // One width for all marks on a side, so that they stand in a column.
     const width = levels[side] * s;
-    const start = (LEVEL.gap + (chains.some((c) => c.edge === side) ? CHAIN.room : 0)) * s;
+    const start = (LEVEL.gap + (chains.some((c) => c.edge === side && !c.marks) ? CHAIN.room : 0)) * s;
     const from = side === 'left' ? detail.frame[0] - start - width : detail.frame[2] + start;
     // The datum runs on as one long line through the whole drawing.
     const reach = level.datum ? [Math.min(from, detail.frame[0] - 4 * s), Math.max(from + width, detail.frame[2] + 4 * s)] : [from, from + width];
@@ -452,6 +493,15 @@ export function measuresOf(detail, parts, shown = () => true, language = 'nl', s
     lines.push({ kind: 'level', link, points: [[tip - 1.6 * s, base], [tip + 1.6 * s, base], [tip, y]], closed: true, ...(level.datum ? { filled: true } : {}) });
     texts.push({ kind: 'level', text, at: [from + 5.6 * s, under > 0 ? y + 1.1 * s : y - 1.1 * s - height], height, link });
     marks.push({ side, y, box: under > 0 ? [from, y - 0.8 * s, from + width, y + 4.4 * s] : [from, y - 4.4 * s, from + width, y + 0.8 * s], line: [[from, y], [from + width, y]] });
+  }
+  // What is taken away: a dashed outline with a cross.
+  for (const [a, b, c, d] of detail.demolished ?? []) lines.push(...[[[a, b], [c, b]], [[c, b], [c, d]], [[c, d], [a, d]], [[a, d], [a, b]], [[a, b], [c, d]], [[a, d], [c, b]]].map((points) => ({ kind: 'demolished', points })));
+  if (axis) {
+    const top = detail.frame[3] + (chains.some((c) => c.edge === 'top') ? 21 : 6) * s;
+    const [r, y] = [AXIS.bubble * s, top + AXIS.bubble * s];
+    lines.push({ kind: 'axis', points: [[axis.x, detail.frame[1] - AXIS.over * s], [axis.x, top]] },
+      { kind: 'axis', ring: true, closed: true, points: Array.from({ length: 36 }, (_, i) => [axis.x + r * Math.cos((i * Math.PI) / 18), y + r * Math.sin((i * Math.PI) / 18)]) });
+    texts.push({ kind: 'axis', text: axis.name, at: [axis.x, y - 0.5 * TEXT.note * s], height, align: 'middle', bold: true });
   }
   return { lines, texts, marks };
 }
@@ -539,11 +589,13 @@ function rowsOf(layers, shown, words) {
 }
 /** The words of the texts on a sheet; `extraOf` adds what counts in a view. */
 export function textWords(language, nameOf = (part) => part.type.name, extraOf = () => []) {
-  const [air, total, seen] = { nl: ['Luchtspouw', 'Totaal', 'aanzicht'], en: ['Cavity', 'Total', 'beyond'] }[language];
+  const [air, total, seen, there] = { nl: ['Luchtspouw', 'Totaal', 'aanzicht', 'bestaand'], en: ['Cavity', 'Total', 'beyond', 'existing'] }[language];
+  /** What stands there already says so. */
+  const old = (part, text) => (part.component.state === 'existing' ? `${text}, ${there}` : text);
   return {
     air, total,
     name: (part, count) => noteText(bareName(nameOf(part)), count), extra: (part) => extraOf(part).join(', '),
-    note: (part, count) => (part.component.mark ? [say(part.component.mark, language)] : part.behind ? [`${nameOf(part)}, ${seen}`] : [noteText(nameOf(part), count), ...extraOf(part)]),
+    note: (part, count) => (part.component.mark ? [say(part.component.mark, language)] : part.behind ? [old(part, `${nameOf(part)}, ${seen}`)] : [nameOf(part) ? old(part, noteText(nameOf(part), count)) : '', ...extraOf(part)]),
   };
 }
 /** The name of a type without its thickness, which stands in a column of its own. */
@@ -551,16 +603,29 @@ export const bareName = (name) => name.replace(/,? \d+([.,]\d+)? mm$/, '');
 
 const SIZED = (id) => id.replace(/^[a-z-]+-/, '');
 const LABELS = {
-  nl: { schroef: (id) => `${id.startsWith('beton') ? 'betonschroef' : 'schroef'} ${SIZED(id)}`, hoekanker: (id) => `hoekanker ${id}`, oplegnok: () => 'oplegnok', oplegblok: (id, size) => `oplegblok beton h=${size}`, wandvlak: (id) => (id === 'poriso' ? 'Poriso' : 'kalkzandsteen'), trede: (id, size) => `trede ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'rollaag' : id.startsWith('baksteen') ? 'metselwerk' : id.startsWith('poriso') ? 'Poriso' : 'kalkzandsteen'} ${d} mm`), funderingsbalk: (id) => `BB ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'kanaalplaatvloer' : id.startsWith('wand') ? 'betonwand' : id.startsWith('vloer') ? 'betonvloer' : 'betonstrook'} ${d}`, heipaal: (id, d) => `prefab paal ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `latei ${id}`, muurplaat: (id) => `muurplaat ${id}` },
-  en: { schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : 'screw'} ${SIZED(id)}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'soldier course' : id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
+  // The codes of the Academy lesson on structural drawings; `codesOf` explains them on the sheet.
+  nl: {
+    schroef: (id) => `${id.startsWith('beton') ? 'betonschroef' : id.startsWith('bout') ? 'bout' : id.startsWith('lijmanker') ? 'lijmanker' : 'schroef'} ${SIZED(id).replace('m', 'M')}`, hoekanker: (id) => `hoekanker ${id}`, oplegnok: () => 'oplegnok', oplegblok: (id, size) => `oplegblok h=${size}`,
+    wandvlak: (id) => ({ poriso: 'PORISO', beton: 'BW', metselwerk: 'MW' }[id] ?? 'KZST'), trede: (id, size) => `trede ${size} mm`,
+    steenlaag: (id, d) => (/^(kimblok|rollaag)/.test(id) ? '' : `${/^(baksteen|waalformaat)/.test(id) ? 'MW' : id.startsWith('poriso') ? 'PORISO' : 'KZST'} ${d}`),
+    funderingsbalk: (id) => `BB ${id}`, betonlaag: (id, d) => (id.startsWith('strook') ? `betonstrook ${d}` : `${id.startsWith('kanaalplaat') ? 'KPV' : id.startsWith('wand') ? 'BW' : id.startsWith('breedplaat') ? 'BPV, schil' : id.startsWith('druklaag') ? 'druklaag' : 'TPG'} ${d}`),
+    heipaal: (id, d) => `prefab paal ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `latei ${id}`, muurplaat: (id) => `HB ${id}`, 'houten-deel': (id, d, state) => `${id.startsWith('38x') ? 'SLS' : 'HB'} ${id}${id === '71x196' && state === 'existing' ? ' hoh 600' : ''}`,
+    balkdrager: () => 'balkdrager', aangieting: () => 'aanstorten',
+  },
+  en: { balkdrager: () => 'joist hanger', aangieting: () => 'concrete infill', schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : id.startsWith('bout') ? 'bolt' : id.startsWith('lijmanker') ? 'bonded anchor' : 'screw'} ${SIZED(id).replace('m', 'M')}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'metselwerk' ? 'brickwork' : id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'soldier course' : id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, betonlaag: (id, d) => `${id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
 };
-const PLAIN = { staalligger: (id, size) => (id.startsWith('hea') ? 'HEA200' : id.startsWith('flens') ? '' : `${size} mm S235`), 'clt-paneel': (id) => `CLT ${id.split('-')[1]}`, staalprofiel: (id) => id.toUpperCase(), hoeklijn: (id) => `L${id}`, 'houten-deel': (id) => id };
+const PLAIN = { staalligger: (id, size) => (/^(hea|heb|ipe|unp)\d/.test(id) ? id.split('-')[0].toUpperCase() : id === 'koker-100' ? 'K100/5' : id.startsWith('flens') ? '' : `strip ${size} mm`), 'clt-paneel': (id) => `CLT D ${id.split('-')[1]} mm`, staalprofiel: (id) => id.toUpperCase(), hoeklijn: (id) => `L${id}`, 'houten-deel': (id) => id };
 /** The short label of a part on a structural drawing; empty when it needs none. */
 export function labelOf(part, name, language = 'nl') {
   const [, folder, id] = part.component.type.match(/\/([^/]+)\/types\/([^/]+)$/);
   const label = LABELS[language][folder] ?? PLAIN[folder];
-  return label ? label(id, id.split('-').at(-1)) : name.replace(/, (\d)/, ' $1');
+  return label ? label(id, id.split('-').at(-1), part.component.state) : name.replace(/, (\d)/, ' $1');
 }
+
+/** What the codes in the labels of a Dutch structural drawing stand for, in the order of the lesson. */
+const CODES = { KPV: 'kanaalplaatvloer', BPV: 'breedplaatvloer', TPG: 'ter plaatse gestort beton', BW: 'betonwand', BB: 'betonbalk', KZST: 'kalkzandsteen', PORISO: 'keramische blokken', MW: 'metselwerk', HB: 'houten balk', SLS: 'geschaafd vuren', CLT: 'kruislaaghout', 'hoh': 'hart op hart', P: 'peil, bovenkant afgewerkte vloer' };
+/** The codes that the given labels use, each with its meaning. */
+export const codesOf = (labels) => { const used = new Set(labels.flatMap((l) => l.split(/[ ,]+/))); return Object.entries(CODES).filter(([code]) => used.has(code)); };
 
 /** One list per build-up, with a leader through its layers. */
 function listsOf(detail, parts, shown, words, space, language) {
@@ -648,7 +713,12 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
   const measures = measuresOf(detail, parts, marked, language, shown);
   const across = (l) => [Math.min(...l.points.map((p) => p[0])) - 0.4 * s, Math.min(...l.points.map((p) => p[1])) - 0.4 * s, Math.max(...l.points.map((p) => p[0])) + 0.4 * s, Math.max(...l.points.map((p) => p[1])) + 0.4 * s];
   const written = measures.texts.filter((t) => t.kind === 'dimension').map((t) => { const [w, h, [x, y]] = [textWidth(t.text, t.height) / 2, t.height, t.at]; return t.turned ? [x - h, y - w, x, y + w] : [x - w, y, x + w, y + h]; });
-  const taken = [...measures.lines.map(across), ...measures.marks.map((m) => m.box), ...written, ...breakLines(detail, parts, behind).flatMap((b) => b.points.slice(1).map((p, i) => across({ points: [b.points[i], p] })))];
+  // The codes of a structural drawing are explained beside the title block, or above it where the detail stands beside it.
+  const states = [...parts, ...behind].some((p) => p.component.state) ? [['existing', 'bestaand', 'existing'], ['new', 'nieuw', 'new'], ...(detail.demolished ? [['demolished', 'te slopen', 'to be demolished']] : [])].map(([sample, nl, en]) => ['', language === 'nl' ? nl : en, sample]) : [];
+  const codes = [...states, ...(detail.style === 'structural' && language === 'nl' ? codesOf([...parts, ...behind].filter(shown).flatMap((p) => words.note(p, 1)).concat('P')) : [])];
+  const [legendX, legendY] = detail.frame[1] > sheet.block[3] ? [sheet.frame[0] + 5 * s, sheet.frame[1] + 5 * s] : [sheet.block[0], sheet.block[3] + 6 * s];
+  const legend = codes.map(([code, meaning, sample], i) => ({ code, meaning, ...(sample ? { sample } : {}), at: [legendX, legendY + (codes.length - 1 - i) * LINE * s], end: [legendX + 17 * s, legendY + (codes.length - 1 - i) * LINE * s], height: 2.2 * s }));
+  const taken = [...(legend.length ? [[legendX, legendY - s, legendX + (17 + Math.max(...codes.map(([, m]) => textWidth(m, 2.2)))) * s, legendY + codes.length * LINE * s]] : []), ...measures.lines.map(across), ...measures.marks.map((m) => m.box), ...written, ...breakLines(detail, parts, behind).flatMap((b) => b.points.slice(1).map((p, i) => across({ points: [b.points[i], p] })))];
   const space = freeSpace(detail, parts, behind, sheet, taken);
   const lists = listsOf(detail, parts, shown, words, space, language);
   const listed = new Set(lists.flatMap((l) => l.rows.map((r) => r.type)));
@@ -661,7 +731,7 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
     if (s >= 10 && part.component.group === 'insulation' && !part.component.mark) continue;
     if ((part.component.group === 'core' && !part.component.mark) || !words.note(part, 1)[0]) continue;
     // Reinforcement goes by what its mark says: a stirrup and its third leg share one note.
-    const key = part.component.group === 'rebar' && part.component.mark ? `${say(part.component.mark, 'nl')}${part.component.type.includes('/wapeningsdoorsnede/') ? part.component.position[1] : ''}` : `${part.component.type}${part.behind ? '#behind' : ''}${part.component.mark ? say(part.component.mark, 'nl') : ''}`;
+    const key = part.component.group === 'rebar' && part.component.mark ? `${say(part.component.mark, 'nl')}${part.component.type.includes('/wapeningsdoorsnede/') ? part.component.position[1] : ''}` : `${part.component.type}${part.component.state ?? ''}${part.behind ? '#behind' : ''}${part.component.mark ? say(part.component.mark, 'nl') : ''}`;
     byType.set(key, [...(byType.get(key) ?? []), part]);
   }
   const wanted = [];
@@ -681,11 +751,15 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
   // A layer of bars is pointed out from its side, with one line through all its bars.
   for (const n of wanted) {
     const same = byType.get(n.key);
-    if (same.length < 3 || !same.every((p) => p.component.group === 'rebar' && p.component.position[1] === same[0].component.position[1])) continue;
-    const xs = same.map((p) => p.component.position[0]);
+    if (same.length < 2 || !same.every((p) => p.component.type.includes('/wapeningsdoorsnede/') && p.component.position[1] === same[0].component.position[1])) continue;
+    const xs = same.map((p) => p.component.position[0]).sort((a, b) => a - b);
     const y = same[0].component.position[1];
-    n.row = [Math.min(...xs), Math.max(...xs)];
-    n.points = same.filter((p) => n.row.includes(p.component.position[0])).map((part) => ({ part, at: [part.component.position[0], y] }));
+    // The line runs inside the concrete, beside the bars, with a short leg to each of them.
+    const around = parts.filter((p) => p.component.group === 'structure').map(boxOf).find(([a, b, c, d]) => xs[0] > a && xs[0] < c && y > b && y < d);
+    const off = around ? (y > (around[1] + around[3]) / 2 + 1 ? -1 : y < (around[1] + around[3]) / 2 - 1 ? 1 : 0) * Math.min(3.2 * s, (around[3] - around[1]) / 5) : 0;
+    n.row = [xs[0] + Math.abs(off) / 2, xs.at(-1) - Math.abs(off) / 2];
+    n.legs = xs.map((x, i) => [[x + (i < xs.length / 2 ? 1 : -1) * Math.abs(off) / 2, y + off], [x, y]]);
+    n.points = [0, 1].map((k) => ({ part: same[k ? same.length - 1 : 0], at: [n.row[k], y + off] }));
   }
   // Parts with the least room to point at go first.
   wanted.sort((a, b) => a.points.length - b.points.length || b.points[0].at[1] - a.points[0].at[1]);
@@ -792,7 +866,7 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
     }
   };
   for (let i = 0; i < notes.length; i += 1) for (let j = i + 1; j < notes.length; j += 1) if (crosses(notes[i], [notes[j]])) loosen(i, j);
-  return { lists, notes: notes.map(({ component, components, type, behind: far, lines, side, at, leader, high, box, row }) => ({ component, components, type, behind: far, lines, side, at, leader: row ? [...leader, [row[side === 'left' ? 1 : 0], leader[2][1]]] : leader, box, height: TEXT.note * s, line: LINE * s, high })) };
+  return { lists, notes: notes.map(({ component, components, type, behind: far, lines, side, at, leader, high, box, row, legs }) => ({ component, components, type, behind: far, lines, side, at, leader: row ? [...leader, [row[side === 'left' ? 1 : 0], leader[2][1]]] : leader, box, height: TEXT.note * s, line: LINE * s, high, ...(legs ? { legs } : {}) })), legend };
 }
 
 /** The frame and title block, as lines and texts. `words` gives captions and values. */
@@ -841,11 +915,24 @@ const WORDS = {
 const say = (list, language) => list.find((n) => n.language === language)?.text ?? list[0].text;
 
 /** What the title block of a detail says; `view` is the name of what is shown. */
-export function wordsOf(detail, view, language = 'nl') {
+/** The building systems a housing detail can be drawn for. */
+export const FLOOR_NAMES = {
+  nl: { balklaag: 'houten balklaag', breedplaat: 'breedplaatvloer', kanaalplaat: 'kanaalplaatvloer', gestort: 'gestorte betonvloer' },
+  en: { balklaag: 'timber joists', breedplaat: 'plank floor', kanaalplaat: 'hollow-core slab', gestort: 'cast concrete slab' },
+};
+/** The name of a building system, or of the existing floor in a renovation. */
+export const systemNameOf = (system, language) => SYSTEM_NAMES[language][system] ?? FLOOR_NAMES[language][system];
+export const SYSTEM_NAMES = {
+  nl: { kalkzandsteen: 'kalkzandsteen', gietbouw: 'gietbouw', hsb: 'HSB', clt: 'CLT' },
+  en: { kalkzandsteen: 'sand-lime brick', gietbouw: 'cast concrete', hsb: 'timber frame', clt: 'CLT' },
+};
+
+/** The words of the title block. `system` is the system drawn; without it a detail made for one system names that one. */
+export function wordsOf(detail, view, language = 'nl', system = detail.systems?.length === 1 ? detail.systems[0].system : null) {
   const w = WORDS[language];
   return {
     office: 'OpenAEC Foundation', site: 'open-aec.com',
-    title: [w.title, say(detail.names, language)], number: [w.number, detail.number], view: [w.view, view],
+    title: [w.title, say(detail.names, language)], number: [w.number, detail.number], view: [w.view, system ? `${view}, ${systemNameOf(system, language)}` : view],
     licence: [w.licence, detail.license.replace(/^CC-BY-(.*)$/, 'CC BY $1')], scale: [w.scale, `1:${detail.scale}`], format: w.format, discipline: w.discipline, phase: w.phase,
     date: [w.date, detail.date.split('-').reverse().join('-')], version: [w.version, detail.version], status: [w.status, w[detail.status] ?? detail.status],
   };
