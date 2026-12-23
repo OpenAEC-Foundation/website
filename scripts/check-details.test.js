@@ -35,11 +35,23 @@ test('de viewer laadt alleen bestanden die er zijn', () => {
   }
 });
 
-test('elk detail heeft een eigen nummer en precies één plek in de 3D-gebouwen', () => {
+const SYSTEMS = ['kalkzandsteen', 'gietbouw', 'hsb', 'clt'];
+const housing = index.details.filter((d) => d.place);
+const others = index.details.filter((d) => !d.place);
+
+test('elk detail heeft precies één plek in de 3D-gebouwen', () => {
   const placed = [...read('academy/details/gebouw.js').matchAll(/\['([a-z0-9-]+)', (?:\[(?!')|line\()/g)].map((m) => m[1]);
-  assert.deepEqual([...placed].sort(), index.details.map((d) => d.id).sort());
-  const numbers = index.details.map((d) => JSON.parse(read(`library/api/v1/${d.files.detail.url}`)).data.map((n) => n.attributes?.['openaec::detail']?.number).find(Boolean));
-  assert.equal(new Set(numbers.filter(Boolean)).size, index.details.length);
-  const planned = [...read('academy/details/gebouw.js').matchAll(/number: '(D-\d+)'/g)].map((m) => m[1]);
-  assert.equal(new Set([...numbers, ...planned]).size, numbers.length + planned.length, 'een gepland nummer is dubbel of al getekend');
+  assert.deepEqual([...placed].sort(), [...new Set(housing.map((d) => d.place)), ...others.map((d) => d.id)].sort());
+  const numbers = [...new Set(housing.map((d) => d.number)), ...others.map((d) => d.number)];
+  assert.equal(new Set(numbers).size, placed.length, 'een nummer is dubbel');
+});
+
+test('elke plek in de woning heeft in elk bouwsysteem één detail, met hetzelfde nummer en dezelfde naam', () => {
+  const places = new Set(housing.map((d) => d.place));
+  assert.equal(places.size, 30);
+  for (const place of places) {
+    const here = housing.filter((d) => d.place === place);
+    for (const system of SYSTEMS) assert.equal(here.filter((d) => d.systems.some((s) => s.system === system)).length, 1, `${place}: ${system}`);
+    assert.equal(new Set(here.map((d) => `${d.number} ${d.names.nl} ${d.names.en}`)).size, 1, `${place} heeft meer dan één naam of nummer`);
+  }
 });

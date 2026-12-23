@@ -5,9 +5,9 @@ import { readFamily } from '/library/core/engine.js';
 import { behindOf, buildUp, castPieces, compose, defaultsOf, fireOf, foilsAlong, forView, hiddenOf, jointsOf, offered, readDetail, settled, shownAs, solidsOf, vary, weightOf } from '/library/core/detail.js';
 import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/thermal.js';
 import { flatten } from '/library/core/geometry.js';
-import { bareName, breakLines, cutLine, frameOf, labelOf, measuresOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
+import { bareName, breakLines, cutLine, frameOf, labelOf, measuresOf, SYSTEM_NAMES, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building } from '/academy/details/gebouw.js?v=20261224l';
+import { building } from '/academy/details/gebouw.js?v=20261224n';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -68,6 +68,21 @@ const shared = (async () => {
     views: [...pick(viewNodes, 'openaec::detail::view', 'id').values()],
   };
 })();
+
+/**
+ * Het bouwsysteem van de seriematige woningbouw. Eén keuze voor alle details: een plek in de woning
+ * heeft per systeem een detail, en soms legt het systeem in dat detail ook een optie vast.
+ */
+const SYSTEMS = Object.keys(SYSTEM_NAMES.nl);
+const systemName = (system) => { const name = SYSTEM_NAMES[lang][system]; return name[0].toUpperCase() + name.slice(1); };
+const drawnFor = (item, system) => item.systems?.some((s) => s.system === system) ?? false;
+/** De opties die het systeem in dit detail vastlegt. */
+const fixedBy = (item, system) => Object.fromEntries((item.systems?.find((s) => s.system === system)?.values ?? []).map((v) => [v.parameter, v.number]));
+/** Het adres van een detail, met het systeem erbij als er meer dan één kan. */
+const linkTo = (item, system, view = 'bouwkundig') => `#/${item.id}/${view}${item.systems?.length > 1 ? `/${system}` : ''}`;
+/** De knoppen voor het bouwsysteem. */
+const systemPicker = (pick) => el('div', { class: 'dt-system' }, el('span', { class: 'dt-system-name', id: 'dt-systeem' }, t('Bouwsysteem', 'Building system')),
+  el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': 'dt-systeem' }, SYSTEMS.map((s) => el('button', { type: 'button', 'data-system': s, 'aria-pressed': String(s === settings.system), onclick: () => { if (s !== settings.system) pick(s); } }, systemName(s)))));
 
 const made = new Map();
 /** Het detail met de keuzes van de lezer. De stand uit de bibliotheek is `open`. */
@@ -326,11 +341,11 @@ function extraFor(part, view, properties) {
 }
 
 /** Het hele blad: detail, afbreeklijnen, teksten bij de onderdelen, kader en titelblok. */
-function sheetOf(d, view, base, { label, warm, pick, over, datum = 0, level }) {
+function sheetOf(d, view, base, { system, label, warm, pick, over, datum = 0, level }) {
   const { parts } = d.drawn;
   const detail = datum ? { ...d.drawn.detail, datumAt: datum } : d.drawn.detail;
   const s = detail.scale;
-  const block = wordsOf(detail, named(view.names), lang);
+  const block = wordsOf(detail, named(view.names), lang, system);
   if (view.id === 'constructief') block.discipline = [block.discipline[0], t('Constructie', 'Structure')];
   const paper = frameOf(detail, parts, block);
   const [fx0, fy0, fx1, fy1] = paper.frame;
@@ -436,30 +451,49 @@ async function overview(current) {
   const all = [...((await load('nl/index.json')).details ?? [])];
   if (!current()) return;
   const order = Object.keys(SUBJECTS);
-  all.sort((a, b) => order.indexOf(a.subject) - order.indexOf(b.subject) || a.number.localeCompare(b.number));
-  const thumbs = new Map(all.map((item) => [item.id, el('span', { class: 'dt-thumb' })]));
-  const tiles = el('ul', { class: 'dt-tiles' }, all.map((item) => el('li', {}, el('a', { class: 'dt-tile', href: `#/${item.id}` },
-    thumbs.get(item.id),
-    el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`),
-    el('strong', {}, item.names[lang]),
-    el('span', {}, item.descriptions[lang])))));
+  all.sort((a, b) => a.number.localeCompare(b.number, 'nl', { numeric: true }));
+  const housing = () => settings.building === 'rijwoningen';
+  /** De details van het gekozen gebouw, in het gekozen systeem. */
+  const shown = () => all.filter((item) => (housing() ? drawnFor(item, settings.system) : !item.systems)).sort((a, b) => (housing() ? 0 : order.indexOf(a.subject) - order.indexOf(b.subject)));
+  const linkOf = (item) => (housing() ? linkTo(item, settings.system) : `#/${item.id}`);
+  const tiles = el('ul', { class: 'dt-tiles' });
+  const count = el('p', { class: 'dt-count' });
+  let round = 0;
   const picture = async () => {
+    round += 1;
+    const [mine, list] = [round, shown()];
+    const thumbs = tiles.querySelectorAll('.dt-thumb');
     const base = await shared;
-    for (const item of all) {
-      const d = await open(item);
-      if (!current()) return;
-      thumbs.get(item.id).replaceChildren(thumb(d, base.views[0], base));
+    for (const [i, item] of list.entries()) {
+      const d = chosen(await open(item), housing() ? fixedBy(item, settings.system) : {});
+      if (!current() || mine !== round) return;
+      thumbs[i].replaceChildren(thumb(d, base.views[0], base));
     }
   };
+  const fill = () => {
+    const list = shown();
+    tiles.replaceChildren(...list.map((item) => el('li', {}, el('a', { class: 'dt-tile', href: linkOf(item) },
+      el('span', { class: 'dt-thumb' }),
+      el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`),
+      el('strong', {}, item.names[lang]),
+      el('span', {}, item.descriptions[lang])))));
+    const where = housing() ? t(` in ${SYSTEM_NAMES.nl[settings.system]}`, ` in ${SYSTEM_NAMES.en[settings.system]}`) : '';
+    count.replaceChildren(t(`${list.length} details${where}. Elk detail is opgebouwd uit onderdelen van de `, `${list.length} details${where}. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.');
+    // Een tekening die niet laadt laat alleen haar eigen vak leeg.
+    picture().catch((error) => console.error(error));
+  };
   const stage = el('div', { class: 'dt-stage' });
-  const known = new Map(all.map((item) => [item.id, { number: item.number, name: item.names[lang] }]));
-  const KINDS = [['rijwoningen', t('Rijwoningen in kalkzandsteen', 'Terraced houses in sand-lime brick')], ['appartementen', t('Appartementen in CLT en HSB', 'Apartments in CLT and timber frame')]];
+  /** Het detail op een plek in het gebouw: de plek zelf bij de woningen, anders het nummer van het detail. */
+  const find = (key) => { const item = shown().find((d) => (d.place ?? d.id) === key); return item ? { number: item.number, name: item.names[lang], href: linkOf(item) } : null; };
+  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['appartementen', t('Appartementen in CLT en HSB', 'Apartments in CLT and timber frame')]];
   let made = null;
   const todo = el('details', { class: 'dt-todo' });
   const choose = () => {
     for (const b of kinds.children) b.setAttribute('aria-pressed', String(b.dataset.kind === settings.building));
     const name = KINDS.find(([id]) => id === settings.building)[1];
-    made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), (id) => known.get(id));
+    made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), find, settings.system);
+    systems.hidden = !housing();
+    fill();
     const { drawn = 0, planned = [] } = made ?? {};
     todo.replaceChildren(...(planned.length ? [el('summary', {}, t(`${drawn} van de ${drawn + planned.length} details zijn getekend; de lichte nummers volgen nog.`, `${drawn} of ${drawn + planned.length} details have been drawn; the light numbers are still to come.`)), el('ul', {}, planned.map((p) => el('li', {}, el('b', {}, p.number), ` ${p.name}`)))] : []));
     todo.hidden = !planned.length;
@@ -467,18 +501,24 @@ async function overview(current) {
   };
   const marked = tick('pins', t('Nummers', 'Numbers'), () => stage.classList.toggle('dt-bare', !settings.pins));
   stage.classList.toggle('dt-bare', !settings.pins);
+  /** Een ander systeem: het gebouw, de nummers en alle details gaan mee; de kijkhoek blijft. */
+  const systems = systemPicker((system) => {
+    settings.system = system;
+    for (const b of systems.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.system === system));
+    made?.change(system);
+    fill();
+  });
   const kinds = el('div', { class: 'dt-modes', role: 'group', 'aria-label': t('Gebouw', 'Building') }, KINDS.map(([id, name]) => el('button', { type: 'button', 'data-kind': id, onclick: () => { settings.building = id; choose(); } }, name)));
   app.replaceChildren(
     el('section', { class: 'dt-building' }, el('h2', {}, t('Waar zit welk detail?', 'Where does each detail belong?')),
-      el('div', { class: 'dt-bar' }, kinds, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view')), marked),
+      el('div', { class: 'dt-bar' }, kinds), systems,
+      el('div', { class: 'dt-bar' }, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view')), marked),
       stage, todo, el('p', { class: 'dt-small' }, t('Sleep om te draaien, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The building is a diagram; its sizes are not real.'))),
     el('div', { class: 'dt-bar' }, tick('colour', t('Kleur', 'Colour'), picture)),
-    el('p', { class: 'dt-count' }, t(`${all.length} details. Elk detail is opgebouwd uit onderdelen van de `, `${all.length} details. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.'),
+    count,
     tiles,
   );
   choose();
-  // Een tekening die niet laadt laat alleen haar eigen vak leeg.
-  picture().catch((error) => console.error(error));
   document.title = t('Bouwkundige details | OpenAEC Academy', 'Building details | OpenAEC Academy');
 }
 
@@ -591,14 +631,17 @@ function airCard(d, view, materials, pick) {
 }
 
 /** De keuzes van dit detail: onderdelen aan of uit, en maten. */
-function optionsCard(d, values, change) {
-  const { parameters = [] } = d.detail;
+function optionsCard(d, item, system, values, change) {
+  // Wat het systeem vastlegt is geen optie meer, en wat bij een ander systeem hoort ook niet.
+  const [fixed, others] = [fixedBy(item, system), (item.systems ?? []).filter((s) => s.system !== system).map((s) => fixedBy(item, s.system))];
+  const free = (p, now) => offered(p, now).filter((c) => !others.some((o) => o[p.name] === c.value));
+  const parameters = (d.detail.parameters ?? []).filter((p) => !(p.name in fixed));
   if (!parameters.length) return null;
-  const now = settled(d.detail, values);
+  const now = settled(d.detail, { ...fixed, ...values });
   const flag = (p) => p.choices.length === 2 && p.choices.every((c) => c.value === 0 || c.value === 1) && p.choices.some((c) => c.names[0].text === 'aan');
-  const sizes = parameters.filter((p) => !flag(p) && (!['paaltype', 'paalmaat'].includes(p.name) || now.fundering === 1));
+  const sizes = parameters.filter((p) => !flag(p) && (!['paaltype', 'paalmaat'].includes(p.name) || now.fundering === 1) && free(p, now).length > 1);
   return el('section', { class: 'dt-card dt-options' }, el('h3', {}, t('Opties', 'Options')),
-    sizes.map((p) => { const id = `dt-optie-${p.name}`; const select = el('select', { id, onchange: () => change(p.name, Number(select.value)) }, offered(p, now).map((c) => el('option', { value: c.value, selected: c.value === now[p.name] ? '' : null }, named(c.names)))); return el('div', { class: 'dt-size' }, el('label', { for: id }, named(p.names)), select); }),
+    sizes.map((p) => { const id = `dt-optie-${p.name}`; const select = el('select', { id, onchange: () => change(p.name, Number(select.value)) }, free(p, now).map((c) => el('option', { value: c.value, selected: c.value === now[p.name] ? '' : null }, named(c.names)))); return el('div', { class: 'dt-size' }, el('label', { for: id }, named(p.names)), select); }),
     el('div', { class: 'dt-ticks' }, parameters.filter(flag).map((p) => { const box = el('input', { type: 'checkbox', id: `dt-optie-${p.name}`, onchange: () => change(p.name, box.checked ? 1 : 0) }); box.checked = now[p.name] === 1; return el('label', { class: 'dt-tick' }, box, named(p.names)); })),
     Object.keys(values).length ? el('button', { type: 'button', class: 'dt-reset', onclick: () => change(null) }, t('Terug naar het detail uit de bibliotheek', 'Back to the detail in the library')) : null);
 }
@@ -694,24 +737,33 @@ function drag(paper) {
 }
 
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, values: {}, datum: {}, building: 'rijwoningen' };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, values: {}, datum: {}, building: 'rijwoningen', system: 'kalkzandsteen' };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
 
-async function page(item, viewId, current) {
+async function page(item, viewId, wanted, current) {
   const base = await shared;
   const library = await open(item);
   if (!current()) return;
-  settings.values[item.id] ??= {};
+  const housing = Boolean(item.systems);
+  if (housing) {
+    settings.building = 'rijwoningen';
+    // Een detail dat bij het gekozen systeem niet bestaat, bepaalt zelf het systeem.
+    if (wanted && drawnFor(item, wanted)) settings.system = wanted; else if (!drawnFor(item, settings.system)) settings.system = item.systems[0].system;
+  } else settings.building = 'appartementen';
+  const system = housing ? settings.system : null;
+  const fixed = fixedBy(item, system);
+  const own = housing ? `${item.id}/${system}` : item.id;
+  settings.values[own] ??= {};
   const { materials, properties } = base;
   // Het HSB-aanzicht hoort alleen bij details met hout in de constructie.
   const wooden = library.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
   const views = base.views.filter((v) => v.id !== 'hsb' || wooden);
   const view = views.find((v) => v.id === viewId) ?? views[0];
   // Het constructieve aanzicht heeft een eigen schaal en laat alleen zien wat draagt of belast.
-  const scaled = (now) => { const drawn = forView(now.detail, now.parts, view); return { ...now, drawn, detail: { ...now.detail, scale: drawn.detail.scale } }; };
-  let d = scaled(chosen(library, settings.values[item.id]));
+  const scaled = (now) => { const drawn = forView(now.detail, now.parts, view); return { ...now, drawn, ...(view.style === 'structural' ? { behind: behindOf(drawn.detail, library.families, drawn.parts) } : {}), detail: { ...now.detail, scale: drawn.detail.scale } }; };
+  let d = scaled(chosen(library, { ...fixed, ...settings.values[own] }));
   const state = { chosen: null };
   const choices = settings;
   const sheet = el('div', { class: 'dt-sheet' });
@@ -743,10 +795,10 @@ async function page(item, viewId, current) {
 
   /** Een andere keuze: het detail opnieuw opbouwen, en de warmte opnieuw rekenen. */
   const change = (name, value) => {
-    const values = settings.values[item.id];
-    const standard = defaultsOf(library.detail);
-    if (name === null) settings.values[item.id] = {}; else if (value === standard[name]) delete values[name]; else values[name] = value;
-    d = scaled(chosen(library, settings.values[item.id]));
+    const values = settings.values[own];
+    const standard = { ...defaultsOf(library.detail), ...fixed };
+    if (name === null) settings.values[own] = {}; else if (value === standard[name]) delete values[name]; else values[name] = value;
+    d = scaled(chosen(library, { ...fixed, ...settings.values[own] }));
     if (!d.parts.some((p) => p.component.id === state.chosen)) state.chosen = null;
     state.result = null;
     state.error = null;
@@ -794,9 +846,9 @@ async function page(item, viewId, current) {
   };
 
   const draw = () => {
-    const label = `${item.names[lang]}, ${named(view.names)}`;
+    const label = `${item.names[lang]}${housing ? `, ${SYSTEM_NAMES[lang][system]}` : ''}, ${named(view.names)}`;
     state.space = null;
-    const flat = sheetOf(d, view, base, { label, warm: view.paint === 'temperature' ? state.result : null, pick, over, datum: settings.datum[item.id] ?? 0, level });
+    const flat = sheetOf(d, view, base, { system, label, warm: view.paint === 'temperature' ? state.result : null, pick, over, datum: settings.datum[item.id] ?? 0, level });
     flat.classList.toggle('dt-bare', !choices.notes);
     flat.classList.toggle('dt-unmeasured', !choices.measures);
     const paper = el('div', { class: 'dt-paper', hidden: choices.space ? '' : null }, flat);
@@ -833,7 +885,7 @@ async function page(item, viewId, current) {
           return el('li', {}, el('button', { type: 'button', 'data-part': p.component.id, 'data-type': p.component.type, 'aria-pressed': 'false', onclick: () => pick(p.component.id) }, d.nameOf(p.component.type)), count > 1 ? el('span', {}, ` ${count}×`) : null);
         })))));
     const cards = { hatch: view.id === 'bouwkundig' ? [...buildUpCards(d, base), weightCard(d, base), ...windowCards(d, base)] : [weightCard(d, base)], air: [airCard(d, view, materials, pick), ...windowCards(d, base).slice(-1)], plain: [], temperature: [heatCard(d, state), junctionCard(d, base), ...buildUpCards(d, base), ...windowCards(d, base)], fire: fireCards(d, base) }[view.paint];
-    side.replaceChildren(...[el('p', { class: 'dt-about' }, named(view.text)), optionsCard(library, settings.values[item.id], change), card].filter(Boolean), ...cards.filter(Boolean), ...(['temperature', 'air'].includes(view.paint) ? [] : [list]));
+    side.replaceChildren(...[el('p', { class: 'dt-about' }, named(view.text)), optionsCard(library, item, system, settings.values[own], change), card].filter(Boolean), ...cards.filter(Boolean), ...(['temperature', 'air'].includes(view.paint) ? [] : [list]));
     mark();
   };
 
@@ -865,8 +917,9 @@ async function page(item, viewId, current) {
 
   app.replaceChildren(
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
-    el('h2', { class: 'dt-title', tabindex: '-1' }, item.names[lang]), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
-    el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
+    housing ? systemPicker((next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }) : null,
+    el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
+    el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: housing ? linkTo(item, system, v.id) : `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
     bar, bench, applyBox(item, () => d),
     el('section', { class: 'dt-foot' }, el('h3', {}, t('Bestanden en herkomst', 'Files and origin')),
       el('ul', {},
@@ -874,7 +927,7 @@ async function page(item, viewId, current) {
         el('li', {}, el('a', { href: `${API}${item.files.detail.url}`, download: `${item.id}.ifcx` }, t('Detail met verwijzingen naar de bibliotheek (IFCX)', 'Detail with its references to the library (IFCX)')))),
       el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, proef: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? 'own principle details for serial housing' : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, trial: always check a detail for your own project.`))),
   );
-  document.title = `${item.names[lang]} | OpenAEC Academy`;
+  document.title = `${housing ? `${item.number} ` : ''}${item.names[lang]}${housing ? `, ${SYSTEM_NAMES[lang][system]}` : ''} | OpenAEC Academy`;
   draw();
   warm();
 }
@@ -884,12 +937,16 @@ async function route() {
   turn += 1;
   const mine = turn;
   const current = () => mine === turn;
-  const [, id, view] = window.location.hash.split('/');
+  const [, id, view, system] = window.location.hash.split('/');
   try {
     const { list } = await shared;
     const item = (list.details ?? []).find((d) => d.id === id);
-    if (item) await page(item, view, current); else await overview(current);
-    if (current() && before !== null && before !== (id ?? '')) (app.querySelector('.dt-title') ?? app).scrollIntoView({ block: 'center' });
+    if (item) await page(item, view, system, current); else await overview(current);
+    // Wie van systeem wisselt blijft op dezelfde plek op de pagina.
+    const swapped = settings.focus;
+    delete settings.focus;
+    if (current() && swapped) app.querySelector(`[data-system="${swapped}"]`)?.focus({ preventScroll: true });
+    else if (current() && before !== null && before !== (id ?? '')) (app.querySelector('.dt-title') ?? app).scrollIntoView({ block: 'center' });
     before = id ?? '';
   } catch (error) {
     console.error(error);

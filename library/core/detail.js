@@ -209,7 +209,8 @@ const SEEN = { left: { across: 1, eye: -1 }, right: { across: 1, eye: 1 }, botto
 /**
  * What shows behind the section: a type of the library seen from one side. Every
  * corner that faces the eye gives a line, less the stretches behind the parts
- * that are cut. Each item has a `box`, `lines` and a loop for the notes.
+ * that are cut; what they hide altogether is left out. A view that leaves out parts
+ * asks again with the parts it keeps: a stud then shows where its insulation is gone.
  */
 export function behindOf(detail, families, parts) {
   const cut = parts.flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => q.loops.map((l) => flatten(l, 12))));
@@ -261,7 +262,7 @@ export function behindOf(detail, families, parts) {
     });
     const loop = [[0, depths[0]], [item.length, depths[0]], [item.length, depths.at(-1)], [0, depths.at(-1)]].map(([u, depth]) => place(u, depth));
     return { behind: true, component: { ...item, id: item.id }, family, type: result.type, values: result.values, material: result.profiles[0].material ?? result.values.material, loop, lines };
-  });
+  }).filter((b) => b.lines.length);
 }
 
 const EDGES = { left: [0, -1], right: [0, 1], bottom: [1, -1], top: [1, 1] };
@@ -283,6 +284,8 @@ function heatModel(detail, parts, properties) {
     if (!conductivity) throw new Error(`No conductivity for ${q.material}`);
     return { component: p.component.id, name: p.type.name, material: q.material, conductivity, loops: q.loops.map((loop) => flatten(loop, 24).map(run)) };
   }));
+  // An enclosed air layer conducts like the resistance ISO 6946 gives it; joists drawn in it come on top.
+  regions.unshift(...(heat.voids ?? []).map(({ x0, y0, x1, y1, resistance }, i) => ({ component: `lucht-${i + 1}`, name: 'lucht', material: null, conductivity: (y1 - y0) / 1000 / resistance, loops: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(run)] })));
   // Nibs at a distance along the wall: where one lies, each layer conducts as the mean of nib and layer along the length.
   if (heat.nibs) {
     const share = heat.nibs.length / heat.nibs.spacing;
@@ -416,6 +419,7 @@ export function heatOf(detail, parts, properties, { fine = 2, coarse = 40 } = {}
   const edgeAt = (edge) => { const c = heat.cuts.find((x) => x.edge === edge); return c.at + EDGES[edge][1] * c.extend; };
   const counted = parts.filter((p) => !(heat.leaveOut ?? []).includes(p.component.group));
   const resistanceOf = (id) => buildUp(detail, counted, id).reduce((sum, l) => {
+    if (!l.material && heat.voids) return sum + heat.voids[0].resistance;
     if (!l.material) throw new Error(`${detail.path}: an open layer in ${id}`);
     return sum + l.thickness / 1000 / properties.get(l.material).conductivity;
   }, 0);

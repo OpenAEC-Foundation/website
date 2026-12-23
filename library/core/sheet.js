@@ -841,11 +841,18 @@ const WORDS = {
 const say = (list, language) => list.find((n) => n.language === language)?.text ?? list[0].text;
 
 /** What the title block of a detail says; `view` is the name of what is shown. */
-export function wordsOf(detail, view, language = 'nl') {
+/** The building systems a housing detail can be drawn for. */
+export const SYSTEM_NAMES = {
+  nl: { kalkzandsteen: 'kalkzandsteen', gietbouw: 'gietbouw', hsb: 'HSB', clt: 'CLT' },
+  en: { kalkzandsteen: 'sand-lime brick', gietbouw: 'cast concrete', hsb: 'timber frame', clt: 'CLT' },
+};
+
+/** The words of the title block. `system` is the system drawn; without it a detail made for one system names that one. */
+export function wordsOf(detail, view, language = 'nl', system = detail.systems?.length === 1 ? detail.systems[0].system : null) {
   const w = WORDS[language];
   return {
     office: 'OpenAEC Foundation', site: 'open-aec.com',
-    title: [w.title, say(detail.names, language)], number: [w.number, detail.number], view: [w.view, view],
+    title: [w.title, say(detail.names, language)], number: [w.number, detail.number], view: [w.view, system ? `${view}, ${SYSTEM_NAMES[language][system]}` : view],
     licence: [w.licence, detail.license.replace(/^CC-BY-(.*)$/, 'CC BY $1')], scale: [w.scale, `1:${detail.scale}`], format: w.format, discipline: w.discipline, phase: w.phase,
     date: [w.date, detail.date.split('-').reverse().join('-')], version: [w.version, detail.version], status: [w.status, w[detail.status] ?? detail.status],
   };
