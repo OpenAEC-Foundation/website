@@ -2,7 +2,8 @@
 // enters the page as text, never as HTML.
 import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
-import { photographer, viewer } from './viewer.js';
+import { cover, hasCover, inTurn, studio } from './covers.js';
+import { viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
 import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
 import { composerOf } from './composer.js';
@@ -117,15 +118,17 @@ async function home(list) {
   const sizes = list.families.reduce((n, f) => n + f.types.length, 0);
   const hatches = await loadHatches(list);
   const materials = await loadMaterials(list);
-  const tile = ({ href, title, text, facts = [], soon = false, mark = 'all' }) => el('li', {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
-    el('div', { class: 'way-icon' }, icon(mark)),
-    el('div', { class: 'tile-text' }, el('h3', {}, title), el('p', {}, text)),
+  const tile = ({ href, title, text, facts = [], soon = false, mark = 'all', picture = mark }) => el('li', {}, el(soon ? 'div' : 'a', { class: `tile way${soon ? ' soon' : ''}`, ...(soon ? {} : { href }) },
+    hasCover(picture) ? el('div', { class: 'thumb', 'data-cover': picture }, icon(mark)) : null,
+    el('div', { class: 'tile-text' }, el('h3', { class: 'with-icon' }, icon(mark), el('span', {}, title)), el('p', {}, text)),
     el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
   const group = (title, tiles) => el('section', { class: 'group' }, el('h2', {}, title), el('ul', { class: 'tiles ways' }, ...tiles.map(tile)));
   const kind = (category, title, text) => ({ href: `#/onderdelen/${category}`, title, text, mark: category, facts: [`${count(category)} ${count(category) === 1 ? 'familie' : 'families'}`] });
+  const front = el('div', { class: 'hero-picture' });
   app.replaceChildren(
     el('h1', {}, 'Bibliotheek voor de bouw'),
     el('p', { class: 'intro' }, 'Kies waar je heen wilt. Alles is open en te downloaden als IFCX.'),
+    front,
     group('Bouwonderdelen', [
       { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', facts: [`${list.families.length} families`, `${number(sizes, 0)} maten`] },
       kind('profiles', 'Profielen', 'Staalprofielen, hoedliggers, kokers, buizen en doorsneden van hout en beton.'),
@@ -161,13 +164,21 @@ async function home(list) {
       { href: 'api/', mark: 'api', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
     ]),
     group('Uitvoeren, beschrijven en rekenen', [
-      { href: 'connections/', mark: 'connections', title: 'Hoeveelheden verbindingen', text: 'Aantallen en gewicht van prefab-verbindingen, per maat en leverancier.', facts: ['staat met CSV'] },
+      { href: 'connections/', mark: 'connections', picture: 'quantities', title: 'Hoeveelheden verbindingen', text: 'Aantallen en gewicht van prefab-verbindingen, per maat en leverancier.', facts: ['staat met CSV'] },
       { href: 'techniques/', mark: 'techniques', title: 'Uitvoeringstechnieken', text: 'Hoe een bouwdeel wordt gemaakt en verwerkt, stap voor stap, met bronnen.', facts: ['2 technieken'] },
       { href: 'specifications/', mark: 'specifications', title: 'Bestekparagrafen', text: 'Eigen bestekteksten per bouwdeel, met invulvelden.', facts: ['59 paragrafen', '21 bepalingen'] },
       { href: 'norms/', mark: 'norms', title: 'Normen en formules', text: 'Formules uit de Eurocodes en de mechanica, elk met het artikel van de norm.', facts: [`${(list.texts ?? []).find((t) => t.kind === 'normen')?.count ?? ''} formules`.trim()] },
     ]),
   );
   document.title = 'Library | OpenAEC';
+  // A picture is made when its tile comes into sight.
+  const solidsOf = async (id) => { const family = await loadFamily(list.families.find((f) => f.id === id)); return shortBody(family, previewOf(family)); };
+  const about = { list, materials, hatches, solidsOf };
+  const watch = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) if (isIntersecting) { watch.unobserve(target); cover(target.dataset.cover, target, about); }
+  }, { rootMargin: '300px' });
+  for (const place of app.querySelectorAll('[data-cover]')) watch.observe(place);
+  await cover('hero', front, { ...about, format: { ...(window.innerWidth < 640 ? { width: 640, height: 260 } : { width: 1180, height: 250 }), patience: 500 } });
 }
 
 async function overview(list, chosen) {
@@ -181,7 +192,7 @@ async function overview(list, chosen) {
   const found = el('p', { class: 'found', role: 'status' });
   const items = el('div', { class: 'items' });
 
-  const photo = photographer();
+  const photo = studio();
   let flat = !photo || recall('openaec-library-view') === '2d';
   const rows = await Promise.all(families.map(async (item) => {
     const family = await loadFamily(item);
@@ -203,7 +214,7 @@ async function overview(list, chosen) {
       item, words, row,
       picture: (flat) => {
         const picture = flat ? drawing(hatchParts(shown, family, materials, hatches), { dimensions: false, axes: item.category.endsWith('profiles'), style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
-        if (!flat) photo(picture, solids, materials);
+        if (!flat) inTurn(photo, () => photo(picture, solids, materials));
         thumb.classList.toggle('model', !flat);
         thumb.replaceChildren(picture);
       },

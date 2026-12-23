@@ -1,8 +1,9 @@
 // Small WebGL viewer: drag or use the arrow keys to turn the model, scroll, pinch
 // or use + and - to zoom, and drag with Shift to move it.
 import { meshOf } from './core/geometry.js';
+import { KINDS, SURFACE, grainOf, surfaceOf } from './surface.js';
 
-const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; varying vec3 facing; varying vec3 place;
+const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; varying vec3 facing; varying vec3 place; varying vec3 own;
 vec3 rotate(vec3 p) {
   float a = turn.x, b = turn.y;
   vec3 q = vec3(cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y, p.z);
@@ -12,6 +13,7 @@ void main() {
   vec3 p = rotate(position);
   place = position;
   facing = rotate(normal);
+  own = normal;
   gl_Position = vec4(p.x * view.x + shift.x, p.y * view.y + shift.y, -p.z * view.z - lift, 1.0);
 }`;
 // Light per pixel: a main light, a softer one from the other side, light from above and a small shine.
@@ -20,16 +22,23 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec4 colour; uniform float flat_; uniform vec3 low; uniform vec3 high; varying vec3 facing; varying vec3 place;
+uniform vec4 colour; uniform float flat_; uniform vec3 low; uniform vec3 high; varying vec3 facing; varying vec3 place; varying vec3 own;
+uniform vec4 look; uniform float pixel;
+${SURFACE}
 void main() {
   // What lies outside the section box is cut away.
   if (any(lessThan(place, low)) || any(greaterThan(place, high))) discard;
   if (flat_ > 0.5) { gl_FragColor = vec4(colour.rgb * colour.a, colour.a); return; }
   vec3 n = normalize(facing);
   vec3 key = normalize(vec3(-0.35, 0.65, 0.7));
-  float light = 0.42 + 0.46 * max(0.0, dot(n, key)) + 0.12 * max(0.0, dot(n, normalize(vec3(0.8, -0.1, 0.5)))) + 0.1 * n.y;
+  float light = 0.56 + 0.5 * max(0.0, dot(n, key)) + 0.12 * max(0.0, dot(n, normalize(vec3(0.8, -0.1, 0.5)))) + 0.1 * n.y;
   float shine = 0.16 * pow(max(0.0, dot(n, normalize(key + vec3(0.0, 0.0, 1.0)))), 32.0);
-  gl_FragColor = vec4(min(vec3(1.0), colour.rgb * light + shine) * colour.a, colour.a);
+  vec3 base = surface(look.x, colour.rgb, place, normalize(own), look.z, pixel, look.w);
+  // Metal mirrors the room a little; the reflection is worked out in the view, where y is up.
+  vec3 mirror = reflect(vec3(0.0, 0.0, -1.0), n);
+  float metal = look.x > 0.5 && look.x < 1.5 ? 1.0 : 0.0;
+  vec3 result = base * light * (1.0 - 0.3 * metal * look.y) + base * room(vec3(mirror.x, -mirror.z, mirror.y)) * 0.32 * metal * look.y + shine * (0.5 + look.y);
+  gl_FragColor = vec4(min(vec3(1.0), result) * colour.a, colour.a);
 }`;
 // Round parts are divided this much finer on screen than in the files.
 const FINE = 3;
@@ -37,7 +46,7 @@ const FINE = 3;
 const CREASE = Math.cos((32 * Math.PI) / 180);
 
 /** Triangles with smooth normals over round surfaces, and the sharp edges between surfaces. */
-function shaded({ points, faces }, middle) {
+export function shaded({ points, faces }, middle) {
   const at = points.map((p) => p.map((v, k) => v - middle[k]));
   // Points in the same place are one corner, also where a part is built from several rings.
   const keys = new Map();
@@ -76,9 +85,6 @@ function shaded({ points, faces }, middle) {
 
 const start = { turn: [-0.65, -0.38] };
 
-// Black is how a drawing shows steel and unnamed material in section; it is not what they look like.
-const looks = (id, { colour }) => (Math.max(...colour) > 0 ? colour : /staal/.test(id) ? [0.55, 0.57, 0.62] : [0.78, 0.77, 0.75]);
-
 /** `size` is for a canvas that is not on the page, such as the one that makes the pictures. */
 export function viewer(canvas, size = [0, 0], from = start.turn) {
   const gl = canvas.getContext('webgl', { antialias: true, stencil: true });
@@ -109,6 +115,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
   attach(whole);
   const uniform = (name) => gl.getUniformLocation(program, name);
   const [turnAt, viewAt, colourAt, shiftAt, flatAt, liftAt, lowAt, highAt] = ['turn', 'view', 'colour', 'shift', 'flat_', 'lift', 'low', 'high'].map(uniform);
+  const [lookAt, pixelAt] = ['look', 'pixel'].map(uniform);
 
   const FAR = 1e9;
   const open = () => [[-FAR, -FAR, -FAR], [FAR, FAR, FAR]];
@@ -179,7 +186,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       const others = limits.map((side) => [...side]);
       others[end][axis] = end ? FAR : -FAR;
       for (const list of parts.values()) {
-        const { colour } = list[0];
+        const { colour, look } = list[0];
         attach(whole);
         clip(alone);
         gl.clear(gl.STENCIL_BUFFER_BIT);
@@ -197,6 +204,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
         gl.enable(gl.DEPTH_TEST);
         gl.depthMask(colour[3] >= 1);
         gl.uniform4fv(colourAt, colour);
+        gl.uniform4fv(lookAt, look);
         gl.uniform1f(flatAt, 0);
         gl.uniform1f(liftAt, 0);
         gl.drawArrays(gl.TRIANGLES, face, 6);
@@ -235,11 +243,13 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     gl.uniform2fv(shiftAt, shift);
     gl.uniform4f(viewAt, (scale * short) / width, (scale * short) / height, 0.9 / radius, 1);
     clip(limits);
-    for (const { colour, first, count, lines } of groups) {
+    gl.uniform1f(pixelAt, 2 / (scale * short));
+    for (const { colour, look, first, count, lines } of groups) {
       const clear = colour[3] < 1;
       (clear ? gl.enable : gl.disable).call(gl, gl.BLEND);
       gl.depthMask(!clear);
       gl.uniform4fv(colourAt, colour);
+      gl.uniform4fv(lookAt, look);
       gl.uniform1f(flatAt, 0);
       gl.uniform1f(liftAt, 0);
       gl.drawArrays(gl.TRIANGLES, first, count);
@@ -276,16 +286,17 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     if (!meshes.length) { groups = []; cut(); draw(); return; }
     const data = [];
     groups = [];
-    const opaqueFirst = (a, b) => materials.get(b.solid.material).opacity - materials.get(a.solid.material).opacity;
-    for (const { solid, mesh } of meshes.sort(opaqueFirst)) {
-      const material = materials.get(solid.material);
+    const clear = ({ solid }) => surfaceOf(solid.material, materials.get(solid.material)).opacity;
+    const opaqueFirst = (a, b) => clear(b) - clear(a);
+    for (const [i, { solid, mesh }] of meshes.sort(opaqueFirst).entries()) {
+      const { kind, colour: plain, shine, opacity } = surfaceOf(solid.material, materials.get(solid.material));
       // Every other board is a little darker, so that boards side by side show.
-      const [colour, { opacity }] = [looks(solid.material, material).map((v) => (solid.shade ? v * 0.9 : v)), material];
+      const colour = plain.map((v) => (solid.shade ? v * 0.93 : v));
       const { triangles, edges } = shaded(mesh, middle);
       const first = data.length / 6;
       for (const value of triangles) data.push(value);
       for (const value of edges) data.push(value);
-      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0}`, colour: [...colour, opacity], first, count: triangles.length / 6, lines: edges.length / 6 });
+      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0}`, colour: [...colour, opacity], look: [KINDS[kind], shine, grainOf(solid, mesh.points), (i * 0.618) % 1], first, count: triangles.length / 6, lines: edges.length / 6 });
     }
     model = new Float32Array(data);
     gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);
