@@ -422,6 +422,41 @@ export function solidVolume(solid) {
  * which the sizes in the files leave out.
  */
 export function meshOf(solid, fine = 1, close = fine > 1) {
+  const mesh = shapeOf(solid, fine, close);
+  if (!solid.quarter && !solid.move) return mesh;
+  const [dx, dy, dz] = solid.move ?? [0, 0, 0];
+  return { ...mesh, points: mesh.points.map(([x, y, z]) => (solid.quarter ? [dx - y, x + dy, z + dz] : [x + dx, y + dy, z + dz])) };
+}
+
+/** A body through rings, each a height at the back and front, a back and front, a width and middle, and two exponents. */
+function lofted({ rings, closed }, turns) {
+  const power = (v, n) => Math.sign(v) * Math.abs(v) ** (2 / n);
+  const around = ring(turns);
+  const points = rings.flatMap(([[zb, zf], [back, front], [width, middle], [nb, nf]]) => {
+    const [centre, half] = [(back + front) / 2, Math.abs(back - front) / 2];
+    // The back lies where y is highest, or lowest if the body points the other way.
+    const up = back > front;
+    return around.map(([c, s]) => {
+      const n = s > 0 === up ? nb : nf;
+      const y = power(Math.abs(s) < 1e-9 ? 0 : s, n);
+      return [middle + (width / 2) * power(Math.abs(c) < 1e-9 ? 0 : c, n), centre + half * y, (zb + zf) / 2 + ((zb - zf) / 2) * (up ? y : -y)];
+    });
+  });
+  const faces = [];
+  const bands = closed ? rings.length : rings.length - 1;
+  for (let i = 0; i < bands; i += 1) {
+    const [a, b] = [i * turns, ((i + 1) % rings.length) * turns];
+    for (let k = 0; k < turns; k += 1) { const n = (k + 1) % turns; faces.push([a + k, a + n, b + n], [a + k, b + n, b + k]); }
+  }
+  if (!closed) {
+    const last = (rings.length - 1) * turns;
+    for (let k = 1; k < turns - 1; k += 1) faces.push([0, k + 1, k], [last, last + k, last + k + 1]);
+  }
+  return { points, faces };
+}
+
+function shapeOf(solid, fine, close) {
+  if (solid.kind === 'loft') return lofted(solid, 2 * TURNS * fine);
   if (solid.kind === 'turn') {
     const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, TURNS * fine, close);
     // Standing up, its axis is the z axis.

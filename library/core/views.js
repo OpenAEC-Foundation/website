@@ -70,6 +70,8 @@ export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGT
 /** Where round parts have their centre lines, as lines in space. */
 function centreLines(solids) {
   const lines = [];
+  // A moulded thing such as a toilet has no centre lines, nor has a part that was put beside the axis.
+  if (solids.some((s) => s.kind === 'loft' || s.quarter || s.move)) return lines;
   const upright = solids.filter((s) => s.views && ['turn', 'sweep'].includes(s.kind));
   if (upright.length) {
     const zs = solids.flatMap((s) => meshOf(s).points.map((p) => p[2]));

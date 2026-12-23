@@ -36,7 +36,10 @@ const LOOKS = [
   [/pvc|plastic|keramiek/, 'smooth', null],
 ];
 /** Colour, structure, shine and opacity of a material in a picture. */
-export function surfaceOf(id, { colour, opacity }) {
+export function surfaceOf(id, material, finish) {
+  // A part with a colour of its own, such as a painted frame: smooth, with its own shine.
+  if (finish) return { kind: 'smooth', colour: finish.colour, shine: finish.shine ?? 0.4, opacity: 1 };
+  const { colour, opacity } = material;
   if (/^(glas|glass|isolatieglas)/.test(id)) return { kind: 'smooth', colour: [0.58, 0.79, 0.84], shine: 1, opacity: Math.min(opacity, 0.42) };
   const [, kind, own, shine] = LOOKS.find(([test]) => test.test(id)) ?? [null, 'plain', null];
   // Black and red stand for "no material chosen" in a drawing.

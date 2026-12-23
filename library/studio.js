@@ -160,7 +160,7 @@ export function photographer() {
       things.push({ x, flat, scale: sets.length > 1 ? 1 / Math.max(x[1] - x[0], 1.15 * (y[1] - y[0])) : 1, first: groups.length });
       meshes.forEach(({ solid, mesh }, i) => {
         const material = materials.get(solid.material);
-        const { kind, colour: own, shine, opacity } = surfaceOf(solid.material, material);
+        const { kind, colour: own, shine, opacity } = surfaceOf(solid.material, material, solid.finish);
         const colour = solid.phase?.demolished ? DEMOLISHED : own;
         const { triangles, edges } = shaded(mesh, middle);
         const first = data.length / 6;
