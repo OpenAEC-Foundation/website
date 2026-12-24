@@ -1,5 +1,5 @@
 // Toont een model uit een boek in 3D (vormen: kern.js en het bestand per boek): draaien, zoomen, doorsnijden,
-// uit elkaar schuiven, onderdelen kiezen en verbergen, feedback geven en downloaden als GLB. Eigen kleine WebGL2-viewer, zonder bibliotheek.
+// uit elkaar schuiven, onderdelen kiezen en verbergen, feedback geven en downloaden als IFCX. Eigen kleine WebGL2-viewer, zonder bibliotheek.
 (function () {
   'use strict';
   const { sin, cos, PI, min, max, hypot } = Math;
@@ -165,30 +165,10 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     return { st, laad, teken, nu, begin, wijs, verberg, maat, get model() { return model; } };
   }
 
-  const VERF = [[.72, .39, .27], [.86, .79, .66], [.80, .74, .64], [.70, .71, .71], [.86, .78, .60], [.70, .52, .33], [.7, .85, .9], [.74, .41, .28], [.80, .77, .70], [.42, .46, .50], [.62, .66, .69], [.78, .40, .24], [.36, .40, .46], [.62, .53, .40], [.96, .95, .91], [.76, .60, .42]];
   const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout'];
   // Profielnaam zoals in de bibliotheek, met de oude schrijfwijze van de boeken erbij: INP 120 (NP 12).
   const profiel = n => n && n.replace(/^([IU])NP (\d+)$/, (t, s, h) => t + ' (' + (s === 'U' ? 'U ' : '') + 'NP ' + h / 10 + ')');
   const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber'];
-  // GLB met elk onderdeel als los object; y omhoog, in meters.
-  function glb(m) {
-    const per = new Map(), soort = k => k === 15 ? 5 : k; for (let i = 0; i < m.mat.length; i += 3) { const k = soort(Math.round(m.mat[i])), id = m.nr[i]; if (!per.has(id)) per.set(id, new Map()); const d = per.get(id); if (!d.has(k)) d.set(k, []); d.get(k).push(i, i + 1, i + 2); }
-    const stuk = [], views = [], acc = [], mats = [], nummer = new Map(), meshes = [], nodes = [{ name: m.naam, children: [], ...(m.mm < 1000 && { scale: [m.mm / 1e3, m.mm / 1e3, m.mm / 1e3] }) }], teller = {}; let at = 0;
-    for (const [id, delen] of per) {
-      const primitives = [];
-      for (const [k, ids] of delen) {
-        if (!nummer.has(k)) { nummer.set(k, mats.length); mats.push({ name: NAMEN[k], pbrMetallicRoughness: { baseColorFactor: [...VERF[k].map(v => v ** 2.2), 1], metallicFactor: 0, roughnessFactor: .9 } }); }
-        const attr = [m.pos, m.nor].map((src, soort) => { const a = new Float32Array(ids.length * 3); ids.forEach((i, j) => { a[3 * j] = src[3 * i]; a[3 * j + 1] = src[3 * i + 2]; a[3 * j + 2] = -src[3 * i + 1]; }); views.push({ buffer: 0, byteOffset: at, byteLength: a.byteLength, target: 34962 }); at += a.byteLength; stuk.push(a); const o = { bufferView: views.length - 1, componentType: 5126, count: ids.length, type: 'VEC3' }; if (!soort) { o.min = [1e9, 1e9, 1e9]; o.max = [-1e9, -1e9, -1e9]; a.forEach((v, i) => { o.min[i % 3] = min(o.min[i % 3], v); o.max[i % 3] = max(o.max[i % 3], v); }); } acc.push(o); return acc.length - 1; });
-        primitives.push({ attributes: { POSITION: attr[0], NORMAL: attr[1] }, material: nummer.get(k) });
-      }
-      const n = profiel(m.heet?.[id]) || NAMEN[delen.keys().next().value], name = n + ' ' + (teller[n] = (teller[n] || 0) + 1); meshes.push({ name, primitives }); nodes[0].children.push(nodes.length); nodes.push({ mesh: meshes.length - 1, name });
-    }
-    const tekst = JSON.stringify({ asset: { version: '2.0', generator: 'OpenAEC Academy', extras: { status: 'Concept, eerste versie' } }, scene: 0, scenes: [{ nodes: [0] }], nodes, meshes, materials: mats, accessors: acc, bufferViews: views, buffers: [{ byteLength: at }] });
-    let j = new TextEncoder().encode(tekst); const vul = (4 - j.length % 4) % 4; if (vul) { const g = new Uint8Array(j.length + vul).fill(32); g.set(j); j = g; }
-    const uit = new Uint8Array(28 + j.length + at), d = new DataView(uit.buffer); [0x46546C67, 2, uit.length, j.length, 0x4E4F534A].forEach((v, i) => d.setUint32(i * 4, v, true)); uit.set(j, 20); d.setUint32(20 + j.length, at, true); d.setUint32(24 + j.length, 0x004E4942, true);
-    let p = 28 + j.length; for (const a of stuk) { uit.set(new Uint8Array(a.buffer), p); p += a.byteLength; } return uit;
-  }
-
   // Venster. opties: {boek, file, titel, en, scan: Promise<url>, naam, stap(d), link: [tekst, adres]}
   let doos, kijk;
   const uitleg = en => en ? 'Click a part to select it. Drag to turn, scroll to zoom, right-drag to move' : 'Klik op een onderdeel om het te kiezen. Slepen draait, scrollen zoomt, rechts slepen verschuift';
@@ -198,7 +178,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       doos = document.createElement('dialog'); doos.id = 'g3';
       doos.innerHTML = `<header><button type="button" data-a="terug" aria-label="${t('Vorig model', 'Previous model')}">‹</button><button type="button" data-a="verder" aria-label="${t('Volgend model', 'Next model')}">›</button><h2></h2><span class="g3-concept">${t('Concept, eerste versie', 'Draft, first version')}</span><a class="g3-link"></a><button type="button" class="g3-meld" data-a="meld" aria-expanded="false">Feedback</button><button type="button" data-a="dicht" aria-label="${t('Sluiten', 'Close')}">×</button></header>
 <div class="g3-werk"><section class="g3-2d" aria-label="2D"><div class="g3-kop"><button type="button" data-tab="plat">${t('2D-tekening', '2D drawing')}</button><button type="button" data-tab="boek">${t('Uit het boek', 'From the book')}</button><span class="g3-uit2" hidden><button type="button" data-a="cad">IFCCAD</button><button type="button" data-a="svg">SVG</button></span></div><div class="g3-blad"></div><p class="g3-uitleg">${t('Slepen verschuift, scrollen zoomt, dubbelklikken past de tekening weer', 'Drag to move, scroll to zoom, double-click to fit')}</p></section><div class="g3-beeld"><canvas tabindex="0"></canvas><div class="g3-deel" role="status" hidden><span></span><small></small><div><button type="button" data-a="weg">${t('Verberg', 'Hide')}</button><button type="button" data-a="alleen">${t('Alleen dit', 'Only this')}</button><button type="button" data-a="meld">Feedback</button></div></div><button type="button" class="g3-alles" data-a="alles" hidden>${t('Alles tonen', 'Show all')}</button><p class="g3-uitleg">${uitleg(o.en)}</p></div>${formulier(o.en)}</div>
-<div class="g3-balk"><span class="g3-zicht" role="group" aria-label="${t('Weergave', 'View')}"><button type="button" data-z="2d">2D</button><button type="button" data-z="beide">${t('Naast elkaar', 'Side by side')}</button><button type="button" data-z="3d">3D</button></span><span class="g3-uit3"><label>${t('Doorsnede', 'Section')} <input type="range" data-s="snede" min="0" max="1" step=".005"></label><label class="g3-los">${t('Uit elkaar', 'Pull apart')} <input type="range" data-s="los" min="0" max="1" step=".01" value="0"></label><button type="button" data-a="as">${t('Andere richting', 'Other direction')}</button><button type="button" data-a="onder">${t('Van onderen', 'From below')}</button><button type="button" data-a="gravure" aria-pressed="false">${t('Gravure', 'Engraving')}</button><button type="button" data-a="begin">${t('Beginstand', 'Reset view')}</button><button type="button" data-a="glb">${t('Download 3D (GLB)', 'Download 3D (GLB)')}</button></span></div>`;
+<div class="g3-balk"><span class="g3-zicht" role="group" aria-label="${t('Weergave', 'View')}"><button type="button" data-z="2d">2D</button><button type="button" data-z="beide">${t('Naast elkaar', 'Side by side')}</button><button type="button" data-z="3d">3D</button></span><span class="g3-uit3"><label>${t('Doorsnede', 'Section')} <input type="range" data-s="snede" min="0" max="1" step=".005"></label><label class="g3-los">${t('Uit elkaar', 'Pull apart')} <input type="range" data-s="los" min="0" max="1" step=".01" value="0"></label><button type="button" data-a="as">${t('Andere richting', 'Other direction')}</button><button type="button" data-a="onder">${t('Van onderen', 'From below')}</button><button type="button" data-a="gravure" aria-pressed="false">${t('Gravure', 'Engraving')}</button><button type="button" data-a="begin">${t('Beginstand', 'Reset view')}</button><button type="button" data-a="ifcx">Download 3D (IFCX)</button></span></div>`;
       document.body.append(doos);
       const c = doos.querySelector('canvas'); kijk = kijker(c);
       doos.addEventListener('keydown', e => e.stopPropagation());
@@ -218,7 +198,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
         if (a === 'alleen' && s.kies) { s.weg.clear(); kijk.model.midden.forEach((m, i) => { if (i !== s.kies) s.weg.add(i); }); kijk.verberg(); }
         if (a === 'alles') { s.weg.clear(); kijk.verberg(); }
         doos.querySelector('.g3-alles').hidden = !s.weg.size;
-        if (a === 'glb') bewaar(glb(kijk.model), 'model/gltf-binary', '.glb');
+        if (a === 'ifcx') return void ifcx(e.target);
         if (a === 'svg') return bewaar(boek3dAanzicht.svg(doos.plat), 'image/svg+xml', '-2d.svg');
         if (a === 'cad') return bewaar(boek3dAanzicht.ifccad(doos.plat, 'urn:openaec:boeken:' + doos.dataset.naam + ':2d'), 'application/json', '-2d.ifccad');
         kijk.teken(); if (a === 'onder') onder();
@@ -283,7 +263,14 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       stuur.disabled = false;
     };
   }
-  const bewaar = (inhoud, type, eind) => { const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([inhoud], { type })); l.download = doos.dataset.naam + eind; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5e3); };
+  const bewaar = (inhoud, type, eind, naam = doos.dataset.naam) => { const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([inhoud], { type })); l.download = naam + eind; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5e3); };
+  // De schrijver wordt pas geladen als iemand downloadt; de link in het bestand wijst terug naar het model.
+  async function ifcx(knop) {
+    const m = kijk.model, naam = doos.dataset.naam, titel = doos.querySelector('h2').textContent, bron = plek().replace(/&(deel|stand)=[^&]*/g, ''), en = !!doos.dataset.en, N = en ? NAMES : NAMEN; knop.disabled = true;
+    try { await boek3dLaden.ifcx(); await new Promise(r => setTimeout(r, 30)); bewaar(boek3dIfcx.schrijf(m, { id: 'urn:openaec:boeken:' + naam + ':3d', titel, bron, en, naam: (nr, k) => profiel(m.heet?.[nr]) || N[k], stof: k => N[k] }), 'application/json', '.ifcx', naam); knop.textContent = 'Download 3D (IFCX)'; }
+    catch { knop.textContent = zeg('Niet gelukt, probeer opnieuw', 'Failed, try again'); }
+    knop.disabled = false;
+  }
   // Links de tekening (uit het boek, of de werktekening van het model uit aanzicht.js), rechts het 3D-model.
   function zicht(z) {
     doos.dataset.zicht = z; for (const q of doos.querySelectorAll('[data-z]')) q.setAttribute('aria-pressed', q.dataset.z === z);
@@ -337,5 +324,5 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     c.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(max(-60, min(60, e.deltaY)) * .003)); }, { passive: false });
     c.onkeydown = e => { const k = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (k) { s.az += k[0]; s.el = max(-89, min(89, s.el + k[1])); } else if (e.key === '+' || e.key === '=') zoom(.88); else if (e.key === '-') zoom(1.14); else return; e.preventDefault(); kijk.teken(); };
   }
-  window.boek3dViewer = { open, kijker, glb };
+  window.boek3dViewer = { open, kijker };
 })();

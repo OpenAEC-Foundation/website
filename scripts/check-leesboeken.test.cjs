@@ -302,3 +302,19 @@ test('Elk 3D-model heeft een conceptlabel en een feedbackpaneel met een link ter
   assert.doesNotMatch(viewer,/querySelectorAll\('input'\)/);
   for(const p of ['','en/'])assert.ok(lees(p+'academy/bibliotheek/modellen/index.html').includes('m3-nota'),p+'modellen: conceptmelding ontbreekt');
 });
+
+test('Een 3D-model wordt geldige IFCX met elk onderdeel als eigen object',()=>{
+  const boek3d=require('../shared/boek3d/kern.js');for(const d of ['klassiek','timmer','profielen','staal','wattjes-6'])require(`../shared/boek3d/${d}.js`);
+  const X=require('../shared/boek3d/ifcx.js'), mag=new Set(['bsi::ifc::class','bsi::ifc::prop::Name','bsi::ifc::prop::Description','bsi::ifc::material','bsi::ifc::presentation::diffuseColor','bsi::ifc::presentation::opacity','usd::usdgeom::mesh']);
+  for(const id of boek3d.lijst('wattjes-6')){
+    const m=boek3d.bouw('wattjes-6',id),d=JSON.parse(X.schrijf(m,{id:'urn:test',titel:id,bron:'x',en:false,naam:(nr,k)=>m.heet?.[nr]||'stof '+k,stof:k=>'stof '+k}));
+    assert.equal(d.header.ifcxVersion,'ifcx_alpha');assert.deepEqual(d.imports.map(i=>i.uri),['ifc','prop','usd']);
+    const paden=new Map(d.data.map(x=>[x.path,x]));assert.equal(paden.size,d.data.length,id+': dubbel pad');
+    assert.equal(Object.keys(paden.get('/model').children).length,new Set(m.nr).size,id+': onderdeel ontbreekt');
+    for(const x of d.data){
+      for(const k of Object.values(x.children||{}))assert.ok(paden.has(k),id+' '+k);
+      for(const k of Object.keys(x.attributes))assert.ok(mag.has(k),id+': '+k);
+      const g=x.attributes['usd::usdgeom::mesh'];if(g){assert.ok(g.points.flat().every(Number.isFinite),id);assert.ok(g.faceVertexIndices.every(i=>i>=0&&i<g.points.length),id)}
+    }
+  }
+});

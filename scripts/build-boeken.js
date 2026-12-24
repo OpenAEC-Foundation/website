@@ -101,7 +101,7 @@ const DOWNLOADS = {
   'nazari': [['zip', 'nazari.zip', 7]],
 };
 const PDF_BOOK = 'Nazari Dordtse Gevel.pdf';
-const READER_VERSION = '20261224-5';
+const READER_VERSION = '20261224-6';
 
 // Taal van het boek zelf (standaard Nederlands).
 const BOOK_LANG = { entstehung: 'de' };
@@ -659,7 +659,7 @@ function modelsPage(data, lang, c) {
   <section class="section"><div class="container">
     <div class="bk-wrap m3" id="m3" data-lang="${lang}" data-version="${READER_VERSION}">
       <p class="m3-nota"><strong>${nl ? 'Concept, eerste versie.' : 'Draft, first version.'}</strong> ${nl ? 'De modellen zijn met AI uit de tekeningen gehaald en kloppen nog niet overal. Zie je een fout? Open het model, klik op het onderdeel en kies Feedback.' : 'The models were made from the drawings with AI and are not correct everywhere yet. Do you see a mistake? Open the model, click the part and choose Feedback.'}</p>
-      <p>${nl ? 'De modellen volgen de tekening in het boek. Maten die niet op de tekening staan, zijn geschat. Elk model is te downloaden als GLB.' : 'The models follow the drawing in the book. Dimensions that the drawing does not give are estimates. Every model can be downloaded as GLB. Titles are in Dutch, as in the books.'}</p>
+      <p>${nl ? 'De modellen volgen de tekening in het boek. Maten die niet op de tekening staan, zijn geschat. Elk model is te downloaden als IFCX, het open bestandsformaat voor bouwmodellen.' : 'The models follow the drawing in the book. Dimensions that the drawing does not give are estimates. Every model can be downloaded as IFCX, the open file format for building models. Titles are in Dutch, as in the books.'}</p>
       <div class="bk-filter m3-filter" role="search" hidden>
         <input type="search" id="m3-zoek" aria-label="${nl ? 'Zoek een model' : 'Search models'}" placeholder="${nl ? 'Zoek, bijvoorbeeld trap of kruisgewelf' : 'Search in Dutch, for example trap (stairs)'}">
         <select id="m3-boek" aria-label="${nl ? 'Boek' : 'Book'}"><option value="">${nl ? 'Alle boeken' : 'All books'}</option>${books.map(o => `<option value="${o.b.id}">${esc(o.b.id.startsWith('wattjes-') ? 'Wattjes ' + o.b.id.slice(8) + ': ' + o.x.desc.replace(/\.$/, '') : o.x.title)} (${o.models.length})</option>`).join('')}</select>
