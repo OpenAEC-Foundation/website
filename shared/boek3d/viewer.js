@@ -1,12 +1,12 @@
 // Toont een model uit een boek in 3D (vormen: kern.js en het bestand per boek): draaien, zoomen, doorsnijden,
-// uit elkaar schuiven, onderdelen aanwijzen en verbergen, en downloaden als GLB. Eigen kleine WebGL2-viewer, zonder bibliotheek.
+// uit elkaar schuiven, onderdelen kiezen en verbergen, feedback geven en downloaden als GLB. Eigen kleine WebGL2-viewer, zonder bibliotheek.
 (function () {
   'use strict';
   const { sin, cos, PI, min, max, hypot } = Math;
   const VLAK = `#version 300 es
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in vec2 tex; layout(location=3) in float mat; layout(location=4) in vec4 deel;
-uniform mat4 kijk, zon; uniform vec3 los; uniform float kies; out vec3 n, p; out vec4 s; out vec2 t; flat out int m; flat out float aan;
-void main(){ n=nor; p=pos+deel.xyz*los; t=tex; m=int(mat+.5); aan=kies>.5&&abs(deel.w-kies)<.5?1.:0.; s=zon*vec4(p,1.); gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):kijk*vec4(p,1.); }`;
+uniform mat4 kijk, zon; uniform vec3 los; uniform vec2 kies; out vec3 n, p; out vec4 s; out vec2 t; flat out int m; flat out float aan;
+void main(){ n=nor; p=pos+deel.xyz*los; t=tex; m=int(mat+.5); aan=kies.x>.5&&abs(deel.w-kies.x)<.5?1.:kies.y>.5&&abs(deel.w-kies.y)<.5?.4:0.; s=zon*vec4(p,1.); gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):kijk*vec4(p,1.); }`;
   // Schaduw: het model gezien vanaf de zon.
   const DIEP = `#version 300 es
 layout(location=0) in vec3 pos; layout(location=4) in vec4 deel; uniform mat4 zon; uniform vec3 los; out vec3 p; void main(){ p=pos+deel.xyz*los; gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):zon*vec4(p,1.); }`;
@@ -57,7 +57,7 @@ void main(){
   if(gravure>.5){
     // Arcering van de gravure: hoe donkerder het vlak, hoe zwaarder de lijn.
     float s=clamp(1.02-licht,0.,.6), g=m==0||m==2?lijn(t.y/.065,.05+s*.55):lijn((p.x+p.y*.6+p.z)*fijn*2.,.02+s*.4);
-    uit=vec4(mix(vec3(.975,.96,.92),vec3(.13,.12,.11),max(max(g*.9,voeg*.35),om)),1.); return;
+    uit=vec4(mix(vec3(.975,.96,.92),vec3(.13,.12,.11),max(max(g*.9,voeg*.35),om)),1.); uit.rgb=mix(uit.rgb,vec3(.15,.45,.92),aan*.5); return;
   }
   float v=m==7?t.x-.5:ruis(vec2(rij,floor(x)))-.5, ver=m==7?1.2:clamp(1.-fwidth(t.y/maat.y)*1.5,0.,1.);
   if(m==5){
@@ -69,7 +69,7 @@ void main(){
   } else if(m==3||m==4||m==13||m==8){ v=vlok(t/korrel*1.3+p.xy/korrel)*1.6+vlok((t+p.xy)/korrel*4.)*1.2; ver=1.; }
   vec3 k=basis*(1.+v*(m==0||m==7?.24:m==13?.16:.07)*ver); k=mix(k,m==0?vec3(.86,.80,.71):basis*.72,voeg*.85);
   if(m==9||m==10||m==14||m==6){ vec3 H=normalize(L+V); k+=vec3(m==9?.28:.22)*pow(max(0.,dot(N,H)),m==9?26.:40.)/max(licht,.5); }
-  k=mix(k,vec3(.95,.55,.12),aan*.55);
+  k=mix(k,vec3(.10,.42,.95),aan*.72);
   uit=vec4(min(vec3(1.),k*licht)*(1.-.6*om),1.);
 }`;
   const LIJN = `#version 300 es
@@ -85,7 +85,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     const kaart = gl.createTexture(), beeld = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, kaart); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, VAK, VAK, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, beeld); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, kaart, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    const st = { az: 0, el: 20, dist: 1, schuif: [0, 0], gravure: false, snede: 1, as: 'x', los: 0, kies: 0, weg: new Set() };
+    const st = { az: 0, el: 20, dist: 1, schuif: [0, 0], gravure: false, snede: 1, as: 'x', los: 0, kies: 0, zweef: 0, weg: new Set() };
     let model, vaoV, vaoL, bufs = [], wacht = 0;
     const buf = (loc, data, n) => { const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); return b; };
     // Uit elkaar: waar elk onderdeel heen schuift. Metselwerk gaat eerst per laag omhoog en dan steen voor steen
@@ -112,7 +112,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       bufs.forEach(b => gl.deleteBuffer(b)); bufs = []; model = m;
       const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < m.pos.length; i++) { lo[i % 3] = min(lo[i % 3], m.pos[i]); hi[i % 3] = max(hi[i % 3], m.pos[i]); }
       m.lo = lo; m.hi = hi; m.c = lo.map((v, i) => (v + hi[i]) / 2); m.r = hypot(...hi.map((v, i) => v - lo[i])) / 2; if (hi[2] - lo[2] > 1.7 * m.r) m.r *= 1.12; schuiven(m); mortelWeg = false;
-      st.weg.clear(); st.kies = 0; st.los = 0;
+      st.weg.clear(); st.kies = st.zweef = 0; st.los = 0;
       vaoV = gl.createVertexArray(); gl.bindVertexArray(vaoV); buf(0, m.pos, 3); buf(1, m.nor, 3); buf(2, m.tex, 2); buf(3, m.mat, 1); const v = buf(4, deel(m.nr), 4);
       vaoL = gl.createVertexArray(); gl.bindVertexArray(vaoL); buf(0, m.lines, 3); delen = [v, buf(4, deel(m.lnr), 4)];
       begin();
@@ -140,7 +140,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
         gl.useProgram(diep.p); gl.uniformMatrix4fv(diep.u.zon, false, zon); gl.uniform4fv(diep.u.snij, s); gl.uniform3fv(diep.u.los, uiteen()); gl.bindVertexArray(vaoV); gl.drawArrays(gl.TRIANGLES, 0, N); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
       gl.viewport(0, 0, b, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(vlak.p); gl.uniformMatrix4fv(vlak.u.kijk, false, m); gl.uniform4fv(vlak.u.snij, s); gl.uniform3fv(vlak.u.oog, oog); gl.uniform1f(vlak.u.gravure, st.gravure ? 1 : 0); gl.uniform1f(vlak.u.fijn, 28 / model.r); gl.uniform1f(vlak.u.korrel, max(.0008, min(.022, model.r * .011))); gl.uniform3fv(vlak.u.los, uiteen()); gl.uniform1f(vlak.u.kies, st.kies); gl.uniformMatrix4fv(vlak.u.zon, false, zon); gl.bindTexture(gl.TEXTURE_2D, kaart); gl.bindVertexArray(vaoV);
+      gl.useProgram(vlak.p); gl.uniformMatrix4fv(vlak.u.kijk, false, m); gl.uniform4fv(vlak.u.snij, s); gl.uniform3fv(vlak.u.oog, oog); gl.uniform1f(vlak.u.gravure, st.gravure ? 1 : 0); gl.uniform1f(vlak.u.fijn, 28 / model.r); gl.uniform1f(vlak.u.korrel, max(.0008, min(.022, model.r * .011))); gl.uniform3fv(vlak.u.los, uiteen()); gl.uniform2f(vlak.u.kies, st.kies, st.zweef); gl.uniformMatrix4fv(vlak.u.zon, false, zon); gl.bindTexture(gl.TEXTURE_2D, kaart); gl.bindVertexArray(vaoV);
       // Waar twee lichamen elkaar raken wint het snijvlak van het lichaam ervoor.
       gl.enable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 4); gl.cullFace(gl.BACK); gl.drawArrays(gl.TRIANGLES, 0, N);
       gl.disable(gl.POLYGON_OFFSET_FILL); if (s[3] < 1e5) { gl.cullFace(gl.FRONT); gl.drawArrays(gl.TRIANGLES, 0, N); } gl.disable(gl.CULL_FACE);
@@ -160,7 +160,9 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       }
       return uit;
     }
-    return { st, laad, teken, nu, begin, wijs, verberg, get model() { return model; } };
+    // Buitenmaat van een onderdeel in mm: breedte, diepte en hoogte.
+    function maat(nr) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; model.nr.forEach((k, i) => { if (k === nr) for (let j = 0; j < 3; j++) { const v = model.pos[3 * i + j]; lo[j] = min(lo[j], v); hi[j] = max(hi[j], v); } }); return hi.map((v, j) => Math.round((v - lo[j]) * model.mm)); }
+    return { st, laad, teken, nu, begin, wijs, verberg, maat, get model() { return model; } };
   }
 
   const VERF = [[.72, .39, .27], [.86, .79, .66], [.80, .74, .64], [.70, .71, .71], [.86, .78, .60], [.70, .52, .33], [.7, .85, .9], [.74, .41, .28], [.80, .77, .70], [.42, .46, .50], [.62, .66, .69], [.78, .40, .24], [.36, .40, .46], [.62, .53, .40], [.96, .95, .91], [.76, .60, .42]];
@@ -181,7 +183,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       }
       const n = profiel(m.heet?.[id]) || NAMEN[delen.keys().next().value], name = n + ' ' + (teller[n] = (teller[n] || 0) + 1); meshes.push({ name, primitives }); nodes[0].children.push(nodes.length); nodes.push({ mesh: meshes.length - 1, name });
     }
-    const tekst = JSON.stringify({ asset: { version: '2.0', generator: 'OpenAEC Academy' }, scene: 0, scenes: [{ nodes: [0] }], nodes, meshes, materials: mats, accessors: acc, bufferViews: views, buffers: [{ byteLength: at }] });
+    const tekst = JSON.stringify({ asset: { version: '2.0', generator: 'OpenAEC Academy', extras: { status: 'Concept, eerste versie' } }, scene: 0, scenes: [{ nodes: [0] }], nodes, meshes, materials: mats, accessors: acc, bufferViews: views, buffers: [{ byteLength: at }] });
     let j = new TextEncoder().encode(tekst); const vul = (4 - j.length % 4) % 4; if (vul) { const g = new Uint8Array(j.length + vul).fill(32); g.set(j); j = g; }
     const uit = new Uint8Array(28 + j.length + at), d = new DataView(uit.buffer); [0x46546C67, 2, uit.length, j.length, 0x4E4F534A].forEach((v, i) => d.setUint32(i * 4, v, true)); uit.set(j, 20); d.setUint32(20 + j.length, at, true); d.setUint32(24 + j.length, 0x004E4942, true);
     let p = 28 + j.length; for (const a of stuk) { uit.set(new Uint8Array(a.buffer), p); p += a.byteLength; } return uit;
@@ -189,22 +191,23 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
 
   // Venster. opties: {boek, file, titel, en, scan: Promise<url>, naam, stap(d), link: [tekst, adres]}
   let doos, kijk;
-  const uitleg = en => en ? 'Drag to turn, scroll to zoom, right-drag to move, click to point at a part' : 'Slepen draait, scrollen zoomt, rechts slepen verschuift, klikken wijst een onderdeel aan';
+  const uitleg = en => en ? 'Click a part to select it. Drag to turn, scroll to zoom, right-drag to move' : 'Klik op een onderdeel om het te kiezen. Slepen draait, scrollen zoomt, rechts slepen verschuift';
   function open(o) {
     const id = o.file.replace(/\.\w+$/, ''), t = (nl, en) => o.en ? en : nl;
     if (!doos) {
       doos = document.createElement('dialog'); doos.id = 'g3';
-      doos.innerHTML = `<header><button type="button" data-a="terug" aria-label="${t('Vorig model', 'Previous model')}">‹</button><button type="button" data-a="verder" aria-label="${t('Volgend model', 'Next model')}">›</button><h2></h2><a class="g3-link"></a><button type="button" data-a="dicht" aria-label="${t('Sluiten', 'Close')}">×</button></header>
-<div class="g3-werk"><section class="g3-2d" aria-label="2D"><div class="g3-kop"><button type="button" data-tab="plat">${t('2D-tekening', '2D drawing')}</button><button type="button" data-tab="boek">${t('Uit het boek', 'From the book')}</button><span class="g3-uit2" hidden><button type="button" data-a="cad">IFCCAD</button><button type="button" data-a="svg">SVG</button></span></div><div class="g3-blad"></div><p class="g3-uitleg">${t('Slepen verschuift, scrollen zoomt, dubbelklikken past de tekening weer', 'Drag to move, scroll to zoom, double-click to fit')}</p></section><div class="g3-beeld"><canvas tabindex="0"></canvas><div class="g3-deel" role="status" hidden><span></span><button type="button" data-a="weg">${t('Verberg', 'Hide')}</button></div><p class="g3-uitleg">${uitleg(o.en)}</p></div></div>
+      doos.innerHTML = `<header><button type="button" data-a="terug" aria-label="${t('Vorig model', 'Previous model')}">‹</button><button type="button" data-a="verder" aria-label="${t('Volgend model', 'Next model')}">›</button><h2></h2><span class="g3-concept">${t('Concept, eerste versie', 'Draft, first version')}</span><a class="g3-link"></a><button type="button" class="g3-meld" data-a="meld" aria-expanded="false">Feedback</button><button type="button" data-a="dicht" aria-label="${t('Sluiten', 'Close')}">×</button></header>
+<div class="g3-werk"><section class="g3-2d" aria-label="2D"><div class="g3-kop"><button type="button" data-tab="plat">${t('2D-tekening', '2D drawing')}</button><button type="button" data-tab="boek">${t('Uit het boek', 'From the book')}</button><span class="g3-uit2" hidden><button type="button" data-a="cad">IFCCAD</button><button type="button" data-a="svg">SVG</button></span></div><div class="g3-blad"></div><p class="g3-uitleg">${t('Slepen verschuift, scrollen zoomt, dubbelklikken past de tekening weer', 'Drag to move, scroll to zoom, double-click to fit')}</p></section><div class="g3-beeld"><canvas tabindex="0"></canvas><div class="g3-deel" role="status" hidden><span></span><small></small><div><button type="button" data-a="weg">${t('Verberg', 'Hide')}</button><button type="button" data-a="alleen">${t('Alleen dit', 'Only this')}</button><button type="button" data-a="meld">Feedback</button></div></div><button type="button" class="g3-alles" data-a="alles" hidden>${t('Alles tonen', 'Show all')}</button><p class="g3-uitleg">${uitleg(o.en)}</p></div>${formulier(o.en)}</div>
 <div class="g3-balk"><span class="g3-zicht" role="group" aria-label="${t('Weergave', 'View')}"><button type="button" data-z="2d">2D</button><button type="button" data-z="beide">${t('Naast elkaar', 'Side by side')}</button><button type="button" data-z="3d">3D</button></span><span class="g3-uit3"><label>${t('Doorsnede', 'Section')} <input type="range" data-s="snede" min="0" max="1" step=".005"></label><label class="g3-los">${t('Uit elkaar', 'Pull apart')} <input type="range" data-s="los" min="0" max="1" step=".01" value="0"></label><button type="button" data-a="as">${t('Andere richting', 'Other direction')}</button><button type="button" data-a="onder">${t('Van onderen', 'From below')}</button><button type="button" data-a="gravure" aria-pressed="false">${t('Gravure', 'Engraving')}</button><button type="button" data-a="begin">${t('Beginstand', 'Reset view')}</button><button type="button" data-a="glb">${t('Download 3D (GLB)', 'Download 3D (GLB)')}</button></span></div>`;
       document.body.append(doos);
       const c = doos.querySelector('canvas'); kijk = kijker(c);
       doos.addEventListener('keydown', e => e.stopPropagation());
-      if (kijk) besturing(c);
-      for (const q of doos.querySelectorAll('input')) q.oninput = () => { kijk.st[q.dataset.s] = q.dataset.s === 'los' ? +q.value : 1 - q.value; kijk.teken(); };
+      if (kijk) besturing(c); meldknoppen();
+      for (const q of doos.querySelectorAll('[data-s]')) q.oninput = () => { kijk.st[q.dataset.s] = q.dataset.s === 'los' ? +q.value : 1 - q.value; kijk.teken(); };
       doos.onclick = e => {
         const { a, z, tab } = e.target.closest('button')?.dataset || {}, s = kijk?.st; if (z) return zicht(z); if (tab) return void blad(tab); if (!a) return;
         if (a === 'dicht') return doos.close();
+        if (a === 'meld') return meld(e.target.closest('header') ? undefined : true);
         if (a === 'terug' || a === 'verder') return doos.stap?.(a === 'verder' ? 1 : -1);
         if (!s) return;
         if (a === 'as') { s.as = { x: 'y', y: 'z', z: 'x' }[s.as]; if (s.snede > .999) { s.snede = .5; stand(); } }
@@ -212,6 +215,9 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
         if (a === 'gravure') { s.gravure = !s.gravure; e.target.setAttribute('aria-pressed', s.gravure); }
         if (a === 'begin') { kijk.begin(); stand(); wijs(null); }
         if (a === 'weg' && s.kies) { s.weg.add(s.kies); wijs(null); kijk.verberg(); }
+        if (a === 'alleen' && s.kies) { s.weg.clear(); kijk.model.midden.forEach((m, i) => { if (i !== s.kies) s.weg.add(i); }); kijk.verberg(); }
+        if (a === 'alles') { s.weg.clear(); kijk.verberg(); }
+        doos.querySelector('.g3-alles').hidden = !s.weg.size;
         if (a === 'glb') bewaar(glb(kijk.model), 'model/gltf-binary', '.glb');
         if (a === 'svg') return bewaar(boek3dAanzicht.svg(doos.plat), 'image/svg+xml', '-2d.svg');
         if (a === 'cad') return bewaar(boek3dAanzicht.ifccad(doos.plat, 'urn:openaec:boeken:' + doos.dataset.naam + ':2d'), 'application/json', '-2d.ifccad');
@@ -219,24 +225,70 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       };
       new ResizeObserver(() => kijk?.teken()).observe(c);
     }
-    const stand = () => { for (const q of doos.querySelectorAll('input')) q.value = q.dataset.s === 'los' ? kijk.st.los : 1 - kijk.st.snede; };
-    const wijs = w => { const d = doos.querySelector('.g3-deel'); kijk.st.kies = w?.[0] || 0; d.hidden = !kijk.st.kies; if (kijk.st.kies) d.firstChild.textContent = profiel(kijk.model.heet?.[w[0]]) || (doos.dataset.en ? NAMES : NAMEN)[w[1]]; kijk.teken(); };
+    const stand = () => { for (const q of doos.querySelectorAll('[data-s]')) q.value = q.dataset.s === 'los' ? kijk.st.los : 1 - kijk.st.snede; };
+    const wijs = w => { const d = doos.querySelector('.g3-deel'); kijk.st.kies = w?.[0] || 0; kijk.st.zweef = 0; d.hidden = !kijk.st.kies; doos.deel = ''; if (kijk.st.kies) { const maat = kijk.maat(w[0]); d.firstChild.textContent = doos.deel = profiel(kijk.model.heet?.[w[0]]) || (doos.dataset.en ? NAMES : NAMEN)[w[1]]; d.children[1].textContent = (doos.dataset.en ? 'approx. ' : 'circa ') + maat.join(' × ') + ' mm'; } meldDeel(); kijk.teken(); };
     doos.wijs = wijs; doos.dataset.en = o.en ? '1' : '';
     const onder = () => { const b = doos.querySelector('[data-a=onder]'); b.textContent = kijk.st.el < 0 ? t('Van boven', 'From above') : t('Van onderen', 'From below'); };
     doos.onpointerup = onder;
     doos.querySelector('h2').textContent = o.titel; const naar = doos.querySelector('.g3-link'); naar.hidden = !o.link; if (o.link) [naar.textContent, naar.href] = o.link;
-    doos.scan = o.scan || Promise.reject(Error('scan')); doos.scan.catch(() => {}); doos.dataset.naam = o.naam; doos.stap = o.stap; doos.querySelector('.g3-blad').dataset.toont = '';
+    doos.scan = o.scan || Promise.reject(Error('scan')); doos.scan.catch(() => {}); doos.dataset.naam = o.naam; doos.stap = o.stap; doos.querySelector('.g3-blad').dataset.toont = ''; doos.bron = [o.boek, id]; meldLeeg();
     if (!doos.open) doos.showModal();
     if (!kijk) { doos.querySelector('.g3-beeld .g3-uitleg').textContent = t('Deze browser kan geen 3D tonen.', 'This browser cannot show 3D.'); doos.tab = 'boek'; zicht('beide'); return; }
-    kijk.laad(boek3d.bouw(o.boek, id)); stand(); wijs(null); doos.querySelector('.g3-los').hidden = kijk.model.midden.length < 3; onder(); doos.querySelector('canvas').focus();
+    kijk.laad(boek3d.bouw(o.boek, id)); if (o.stand) terug(o.stand); stand(); wijs(null); doos.querySelector('.g3-alles').hidden = true; { const nr = +o.deel, i = nr > 0 ? kijk.model.nr.indexOf(nr) : -1; if (i >= 0) wijs([nr, Math.round(kijk.model.mat[i])]); } doos.querySelector('.g3-los').hidden = kijk.model.midden.length < 3; onder(); doos.querySelector('canvas').focus();
     zicht(doos.dataset.zicht || 'beide');
+  }
+  // Feedback: een paneel naast het model, zodat je onder het schrijven kunt draaien en een ander onderdeel kunt kiezen.
+  // De melding gaat naar Open Feedback Studio, net als shared/feedback.js, en wordt een openbaar issue. De link in de
+  // melding opent het model in dezelfde stand met hetzelfde onderdeel gekozen.
+  const MELDEN = 'https://open-feedback-studio.pages.dev/api/feedback', REPO = 'OpenAEC-Foundation/website', kladden = new Map();
+  const SOORT = [['fout', 'bug', 'Klopt niet', 'Not correct'], ['mist', 'bug', 'Er mist iets', 'Something is missing'], ['idee', 'general', 'Idee of vraag', 'Idea or question']];
+  const zeg = (nl, en) => doos.dataset.en ? en : nl;
+  const formulier = en => { const t = (a, b) => en ? b : a; return `<form class="g3-form" aria-label="Feedback" novalidate hidden><h3>${t('Wat klopt er niet?', 'What is not right?')}</h3>
+<p>${t('Dit model is een eerste versie. Vergelijk het met de tekening uit het boek en vertel wat beter kan.', 'This model is a first version. Compare it with the drawing from the book and tell us what can be better.')}</p>
+<p class="g3-over" role="status"></p><div class="g3-soort" role="group" aria-label="${t('Soort', 'Type')}">${SOORT.map(([k, , a, b], i) => `<button type="button" data-soort="${k}" aria-pressed="${!i}">${t(a, b)}</button>`).join('')}</div>
+<label>${t('Je opmerking', 'Your comment')}<textarea maxlength="4000" rows="5" placeholder="${t('Bijvoorbeeld: het anker loopt door tot in de muur', 'For example: the anchor runs into the wall')}"></textarea></label>
+<label>${t('E-mailadres (niet verplicht)', 'Email address (optional)')}<input type="email" autocomplete="email"></label><input class="g3-val" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="g3-klein">${t('Je opmerking komt openbaar op GitHub te staan, je e-mailadres niet.', 'Your comment will be public on GitHub, your email address will not.')}</p><p class="g3-fout" role="alert"></p>
+<div class="g3-stuur"><button type="submit">${t('Versturen', 'Send')}</button><button type="button" data-a="meld">${t('Sluiten', 'Close')}</button></div></form>`; };
+  const form = () => doos.querySelector('.g3-form');
+  function meld(open = form().hidden) { const f = form(); f.hidden = !open; doos.querySelector('.g3-meld').setAttribute('aria-expanded', open); if (open) { meldDeel(); if (matchMedia('(pointer:fine)').matches) f.querySelector('textarea').focus({ preventScroll: true }); } }
+  function meldDeel() { form().querySelector('.g3-over').textContent = !kijk || doos.dataset.zicht === '2d' ? '' : doos.deel ? zeg('Gekozen onderdeel: ', 'Selected part: ') + doos.deel : zeg('Klik op het onderdeel dat je bedoelt, of schrijf over het hele model.', 'Click the part you mean, or write about the whole model.'); }
+  // Ander model: de tekst die je nog niet verstuurde blijft bij het model waar hij over ging.
+  function meldLeeg() { const f = form(); f.querySelector('textarea').value = kladden.get(doos.dataset.naam) || ''; f.querySelector('.g3-fout').textContent = ''; f.classList.remove('g3-klaar'); }
+  // De stand van het beeld in de link: draaien, afstand, verschuiven, doorsnede en uit elkaar.
+  const nuStand = () => { const s = kijk.st; return [s.az, s.el, s.dist, ...s.schuif, s.snede, s.los].map(v => +v.toFixed(3)).join('_') + '_' + s.as; };
+  function terug(tekst) { const d = tekst.split('_'), v = d.slice(0, 7).map(Number), s = kijk.st; if (d.length !== 8 || !v.every(Number.isFinite) || !/^[xyz]$/.test(d[7])) return; Object.assign(s, { az: v[0], el: max(-89, min(89, v[1])), dist: max(.15, min(3, v[2])), schuif: [v[3], v[4]], snede: max(0, min(1, v[5])), los: max(0, min(1, v[6])), as: d[7] }); }
+  function plek() { const q = new URLSearchParams({ boek: doos.bron[0], model: doos.bron[1] }); if (kijk) { if (kijk.st.kies) q.set('deel', kijk.st.kies); q.set('stand', nuStand()); } return 'https://open-aec.com' + (doos.dataset.en ? '/en' : '') + '/academy/bibliotheek/modellen/?' + q; }
+  function meldknoppen() {
+    const f = form(), vak = f.querySelector('textarea'), mail = f.querySelector('[type=email]'), fout = f.querySelector('.g3-fout'), stuur = f.querySelector('[type=submit]');
+    vak.oninput = () => { kladden.set(doos.dataset.naam, vak.value); fout.textContent = ''; f.classList.remove('g3-klaar'); };
+    f.querySelector('.g3-soort').onclick = e => { const k = e.target.closest('button'); if (k) for (const q of k.parentNode.children) q.setAttribute('aria-pressed', q === k); };
+    doos.oncancel = e => { if (e.target === doos && !f.hidden) { e.preventDefault(); meld(false); } };
+    f.onsubmit = async e => {
+      e.preventDefault(); if (f.website.value) return; const tekst = vak.value.trim(), naam = doos.dataset.naam;
+      if (tekst.length < 10) { fout.textContent = zeg('Schrijf minstens 10 tekens.', 'Write at least 10 characters.'); return vak.focus(); }
+      if (mail.value.trim() && !mail.checkValidity()) { fout.textContent = zeg('Dit e-mailadres klopt niet.', 'This email address is not valid.'); return mail.focus(); }
+      const [, category, nl, en] = SOORT.find(s => s[0] === f.querySelector('.g3-soort [aria-pressed=true]').dataset.soort);
+      const titel = ('3D-model ' + naam + ': ' + doos.querySelector('h2').textContent).slice(0, 120), deel = doos.deel ? doos.deel + ' (' + kijk.st.kies + ')' : zeg('hele model', 'whole model');
+      const melding = { app: 'website', category, appVersion: 'website', message: titel + '\n\n' + tekst + '\n\n' + zeg('Soort: ' + nl + '\nOnderdeel: ', 'Type: ' + en + '\nPart: ') + deel + '\n' + zeg('Bekijk in 3D: ', 'View in 3D: ') + plek() };
+      if (mail.value.trim()) melding.email = mail.value.trim();
+      stuur.disabled = true; fout.textContent = zeg('Bezig met versturen', 'Sending');
+      try {
+        const r = await fetch(MELDEN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(melding) }), j = await r.json().catch(() => ({}));
+        if (r.ok && j.success) {
+          kladden.delete(naam); if (doos.dataset.naam === naam) vak.value = ''; f.classList.add('g3-klaar'); fout.textContent = zeg('Bedankt, je feedback is verstuurd.', 'Thank you, your feedback has been sent.');
+          if (typeof j.githubIssueUrl === 'string' && j.githubIssueUrl.startsWith('https://github.com/' + REPO + '/')) { const l = document.createElement('a'); l.href = j.githubIssueUrl; l.target = '_blank'; l.rel = 'noopener'; l.textContent = zeg('Bekijk op GitHub', 'View on GitHub'); fout.append(' ', l); }
+        } else fout.textContent = r.status === 429 ? zeg('Je hebt veel verstuurd in korte tijd. Probeer het over een uur opnieuw.', 'You have sent a lot in a short time. Try again in an hour.') : r.status === 409 ? zeg('Deze melding is al binnen.', 'We already have this report.') : r.status === 400 ? zeg('De melding is niet geaccepteerd. Controleer de tekst.', 'The report was not accepted. Check the text.') : zeg('Versturen is niet gelukt. Probeer het opnieuw.', 'Sending failed. Please try again.');
+      } catch { fout.textContent = zeg('Versturen is niet gelukt. Controleer je verbinding en probeer het opnieuw.', 'Sending failed. Check your connection and try again.'); }
+      stuur.disabled = false;
+    };
   }
   const bewaar = (inhoud, type, eind) => { const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([inhoud], { type })); l.download = doos.dataset.naam + eind; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5e3); };
   // Links de tekening (uit het boek, of de werktekening van het model uit aanzicht.js), rechts het 3D-model.
   function zicht(z) {
     doos.dataset.zicht = z; for (const q of doos.querySelectorAll('[data-z]')) q.setAttribute('aria-pressed', q.dataset.z === z);
     doos.querySelector('.g3-2d').hidden = z === '3d'; doos.querySelector('.g3-beeld').hidden = doos.querySelector('.g3-uit3').hidden = z === '2d';
-    if (z !== '3d') blad(); if (z !== '2d') kijk?.teken();
+    meldDeel(); if (z !== '3d') blad(); if (z !== '2d') kijk?.teken();
   }
   async function blad(tab = doos.tab || 'plat') {
     const vak = doos.querySelector('.g3-blad'), en = !!doos.dataset.en, naam = doos.dataset.naam, sleutel = naam + ' ' + tab, uit = doos.querySelector('.g3-uit2'); doos.tab = tab;
@@ -266,12 +318,15 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     vak.ondblclick = () => { v.splice(0, 4, 0, 0, W, H); zet(); };
   }
   function besturing(c) {
-    const s = kijk.st, punten = new Map(); let knijp = 0, tik = null;
+    const s = kijk.st, punten = new Map(); let knijp = 0, tik = null, boven = null;
+    // Het onderdeel onder de muis licht op; bij heel grote modellen niet, omdat zoeken dan te lang duurt.
+    const zweef = w => { const nr = w?.[0] || 0; if (nr !== s.zweef) { s.zweef = nr; c.style.cursor = nr ? 'pointer' : ''; kijk.teken(); } };
+    c.onpointerleave = () => { boven = null; if (!punten.size) zweef(null); };
     c.oncontextmenu = e => e.preventDefault();
     const zoom = f => { s.dist = max(.15, min(3, s.dist * f)); kijk.teken(); };
-    c.onpointerdown = e => { c.setPointerCapture(e.pointerId); tik = !punten.size && !e.button && [e.clientX, e.clientY]; punten.set(e.pointerId, [e.clientX, e.clientY]); };
+    c.onpointerdown = e => { c.setPointerCapture(e.pointerId); boven = null; c.style.cursor = ''; tik = !punten.size && !e.button && [e.clientX, e.clientY]; punten.set(e.pointerId, [e.clientX, e.clientY]); };
     c.onpointermove = e => {
-      const p = punten.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (tik && hypot(e.clientX - tik[0], e.clientY - tik[1]) > 4) tik = null; if (tik) return; punten.set(e.pointerId, [e.clientX, e.clientY]);
+      const p = punten.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse' && kijk.model?.pos.length < 3e6) { if (!boven) requestAnimationFrame(() => { if (!boven) return; const k = c.getBoundingClientRect(), [x, y] = boven; boven = null; if (!punten.size) zweef(kijk.wijs(x - k.x, y - k.y)); }); boven = [e.clientX, e.clientY]; } return; } const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (tik && hypot(e.clientX - tik[0], e.clientY - tik[1]) > 4) tik = null; if (tik) return; punten.set(e.pointerId, [e.clientX, e.clientY]);
       const h = c.clientHeight, sch = 2 * s.dist / h;
       if (punten.size === 2) { const [a, b] = [...punten.values()], d = hypot(a[0] - b[0], a[1] - b[1]); if (knijp) zoom(knijp / d); knijp = d; s.schuif[0] += dx * sch / 2; s.schuif[1] -= dy * sch / 2; }
       else if (e.shiftKey || e.buttons & 6) { s.schuif[0] += dx * sch; s.schuif[1] -= dy * sch; }
