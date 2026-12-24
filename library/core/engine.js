@@ -223,6 +223,21 @@ export const NODE_TYPES = {
     optional: { grain: 'text' },
     run: ({ loops, material, grain }) => ({ profiles: [{ layer: 'section', material, ...(grain ? { grain } : {}), loops: loops.map((loop) => loop.map(([x, y]) => [x, y, 0])) }] }),
   },
+  // A section that repeats: `count` times over `step` sideways and `rise` upwards, drawn out along x
+  // from x0. Along x it can repeat too, as clips and battens do. With a count of 0 it is not there.
+  'row@1': {
+    inputs: { profile: 'port', ...numbers('count', 'x0', 'length'), material: 'text' },
+    optional: { ...numbers('step', 'rise', 'countX', 'stepX'), grain: 'text', ifc: 'text' },
+    replaces: 'profile',
+    run: ({ profile, count, x0, length, material, step = 0, rise = 0, countX = 1, stepX = 0, grain, ifc }, id) => {
+      if (!(length > 0) || [count, countX].some((n) => !Number.isInteger(n) || n < 0)) throw new Error(`Node "${id}": needs a length and whole counts from 0`);
+      const rows = Array.from({ length: countX ? count : 0 }, (_, i) => profile.map((loop) => loop.map(([y, z, bulge]) => [y + i * step, z + i * rise, bulge])));
+      return {
+        solids: rows.flatMap(([outline, ...holes], i) => Array.from({ length: countX }, (_, k) => ({ kind: 'extrusion', id: `${id}-${i * countX + k + 1}`, material, x0: x0 + k * stepX, length, outline, ...(holes.length ? { holes } : {}), model: true, ...part(ifc) }))),
+        profiles: rows.map((loops) => ({ layer: 'section', material, ...(grain ? { grain } : {}), loops })),
+      };
+    },
+  },
   // A section drawn out to a member: along x as a beam lies, or up along z as a column stands.
   'extrude@1': member('x'),
   'extrudeUp@1': member('z'),
