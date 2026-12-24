@@ -178,6 +178,8 @@ function visiblePoints(detail, shapes) {
   const found = new Map();
   const spread = (a, b) => { const n = Math.max(1, Math.ceil((b - a) / step)); return Array.from({ length: n }, (_, i) => a + ((i + 0.5) * (b - a)) / n); };
   shapes.forEach(({ part, open, loops, box }, index) => {
+    // A line beside a cut section, such as the roll of a roof tile, has no spot: the note points at the cut.
+    if (open && shapes.some((o) => o.part === part && !o.open)) return;
     const points = [];
     if (open) for (const l of loops) l.slice(1).forEach((q, i) => points.push([(q[0] + l[i][0]) / 2, (q[1] + l[i][1]) / 2]));
     else {
