@@ -2,10 +2,6 @@
 
 > Open-source software ecosystem for the entire Architecture, Engineering & Construction (AEC) industry — buildings (B&U), civil infrastructure (GWW), and civil engineering (bridges, tunnels, roads, railways, water works). Mission: make all AEC software open source by end of 2026.
 
-# OpenAEC Foundation
-
-> Open-source software ecosystem for the entire Architecture, Engineering & Construction (AEC) industry — including buildings (B&U), civil infrastructure (GWW), and civil engineering (bridges, tunnels, roads, railways, water works). Mission: make all AEC software open source by end of 2026.
-
 ## ⭐ Featured tool
 
 **Open CAD Studio** — Full 2D and 3D CAD in Rust that reads and writes DWG and DXF natively (DWG R14 through 2018), with layouts and paper space, PDF plotting, command scripts, a JSON automation API and an MCP endpoint for AI assistants. Runs on Windows, macOS and Linux, and in the browser without installation. Free alternative to AutoCAD LT. A community project by independent developer Hakan Seven, part of the OpenAEC ecosystem; Open Infra Studio builds on it.
@@ -118,6 +114,12 @@ Supported standards:
 - NEN 12831, NEN 2767, NEN 1414, NTA 8800, ISSO 51:2023, NLCS
 - DWG, DXF, PDF, PDF/A, GEF, BRO-xml, LAS/LAZ, E57, MS Project (.mpp), Primavera P6 (.xer)
 
+## AI skills for Dutch construction
+
+Free, open SKILL.md work instructions with the matching wiki articles included. They work with any AI model, including open models running locally. Results are drafts that a qualified professional must check.
+- Overview: https://open-aec.com/academy/ai-skills/ (English: https://open-aec.com/en/academy/ai-skills/)
+- Machine-readable list with versions and download addresses: https://open-aec.com/api/skills.json
+
 ## Pricing & business model
 
 - All software: **free and open source** (mostly LGPL-3.0)
@@ -153,14 +155,14 @@ Most tools are LGPL-3.0 licensed; some are LGPL-2.1, MIT (Open Paint Studio) or 
 <!-- stats:start -->
 ## Key facts (generated, do not edit by hand)
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
-- 99 public repositories on GitHub (99 total including private)
-- 50,326 commits by 159 contributors
-- 6,984 GitHub stars, 999 forks
-- 4,328 issues closed, 5,733 pull requests merged
+- 100 public repositories on GitHub (100 total including private)
+- 51,302 commits by 161 contributors
+- 7,005 GitHub stars, 1,000 forks
+- 4,390 issues closed, 5,959 pull requests merged
 - 27 tools in the catalog — machine-readable at https://open-aec.com/api/tools.json
-- 464,961 downloads across 27 released tools
+- 471,544 downloads across 28 released tools
 - Most tools LGPL-3.0 (some LGPL-2.1, MIT or MPL-2.0), built with Rust + Tauri 2 + TypeScript
 - Cross-platform: Windows, macOS, Linux, web
 

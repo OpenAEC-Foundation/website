@@ -23,6 +23,7 @@ Object.assign(data.links, courseLinks);
 require('../content/functieprofielen-plan.js')({ data, details, meet, kennis });
 require('../content/functieprofielen-beroepen.js')({ data, details, meet, kennis }, addDomain);
 const uitwerking = require('../content/functieprofielen-uitwerking.js');
+const fasen = require('../content/functieprofielen-fasen.js');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://open-aec.com';
@@ -31,7 +32,7 @@ const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
 const basis = require('../content/leerplan-basis.js');
 const AI = require('../content/ai-skills.js');
-const CSS = '20261223o';
+const CSS = '20261224a';
 const EXAM_JS = `\n  <script src="${HUB}wiskunde-examen.js?v=20261222a"></script>`;
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],
@@ -60,6 +61,8 @@ const T = {
   plek: ['Functie en plek', 'Role and place'],
   tasks: ['Taken', 'Tasks'],
   resp: ['Verantwoordelijkheden', 'Responsibilities'],
+  phases: ['De taken in drie fasen', 'The tasks in three phases'],
+  phaseNames: [['Fase 1: met hulp', 'Phase 1: with help'], ['Fase 2: zelfstandig', 'Phase 2: independently'], ['Fase 3: ook een moeilijk project', 'Phase 3: a difficult project too']],
   products: ['Waardevol eindproduct', 'Valuable end product'],
   measure: ['Meetpunten', 'Measures'],
   codeName: ['Code', 'Code'],
@@ -279,6 +282,10 @@ function level(l, i) {
   let no = 0;
   const field = (name, body, cls) => `<div class="fp-field${cls ? ` ${cls}` : ''}"><h4><span>${++no}.</span> ${T[name][i]}</h4>${body}</div>`;
   const table = `<table class="fp-know"><thead><tr><th scope="col">${T.subject[i]}</th><th scope="col">${T.must[i]}</th><th scope="col">${T.level[i]}</th></tr></thead><tbody>${know.map((k) => `<tr><th scope="row">${esc(k.t[i])} ${subjectLink(codeOf(l[0], k.t[0]), i)}</th><td>${esc(k.d[i])}</td><td title="${esc(scale[k.n - 1][i])}"><span class="fp-short">${T.level[i]} </span>${k.n}<span class="fp-bar" style="--n:${k.n}"></span></td></tr>`).join('')}</tbody></table>`;
+  const ph = fasen[l[0]];
+  if (ph && ph.length !== 3) throw new Error(`Drie fasen nodig: ${l[0]}`);
+  const phases = !ph ? '' : `
+          <div class="fp-phases"><h4>${T.phases[i]}</h4><ol>${ph.map((x, n) => `<li><strong>${T.phaseNames[n][i]}</strong><span>${esc(x[i])}</span></li>`).join('')}</ol></div>`;
   const list = (a) => `<ul>${a.map((x) => `<li>${esc(x[i])}</li>`).join('')}</ul>`;
   const words = d.comp.split(' ').map((c) => { if (!comp[c]) throw new Error(`Onbekende competentie: ${c}`); return comp[c][i]; }).join(', ');
   const w = uitwerking[l[0]];
@@ -301,7 +308,7 @@ function level(l, i) {
           <div class="fp-head"><b>${fcode(l[0])}</b><div><h3>${esc(l[1][i])}</h3><p>${esc(l[2][i])}</p></div></div>
           <div class="fp-body">
           <div class="fp-top">${f.plek}${f.doel}</div>
-          <div class="fp-three">${f.tasks}${f.resp}${f.products}</div>${work}
+          <div class="fp-three">${f.tasks}${f.resp}${f.products}</div>${phases}${work}
           <details class="fp-more"><summary><strong>${T.full[i]}</strong><span>${T.fullHint[i]}</span></summary>
             ${f.measure}
             ${f.know}

@@ -39,13 +39,14 @@ const SYSTEMS = ['kalkzandsteen', 'gietbouw', 'hsb', 'clt'];
 const FLOORS = ['balklaag', 'breedplaat', 'kanaalplaat', 'gestort'];
 const placed = index.details.filter((d) => d.place);
 const housing = placed.filter((d) => SYSTEMS.includes(d.systems[0].system));
-const renovation = placed.filter((d) => !housing.includes(d));
+const halls = placed.filter((d) => d.number.startsWith('H-'));
+const renovation = placed.filter((d) => !housing.includes(d) && !halls.includes(d));
 const others = index.details.filter((d) => !d.place);
 
 test('elk detail heeft precies één plek in de 3D-gebouwen', () => {
   const marks = [...read('academy/details/gebouw.js').matchAll(/\['([a-z0-9-]+)', (?:\[(?!')|line\()/g)].map((m) => m[1]);
-  assert.deepEqual([...marks].sort(), [...new Set(placed.map((d) => d.place)), ...others.map((d) => d.id)].sort());
-  const numbers = [...new Set(placed.map((d) => d.number)), ...others.map((d) => d.number)];
+  assert.deepEqual([...marks].sort(), [...new Set([...housing, ...renovation].map((d) => d.place)), ...others.map((d) => d.id)].sort());
+  const numbers = [...new Set([...housing, ...renovation].map((d) => d.number)), ...others.map((d) => d.number)];
   assert.equal(new Set(numbers).size, marks.length, 'een nummer is dubbel');
 });
 
@@ -68,6 +69,16 @@ test('de villa wijst alleen plekken aan die een detail hebben, en de nummers van
   const numbers = [...source.matchAll(/\['(H-\d+)'/g)].map((m) => m[1]);
   assert.equal(numbers.length, 12);
   assert.equal(new Set(numbers).size, 12);
+});
+
+test('elke plek in de stalen hal heeft één detail, met het nummer en de naam uit het 3D-model', () => {
+  const source = read('academy/details/gebouw.js');
+  const from = source.indexOf('export const HALL_PLACES');
+  const block = source.slice(from, source.indexOf('};', from));
+  const names = Object.fromEntries([...block.matchAll(/(?:'([a-z-]+)'|\b([a-z]+)): \['(H-\d+)', '([^']+)', '([^']+)'/g)].map((m) => [m[1] ?? m[2], [m[3], m[4], m[5]]]));
+  const steel = halls.filter((d) => d.systems.some((s) => s.system === 'staal'));
+  assert.deepEqual(Object.fromEntries(steel.map((d) => [d.place, [d.number, d.names.nl, d.names.en]])), names);
+  assert.equal(steel.length, 12);
 });
 
 test('elke plek bij verbouw heeft voor elke bestaande vloer één detail', () => {

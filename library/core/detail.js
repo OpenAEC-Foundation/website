@@ -88,10 +88,12 @@ export function vary({ source, ...given }, values = {}) {
     return copy;
   };
   const components = detail.components.filter(here).map(set);
+  // The heat calculation can be bound to one of the choices.
+  const cold = detail.heat?.when && !here(detail.heat);
   const there = new Set(components.map((c) => c.id));
   const own = set(detail);
   return {
-    ...own, source: detail, components, behind: detail.behind.filter(here).map(set),
+    ...own, ...(cold ? { heat: undefined } : {}), source: detail, components, behind: detail.behind.filter(here).map(set),
     ...(own.levels ? { levels: own.levels.filter((l) => there.has(l.component) && here(l)) } : {}),
     ...(own.sizes ? { sizes: own.sizes.filter(here) } : {}),
   };
@@ -103,6 +105,8 @@ const inBuildUp = (part) => !EXTRA.has(part.component.group);
 
 /** Brick of 210 x 100 x 50 in a joint of 12.5: what repeats in a wall that is cut, upright or lying. */
 const COURSE = { vertical: { brick: 50, joint: 12.5 }, horizontal: { brick: 210, joint: 10 } };
+/** The bed below the first course on a foundation. */
+const BED = 15;
 /**
  * The mortar joints of brickwork, as rectangles. The courses start at the bottom;
  * a wall that runs on below the drawing, or that ends under another one, counts down from its top.
@@ -119,6 +123,19 @@ export function jointsOf(part, detail) {
     const [from, to] = box[k];
     const edge = detail.frame[k];
     const down = part.component.group === 'structure' || (k === 1 && from < edge && detail.frame[3] > to);
+    // On a foundation the first course lies on a bed of its own. The other joints take up what the height
+    // leaves over; where that is too much, a layer of mortar closes the top.
+    if (k && part.component.group === 'structure') {
+      const first = from + BED + brick;
+      const n = Math.max(1, Math.round((to - first) / (brick + joint)));
+      const own = (to - first) / n - brick;
+      const fits = own >= 7 && own <= 17;
+      const pitch = brick + (fits ? own : joint);
+      const count = fits ? n : Math.floor((to - first + 0.01) / pitch);
+      const at = [[from, from + BED], ...Array.from({ length: count }, (_, i) => [first + i * pitch, first + (i + 1) * pitch - brick])];
+      if (to - first - count * pitch > 0.01) at.push([first + count * pitch, to]);
+      return at.map(([a, b]) => [box[0][0], a, box[0][1], b]);
+    }
     const joints = [];
     for (let u = brick; u < to - from; u += brick + joint) {
       const [a, b] = down ? [to - u - joint, to - u] : [from + u, from + u + joint];
@@ -131,7 +148,7 @@ export function jointsOf(part, detail) {
 
 /**
  * Lines of a part that lies behind the section, drawn dashed and without a hatch: a bearing nib as a
- * crossed rectangle, and so an open head joint, the cores of a slab that ends on the wall as two
+ * crossed rectangle, an open head joint as no more than a cross, the cores of a slab that ends on the wall as two
  * lines. Null for any other part.
  */
 export function hiddenOf(part) {
@@ -142,27 +159,28 @@ export function hiddenOf(part) {
   const [xs, ys] = [0, 1].map((k) => all.map((p) => p[k]));
   const [a, b, c, d] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   const round = [[[a, b], [c, b]], [[c, b], [c, d]], [[c, d], [a, d]], [[a, d], [a, b]]];
-  return joint || nib ? [...round, [[a, b], [c, d]], [[a, d], [c, b]]] : [[[a, b], [c, b]], [[a, d], [c, d]]];
+  const cross = [[[a, b], [c, d]], [[a, d], [c, b]]];
+  return joint ? cross : nib ? [...round, ...cross] : [[[a, b], [c, b]], [[a, d], [c, d]]];
 }
 
-/** A soldier course is drawn as a brick on end with a cross; above an open head joint the cross starts there. */
-export function crossOf(part, parts) {
+/** A soldier course is always drawn as a whole brick on end with a cross, corner to corner. */
+export function crossOf(part) {
   if (!part.component.type.includes('/steenlaag/types/rollaag-')) return [];
-  const box = (p) => { const all = p.profiles.flatMap((q) => q.loops.flat()); const [xs, ys] = [0, 1].map((k) => all.map((q) => q[k])); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-  const [a, low, c, high] = box(part);
-  const b = parts.filter((p) => p.component.type.includes('/stootvoeg/')).map(box).filter((j) => Math.abs(j[0] - a) < 1 && Math.abs(j[1] - low) < 1).reduce((y, j) => Math.max(y, j[3]), low);
-  const d = high - COURSE.vertical.joint;
+  const all = part.profiles.flatMap((q) => q.loops.flat());
+  const [xs, ys] = [0, 1].map((k) => all.map((q) => q[k]));
+  const [a, b, c, d] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys) - COURSE.vertical.joint];
   return [[[a, b], [c, d]], [[a, d], [c, b]]];
 }
 
-/** Concrete cast in place that touches is one piece: per piece the parts and the outline around them. */
+/** Concrete cast in place that touches is one piece, and so is sand: per piece the parts and the outline around them. */
 export function castPieces(parts) {
-  const cast = parts.filter((p) => p.component.group === 'structure' && p.profiles.every((q) => q.material === 'beton-tpg' && q.loops.length === 1 && q.loops[0].every(([x, y], i, l) => { const [u, v] = l[(i + 1) % l.length]; return x === u || y === v; })));
+  const ONE = { structure: 'beton-tpg', ground: 'grondstof-zand' };
+  const cast = parts.filter((p) => p.profiles.every((q) => q.material === ONE[p.component.group] && q.loops.length === 1 && q.loops[0].every(([x, y], i, l) => { const [u, v] = l[(i + 1) % l.length]; return x === u || y === v; })));
   const boxes = cast.flatMap((part) => part.profiles.map((q) => { const [xs, ys] = [0, 1].map((k) => q.loops[0].map((p) => p[k])); return { part, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; }));
   const pieces = [];
   for (const b of boxes) {
     // New concrete against old keeps its joint.
-    const touches = pieces.filter((piece) => piece[0].part.component.state === b.part.component.state).filter((piece) => piece.some(({ box }) => { const [w, h] = [0, 1].map((k) => Math.min(box[k + 2], b.box[k + 2]) - Math.max(box[k], b.box[k])); return w >= 0 && h >= 0 && w + h > 0; }));
+    const touches = pieces.filter((piece) => piece[0].part.component.group === b.part.component.group && piece[0].part.component.state === b.part.component.state).filter((piece) => piece.some(({ box }) => { const [w, h] = [0, 1].map((k) => Math.min(box[k + 2], b.box[k + 2]) - Math.max(box[k], b.box[k])); return w >= 0 && h >= 0 && w + h > 0; }));
     for (const t of touches) pieces.splice(pieces.indexOf(t), 1);
     pieces.push([...touches.flat(), b]);
   }
@@ -172,7 +190,8 @@ export function castPieces(parts) {
     const full = (i, j) => i >= 0 && j >= 0 && i + 1 < xs.length && j + 1 < ys.length && piece.some(({ box }) => box[0] <= xs[i] && box[2] >= xs[i + 1] && box[1] <= ys[j] && box[3] >= ys[j + 1]);
     // Every side of a filled cell without a neighbour is a piece of the outline, with the concrete on its left.
     const next = new Map();
-    const add = (a, b) => next.set(a.join(), [a, b]);
+    const add = (a, b) => next.set(a.join(), [...(next.get(a.join()) ?? []), [a, b]]);
+    const take = (key) => { const [edge, ...rest] = next.get(key) ?? []; if (rest.length) next.set(key, rest); else next.delete(key); return edge; };
     for (let i = 0; i + 1 < xs.length; i += 1) for (let j = 0; j + 1 < ys.length; j += 1) {
       if (!full(i, j)) continue;
       const [a, b, c, d] = [[xs[i], ys[j]], [xs[i + 1], ys[j]], [xs[i + 1], ys[j + 1]], [xs[i], ys[j + 1]]];
@@ -184,7 +203,7 @@ export function castPieces(parts) {
     const loops = [];
     while (next.size) {
       const loop = [];
-      for (let edge = next.values().next().value; edge; edge = next.get(edge[1].join())) { next.delete(edge[0].join()); loop.push(edge[0]); }
+      for (let edge = take(next.keys().next().value); edge; edge = take(edge[1].join())) loop.push(edge[0]);
       loops.push(loop.filter(([x, y], i, l) => { const [[a, b], [c, d]] = [l.at(i - 1), l[(i + 1) % l.length]]; return !((a === x && x === c) || (b === y && y === d)); }));
     }
     return { parts: piece.map((p) => p.part), loops };
@@ -381,6 +400,9 @@ export function weightOf(layers, properties, studs = new Map(), spacing = 600) {
   return { rows, mass: rows.reduce((sum, r) => sum + r.mass, 0) };
 }
 
+/** What counts for the Rc: cladding and fixings stand outside the insulation, unless the cladding is the insulation. */
+export const insulating = (parts) => parts.filter((p) => !['cladding', 'connector'].includes(p.component.group) || /\/(sandwichpaneel|betonplint)\//.test(p.component.type));
+
 export function buildUp(detail, parts, id) {
   const line = detail.buildUps.find((b) => b.id === id);
   if (!line) throw new Error(`${detail.path}: unknown build-up ${id}`);
@@ -546,6 +568,19 @@ export function forView(detail, parts, view) {
 
 /** Room is left out of the model, and so are cores that lie lengthwise in their slab. */
 const EMPTY = /\/(kruipruimte\/|stootvoeg\/|kanaal\/types\/kop-)/;
+/** How wide steel is that a section shows lengthwise: its web and its flanges, or a plate. The middle lies where the bolts are. */
+const WIDE = {
+  spantligger: { lijf: 9.4, flens: 190 }, spantkolom: { lijf: 8.5, flens: 300, kopplaat: 300 }, vute: { lijf: 9.4, flens: 190 }, trekstang: 24, 'schetsplaat-gaffel': 12, 'schetsplaat-gaffel/gaffel-m24': 40, 'deurloopwerk/looprail': 30, 'deurloopwerk/looprol': 16, 'deurloopwerk/torsieveer': 900,
+  'staalligger/hea200-lijf': 6.5, 'staalligger/hea300-lijf': 8.5, 'staalligger/hea300-lijfdikte': 262, 'staalligger/flens-10': 200, 'staalligger/flens-14': 300, 'staalligger/plaat-20': 300, 'staalligger/schot-8': 95, 'staalligger/schot-12': 290, 'staalligger/koker-100': 100,
+};
+const MIDDLE = DEPTH - 285;
+function widthOf({ component }, profile) {
+  const [folder, id] = component.type.split('/types/').map((s) => s.split('/').pop());
+  const wide = WIDE[`${folder}/${id}`] ?? WIDE[folder];
+  if (!wide) return null;
+  const own = typeof wide === 'number' ? wide : profile.id.endsWith('lijf') || profile.material === 'staal-aanzicht' ? wide.lijf : profile.id.endsWith('kopplaat') ? wide.kopplaat : wide.flens;
+  return [MIDDLE - own / 2, MIDDLE + own / 2];
+}
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
   // A core that the break line cuts in two would stick out beside the end of its slab.
@@ -555,7 +590,8 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
   return parts.filter((p) => !EMPTY.test(p.component.type)).flatMap((part) => part.profiles.filter((p) => !p.open && !beside(part, p)).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';
-    const [from, to] = part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 260, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)];
+    // A rail that runs along a plan is only as high as its section.
+    const [from, to] = (standing ? (/\/gordinglengte\//.test(part.component.type) ? [DEPTH - 320, DEPTH - 250] : null) : widthOf(part, p)) || (part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 260, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)]);
     const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
     const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
     const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);

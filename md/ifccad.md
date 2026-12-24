@@ -13,9 +13,9 @@
 ## Live stats
 
 - Stars: **25**
-- Commits: **346**
+- Commits: **361**
 - Forks: **2**
-- Open issues: **19**
+- Open issues: **23**
 - Releases: **11**
 - Total downloads: **49**
 - Downloads by platform: Other (32), Archive (17)

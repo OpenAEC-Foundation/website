@@ -13,12 +13,12 @@
 ## Live stats
 
 - Stars: **18**
-- Commits: **1382**
+- Commits: **1384**
 - Forks: **5**
-- Open issues: **27**
+- Open issues: **30**
 - Releases: **18**
-- Total downloads: **5,109**
-- Downloads by platform: Windows (2673), Linux (deb) (875), Linux (AppImage) (859), macOS (596), Other (95), Linux (snap) (11)
+- Total downloads: **5,190**
+- Downloads by platform: Windows (2725), Linux (deb) (889), Linux (AppImage) (870), macOS (600), Other (95), Linux (snap) (11)
 
 ## Key features
 
@@ -58,8 +58,8 @@ Local office work on your own computer, without an account or cloud service. Tes
 - [Windows · Open.Office.Studio_2026.51.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.51.1/Open.Office.Studio_2026.51.1_x64-setup.exe) (v2026.51.1 — 70.8 MB)
 - [Windows · Open.Office.Studio_2026.51.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.51.2/Open.Office.Studio_2026.51.2_x64-setup.exe) (v2026.51.2 — 70.8 MB)
 - [Windows · Open.Office.Studio_2026.49.6_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.49.6/Open.Office.Studio_2026.49.6_x64-setup.exe) (v2026.49.6 — 70.6 MB)
+- [Windows · Open.Office.Studio_2026.52.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.52.1/Open.Office.Studio_2026.52.1_x64-setup.exe) (v2026.52.1 — 71.1 MB)
 - [Linux (deb) · Open.Office.Studio_2026.50.1_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.50.1/Open.Office.Studio_2026.50.1_amd64.deb) (v2026.50.1 — 70.9 MB)
-- [Linux (deb) · Open.Office.Studio_2026.48.2_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_amd64.deb) (v2026.48.2 — 366.6 MB)
 
 ---
 
