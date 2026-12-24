@@ -29,7 +29,9 @@ KORT = set('''de en in is te of op om er ze we zo na al nu ja af je me ga ca nr 
  niet min max hem had bv drs prof ing lid los nut as net ver elk elke wijl mits pas dag jaar week zes een twee nen din nbn gbv blad deel zijn waar gem
  und ist das dem ein bei mit von zur zum auf aus für die wie nur man vom ich ihr war hat bis so da es er zu an im am ob um wo tab'''.split())
 # STREEP: hoe veel lichter dan het papier een min- of breukstreep nog mag zijn; laag voor een bleke druk.
+# UITLOOP: de zetspiegel groeit mee met tabellen en kopregels die eruit steken; UITLOPERS: alleen op deze bladen.
 INKT, RUIM, MARGE, FORMULES, STREEP = .72, False, (0, 0, 0, 0), False, .05
+UITLOOP, UITLOPERS = False, ()
 
 
 def halves(vocab):
@@ -324,31 +326,77 @@ def ground(im, photos=()):
     return n
 
 
+def uitloop(a, x0, x1, y0, y1):
+    """Hoever letters buiten de zetspiegel doorlopen: brede tabellen, kopregels en bijschriften langs de kant.
+
+    Een letter telt mee als hij op dezelfde hoogte dicht naast een letter ligt die al meetelt, of als er een hele
+    kolom letters staat. Stippen en schaduwresten langs de rug hebben niet de maat of de zwarting van een letter."""
+    H, W = a.shape; k = H/1684; marks, n = ndimage.label(a < INKT, structure=np.ones((3, 3)))
+    if not n:
+        return x0, x1, np.zeros((0, 4))
+    mee = []; size = np.bincount(marks.ravel(), minlength=n+1); zwart = ndimage.minimum(a, marks, np.arange(1, n+1)); b = []
+    for i, s in enumerate(ndimage.find_objects(marks), 1):
+        t, u, l, r = s[0].start, s[0].stop, s[1].start, s[1].stop
+        if 7*k <= u-t <= 45*k and 3*k <= r-l <= 60*k and size[i] > 14*k*k and zwart[i-1] < .5 and y0-90*k < t and u < y1+80*k and l > 7*k and r < W-7*k:
+            b.append((l, t, r, u))
+    b = np.array(b, float).reshape(-1, 4)
+    for kant in (0, 1):
+        q = b if kant else np.stack([-b[:, 2], b[:, 1], -b[:, 0], b[:, 3]], 1); rand = x1 if kant else -x0
+        binnen = q[:, 2] <= rand+3; grens = rand
+        while True:
+            nieuw = np.zeros(len(q), bool); met = q[binnen]
+            for i in np.flatnonzero(~binnen):
+                gat = q[i, 0]-met[:, 2]; hoog = np.minimum(q[i, 3], met[:, 3])-np.maximum(q[i, 1], met[:, 1])
+                nieuw[i] = ((gat < 75*k) & (hoog > .4*min(18*k, q[i, 3]-q[i, 1]))).any()
+            if not nieuw.any():
+                break
+            binnen |= nieuw
+        buiten = q[~binnen]
+        for i in range(len(buiten)):        # een kolom letters boven elkaar, zoals een bijschrift dat op zijn kant staat
+            rij = np.abs(buiten[:, 0]-buiten[i, 0]) < 12*k
+            if rij.sum() >= 12:
+                grens = max(grens, buiten[rij, 2].max()); mee.append(b[~binnen][rij])
+        if binnen.any():
+            grens = max(grens, q[binnen, 2].max()); mee.append(b[binnen & (q[:, 2] > rand+3)])
+        x0, x1 = (x0, grens) if kant else (-grens, x1)
+    return x0, x1, np.concatenate(mee) if mee else np.zeros((0, 4))
+
+
 def blad(page, im, lines, figs, area, vocab, titles=(), sizes=(None, None)):
     """Geef (afbeelding of None, gegevens) voor een blad."""
     turned = page.get('turn') in (90, 270)
-    boxes = [f['box'] for f in figs]
+    boxes = [f['box'] for f in figs]; spiegel = None
     a = ground(im, [f['box'] for f in figs if f['file'].endswith('.webp')]); H, W = a.shape
     text = [l for l in lines if l['kind']]
     if area and not turned:
         # Een blad met een eigen indeling (reclame, plaat) past niet in de gewone zetspiegel.
         off = sum(l['x0'] < area[0]-80 or l['x1'] > area[2]+80 for l in text)
-        if off >= 3 or off and off > .2*len(text):
+        if page['id'] not in UITLOPERS and (off >= 3 or off and off > .2*len(text)):
             area = None
     if turned or not area:
         b = boxes+[[l['x0'], l['y0'], l['x1'], l['y1']] for l in text]
         if not b:
             return None, None
         keep = [min(x[0] for x in b)-6, min(x[1] for x in b)-6, max(x[2] for x in b)+6, max(x[3] for x in b)+6]
+        if not turned and (UITLOOP or page['id'] in UITLOPERS):
+            spiegel = (keep[0]-16, keep[2]+16); x0, x1, mee = uitloop(a, keep[0]+6, keep[2]-6, keep[1]+6, keep[3]-6); keep[0], keep[2] = min(keep[0], x0-6), max(keep[2], x1+6)
         frame = [keep[0]-60, keep[1]-60, keep[2]+60, keep[3]+60]
     else:
         wide = [l for l in text if l['kind'] == 'body' and l['x1']-l['x0'] > .8*(area[2]-area[0])]
         dx = statistics.median(l['x0'] for l in wide)-area[0] if len(wide) >= 3 else 0
         dx = max(-60, min(60, dx))
         area = [area[0]-MARGE[0], area[1]-MARGE[1], area[2]+MARGE[2], area[3]+MARGE[3]]
+        if UITLOOP or page['id'] in UITLOPERS:
+            rechts = area[2]-MARGE[2]+dx; spiegel = (area[0]+dx-22, rechts+22); x0, x1, mee = uitloop(a, area[0]+dx, rechts, area[1], area[3]); area = [x0-dx, area[1], max(x1-dx, area[2]), area[3]]
         keep = [area[0]+dx-34, area[1]-72, area[2]+dx+34, area[3]+58]
         # Niet elk blad ligt even hoog op de scan; ook het bladzijnummer hoort erbij.
         zelf = [l for l in text if len(l['words']) > 2]+[l for l in lines if re.fullmatch(r'[\d.\s—–-]{1,14}', l['text'].strip()) and not H*.1 < l['y0'] < H*.9 and area[0]+dx-20 < (l['x0']+l['x1'])/2 < area[2]+dx+20 and 6 < l['y0'] and l['y1'] < H-6]
+        if RUIM and not zelf:
+            # Een verder leeg blad houdt zijn kopregel.
+            zelf = [l for l in lines if len(l['words']) > 4 and l['y1'] < H*.2]
+            if zelf:
+                keep[2] = max(keep[2], *(l['x1']+8 for l in lines if l['y1'] < H*.2 and l['x0'] > area[0] and l['x1'] < W-6), keep[2])
+                spiegel = spiegel and (spiegel[0], max(spiegel[1], keep[2]+40))
         if RUIM and zelf:
             # Kopregels en tabellen die buiten de gewone spiegel steken horen er ook bij; regels van de bladzijde ernaast niet.
             zelf += [l for l in lines if sum(len(norm(str(w[0]))) > 1 for w in l['words']) > 1 and area[0]+dx-40 < (l['x0']+l['x1'])/2 < area[2]+dx+40 and 6 < l['y0'] and l['y1'] < H-6]
@@ -379,7 +427,7 @@ def blad(page, im, lines, figs, area, vocab, titles=(), sizes=(None, None)):
     gone = np.zeros(count+1, bool)
     # Een letter van een woord dat scan blijft hoort niet bij de gezette regel erboven of eronder.
     scan = [(w[2], w[3], w[2]+w[4], w[3]+w[5]) for w in words if not w[6]] if RUIM else []
-    regels = [(l['x0']-6, l['y0']-6, l['x1']+6, l['y1']+6) for l in lines if len(l['words']) > 1] if RUIM else []
+    regels = [(l['x0']-6, l['y0']-6, l['x1']+6, l['y1']+6) for l in lines if len(l['words']) > 1 or re.search('[A-Za-z]{5}', l['text'])] if RUIM else []
     binnen = lambda x, y, q: any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in q)
     # In een formule steekt een wortel of breukstreep ver buiten het woord eronder: die blijft staan.
     deel = None
@@ -413,7 +461,11 @@ def blad(page, im, lines, figs, area, vocab, titles=(), sizes=(None, None)):
             continue
         if size[n] < 9 and (size[n] < 3 or lone[y, x] > 14):
             gone[n] = True
-        elif not turned and area and not keep[0]+20 <= x <= keep[2]-20 and boxes == [] or not turned and area and not min(area[0]+dx-22, keep[0] if RUIM else W) <= x <= max(area[2]+dx+22, keep[2] if RUIM else 0):
+        elif spiegel and s[0].stop-s[0].start > H/8 and (s[1].start > W-H/45 or s[1].stop < H/45):      # de rug zelf
+            gone[n] = True
+        elif spiegel and not spiegel[0] <= x <= spiegel[1]-(14 if s[0].stop-s[0].start > H/180 else 0) and max(s[0].stop-s[0].start, s[1].stop-s[1].start) < H/18 and not ((np.abs(mee[:, 0]+mee[:, 2]-2*x) < H/10) & (mee[:, 1]-H/60 < y) & (y < mee[:, 3]+H/60)).any():      # bindgaren en vlekjes naast het zetsel
+            gone[n] = True
+        elif not turned and area and not keep[0]+20 <= x <= keep[2]-20 and boxes == [] and not binnen(x, y, regels) or not turned and area and not min(area[0]+dx-22, keep[0] if RUIM else W) <= x <= max(area[2]+dx+22, keep[2] if RUIM else 0):
             gone[n] = True
         elif FORMULES and not turned and area and x > area[2]+dx-14 and licht[n] > .45 and not binnen(x, y, scan) and not (s[1].stop-s[1].start > 8 and s[0].stop-s[0].start < 5 and x < area[2]+dx-4 and binnen(x, y, regels)):      # lichte stempel langs de rand
             gone[n] = True

@@ -1,7 +1,7 @@
 /**
  * academy-tabs.js
  *
- * De tabs van de OpenAEC Academy: Leren (/academy/), Wiki (/wiki/),
+ * De tabs van de OpenAEC Academy: Leren (/academy/leren/), Wiki (/wiki/),
  * Bibliotheek (/academy/bibliotheek/) en Details (/academy/details/). Eén plek voor de HTML, zodat de tabs op
  * elke pagina gelijk zijn. Gebruikt door:
  *
@@ -25,7 +25,7 @@ const CSS_RE = /<link rel="stylesheet" href="\/shared\/academy-tabs\.css[^"]*">/
 const BLOCK_RE = /<!-- academy-tabs:start -->[\s\S]*?<!-- academy-tabs:end -->/;
 
 const TABS = [
-  { id: 'leren', path: '/academy/', nl: 'Leren', en: 'Learn' },
+  { id: 'leren', path: '/academy/leren/', nl: 'Leren', en: 'Learn' },
   { id: 'wiki', path: '/wiki/', nl: 'Wiki', en: 'Wiki' },
   { id: 'bibliotheek', path: '/academy/bibliotheek/', nl: 'Bibliotheek', en: 'Library' },
   { id: 'details', path: '/academy/details/', nl: 'Details', en: 'Details' },
@@ -33,12 +33,12 @@ const TABS = [
 ];
 const LABEL = { nl: 'Delen van de OpenAEC Academy', en: 'Parts of the OpenAEC Academy' };
 
-/** De tabs als één regel HTML. active = 'leren', 'wiki', 'bibliotheek' of 'details'. */
+/** De tabs als één regel HTML. active = 'overzicht' (de voorpagina), 'leren', 'wiki', 'bibliotheek' of 'details'. */
 function tabsHtml(lang, active) {
   const l = lang === 'en' ? 'en' : 'nl';
   const pre = l === 'en' ? '/en' : '';
   const items = TABS.map(t => `<li><a href="${pre}${t.path}"${t.id === active ? ' aria-current="page"' : ''}>${t[l]}</a></li>`).join('');
-  return `<nav class="acad-tabs" aria-label="${LABEL[l]}"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="${pre}/academy/">OpenAEC Academy</a><ul>${items}</ul></div></nav>`;
+  return `<nav class="acad-tabs" aria-label="${LABEL[l]}"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="${pre}/academy/"${active === 'overzicht' ? ' aria-current="page"' : ''}>OpenAEC Academy</a><ul>${items}</ul></div></nav>`;
 }
 
 const SEARCH = {

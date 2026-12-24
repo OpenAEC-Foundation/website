@@ -101,7 +101,7 @@ const DOWNLOADS = {
   'nazari': [['zip', 'nazari.zip', 7]],
 };
 const PDF_BOOK = 'Nazari Dordtse Gevel.pdf';
-const READER_VERSION = '20261224-2';
+const READER_VERSION = '20261224-4';
 
 // Taal van het boek zelf (standaard Nederlands).
 const BOOK_LANG = { entstehung: 'de' };
@@ -258,25 +258,21 @@ function parseLibrary(rel) {
   const groupRe = /<section class="bi-group" data-group="([^"]+)"[^>]*>\s*<h2[^>]*>([\s\S]*?)<\/h2>\s*(?:<p class="bi-group-intro">([\s\S]*?)<\/p>)?([\s\S]*?)<\/section>/g;
   for (const g of html.matchAll(groupRe)) {
     groups.push({ id: g[1], title: unesc(g[2]), intro: g[3] ? g[3].trim() : '' });
-    for (const a of g[4].matchAll(/<article class="[^"]*bi-book[^"]*"[^>]*>([\s\S]*?)<\/article>/g)) {
-      const body = a[1];
+    for (const a of g[4].matchAll(/<article class="[^"]*bi-book[^"]*"([^>]*)>([\s\S]*?)<\/article>/g)) {
+      // Wat niet op de plank staat (volledige titel, tekst, verwijzingen, map met scans) staat in de attributen van het boek.
+      const body = a[2], attr = n => { const m = a[1].match(new RegExp(` data-${n}="([^"]*)"`)); return m ? unesc(m[1]) : null; };
       const cover = body.match(/<img src="(\/academy\/bibliotheek\/omslag\/([a-z0-9-]+)\.jpg)"[^>]*\swidth="(\d+)" height="(\d+)"/);
-      const title = body.match(/<h3>([\s\S]*?)<\/h3>/);
-      const by = body.match(/<p class="bi-by">([\s\S]*?)<\/p>/);
-      const desc = body.match(/<p>([\s\S]*?)<\/p>/);
-      const folder = body.match(/open-books\/(?:tree|blob)\/[^/"]+\/([^"]+)"/);
-      const scans = body.match(/<span class="ac-tag">([\d.,]+) scans<\/span>/);
-      if (!cover || !title || !folder) throw new Error(`${rel}: een boek zonder omslag, titel of GitHub-map (${title ? unesc(title[1]) : '?'})`);
-      const relP = body.match(/<p class="bi-rel">([\s\S]*?)<\/p>/);
-      const related = relP ? [...relP[1].matchAll(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(m => ({ href: m[1], label: unesc(m[2]) })) : [];
-      const byText = by ? unesc(by[1]) : '';
+      const h3 = body.match(/<h3>([\s\S]*?)<\/h3>/), by = body.match(/<p class="bi-by">([\s\S]*?)<\/p>/);
+      const title = attr('titel') || (h3 && unesc(h3[1])), byText = attr('door') || (by ? unesc(by[1]) : ''), folder = attr('map'), scans = attr('scans');
+      if (!cover || !title || !folder) throw new Error(`${rel}: een boek zonder omslag, titel of GitHub-map (${title || '?'})`);
+      const related = JSON.parse(attr('zie') || '[]').map(([href, label]) => ({ href, label }));
       const parts = byText.split(' · ');
       const year = parts.length > 1 && /\d{4}/.test(parts[parts.length - 1]) ? parts.pop() : '';
       books.push({
-        id: cover[2], group: g[1], folder: decodeURIComponent(folder[1]),
+        id: cover[2], group: g[1], folder: decodeURIComponent(folder),
         cover: { src: cover[1], width: Number(cover[3]), height: Number(cover[4]) },
-        scans: scans ? Number(scans[1].replace(/[.,]/g, '')) : null,
-        text: { title: unesc(title[1]), author: parts.join(' · '), year, by: byText, desc: desc ? unesc(desc[1]) : '', related },
+        scans: scans ? Number(scans) : null,
+        text: { title, author: parts.join(' · '), year, by: byText, desc: attr('tekst') || '', related },
       });
     }
   }
@@ -744,10 +740,10 @@ ${books.map(o => `        <li><a href="${libraryUrl(t)}tekeningen/?boek=${o.b.id
 // De knop naar de tekeningen op elke boektegel van de (verder met de hand geschreven) bibliotheekpagina.
 function tileButtons(html, t) {
   const nl = t.lang === 'nl';
-  return html.replace(/(<a class="btn btn-primary btn-sm" href="[^"]*lezen\/\?boek=([a-z0-9-]+)">[^<]*<\/a>)(?:<a class="btn btn-secondary btn-sm" data-tekeningen[^>]*>[^<]*<\/a>)?/g, (m, read, id) => {
+  return html.replace(/(<a class="bi-lees" href="[^"]*lezen\/\?boek=([a-z0-9-]+)">[^<]*<\/a>)(?:<a data-tekeningen[^>]*>[^<]*<\/a>)?/g, (m, read, id) => {
     const n = PLATES[id]?.length, m3 = modelsOf(id).length;
-    const [href, label] = PAGE_3D[id] ? [`${t.prefix}/${PAGE_3D[id]}`, nl ? 'Tekeningen en 3D-model' : 'Drawings and 3D model'] : [`${libraryUrl(t)}tekeningen/?boek=${id}`, m3 ? (nl ? 'Tekeningen en 3D-modellen' : 'Drawings and 3D models') : nl ? 'Tekeningen' : 'Drawings'];
-    return read + (n || PAGE_3D[id] ? `<a class="btn btn-secondary btn-sm" data-tekeningen href="${href}">${label}</a>` : '');
+    const [href, label] = PAGE_3D[id] ? [`${t.prefix}/${PAGE_3D[id]}`, nl ? 'Tekeningen en 3D' : 'Drawings and 3D'] : [`${libraryUrl(t)}tekeningen/?boek=${id}`, m3 ? (nl ? 'Tekeningen en 3D' : 'Drawings and 3D') : nl ? 'Tekeningen' : 'Drawings'];
+    return read + (n || PAGE_3D[id] ? `<a data-tekeningen href="${href}">${label}</a>` : '');
   });
 }
 

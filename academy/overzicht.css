@@ -1,0 +1,106 @@
+/* Voorpagina van de Academy: het overzicht van alle onderdelen (nl en en). */
+.ov-wrap { box-sizing: border-box; max-width: calc(1240px + 2 * var(--sp-6)); margin: 0 auto; padding: 0 var(--sp-6); }
+.ov-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ov a:focus-visible, .ov button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+.ov-head { padding: var(--sp-10) 0 var(--sp-8); }
+.ov-head .ov-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--sp-4) var(--sp-10); align-items: end; }
+.ov-head h1 { margin: 0 0 var(--sp-3); font-size: clamp(2.4rem, 4.6vw, 3.7rem); line-height: 1.02; letter-spacing: -0.025em; color: var(--deep-forge); }
+.ov-head p { margin: 0; max-width: 60ch; font-size: 1.12rem; line-height: 1.55; color: var(--text-on-light); }
+.ov-zoek { display: flex; gap: var(--sp-2); }
+.ov-zoek input { flex: 1; min-width: 0; padding: 0 var(--sp-4); min-height: 50px; font: 400 1rem/1.2 var(--font-body); color: var(--deep-forge); background: #fff; border: 1.5px solid #78716C; border-radius: var(--radius-md); }
+.ov-zoek input:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
+.ov-zoek .btn { min-height: 50px; }
+.ov-head .ov-nl { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; max-width: none; font-size: 0.95rem; }
+.ov-vlag { flex: none; width: 20px; height: 14px; border-radius: 2px; transform: translateY(2px); background: linear-gradient(#AE1C28 0 33.3%, #fff 33.3% 66.6%, #21468B 66.6% 100%); box-shadow: 0 0 0 1px rgba(42,42,50,0.2); }
+
+/* De onderdelen: elk vlak laat zien wat erin zit */
+.ov-vlakken { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-4); }
+.ov-vlak { position: relative; grid-column: span 4; min-width: 0; display: flex; flex-direction: column; overflow: hidden; padding: var(--sp-6) var(--sp-6) var(--sp-5); background: #fff; border: 1px solid rgba(42,42,50,0.14); border-radius: var(--radius-lg); }
+.ov-vlak h2 { margin: 0 0 6px; font-size: 1.7rem; line-height: 1.1; letter-spacing: -0.015em; }
+.ov-vlak h2 a { color: var(--deep-forge); text-decoration: none; }
+.ov-vlak h2 a::after { content: ""; position: absolute; inset: 0; }
+.ov-vlak:hover h2 a { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.ov-vlak > p, .ov-tekst > p { margin: 0; max-width: 46ch; line-height: 1.5; color: var(--text-on-light); }
+.ov-links { position: relative; z-index: 1; list-style: none; display: flex; flex-wrap: wrap; gap: 4px var(--sp-5); margin: var(--sp-4) 0 0; padding: 0; pointer-events: none; }
+.ov-links li { margin: 0; }
+.ov-links a { pointer-events: auto; display: inline-block; padding: 3px 0; font-weight: 600; color: #B45309; text-decoration: underline; text-decoration-color: rgba(180,83,9,0.35); text-underline-offset: 4px; }
+.ov-links a:hover { text-decoration-color: currentColor; }
+.ov-beeld { display: block; width: 100%; height: auto; object-fit: contain; }
+
+.ov-leren { grid-column: span 7; background: #F1EDE6; border-color: transparent; }
+.ov-leren .ac-trap { display: block; width: auto; max-width: 100%; height: 350px; margin: auto auto 0; }
+.ov-leren .ac-trap text { font: 600 17px var(--font-heading); }
+.ov-details { grid-column: span 5; }
+.ov-details .ov-beeld { width: calc(100% + 36px); max-width: none; margin: auto -18px -14px; }
+
+.ov-boeken { grid-column: 1 / -1; padding-bottom: 0; background: #F6DDB0; border-color: transparent; }
+.ov-boeken .ov-tekst { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-8); align-items: end; }
+.ov-boeken .ov-tekst > h2 { grid-column: 1 / -1; }
+.ov-boeken .ov-tekst > p { max-width: 62ch; }
+.ov-boeken .ov-links a { color: #8A3F06; text-decoration-color: rgba(138,63,6,0.4); }
+.ov-plank { position: relative; z-index: 1; list-style: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px; margin: var(--sp-5) calc(-1 * var(--sp-6)) 0; padding: 0 var(--sp-6); border-bottom: 14px solid #8A5A2B; }
+.ov-plank li { margin: 0; }
+.ov-plank a { display: block; }
+.ov-plank img { display: block; width: 100%; height: auto; border-radius: 2px 2px 0 0; }
+.ov-plank a:hover img { outline: 3px solid var(--signal-orange); }
+
+.ov-wiki { grid-column: span 8; }
+.ov-fotos { position: relative; z-index: 1; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: var(--sp-5) calc(-1 * var(--sp-6)) calc(-1 * var(--sp-5)); padding: 0; }
+.ov-fotos li { margin: 0; }
+.ov-fotos a { position: relative; display: block; overflow: hidden; color: #fff; text-decoration: none; }
+.ov-fotos img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.ov-fotos span { position: absolute; inset: auto 0 0; padding: 34px var(--sp-4) 10px; font: 600 1.05rem/1.2 var(--font-heading); background: linear-gradient(transparent, rgba(24,24,30,0.82)); }
+.ov-fotos a:hover span { text-decoration: underline; text-decoration-color: var(--warm-gold); text-underline-offset: 4px; }
+.ov-regels > .ov-foto { width: calc(100% + 2 * var(--sp-6)); max-width: none; flex: 1; min-height: 200px; object-fit: cover; margin: var(--sp-5) calc(-1 * var(--sp-6)) calc(-1 * var(--sp-5)); }
+.ov-gevel, .ov-ai, .ov-tut { min-height: 300px; }
+.ov-gevel { display: grid; grid-template-columns: minmax(0, 1fr) 118px; column-gap: var(--sp-4); }
+.ov-gevel img { width: 100%; height: auto; align-self: end; }
+.ov-ai img { width: 210px; height: auto; margin: auto auto 0; }
+.ov-tut img { width: calc(100% + 2 * var(--sp-6)); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 0 0; margin: auto calc(-1 * var(--sp-6)) calc(-1 * var(--sp-5)); border-top: 1px solid rgba(42,42,50,0.14); }
+.ov-vlak > .ov-links { margin-bottom: var(--sp-5); }
+
+/* Alles op een rij */
+.ov-lijst { padding: var(--sp-16) 0 0; }
+.ov-lijst > .ov-wrap > h2 { margin: 0 0 var(--sp-6); font-size: 2rem; color: var(--deep-forge); }
+.ov-kolommen { columns: 4 230px; column-gap: var(--sp-8); }
+.ov-kolommen section { break-inside: avoid; margin: 0 0 var(--sp-8); }
+.ov-kolommen h3 { margin: 0 0 var(--sp-2); padding-top: var(--sp-2); font-size: 1.12rem; border-top: 3px solid var(--amber); }
+.ov-kolommen h3 a { color: var(--deep-forge); text-decoration: none; }
+.ov-kolommen ul { list-style: none; margin: 0; padding: 0; }
+.ov-kolommen li { margin: 0; line-height: 1.4; }
+.ov-kolommen li a { display: block; padding: 4px 0; color: var(--text-on-light); text-decoration: none; }
+.ov-kolommen a:hover { color: #B45309; text-decoration: underline; text-underline-offset: 3px; }
+
+.ov-slot { padding: var(--sp-8) 0 var(--sp-16); }
+.ov-slot .ov-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+.ov-slot h2 { margin: 0 0 var(--sp-3); font-size: 1.6rem; color: var(--deep-forge); }
+.ov-slot p { margin: 0; line-height: 1.6; color: var(--text-on-light); }
+.ov-slot .ac-goal p { font-size: 1.15rem; max-width: 62ch; }
+.ov-foto-bron { margin-top: var(--sp-3) !important; font-size: 0.92rem; }
+.ov-slot a { color: #B45309; font-weight: 600; }
+
+@media (max-width: 1000px) {
+  .ov-head .ov-wrap, .ov-boeken .ov-tekst { grid-template-columns: minmax(0, 1fr); }
+  .ov-vlak { grid-column: span 6; }
+  .ov-leren, .ov-wiki, .ov-boeken, .ov-regels { grid-column: 1 / -1; }
+  .ov-details { grid-column: 1 / -1; }
+  .ov-tut { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .ov-wrap { padding: 0 var(--sp-4); }
+  .ov-head { padding: var(--sp-8) 0 var(--sp-6); }
+  .ov-vlak { grid-column: 1 / -1; min-height: 0; }
+  .ov-leren .ac-trap { height: auto; }
+  .ov-leren .ac-trap text { display: block; }
+  .ov-plank { display: flex; overflow-x: auto; }
+  .ov-plank li { flex: 0 0 104px; }
+  .ov-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-ai img { width: 170px; margin-top: var(--sp-4); }
+  .ov-links a { padding: 7px 0; }
+  .ov-tut img { margin-top: var(--sp-4); }
+  .ov-kolommen { columns: 2 140px; column-gap: var(--sp-5); }
+  .ov-kolommen li a { padding: 8px 0; font-size: 0.94rem; }
+  .ov-fotos span { padding-left: 10px; padding-right: 6px; font-size: 0.92rem; }
+  .ov-slot .ov-wrap { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
+}

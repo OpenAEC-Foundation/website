@@ -32,48 +32,44 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261111">
   <style>
-    .ac-wrap { max-width: 1000px; margin: 0 auto; }
-    .ac-wrap > p, .ac-wrap li { color: var(--text-on-light); line-height: 1.65; }
-    .ac-wrap > p { margin: 0 0 var(--sp-3); }
-    .ac-wrap h2 { color: var(--deep-forge); font-size: 1.6rem; margin: var(--sp-10) 0 var(--sp-2); }
-    .ac-wrap a:not(.card-lift):not(.btn):not(.bi-cover) { color: #B45309; font-weight: 600; }
-    .ac-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-    .ac-tag { font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; border-radius: var(--radius-full); padding: 3px 10px; border: 1px solid rgba(42,42,50,0.18); color: var(--text-on-light); }
-    .ac-tag.live { color: #B45309; background: rgba(217,119,6,0.1); border-color: rgba(217,119,6,0.3); }
-    .bi-notice { border: 1px solid rgba(217,119,6,0.3); background: rgba(217,119,6,0.06); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--text-on-light); font-size: 0.95rem; line-height: 1.55; }
-    .bi-filter { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: var(--sp-6) 0 0; }
-    .bi-filter input { flex: 1 1 240px; font: inherit; padding: 9px 14px; border: 1px solid rgba(42,42,50,0.2); border-radius: var(--radius-full); background: #fff; color: var(--deep-forge); }
-    .bi-filter button { font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; border-radius: var(--radius-full); padding: 6px 12px; border: 1px solid rgba(42,42,50,0.18); background: #fff; color: var(--text-on-light); cursor: pointer; }
-    .bi-filter button[aria-pressed="true"] { color: #B45309; background: rgba(217,119,6,0.1); border-color: rgba(217,119,6,0.4); }
-    .bi-count { font-size: 0.9rem; color: var(--text-on-light); margin: var(--sp-3) 0 0; }
-    .bi-group-intro { margin: 0 0 var(--sp-2); }
-    .bi-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); margin: var(--sp-4) 0 0; }
+    .bi-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); }
+    .bi-top h1 { margin: 0 auto 0 0; font-size: 2rem; line-height: 1.1; color: var(--deep-forge); }
+    .bi-top nav { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); }
+    .bi-top nav a, .bi-about a, .bi-links a { color: #B45309; font-weight: 600; }
+    .bi-section { padding-top: var(--sp-8); }
+    .bi-wrap { max-width: 1160px; margin: 0 auto; }
+    .bi-filter { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: var(--sp-5) 0 0; }
+    .bi-filter input { flex: 0 1 240px; font: inherit; padding: 9px 14px; border: 1px solid rgba(42,42,50,0.25); border-radius: var(--radius-md); background: #fff; color: var(--deep-forge); }
+    .bi-filter button { font: inherit; font-size: 0.92rem; font-weight: 500; border-radius: var(--radius-md); padding: 8px 12px; border: 0; background: none; color: var(--text-on-light); cursor: pointer; }
+    .bi-filter button:hover { background: rgba(42,42,50,0.07); }
+    .bi-filter button[aria-pressed="true"] { background: var(--deep-forge); color: #fff; }
+    .bi-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .bi-empty { display: none; margin: var(--sp-8) 0; color: var(--text-on-light); }
+    /* Boekenplank van vijf breed; kleine groepen delen een rij. */
+    .bi-plank { --kol: 5; display: grid; grid-template-columns: repeat(var(--kol), minmax(0, 1fr)); gap: var(--sp-12) var(--sp-6); margin-top: var(--sp-8); }
+    .bi-group { grid-column: span min(var(--n), var(--kol)); min-width: 0; }
+    .bi-group h2 { margin: 0; font-size: 1.35rem; line-height: 1.25; color: var(--deep-forge); }
+    .bi-group-intro { margin: 2px 0 0; color: var(--text-on-light); }
+    .bi-books { display: grid; grid-template-columns: repeat(min(var(--n), var(--kol)), minmax(0, 1fr)); gap: var(--sp-8) var(--sp-6); margin-top: var(--sp-4); }
     .bi-filter[hidden], .bi-book[hidden], .bi-group[hidden] { display: none; }
-    .bi-book { display: flex; flex-direction: column; padding: var(--sp-4); }
-    .bi-cover { display: flex; align-items: center; justify-content: center; height: 170px; margin: 0 0 var(--sp-3); background: #F1EFEA; border-radius: var(--radius-md); overflow: hidden; }
-    .bi-cover img { max-width: 100%; max-height: 170px; width: auto; height: auto; display: block; }
-    .bi-book h3 { font-size: 1.05rem; line-height: 1.3; color: var(--deep-forge); margin: 0 0 4px; }
-    .bi-book p { color: var(--text-on-light); font-size: 0.92rem; line-height: 1.55; margin: 0 0 var(--sp-2); }
-    .bi-book p.bi-by { font-weight: 600; color: var(--deep-forge); }
-    .bi-book .bi-rel { font-size: 0.85rem; }
-    .bi-book h3 a { color: inherit; text-decoration: none; }
+    .bi-group .bi-book { display: flex; flex-direction: column; padding: 0; background: none; border: 0; box-shadow: none; transform: none; }
+    .bi-cover { position: relative; display: block; margin: 0 0 var(--sp-3); border-radius: 2px 5px 5px 2px; overflow: hidden; box-shadow: 0 1px 2px rgba(27,26,29,0.35), 0 14px 22px -10px rgba(27,26,29,0.5); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .bi-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.22) 0, rgba(255,255,255,0.18) 2%, rgba(0,0,0,0.16) 4.5%, rgba(0,0,0,0) 8%); }
+    .bi-cover img { display: block; width: 100%; height: auto; }
+    .bi-book:hover .bi-cover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 1px 2px rgba(27,26,29,0.35), 0 24px 28px -12px rgba(27,26,29,0.5); }
+    .bi-book h3 { font-size: 1rem; line-height: 1.3; margin: 0; }
+    .bi-book h3 a { color: var(--deep-forge); text-decoration: none; }
     .bi-book h3 a:hover { text-decoration: underline; }
-    .bi-about { scroll-margin-top: 96px; }
+    .bi-book .bi-by { margin: 2px 0 0; color: var(--text-on-light); font-size: 0.9rem; line-height: 1.4; }
+    .bi-links { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); margin: var(--sp-1) 0 0; font-size: 0.92rem; }
+    .bi-links a { padding: 5px 0; }
+    .bi-about { max-width: 72ch; margin-top: var(--sp-12); scroll-margin-top: 96px; }
+    .bi-about h2 { font-size: 1.2rem; color: var(--deep-forge); margin: 0 0 var(--sp-2); }
     .bi-about p, .bi-about li { color: var(--text-on-light); line-height: 1.65; }
-    .bi-about a { color: #B45309; font-weight: 600; }
-    .bi-links { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-2); }
-    .bi-empty { display: none; }
-    @media (max-width: 768px) { .bi-books { grid-template-columns: minmax(0, 1fr); } }
-    /* Boekenplank: de omslagen groot, de tekst eronder. */
-    .bi-group .bi-books { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-5); }
-    .bi-group .bi-book { padding: 0; background: none; border: 0; box-shadow: none; transform: none; }
-    .bi-group .bi-cover { position: relative; height: auto; background: none; border-radius: 2px 5px 5px 2px; overflow: hidden; box-shadow: 0 1px 2px rgba(27,26,29,0.35), 0 14px 22px -10px rgba(27,26,29,0.5); transition: transform 0.25s ease, box-shadow 0.25s ease; }
-    .bi-group .bi-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.22) 0, rgba(255,255,255,0.18) 2%, rgba(0,0,0,0.16) 4.5%, rgba(0,0,0,0) 8%); }
-    .bi-group .bi-cover img { width: 100%; max-height: none; }
-    .bi-group .bi-book:hover .bi-cover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 1px 2px rgba(27,26,29,0.35), 0 24px 28px -12px rgba(27,26,29,0.5); }
-    @media (max-width: 1000px) { .bi-group .bi-books { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (max-width: 600px) { .bi-group .bi-books { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-4); } }
-    @media (prefers-reduced-motion: reduce) { .bi-group .bi-cover { transition: none; } .bi-group .bi-book:hover .bi-cover { transform: none; } }
+    @media (max-width: 1000px) { .bi-plank { --kol: 3; } }
+    @media (max-width: 768px) { .bi-top h1 { flex: 1 0 100%; } .bi-section { padding-top: var(--sp-6); } }
+    @media (max-width: 600px) { .bi-plank { --kol: 2; gap: var(--sp-10) var(--sp-4); } .bi-books { gap: var(--sp-6) var(--sp-4); } .bi-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; } .bi-filter input { flex: 0 0 150px; } .bi-filter button { flex: none; } }
+    @media (prefers-reduced-motion: reduce) { .bi-cover { transition: none; } .bi-book:hover .bi-cover { transform: none; } }
   </style>
 
 
@@ -127,10 +123,13 @@
               "position": 1,
               "item": {
                 "@type": "Book",
-                "name": "Gewapend Beton Voorschriften G.B.V. 1950",
-                "datePublished": "1950",
-                "numberOfPages": 44,
-                "url": "https://open-aec.com/en/academy/bibliotheek/gbv-1950/"
+                "name": "Constructie van gebouwen, deel 1: Muren en aangebouwde schoorsteenen",
+                "author": {
+                  "@type": "Person",
+                  "name": "Prof. J.G. Wattjes"
+                },
+                "numberOfPages": 148,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-1/"
               }
             },
             {
@@ -138,14 +137,13 @@
               "position": 2,
               "item": {
                 "@type": "Book",
-                "name": "Voorschriften Beton VB 1974/1984 (NEN 3880)",
+                "name": "Constructie van gebouwen, deel 2: Vrijstaande schoorsteenen, haarden en smidsen",
                 "author": {
-                  "@type": "Organization",
-                  "name": "Nederlands Normalisatie-instituut"
+                  "@type": "Person",
+                  "name": "Prof. J.G. Wattjes"
                 },
-                "datePublished": "1984",
-                "numberOfPages": 264,
-                "url": "https://open-aec.com/en/academy/bibliotheek/vb-1974/"
+                "numberOfPages": 98,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-2/"
               }
             },
             {
@@ -153,13 +151,13 @@
               "position": 3,
               "item": {
                 "@type": "Book",
-                "name": "Berekening van Constructies, boekdeel I",
+                "name": "Constructie van gebouwen, deel 3: Funderingen en kelders, rioleeringen",
                 "author": {
                   "@type": "Person",
-                  "name": "Prof. D. Vandepitte"
+                  "name": "Prof. J.G. Wattjes"
                 },
-                "numberOfPages": 598,
-                "url": "https://open-aec.com/en/academy/bibliotheek/vandepitte-1/"
+                "numberOfPages": 232,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-3/"
               }
             },
             {
@@ -167,14 +165,13 @@
               "position": 4,
               "item": {
                 "@type": "Book",
-                "name": "Berekening van Constructies, boekdeel II",
+                "name": "Constructie van gebouwen, deel 4: Ramen, deuren, kozijnen",
                 "author": {
                   "@type": "Person",
-                  "name": "Prof. D. Vandepitte"
+                  "name": "Prof. J.G. Wattjes"
                 },
-                "datePublished": "1980",
-                "numberOfPages": 694,
-                "url": "https://open-aec.com/en/academy/bibliotheek/vandepitte-2/"
+                "numberOfPages": 205,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-4/"
               }
             },
             {
@@ -182,13 +179,13 @@
               "position": 5,
               "item": {
                 "@type": "Book",
-                "name": "Berekening van Constructies, boekdeel III",
+                "name": "Constructie van gebouwen, deel 5: Binnen- en buitenbetimmeringen, leidingen",
                 "author": {
                   "@type": "Person",
-                  "name": "Prof. D. Vandepitte"
+                  "name": "Prof. J.G. Wattjes"
                 },
-                "numberOfPages": 714,
-                "url": "https://open-aec.com/en/academy/bibliotheek/vandepitte-3/"
+                "numberOfPages": 118,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-5/"
               }
             },
             {
@@ -196,14 +193,13 @@
               "position": 6,
               "item": {
                 "@type": "Book",
-                "name": "Bernoulli's Vademecum",
+                "name": "Constructie van gebouwen, deel 6: Vloeren, binten, kolommen, plafonds en skeletbouw",
                 "author": {
                   "@type": "Person",
-                  "name": "J.G. van Gendt Jr."
+                  "name": "Prof. J.G. Wattjes"
                 },
-                "datePublished": "1902",
-                "numberOfPages": 349,
-                "url": "https://open-aec.com/en/academy/bibliotheek/bernoulli/"
+                "numberOfPages": 157,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-6/"
               }
             },
             {
@@ -211,14 +207,144 @@
               "position": 7,
               "item": {
                 "@type": "Book",
-                "name": "Entstehung, Folgen, Prüfung der statischen Berechnung",
-                "numberOfPages": 15,
-                "url": "https://open-aec.com/en/academy/bibliotheek/entstehung/"
+                "name": "Constructie van gebouwen, deel 7: Gewelven van steen, hout, gewapend beton en glas",
+                "author": {
+                  "@type": "Person",
+                  "name": "Prof. J.G. Wattjes"
+                },
+                "numberOfPages": 90,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-7/"
               }
             },
             {
               "@type": "ListItem",
               "position": 8,
+              "item": {
+                "@type": "Book",
+                "name": "Constructie van gebouwen, deel 8: Trappen van hout, ijzer, steen en gewapend beton, roltrappen, liften",
+                "author": {
+                  "@type": "Person",
+                  "name": "Prof. J.G. Wattjes"
+                },
+                "numberOfPages": 112,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-8/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 9,
+              "item": {
+                "@type": "Book",
+                "name": "Constructie van gebouwen, deel 9: Eenvoudige dakconstructies en dakbedekkingen",
+                "author": {
+                  "@type": "Person",
+                  "name": "Prof. J.G. Wattjes"
+                },
+                "numberOfPages": 181,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-9/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 10,
+              "item": {
+                "@type": "Book",
+                "name": "Constructie van gebouwen, deel 10: Moderne kapconstructies, toren- en koepeldaken",
+                "author": {
+                  "@type": "Person",
+                  "name": "Prof. J.G. Wattjes"
+                },
+                "numberOfPages": 178,
+                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-10/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 11,
+              "item": {
+                "@type": "Book",
+                "name": "Architectonische Vormenleer (platen)",
+                "author": {
+                  "@type": "Person",
+                  "name": "Prof. E.H. Gugel"
+                },
+                "datePublished": "1880",
+                "numberOfPages": 243,
+                "url": "https://open-aec.com/en/academy/bibliotheek/gugel-platen/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 12,
+              "item": {
+                "@type": "Book",
+                "name": "Architectonische Vormenleer (beschrijving)",
+                "author": {
+                  "@type": "Person",
+                  "name": "Prof. E.H. Gugel"
+                },
+                "datePublished": "1880",
+                "numberOfPages": 330,
+                "url": "https://open-aec.com/en/academy/bibliotheek/gugel-tekst/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 13,
+              "item": {
+                "@type": "Book",
+                "name": "Cort onderwys vande vyf colommen",
+                "author": {
+                  "@type": "Person",
+                  "name": "Symon Bosboom"
+                },
+                "datePublished": "1694",
+                "numberOfPages": 52,
+                "url": "https://open-aec.com/en/academy/bibliotheek/bosboom/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 14,
+              "item": {
+                "@type": "Book",
+                "name": "The Dordrecht façade",
+                "author": {
+                  "@type": "Person",
+                  "name": "Lara Nazari"
+                },
+                "datePublished": "2022",
+                "numberOfPages": 16,
+                "url": "https://open-aec.com/en/academy/bibliotheek/nazari/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 15,
+              "item": {
+                "@type": "Book",
+                "name": "Houtconstructies",
+                "author": {
+                  "@type": "Person",
+                  "name": "Arch. L. Zwiers"
+                },
+                "numberOfPages": 305,
+                "url": "https://open-aec.com/en/academy/bibliotheek/zwiers/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 16,
+              "item": {
+                "@type": "Book",
+                "name": "Paneeldeuren",
+                "numberOfPages": 25,
+                "url": "https://open-aec.com/en/academy/bibliotheek/paneeldeuren/"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 17,
               "item": {
                 "@type": "Book",
                 "name": "Staalconstructies: theorie, berekening en uitvoering",
@@ -238,138 +364,13 @@
             },
             {
               "@type": "ListItem",
-              "position": 9,
-              "item": {
-                "@type": "Book",
-                "name": "Houtconstructies",
-                "author": {
-                  "@type": "Person",
-                  "name": "Arch. L. Zwiers"
-                },
-                "numberOfPages": 305,
-                "url": "https://open-aec.com/en/academy/bibliotheek/zwiers/"
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 10,
-              "item": {
-                "@type": "Book",
-                "name": "Paneeldeuren",
-                "numberOfPages": 25,
-                "url": "https://open-aec.com/en/academy/bibliotheek/paneeldeuren/"
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 11,
-              "item": {
-                "@type": "Book",
-                "name": "Constructie van gebouwen, deel 1: Muren en aangebouwde schoorsteenen",
-                "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
-                },
-                "numberOfPages": 148,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-1/"
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 12,
-              "item": {
-                "@type": "Book",
-                "name": "Constructie van gebouwen, deel 2: Vrijstaande schoorsteenen, haarden en smidsen",
-                "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
-                },
-                "numberOfPages": 98,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-2/"
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 13,
-              "item": {
-                "@type": "Book",
-                "name": "Constructie van gebouwen, deel 3: Funderingen en kelders, rioleeringen",
-                "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
-                },
-                "numberOfPages": 232,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-3/"
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 14,
-              "item": {
-                "@type": "Book",
-                "name": "Constructie van gebouwen, deel 4: Ramen, deuren, kozijnen",
-                "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
-                },
-                "numberOfPages": 205,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-4/"
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 15,
-              "item": {
-                "@type": "Book",
-                "name": "Constructie van gebouwen, deel 5: Binnen- en buitenbetimmeringen, leidingen",
-                "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
-                },
-                "numberOfPages": 118,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-5/"
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 16,
-              "item": {
-                "@type": "Book",
-                "name": "Constructie van gebouwen, deel 6: Vloeren, binten, kolommen, plafonds en skeletbouw",
-                "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
-                },
-                "numberOfPages": 157,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-6/"
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 17,
-              "item": {
-                "@type": "Book",
-                "name": "Constructie van gebouwen, deel 7: Gewelven van steen, hout, gewapend beton en glas",
-                "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
-                },
-                "numberOfPages": 90,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-7/"
-              }
-            },
-            {
-              "@type": "ListItem",
               "position": 18,
               "item": {
                 "@type": "Book",
-                "name": "Constructie van gebouwen, deel 8: Trappen van hout, ijzer, steen en gewapend beton, roltrappen, liften",
-                "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
-                },
-                "numberOfPages": 112,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-8/"
+                "name": "Gewapend Beton Voorschriften G.B.V. 1950",
+                "datePublished": "1950",
+                "numberOfPages": 44,
+                "url": "https://open-aec.com/en/academy/bibliotheek/gbv-1950/"
               }
             },
             {
@@ -377,13 +378,14 @@
               "position": 19,
               "item": {
                 "@type": "Book",
-                "name": "Constructie van gebouwen, deel 9: Eenvoudige dakconstructies en dakbedekkingen",
+                "name": "Voorschriften Beton VB 1974/1984 (NEN 3880)",
                 "author": {
-                  "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
+                  "@type": "Organization",
+                  "name": "Nederlands Normalisatie-instituut"
                 },
-                "numberOfPages": 181,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-9/"
+                "datePublished": "1984",
+                "numberOfPages": 264,
+                "url": "https://open-aec.com/en/academy/bibliotheek/vb-1974/"
               }
             },
             {
@@ -391,13 +393,13 @@
               "position": 20,
               "item": {
                 "@type": "Book",
-                "name": "Constructie van gebouwen, deel 10: Moderne kapconstructies, toren- en koepeldaken",
+                "name": "Berekening van Constructies, boekdeel I",
                 "author": {
                   "@type": "Person",
-                  "name": "Prof. J.G. Wattjes"
+                  "name": "Prof. D. Vandepitte"
                 },
-                "numberOfPages": 178,
-                "url": "https://open-aec.com/en/academy/bibliotheek/wattjes-10/"
+                "numberOfPages": 598,
+                "url": "https://open-aec.com/en/academy/bibliotheek/vandepitte-1/"
               }
             },
             {
@@ -405,14 +407,14 @@
               "position": 21,
               "item": {
                 "@type": "Book",
-                "name": "Architectonische Vormenleer (platen)",
+                "name": "Berekening van Constructies, boekdeel II",
                 "author": {
                   "@type": "Person",
-                  "name": "Prof. E.H. Gugel"
+                  "name": "Prof. D. Vandepitte"
                 },
-                "datePublished": "1880",
-                "numberOfPages": 243,
-                "url": "https://open-aec.com/en/academy/bibliotheek/gugel-platen/"
+                "datePublished": "1980",
+                "numberOfPages": 694,
+                "url": "https://open-aec.com/en/academy/bibliotheek/vandepitte-2/"
               }
             },
             {
@@ -420,14 +422,13 @@
               "position": 22,
               "item": {
                 "@type": "Book",
-                "name": "Architectonische Vormenleer (beschrijving)",
+                "name": "Berekening van Constructies, boekdeel III",
                 "author": {
                   "@type": "Person",
-                  "name": "Prof. E.H. Gugel"
+                  "name": "Prof. D. Vandepitte"
                 },
-                "datePublished": "1880",
-                "numberOfPages": 330,
-                "url": "https://open-aec.com/en/academy/bibliotheek/gugel-tekst/"
+                "numberOfPages": 714,
+                "url": "https://open-aec.com/en/academy/bibliotheek/vandepitte-3/"
               }
             },
             {
@@ -435,14 +436,14 @@
               "position": 23,
               "item": {
                 "@type": "Book",
-                "name": "Cort onderwys vande vyf colommen",
+                "name": "Bernoulli's Vademecum",
                 "author": {
                   "@type": "Person",
-                  "name": "Symon Bosboom"
+                  "name": "J.G. van Gendt Jr."
                 },
-                "datePublished": "1694",
-                "numberOfPages": 52,
-                "url": "https://open-aec.com/en/academy/bibliotheek/bosboom/"
+                "datePublished": "1902",
+                "numberOfPages": 349,
+                "url": "https://open-aec.com/en/academy/bibliotheek/bernoulli/"
               }
             },
             {
@@ -450,14 +451,9 @@
               "position": 24,
               "item": {
                 "@type": "Book",
-                "name": "The Dordrecht façade",
-                "author": {
-                  "@type": "Person",
-                  "name": "Lara Nazari"
-                },
-                "datePublished": "2022",
-                "numberOfPages": 16,
-                "url": "https://open-aec.com/en/academy/bibliotheek/nazari/"
+                "name": "Entstehung, Folgen, Prüfung der statischen Berechnung",
+                "numberOfPages": 15,
+                "url": "https://open-aec.com/en/academy/bibliotheek/entstehung/"
               }
             }
           ]
@@ -525,292 +521,209 @@
 <script src="/shared/feedback.js?v=20261112" defer></script>
 
   <main id="main">
-  <!-- academy-tabs:start --><nav class="acad-tabs" aria-label="Parts of the OpenAEC Academy"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="/en/academy/">OpenAEC Academy</a><ul><li><a href="/en/academy/">Learn</a></li><li><a href="/en/wiki/">Wiki</a></li><li><a href="/en/academy/bibliotheek/" aria-current="page">Library</a></li><li><a href="/en/academy/details/">Details</a></li><li><a href="/en/academy/ai-skills/">AI skills</a></li></ul></div></nav><!-- academy-tabs:end -->
+  <!-- academy-tabs:start --><nav class="acad-tabs" aria-label="Parts of the OpenAEC Academy"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="/en/academy/">OpenAEC Academy</a><ul><li><a href="/en/academy/leren/">Learn</a></li><li><a href="/en/wiki/">Wiki</a></li><li><a href="/en/academy/bibliotheek/" aria-current="page">Library</a></li><li><a href="/en/academy/details/">Details</a></li><li><a href="/en/academy/ai-skills/">AI skills</a></li></ul></div></nav><!-- academy-tabs:end -->
 
-  <header class="product-head surface-spot">
-    <div class="product-head-inner">
-      <p class="pill-label">OpenAEC Academy · library</p>
-      <h1>Lib<span class="accent">rary</span></h1>
-      <p class="lead">24 publications on architecture and engineering, from Bosboom’s 1694 edition to a study of façades in Dordrecht.</p>
-    </div>
-  </header>
-
-  <section class="section"><div class="container">
-    <div class="ac-wrap">
-      <p><a href="/en/academy/">← Back to the Academy</a></p>
-      <p>The library holds old books on building and structural calculation: concrete codes, handbooks on steel and timber, the Wattjes series and classical architecture. They were scanned by <a href="/en/open-books/">OpenBooks</a> and are free to read. Titles are given as published, in Dutch or German.</p>
-      <p>Read the typeset books, search their text or compare a passage with its original scan. The library contains 5,347 source images. PDFs and drawings are on the page of each book. <a href="https://github.com/OpenAEC-Foundation/open-books/releases/download/boeken-2026-12/Leesboeken-Markdown.zip">Download the text of all books</a> (Markdown, 5 MB).</p>
-      <p>Many drawings come with a 3D model that you can turn and cut open. <a href="/en/academy/bibliotheek/modellen/">See all 3D models</a>.</p>
-      <p>We are collecting the formulas from the structural engineering books, each with fields to work it out. <a href="/en/academy/bibliotheek/formules/">See the formulas</a>.</p>
-      <p class="bi-notice"><strong>Free to use:</strong> we only publish books that, as far as we can tell, are free of copyright. Is that not right for a book? Report it to <a href="mailto:info@open-aec.com">info@open-aec.com</a> and we will take it down straight away.</p>
+  <section class="section bi-section"><div class="container">
+    <div class="bi-wrap">
+      <div class="bi-top">
+        <h1>Library</h1>
+        <nav aria-label="Library"><a href="/en/academy/bibliotheek/tekeningen/">Drawings</a><a href="/en/academy/bibliotheek/modellen/">3D models</a><a href="/en/academy/bibliotheek/formules/">Formulas</a></nav>
+      </div>
       <div class="bi-filter" role="search" hidden>
-        <input id="bi-q" type="search" placeholder="Search by title, author or year" aria-label="Search the library">
+        <input id="bi-q" type="search" placeholder="Find a book" aria-label="Search the library">
         <button type="button" data-group="all" aria-pressed="true">All</button>
-        <button type="button" data-group="normen" aria-pressed="false">Concrete codes</button>
-        <button type="button" data-group="mechanica" aria-pressed="false">Mechanics and calculations</button>
-        <button type="button" data-group="staal" aria-pressed="false">Steel</button>
-        <button type="button" data-group="hout" aria-pressed="false">Timber</button>
         <button type="button" data-group="bouwkunde" aria-pressed="false">Building construction</button>
         <button type="button" data-group="architectuur" aria-pressed="false">Architecture and ornament</button>
+        <button type="button" data-group="hout" aria-pressed="false">Timber</button>
+        <button type="button" data-group="staal" aria-pressed="false">Steel</button>
+        <button type="button" data-group="normen" aria-pressed="false">Concrete codes</button>
+        <button type="button" data-group="mechanica" aria-pressed="false">Mechanics and calculations</button>
       </div>
       <p class="bi-count" id="bi-count" aria-live="polite"></p>
       <p class="bi-empty">No book found. Try another word.</p>
-
-        <section class="bi-group" data-group="normen" aria-labelledby="bi-normen">
-          <h2 id="bi-normen">Concrete codes</h2>
-          <p class="bi-group-intro">Old Dutch codes for reinforced concrete. Useful when you check an existing building and want to know which rules it was designed to.</p>
+      <div class="bi-plank">
+        <section class="bi-group" data-group="bouwkunde" aria-labelledby="bi-bouwkunde" style="--n:5">
+          <h2 id="bi-bouwkunde">Building construction</h2>
+          <p class="bi-group-intro">Prof. J.G. Wattjes</p>
           <div class="bi-books">
-          <article class="card-lift bi-book" data-group="normen" data-search="gewapend beton voorschriften g.b.v. 1950  nederlandse norm 1950 betonvoorschriften concrete codes">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=gbv-1950" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/gbv-1950.jpg" alt="Cover of Gewapend Beton Voorschriften G.B.V. 1950" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">44 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/gbv-1950/">Gewapend Beton Voorschriften G.B.V. 1950</a></h3>
-            <p class="bi-by">Dutch code · 1950</p>
-            <p>The 1950 Dutch concrete code: materials, permissible stresses and the design rules of the time.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/historische-normen/">Historical codes</a>, <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=gbv-1950">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=gbv-1950">Drawings</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/1950%20G.B.V.%20Gewapend%20Beton%20Voorschriften" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          <article class="card-lift bi-book" data-group="normen" data-search="voorschriften beton vb 1974/1984 (nen 3880)  cur-vb / nederlands normalisatie-instituut 1984 betonvoorschriften concrete codes">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=vb-1974" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vb-1974.jpg" alt="Cover of Voorschriften Beton VB 1974/1984 (NEN 3880)" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">264 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/vb-1974/">Voorschriften Beton VB 1974/1984 (NEN 3880)</a></h3>
-            <p class="bi-by">CUR-VB / Nederlands Normalisatie-instituut · 1984</p>
-            <p>The successor of the GBV: the VB 1974 concrete code, in the revised edition of 1984.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/historische-normen/">Historical codes</a>, <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=vb-1974">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=vb-1974">Drawings</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/1974%20VB%20Voorschriften%20Beton" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          </div>
-        </section>
-
-        <section class="bi-group" data-group="mechanica" aria-labelledby="bi-mechanica">
-          <h2 id="bi-mechanica">Mechanics and calculations</h2>
-          <p class="bi-group-intro">Handbooks on structural calculation: force distribution, strength, and setting up and checking a calculation.</p>
-          <div class="bi-books">
-          <article class="card-lift bi-book" data-group="mechanica" data-search="berekening van constructies, boekdeel i  prof. d. vandepitte ca. 1980 mechanica en berekeningen mechanics and calculations">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-1" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-1.jpg" alt="Cover of Berekening van Constructies, boekdeel I" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">598 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/vandepitte-1/">Berekening van Constructies, boekdeel I</a></h3>
-            <p class="bi-by">Prof. D. Vandepitte · ca. 1980</p>
-            <p>The standard work from Ghent on structural analysis. Volume I lays the foundations.</p>
-            <p class="bi-rel">See also: <a href="/en/academy/rekenrapport/">Course: calculation report</a>, <a href="/en/academy/open-fem-studio/">Course: Open FEM Studio</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-1">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=vandepitte-1">Drawings</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20D.%20Vandepitte%20Berekening%20van%20Constructies%20Boekdeel%20I" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          <article class="card-lift bi-book" data-group="mechanica" data-search="berekening van constructies, boekdeel ii  prof. d. vandepitte 1980 mechanica en berekeningen mechanics and calculations">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-2" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-2.jpg" alt="Cover of Berekening van Constructies, boekdeel II" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">694 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/vandepitte-2/">Berekening van Constructies, boekdeel II</a></h3>
-            <p class="bi-by">Prof. D. Vandepitte · 1980</p>
-            <p>The second volume, including floors and the frame method for flat slabs.</p>
-            <p class="bi-rel">See also: <a href="/en/academy/rekenrapport/">Course: calculation report</a>, <a href="/en/academy/open-fem-studio/">Course: Open FEM Studio</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-2">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=vandepitte-2">Drawings</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20D.%20Vandepitte%20Berekening%20van%20Constructies%20Boekdeel%20II" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          <article class="card-lift bi-book" data-group="mechanica" data-search="berekening van constructies, boekdeel iii  prof. d. vandepitte ca. 1980 mechanica en berekeningen mechanics and calculations">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-3" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-3.jpg" alt="Cover of Berekening van Constructies, boekdeel III" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">714 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/vandepitte-3/">Berekening van Constructies, boekdeel III</a></h3>
-            <p class="bi-by">Prof. D. Vandepitte · ca. 1980</p>
-            <p>The third volume, including roof and wall structures of halls and other buildings.</p>
-            <p class="bi-rel">See also: <a href="/en/academy/rekenrapport/">Course: calculation report</a>, <a href="/en/academy/open-fem-studio/">Course: Open FEM Studio</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-3">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=vandepitte-3">Drawings</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20D.%20Vandepitte%20Berekening%20van%20Constructies%20Boekdeel%20III" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          <article class="card-lift bi-book" data-group="mechanica" data-search="bernoulli's vademecum  j.g. van gendt jr., bewerkt door i. franco 1902 mechanica en berekeningen mechanics and calculations">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=bernoulli" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/bernoulli.jpg" alt="Cover of Bernoulli's Vademecum" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">349 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/bernoulli/">Bernoulli's Vademecum</a></h3>
-            <p class="bi-by">J.G. van Gendt Jr., revised by I. Franco · 1902</p>
-            <p>Practical handbook for calculations in building and mechanical engineering: weight and strength of materials, iron beams, columns, roof trusses and bridges. Fifth edition.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=bernoulli">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=bernoulli">Drawings</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Bernoullis%20Vademecum" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          <article class="card-lift bi-book" data-group="mechanica" data-search="entstehung, folgen, prüfung der statischen berechnung  auteur onbekend  mechanica en berekeningen mechanics and calculations">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=entstehung" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/entstehung.jpg" alt="Cover of Entstehung, Folgen, Prüfung der statischen Berechnung" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">15 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/entstehung/">Entstehung, Folgen, Prüfung der statischen Berechnung</a></h3>
-            <p class="bi-by">Author unknown</p>
-            <p>German chapter on how a structural calculation comes about and how to check it.</p>
-            <p class="bi-rel">See also: <a href="/en/academy/rekenrapport/">Course: calculation report</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=entstehung">Read</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Entstehung%20Folgen%20Pruefung%20der%20statischen%20Berechnung" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          </div>
-        </section>
-
-        <section class="bi-group" data-group="staal" aria-labelledby="bi-staal">
-          <h2 id="bi-staal">Steel</h2>
-          <div class="bi-books">
-          <article class="card-lift bi-book" data-group="staal" data-search="staalconstructies: theorie, berekening en uitvoering  ir. a.p. potma en ir. j.e. de vries  staal steel">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=potma" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/potma.jpg" alt="Cover of Staalconstructies: theorie, berekening en uitvoering" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">179 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/potma/">Staalconstructies: theorie, berekening en uitvoering</a></h3>
-            <p class="bi-by">Ir. A.P. Potma en Ir. J.E. de Vries</p>
-            <p>Handbook of steel structures: from theory and calculation to fabrication and erection.</p>
-            <p class="bi-rel">See also: <a href="/en/academy/open-fem-studio/">Course: Open FEM Studio</a>, <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=potma">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=potma">Drawings</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Ir%20A.P.%20Potma%20en%20Ir%20J.E.%20de%20Vries%20Staalconstructies%2C%20theorie%2C%20berekening%20en%20uitvoering" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          </div>
-        </section>
-
-        <section class="bi-group" data-group="hout" aria-labelledby="bi-hout">
-          <h2 id="bi-hout">Timber</h2>
-          <div class="bi-books">
-          <article class="card-lift bi-book" data-group="hout" data-search="houtconstructies  arch. l. zwiers  hout timber">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=zwiers" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/zwiers.jpg" alt="Cover of Houtconstructies" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">305 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/zwiers/">Houtconstructies</a></h3>
-            <p class="bi-by">Arch. L. Zwiers</p>
-            <p>Handbook of timber construction: joints, floor joists, roofs and stairs.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a>, <a href="/en/wiki/materialen-in-de-constructie/">Materials in the structure</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=zwiers">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=zwiers">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/L.%20Zwiers%20Houtconstructies%20Handboek" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          <article class="card-lift bi-book" data-group="hout" data-search="paneeldeuren  auteur onbekend  hout timber">
-            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=paneeldeuren" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/paneeldeuren.jpg" alt="Cover of Paneeldeuren" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">25 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/paneeldeuren/">Paneeldeuren</a></h3>
-            <p class="bi-by">Author unknown</p>
-            <p>Detail drawings of classic panel doors.</p>
-            <p class="bi-rel">See also: <a href="/en/academy/bouwtekeningen/">Course: building drawings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=paneeldeuren">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=paneeldeuren">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Paneeldeuren" target="_blank" rel="noopener">Scans on GitHub</a></div>
-          </article>
-          </div>
-        </section>
-
-        <section class="bi-group" data-group="bouwkunde" aria-labelledby="bi-bouwkunde">
-          <h2 id="bi-bouwkunde">Building construction: Wattjes</h2>
-          <p class="bi-group-intro">The series <em>Constructie van gebouwen</em> by Prof. J.G. Wattjes covers one part of the building per volume, with many drawings of details as they were built at the time. The covers are new, designed by OpenAEC; the original binding is shown in the reader.</p>
-          <div class="bi-books">
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 1 muren en aangebouwde schoorsteenen prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 1 muren en aangebouwde schoorsteenen prof. j.g. wattjes  bouwkunde building construction" data-scans="148" data-map="Prof.%20J.G.%20Wattjes%20Deel%201%20Muren%20en%20aangebouwde%20schoorsteenen" data-titel="Constructie van gebouwen, deel 1" data-door="Prof. J.G. Wattjes" data-tekst="Walls and attached chimneys." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-1" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-1.jpg" alt="Cover of Constructie van gebouwen, deel 1" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">148 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-1/">Constructie van gebouwen, deel 1</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Walls and attached chimneys.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-1">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-1">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%201%20Muren%20en%20aangebouwde%20schoorsteenen" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-1/">Walls and chimneys</a></h3>
+            <p class="bi-by">Volume 1</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-1">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-1">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 2 vrijstaande schoorsteenen, haarden en smidsen prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 2 vrijstaande schoorsteenen, haarden en smidsen prof. j.g. wattjes  bouwkunde building construction" data-scans="98" data-map="Prof.%20J.G.%20Wattjes%20Deel%202%20Vrijstaande%20schoorsteenen%20haarden%20en%20smidsen" data-titel="Constructie van gebouwen, deel 2" data-door="Prof. J.G. Wattjes" data-tekst="Free-standing chimneys, hearths and forges." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-2" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-2.jpg" alt="Cover of Constructie van gebouwen, deel 2" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">98 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-2/">Constructie van gebouwen, deel 2</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Free-standing chimneys, hearths and forges.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-2">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-2">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%202%20Vrijstaande%20schoorsteenen%20haarden%20en%20smidsen" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-2/">Hearths and forges</a></h3>
+            <p class="bi-by">Volume 2</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-2">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-2">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 3 funderingen en kelders, rioleeringen prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 3 funderingen en kelders, rioleeringen prof. j.g. wattjes  bouwkunde building construction" data-scans="232" data-map="Prof.%20J.G.%20Wattjes%20Deel%203%20Funderingen%20en%20Kelders%20Rioleeringen" data-titel="Constructie van gebouwen, deel 3" data-door="Prof. J.G. Wattjes" data-tekst="Foundations and cellars, drainage." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;], [&quot;/en/academy/constructietekeningen/&quot;, &quot;Course: structural drawings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-3" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-3.jpg" alt="Cover of Constructie van gebouwen, deel 3" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">232 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-3/">Constructie van gebouwen, deel 3</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Foundations and cellars, drainage.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a>, <a href="/en/academy/constructietekeningen/">Course: structural drawings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-3">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-3">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%203%20Funderingen%20en%20Kelders%20Rioleeringen" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-3/">Foundations and drainage</a></h3>
+            <p class="bi-by">Volume 3</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-3">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-3">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 4 ramen, deuren, kozijnen prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 4 ramen, deuren, kozijnen prof. j.g. wattjes  bouwkunde building construction" data-scans="205" data-map="Prof.%20J.G.%20Wattjes%20Deel%204%20Ramen%20Deuren%20Kozijnen" data-titel="Constructie van gebouwen, deel 4" data-door="Prof. J.G. Wattjes" data-tekst="Windows, doors, frames." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-4" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-4.jpg" alt="Cover of Constructie van gebouwen, deel 4" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">205 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-4/">Constructie van gebouwen, deel 4</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Windows, doors, frames.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-4">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-4">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%204%20Ramen%20Deuren%20Kozijnen" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-4/">Windows and doors</a></h3>
+            <p class="bi-by">Volume 4</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-4">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-4">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 5 binnen- en buitenbetimmeringen, leidingen prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 5 binnen- en buitenbetimmeringen, leidingen prof. j.g. wattjes  bouwkunde building construction" data-scans="118" data-map="Prof.%20J.G.%20Wattjes%20Deel%205%20Binnen%20en%20buitenbetimmeringen%20leidingen" data-titel="Constructie van gebouwen, deel 5" data-door="Prof. J.G. Wattjes" data-tekst="Interior and exterior joinery, services." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-5" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-5.jpg" alt="Cover of Constructie van gebouwen, deel 5" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">118 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-5/">Constructie van gebouwen, deel 5</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Interior and exterior joinery, services.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-5">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-5">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%205%20Binnen%20en%20buitenbetimmeringen%20leidingen" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-5/">Joinery</a></h3>
+            <p class="bi-by">Volume 5</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-5">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-5">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 6 vloeren, binten, kolommen, plafonds en skeletbouw prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 6 vloeren, binten, kolommen, plafonds en skeletbouw prof. j.g. wattjes  bouwkunde building construction" data-scans="157" data-map="Prof.%20J.G.%20Wattjes%20Deel%206%20Vloeren%2C%20binten%2C%20kolommen%2C%20plafonds%20en%20skeletbouw" data-titel="Constructie van gebouwen, deel 6" data-door="Prof. J.G. Wattjes" data-tekst="Floors, joists, columns, ceilings and frame construction." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-6" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-6.jpg" alt="Cover of Constructie van gebouwen, deel 6" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">157 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-6/">Constructie van gebouwen, deel 6</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Floors, joists, columns, ceilings and frame construction.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-6">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-6">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%206%20Vloeren%2C%20binten%2C%20kolommen%2C%20plafonds%20en%20skeletbouw" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-6/">Floors and columns</a></h3>
+            <p class="bi-by">Volume 6</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-6">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-6">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 7 gewelven van steen, hout, gewapend beton en glas prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 7 gewelven van steen, hout, gewapend beton en glas prof. j.g. wattjes  bouwkunde building construction" data-scans="90" data-map="Prof.%20J.G.%20Wattjes%20Deel%207%20Gewelven%20van%20steen%2C%20hout%2C%20gewapend-beton%20en%20glas" data-titel="Constructie van gebouwen, deel 7" data-door="Prof. J.G. Wattjes" data-tekst="Vaults of stone, timber, reinforced concrete and glass." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-7" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-7.jpg" alt="Cover of Constructie van gebouwen, deel 7" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">90 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-7/">Constructie van gebouwen, deel 7</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Vaults of stone, timber, reinforced concrete and glass.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-7">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-7">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%207%20Gewelven%20van%20steen%2C%20hout%2C%20gewapend-beton%20en%20glas" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-7/">Vaults</a></h3>
+            <p class="bi-by">Volume 7</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-7">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-7">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 8 trappen van hout, ijzer, steen en gewapend beton, roltrappen, liften prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 8 trappen van hout, ijzer, steen en gewapend beton, roltrappen, liften prof. j.g. wattjes  bouwkunde building construction" data-scans="112" data-map="Prof.%20J.G.%20Wattjes%20Deel%208%20Trappen%20van%20hout%2C%20ijzer%2C%20steen%20en%20gewapend%20beton%20roltrappen%20liften" data-titel="Constructie van gebouwen, deel 8" data-door="Prof. J.G. Wattjes" data-tekst="Stairs of timber, iron, stone and reinforced concrete, escalators, lifts." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-8" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-8.jpg" alt="Cover of Constructie van gebouwen, deel 8" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">112 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-8/">Constructie van gebouwen, deel 8</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Stairs of timber, iron, stone and reinforced concrete, escalators, lifts.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-8">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-8">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%208%20Trappen%20van%20hout%2C%20ijzer%2C%20steen%20en%20gewapend%20beton%20roltrappen%20liften" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-8/">Stairs and lifts</a></h3>
+            <p class="bi-by">Volume 8</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-8">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-8">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 9 eenvoudige dakconstructies en dakbedekkingen prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 9 eenvoudige dakconstructies en dakbedekkingen prof. j.g. wattjes  bouwkunde building construction" data-scans="181" data-map="Prof.%20J.G.%20Wattjes%20Deel%209%20Eenvoudige%20dakconstructies%20en%20dakbedekkingen" data-titel="Constructie van gebouwen, deel 9" data-door="Prof. J.G. Wattjes" data-tekst="Simple roof structures and roof coverings." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-9" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-9.jpg" alt="Cover of Constructie van gebouwen, deel 9" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">181 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-9/">Constructie van gebouwen, deel 9</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Simple roof structures and roof coverings.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-9">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-9">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%209%20Eenvoudige%20dakconstructies%20en%20dakbedekkingen" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-9/">Roofs</a></h3>
+            <p class="bi-by">Volume 9</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-9">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-9">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 10 moderne kapconstructies, toren- en koepeldaken prof. j.g. wattjes  bouwconstructie: wattjes building construction: wattjes">
+          <article class="card-lift bi-book" data-group="bouwkunde" data-search="constructie van gebouwen, deel 10 moderne kapconstructies, toren- en koepeldaken prof. j.g. wattjes  bouwkunde building construction" data-scans="178" data-map="Prof.%20J.G.%20Wattjes%20Deel%2010%20Moderne%20kapconstructies%20toren-%20en%20koepeldaken" data-titel="Constructie van gebouwen, deel 10" data-door="Prof. J.G. Wattjes" data-tekst="Modern roof structures, tower and dome roofs." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=wattjes-10" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/wattjes-10.jpg" alt="Cover of Constructie van gebouwen, deel 10" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">178 scans</span></div>
-            <h3><a href="/en/academy/bibliotheek/wattjes-10/">Constructie van gebouwen, deel 10</a></h3>
-            <p class="bi-by">Prof. J.G. Wattjes</p>
-            <p>Modern roof structures, tower and dome roofs.</p>
-            <p class="bi-rel">See also: <a href="/en/wiki/bestaande-bouw/">Existing buildings</a></p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=wattjes-10">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-10">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20J.G.%20Wattjes%20Deel%2010%20Moderne%20kapconstructies%20toren-%20en%20koepeldaken" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <h3><a href="/en/academy/bibliotheek/wattjes-10/">Roof frames and towers</a></h3>
+            <p class="bi-by">Volume 10</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=wattjes-10">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=wattjes-10">Drawings and 3D</a></p>
           </article>
           </div>
         </section>
-
-        <section class="bi-group" data-group="architectuur" aria-labelledby="bi-architectuur">
+        <section class="bi-group" data-group="architectuur" aria-labelledby="bi-architectuur" style="--n:4">
           <h2 id="bi-architectuur">Architecture and ornament</h2>
           <div class="bi-books">
-          <article class="card-lift bi-book" data-group="architectuur" data-search="architectonische vormenleer (platen)  prof. e.h. gugel 1880 architectuur en ornament architecture and ornament">
+          <article class="card-lift bi-book" data-group="architectuur" data-search="architectonische vormenleer (platen)  prof. e.h. gugel 1880 architectuur en ornament architecture and ornament" data-scans="243" data-map="Prof.%20E.H.%20Gugel%20Architectonische%20Vormenleer%201880" data-tekst="The plates of Gugel's theory of form: orders, mouldings, ornaments and facades." data-zie="[]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=gugel-platen" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/gugel-platen.jpg" alt="Cover of Architectonische Vormenleer (platen)" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">243 scans</span></div>
             <h3><a href="/en/academy/bibliotheek/gugel-platen/">Architectonische Vormenleer (platen)</a></h3>
             <p class="bi-by">Prof. E.H. Gugel · 1880</p>
-            <p>The plates of Gugel's theory of form: orders, mouldings, ornaments and facades.</p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=gugel-platen">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=gugel-platen">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20E.H.%20Gugel%20Architectonische%20Vormenleer%201880" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=gugel-platen">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=gugel-platen">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="architectuur" data-search="architectonische vormenleer (beschrijving)  prof. e.h. gugel 1880 architectuur en ornament architecture and ornament">
+          <article class="card-lift bi-book" data-group="architectuur" data-search="architectonische vormenleer (beschrijving)  prof. e.h. gugel 1880 architectuur en ornament architecture and ornament" data-scans="330" data-map="Prof.%20E.H.%20Gugel%20Architectonische%20Vormenleer%201880%20beschrijving" data-tekst="The text volume that goes with the plates." data-zie="[]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=gugel-tekst" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/gugel-tekst.jpg" alt="Cover of Architectonische Vormenleer (beschrijving)" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">330 scans</span></div>
             <h3><a href="/en/academy/bibliotheek/gugel-tekst/">Architectonische Vormenleer (beschrijving)</a></h3>
             <p class="bi-by">Prof. E.H. Gugel · 1880</p>
-            <p>The text volume that goes with the plates.</p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=gugel-tekst">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=gugel-tekst">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Prof.%20E.H.%20Gugel%20Architectonische%20Vormenleer%201880%20beschrijving" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=gugel-tekst">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=gugel-tekst">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="architectuur" data-search="cort onderwys vande vyf colommen  symon bosboom, stadssteenhouwer 1694 architectuur en ornament architecture and ornament">
+          <article class="card-lift bi-book" data-group="architectuur" data-search="cort onderwys vande vyf colommen  symon bosboom, stadssteenhouwer 1694 architectuur en ornament architecture and ornament" data-scans="52" data-map="Stadssteenhouwer%20Symon%20Bosboom%20Cort%20onderwys%20VANDE%20VYF%20COLOMMEN" data-tekst="Seventeenth-century textbook on the five classical orders." data-zie="[]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=bosboom" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/bosboom.jpg" alt="Cover of Cort onderwys vande vyf colommen" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">52 scans</span></div>
             <h3><a href="/en/academy/bibliotheek/bosboom/">Cort onderwys vande vyf colommen</a></h3>
             <p class="bi-by">Symon Bosboom, city stonemason · 1694</p>
-            <p>Seventeenth-century textbook on the five classical orders.</p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=bosboom">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=bosboom">Drawings and 3D models</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/tree/main/Stadssteenhouwer%20Symon%20Bosboom%20Cort%20onderwys%20VANDE%20VYF%20COLOMMEN" target="_blank" rel="noopener">Scans on GitHub</a></div>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=bosboom">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=bosboom">Drawings and 3D</a></p>
           </article>
-          <article class="card-lift bi-book" data-group="architectuur" data-search="dordtse gevel dordrecht façade lara nazari 2022 architectuur architecture trapgevel hofstraat">
+          <article class="card-lift bi-book" data-group="architectuur" data-search="dordtse gevel dordrecht façade lara nazari 2022 architectuur architecture trapgevel hofstraat" data-scans="16" data-map="Nazari%20Dordtse%20Gevel.pdf" data-tekst="A study of stepped gables, ornament and the building at Hofstraat 10 in Dordrecht." data-zie="[]">
             <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=nazari" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/nazari.jpg" alt="Cover of The Dordrecht façade" width="640" height="896" loading="lazy" decoding="async"></a>
-            <div class="ac-meta"><span class="ac-tag live">In the reader</span><span class="ac-tag">16 scans</span></div>
             <h3><a href="/en/academy/bibliotheek/nazari/">The Dordrecht façade</a></h3>
             <p class="bi-by">Lara Nazari · 2022</p>
-            <p>A study of stepped gables, ornament and the building at Hofstraat 10 in Dordrecht.</p>
-            <div class="bi-links"><a class="btn btn-primary btn-sm" href="/en/academy/bibliotheek/lezen/?boek=nazari">Read</a><a class="btn btn-secondary btn-sm" data-tekeningen href="/en/academy/dordtse-gevel/">Drawings and 3D model</a><a class="btn btn-secondary btn-sm" href="/en/academy/dordtse-gevel/">In 3D</a><a class="btn btn-secondary btn-sm" href="https://github.com/OpenAEC-Foundation/open-books/blob/main/Nazari%20Dordtse%20Gevel.pdf" target="_blank" rel="noopener">PDF</a></div>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=nazari">Read</a><a data-tekeningen href="/en/academy/dordtse-gevel/">Drawings and 3D</a></p>
           </article>
           </div>
         </section>
+        <section class="bi-group" data-group="hout" aria-labelledby="bi-hout" style="--n:2">
+          <h2 id="bi-hout">Timber</h2>
+          <div class="bi-books">
+          <article class="card-lift bi-book" data-group="hout" data-search="houtconstructies  arch. l. zwiers  hout timber" data-scans="305" data-map="L.%20Zwiers%20Houtconstructies%20Handboek" data-tekst="Handbook of timber construction: joints, floor joists, roofs and stairs." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;], [&quot;/en/wiki/materialen-in-de-constructie/&quot;, &quot;Materials in the structure&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=zwiers" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/zwiers.jpg" alt="Cover of Houtconstructies" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/zwiers/">Houtconstructies</a></h3>
+            <p class="bi-by">Arch. L. Zwiers</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=zwiers">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=zwiers">Drawings and 3D</a></p>
+          </article>
+          <article class="card-lift bi-book" data-group="hout" data-search="paneeldeuren  auteur onbekend  hout timber" data-scans="25" data-map="Paneeldeuren" data-tekst="Detail drawings of classic panel doors." data-zie="[[&quot;/en/academy/bouwtekeningen/&quot;, &quot;Course: building drawings&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=paneeldeuren" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/paneeldeuren.jpg" alt="Cover of Paneeldeuren" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/paneeldeuren/">Paneeldeuren</a></h3>
+            <p class="bi-by">Author unknown</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=paneeldeuren">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=paneeldeuren">Drawings and 3D</a></p>
+          </article>
+          </div>
+        </section>
+        <section class="bi-group" data-group="staal" aria-labelledby="bi-staal" style="--n:1">
+          <h2 id="bi-staal">Steel</h2>
+          <div class="bi-books">
+          <article class="card-lift bi-book" data-group="staal" data-search="staalconstructies: theorie, berekening en uitvoering  ir. a.p. potma en ir. j.e. de vries  staal steel" data-scans="179" data-map="Ir%20A.P.%20Potma%20en%20Ir%20J.E.%20de%20Vries%20Staalconstructies%2C%20theorie%2C%20berekening%20en%20uitvoering" data-tekst="Handbook of steel structures: from theory and calculation to fabrication and erection." data-zie="[[&quot;/en/academy/open-fem-studio/&quot;, &quot;Course: Open FEM Studio&quot;], [&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=potma" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/potma.jpg" alt="Cover of Staalconstructies: theorie, berekening en uitvoering" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/potma/">Staalconstructies: theorie, berekening en uitvoering</a></h3>
+            <p class="bi-by">Ir. A.P. Potma en Ir. J.E. de Vries</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=potma">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=potma">Drawings</a></p>
+          </article>
+          </div>
+        </section>
+        <section class="bi-group" data-group="normen" aria-labelledby="bi-normen" style="--n:2">
+          <h2 id="bi-normen">Concrete codes</h2>
+          <div class="bi-books">
+          <article class="card-lift bi-book" data-group="normen" data-search="gewapend beton voorschriften g.b.v. 1950  nederlandse norm 1950 betonvoorschriften concrete codes" data-scans="44" data-map="1950%20G.B.V.%20Gewapend%20Beton%20Voorschriften" data-tekst="The 1950 Dutch concrete code: materials, permissible stresses and the design rules of the time." data-zie="[[&quot;/en/wiki/historische-normen/&quot;, &quot;Historical codes&quot;], [&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=gbv-1950" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/gbv-1950.jpg" alt="Cover of Gewapend Beton Voorschriften G.B.V. 1950" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/gbv-1950/">Gewapend Beton Voorschriften G.B.V. 1950</a></h3>
+            <p class="bi-by">Dutch code · 1950</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=gbv-1950">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=gbv-1950">Drawings</a></p>
+          </article>
+          <article class="card-lift bi-book" data-group="normen" data-search="voorschriften beton vb 1974/1984 (nen 3880)  cur-vb / nederlands normalisatie-instituut 1984 betonvoorschriften concrete codes" data-scans="264" data-map="1974%20VB%20Voorschriften%20Beton" data-tekst="The successor of the GBV: the VB 1974 concrete code, in the revised edition of 1984." data-zie="[[&quot;/en/wiki/historische-normen/&quot;, &quot;Historical codes&quot;], [&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=vb-1974" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vb-1974.jpg" alt="Cover of Voorschriften Beton VB 1974/1984 (NEN 3880)" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/vb-1974/">Voorschriften Beton VB 1974/1984 (NEN 3880)</a></h3>
+            <p class="bi-by">CUR-VB / Nederlands Normalisatie-instituut · 1984</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=vb-1974">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=vb-1974">Drawings</a></p>
+          </article>
+          </div>
+        </section>
+        <section class="bi-group" data-group="mechanica" aria-labelledby="bi-mechanica" style="--n:5">
+          <h2 id="bi-mechanica">Mechanics and calculations</h2>
+          <div class="bi-books">
+          <article class="card-lift bi-book" data-group="mechanica" data-search="berekening van constructies, boekdeel i  prof. d. vandepitte ca. 1980 mechanica en berekeningen mechanics and calculations" data-scans="598" data-map="Prof.%20D.%20Vandepitte%20Berekening%20van%20Constructies%20Boekdeel%20I" data-tekst="The standard work from Ghent on structural analysis. Volume I lays the foundations." data-zie="[[&quot;/en/academy/rekenrapport/&quot;, &quot;Course: calculation report&quot;], [&quot;/en/academy/open-fem-studio/&quot;, &quot;Course: Open FEM Studio&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-1" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-1.jpg" alt="Cover of Berekening van Constructies, boekdeel I" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/vandepitte-1/">Berekening van Constructies, boekdeel I</a></h3>
+            <p class="bi-by">Prof. D. Vandepitte · ca. 1980</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-1">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=vandepitte-1">Drawings</a></p>
+          </article>
+          <article class="card-lift bi-book" data-group="mechanica" data-search="berekening van constructies, boekdeel ii  prof. d. vandepitte 1980 mechanica en berekeningen mechanics and calculations" data-scans="694" data-map="Prof.%20D.%20Vandepitte%20Berekening%20van%20Constructies%20Boekdeel%20II" data-tekst="The second volume, including floors and the frame method for flat slabs." data-zie="[[&quot;/en/academy/rekenrapport/&quot;, &quot;Course: calculation report&quot;], [&quot;/en/academy/open-fem-studio/&quot;, &quot;Course: Open FEM Studio&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-2" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-2.jpg" alt="Cover of Berekening van Constructies, boekdeel II" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/vandepitte-2/">Berekening van Constructies, boekdeel II</a></h3>
+            <p class="bi-by">Prof. D. Vandepitte · 1980</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-2">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=vandepitte-2">Drawings</a></p>
+          </article>
+          <article class="card-lift bi-book" data-group="mechanica" data-search="berekening van constructies, boekdeel iii  prof. d. vandepitte ca. 1980 mechanica en berekeningen mechanics and calculations" data-scans="714" data-map="Prof.%20D.%20Vandepitte%20Berekening%20van%20Constructies%20Boekdeel%20III" data-tekst="The third volume, including roof and wall structures of halls and other buildings." data-zie="[[&quot;/en/academy/rekenrapport/&quot;, &quot;Course: calculation report&quot;], [&quot;/en/academy/open-fem-studio/&quot;, &quot;Course: Open FEM Studio&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-3" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/vandepitte-3.jpg" alt="Cover of Berekening van Constructies, boekdeel III" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/vandepitte-3/">Berekening van Constructies, boekdeel III</a></h3>
+            <p class="bi-by">Prof. D. Vandepitte · ca. 1980</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=vandepitte-3">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=vandepitte-3">Drawings</a></p>
+          </article>
+          <article class="card-lift bi-book" data-group="mechanica" data-search="bernoulli's vademecum  j.g. van gendt jr., bewerkt door i. franco 1902 mechanica en berekeningen mechanics and calculations" data-scans="349" data-map="Bernoullis%20Vademecum" data-tekst="Practical handbook for calculations in building and mechanical engineering: weight and strength of materials, iron beams, columns, roof trusses and bridges. Fifth edition." data-zie="[[&quot;/en/wiki/bestaande-bouw/&quot;, &quot;Existing buildings&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=bernoulli" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/bernoulli.jpg" alt="Cover of Bernoulli's Vademecum" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/bernoulli/">Bernoulli's Vademecum</a></h3>
+            <p class="bi-by">J.G. van Gendt Jr., revised by I. Franco · 1902</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=bernoulli">Read</a><a data-tekeningen href="/en/academy/bibliotheek/tekeningen/?boek=bernoulli">Drawings</a></p>
+          </article>
+          <article class="card-lift bi-book" data-group="mechanica" data-search="entstehung, folgen, prüfung der statischen berechnung  auteur onbekend  mechanica en berekeningen mechanics and calculations" data-scans="15" data-map="Entstehung%20Folgen%20Pruefung%20der%20statischen%20Berechnung" data-tekst="German chapter on how a structural calculation comes about and how to check it." data-zie="[[&quot;/en/academy/rekenrapport/&quot;, &quot;Course: calculation report&quot;]]">
+            <a class="bi-cover" href="/en/academy/bibliotheek/lezen/?boek=entstehung" tabindex="-1" aria-hidden="true"><img src="/academy/bibliotheek/omslag/entstehung.jpg" alt="Cover of Entstehung, Folgen, Prüfung der statischen Berechnung" width="640" height="896" loading="lazy" decoding="async"></a>
+            <h3><a href="/en/academy/bibliotheek/entstehung/">Entstehung, Folgen, Prüfung der statischen Berechnung</a></h3>
+            <p class="bi-by">Author unknown</p>
+            <p class="bi-links"><a class="bi-lees" href="/en/academy/bibliotheek/lezen/?boek=entstehung">Read</a></p>
+          </article>
+          </div>
+        </section>
+      </div>
         <section class="bi-about" id="over-deze-collectie" aria-labelledby="bi-about-h">
           <h2 id="bi-about-h">About this collection</h2>
           <p>The collection started because the books by Gugel and Wattjes can hardly be found second-hand any more. Without a scan, engineers, architects and master builders can no longer use what is in them. <a href="/en/open-books/">OpenBooks</a> scans these books and puts the scans on GitHub; the library makes them readable on this site.</p>
           <p>It is sometimes hard to find out whether a book is still in copyright. We only publish books that, as far as we can tell, are free of rights. If we are wrong, write to <a href="mailto:info@open-aec.com">info@open-aec.com</a> and we will take the book down straight away.</p>
           <p>On the wish list: the other books by Wattjes, older concrete codes and old building journals.</p>
+          <p>The text of all books is also available as Markdown: <a href="https://github.com/OpenAEC-Foundation/open-books/releases/download/boeken-2026-12/Leesboeken-Markdown.zip">Leesboeken-Markdown.zip</a> (5 MB).</p>
         </section>
         <section class="bi-about" id="verder-lezen" aria-labelledby="bi-more-h">
           <h2 id="bi-more-h">Further reading</h2>
@@ -820,6 +733,8 @@
             <li><a href="https://www.delpher.nl/nl/kranten/view?coll=ddd&amp;identifier=MMKB08:000137256:mpeg21:a0001" target="_blank" rel="noopener">Eere-doctoraten der Technische Hoogeschool</a>, Delftsche Courant 1907, on Delpher.</li>
           </ul>
         </section>
+    </div>
+  </div></section>
     </div>
   </div></section>
 

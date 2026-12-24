@@ -24,9 +24,9 @@
  *
  * plus <link rel="stylesheet" href="/shared/wiki.css?v=…"> in de kop. De
  * artikeltekst zelf blijft onaangeroerd. Op de startpagina's wiki/index.html en
- * en/wiki/index.html vult het de blokken wiki-stats, wiki-home (onderwerptegels,
- * uitgelicht, A tot Z, wist je dat), wiki-recent, wiki-portals en wiki-az. De
- * miniaturen van de onderwerpen staan in shared/assets/wiki/thumbs/. Het label
+ * en/wiki/index.html vult het de blokken wiki-stats, wiki-home (muur van onderwerpen,
+ * soorten bouw, uitgelicht, wist je dat, recent), wiki-portals, wiki-az en wiki-fotos
+ * (makers en licenties). De beelden komen uit scripts/build-wiki-tegels.py. Het label
  * "Nederlandse bouwkennis" (.nl-kennis) staat in de balk van elk artikel en op
  * de startpagina.
  *
@@ -67,13 +67,13 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { AUTHORS, AUTHOR, AUTHORS_HOME, authorUrl, creditFor, joinNames } = require('./wiki-authors');
 const { BOOK_AUTHORS, BOOKS_BY_WIKI_AUTHOR } = require('./boek-auteurs');
-const { SUBJECTS, TILES, SECTOR_TILES, ALL_SUBJECTS, SLUG_ORDER, placeOf } = require('./wiki-structure');
+const { SUBJECTS, TILES, TILE_ORDER, SECTOR_TILES, ALL_SUBJECTS, SLUG_ORDER, placeOf } = require('./wiki-structure');
 const TABS = require('./academy-tabs');
 const AI = require('../content/ai-skills.js');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '20261223a';
-const CSS_VERSION = '20261223a';
+const VERSION = '20261224a';
+const CSS_VERSION = '20261224a';
 const ORIGIN = 'https://open-aec.com';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
 const FEEDBACK = 'https://open-feedback-studio.open-aec.com/';
@@ -89,21 +89,10 @@ const PORTAL = Object.fromEntries(PORTALS.map(p => [p.id, p]));
 
 // Uitgelicht op de startpagina: vier artikelen achter tabs. image = een foto uit
 // het artikel; zonder image de lijntekening van het onderwerp (art).
-const HOME_FEATURED = [
-  { key: 'wiki/stabiliteit',
-    nl: { tab: 'Constructie', sub: 'Hoe een gebouw de wind naar de fundering brengt.', cap: 'Belasting, ligger en momentenlijn' },
-    en: { tab: 'Structure', sub: 'How a building carries the wind down to its foundation.', cap: 'Load, beam and bending moment line' } },
-  { key: 'wiki/tekeningstandaard',
-    nl: { tab: 'Tekenen', sub: 'Eén afspraak voor elke bouwtekening, ook als dataset.', cap: 'Tekenblad met titelblok en maatlijnen' },
-    en: { tab: 'Drawing', sub: 'One agreement for every construction drawing, also as a dataset.', cap: 'Sheet with title block and dimension lines' } },
-  { key: 'bouwwiki/art-nouveau',
-    image: { src: '/shared/assets/kennisbank/trappenhuis-van-hotel-tassel.jpg', w: 457, h: 614 },
-    nl: { tab: 'Bouwstijlen', sub: 'Vloeiende lijnen, ijzer en glas rond 1900.', cap: 'Trappenhuis van Hôtel Tassel, Brussel' },
-    en: { tab: 'Styles', sub: 'Flowing lines, iron and glass around 1900.', cap: 'Staircase of Hôtel Tassel, Brussels' } },
-  { key: 'wiki/historische-normen', art: 'regelgeving',
-    nl: { tab: 'Normen', sub: 'Welke norm gold toen dit gebouw werd ontworpen?', cap: 'Van oude voorschriften tot de Eurocodes' },
-    en: { tab: 'Standards', sub: 'Which standard applied when this building was designed?', cap: 'From early codes to the Eurocodes' } },
-];
+const HOME_FEATURED = { key: 'bouwwiki/art-nouveau',
+  image: { src: '/shared/assets/kennisbank/trappenhuis-van-hotel-tassel.jpg', w: 457, h: 614 },
+  nl: { sub: 'Vloeiende lijnen, ijzer en glas rond 1900.', alt: 'Trappenhuis van Hôtel Tassel in Brussel' },
+  en: { sub: 'Flowing lines, iron and glass around 1900.', alt: 'Staircase of Hôtel Tassel in Brussels' } };
 
 // Wist je dat: korte feiten uit de samenvatting van een artikel. De startpagina
 // toont de eerste; wiki.js kiest elke dag de volgende.
@@ -163,15 +152,16 @@ const L = {
     recent: 'Recent bijgewerkt', az: 'Alle artikelen van A tot Z', azShort: 'A–Z',
     months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
     monthsShort: ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'],
-    stats: (all, wiki, kb, portals, books) => `<strong>${all}</strong> artikelen in ${portals} onderwerpen · ${wiki} van OpenAEC · ${kb} van bouw.wiki${books ? ` · <strong>${books}</strong> boeken in de <a href="/academy/bibliotheek/">bibliotheek</a>` : ''}`,
+    stats: (all, books) => `<strong>${all}</strong> artikelen${books ? ` en <strong>${books}</strong> <a href="/academy/bibliotheek/">vakboeken</a>` : ''}`,
+    photos: 'Foto\'s: makers en licenties',
     nlOnly: '',
     letterNav: 'Spring naar letter',
     minShort: (w) => `± ${Math.max(1, Math.round(w / 200))} min`,
     books: 'Bibliotheek', booksCat: 'Boeken', booksHome: '/academy/bibliotheek/', tileBooksDesc: 'Gescande vakboeken en oude voorschriften, te lezen op deze site.',
-    booksCount: (n, pages) => `${n} boeken · ${pages.toLocaleString('nl-NL')} pagina's`,
+    booksCount: (n, pages) => `${n} boeken, ${pages.toLocaleString('nl-NL')} pagina's`,
     regs: 'Regelgeving', regsHome: '/wiki/regelgeving/', courses: 'Cursussen',
     tileRegs: 'Regelgeving: Bbl en Bouwbesluiten', tileRegsDesc: 'De volledige wetstekst, met zoeken en filters.',
-    regsCount: (n, a) => `${n} regelingen · ${a.toLocaleString('nl-NL')} artikelen`,
+    regsCount: (n, a) => `${n} regelingen, ${a.toLocaleString('nl-NL')} artikelen`,
     regsTop: [['/wiki/regelgeving/bbl/', 'Bbl, de geldende regels'], ['/wiki/regelgeving/zoeken/', 'Zoek in de wetstekst'], ['/academy/bouwbesluit-voor-beginners/', 'Cursus voor beginners']],
     sectors: 'Per soort bouw', sectorsLead: 'Waar let je op bij een villa, een stal of een gemaal? Per sector de aandachtspunten voor ontwerp, regels en uitvoering.',
     sectorAll: 'Alle sectoren naast elkaar', sectorAllDesc: 'Vergelijk ze in één tabel.',
@@ -206,15 +196,16 @@ const L = {
     recent: 'Recently updated', az: 'All articles from A to Z', azShort: 'A–Z',
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    stats: (all, wiki, kb, portals, books) => `<strong>${all}</strong> articles in ${portals} subjects · ${wiki} by OpenAEC · ${kb} from bouw.wiki${books ? ` · <strong>${books}</strong> books in the <a href="/en/academy/bibliotheek/">library</a>` : ''}`,
+    stats: (all, books) => `<strong>${all}</strong> articles and <strong>${books}</strong> <a href="/en/academy/bibliotheek/">handbooks</a>`,
+    photos: 'Photos: makers and licences',
     nlOnly: ' <span class="wiki-lang" lang="en">(Dutch)</span>',
     letterNav: 'Jump to letter',
     minShort: (w) => `about ${Math.max(1, Math.round(w / 200))} min`,
     books: 'Library', booksCat: 'Books', booksHome: '/en/academy/bibliotheek/', tileBooksDesc: 'Scanned handbooks and old codes, to read on this site.',
-    booksCount: (n, pages) => `${n} books · ${pages.toLocaleString('en-US')} pages`,
+    booksCount: (n, pages) => `${n} books, ${pages.toLocaleString('en-US')} pages`,
     regs: 'Regulations', regsHome: '/en/wiki/regelgeving/', courses: 'Courses',
     tileRegs: 'Dutch building regulations', tileRegsDesc: 'The full legal text (in Dutch), with search and filters.',
-    regsCount: (n, a) => `${n} decrees · ${a.toLocaleString('en-US')} articles`,
+    regsCount: (n, a) => `${n} decrees, ${a.toLocaleString('en-US')} articles`,
     regsTop: [['/en/wiki/regelgeving/', 'What the Bbl and Bouwbesluit are'], ['/wiki/regelgeving/zoeken/', 'Search the legal text (Dutch)'], ['/en/academy/bouwbesluit-voor-beginners/', 'Course for beginners']],
     sectors: 'By type of construction', sectorsLead: 'What do you watch for with a villa, a barn or a pumping station? Points of attention for design, rules and construction in each sector.',
     sectorAll: 'All sectors side by side', sectorAllDesc: 'Compare them in one table.',
@@ -657,110 +648,65 @@ chromeFor(enIndexArticles, 'en');
 // ---------------------------------------------------------------------------
 // Startpagina's
 
-// Miniatuur per onderwerp (shared/assets/wiki/thumbs/, veld thumb in
-// scripts/wiki-structure.js): foto voor bouwstijlen en architectuurtheorie,
-// lijntekening voor de technische onderwerpen.
-const THUMB_URL = '/shared/assets/wiki/thumbs/';
-function thumbSrc(portal) {
-  return THUMB_URL + (PORTAL[portal] || PORTAL.overig).thumb;
-}
-function thumbImg(portal, size, cls = 'wiki-thumb') {
-  return `<img class="${cls}" src="${thumbSrc(portal)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
-}
-
 const TILE_URL = '/shared/assets/wiki/tegels/';
-const tileImg = (img) => `<img src="${TILE_URL}${img}" alt="" width="360" height="180" loading="lazy" decoding="async">`;
-// Kennistegel: tekening, titel, omschrijving, directe links naar artikelen en het
-// aantal. De titellink bedekt de hele tegel; de losse links liggen erboven.
-function tileHtml({ href, img, title, desc, top = [], count }) {
-  const links = top.length ? `<ul class="wiki-tile-top">${top.map(([u, x]) => `<li><a href="${u}">${esc(x)}</a></li>`).join('')}</ul>` : '';
-  return `            <li class="wiki-tile">${tileImg(img)}<div class="wiki-tile-body"><h3><a href="${href}">${esc(title)}</a></h3><p class="wiki-tile-desc">${esc(desc)}</p>${links}<p class="wiki-tile-count">${count}</p></div></li>`;
+const BUILDING_URL = '/shared/assets/academy/gebouwen/';
+// Tegel op de muur: foto met de titel erop, daaronder een paar artikelen. De
+// titellink bedekt de hele tegel; de losse links liggen erboven.
+function tileHtml({ href, img, title, top = [], count, breed }) {
+  const links = `<ul class="wm-top">${top.map(([u, x]) => `<li><a href="${u}">${esc(x)}</a></li>`).join('')}</ul>`;
+  return `            <li class="wm${breed ? ' is-breed' : ''}"><div class="wm-foto"><img src="${TILE_URL}${img}" alt="" width="${breed ? 1000 : 720}" height="520" loading="lazy" decoding="async"><h3><a href="${href}">${esc(title)}</a></h3></div><div class="wm-tekst">${links}<p>${count}</p></div></li>`;
 }
 
 function tilesHtml(list, lang) {
   const t = L[lang];
   const bySlug = new Map(list.map(a => [a.slug, a]));
-  const tiles = SUBJECTS.filter(p => !p.sectors).map(p => {
-    const x = TILES[p.id];
-    if (!x) throw new Error(`wiki-structure: onderwerp ${p.id} heeft geen tegel`);
-    const top = x.top.map(s => bySlug.get(s)).filter(Boolean).slice(0, 3).map(a => [a.url, a.title.replace(/ \(\d{4}[^)]*\)$/, '').replace(/:.*$/, '')]);
-    return tileHtml({ href: `#cat-${p.id}`, img: x.img, title: x[lang], desc: lang === 'en' ? p.den : p.dnl, top, count: t.articles(list.filter(a => a.portal === p.id).length) });
-  });
-  if (REG) {
-    const n = REG.regelingen.reduce((sum, x) => sum + x.telling.artikelen, 0);
-    const at = SUBJECTS.filter(p => !p.sectors).findIndex(p => p.id === 'regelgeving');
-    tiles.splice(at, 0, tileHtml({ href: t.regsHome, img: 'regels.svg', title: t.tileRegs, desc: t.tileRegsDesc, top: t.regsTop, count: t.regsCount(REG.regelingen.length, n) }));
-  }
   const books = bookEntries(lang);
-  if (books.length) tiles.push(tileHtml({ href: t.booksHome, img: 'bibliotheek.svg', title: t.books, desc: t.tileBooksDesc, top: books.slice(0, 2).map(b => [b.url, b.title]), count: t.booksCount(books.length, BOOKS.totalPages) }));
+  const missing = SUBJECTS.filter(p => !p.sectors && !TILE_ORDER.includes(p.id));
+  if (missing.length) throw new Error(`wiki-structure: onderwerp ${missing[0].id} staat niet in TILE_ORDER`);
+  const tiles = TILE_ORDER.map(id => {
+    if (id === 'regels') return REG ? tileHtml({ href: t.regsHome, img: 'regels.webp', breed: true, title: t.tileRegs, top: t.regsTop, count: t.regsCount(REG.regelingen.length, REG.regelingen.reduce((sum, x) => sum + x.telling.artikelen, 0)) }) : '';
+    if (id === 'boeken') return books.length ? tileHtml({ href: t.booksHome, img: 'bibliotheek.webp', title: t.books, top: books.slice(0, 1).map(b => [b.url, b.title]), count: t.booksCount(books.length, BOOKS.totalPages) }) : '';
+    const x = TILES[id];
+    const top = x.top.map(s => bySlug.get(s)).filter(Boolean).slice(0, 3).map(a => [a.url, a.title.replace(/ \(\d{4}[^)]*\)$/, '').replace(/:.*$/, '')]);
+    return tileHtml({ href: `#cat-${id}`, img: x.img, breed: x.breed, title: x[lang], top, count: t.articles(list.filter(a => a.portal === id).length) });
+  }).filter(Boolean);
   const sectors = SECTOR_TILES.map(x => ({ x, a: bySlug.get(x.slug) })).filter(o => o.a)
     .map(({ x, a }) => ({ url: a.url, img: x.img, title: x[lang], desc: lang === 'en' ? x.den : x.dnl }));
   const all = bySlug.get('sectoren');
-  if (all) sectors.push({ url: all.url, img: 'sector-overzicht.svg', title: t.sectorAll, desc: t.sectorAllDesc });
+  if (all) sectors.push({ url: all.url, img: 'alle.webp', title: t.sectorAll, desc: t.sectorAllDesc });
   return `<section class="wiki-sec" aria-labelledby="wiki-subjects-h">
-          <div class="wiki-sec-head">
-            <h2 id="wiki-subjects-h">${t.subjects}</h2>
-            <p class="wiki-nl-line"><span class="nl-kennis">${t.nlBadge}</span> ${t.nlNote}</p>
-          </div>
-          <ul class="wiki-tiles">
+          <h2 class="wiki-sr" id="wiki-subjects-h">${t.subjects}</h2>
+          <ul class="wm-muur">
 ${tiles.join('\n')}
           </ul>
         </section>
-        <section class="wiki-sec" aria-labelledby="wiki-sectors-h">
+        <section class="wiki-sec ws" aria-labelledby="wiki-sectors-h">
           <div class="wiki-sec-head">
             <h2 id="wiki-sectors-h">${t.sectors}</h2>
-            <p class="wiki-nl-line">${t.sectorsLead}</p>
+            <p>${t.sectorsLead}</p>
           </div>
-          <ul class="wiki-tiles wiki-tiles-sm">
-${sectors.map(o => `            <li class="wiki-tile">${tileImg(o.img)}<div class="wiki-tile-body"><h3><a href="${o.url}">${esc(o.title)}</a></h3><p class="wiki-tile-desc">${esc(o.desc)}</p></div></li>`).join('\n')}
+          <ul class="ws-rij">
+${sectors.map(o => `            <li><img src="${BUILDING_URL}${o.img}" alt="" width="1200" height="800" loading="lazy" decoding="async"><h3><a href="${o.url}">${esc(o.title)}</a></h3><p>${esc(o.desc)}</p></li>`).join('\n')}
           </ul>
         </section>`;
 }
 
-function featHtml(list, lang) {
+// Drie blokken naast elkaar: een uitgelicht artikel met foto, het feit van de dag
+// (wiki.js kiest) en de laatst bijgewerkte artikelen.
+function kioskHtml(list, lang) {
   const t = L[lang];
-  const items = HOME_FEATURED.map(f => ({ f, a: list.find(x => `${x.source}/${x.slug}` === f.key) })).filter(x => x.a);
-  if (!items.length) return '';
-  const tabs = items.map(({ f }, i) => `<button type="button" class="wiki-pill" role="tab" id="wf-tab-${i + 1}" aria-controls="wf-${i + 1}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${esc(f[lang].tab)}</button>`).join('');
-  const panels = items.map(({ f, a }, i) => {
-    const img = f.image
-      ? `<img src="${f.image.src}" alt="" width="${f.image.w}" height="${f.image.h}"${i ? ' loading="lazy"' : ''} decoding="async">`
-      : `<img class="wiki-feat-art" src="${thumbSrc(f.art || a.portal)}" alt="" width="240" height="240"${i ? ' loading="lazy"' : ''} decoding="async">`;
-    return `            <article class="wiki-feat-card" id="wf-${i + 1}" aria-labelledby="wf-title-${i + 1}"${i ? ' hidden' : ''}>
-              <a class="wiki-feat-media${f.image ? '' : ' is-art'}" href="${a.url}" tabindex="-1" aria-hidden="true">${img}<span class="wiki-feat-cap">${esc(f[lang].cap)}</span></a>
-              <div class="wiki-feat-body">
-                <p class="wiki-kicker">${t.featuredShort} · ${esc(a.category)}</p>
-                <h3 id="wf-title-${i + 1}"><a href="${a.url}">${esc(a.title)}</a>${a.nlOnly ? t.nlOnly : ''}</h3>
-                <p class="wiki-feat-sub">${esc(f[lang].sub)}</p>
-                <p class="wiki-feat-sum">${esc(trim(a.desc, 260))}</p>
-                <dl class="wiki-feat-facts"><div><dt>${t.factTime}</dt><dd>${t.minShort(a.words)}</dd></div><div><dt>${t.factSubject}</dt><dd>${esc(a.group && a.group !== a.category ? a.group : a.category)}</dd></div><div><dt>${t.factUpdated}</dt><dd><time datetime="${a.updated}">${fmtDate(a.updated, lang)}</time></dd></div></dl>
-                <p class="wiki-feat-go"><a class="btn btn-primary" href="${a.url}">${t.readOn}</a></p>
-              </div>
-            </article>`;
-  }).join('\n');
-  return `<section class="wiki-feat" data-wiki-feat aria-labelledby="wiki-feat-h">
-            <h2 class="wiki-sr" id="wiki-feat-h">${t.featuredAll}</h2>
-            <div class="wiki-feat-tabs" role="tablist" aria-label="${t.featuredAll}" hidden>${tabs}</div>
-${panels}
-          </section>`;
-}
-
-function azCardHtml(list, data, lang) {
-  const t = L[lang];
-  const rows = data.categories.map(c => `<li><a href="#cat-${c.id}"><span>${esc(c.name)}</span><span class="wiki-azcard-n">${c.count}</span></a></li>`).join('');
-  const facts = FACTS.map(f => ({ f, a: list.find(x => `${x.source}/${x.slug}` === f.key && !x.nlOnly) })).filter(x => x.a);
-  const factHtml = facts.length ? `
-            <section class="wiki-fact" data-wiki-facts aria-labelledby="wiki-fact-h">
-              <h2 id="wiki-fact-h">${t.didYouKnow}</h2>
-${facts.map(({ f, a }, i) => `              <p${i ? ' hidden' : ''}>${esc(f[lang])} <a href="${a.url}">${esc(a.title)} →</a></p>`).join('\n')}
-            </section>` : '';
-  return `<div class="wiki-feature-side">
-            <section class="wiki-azcard" aria-labelledby="wiki-azcard-h">
-              <h2 id="wiki-azcard-h">${t.azCard}</h2>
-              <ul class="wiki-azcard-list">${rows}</ul>
-              <p class="wiki-azcard-all"><a class="wiki-more" href="#a-z">${t.azAll(list.length)} →</a></p>
-            </section>${factHtml}
-          </div>`;
+  const f = HOME_FEATURED;
+  const a = list.find(x => `${x.source}/${x.slug}` === f.key);
+  const feat = a ? `<article class="wk3-feat"><img src="${f.image.src}" alt="${esc(f[lang].alt)}" width="${f.image.w}" height="${f.image.h}" loading="lazy" decoding="async"><div><h2>${t.featuredShort}</h2><h3><a href="${a.url}">${esc(a.title)}</a>${a.nlOnly ? t.nlOnly : ''}</h3><p class="wk3-sub">${esc(f[lang].sub)}</p><p>${esc(trim(a.desc, 190))}</p></div></article>` : '';
+  const facts = FACTS.map(x => ({ x, a: list.find(y => `${y.source}/${y.slug}` === x.key && !y.nlOnly) })).filter(o => o.a);
+  const fact = facts.length ? `<section class="wk3-feit" data-wiki-facts aria-labelledby="wiki-fact-h"><h2 id="wiki-fact-h">${t.didYouKnow}</h2>
+${facts.map((o, i) => `            <p${i ? ' hidden' : ''}>${esc(o.x[lang])} <a href="${o.a.url}">${esc(o.a.title)}</a></p>`).join('\n')}
+          </section>` : '';
+  return `<div class="wk3">
+          ${feat}
+          ${fact}
+          ${recentHtml(list, lang)}
+        </div>`;
 }
 
 // Groepen en artikelen in de volgorde van scripts/wiki-structure.js; wat daar
@@ -788,7 +734,7 @@ function portalsHtml(list, lang) {
     }).join('\n');
     const desc = lang === 'en' ? p.den : p.dnl;
     return `          <section class="wiki-portal" id="cat-${p.id}" aria-labelledby="cat-${p.id}-h">
-            <div class="wiki-portal-head">${thumbImg(p.id, 48, 'wiki-thumb wiki-thumb-sm')}<div>
+            <div class="wiki-portal-head">${TILES[p.id] ? `<img class="wiki-thumb wiki-thumb-sm" src="${TILE_URL}${TILES[p.id].img}" alt="" width="48" height="48" loading="lazy" decoding="async">` : ''}<div>
               <h3 class="wiki-portal-title" id="cat-${p.id}-h">${esc(lang === 'en' ? p.en : p.nl)} <small>${t.articles(items.length)}</small></h3>${desc ? `
               <p class="wiki-portal-desc">${esc(desc)}</p>` : ''}
             </div></div>
@@ -817,16 +763,24 @@ function recentHtml(list, lang) {
       if (kb[i]) items.push(kb[i]);
     }
   }
-  items.length = Math.min(items.length, 8);
-  return `<section class="wiki-sec wiki-recent-sec" data-wiki-row aria-labelledby="wiki-recent-h">
-        <div class="wiki-sec-head wiki-sec-head-row">
-          <h2 id="wiki-recent-h">${t.recent}</h2>
-          <div class="wiki-row-nav" hidden><button type="button" data-dir="-1" aria-label="${t.prev}">‹</button><button type="button" data-dir="1" aria-label="${t.next}">›</button></div>
-        </div>
-        <ol class="wiki-recent-row">
-${items.map(a => `          <li><a class="wiki-rcard" href="${a.url}">${thumbImg(a.portal, 64)}<span class="wiki-tile-body"><span class="wiki-tile-count"><time datetime="${a.updated}">${fmtShort(a.updated, lang)}</time> · ${esc(a.category)}</span><strong>${esc(a.title)}</strong></span></a></li>`).join('\n')}
-        </ol>
-      </section>`;
+  items.length = Math.min(items.length, 6);
+  return `<section class="wk3-recent" aria-labelledby="wiki-recent-h"><h2 id="wiki-recent-h">${t.recent}</h2><ol>
+${items.map(a => `            <li><a href="${a.url}">${esc(a.title)}</a><time datetime="${a.updated}">${fmtShort(a.updated, lang)}</time></li>`).join('\n')}
+          </ol></section>`;
+}
+
+// Makers en licenties van de foto's op de tegels (bron: data/wiki-fotos.json). De
+// namen van de bronbestanden staan in scripts/build-wiki-tegels.py.
+function photosHtml(lang) {
+  const t = L[lang];
+  const credits = readJson(path.join(ROOT, 'data', 'wiki-fotos.json'));
+  const files = [...fs.readFileSync(path.join(ROOT, 'scripts', 'build-wiki-tegels.py'), 'utf8').matchAll(/FOTO \+ '([^']+)'/g)].map(m => m[1]);
+  const rows = files.map(f => {
+    const c = credits[f];
+    if (!c) throw new Error(`data/wiki-fotos.json: ${f} ontbreekt`);
+    return `<li><a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.title.replace(/\.[a-z]+$/i, ''))}</a>, ${esc(c.by)}, ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license)}</li>`;
+  });
+  return `<details class="wiki-fotos" id="fotos"><summary>${t.photos}</summary><ul>${rows.join('')}</ul></details>`;
 }
 
 function azHtml(list, lang) {
@@ -868,12 +822,10 @@ function buildHome(file, list, data, lang) {
   const t = L[lang];
   const raw = fs.readFileSync(file, 'utf8');
   let html = raw.replace(/\r\n/g, '\n');
-  const nWiki = list.filter(a => a.source === 'wiki').length;
-  const nKb = list.filter(a => a.source === 'bouwwiki').length;
   const parts = {
-    'wiki-stats': t.stats(list.length, nWiki, nKb, SUBJECTS.length, data.books),
-    'wiki-home': `\n        ${tilesHtml(list, lang)}\n        <div class="wiki-feature-row">\n          ${featHtml(list, lang)}\n          ${azCardHtml(list, data, lang)}\n        </div>\n        `,
-    'wiki-recent': `\n      ${recentHtml(list, lang)}\n      `,
+    'wiki-stats': t.stats(list.length, data.books),
+    'wiki-home': `\n        ${tilesHtml(list, lang)}\n        ${kioskHtml(list, lang)}\n        `,
+    'wiki-fotos': `\n    ${photosHtml(lang)}\n    `,
     'wiki-portals': `\n        ${portalsHtml(list, lang)}\n        `,
     'wiki-az': `\n    ${azHtml(list, lang)}\n    `,
     'wiki-authors': authorsLineHtml(list, lang),
