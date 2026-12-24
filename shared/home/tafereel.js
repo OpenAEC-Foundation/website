@@ -197,7 +197,7 @@ export async function start(doek, { bestand, beeld, labels, klaar, bezig }) {
       else if (v.n === 'kabel') uit.push({ v, M: maal(draai, maal(schuif(...v.p), schaal(1 + L / 3))), dek: 1 });
       else if (v.n === 'last') uit.push({ v, M: maal(draai, schuif(v.p[0], v.p[1], v.p[2] - L)), dek: 1 });
       else if (v.n.startsWith('meeuw')) { const i = +v.n.slice(5), k = t * (.5 + i * .04) + i; uit.push({ v, M: maal(schuif(v.p[0] + sin(k) * 1.5 - sin(i) * 1.5 + sin(i * 2.4 + t * .9) * 5 * vlucht, v.p[1] + cos(k * .8) - cos(i * .8) + cos(i * 2.4 + t * .9) * 5 * vlucht, v.p[2] + sin(k * 1.3) * .5 + (5 + i % 4 * 1.6) * vlucht), schaal(t ? 1.8 * sin(t * (7 + i % 3) + i + vlucht * 9) : 1)), dek: 1 }); }
-      else if (v.n === 'vliegtuig') { const k = ((t - 4 + extra.vlieg) % 46 + 46) % 46 / 30, u = -560 + 1150 * k, d = 760; if (t > 4 && k < 1) { const p = [R[0] * (u - 16) + F[0] * (d - 122), R[1] * (u - 16) + F[1] * (d - 122), 66 + 14 * k]; uit.push({ v, M: maal(schuif(...p), om('z', AZ)), dek: 1, vlieg: p }); } }
+      else if (v.n === 'vliegtuig') { const k = ((t - 4 + extra.vlieg) % 46 + 46) % 46 / 30, u = -560 + 1150 * k, d = 760; if (t > 4 && k < 1) { const p = [R[0] * (u - 16) + F[0] * (d - 122), R[1] * (u - 16) + F[1] * (d - 122), 46 + 10 * k]; uit.push({ v, M: maal(schuif(...p), om('z', AZ)), dek: 1, vlieg: p }); } }
     }
     return uit;
   }
