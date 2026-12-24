@@ -178,15 +178,15 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     if (!doos) {
       doos = document.createElement('dialog'); doos.id = 'g3';
       doos.innerHTML = `<header><button type="button" data-a="terug" aria-label="${t('Vorig model', 'Previous model')}">‹</button><button type="button" data-a="verder" aria-label="${t('Volgend model', 'Next model')}">›</button><h2></h2><a class="g3-link"></a><button type="button" data-a="dicht" aria-label="${t('Sluiten', 'Close')}">×</button></header>
-<div class="g3-werk"><figure><img alt=""><figcaption></figcaption></figure><div class="g3-beeld"><canvas tabindex="0"></canvas><div class="g3-blad" hidden></div><div class="g3-deel" role="status" hidden><span></span><button type="button" data-a="weg">${t('Verberg', 'Hide')}</button></div><p class="g3-uitleg">${uitleg(o.en)}</p></div></div>
-<div class="g3-balk"><button type="button" data-a="plat" aria-pressed="false">${t('2D-tekening', '2D drawing')}</button><span class="g3-uit2" hidden><button type="button" data-a="cad">${t('Download IFCCAD', 'Download IFCCAD')}</button><button type="button" data-a="svg">${t('Download SVG', 'Download SVG')}</button></span><span class="g3-uit3"><label>${t('Doorsnede', 'Section')} <input type="range" data-s="snede" min="0" max="1" step=".005"></label><label class="g3-los">${t('Uit elkaar', 'Pull apart')} <input type="range" data-s="los" min="0" max="1" step=".01" value="0"></label><button type="button" data-a="as">${t('Andere richting', 'Other direction')}</button><button type="button" data-a="onder">${t('Van onderen', 'From below')}</button><button type="button" data-a="gravure" aria-pressed="false">${t('Gravure', 'Engraving')}</button><button type="button" data-a="begin">${t('Beginstand', 'Reset view')}</button><button type="button" data-a="glb">${t('Download 3D (GLB)', 'Download 3D (GLB)')}</button></span></div>`;
+<div class="g3-werk"><section class="g3-2d" aria-label="2D"><div class="g3-kop"><button type="button" data-tab="plat">${t('2D-tekening', '2D drawing')}</button><button type="button" data-tab="boek">${t('Uit het boek', 'From the book')}</button><span class="g3-uit2" hidden><button type="button" data-a="cad">IFCCAD</button><button type="button" data-a="svg">SVG</button></span></div><div class="g3-blad"></div><p class="g3-uitleg">${t('Slepen verschuift, scrollen zoomt, dubbelklikken past de tekening weer', 'Drag to move, scroll to zoom, double-click to fit')}</p></section><div class="g3-beeld"><canvas tabindex="0"></canvas><div class="g3-deel" role="status" hidden><span></span><button type="button" data-a="weg">${t('Verberg', 'Hide')}</button></div><p class="g3-uitleg">${uitleg(o.en)}</p></div></div>
+<div class="g3-balk"><span class="g3-zicht" role="group" aria-label="${t('Weergave', 'View')}"><button type="button" data-z="2d">2D</button><button type="button" data-z="beide">${t('Naast elkaar', 'Side by side')}</button><button type="button" data-z="3d">3D</button></span><span class="g3-uit3"><label>${t('Doorsnede', 'Section')} <input type="range" data-s="snede" min="0" max="1" step=".005"></label><label class="g3-los">${t('Uit elkaar', 'Pull apart')} <input type="range" data-s="los" min="0" max="1" step=".01" value="0"></label><button type="button" data-a="as">${t('Andere richting', 'Other direction')}</button><button type="button" data-a="onder">${t('Van onderen', 'From below')}</button><button type="button" data-a="gravure" aria-pressed="false">${t('Gravure', 'Engraving')}</button><button type="button" data-a="begin">${t('Beginstand', 'Reset view')}</button><button type="button" data-a="glb">${t('Download 3D (GLB)', 'Download 3D (GLB)')}</button></span></div>`;
       document.body.append(doos);
       const c = doos.querySelector('canvas'); kijk = kijker(c);
       doos.addEventListener('keydown', e => e.stopPropagation());
       if (kijk) besturing(c);
       for (const q of doos.querySelectorAll('input')) q.oninput = () => { kijk.st[q.dataset.s] = q.dataset.s === 'los' ? +q.value : 1 - q.value; kijk.teken(); };
       doos.onclick = e => {
-        const a = e.target.closest('[data-a]')?.dataset.a, s = kijk?.st; if (!a) return;
+        const { a, z, tab } = e.target.closest('button')?.dataset || {}, s = kijk?.st; if (z) return zicht(z); if (tab) return void blad(tab); if (!a) return;
         if (a === 'dicht') return doos.close();
         if (a === 'terug' || a === 'verder') return doos.stap?.(a === 'verder' ? 1 : -1);
         if (!s) return;
@@ -196,7 +196,6 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
         if (a === 'begin') { kijk.begin(); stand(); wijs(null); }
         if (a === 'weg' && s.kies) { s.weg.add(s.kies); wijs(null); kijk.verberg(); }
         if (a === 'glb') bewaar(glb(kijk.model), 'model/gltf-binary', '.glb');
-        if (a === 'plat') return plat(!doos.plat);
         if (a === 'svg') return bewaar(boek3dAanzicht.svg(doos.plat), 'image/svg+xml', '-2d.svg');
         if (a === 'cad') return bewaar(boek3dAanzicht.ifccad(doos.plat, 'urn:openaec:boeken:' + doos.dataset.naam + ':2d'), 'application/json', '-2d.ifccad');
         kijk.teken(); if (a === 'onder') onder();
@@ -208,24 +207,40 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     doos.wijs = wijs; doos.dataset.en = o.en ? '1' : '';
     const onder = () => { const b = doos.querySelector('[data-a=onder]'); b.textContent = kijk.st.el < 0 ? t('Van boven', 'From above') : t('Van onderen', 'From below'); };
     doos.onpointerup = onder;
-    doos.querySelector('h2').textContent = o.titel; const naar = doos.querySelector('.g3-link'); naar.hidden = !o.link; if (o.link) [naar.textContent, naar.href] = o.link; doos.querySelector('figcaption').textContent = t('De tekening in het boek', 'The drawing in the book');
-    const img = doos.querySelector('img'); img.removeAttribute('src'); img.alt = o.titel; doos.dataset.file = o.file; o.scan?.then(u => { if (doos.dataset.file === o.file) img.src = u; }).catch(() => {});
+    doos.querySelector('h2').textContent = o.titel; const naar = doos.querySelector('.g3-link'); naar.hidden = !o.link; if (o.link) [naar.textContent, naar.href] = o.link;
+    doos.scan = o.scan || Promise.reject(Error('scan')); doos.scan.catch(() => {}); doos.dataset.naam = o.naam; doos.stap = o.stap; doos.querySelector('.g3-blad').dataset.toont = '';
     if (!doos.open) doos.showModal();
-    if (!kijk) { doos.querySelector('.g3-uitleg').textContent = t('Deze browser kan geen 3D tonen.', 'This browser cannot show 3D.'); return; }
+    if (!kijk) { doos.querySelector('.g3-beeld .g3-uitleg').textContent = t('Deze browser kan geen 3D tonen.', 'This browser cannot show 3D.'); doos.tab = 'boek'; zicht('beide'); return; }
     kijk.laad(boek3d.bouw(o.boek, id)); stand(); wijs(null); doos.querySelector('.g3-los').hidden = kijk.model.midden.length < 3; onder(); doos.querySelector('canvas').focus();
-    doos.dataset.naam = o.naam; doos.stap = o.stap; plat(!!doos.plat);
+    zicht(doos.dataset.zicht || 'beide');
   }
   const bewaar = (inhoud, type, eind) => { const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([inhoud], { type })); l.download = doos.dataset.naam + eind; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5e3); };
-  // De werktekening van het model (aanzicht.js) in plaats van het 3D-beeld. Scrollen zoomt, slepen verschuift, dubbelklikken past weer.
-  async function plat(aan) {
-    const vak = doos.querySelector('.g3-blad'), en = !!doos.dataset.en, naam = doos.dataset.naam; doos.plat = aan; vak.hidden = !aan; vak.textContent = '';
-    doos.querySelector('[data-a=plat]').setAttribute('aria-pressed', aan); doos.querySelector('.g3-uit2').hidden = true; doos.querySelector('.g3-uit3').hidden = aan;
-    doos.querySelector('.g3-uitleg').textContent = aan ? (en ? 'Drag to move, scroll to zoom, double-click to fit' : 'Slepen verschuift, scrollen zoomt, dubbelklikken past de tekening weer') : uitleg(en);
-    if (!aan) { kijk.teken(); return; } vak.textContent = en ? 'Drawing…' : 'Tekenen…'; doos.querySelector('.g3-deel').hidden = true; kijk.st.kies = 0;
-    try { await boek3dLaden.tekening(); await new Promise(r => setTimeout(r, 30)); if (doos.dataset.naam !== naam || !doos.plat) return; doos.plat = boek3dAanzicht.blad(kijk.model, en); } catch { doos.plat = false; vak.textContent = en ? 'The drawing could not be made.' : 'De tekening kon niet worden gemaakt.'; return; }
-    vak.innerHTML = boek3dAanzicht.svg(doos.plat); doos.querySelector('.g3-uit2').hidden = false;
-    const s = vak.firstElementChild, vol = s.viewBox.baseVal, [W, H] = [vol.width, vol.height], v = [0, 0, W, H], zet = () => s.setAttribute('viewBox', v.map(q => +q.toFixed(3)).join(' ')), schaal = () => max(v[2] / vak.clientWidth, v[3] / vak.clientHeight), punten = new Map(); let knijp = 0;
-    s.setAttribute('role', 'img'); s.setAttribute('aria-label', (en ? '2D drawing: ' : '2D-tekening: ') + kijk.model.naam);
+  // Links de tekening (uit het boek, of de werktekening van het model uit aanzicht.js), rechts het 3D-model.
+  function zicht(z) {
+    doos.dataset.zicht = z; for (const q of doos.querySelectorAll('[data-z]')) q.setAttribute('aria-pressed', q.dataset.z === z);
+    doos.querySelector('.g3-2d').hidden = z === '3d'; doos.querySelector('.g3-beeld').hidden = doos.querySelector('.g3-uit3').hidden = z === '2d';
+    if (z !== '3d') blad(); if (z !== '2d') kijk?.teken();
+  }
+  async function blad(tab = doos.tab || 'plat') {
+    const vak = doos.querySelector('.g3-blad'), en = !!doos.dataset.en, naam = doos.dataset.naam, sleutel = naam + ' ' + tab, uit = doos.querySelector('.g3-uit2'); doos.tab = tab;
+    for (const q of doos.querySelectorAll('[data-tab]')) q.setAttribute('aria-pressed', q.dataset.tab === tab);
+    if (vak.dataset.toont === sleutel) return; vak.dataset.toont = sleutel; vak.textContent = en ? 'Loading the drawing' : 'Tekening laden'; uit.hidden = true;
+    const weg = () => vak.dataset.toont !== sleutel;
+    try {
+      if (tab === 'boek') {
+        const u = await doos.scan, img = new Image(); img.src = u; await img.decode(); if (weg()) return;
+        vak.innerHTML = `<svg viewBox="0 0 ${img.naturalWidth} ${img.naturalHeight}"><image width="100%" height="100%"/></svg>`; vak.querySelector('image').setAttribute('href', u);
+      } else {
+        // Eerst het 3D-beeld laten verschijnen; het uitrekenen van de aanzichten kan even duren.
+        await boek3dLaden.tekening(); await new Promise(r => setTimeout(r, 60)); if (weg()) return;
+        doos.plat = boek3dAanzicht.blad(kijk.model, en); vak.innerHTML = boek3dAanzicht.svg(doos.plat); uit.hidden = false;
+      }
+    } catch { if (!weg()) { vak.dataset.toont = ''; vak.textContent = en ? 'The drawing could not be shown.' : 'De tekening kan niet worden getoond.'; } return; }
+    const s = vak.firstElementChild; s.setAttribute('role', 'img'); s.setAttribute('aria-label', (tab === 'boek' ? (en ? 'Drawing in the book: ' : 'Tekening in het boek: ') : en ? '2D drawing: ' : '2D-tekening: ') + doos.querySelector('h2').textContent); bladzoom(vak, s);
+  }
+  // Scrollen zoomt, slepen verschuift, dubbelklikken past de tekening weer.
+  function bladzoom(vak, s) {
+    const vol = s.viewBox.baseVal, [W, H] = [vol.width, vol.height], v = [0, 0, W, H], zet = () => s.setAttribute('viewBox', v.map(q => +q.toFixed(3)).join(' ')), schaal = () => max(v[2] / vak.clientWidth, v[3] / vak.clientHeight), punten = new Map(); let knijp = 0;
     const zoom = (f, x, y) => { const k = vak.getBoundingClientRect(), q = schaal(), px = v[0] + v[2] / 2 + (x - k.x - k.width / 2) * q, py = v[1] + v[3] / 2 + (y - k.y - k.height / 2) * q; f = max(W / 60, min(W * 1.5, v[2] * f)) / v[2]; v[0] = px - (px - v[0]) * f; v[1] = py - (py - v[1]) * f; v[2] *= f; v[3] *= f; zet(); };
     vak.onwheel = e => { e.preventDefault(); zoom(Math.exp(max(-60, min(60, e.deltaY)) * .004), e.clientX, e.clientY); };
     vak.onpointerdown = e => { vak.setPointerCapture(e.pointerId); punten.set(e.pointerId, [e.clientX, e.clientY]); };

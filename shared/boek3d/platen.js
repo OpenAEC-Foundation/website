@@ -1,4 +1,4 @@
-// Alle tekeningen van een boek bij elkaar, met een knop 3D waar een model van is.
+// Alle tekeningen van een boek bij elkaar. Waar een model van is, staan tekening en 3D-beeld naast elkaar.
 (function () {
   'use strict';
   const doos = document.getElementById('pl'), v = doos.dataset.version, en = doos.dataset.lang === 'en', $ = id => document.getElementById(id);
@@ -12,9 +12,9 @@
     a.href = doos.dataset.lezer + id + '&p=' + parseInt(file, 10) + '&zijde=' + file[3]; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
     if (svg) img.src = root + 'figuren/' + id + '/' + encodeURIComponent(file) + '?v=' + v; else { img.dataset.scan = id + '|' + file; kijk.observe(img); }
     s.textContent = tekst || model || (nums.length ? 'Fig. ' + nums.join(', ') : (en ? 'Page ' : 'Blad ') + parseInt(file, 10)); if (en) s.lang = 'nl';
-    a.append(img, s); k.append(a); k.zoek = kaal([nums.join(' '), tekst, model].join(' ')); k.model = !!model; k.vector = svg ? file : '';
+    if (model) { a.append(img); a.setAttribute('aria-label', s.textContent); k.append(a); } else { a.append(img, s); k.append(a); } k.zoek = kaal([nums.join(' '), tekst, model].join(' ')); k.model = !!model; k.vector = svg ? file : '';
     if (svg) { const c = document.createElement('button'); c.type = 'button'; c.className = 'pl-cad'; c.textContent = 'IFCCAD'; c.setAttribute('aria-label', (en ? 'Download as IFCCAD: ' : 'Download als IFCCAD: ') + s.textContent); c.onclick = () => boekIfccad.bewaar(root, id, file, '?v=' + v).catch(() => { tel.textContent = en ? 'The drawing did not load. Try again.' : 'De tekening is niet geladen. Probeer het opnieuw.'; }); k.append(c); }
-    if (model) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '3D'; b.setAttribute('aria-label', '3D: ' + model); b.onclick = () => open(k); k.append(b); k.open = { file, model }; }
+    if (model) { const b = document.createElement('button'); const m = new Image(300, 230); b.type = 'button'; b.className = 'pl-zij'; k.classList.add('pl-paar'); m.alt = ''; m.loading = 'lazy'; m.decoding = 'async'; m.src = root + '3d/beeld/' + id + '/' + encodeURIComponent(file.replace(/\.\w+$/, '')) + '.webp?v=' + v; b.append(m); b.setAttribute('aria-label', '3D: ' + model); b.onclick = () => open(k); a.after(b, s); k.open = { file, model }; }
     return k;
   }
   async function open(k) {

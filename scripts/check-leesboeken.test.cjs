@@ -286,3 +286,10 @@ test('Van elk 3D-model is een 2D-tekening te maken, met de echte profielen',()=>
   // Beslag is in centimeters gemodelleerd: de knop is op de tekening geen meters breed.
   const k=maak('zwiers','125L-473');assert.ok(k.b.kader[2]*k.b.mm<900);
 });
+test('Elk 3D-model heeft een beeld voor de tegel met 2D en 3D naast elkaar',()=>{
+  const map=path.join(__dirname,'../data/leesboeken/3d');
+  for(const f of fs.readdirSync(map).filter(f=>f.endsWith('.json')&&!f.endsWith('-stenen.json')))
+    for(const file of Object.keys(JSON.parse(fs.readFileSync(path.join(map,f),'utf8')).figuren)){
+      const beeld=path.join('beeld',f.slice(0,-5),file.replace(/\.\w+$/,'')+'.webp');assert.ok(fs.existsSync(path.join(map,beeld)),beeld);
+    }
+});

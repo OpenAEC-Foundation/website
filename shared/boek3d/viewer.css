@@ -12,23 +12,30 @@
 #g3 button:focus-visible,#g3 canvas:focus-visible{outline:2px solid #d97706;outline-offset:-2px}
 #g3 [aria-pressed=true]{background:#212228;color:#faf8f1}
 #g3 header button{font-size:20px;line-height:1}
-.g3-werk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr)}
-.g3-werk figure{margin:0;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;background:#fff;border-right:1px solid #d9cfb8}
-.g3-werk figure img{max-width:100%;max-height:calc(100% - 30px);object-fit:contain;min-height:0}
-.g3-werk figcaption{text-align:center;font-size:13px;color:#6b6455}
+/* Tekening en model naast elkaar, even groot; onder 768px onder elkaar. */
+.g3-werk{flex:1;min-height:0;display:flex}
+.g3-2d,.g3-beeld{flex:1 1 0;min-width:0}
+.g3-2d{display:flex;flex-direction:column;position:relative;min-height:0;background:#fff;border-right:1px solid #d9cfb8}
+.g3-kop{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid #e9e1cd}
+.g3-kop .g3-uit2{margin-left:auto;display:flex;gap:6px}
+.g3-zicht{display:flex}
+#g3 .g3-zicht button{border-radius:0;margin-left:-1px}
+#g3 .g3-zicht button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+#g3 .g3-zicht button:last-child{border-radius:0 6px 6px 0}
+#g3 .g3-zicht{margin-right:8px}
 .g3-beeld{position:relative;min-height:0}
 .g3-beeld canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .g3-beeld canvas:active{cursor:grabbing}
-.g3-blad{position:absolute;inset:0;display:grid;place-items:center;background:#fff;touch-action:none;cursor:grab;overflow:hidden}
+.g3-blad{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);justify-items:center;place-items:center;background:#fff;touch-action:none;cursor:grab;overflow:hidden}
 .g3-blad:active{cursor:grabbing}
 .g3-blad svg{width:100%;height:100%;user-select:none}
-#g3 .g3-blad[hidden],#g3 .g3-uit2[hidden],#g3 .g3-uit3[hidden]{display:none}
-.g3-uit2,.g3-uit3{display:contents}
+#g3 .g3-2d[hidden],#g3 .g3-beeld[hidden],#g3 .g3-uit2[hidden],#g3 .g3-uit3[hidden]{display:none}
+.g3-uit3{display:contents}
 .g3-uitleg{max-width:none;position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:13px;color:#6b6455;pointer-events:none}
 .g3-balk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-top:1px solid #d9cfb8}
 .g3-balk label{display:flex;align-items:center;gap:8px;margin-right:6px}
-.g3-balk input{width:180px;accent-color:#d97706}
-@media(max-width:768px){.g3-werk{grid-template-columns:1fr;grid-template-rows:24% 1fr}.g3-werk figure{padding:8px;border-right:0;border-bottom:1px solid #d9cfb8}.g3-werk figcaption{display:none}.g3-werk figure img{max-height:100%}#g3 h2{font-size:16px}.g3-balk{gap:6px;padding:8px}.g3-balk button{padding:6px 9px;font-size:14px}.g3-balk label{width:100%;margin:0}.g3-balk input{flex:1}}
+.g3-balk input{width:140px;accent-color:#d97706}
+@media(max-width:768px){.g3-werk{flex-direction:column}.g3-2d{border-right:0;border-bottom:1px solid #d9cfb8}.g3-kop{padding:6px 8px;gap:4px}#g3 .g3-kop button{padding:6px 8px;font-size:13px}.g3-kop .g3-uit2{gap:4px}#g3 h2{font-size:16px}.g3-balk{gap:6px;padding:8px}.g3-balk button{padding:6px 9px;font-size:14px}.g3-balk label{width:100%;margin:0}.g3-balk input{flex:1}}
 /* Pagina met alle modellen */
 .m3-filter select{font:inherit;max-width:100%;padding:9px 14px;border:1px solid rgba(42,42,50,.2);border-radius:999px;background:#fff;color:var(--deep-forge)}
 .m3-filter[hidden],.m3-boek[hidden],.m3-kaart[hidden]{display:none}
@@ -58,3 +65,14 @@
 .pl-extra label input{flex:none;width:20px;height:20px}
 .g3-deel{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border:1px solid #cbbfa4;border-radius:8px;background:#fffdf6;font-weight:600}
 #g3 .g3-deel[hidden],#g3 .g3-los[hidden]{display:none}
+/* Tegel met een model: tekening links, model rechts. */
+#pl-rij{grid-auto-flow:dense}
+.pl-paar{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;contain-intrinsic-size:440px 260px}
+.pl-paar strong,.pl-paar .pl-cad{grid-column:1/-1}
+.bk-wrap .pl-paar a,.pl-paar .pl-zij{position:relative;display:block}
+.pl-paar .pl-zij{inset:auto;padding:0;background:none;border-radius:5px;text-align:inherit}
+.pl-paar .pl-zij:hover{background:none}
+.pl-paar a::after,.pl-paar .pl-zij::after{content:'2D';position:absolute;left:6px;top:6px;padding:3px 9px;border-radius:5px;background:var(--deep-forge);color:#fff;font:600 .8rem var(--font-body)}
+.pl-paar .pl-zij::after{content:'3D'}
+.pl-paar .pl-zij:hover::after,.bk-wrap .pl-paar a:hover::after{background:#B45309}
+.pl-paar .pl-cad{margin-top:0;justify-self:start}
