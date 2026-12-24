@@ -19,7 +19,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen, liggers en kolommen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', site: 'Bouwplaats & materieel', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
+const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen, liggers en kolommen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', castin: 'Instortvoorzieningen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', site: 'Bouwplaats & materieel', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
 const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember'], ['Hang- en sluitwerk', 'IfcDiscreteAccessory']] };
 // The first class is that of the whole; the others are of its parts.
@@ -203,7 +203,8 @@ async function home(list) {
       kind('stairs', 'Trappen & balustrades', 'Betontrappen met bordes, en balustrades met spijlen, glas of plaat.'),
       kind('parts', 'Detailonderdelen', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.'),
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
-      kind('fasteners', 'Bevestigingsmiddelen', 'Schroeven, bouten, ankers, nagels, balkschoenen en raveelijzers.'),
+      kind('fasteners', 'Bevestigingsmiddelen', 'Bouten, moeren, ringen, schroeven, pluggen, ankers, nagels, balkschoenen en raveelijzers.'),
+      kind('castin', 'Instortvoorzieningen', 'Hijsankers, schroefhulzen, ankerrails, instortplaten, voegenbanden, deuvels, mantelbuizen en afstandhouders.'),
       kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
       kind('ventilation', 'Klimaat & ventilatie', 'Luchtkanalen, bochten, kleppen, dempers, roosters, een drycooler, een cv-ketel en verdelers.'),
       kind('plumbing', 'Water & sanitair', 'Sanitair, Geberit-frames, kranen, leidingen, afvoer, brandslanghaspels en sprinklers.'),
@@ -470,7 +471,7 @@ async function component(list, id, typeId, current) {
   const first = resolve(family, type.path);
   const standard = first.values;
   const area = item.category.endsWith('profiles');
-  const steel = family.identity.material === 'steel';
+  const steel = family.identity.material === 'staal';
   // What is only a section is drawn out here as long as the reader wants.
   const upright = stands(family);
   let reach = ['floors', 'walls', 'timber'].includes(item.category) ? BODY_LENGTH : 500;
@@ -518,7 +519,7 @@ async function component(list, id, typeId, current) {
       el('button', { type: 'button', 'aria-label': 'Uitzoomen', onclick: () => space?.zoomBy(1 / 1.4) }, '−'),
       el('button', { type: 'button', 'aria-label': 'Hele model tonen', onclick: () => space?.reset() }, 'Alles')));
   // Beside the model one drawing: the section that belongs to its kind, or a view of the model.
-  const SECTION = { windows: item.ifcTypes[0] === 'IfcMember' ? 'Doorsnede' : 'Aanzicht', connections: 'Detail', fasteners: 'Detail' };
+  const SECTION = { windows: item.ifcTypes[0] === 'IfcMember' ? 'Doorsnede' : 'Aanzicht', connections: 'Detail', fasteners: 'Detail', castin: 'Detail' };
   // Drawn from outside, with the plan below it, instead of cut through.
   const seen = first.solids.some((s) => s.views) || (first.solids.length > 0 && first.solids.every((s) => s.kind === 'box' && !s.part));
   let view = 'section';

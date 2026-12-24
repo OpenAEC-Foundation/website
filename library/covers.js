@@ -54,6 +54,7 @@ const FAMILIES = {
   masonry: ['nl-metselsteen', 'nl-stalen-latei'],
   stairs: ['nl-betontrap'],
   fasteners: ['nl-schroef-torx', 'nl-bout-moer', 'nl-doorsteekanker'],
+  castin: ['nl-kogelkopanker', 'nl-ankerrail-instort', 'nl-instortplaat'],
   services: ['nl-liftkooi', 'nl-zonnepaneel'],
   ventilation: ['nl-bocht-rond', 'nl-t-stuk-rechthoekig', 'nl-dakkap'],
   plumbing: ['nl-toilet-inbouwreservoir', 'nl-wastafel', 'nl-afsluiter'],

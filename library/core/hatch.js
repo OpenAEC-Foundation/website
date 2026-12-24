@@ -2,7 +2,6 @@
 // on paper with y down, laid side by side, scaled and then turned clockwise by
 // its angle. For drawing, a hatch of whole lines is easier as line families:
 // parallel lines at a fixed distance, with y up.
-import { NAMES } from './views.js';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
@@ -124,9 +123,9 @@ export function hatchOf(material, hatches) {
  */
 export function sectionStyle(family, values, materials, hatches) {
   const name = values?.material ?? family.identity.material;
-  const material = materials?.get(NAMES[name] ?? name);
+  const material = materials?.get(name);
   const sign = /^NEN47_(\d+a?)_/.exec(material?.pattern ?? '')?.[1];
-  if (name === 'steel' || sign === '18') return { solid: [0, 0, 0] };
+  if (sign === '18') return { solid: [0, 0, 0] };
   // Wood cut lengthwise has a sign of its own.
   const hatch = sign && hatches?.get(`nen47-${values?.grain === 'along' && ['12', '13'].includes(sign) ? 14 : sign}`);
   return {
