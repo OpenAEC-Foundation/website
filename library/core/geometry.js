@@ -488,6 +488,10 @@ function swept({ section, pitch, turns, z0 = 0, start = 0, square }, steps) {
 
 /** The exact volume of a solid in mm3; round parts are not counted as the polygons of their mesh. */
 export function solidVolume(solid) {
+  if (solid.pose) {
+    const { pose, ...one } = solid;
+    return pose.reduce((n, { copies }) => n * (copies?.length ?? 1), solidVolume(one));
+  }
   if (solid.kind === 'bar') {
     const { d, di, dEnd = d, diEnd = di, length } = solid;
     const cone = (a, b) => (Math.PI * (a * a + a * b + b * b)) / 12;
@@ -517,7 +521,22 @@ export function aimed([lean, swing]) {
 }
 
 export function meshOf(solid, fine = 1, close = fine > 1) {
-  const mesh = shapeOf(solid, fine, close);
+  const mesh = placedOn(solid, shapeOf(solid, fine, close));
+  return solid.pose ? { ...mesh, ...solid.pose.reduce(posed, mesh) } : mesh;
+}
+
+/** A mesh put in a pose: repeated, lifted and turned, and moved. */
+function posed({ points, faces }, { aim, move: [dx, dy, dz], copies }) {
+  let [all, sides] = [points, faces];
+  if (copies) {
+    all = copies.flatMap(([cx, cy, cz]) => points.map(([x, y, z]) => [x + cx, y + cy, z + cz]));
+    sides = copies.flatMap((_, k) => faces.map((f) => f.map((i) => i + k * points.length)));
+  }
+  if (aim) all = all.map(aimed(aim));
+  return { points: all.map(([x, y, z]) => [x + dx, y + dy, z + dz]), faces: sides };
+}
+
+function placedOn(solid, mesh) {
   if (solid.aim) mesh.points = mesh.points.map(aimed(solid.aim));
   if (!solid.quarter && !solid.move) return mesh;
   const [dx, dy, dz] = solid.move ?? [0, 0, 0];
@@ -552,6 +571,34 @@ function lofted({ rings, closed }, turns) {
 }
 
 /** Many blocks as one part, such as the bricks or the studs of a layer. */
+/** Straight bars between points in space, each with flat ends. */
+function rodded({ lines, d, sides }) {
+  const [points, faces] = [[], []];
+  // A square bar is d across its flats and lies on one of them.
+  const [r, turned] = sides === 4 ? [d * Math.SQRT1_2, Math.PI / 4] : [d / 2, 0];
+  for (const [a, b] of lines) {
+    const way = b.map((v, i) => v - a[i]);
+    const length = Math.hypot(...way);
+    const [x, y, z] = way.map((v) => v / length);
+    const flat = Math.hypot(x, y);
+    const u = flat > 1e-6 ? [-y / flat, x / flat, 0] : [1, 0, 0];
+    const w = [y * u[2] - z * u[1], z * u[0] - x * u[2], x * u[1] - y * u[0]];
+    const first = points.length;
+    for (const end of [a, b]) {
+      for (let k = 0; k < sides; k += 1) {
+        const t = turned + (2 * Math.PI * k) / sides;
+        points.push(end.map((v, i) => v + r * (Math.cos(t) * u[i] + Math.sin(t) * w[i])));
+      }
+    }
+    for (let k = 0; k < sides; k += 1) {
+      const n = (k + 1) % sides;
+      faces.push([first + k, first + n, first + sides + n], [first + k, first + sides + n, first + sides + k]);
+      if (k && k < sides - 1) faces.push([first, first + n, first + k], [first + sides, first + sides + k, first + sides + n]);
+    }
+  }
+  return { points, faces };
+}
+
 function blocks(boxes) {
   const [points, faces] = [[], []];
   for (const [x0, x1, y0, y1, z0, z1] of boxes) {
@@ -574,6 +621,7 @@ function shapeOf(solid, fine, close) {
     return ay || az ? { ...mesh, points: mesh.points.map(([x, y, z]) => [x, y + ay, z + az]) } : mesh;
   }
   if (solid.kind === 'strut') return strut(solid);
+  if (solid.kind === 'rods') return rodded(solid);
   if (solid.kind === 'tee') return teed(solid, TURNS * fine);
   if (solid.kind === 'sweep') return swept(solid, TURNS * fine);
   if (solid.hexagon) return hexagonHead(solid, TURNS * fine);
