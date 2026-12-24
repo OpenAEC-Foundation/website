@@ -92,6 +92,17 @@
       .suite-videos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
       .suite-video-main { grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; }
     }
+    .ex-text { max-width: 720px; margin: var(--sp-12) auto var(--sp-6); text-align: center; }
+    .ex-text h3 { margin: 0 0 var(--sp-3); }
+    .ex-text p { margin: 0; }
+    .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+    .ex-fig { margin: 0; }
+    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-lg); }
+    .ex-fig img { display: block; width: 100%; height: auto; }
+    .ex-grid .ex-fig img { aspect-ratio: 16 / 10; object-fit: cover; }
+    .ex-grid .ex-draw img { object-fit: contain; }
+    .ex-fig figcaption { margin-top: var(--sp-3); text-align: center; font-size: 0.95rem; }
+    @media (max-width: 700px) { .ex-grid { grid-template-columns: 1fr; } }
   </style>
   <meta name="i18n-static" content="es">
   <!-- schema:start -->
@@ -235,6 +246,7 @@
   <nav class="pp-subnav" aria-label="En esta página" data-i18n="subnav.label" data-i18n-attr="aria-label">
     <div class="pp-subnav-inner">
       <a href="#modules" data-i18n="subnav.modules">Módulos</a>
+      <a href="#examples" data-i18n="subnav.examples">Ejemplos</a>
       <a href="#features" data-i18n="subnav.features">Funciones</a>
       <a href="#download" data-i18n="subnav.download">Descarga</a>
       <a href="#video" data-i18n="subnav.video">Vídeo</a>
@@ -267,6 +279,21 @@
         <a href="/es/open-3d-viewer/" class="btn btn-secondary"><span>Open 3D Viewer Studio</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
         <a href="/es/open-bim-validator/" class="btn btn-secondary"><span>Open BIM Validator</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
       </div>
+    </div>
+  </div></section>
+
+  <section class="section pp-anchor" id="examples"><div class="container">
+    <div class="section-head"><p class="pill-label" data-i18n="examples.label">Ejemplos</p><h2 data-i18n="examples.heading">Hecho con el Modeller</h2><p data-i18n="examples.sub">Dos modelos y los planos que salen de ellos. Hechos con la última versión de desarrollo.</p></div>
+    <div class="ex-text"><h3 data-i18n="examples.hullTitle">Plano de elemento de un casco de hormigón</h3><p data-i18n="examples.hullDesc">Plantas, secciones, detalles de armado y una isometría en una sola hoja A1, todo vistas del mismo modelo. Un ejemplo, no apto para ejecución.</p></div>
+    <figure class="ex-fig ex-sheet"><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-elementtekening.webp" width="1600" height="1130" alt="Plano de elemento de un casco de hormigón con plantas, secciones, detalles de armado, leyenda e isometría" data-i18n="examples.altHull" data-i18n-attr="alt"></a><figcaption><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp" data-i18n="examples.hullOpen">Abrir el plano en grande</a></figcaption></figure>
+    <div class="ex-text"><h3 data-i18n="examples.plazaTitle">Maasplaza, Dordrecht</h3><p data-i18n="examples.plazaDesc">Un edificio curvo de hormigón prefabricado: pilotes, encepados, pilares, vigas, placas alveolares y fachada en 3D, con el plano de colocación y los detalles del mismo modelo.</p></div>
+    <div class="ex-grid">
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp" width="1600" height="1000" alt="Modelo 3D de Maasplaza visto de frente, con la fachada curva y los pilotes debajo" data-i18n="examples.altFront" data-i18n-attr="alt"></a><figcaption data-i18n="examples.front">El edificio sobre sus pilotes</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp" width="1600" height="1000" alt="Modelo 3D de Maasplaza visto por detrás, con los grandes paños de forjado" data-i18n="examples.altBack" data-i18n-attr="alt"></a><figcaption data-i18n="examples.back">La parte trasera con los paños de forjado</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp" width="1600" height="1000" alt="El modelo de Maasplaza seccionado, con forjados, vigas y pilares" data-i18n="examples.altSection" data-i18n-attr="alt"></a><figcaption data-i18n="examples.section">Abierto con la caja de sección</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp" width="1600" height="1000" alt="Forjado de placas alveolares con una franja hormigonada y cajeados de unión" data-i18n="examples.altSlabs" data-i18n-attr="alt"></a><figcaption data-i18n="examples.slabs">Placas alveolares con cajeados de unión</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp" width="1335" height="704" alt="Plano de colocación de las placas alveolares en la primera planta de Maasplaza" data-i18n="examples.altPlan" data-i18n-attr="alt"></a><figcaption data-i18n="examples.plan">Plano de colocación de la 1.ª planta</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp" width="960" height="860" alt="Cuatro detalles de placas alveolares sobre vigas, con armado y cotas" data-i18n="examples.altDetails" data-i18n-attr="alt"></a><figcaption data-i18n="examples.details">Detalles con el armado</figcaption></figure>
     </div>
   </div></section>
 

@@ -388,7 +388,7 @@ const TOOLS = [
     name: 'Open BIM Studio',
     repo: 'open-bim-studio',
     category: 'BIM Modelling',
-    status: 'alpha',
+    status: 'paused',
     license: 'MPL-2.0',
     platforms: ['Linux'],
     techStack: ['DynLex', 'LLVM', 'Vulkan', 'GLFW'],

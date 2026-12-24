@@ -1,0 +1,529 @@
+{
+ "rest": [],
+ "tools": [
+  {
+   "n": "launch",
+   "o": "Start the modeller with its automation API on and connect to it. Windows opens a visible native app window; Linux uses a nested X server (Xephyr). A modeller not installed finds its fonts and shaders through the environment variable OPEN_BIM_STUDIO_HOME.",
+   "velden": [
+    {
+     "n": "binary",
+     "t": "string",
+     "v": false,
+     "o": "path to the modeller (default: OPEN_BIM_STUDIO_BINARY or open-bim-studio on PATH)"
+    },
+    {
+     "n": "display",
+     "t": "string",
+     "v": false,
+     "o": "X display, default :97"
+    },
+    {
+     "n": "example",
+     "t": "boolean",
+     "v": false,
+     "o": "open the example house (default true)"
+    },
+    {
+     "n": "width",
+     "t": "integer",
+     "v": false,
+     "o": "Linux nested display width"
+    },
+    {
+     "n": "height",
+     "t": "integer",
+     "v": false,
+     "o": "Linux nested display height"
+    }
+   ]
+  },
+  {
+   "n": "connect",
+   "o": "Attach to a running modeller started with --api FOLDER (or with Collaborate > Automation > API / MCP switched on: FOLDER is open-bim-studio-api where it runs).",
+   "velden": [
+    {
+     "n": "folder",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "display",
+     "t": "string",
+     "v": false,
+     "o": "its Linux X display"
+    },
+    {
+     "n": "pid",
+     "t": "integer",
+     "v": false,
+     "o": "Windows app process id; required if multiple app windows exist"
+    }
+   ]
+  },
+  {
+   "n": "close",
+   "o": "Close the modeller (and its X server) this server launched.",
+   "velden": []
+  },
+  {
+   "n": "screenshot",
+   "o": "PNG of the app. Windows captures physical client pixels of its visible foreground window (including Vulkan), restores/focuses it and refuses an offscreen/covered window. Linux uses X11.",
+   "velden": [
+    {
+     "n": "whole_screen",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "save_to",
+     "t": "string",
+     "v": false,
+     "o": "also save the PNG here"
+    }
+   ]
+  },
+  {
+   "n": "ui_window",
+   "o": "Bind/inspect the native Windows app window. Refuses ambiguous windows; supply pid to choose. Returns screenshot/client pixel dimensions. UI tools focus this window and never target another process.",
+   "velden": [
+    {
+     "n": "pid",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "ui_click",
+   "o": "Click a visible UI control in the bound Windows app using screenshot/client pixels. Coordinates outside its client area and covered points are refused. Holds down 80 ms for native frame polling. For background model edits use click/create_.",
+   "velden": []
+  },
+  {
+   "n": "ui_move",
+   "o": "Move the pointer for hover/snapping inside the bound Windows app, without clicking. Coordinates are screenshot/client pixels; refuses covered points and externally held mouse buttons.",
+   "velden": []
+  },
+  {
+   "n": "ui_drag",
+   "o": "Drag in the bound Windows app for box selection, pan or gizmos, using screenshot/client pixels. Validates both endpoints and path before pressing; releases the button on errors. Focus loss, movement or resize aborts the drag. No modifiers are injected; release physical modifiers/buttons first. steps defaults 12 (1..120); duration_ms defaults 180 (0..2000), plus an 80 ms initial hold.",
+   "velden": []
+  },
+  {
+   "n": "ui_key",
+   "o": "Press a key/chord in the bound Windows app, e.g. escape, enter, ctrl+z, shift+tab. Holds the chord 80 ms for native frame polling, then releases all keys. Focus is checked throughout. Desktop switching/system shortcuts are refused.",
+   "velden": [
+    {
+     "n": "key",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "ui_type",
+   "o": "Type Unicode text into the focused control of the bound Windows app. Use ui_click to focus a field, ui_type for its text, and ui_key for enter/tab.",
+   "velden": [
+    {
+     "n": "text",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "ui_scroll",
+   "o": "Scroll at client pixel x,y in the bound Windows app. Positive steps scroll up; negative down. One step is one Windows wheel notch; at most 100 per call.",
+   "velden": []
+  },
+  {
+   "n": "state",
+   "o": "The editor's state: tool, selection, message, active storey, element counts, undo steps.",
+   "velden": []
+  },
+  {
+   "n": "elements",
+   "o": "The model's storeys, walls, linears, connections, slabs, building systems, openings, grids, stairs, spaces and dimensions with ids and geometry.",
+   "velden": []
+  },
+  {
+   "n": "buttons",
+   "o": "Every ribbon button (tab, group, label, command-line key, command code); press one with press_button.",
+   "velden": []
+  },
+  {
+   "n": "press_button",
+   "o": "Press the ribbon button whose label starts with label (e.g. 'Wall', 'Floor', 'Building system', 'Align'), as a click on it would: the window runs it on its next frame, so the window's own commands (Tile, Export, panels) work too. 'Tab/Label' picks a label several tabs share ('View/Detail', 'Sketch/Delete'). Answers after the window has run it (an export has written its file), with the state then and pressed; an error when the command reported 'Could not ...'.",
+   "velden": [
+    {
+     "n": "label",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "key",
+   "o": "Type a key or command code (as the keyboard would: 87 W, 256 Esc, 258 Tab, 257 Enter, 90 undo). Esc cancels what is under way and clears the selection; the tool returns to Select. A command of the window's own (2098 Export PDF, Tile) answers after the window has run it.",
+   "velden": [
+    {
+     "n": "code",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "click",
+   "o": "Click at plan point x, y (metres) with the active tool, as the mouse would.",
+   "velden": []
+  },
+  {
+   "n": "move_pointer",
+   "o": "Move the pointer to plan point x, y (metres) without clicking (previews, snaps).",
+   "velden": []
+  },
+  {
+   "n": "select",
+   "o": "Select element id (from elements). also adds further elements to the selection as Shift-clicking them would, in order: a steel connection takes its primary member as id and the secondary in also.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "also",
+     "t": "array van integer",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "properties",
+   "o": "The selection's properties panel rows: label, value and the code to set it (0: read only, -1: a heading).",
+   "velden": []
+  },
+  {
+   "n": "set_property",
+   "o": "Type value into property code of the selection (as typing in the properties panel; a 'click' property takes no value). Lengths are in the project's length unit, as the panel shows them (millimetres by default: a 2.8 m height is 2800).",
+   "velden": [
+    {
+     "n": "code",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "value",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "create_wall",
+   "o": "A wall of the current wall type on the active storey from (x1, y1) to (x2, y2).",
+   "velden": []
+  },
+  {
+   "n": "create_linear",
+   "o": "A column, beam or other linear element of the current linear type (see use_profile and apply_type) on the active storey along the axis (x1, y1, z1)-(x2, y2, z2), heights above the storey, its profile turned turn radians about the axis.",
+   "velden": []
+  },
+  {
+   "n": "use_linear_type",
+   "o": "Make the linear type of role (0 column, 1 beam, 2 frame, 4 pipe, 6 duct, 7 cable tray, 8 pile), width by depth metres, round or rectangular, of material, the type create_linear draws; the model's own type when it has one such, else a new one. Answers the type's id.",
+   "velden": [
+    {
+     "n": "role",
+     "t": "0 | 1 | 2 | 4 | 6 | 7 | 8",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "width",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "depth",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "round",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "material",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "use_profile",
+   "o": "Make the catalogue profile name (such as 'HEB 220' or 'SHS 80x80x4') a linear type of role (0 column, 1 beam, 8 pile) and the type create_linear draws; answers the type's id.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "role",
+     "t": "0 | 1 | 8",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "create_floor",
+   "o": "A floor slab over the rectangle (x1, y1)-(x2, y2) on the active storey.",
+   "velden": []
+  },
+  {
+   "n": "create_building_system",
+   "o": "A building system (curtain wall, masonry, timber frame, ...) along (x1, y1)-(x2, y2), the storey's height, of type type_index (see system_types).",
+   "velden": []
+  },
+  {
+   "n": "system_types",
+   "o": "The building system types of the library (index, name, group).",
+   "velden": []
+  },
+  {
+   "n": "list_types",
+   "o": "Read the native IfcTypes library without placing instances. Optional tab filters the library; returns stable ids, IFC type classes, material, metre dimensions, layers and usage counts. Classification strings and project lengthUnit are included. Profiles also appear in their role tab.",
+   "velden": []
+  },
+  {
+   "n": "create_type",
+   "o": "Add an unused native type with editable defaults; returns id. No model instance is created. Profiles tab creates a plain Beam type; use its Beam tab (5) to edit it.",
+   "velden": []
+  },
+  {
+   "n": "duplicate_type",
+   "o": "Duplicate a type's definition, layers, properties and classifications. Returns a new stable id; creates no occurrence. The source id must belong to tab.",
+   "velden": []
+  },
+  {
+   "n": "set_type_field",
+   "o": "Edit an IfcTypes field directly by id, without selecting or placing an instance. Fields: 0 name, 1 material, 2 width or layer thickness, 3 depth or opening height, 4 opening sill, 5 NL-SfB, 6 OmniClass, 16 opening frame (the margin the rough opening keeps beside and above). Numeric lengths use PROJECT units (lengthUnit 0 mm, 1 cm, 2 m); list_types dimensions are metres. layer is zero-based, defaults 0, and applies to planar types. Unsupported fields, invalid dimensions and stale ids are refused atomically.",
+   "velden": []
+  },
+  {
+   "n": "apply_type",
+   "o": "Set the type as drawing default and apply it to the compatible current selection, as in the IfcTypes manager. An incompatible selection is retained; no occurrence is created.",
+   "velden": []
+  },
+  {
+   "n": "delete_type",
+   "o": "Delete an unused native type by stable id. Refuses types referenced by model occurrences or assemblies; a successful deletion is undoable.",
+   "velden": []
+  },
+  {
+   "n": "tool_options",
+   "o": "Read active tool, numeric input, project lengthUnit, orthoOn/orthoHeld, modify options (count/radial/sweep/copyMode/factor/radius/chamfer/axis) and snap label/point. Does not mutate model or tool state.",
+   "velden": []
+  },
+  {
+   "n": "create_grid",
+   "o": "Create a named grid line from (x1,y1) to (x2,y2), with vertical extents low/high. All coordinates are metres; returns its element id. Runs through the native model API without UI focus.",
+   "velden": []
+  },
+  {
+   "n": "place_view",
+   "o": "Place the plan, section or elevation named view on the sheet sheet (its number such as 'A-101', or its name), centred x, y millimetres from the sheet's lower left corner. A view sits on one sheet. view may also name a schedule as the project browser does ('Doors and windows', 'Spaces', 'Quantities'), which may stand on several sheets. Placed again on a sheet it stands on, a view or schedule moves there. Returns how many viewports the sheet then has.",
+   "velden": [
+    {
+     "n": "sheet",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "view",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "x",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "repeat_grid",
+   "o": "Repeat a grid by spacing pattern, e.g. '5000 3000 3x5400'. source is its numeric element id as a string or 'selected'. Optional unit_code: 0 mm, 1 cm, 2 m; otherwise the project length unit. Returns count/ids; one native undo step.",
+   "velden": [
+    {
+     "n": "source",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "pattern",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "unit_code",
+     "t": "0 | 1 | 2",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "set_cursor",
+   "o": "Set the model's 3D cursor to plan x,y in metres (z=0). Background native operation; state returns cursor3D [x,y,z].",
+   "velden": []
+  },
+  {
+   "n": "undo",
+   "o": "Undo one step.",
+   "velden": []
+  },
+  {
+   "n": "redo",
+   "o": "Redo one step.",
+   "velden": []
+  },
+  {
+   "n": "fit_view",
+   "o": "Fit the views to the model.",
+   "velden": []
+  },
+  {
+   "n": "open_view",
+   "o": "Open the plan, section, elevation or schedule view named name (an elevation turns the 3D tab level toward its side), or the sheet so numbered or named, as its tab (as a click in the project browser), on the window's next frame.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "run_sentence",
+   "o": "Run one sentence of the command line, in the same language the user types at the bottom left of the window, e.g. 'draw a wall from (0, 0) to (5, 0)', 'select the wall 12', 'set the height of the selected wall to 3000', 'open the sheet \"A-101\"', 'export the sheet to PDF', 'undo'. Points are (x, y) in metres (or with mm, cm, m); property values are in the project's length unit. Returns the result message; a sentence that is not understood is an error naming the closest one.",
+   "velden": [
+    {
+     "n": "sentence",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "zoom_plan",
+   "o": "Show model point x, y (metres) at the centre of the plan, scale pixels to the metre. The same three numbers give the same picture, so plans can be compared pixel by pixel.",
+   "velden": [
+    {
+     "n": "x",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "scale",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "save",
+   "o": "Save the model to its file, as File > Save (Ctrl+S) does, on the window's next frame. With path it saves to that file instead, which becomes the model's own; no dialog opens. Answers once the file is written, with the saved path; an error ('Could not save ...') when it was not.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Absolute path of the file to save to (.ifcx or .bim)."
+    }
+   ]
+  },
+  {
+   "n": "ribbon_tab",
+   "o": "Show ribbon tab index (0 Home, 1 MEP, 2 Sketch, 3 Modify, 4 View, 5 Model, 6 Collaborate, 7 Concrete+Rebar, 8 Structural Steel, 9 Wood/Steel Framing, 10 Fabrication, 11 Structural, 12 IFC).",
+   "velden": [
+    {
+     "n": "index",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "bim_command_list",
+   "o": "List registered commands and their parameters, optionally filtered by name or description.",
+   "velden": [
+    {
+     "n": "search",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "bim_command_run",
+   "o": "Run commands in the connected editor, stopping at the first refusal.",
+   "velden": []
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-bim-studio/blob/HEAD/automation/mcp/open_bim_studio_mcp.py",
+   "naam": "open_bim_studio_mcp.py"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-bim-studio/blob/HEAD/docs/wiki/Automation-API.md",
+   "naam": "Automation-API.md"
+  }
+ ],
+ "basis": "",
+ "mcp": "",
+ "sleutel": false
+}

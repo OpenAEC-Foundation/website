@@ -1,0 +1,1117 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/v1/health",
+   "o": "{\"status\": \"ok\", \"versie\", \"protocol\"}; 503 WERK_VASTGELOPEN while cancelled work does not stop",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/v1/openapi.json",
+   "o": "OpenAPI 3.1, built from the tools",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/v1/tools",
+   "o": "{\"tools\": [...]}, the same list as MCP tools/list",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/tools/{name}",
+   "o": "the result of the tool; the body is the JSON of its arguments",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/mcp",
+   "o": "one JSON-RPC message (MCP Streamable HTTP, answered as JSON); a notification gets 202",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  }
+ ],
+ "tools": [
+  {
+   "n": "inspect",
+   "o": "The number of points, the bounds, whether the points carry colour, intensity and class, and the scanner stations with their positions and axes",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "convert",
+   "o": "Converts to LAS, LAZ, E57, binary PLY, XYZ, PTS or CSV; with box, only the points inside a box, turned or not",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "section_drawing",
+   "o": "Draws the slab behind one face of a box as a 2D DXF or DWG drawing: plan, front, back, left or right",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "terrain_mesh",
+   "o": "A 2.5D terrain mesh from the lowest points seen from above",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "surface_mesh",
+   "o": "A 3D surface mesh through a sample of the points; not watertight",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "status",
+   "o": "State of the window: layers (each with its mesh, its detected faces and its points with photo colours), imports and tasks, camera, viewport size, section box, the Section drawing, Closed mesh, Detect faces and Colour from photos tools, the Pointcloud to Drawing wizard, the card of Mesh Pointcloud, selection, measurement, views, photos, settings",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "job",
+   "o": "Reads a background job once",
+   "velden": [],
+   "invoer": "id"
+  },
+  {
+   "n": "wait_for_job",
+   "o": "Waits until the job no longer runs",
+   "velden": [],
+   "invoer": "id, optional timeout_seconds (default 60)"
+  },
+  {
+   "n": "wait_until_idle",
+   "o": "Waits until no work is under way; reports what is still busy",
+   "velden": [],
+   "invoer": "optional timeout_seconds (default 60)"
+  },
+  {
+   "n": "screenshot",
+   "o": "Image of the 3D viewport, or of the drawing while the Drawing view is shown, or with window of the whole window",
+   "velden": [],
+   "invoer": "optional path (.png), max_edge (16–8192, default 1920), window"
+  },
+  {
+   "n": "open",
+   "o": "Opens a file, every supported file in a folder, or a scan project file",
+   "velden": [],
+   "invoer": "path"
+  },
+  {
+   "n": "cancel_import",
+   "o": "Cancels a full-stream import",
+   "velden": [],
+   "invoer": "id"
+  },
+  {
+   "n": "remove",
+   "o": "Removes a layer, and empties the undo history of every layer",
+   "velden": [],
+   "invoer": "index"
+  },
+  {
+   "n": "set_active",
+   "o": "Chooses the active layer",
+   "velden": [],
+   "invoer": "index"
+  },
+  {
+   "n": "set_visible",
+   "o": "Shows or hides a layer",
+   "velden": [],
+   "invoer": "index, visible"
+  },
+  {
+   "n": "camera",
+   "o": "top, bottom, front, back, left, right or isometric",
+   "velden": [],
+   "invoer": "preset"
+  },
+  {
+   "n": "set_camera",
+   "o": "Sets the orbit camera exactly, and the point it turns about",
+   "velden": [],
+   "invoer": "yaw, pitch (radians), zoom (1 frames the model, smaller is closer), pan ([x, y] pixels), optional orbit_point ([x, y, z] or null)"
+  },
+  {
+   "n": "orbit",
+   "o": "Turns the orbit camera as a left drag does, about the orbit point",
+   "velden": [],
+   "invoer": "yaw, pitch (radians)"
+  },
+  {
+   "n": "pick_orbit_point",
+   "o": "Makes the drawn point at a viewport pixel the orbit point, as a double click does",
+   "velden": [],
+   "invoer": "pointer ([x, y] pixels)"
+  },
+  {
+   "n": "zoom_all",
+   "o": "Fits the whole model",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "fit_scan_poses",
+   "o": "Frames the visible scanner stations and points together and shows the markers",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "set_scan_poses_visible",
+   "o": "Shows or hides the scanner station markers",
+   "velden": [],
+   "invoer": "visible"
+  },
+  {
+   "n": "open_panorama",
+   "o": "Stands in a scanner station and shows its photos",
+   "velden": [],
+   "invoer": "index, station"
+  },
+  {
+   "n": "set_panorama",
+   "o": "Turns the walking camera",
+   "velden": [],
+   "invoer": "yaw, pitch, field_of_view (radians)"
+  },
+  {
+   "n": "walk",
+   "o": "Places the walking camera",
+   "velden": [],
+   "invoer": "eye ([x, y, z]), yaw, pitch"
+  },
+  {
+   "n": "close_panorama",
+   "o": "Returns to the orbit view; after enter_photo, to the camera before the first photo, into the station panorama it stood in then",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "list_photos",
+   "o": "The photos of a layer apart from its station photos (panoramas and photos along a path): index, kind, size, position, viewing direction; and the file's coordinate system",
+   "velden": [],
+   "invoer": "optional layer"
+  },
+  {
+   "n": "enter_photo",
+   "o": "Stands where a photo was taken and lays it over the points",
+   "velden": [],
+   "invoer": "index, optional layer"
+  },
+  {
+   "n": "add_panorama",
+   "o": "Adds a persistent, undoable 2:1 JPG/PNG panorama; source XYZ and angles in degrees",
+   "velden": [],
+   "invoer": "path, position, optional layer, name, heading, pitch, roll"
+  },
+  {
+   "n": "edit_photo",
+   "o": "Edits a photo camera and name; Undo restores it",
+   "velden": [],
+   "invoer": "index, position, optional layer, name, heading, pitch, roll"
+  },
+  {
+   "n": "delete_photo",
+   "o": "Removes a photo; Undo restores it",
+   "velden": [],
+   "invoer": "index, optional layer"
+  },
+  {
+   "n": "registration_setup",
+   "o": "Chooses two different scan layers and clears point pairs",
+   "velden": [],
+   "invoer": "fixed, moving"
+  },
+  {
+   "n": "registration_pair",
+   "o": "Adds a corresponding scene XYZ pair",
+   "velden": [],
+   "invoer": "fixed, moving"
+  },
+  {
+   "n": "registration_fit",
+   "o": "Fits a rigid transform and reports residuals",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "registration_refine",
+   "o": "Point-to-plane ICP on the overlap; RMS, p95 and a deviation preview; job",
+   "velden": [],
+   "invoer": "optional wait_seconds"
+  },
+  {
+   "n": "registration_export",
+   "o": "Writes the registered full-resolution E57 scan or scene and companion matrix; job",
+   "velden": [],
+   "invoer": "path, optional merge, keep_stations_photos, wait_seconds"
+  },
+  {
+   "n": "registration_set_matrix",
+   "o": "Loads a saved rigid registration",
+   "velden": [],
+   "invoer": "transform"
+  },
+  {
+   "n": "registration_matrix",
+   "o": "Reads the transform, pairs, residuals and job state",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "cancel_registration",
+   "o": "Cancels registration or registered export",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "photo_blend",
+   "o": "How much of the photo covers the points: 0 the points only, 1 the photo only",
+   "velden": [],
+   "invoer": "value (0–1)"
+  },
+  {
+   "n": "set_photo_compare",
+   "o": "Shows the entered photo beside a live 3D pane with its own camera controls; measuring and picking remain active in the photo pane",
+   "velden": [],
+   "invoer": "enabled"
+  },
+  {
+   "n": "set_photo_split",
+   "o": "Sets the 3D pane's share of the width or height from 0.25 to 0.75; vertical: true stacks the panes, and the GUI divider can also be dragged",
+   "velden": [],
+   "invoer": "ratio, optional vertical"
+  },
+  {
+   "n": "next_photo",
+   "o": "The next photo along the path, as Page Down",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "previous_photo",
+   "o": "The previous photo along the path, as Page Up",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "colour_from_photos",
+   "o": "Gives the points of a layer the colours its photos see them with, the photos of its file and of its stations: the remaining points in the section box and class filters, or all; a photo colours a point that no point of the layer hides from it, within max_distance, the nearest first or, with blend, weighted to the nearest; job. The colours take the place of those of the file in the viewport and in exports, as an edit undo_delete takes back; Undo keeps at most 1 GiB of earlier photo colours and lets go of the oldest edits beyond that. The job reports the points, those coloured and the share no photo sees, the photos in reach and used, the times, and against the colours the points had the mean and median difference per channel",
+   "velden": [],
+   "invoer": "optional layer, max_distance (0.5–500 m, default 20), blend (default true) and wait_seconds"
+  },
+  {
+   "n": "cancel_colour_from_photos",
+   "o": "Cancels the running colouring; the colours stay as they were",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "clear_photo_colours",
+   "o": "Takes the photo colours of a layer (default the active one) away; undo_delete brings them back",
+   "velden": [],
+   "invoer": "optional layer"
+  },
+  {
+   "n": "list_camera_views",
+   "o": "Saved views of the active scan",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "save_camera_view",
+   "o": "Saves the current 3D view, with the section box while it is on, and makes it active; shows the 3D scene when a drawing was shown",
+   "velden": [],
+   "invoer": "optional name"
+  },
+  {
+   "n": "update_camera_view",
+   "o": "Overwrites a view with the current 3D view; shows the 3D scene when a drawing was shown",
+   "velden": [],
+   "invoer": "name"
+  },
+  {
+   "n": "rename_camera_view",
+   "o": "Renames a view",
+   "velden": [],
+   "invoer": "name, new_name"
+  },
+  {
+   "n": "restore_camera_view",
+   "o": "Shows a saved view: its camera and its section box, or the box off when it has none",
+   "velden": [],
+   "invoer": "name"
+  },
+  {
+   "n": "delete_camera_view",
+   "o": "Deletes a view",
+   "velden": [],
+   "invoer": "name"
+  },
+  {
+   "n": "add_note",
+   "o": "Adds a note to the active view",
+   "velden": [],
+   "invoer": "point, text"
+  },
+  {
+   "n": "add_line",
+   "o": "Adds a line to the active view",
+   "velden": [],
+   "invoer": "from, to"
+  },
+  {
+   "n": "delete_annotation",
+   "o": "Removes an annotation of the active view by its place, or of a drawing or a sheet by its id",
+   "velden": [],
+   "invoer": "index, or id with optional drawing or sheet"
+  },
+  {
+   "n": "set_annotation_tool",
+   "o": "Chooses or leaves the annotation tool",
+   "velden": [],
+   "invoer": "optional tool (note, line or null)"
+  },
+  {
+   "n": "annotate_screen",
+   "o": "Clicks with the annotation tool at a viewport pixel",
+   "velden": [],
+   "invoer": "pointer"
+  },
+  {
+   "n": "submit_note",
+   "o": "Gives the waiting note its text",
+   "velden": [],
+   "invoer": "text"
+  },
+  {
+   "n": "export_bcf",
+   "o": "Writes the views of the active scan as BCF",
+   "velden": [],
+   "invoer": "path (.bcf)"
+  },
+  {
+   "n": "set_theme",
+   "o": "light (Light), forge (Forge (dark)), openaec (OpenAEC (dark)), blueprint (Blueprint) or contrast (High contrast); night is the same as openaec, which is what status reports",
+   "velden": [],
+   "invoer": "theme"
+  },
+  {
+   "n": "set_language",
+   "o": "auto (the language of the system), en or nl; kept for later sessions",
+   "velden": [],
+   "invoer": "language"
+  },
+  {
+   "n": "set_ribbon_tab",
+   "o": "start shows the single ribbon; legacy view opens the view-cube controls",
+   "velden": [],
+   "invoer": "tab"
+  },
+  {
+   "n": "set_color",
+   "o": "rgb, elevation, intensity or classification",
+   "velden": [],
+   "invoer": "mode"
+  },
+  {
+   "n": "set_class_visible",
+   "o": "Shows or hides a classification code",
+   "velden": [],
+   "invoer": "code (0–255), visible"
+  },
+  {
+   "n": "set_point_size",
+   "o": "Point size",
+   "velden": [],
+   "invoer": "size (0.1–20 pixels)"
+  },
+  {
+   "n": "set_eye_dome",
+   "o": "Eye-dome shading on or off",
+   "velden": [],
+   "invoer": "enabled"
+  },
+  {
+   "n": "set_eye_dome_strength",
+   "o": "Eye-dome strength",
+   "velden": [],
+   "invoer": "strength (0–5)"
+  },
+  {
+   "n": "set_budget",
+   "o": "Point budget of the viewport",
+   "velden": [],
+   "invoer": "points (1,000–100,000,000)"
+  },
+  {
+   "n": "set_section",
+   "o": "Switches on a section box; rotation turns it that many degrees about the vertical through its centre",
+   "velden": [],
+   "invoer": "min, max, optional rotation"
+  },
+  {
+   "n": "clear_section",
+   "o": "Switches the section box off",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "set_section_fill",
+   "o": "Fills the cut of a mesh by the section box between two opposite faces; a single surface gets no fill",
+   "velden": [],
+   "invoer": "at least one of fill_cut, color (#rrggbb), max_thickness (maximum wall thickness, 0.01–2 m)"
+  },
+  {
+   "n": "align_section_to_walls",
+   "o": "Turns the section box along the walls inside it",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "select_world",
+   "o": "Selects the exact points in a box; job",
+   "velden": [],
+   "invoer": "min, max, optional wait_seconds"
+  },
+  {
+   "n": "pick_screen",
+   "o": "Picks the source point at a viewport pixel; job",
+   "velden": [],
+   "invoer": "pointer, optional radius (1–64 pixels), wait_seconds"
+  },
+  {
+   "n": "cancel_selection",
+   "o": "Stops a running selection or pick",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "clear_selection",
+   "o": "Clears the selection",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "measure",
+   "o": "Sets a measurement and returns its values",
+   "velden": [],
+   "invoer": "mode (distance or area), points"
+  },
+  {
+   "n": "clear_measure",
+   "o": "Removes the measurement",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "zoom_selection",
+   "o": "Frames the selected points",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "delete_selection",
+   "o": "Hides the selected points",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "undo_delete",
+   "o": "Takes back the latest edit: restores the latest deleted or thinned points, or the colours a layer had before photo colours were given or removed",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "redo_delete",
+   "o": "Does that edit again",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "thin",
+   "o": "Keeps a percentage of the active layer's points",
+   "velden": [],
+   "invoer": "percent (1–100)"
+  },
+  {
+   "n": "translate",
+   "o": "Moves the active layer",
+   "velden": [],
+   "invoer": "offset"
+  },
+  {
+   "n": "scale",
+   "o": "Scales the active layer around its centroid",
+   "velden": [],
+   "invoer": "factors"
+  },
+  {
+   "n": "cancel_scale",
+   "o": "Cancels a running scale",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "reset_transform",
+   "o": "Undoes move and scale of the active layer",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "build_index",
+   "o": "Builds the octree of the active layer, or queues it while every place is taken",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "cancel_index",
+   "o": "Cancels the octree builds and empties the queue",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "set_auto_index",
+   "o": "Automatic indexing of large clouds",
+   "velden": [],
+   "invoer": "enabled"
+  },
+  {
+   "n": "set_surface_settings",
+   "o": "Sets the settings of the 3D surface, its options in Mesh Pointcloud; a field left out keeps its value, and when one is refused none changes",
+   "velden": [],
+   "invoer": "optional max_vertices (3–1,000,000), neighbors (3–32), edge_factor (above 0), mesh_size (0 or more, in the units of the scan)"
+  },
+  {
+   "n": "mesh",
+   "o": "Meshes the active layer, or for closed the active layer or every visible layer that reaches the section box (layers of 3D BAG buildings stay out), inside the section box; the job reports vertices, triangles, open edges and connected parts, and for closed the distance between points and mesh, where the sides came from and advice. Settings left out keep what the options of a closed mesh in Mesh Pointcloud have",
+   "velden": [],
+   "invoer": "mode (terrain, surface or closed), path (.obj; for closed optional, and .obj, .ply, .stl, .glb, .dxf, .dwg or .ifc), for closed optional voxel (0.005–0.5 m or null for automatic), max_hole (0–3.2 m), simplify_mm (0–1000 or null for automatic), sample_percent (0.01–100), sides (automatic, centre or upward), layers (active or visible), optional wait_seconds"
+  },
+  {
+   "n": "set_closed_mesh_settings",
+   "o": "Sets the options of a closed mesh in Mesh Pointcloud; refused as a whole when one value is",
+   "velden": [],
+   "invoer": "optional voxel, max_hole, simplify_mm, sample_percent, sides, layers, as for mesh"
+  },
+  {
+   "n": "cancel_mesh",
+   "o": "Cancels the mesh job",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "export_mesh",
+   "o": "Saves the mesh of the active layer in the format of the extension; job",
+   "velden": [],
+   "invoer": "path (.obj, .ply, .stl, .glb, .dxf, .dwg or .ifc), optional wait_seconds"
+  },
+  {
+   "n": "texture_mesh",
+   "o": "Bakes stored mesh RGB or calibrated E57/added photographs into an OBJ, MTL and PNG atlas; reports coverage and loads a native viewport preview",
+   "velden": [],
+   "invoer": "new absolute .obj path, optional texel_size (metres), max_resolution (256–4096 pixels), source (point_colours or photographs), wait_seconds"
+  },
+  {
+   "n": "cancel_texture_mesh",
+   "o": "Cancels the running texture export and removes its staged files",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "set_texture_preview",
+   "o": "Shows or hides the baked UV texture on the mesh",
+   "velden": [],
+   "invoer": "optional layer, required visible"
+  },
+  {
+   "n": "set_face_settings",
+   "o": "Sets the options of the faces in Mesh Pointcloud and the colouring of the faces that are shown; refused as a whole when one value is",
+   "velden": [],
+   "invoer": "optional distance_tolerance (0.001–0.5 m), angle_tolerance (1–45 degrees), min_area (0.01–10000 m²), cylinders, layers (active or visible), color (face or deviation)"
+  },
+  {
+   "n": "detect_faces",
+   "o": "Finds the flat faces (floors, ceilings, walls, sloped planes) and the round columns and pipes of the active layer, or of every visible layer that reaches the section box, inside the section box, and keeps them with the active layer beside its mesh; job. The job reports the faces per type, the edges, the voxel used and the points on a face. Settings left out keep what the options have",
+   "velden": [],
+   "invoer": "the settings of set_face_settings, all optional, and wait_seconds"
+  },
+  {
+   "n": "cancel_detect_faces",
+   "o": "Cancels the running face detection",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "list_faces",
+   "o": "The faces of the active layer in scene coordinates: class, plane or axis, area, residuals; with boundaries also the outlines and the edges",
+   "velden": [],
+   "invoer": "optional boundaries"
+  },
+  {
+   "n": "select_face",
+   "o": "Highlights a face in the viewport and in the list in Properties, or takes the highlight off",
+   "velden": [],
+   "invoer": "optional id (a number from list_faces, or null)"
+  },
+  {
+   "n": "export_faces",
+   "o": "Saves the faces of the active layer in the format of the extension; job",
+   "velden": [],
+   "invoer": "path (.json, .obj, .dxf, .dwg or .ifc), optional wait_seconds"
+  },
+  {
+   "n": "clear_faces",
+   "o": "Removes the faces of the active layer",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "export",
+   "o": "Exports the active layer. Supplying the expected source path checks which layer is active before the job starts.",
+   "velden": [],
+   "invoer": "path, optional expected_source, wait_seconds"
+  },
+  {
+   "n": "export_section",
+   "o": "Exports the section box; job",
+   "velden": [],
+   "invoer": "path, optional wait_seconds"
+  },
+  {
+   "n": "export_selection",
+   "o": "Exports the selected points; job",
+   "velden": [],
+   "invoer": "path, optional wait_seconds"
+  },
+  {
+   "n": "export_minus_selection",
+   "o": "Exports all but the selected points; job",
+   "velden": [],
+   "invoer": "path, optional wait_seconds"
+  },
+  {
+   "n": "export_drawing",
+   "o": "Draws the slab behind one face of the section box as a 2D drawing in DXF or DWG; job. Choices left out keep what the Section drawing block has",
+   "velden": [],
+   "invoer": "path (.dxf or .dwg), optional view (plan, front, back, left or right), thickness (0.005–5 m), units (mm or m), origin (model or box), fill, square, straight_lines (editable straight polylines on OPS-STRAIGHT-LINES beside the cut outlines), line_tolerance (0–1 m, default 0.01), line_min_length (0–10 m, default 0.10), grid (at least 0.005 m), max_wall_thickness (above 0, at most 2 m), color (layer or rgb), point_layers (scan or class), max_points (1–400,000), version (r2004, r2010, r2013 or r2018), wait_seconds"
+  },
+  {
+   "n": "preview_drawing",
+   "o": "Traces the filled cut of that slab and lays it over the points in the viewport; job",
+   "velden": [],
+   "invoer": "the choices of export_drawing without path, optional wait_seconds"
+  },
+  {
+   "n": "clear_drawing_preview",
+   "o": "Takes the preview of the filled cut off the viewport",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "drawing_view",
+   "o": "Shows the Drawing view in place of the 3D scene, or the 3D scene again",
+   "velden": [],
+   "invoer": "show"
+  },
+  {
+   "n": "set_section_drawing_panel",
+   "o": "Opens or closes the Section drawing controls in Properties; opening needs a section box",
+   "velden": [],
+   "invoer": "open"
+  },
+  {
+   "n": "open_drawing",
+   "o": "Reads a DXF or DWG file into the Drawing view and shows it; job",
+   "velden": [],
+   "invoer": "path (.dxf or .dwg), optional wait_seconds"
+  },
+  {
+   "n": "drawing_zoom_extents",
+   "o": "Fits the whole drawing in the Drawing view",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "set_drawing_layer",
+   "o": "Shows or hides a layer of the drawing in the Drawing view",
+   "velden": [],
+   "invoer": "layer (name or ), visible"
+  },
+  {
+   "n": "create_drawing",
+   "o": "Makes a plan, an elevation or a section as Create 2D plan / elevation / section does, shows it and keeps how it was made; job",
+   "velden": [],
+   "invoer": "kind (plan, elevation or section), optional basis (model, section_box or the name of a saved view with a section box), side (front, back, left or right), height, position, thickness (0.005–5 m), sample_percent (the points used, 0.1–100; 10 by default), name, straight_lines, line_tolerance, line_min_length (as for export_drawing), square (default true), wait_seconds"
+  },
+  {
+   "n": "list_drawings",
+   "o": "The drawings of create_drawing made from an open scan with how each was made, and the previews, exports and files of this session",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "show_drawing",
+   "o": "Shows a drawing of create_drawing; one not made in this session yet is made again from its scans, with a job to wait for. 3D model shows the 3D model",
+   "velden": [],
+   "invoer": "name"
+  },
+  {
+   "n": "delete_drawing",
+   "o": "Forgets a drawing of create_drawing",
+   "velden": [],
+   "invoer": "name"
+  },
+  {
+   "n": "set_browser_group",
+   "o": "Opens or collapses a group of the Project Browser",
+   "velden": [],
+   "invoer": "group (scans, classes, views, sheets, bcf, 3d, plans, elevations, sections, files or folder: and a path), open"
+  },
+  {
+   "n": "tear_off_tab",
+   "o": "Moves the active document into a native window with its own camera and tab strip; closing it docks its documents.",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "dock_pane_window",
+   "o": "Docks a native window id from list_panes into the main window; id 0 cannot be docked.",
+   "velden": [],
+   "invoer": "window"
+  },
+  {
+   "n": "list_panes",
+   "o": "Reports native window ids, pane ownership, split layout and the active document without changing it.",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "split_pane",
+   "o": "Moves the active document into a pane on the left, right, above or below; another tab must remain and at most eight panes are allowed.",
+   "velden": [],
+   "invoer": "side"
+  },
+  {
+   "n": "set_pane_linked",
+   "o": "Enables or disables linking for a pane from list_panes; linked scene panes show linked photo camera poses and photo marks update an existing photo in another linked pane while keeping the scene active.",
+   "velden": [],
+   "invoer": "pane, linked"
+  },
+  {
+   "n": "list_tabs",
+   "o": "The tabs above the main area in their order, the 3D model first, with the active one; a tab of a sheet has the kind sheet, and each tab says whether it is locked",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "show_tab",
+   "o": "Shows an open tab as a click on it does; a drawing not made in this session yet is made, with a job to wait for. Refused while Settings, the dialog of Create 2D or the card of the Pointcloud to Drawing wizard is open",
+   "velden": [],
+   "invoer": "name or index as list_tabs gives them"
+  },
+  {
+   "n": "close_tab",
+   "o": "Closes a tab as its × does; its view or drawing stays, and the tab of the 3D model does not close",
+   "velden": [],
+   "invoer": "name or index as list_tabs gives them"
+  },
+  {
+   "n": "set_sheet_crop",
+   "o": "Sets the crop region of a drawing of create_drawing and makes it again in place, from the points it read before when its cut, depth and points used stay",
+   "velden": [],
+   "invoer": "optional name, rect ([[left, bottom], [right, top]] in drawing units), width, height, center, rotation, cut, depth, sample_percent (0.1–100)"
+  },
+  {
+   "n": "select_crop_region",
+   "o": "Selects the crop region of the drawing shown, as a click on its outline does, so that Properties shows its figures at the top and its handles can be dragged; false deselects it, as Escape does",
+   "velden": [],
+   "invoer": "selected"
+  },
+  {
+   "n": "drag_crop_handle",
+   "o": "Drags a handle of the crop region of the drawing shown, as the pointer does",
+   "velden": [],
+   "invoer": "handle (left, right, bottom, top, bottom_left, bottom_right, top_left or top_right), to ([u, v] in drawing units), optional release"
+  },
+  {
+   "n": "duplicate_view",
+   "o": "Duplicates the 3D model, a saved view or a drawing under VIEWS, right below it, and shows the copy",
+   "velden": [],
+   "invoer": "name, optional kind (model, view or drawing)"
+  },
+  {
+   "n": "rotate_crop",
+   "o": "Turns the crop region of a plan, or the section box in the 3D view, as R and then O do",
+   "velden": [],
+   "invoer": "optional name, degrees, apply"
+  },
+  {
+   "n": "list_sheets",
+   "o": "Lists the sheets of SHEETS with their paper, title block and the views placed on them, each with what it shows",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "create_sheet",
+   "o": "Makes a sheet, by default A3 lying, and shows it",
+   "velden": [],
+   "invoer": "optional number, name, paper (a4 to a0), orientation, project, date, drawn_by"
+  },
+  {
+   "n": "update_sheet",
+   "o": "Changes a sheet and its title block",
+   "velden": [],
+   "invoer": "optional sheet, number, name, paper, orientation, project, date, drawn_by"
+  },
+  {
+   "n": "duplicate_sheet",
+   "o": "Duplicates a sheet with its views and shows the copy",
+   "velden": [],
+   "invoer": "optional sheet"
+  },
+  {
+   "n": "delete_sheet",
+   "o": "Deletes a sheet; its views and drawings stay",
+   "velden": [],
+   "invoer": "optional sheet"
+  },
+  {
+   "n": "show_sheet",
+   "o": "Shows a sheet in its tab and makes the drawings on it that are not made yet",
+   "velden": [],
+   "invoer": "optional sheet"
+  },
+  {
+   "n": "place_view",
+   "o": "Places a saved 3D view or a drawing on a sheet; a drawing at 1:100 unless given",
+   "velden": [],
+   "invoer": "optional sheet, name, optional kind, at, scale"
+  },
+  {
+   "n": "update_viewport",
+   "o": "Moves a viewport, sets the scale of a drawing, the size of a 3D view or the title",
+   "velden": [],
+   "invoer": "optional sheet, viewport, optional at, size, scale, title"
+  },
+  {
+   "n": "remove_viewport",
+   "o": "Takes a viewport off a sheet",
+   "velden": [],
+   "invoer": "optional sheet, viewport"
+  },
+  {
+   "n": "export_sheet_pdf",
+   "o": "Writes a sheet as a PDF of the size of its paper; a job",
+   "velden": [],
+   "invoer": "optional sheet, path (.pdf), optional wait_seconds"
+  },
+  {
+   "n": "lock_view",
+   "o": "Locks a saved 3D view, a drawing or a viewport on a sheet",
+   "velden": [],
+   "invoer": "optional name, kind (view, drawing or viewport), sheet, viewport"
+  },
+  {
+   "n": "unlock_view",
+   "o": "Unlocks it again",
+   "velden": [],
+   "invoer": "optional name, kind, sheet, viewport"
+  },
+  {
+   "n": "annotate_drawing",
+   "o": "Places a text, a dimension, a leader or a line on a drawing; points snap to its lines",
+   "velden": [],
+   "invoer": "optional name, kind (text, dimension, leader or line), optional at, from, to, offset, text, height, snap"
+  },
+  {
+   "n": "annotate_sheet",
+   "o": "Places a text or a line on the paper of a sheet",
+   "velden": [],
+   "invoer": "optional sheet, kind (text or line), optional at, from, to, text, height"
+  },
+  {
+   "n": "export_drawing_file",
+   "o": "Writes a drawing with its annotations as DXF or DWG, with real dimensions; a job",
+   "velden": [],
+   "invoer": "optional name, path (.dxf or .dwg), optional wait_seconds"
+  },
+  {
+   "n": "open_in_cad_viewer",
+   "o": "Opens a DXF or DWG file, by default the last one exported, read-only in the Open CAD Studio that comes with the application, else in the program chosen in Settings or an installed Open CAD Studio; without a viewer in the system program",
+   "velden": [],
+   "invoer": "optional path (.dxf or .dwg)"
+  },
+  {
+   "n": "cancel_drawing",
+   "o": "Cancels the running section drawing or preview",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "export_recap",
+   "o": "Writes E57 with images and ReCap import instructions; job",
+   "velden": [],
+   "invoer": "path, optional wait_seconds"
+  },
+  {
+   "n": "merge_visible",
+   "o": "Merges visible mixed-format layers; job",
+   "velden": [],
+   "invoer": "path (.e57, .las or .laz), optional keep_stations_photos, wait_seconds"
+  },
+  {
+   "n": "cancel_merge",
+   "o": "Cancels the merge",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "bag3d",
+   "o": "Downloads the 3D BAG buildings of an area and opens them as a layer; job",
+   "velden": [],
+   "invoer": "bbox ([xmin, ymin, xmax, ymax] in RD New, at most 2 by 2 km), lod (1.2, 1.3 or 2.2), path (.obj), optional wait_seconds"
+  },
+  {
+   "n": "cancel_bag3d",
+   "o": "Cancels the 3D BAG download",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "list_extensions",
+   "o": "The built-in optional features and the installed extensions, with what each declares, whether it is enabled and its run under way; problems lists installed extensions that could not be read",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "set_extension_enabled",
+   "o": "Switches an extension on or off; kept for later sessions, unless the answer has saved: false with save_error. Switching an installed one off stops its run",
+   "velden": [],
+   "invoer": "id (bag3d or the id of an installed extension), enabled"
+  },
+  {
+   "n": "install_extension",
+   "o": "Checks an extension and shows the user what it declares in the window, asking to confirm the install; only the user can confirm",
+   "velden": [],
+   "invoer": "path (a folder, its extension.json or a .zip)"
+  },
+  {
+   "n": "run_extension",
+   "o": "Starts an installed extension as its button does; answers with the run and its log",
+   "velden": [],
+   "invoer": "id, optional entry (a button or tile of it)"
+  },
+  {
+   "n": "stop_extension",
+   "o": "Stops the run of an extension and what it started",
+   "velden": [],
+   "invoer": "id"
+  },
+  {
+   "n": "show_message",
+   "o": "Shows a message in the status bar; one from a run starts with the name of the extension",
+   "velden": [],
+   "invoer": "text (1–300 characters)"
+  },
+  {
+   "n": "report_progress",
+   "o": "Shows how far a task is: beside the name of a run in the status bar, or in the status line",
+   "velden": [],
+   "invoer": "percent (0–100), optional text"
+  },
+  {
+   "n": "choose_path",
+   "o": "Asks the user for a path with a dialog of the window; job, complete with the path or cancelled",
+   "velden": [],
+   "invoer": "mode (open, save or folder), optional title, filters ([{\"name\", \"extensions\"}]), file_name, directory, wait_seconds"
+  },
+  {
+   "n": "context",
+   "o": "What the window shows: the active scan, the selection, the section box, the tab shown",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "file_view",
+   "o": "Opens the File view, on a page, or returns to the model",
+   "velden": [],
+   "invoer": "open, optional page (new, open, import, export, workspace, extensions or about)"
+  },
+  {
+   "n": "mesh_wizard",
+   "o": "Shows the card of Mesh Pointcloud, on a step and with a method, or takes it away; a job of the card goes on, and with open: true the card opens on the Run step of a job that runs",
+   "velden": [],
+   "invoer": "open, optional step (method, options or run) and method (closed, terrain, surface or faces)"
+  },
+  {
+   "n": "mesh_to_plans_view",
+   "o": "Shows the Pointcloud to Drawing wizard as its card or as a strip above the scene, on a step, or takes it away",
+   "velden": [],
+   "invoer": "open, optional step (prepare, mesh, views, walls, openings, rooms, sheet, site or result) and minimized"
+  },
+  {
+   "n": "mesh_to_plans_action",
+   "o": "Does what a button of the Pointcloud to Drawing wizard does on the step it shows, or opens a saved project; run and run_all answer with a job_id",
+   "velden": [],
+   "invoer": "action (run, run_all, confirm, skip, cancel, back, next or resume), optional folder (absolute: for a new project, or the project to resume)"
+  },
+  {
+   "n": "mesh_to_plans_level",
+   "o": "Selects, renames, moves, shows in the model, makes P, adds, merges or removes a level of step 0 of the wizard",
+   "velden": [],
+   "invoer": "optional level (its id), action (select, show, set_peil, add, merge or remove), name, cut_height (0.3 to 3 m) and floor_above_p"
+  },
+  {
+   "n": "list_instances",
+   "o": "Running windows and the one in use",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "select_instance",
+   "o": "Chooses the window to drive",
+   "velden": [],
+   "invoer": "pid or port, at least one"
+  },
+  {
+   "n": "start_instance",
+   "o": "Starts a new window and chooses it",
+   "velden": [],
+   "invoer": "optional files"
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/blob/HEAD/docs/cloud-api.md",
+   "naam": "cloud-api.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/blob/HEAD/docs/cloud-api.md",
+   "naam": "cloud-api.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/blob/HEAD/native/MCP.md",
+   "naam": "MCP.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/blob/HEAD/native/API.md",
+   "naam": "API.md"
+  }
+ ],
+ "basis": "",
+ "mcp": "",
+ "sleutel": false
+}
