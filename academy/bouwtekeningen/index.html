@@ -29,18 +29,18 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .cu-wrap { max-width: 860px; margin: 0 auto; }
     .cu-wrap p, .cu-wrap li { color: var(--text-on-light); line-height: 1.65; }
     .cu-wrap a { color: #B45309; font-weight: 600; }
     .cu-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-6) 0 var(--sp-10); }
     .cu-intro div { border-top: 3px solid var(--amber); padding-top: var(--sp-3); }
-    .cu-intro strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin-bottom: 4px; }
-    .cu-lesson { position: relative; background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-lg); padding: var(--sp-6) var(--sp-6) var(--sp-5); margin-bottom: var(--sp-5); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); scroll-margin-top: 96px; }
+    .cu-intro strong { display: block; font-family: var(--font-body); font-size: 0.8rem; color: #B45309; margin-bottom: 4px; }
+    .cu-lesson { position: relative; background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); padding: var(--sp-6) var(--sp-6) var(--sp-5); margin-bottom: var(--sp-5); box-shadow: var(--shadow-float); scroll-margin-top: 96px; }
     .cu-lesson h2 { font-size: 1.3rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); display: flex; gap: var(--sp-3); align-items: baseline; }
     .cu-num { font-family: var(--font-code); font-size: 0.85rem; color: #B45309; }
-    .cu-lesson h3 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: var(--sp-4) 0 var(--sp-1); }
+    .cu-lesson h3 { font-family: var(--font-body); font-weight: 600; font-size: 0.8rem; color: #B45309; margin: var(--sp-4) 0 var(--sp-1); }
     .cu-lesson ul, .cu-lesson ol { padding-left: 1.2rem; margin: 0; }
     .cu-lesson li::marker { color: var(--amber); }
     .cu-answer { margin-top: var(--sp-4); border: 1px solid rgba(217,119,6,0.3); border-radius: var(--radius-md); background: rgba(217,119,6,0.05); }
@@ -50,7 +50,7 @@
     .cu-rules strong { color: var(--deep-forge); }
     .cu-hatch-group { font-family: var(--font-heading); font-size: 1rem; color: var(--deep-forge); margin: var(--sp-5) 0 var(--sp-2); }
     .cu-lesson ul.cu-hatches { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--sp-3); }
-    .cu-hatch { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-3); }
+    .cu-hatch { border: 1px solid var(--line-warm); border-radius: var(--radius-md); background: #FFFFFF; padding: var(--sp-3); }
     .cu-hatch-swatches { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-2); }
     .cu-hatch-swatches figure { margin: 0; }
     .cu-hatch-swatches figcaption { font-family: var(--font-code); font-size: 0.7rem; color: var(--text-on-light); margin-top: 3px; white-space: nowrap; }
@@ -60,17 +60,17 @@
     .cu-b { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1px solid var(--deep-forge); font-family: var(--font-code); font-size: 0.72rem; font-weight: 500; color: var(--deep-forge); vertical-align: 1px; margin-left: 4px; }
     .cu-wrap p.cu-hatch-note { margin: 4px 0 0; font-size: 0.82rem; line-height: 1.45; }
     .cu-figure { margin: var(--sp-3) 0 0; }
-    .cu-figure a { display: block; border: 1px solid rgba(42,42,50,0.15); border-radius: var(--radius-md); overflow: hidden; background: #FFFFFF; }
+    .cu-figure a { display: block; border: 1px solid var(--line-warm); border-radius: var(--radius-md); overflow: hidden; background: #FFFFFF; }
     .cu-figure img { display: block; width: 100%; height: auto; }
     .cu-figure figcaption { font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); }
     .cu-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: var(--sp-2) 0 var(--sp-3); }
-    .cu-table th { text-align: left; font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; border-bottom: 2px solid rgba(217,119,6,0.35); padding: 6px 8px; }
-    .cu-table td { border-bottom: 1px solid rgba(42,42,50,0.08); padding: 6px 8px; vertical-align: top; color: var(--text-on-light); }
+    .cu-table th { text-align: left; font-family: var(--font-body); font-size: 0.8rem; color: #B45309; border-bottom: 2px solid rgba(217,119,6,0.35); padding: 6px 8px; }
+    .cu-table td { border-bottom: 1px solid rgba(28,25,23,0.08); padding: 6px 8px; vertical-align: top; color: var(--text-on-light); }
     .cu-lesson code { font-family: var(--font-code); font-size: 0.85em; color: var(--deep-forge); background: rgba(217,119,6,0.08); padding: 0 4px; border-radius: 3px; white-space: nowrap; }
     .cu-time { font-family: var(--font-code); font-size: 0.78rem; color: #B45309; margin: -6px 0 var(--sp-3); }
     .cu-figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
-    .cu-figs .cu-figure img, .cu-lesson > .cu-figure > img { border: 1px solid rgba(42,42,50,0.15); border-radius: var(--radius-md); background: #fff; max-width: 100%; height: auto; }
-    .cu-check { border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); background: #fff; padding: var(--sp-4); }
+    .cu-figs .cu-figure img, .cu-lesson > .cu-figure > img { border: 1px solid var(--line-warm); border-radius: var(--radius-md); background: #fff; max-width: 100%; height: auto; }
+    .cu-check { border: 1px solid var(--line-warm); border-radius: var(--radius-md); background: #fff; padding: var(--sp-4); }
     .cu-check h4 { font-family: var(--font-heading); font-size: 0.95rem; color: var(--deep-forge); margin: var(--sp-4) 0 var(--sp-2); }
     .cu-check h4:first-child { margin-top: 0; }
     .cu-check label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 4px 0; color: var(--text-on-light); line-height: 1.5; cursor: pointer; }
@@ -150,7 +150,7 @@
   }
   </script>
   <!-- schema:end -->
-  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261223a">
+  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261225">
 </head>
 <body>
     <div id="shared-nav"><!-- nav:start -->
@@ -185,7 +185,7 @@
 </nav>
 <!-- nav:end --></div>
 <script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261112" defer></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
   <!-- academy-tabs:start --><nav class="acad-tabs" aria-label="Delen van de OpenAEC Academy"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="/academy/">OpenAEC Academy</a><ul><li><a href="/academy/leren/" aria-current="page">Leren</a></li><li><a href="/wiki/">Wiki</a></li><li><a href="/academy/bibliotheek/">Bibliotheek</a></li><li><a href="/academy/details/">Details</a></li><li><a href="/academy/ai-skills/">AI-skills</a></li></ul></div></nav><!-- academy-tabs:end -->

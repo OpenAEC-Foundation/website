@@ -243,18 +243,18 @@
       .rn-stats { display: flex; gap: var(--sp-4); flex-wrap: wrap; margin-top: var(--sp-4); }
       .rn-stat-card {
         background: var(--blueprint-white);
-        border: 1px solid #E7E5E4;
+        border: 1px solid #EFE4D3;
         border-radius: var(--radius-md);
         padding: var(--sp-3) var(--sp-4);
         flex: 1;
         min-width: 140px;
       }
       .rn-stat-num { font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; color: var(--amber); }
-      .rn-stat-label { font-size: 0.75rem; color: var(--text-on-light); text-transform: uppercase; letter-spacing: 0.05em; }
+      .rn-stat-label { font-size: 0.8rem; color: var(--text-on-light); }
 
       .rn-groups { display: flex; flex-direction: column; gap: var(--sp-5); }
       .rn-group {
-        border: 1px solid #E7E5E4;
+        border: 1px solid #EFE4D3;
         border-radius: var(--radius-lg);
         overflow: hidden;
       }
@@ -268,15 +268,15 @@
         cursor: pointer;
         user-select: none;
       }
-      .rn-group.expanded .rn-group-header { border-bottom-color: #E7E5E4; }
-      .rn-group-header:hover { background: #F5F5F4; }
+      .rn-group.expanded .rn-group-header { border-bottom-color: #EFE4D3; }
+      .rn-group-header:hover { background: #FAF4EA; }
       .rn-group.latest .rn-group-header { background: #FFFBEB; }
       .rn-group.latest .rn-group-header:hover { background: #FEF3C7; }
       .rn-group-toggle {
         margin-left: auto;
         font-family: var(--font-code);
         font-size: 0.75rem;
-        color: var(--amber);
+        color: var(--orange-text);
         display: inline-flex;
         transform: rotate(-90deg);
         transition: transform 0.2s ease;
@@ -296,8 +296,8 @@
         color: var(--scaffold-gray);
       }
       .rn-group-badge {
-        font-family: var(--font-code); font-size: 0.65rem;
-        font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;
+        font-family: var(--font-body); font-size: 0.8rem;
+        font-weight: 600;
         padding: 2px 8px; border-radius: var(--radius-full);
         background: #FED7AA; color: #9A3412;
       }
@@ -316,7 +316,7 @@
         font-size: 0.875rem;
         color: var(--deep-forge);
         line-height: 1.6;
-        border-bottom: 1px solid #F5F5F4;
+        border-bottom: 1px solid #FAF4EA;
       }
       .rn-changes-list li:last-child { border-bottom: none; }
       /* Uitgebreide changelog-sectie (docs/CHANGELOG.md) */
@@ -324,12 +324,10 @@
       .rn-changelog h4 {
         font-family: var(--font-heading);
         font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--amber);
+        color: var(--orange-text);
         margin: var(--sp-6) 0 var(--sp-3);
         padding-bottom: var(--sp-2);
-        border-bottom: 1px solid #E7E5E4;
+        border-bottom: 1px solid #EFE4D3;
       }
       .rn-changelog h4:first-child { margin-top: 0; }
       .rn-changelog p { margin: 0 0 var(--sp-3); max-width: 78ch; }
@@ -363,7 +361,7 @@
       .rn-releases-detail {
         margin-top: var(--sp-4);
         padding-top: var(--sp-4);
-        border-top: 1px dashed #E7E5E4;
+        border-top: 1px dashed #EFE4D3;
       }
       .rn-release-row {
         display: flex; gap: var(--sp-3); align-items: baseline;
@@ -376,12 +374,12 @@
         min-width: 80px;
       }
       .rn-release-date { color: var(--text-on-light); }
-      .rn-release-link { color: var(--amber); text-decoration: none; margin-left: auto; }
+      .rn-release-link { color: var(--orange-text); text-decoration: none; margin-left: auto; }
 
       .rn-toggle {
         background: none;
         border: 1px solid var(--amber);
-        color: var(--amber);
+        color: var(--orange-text);
         font-family: var(--font-body);
         font-size: 0.8125rem;
         padding: 6px 14px;
@@ -389,13 +387,13 @@
         cursor: pointer;
         margin-top: var(--sp-3);
       }
-      .rn-toggle:hover { background: var(--amber); color: white; }
+      .rn-toggle:hover { background: var(--orange); color: var(--ink); }
 
       .rn-viewall {
         margin-top: var(--sp-6); font-size: 0.8125rem;
         text-align: center;
       }
-      .rn-viewall a { color: var(--amber); text-decoration: none; }
+      .rn-viewall a { color: var(--orange-text); text-decoration: none; }
       .rn-viewall a:hover { text-decoration: underline; }
       .rn-loading, .rn-error { color: var(--text-on-light); font-size: 0.875rem; }
     `;

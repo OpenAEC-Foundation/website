@@ -13,7 +13,7 @@ const TABS = require('../academy-tabs');
 
 const ORIGIN = 'https://open-aec.com';
 const BASE = '/wiki/regelgeving/';
-const ASSET_VERSION = '20261222e';
+const ASSET_VERSION = '20261225';
 const COURSE = '/academy/bouwbesluit-voor-beginners/';
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -45,8 +45,8 @@ function loadChrome(root, lang) {
     nav: cut('<div id="shared-nav">', '<main', 'navigatie').trimEnd(),
     footer: cut('<div id="shared-footer">', '</body>', 'footer').trimEnd(),
     bar: cut('<!-- wiki-chrome:start -->', '<!-- wiki-chrome:end -->', 'wikibalk'),
-    style: version('/shared/style.css'),
-    wikiCss: version('/shared/wiki.css'),
+    style: version('/shared/style.css?v=20261225'),
+    wikiCss: version('/shared/wiki.css?v=20261225'),
     wikiJs: version('/shared/wiki.js'),
     self,
     other: lang === 'en' ? '/wiki/stabiliteit/' : '/en/wiki/stabiliteit/',

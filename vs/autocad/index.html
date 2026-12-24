@@ -46,10 +46,10 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .summary-lead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: 0 auto; }
-    .summary-lead p { margin: 0; padding: var(--sp-6); border-radius: var(--radius-lg); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); color: var(--text-on-light); font-size: 1rem; line-height: 1.7; }
+    .summary-lead p { margin: 0; padding: var(--sp-6); border-radius: var(--radius-lg); background: #FFFFFF; border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); color: var(--text-on-light); font-size: 1rem; line-height: 1.7; }
     .summary-lead p:last-child { border-color: rgba(217,119,6,0.35); }
     .summary-lead strong { color: var(--deep-forge); }
     .cmp-table thead th .badge { display: block; margin-top: 4px; font-family: var(--font-code); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; opacity: 0.75; }
@@ -57,25 +57,25 @@
     .cmp-table td.yes::before { background: #34D399; }
     .cmp-table td.partial::before { background: var(--warm-gold); }
     .cmp-table td.no::before { background: #F87171; }
-    .cmp-legend { display: flex; justify-content: center; gap: var(--sp-5); flex-wrap: wrap; margin-top: var(--sp-5); font-family: var(--font-code); font-size: 0.75rem; color: var(--text-on-dark); }
+    .cmp-legend { display: flex; justify-content: flex-start; gap: var(--sp-5); flex-wrap: wrap; margin-top: var(--sp-5); font-family: var(--font-code); font-size: 0.75rem; color: var(--text-on-dark); }
     .cmp-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
     .cmp-legend .lg-yes::before { background: #34D399; } .cmp-legend .lg-partial::before { background: var(--warm-gold); } .cmp-legend .lg-no::before { background: #F87171; }
     .choose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: var(--sp-8) auto 0; }
-    .choose-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
-    .choose-card:hover { transform: translateY(-4px); border-color: rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float-hover); }
+    .choose-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: #FFFFFF; border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .choose-card:hover { border-color: rgba(217,119,6,0.35); box-shadow: var(--shadow-float-hover); }
     .choose-card.openaec { border-color: rgba(217,119,6,0.35); }
     .choose-card h3 { font-size: 1.15rem; color: var(--deep-forge); margin-bottom: var(--sp-4); }
     .choose-card ul { padding-left: 1.2rem; margin: 0; }
     .choose-card li { color: var(--text-on-light); line-height: 1.6; margin: 0.45rem 0; }
     .choose-card li::marker { color: var(--amber); }
-    .choose-card.competitor li::marker { color: rgba(42,42,50,0.35); }
+    .choose-card.competitor li::marker { color: rgba(28,25,23,0.35); }
     .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: var(--sp-8) auto 0; }
-    .tool-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
-    .tool-card:hover { transform: translateY(-4px); border-color: rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float-hover); }
+    .tool-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: #FFFFFF; border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .tool-card:hover { border-color: rgba(217,119,6,0.35); box-shadow: var(--shadow-float-hover); }
     .tool-card h4 { color: var(--deep-forge); margin-bottom: 6px; }
     .tool-card p { color: var(--text-on-light); font-size: 0.92rem; line-height: 1.55; }
-    .highlight-mcp { max-width: 1100px; margin: var(--sp-8) auto 0; padding: var(--sp-6) var(--sp-8); border-radius: var(--radius-lg); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); }
-    .highlight-mcp .label { font-family: var(--font-code); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #B45309; }
+    .highlight-mcp { max-width: 1100px; margin: var(--sp-8) auto 0; padding: var(--sp-6) var(--sp-8); border-radius: var(--radius-lg); background: #FFFFFF; border: 1px solid rgba(217,119,6,0.35); box-shadow: var(--shadow-float); }
+    .highlight-mcp .label { font-family: var(--font-body); font-size: 0.8rem; color: #B45309; }
     .highlight-mcp h3 { color: var(--deep-forge); margin: var(--sp-2) 0 var(--sp-3); }
     .highlight-mcp p { color: var(--text-on-light); line-height: 1.65; }
     @media (max-width: 860px) { .summary-lead, .choose-grid, .tool-grid { grid-template-columns: 1fr; } }
@@ -183,7 +183,7 @@
 </nav>
 <!-- nav:end --></div>
   <script src="/shared/nav.js?v=20261128"></script>
-  <script src="/shared/feedback.js?v=20261112" defer></script>
+  <script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 

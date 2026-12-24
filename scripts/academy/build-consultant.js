@@ -340,7 +340,7 @@ ${Object.entries(q.keuzes).map(([k, w]) => `      <label><input type="radio" nam
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">${nl ? naarEngels('/en' + pad) : ''}
 </head>
 <body>
@@ -416,7 +416,7 @@ for (const [lang, taal] of Object.entries(TALEN)) {
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">`;
   const statisch = lang === 'nl' ? '' : `\n  <meta name="i18n-static" content="${lang}">`;
   const enPad = (p, slug) => (lang === 'nl' ? (slug === null || TALEN.en.built.has(slug)) : true) ? '/en' + p : '';
@@ -713,7 +713,7 @@ ${items}
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">${lang === 'nl' && heeftEn ? naarEngels('/en' + pad) : ''}
   <!-- schema:start -->
   <!-- schema:end -->
@@ -794,7 +794,7 @@ function mijn(lang, taal) {
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">
   <link rel="stylesheet" href="/academy/academy-account.css?v=${V}">
 </head>

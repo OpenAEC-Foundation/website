@@ -32,7 +32,7 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -58,8 +58,8 @@
   <style>
     .article-wrap { max-width: 820px; margin: 0 auto; }
     .article-back { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: #B45309; text-decoration: none; margin-bottom: var(--sp-6); }
-    .article-back:hover { color: var(--amber); }
-    .article-inner { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); border-radius: var(--radius-lg); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); padding: var(--sp-10) var(--sp-10) var(--sp-8); }
+    .article-back:hover { color: var(--orange-text); }
+    .article-inner { background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); padding: var(--sp-10) var(--sp-10) var(--sp-8); }
     .article-inner > * + * { margin-top: var(--sp-4); }
     .article-inner p, .article-inner li { color: var(--text-on-light); font-size: 1.02rem; line-height: 1.75; }
     .article-inner strong { color: var(--deep-forge); }
@@ -69,11 +69,11 @@
     .article-inner li { margin: 0.4rem 0; }
     .article-inner li::marker { color: var(--amber); }
     .article-inner code { font-family: var(--font-code); font-size: 0.88em; background: rgba(217,119,6,0.08); color: #9A3412; padding: 1px 6px; border-radius: var(--radius-sm); }
-    .article-thumb { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid rgba(42,42,50,0.08); box-shadow: var(--shadow-float); margin: var(--sp-8) 0; }
+    .article-thumb { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); margin: var(--sp-8) 0; }
     .article-quote { margin: var(--sp-8) 0; border-left: 3px solid var(--amber); background: rgba(217,119,6,0.07); border-radius: var(--radius-md); padding: var(--sp-5) var(--sp-6); font-family: var(--font-heading); font-size: 1.1rem; line-height: 1.6; color: var(--deep-forge); }
     .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag-chip { font-family: var(--font-code); font-size: 0.78rem; color: var(--deep-forge); background: #FFFFFF; border: 1px solid rgba(42,42,50,0.1); border-radius: var(--radius-full); padding: 3px 10px; }
-    .article-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--sp-8); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.08); }
+    .tag-chip { font-family: var(--font-code); font-size: 0.78rem; color: var(--deep-forge); background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-full); padding: 3px 10px; }
+    .article-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--sp-8); padding-top: var(--sp-6); border-top: 1px solid rgba(28,25,23,0.08); }
     .product-head .pill-label time { font: inherit; }
     @media (max-width: 640px) { .article-inner { padding: var(--sp-6) var(--sp-5); } }
   </style>
@@ -87,8 +87,8 @@
     .wk-stats b { display: block; font-family: var(--font-heading); font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.1; color: var(--warm-gold); }
     .wk-stats span { display: block; margin-top: 6px; font-size: .84rem; color: rgba(255,255,255,.86); }
     .wk-news { list-style: none; padding: 0; margin: var(--sp-8) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
-    .wk-news a { display: block; height: 100%; padding: var(--sp-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid rgba(42,42,50,.1); box-shadow: var(--shadow-sm); color: inherit; text-decoration: none; transition: transform .15s, border-color .15s; }
-    .wk-news a:hover { transform: translateY(-3px); border-color: var(--amber); }
+    .wk-news a { display: block; height: 100%; padding: var(--sp-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line-warm); box-shadow: var(--shadow-sm); color: inherit; text-decoration: none; transition: transform .15s, border-color .15s; }
+    .wk-news a:hover { border-color: var(--amber); }
     .wk-mijlpaal { grid-column: 1 / -1; }
     .wk-mijlpaal a { background: var(--deep-forge); border-color: var(--deep-forge); }
     .wk-news .wk-mijlpaal h3 { color: var(--warm-gold); font-size: 1.35rem; }
@@ -97,7 +97,7 @@
     .wk-news h3 { margin: var(--sp-2) 0 4px; font-size: 1.05rem; color: var(--deep-forge); }
     .wk-news p { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--text-on-light); }
     .wk-projects { display: grid; gap: var(--sp-6); margin-top: var(--sp-8); }
-    .wk-project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-6); align-items: start; padding: var(--sp-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid rgba(42,42,50,.1); box-shadow: var(--shadow-sm); }
+    .wk-project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-6); align-items: start; padding: var(--sp-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line-warm); box-shadow: var(--shadow-sm); }
     .wk-project-img img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; border-radius: var(--radius-md); }
     .wk-project h3 { margin: 0 0 4px; font-size: 1.3rem; }
     .wk-project h3 a { color: var(--deep-forge); text-decoration: none; }
@@ -108,7 +108,7 @@
     .wk-project li + li { margin-top: 3px; }
     .wk-sub { margin: var(--sp-10) 0 var(--sp-3); color: var(--deep-forge); font-size: 1.3rem; }
     .wk-more { list-style: none; padding: 0; margin: 0; }
-    .wk-more li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-4); padding: 12px 0; border-bottom: 1px solid rgba(42,42,50,.1); color: var(--text-on-light); line-height: 1.5; }
+    .wk-more li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-4); padding: 12px 0; border-bottom: 1px solid rgba(28,25,23,.1); color: var(--text-on-light); line-height: 1.5; }
     section .container > h2.wk-sub { margin: var(--sp-12) 0 var(--sp-4); }
     .wk-more a { color: inherit; }
     .wk-stats b { font-variant-numeric: tabular-nums; }
@@ -232,7 +232,7 @@
 </nav>
 <!-- nav:end --></div>
   <script src="/shared/nav.js?v=20261128"></script>
-  <script src="/shared/feedback.js?v=20261112" defer></script>
+  <script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 <header class="product-head surface-spot wk-head">

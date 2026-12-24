@@ -39,7 +39,7 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .chart-tip {
       position: fixed;
@@ -60,7 +60,7 @@
       white-space: nowrap;
     }
     .chart-tip.visible { opacity: 1; transform: translate(-50%, -135%); }
-    .chart-tip .tip-key { color: var(--amber); font-weight: 700; }
+    .chart-tip .tip-key { color: var(--orange-text); font-weight: 700; }
     .chart-tip .tip-val { color: white; font-weight: 700; }
     .chart-tip .tip-row { display: flex; gap: 10px; align-items: center; }
     .chart-tip .tip-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -79,7 +79,7 @@
       align-items: center;
       gap: var(--sp-3);
       padding: 8px 0;
-      border-bottom: 1px solid #E7E5E4;
+      border-bottom: 1px solid #EFE4D3;
       transition: background-color 0.18s ease, padding-left 0.18s ease;
     }
     .hbar-row:hover { background: rgba(217, 119, 6, 0.06); padding-left: 6px; }
@@ -93,7 +93,7 @@
     .hbar-track {
       position: relative;
       height: 22px;
-      background: #F5F5F4;
+      background: #FAF4EA;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -147,22 +147,20 @@
     }
     .stats-table thead th {
       background: var(--concrete);
-      font-family: var(--font-code);
-      font-size: 0.75rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--deep-forge);
       padding: var(--sp-3) var(--sp-4);
       text-align: left;
-      border-bottom: 2px solid #E7E5E4;
+      border-bottom: 2px solid #EFE4D3;
     }
     .stats-table thead th:not(:first-child) { text-align: right; }
     .stats-table tbody td {
       padding: var(--sp-3) var(--sp-4);
       font-size: 0.875rem;
       line-height: 1.6;
-      border-bottom: 1px solid #E7E5E4;
+      border-bottom: 1px solid #EFE4D3;
       vertical-align: middle;
     }
     .stats-table tbody td:not(:first-child) {
@@ -180,7 +178,7 @@
       text-decoration: none;
     }
     .stats-table tbody td:first-child a:hover {
-      color: var(--amber);
+      color: var(--orange-text);
     }
     .stats-table tbody tr:hover { background: var(--concrete); }
 
@@ -214,11 +212,9 @@
       padding: var(--sp-6);
     }
     .top-repo-card h4 {
-      color: var(--amber);
+      color: var(--orange-light);
       font-size: 0.875rem;
-      font-family: var(--font-code);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      font-family: var(--font-body);
       margin-bottom: var(--sp-3);
     }
     .top-repo-card ol {
@@ -269,9 +265,9 @@
     .stats-updated:has(#stats-updated:empty) { display: none; }
     .chart-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1100px; margin: var(--sp-8) auto 0; }
     .chart-cards.single { grid-template-columns: 1fr; max-width: 1000px; }
-    .chart-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.1); min-width: 0; }
-    .chart-title { font-family: var(--font-code); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warm-gold); margin: 0 0 var(--sp-4); }
-    .chart-card.on-light { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); }
+    .chart-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); min-width: 0; }
+    .chart-title { font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--warm-gold); margin: 0 0 var(--sp-4); }
+    .chart-card.on-light { background: #FFFFFF; border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); }
     .chart-card.on-light .chart-title { color: #B45309; }
     .chart-card h3 { font-size: 1.2rem; color: var(--deep-forge); margin: 0 0 var(--sp-2); }
     .chart-card h3 + p { color: var(--text-on-light); font-size: 0.9rem; margin-bottom: var(--sp-4); }
@@ -293,17 +289,17 @@
     .journey .rn-tl-card h3 { font-size: 1.1rem; color: var(--deep-forge); margin: var(--sp-1) 0 0; }
     .journey .rn-tl-plain-list { font-size: 0.92rem; }
     .journey .rn-tl-item.planned .rn-tl-card { border-style: dashed; background: var(--blueprint-white); }
-    .journey .status-planned { font-family: var(--font-code); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 9px; border-radius: var(--radius-full); background: rgba(42,42,50,0.08); color: var(--deep-forge); }
+    .journey .status-planned { font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; padding: 2px 9px; border-radius: var(--radius-full); background: rgba(28,25,23,0.08); color: var(--deep-forge); }
     .top-repos { max-width: 1100px; margin-left: auto; margin-right: auto; gap: 16px; }
-    .top-repo-card { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); }
+    .top-repo-card { background: #FFFFFF; border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); }
     .top-repo-card h4 { color: #B45309; font-size: 0.78rem; }
-    .top-repo-card ol li { color: var(--text-on-light); border-bottom-color: rgba(42,42,50,0.07); }
+    .top-repo-card ol li { color: var(--text-on-light); border-bottom-color: rgba(28,25,23,0.07); }
     .top-repo-card ol li span.repo-name { color: var(--deep-forge); }
     .top-repo-card ol li span.repo-val { color: var(--text-on-light); }
     .chart-card, .top-repo-card, .journey .rn-tl-card { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
-    .chart-card:hover { transform: translateY(-3px); border-color: rgba(217,119,6,0.5); }
-    .chart-card.on-light:hover, .top-repo-card:hover, .journey .rn-tl-card:hover { transform: translateY(-4px); border-color: rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float-hover); }
-    .journey .rn-tl-card { box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); }
+    .chart-card:hover { border-color: rgba(217,119,6,0.5); }
+    .chart-card.on-light:hover, .top-repo-card:hover, .journey .rn-tl-card:hover { border-color: rgba(217,119,6,0.35); box-shadow: var(--shadow-float-hover); }
+    .journey .rn-tl-card { box-shadow: var(--shadow-float); }
     @media (max-width: 860px) { .chart-cards { grid-template-columns: 1fr; } }
   </style>
 
@@ -403,7 +399,7 @@
 </nav>
 <!-- nav:end --></div>
 <script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261112" defer></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
@@ -921,9 +917,9 @@ function renderStats(data) {
         const max = ranked[0]?.downloads || 1;
         ranking.innerHTML = ranked.map(t => {
           const pct = (t.downloads / max * 100).toFixed(0);
-          return `<div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0;border-bottom:1px solid #F5F5F4;">
+          return `<div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0;border-bottom:1px solid #FAF4EA;">
             <span style="flex:0 0 200px;font-weight:600;color:var(--deep-forge);font-size:0.875rem;">${t.repo}</span>
-            <div style="flex:1;background:#F5F5F4;border-radius:4px;height:8px;position:relative;overflow:hidden;">
+            <div style="flex:1;background:#FAF4EA;border-radius:4px;height:8px;position:relative;overflow:hidden;">
               <div style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:var(--amber);"></div>
             </div>
             <span style="flex:0 0 80px;text-align:right;font-family:var(--font-code);font-size:0.875rem;color:var(--deep-forge);">${t.downloads.toLocaleString('nl-NL')}</span>

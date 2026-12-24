@@ -72,8 +72,8 @@ const TABS = require('./academy-tabs');
 const AI = require('../content/ai-skills.js');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '20261224a';
-const CSS_VERSION = '20261224a';
+const VERSION = '20261225';
+const CSS_VERSION = '20261225';
 const ORIGIN = 'https://open-aec.com';
 const REPO_BLOB = 'https://github.com/OpenAEC-Foundation/website/blob/main/';
 const FEEDBACK = 'https://open-feedback-studio.open-aec.com/';

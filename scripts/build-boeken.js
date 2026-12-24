@@ -50,7 +50,7 @@ const DATA_FILE = path.join(ROOT, 'data', 'boeken.json');
 // Eigen markering: scripts/build-academy-tabs.js slaat pagina's met deze
 // markering over, en dit script ruimt alleen mappen op die haar dragen.
 const MARK = '<!-- gegenereerd door scripts/build-boeken.js; niet met de hand aanpassen -->';
-const ASSET_V = '20261221';           // ?v= van shared/boeken.css en shared/boeken-lezer.js
+const ASSET_V = '20261225';           // ?v= van shared/boeken.css en shared/boeken-lezer.js
 // Boeken met een eigen 3D-pagina buiten de modellen per tekening.
 const PAGE_3D = { nazari: 'academy/dordtse-gevel/' };
 

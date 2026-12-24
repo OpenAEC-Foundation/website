@@ -33,13 +33,13 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
     .wk-layout.kb-single { grid-template-columns: minmax(0, 1fr); max-width: 820px; }
     .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; max-height: calc(100vh - 120px); overflow-y: auto; }
-    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
-    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc strong { display: block; font-family: var(--font-body); font-size: 0.8rem; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(28,25,23,0.1); }
     .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
     .wk-body { min-width: 0; max-width: 780px; }
     .wk-body p, .wk-body li, .wk-body dd, .wk-body dt { color: var(--text-on-light); line-height: 1.7; }
@@ -56,12 +56,12 @@
     .wk-body h3 { font-size: 1.2rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); scroll-margin-top: 96px; }
     .wk-body h4, .wk-body h5 { font-size: 1.02rem; color: var(--deep-forge); margin: var(--sp-5) 0 var(--sp-2); scroll-margin-top: 96px; }
     .wk-body > :first-child { margin-top: 0; }
-    .wk-body hr { border: 0; border-top: 1px solid rgba(42,42,50,0.12); margin: var(--sp-6) 0; clear: both; }
+    .wk-body hr { border: 0; border-top: 1px solid rgba(28,25,23,0.12); margin: var(--sp-6) 0; clear: both; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; margin: var(--sp-3) 0; clear: both; }
     .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     .wk-table caption { text-align: left; font-weight: 600; color: var(--deep-forge); padding-bottom: var(--sp-2); }
-    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); vertical-align: bottom; }
-    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table th { text-align: left; font-family: var(--font-body); font-weight: 600; font-size: 0.76rem; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); vertical-align: bottom; }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(28,25,23,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
     .wk-table td p, .wk-table td ul { margin: 0 0 0.4rem; }
     .wk-table img { max-width: 100%; height: auto; }
     .kb-img { display: block; margin: var(--sp-4) 0; }
@@ -71,21 +71,21 @@
     .kb-img.kb-right { float: right; clear: right; margin: 0 0 var(--sp-3) var(--sp-5); max-width: 45%; }
     .kb-img.kb-left { float: left; clear: left; margin: 0 var(--sp-5) var(--sp-3) 0; max-width: 45%; }
     .kb-cap { display: block; font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.45; }
-    .kb-thumb img { border: 1px solid rgba(42,42,50,0.12); background: #FFFFFF; }
+    .kb-thumb img { border: 1px solid var(--line-warm); background: #FFFFFF; }
     .kb-gallery { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-4) 0; clear: both; }
     .kb-gallery figure { margin: 0; flex: 1 1 200px; max-width: 100%; }
-    .kb-gallery img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-sm); }
+    .kb-gallery img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-sm); }
     .kb-credit { display: block; font-size: 0.75rem; color: #5B5B66; overflow-wrap: anywhere; }
     .kb-credit a { font-weight: 400; color: inherit; }
     .kb-gallery figcaption { font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.45; }
     .kb-quote { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin: var(--sp-4) 0; }
     .kb-quote p:last-child { margin-bottom: 0; }
-    .kb-ocr { white-space: pre-wrap; font-family: var(--font-code); font-size: 0.82rem; line-height: 1.55; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); overflow-x: auto; }
+    .kb-ocr { white-space: pre-wrap; font-family: var(--font-code); font-size: 0.82rem; line-height: 1.55; background: #FFFFFF; border: 1px dashed rgba(28,25,23,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); overflow-x: auto; }
     .kb-big { font-size: 1.15em; }
     .kb-missing { color: #92400E; font-style: italic; }
     .wk-body hr.kb-divider { border-top: 2px solid rgba(217,119,6,0.35); }
-    .kb-source { clear: both; margin-top: var(--sp-12); padding: var(--sp-4) var(--sp-5); border: 1px solid rgba(42,42,50,0.1); border-top: 3px solid var(--amber); border-radius: var(--radius-md); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); font-size: 0.9rem; }
-    .wk-body .kb-source h2 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .kb-source { clear: both; margin-top: var(--sp-12); padding: var(--sp-4) var(--sp-5); border: 1px solid var(--line-warm); border-top: 3px solid var(--amber); border-radius: var(--radius-md); background: #FFFFFF; font-size: 0.9rem; }
+    .wk-body .kb-source h2 { font-family: var(--font-body); font-weight: 600; font-size: 0.8rem; color: #B45309; margin: 0 0 var(--sp-2); }
     .kb-source p { margin: 0 0 var(--sp-2); line-height: 1.6; }
     .kb-source p:last-child { margin-bottom: 0; }
     .kb-meta a { color: inherit; }
@@ -168,8 +168,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261223a">
-  <link rel="stylesheet" href="/shared/wiki.css?v=20261224a">
+  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261225">
+  <link rel="stylesheet" href="/shared/wiki.css?v=20261225">
 </head>
 <body>
     <div id="shared-nav"><!-- nav:start -->
@@ -204,7 +204,7 @@
 </nav>
 <!-- nav:end --></div>
 <script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261112" defer></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
@@ -220,7 +220,7 @@
     <nav class="wiki-crumbs" aria-label="Kruimelpad"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/#cat-architectuurtheorie">Architectuurtheorie</a></li><li aria-current="page">De essentie van constructies volgens prof. J.G. Wattjes</li></ol></nav>
     <div class="wiki-top-meta"><span class="wiki-by">Door <a href="/wiki/auteurs/lara-nazari/" rel="author">Lara Nazari</a> en <a href="/wiki/auteurs/maarten-vroegindeweij/" rel="author">Maarten Vroegindeweij</a></span><span class="nl-kennis" title="Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).">Nederlandse bouwkennis</span></div>
   </div></div>
-  <script src="/shared/wiki.js?v=20261224a" defer></script>
+  <script src="/shared/wiki.js?v=20261225" defer></script>
   <!-- wiki-chrome:end -->
 
   <header class="product-head surface-spot">

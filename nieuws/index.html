@@ -44,7 +44,7 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .news-section {
       background: var(--blueprint-white);
@@ -70,15 +70,13 @@
       margin-bottom: var(--sp-8);
     }
     .week-label {
-      font-family: var(--font-code);
-      font-size: 0.7rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--scaffold-gray);
       margin-bottom: var(--sp-4);
       padding-bottom: var(--sp-2);
-      border-bottom: 1px solid #E7E5E4;
+      border-bottom: 1px solid #EFE4D3;
       display: flex;
       align-items: center;
       gap: var(--sp-2);
@@ -88,7 +86,7 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--amber);
+      background: var(--orange);
       flex-shrink: 0;
     }
 
@@ -107,7 +105,6 @@
     }
     .news-card:hover {
       box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      transform: translateY(-1px);
       border-color: rgba(217,119,6,0.45);
     }
 
@@ -158,29 +155,27 @@
       white-space: nowrap;
     }
     .news-type-badge {
-      font-family: var(--font-code);
-      font-size: 0.65rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
       padding: 2px 8px;
       border-radius: var(--radius-full);
     }
     .news-type-badge.release {
       background: rgba(217,119,6,0.2);
-      color: var(--warm-gold);
+      color: #8A3F06;
     }
     .news-type-badge.new_repo {
-      background: rgba(37,99,235,0.2);
-      color: #93C5FD;
+      background: rgba(37,99,235,0.12);
+      color: #1E40AF;
     }
     .news-type-badge.linkedin {
-      background: rgba(10,102,194,0.25);
-      color: #93C5FD;
+      background: rgba(10,102,194,0.12);
+      color: #1E40AF;
     }
     .news-type-badge.announcement {
       background: rgba(34,197,94,0.18);
-      color: #86EFAC;
+      color: #166534;
     }
     .news-title {
       font-family: var(--font-heading);
@@ -196,7 +191,7 @@
       text-decoration: none;
       transition: color 0.15s ease;
     }
-    .news-title a:hover { color: var(--amber); }
+    .news-title a:hover { color: var(--orange-text); }
     .news-desc {
       font-size: 0.825rem;
       color: var(--scaffold-gray);
@@ -241,8 +236,8 @@
       color: var(--warm-gold);
     }
     .news-type-badge.milestone {
-      background: var(--amber);
-      color: white;
+      background: var(--orange);
+      color: var(--ink);
     }
 
     /* Thumbnail (video or image) */
@@ -306,7 +301,7 @@
       align-items: center;
       gap: var(--sp-2);
       background: white;
-      border: 1px solid #E7E5E4;
+      border: 1px solid #EFE4D3;
       border-radius: var(--radius-full);
       padding: 6px 14px;
       font-size: 0.8rem;
@@ -315,7 +310,7 @@
     .stat-pill strong {
       font-family: var(--font-heading);
       font-weight: 700;
-      color: var(--amber);
+      color: var(--orange-text);
     }
 
     /* Footer */
@@ -332,7 +327,7 @@
     }
     .featured-articles ul { list-style: none; padding: 0; margin: 0; }
     .featured-articles li { padding: 4px 0; }
-    .featured-articles a { color: var(--amber); text-decoration: none; font-size: 0.9rem; }
+    .featured-articles a { color: var(--orange-text); text-decoration: none; font-size: 0.9rem; }
     .featured-articles a:hover { text-decoration: underline; }
 
     /* A+ (okt 2026) */
@@ -346,18 +341,18 @@
     .featured-grid .read-more .ico { width: 16px; height: 16px; }
     .filter-bar { justify-content: center; margin-bottom: var(--sp-8); }
     .week-label { font-family: var(--font-code); color: #B45309; }
-    .news-card { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); border-radius: var(--radius-lg); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
-    .news-card:hover, .news-card.is-milestone:hover { transform: translateY(-4px); border-color: rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float-hover); }
+    .news-card { background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .news-card:hover, .news-card.is-milestone:hover { border-color: rgba(217,119,6,0.35); box-shadow: var(--shadow-float-hover); }
     .news-card.is-milestone { border-color: rgba(217,119,6,0.3); }
-    .news-icon, .news-icon.release, .news-icon.new_repo, .news-icon.announcement, .news-icon.milestone { width: 40px; height: 40px; border-radius: var(--radius-md); color: var(--amber); background: linear-gradient(145deg, rgba(217,119,6,0.18), rgba(217,119,6,0.05)); border: 1px solid rgba(217,119,6,0.22); }
+    .news-icon, .news-icon.release, .news-icon.new_repo, .news-icon.announcement, .news-icon.milestone { width: 40px; height: 40px; border-radius: var(--radius-md); color: var(--amber); background: rgba(240,140,10,0.13); border: 1px solid rgba(217,119,6,0.22); }
     .news-icon.linkedin { color: #0A66C2; background: rgba(10,102,194,0.08); border: 1px solid rgba(10,102,194,0.2); }
     .news-icon .ico { width: 20px; height: 20px; }
     .news-title { color: var(--deep-forge); }
     .news-desc, .news-date { color: var(--text-on-light); }
     .news-arrow { color: var(--amber); }
     .news-arrow .ico { width: 18px; height: 18px; }
-    .news-card.is-milestone { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border-color: rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); }
-    .news-card.is-milestone:hover { border-color: rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float-hover); }
+    .news-card.is-milestone { background: #FFFFFF; border-color: rgba(28,25,23,0.07); box-shadow: var(--shadow-float); }
+    .news-card.is-milestone:hover { border-color: rgba(217,119,6,0.35); box-shadow: var(--shadow-float-hover); }
     .news-card.is-milestone .news-title { color: var(--deep-forge); }
     .news-card.is-milestone .news-desc, .news-card.is-milestone .news-date { color: var(--text-on-light); }
     @media (max-width: 700px) { .featured-grid { grid-template-columns: 1fr; } }
@@ -461,7 +456,7 @@
 </nav>
 <!-- nav:end --></div>
   <script src="/shared/nav.js?v=20261128"></script>
-  <script src="/shared/feedback.js?v=20261112" defer></script>
+  <script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 

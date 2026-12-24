@@ -44,9 +44,9 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261015">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
 
-  <link rel="stylesheet" href="/shared/productpagina.css?v=20261111">
+  <link rel="stylesheet" href="/shared/productpagina.css?v=20261225">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -68,23 +68,23 @@
   </script>
   <style>
     .suite-mods { list-style: none; padding: 0; margin: var(--sp-8) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
-    .suite-mod > a, .suite-mod > div { display: flex; flex-direction: column; height: 100%; padding: var(--sp-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid rgba(42,42,50,0.1); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
-    .suite-mod > a:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--amber); }
+    .suite-mod > a, .suite-mod > div { display: flex; flex-direction: column; height: 100%; padding: var(--sp-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line-warm); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
+    .suite-mod > a:hover { box-shadow: var(--shadow-md); border-color: var(--amber); }
     .suite-mod.is-live > a, .suite-mod.is-live > div { border-top: 3px solid var(--amber); }
     .suite-mod:not(.is-live):not(.suite-mod-more) > a, .suite-mod:not(.is-live):not(.suite-mod-more) > div { background: var(--blueprint-white); }
     .suite-mod-more > div { background: transparent; border-style: dashed; box-shadow: none; }
     .suite-mod-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-3); }
     .suite-mod h3 { font-size: 1.15rem; color: var(--deep-forge); margin: 0 0 var(--sp-2); }
     .suite-mod p { color: var(--text-on-light); line-height: 1.5; font-size: 0.92rem; margin: 0; }
-    .suite-badge { font-family: var(--font-code); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; border-radius: var(--radius-full); padding: 3px 9px; color: #fff; background: var(--amber); white-space: nowrap; }
-    .suite-badge.soon { color: var(--text-on-light); background: transparent; border: 1px solid rgba(42,42,50,0.2); }
-    .suite-loose { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); flex-wrap: wrap; margin-top: var(--sp-8); padding: var(--sp-6); border-radius: var(--radius-lg); background: var(--blueprint-white); border: 1px solid rgba(42,42,50,0.1); }
+    .suite-badge { font-family: var(--font-body); font-size: 0.8rem; border-radius: var(--radius-full); padding: 3px 9px; color: var(--ink); background: var(--orange); white-space: nowrap; }
+    .suite-badge.soon { color: var(--text-on-light); background: transparent; border: 1px solid rgba(28,25,23,0.2); }
+    .suite-loose { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); flex-wrap: wrap; margin-top: var(--sp-8); padding: var(--sp-6); border-radius: var(--radius-lg); background: var(--blueprint-white); border: 1px solid var(--line-warm); }
     .suite-loose h3 { margin: 0 0 var(--sp-2); color: var(--deep-forge); }
     .suite-loose p { margin: 0; max-width: 620px; color: var(--text-on-light); line-height: 1.6; }
     .suite-formats { margin-top: var(--sp-12); text-align: center; }
     .suite-formats h3 { color: var(--deep-forge); margin-bottom: var(--sp-4); }
     .suite-formats .chip-row { justify-content: center; }
-    .suite-formats .chip { background: #fff; color: var(--deep-forge); border: 1px solid rgba(42,42,50,0.14); box-shadow: var(--shadow-sm); }
+    .suite-formats .chip { background: #fff; color: var(--deep-forge); border: 1px solid var(--line-warm); box-shadow: var(--shadow-sm); }
     .suite-videos { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-8); }
     .suite-video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: #000; box-shadow: var(--shadow-lg); }
     .suite-video-main { grid-row: span 2; aspect-ratio: auto; min-height: 100%; }
@@ -101,7 +101,7 @@
     .ex-text p { margin: 0; }
     .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
     .ex-fig { margin: 0; }
-    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-lg); }
+    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); }
     .ex-fig img { display: block; width: 100%; height: auto; }
     .ex-grid .ex-fig img { aspect-ratio: 16 / 10; object-fit: cover; }
     .ex-grid .ex-wide { grid-column: 1 / -1; }
@@ -205,7 +205,7 @@
 </nav>
 <!-- nav:end --></div>
 <script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261102" defer></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
@@ -469,7 +469,7 @@
     <a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="releases.github">Alle releases op GitHub</span></a>
   </p>
   </section>
-  <script src="/shared/release-notes.js?v=20261112"></script>
+  <script src="/shared/release-notes.js?v=20261225"></script>
   <script src="/shared/productpagina.js?v=20261112"></script>
   <script src="/shared/downloads.js?v=20261125" defer></script>
 

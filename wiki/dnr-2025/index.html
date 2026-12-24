@@ -29,12 +29,12 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
     .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
-    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
-    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc strong { display: block; font-family: var(--font-body); font-size: 0.8rem; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(28,25,23,0.1); }
     .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
     .wk-body { min-width: 0; max-width: 780px; }
     .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
@@ -49,10 +49,10 @@
     .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
     .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
     .wk-fig { margin: var(--sp-5) 0; }
-    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-md); }
     .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
-    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
-    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box { background: #FFFFFF; border: 1px solid var(--line-warm); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-body); font-weight: 600; font-size: 0.8rem; color: #B45309; margin: 0 0 var(--sp-2); }
     .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
     .wk-warn { border-top-color: #DC2626; }
     .wk-warn h4 { color: #B91C1C; }
@@ -60,12 +60,12 @@
     .wk-grid .wk-box { margin: 0; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
     .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
-    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
-    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table th { text-align: left; font-family: var(--font-body); font-weight: 600; font-size: 0.76rem; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(28,25,23,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
     .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
-    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
-    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
-    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(28,25,23,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(28,25,23,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(28,25,23,0.12); }
     .wk-next ul { list-style: none; padding: 0; }
     .wk-sources li { word-break: break-word; }
     .wk-disclaimer { font-size: 0.9rem; }
@@ -143,8 +143,8 @@
   }
   </script>
   <!-- schema:end -->
-  <link rel="stylesheet" href="/shared/wiki.css?v=20261224a">
-  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261223a">
+  <link rel="stylesheet" href="/shared/wiki.css?v=20261225">
+  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261225">
 </head>
 <body>
     <div id="shared-nav"><!-- nav:start -->
@@ -179,7 +179,7 @@
 </nav>
 <!-- nav:end --></div>
 <script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261112" defer></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
@@ -195,7 +195,7 @@
     <nav class="wiki-crumbs" aria-label="Kruimelpad"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/#cat-uitgangspunten">Constructie: uitgangspunten en normen</a></li><li aria-current="page">DNR 2025</li></ol></nav>
     <div class="wiki-top-meta"><span class="wiki-by">Door <a href="/wiki/auteurs/maarten-vroegindeweij/" rel="author">Maarten Vroegindeweij</a></span><span class="nl-kennis" title="Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).">Nederlandse bouwkennis</span></div>
   </div></div>
-  <script src="/shared/wiki.js?v=20261224a" defer></script>
+  <script src="/shared/wiki.js?v=20261225" defer></script>
   <!-- wiki-chrome:end -->
 
   <header class="product-head surface-spot">
