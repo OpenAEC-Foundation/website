@@ -162,14 +162,14 @@ export const NODE_TYPES = {
       const { lugs = [], cuts = [] } = type.shape;
       if (sides.length && !lugs.length) throw new Error(`Node "${id}": this type has no lugs`);
       const around = sides.length ? cuts.find((c) => c.sides === (sides.length > 1 ? 'both' : sides[0])).loops : null;
-      const [concrete, insulation] = ['concrete', 'insulation'].map((m) => type.shape.regions.find((r) => r.material === m));
+      const [concrete, insulation] = ['beton-prefab', 'isolatie-eps'].map((m) => type.shape.regions.find((r) => r.material === m));
       // The section goes through the lugs, so the insulation stops beside them.
       const regions = around
         ? [...type.shape.regions.filter((r) => r !== insulation), ...around.map((loop) => ({ ...insulation, loops: [loop] })), ...lugs.filter((l) => sides.includes(l.side)).map((l) => ({ ...concrete, loops: [l.loop], lug: { side: l.side, length: lug, pitch } }))]
         : type.shape.regions;
       return {
         profiles: [
-          ...regions.map((r) => ({ layer: r.material === 'insulation' ? 'insulation' : 'section', material: r.material, ...(r.hatch ? { hatch: r.hatch } : {}), ...(r.material === 'staal' ? { solid: true } : {}), ...(r.lug ? { lug: r.lug } : {}), loops: r.loops.map(bulged) })),
+          ...regions.map((r) => ({ layer: r.material === 'isolatie-eps' ? 'insulation' : 'section', material: r.material, ...(r.hatch ? { hatch: r.hatch } : {}), ...(r.material === 'staal' ? { solid: true } : {}), ...(r.lug ? { lug: r.lug } : {}), loops: r.loops.map(bulged) })),
           ...(type.shape.lines ?? []).map((line) => ({ layer: 'elevation', open: true, loops: [bulged(line)] })),
           // Hollow balls cast into the floor: each is a circle in the section, and a row along the floor.
           ...(type.shape.balls?.centres ?? []).map(([y, z]) => ({ layer: 'elevation', open: true, ball: { y, z, d: type.shape.balls.d, step: type.shape.balls.step }, loops: [Array.from({ length: 49 }, (_, i) => [y + (type.shape.balls.d / 2) * Math.cos((i * Math.PI) / 24), z + (type.shape.balls.d / 2) * Math.sin((i * Math.PI) / 24), 0])] })),
@@ -361,10 +361,12 @@ export const NODE_TYPES = {
   // A wire wound round strands or bars from z0 up, square or round; `width` is its inside width.
   'spiral@1': {
     inputs: { ...numbers('width', 'wire', 'pitch', 'z0', 'length'), shape: 'text', material: 'text' },
-    run: ({ width, wire, pitch, z0, length, shape, material }, id) => {
+    // `flat` makes it of flat wire that much wide, as a spring washer is.
+    optional: { flat: 'number', ifc: 'text' },
+    run: ({ width, wire, pitch, z0, length, shape, material, flat, ifc = 'IfcReinforcingBar' }, id) => {
       if (!['square', 'round'].includes(shape) || !(wire > 0 && width > 2 * wire && pitch > wire && length > wire)) throw new Error(`Node "${id}": this spiral does not fit`);
-      const section = Array.from({ length: 8 }, (_, k) => [(width + wire) / 2 + (wire / 2) * Math.cos((k * Math.PI) / 4), (wire / 2) * (1 + Math.sin((k * Math.PI) / 4))]);
-      return { solids: [{ kind: 'sweep', id, material, section, pitch, turns: (length - wire) / pitch, z0, ...(shape === 'square' ? { square: true, start: 1 / 8 } : {}), views: true, ...part('IfcReinforcingBar') }] };
+      const section = flat ? [[width / 2, 0], [width / 2 + flat, 0], [width / 2 + flat, wire], [width / 2, wire]] : Array.from({ length: 8 }, (_, k) => [(width + wire) / 2 + (wire / 2) * Math.cos((k * Math.PI) / 4), (wire / 2) * (1 + Math.sin((k * Math.PI) / 4))]);
+      return { solids: [{ kind: 'sweep', id, material, section, pitch, turns: (length - wire) / pitch, z0, ...(shape === 'square' ? { square: true, start: 1 / 8 } : {}), views: true, ...part(ifc) }] };
     },
   },
   // A round cage of reinforcement standing up from z0: bars inside hoops, `d` over the
@@ -413,12 +415,14 @@ export const NODE_TYPES = {
     // `thread` is the nominal diameter of a thread; the faces at that diameter carry it.
     inputs: { section: 'loops', material: 'text' },
     // `sides` is the number of flat sides round it, 6 for a nut; without it the part is round.
-    optional: { thread: 'number', sides: 'number', ifc: 'text', ...PLACING },
-    run: ({ section, material, ifc, thread, sides, ...place }, id) => {
+    // `across` is the width across the flats of a hexagon that cuts off what sticks out: a nut with a round bore and turned corners.
+    optional: { thread: 'number', sides: 'number', across: 'number', ifc: 'text', ...PLACING },
+    run: ({ section, material, ifc, thread, sides, across, ...place }, id) => {
+      if (across !== undefined && !(across > 0 && sides === undefined)) throw new Error(`Node "${id}": across must be larger than 0, without sides`);
       if (sides !== undefined && !(Number.isInteger(sides) && sides > 2)) throw new Error(`Node "${id}": sides must be a whole number from 3`);
       const corners = section[0].filter((p, i, all) => { const q = all[(i + 1) % all.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
       if (section.length !== 1 || corners.length < 3 || corners.some(([, r]) => r < 0)) throw new Error(`Node "${id}": needs one half section with radii from 0`);
-      return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...(sides ? { sides } : {}), ...part(ifc), ...placed(place, id) }] };
+      return { solids: [{ kind: 'turn', id, material, section: corners, ...(thread ? { thread } : {}), ...(sides ? { sides } : {}), ...(across ? { across } : {}), ...part(ifc), ...placed(place, id) }] };
     },
   },
   // A wood or drywall screw along x, the top of its head at 0. `head` is countersunk,

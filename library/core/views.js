@@ -15,9 +15,6 @@ const CREASE = Math.cos((32 * Math.PI) / 180);
 /** The length over which a cross-section is drawn out to a body, in millimetres. */
 export const BODY_LENGTH = 1000;
 
-// The floors name their materials in general; the library has them as these.
-export const NAMES = { concrete: 'beton-prefab', insulation: 'isolatie-eps' };
-
 /** Whether a component stands up: its section is a plan, drawn out upwards. */
 export const stands = (family) => family.identity.category === 'walls' || family.classification.some((c) => c.code === 'IfcWall');
 
@@ -33,27 +30,26 @@ export function lugPlaces({ length: lug, pitch }, length) {
  * `length`: a wall stands up, anything else lies along x.
  */
 export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGTH) {
-  const known = (name) => NAMES[name] ?? name;
   if (solids.length) return solids;
   const up = stands(family);
   const balls = profiles.filter((p) => p.ball).map((p) => p.ball);
   if (balls.length) {
     // The element as it comes to the site: the plate with the balls on it, without the concrete cast later.
-    const plate = profiles.find((p) => !p.open && known(p.material) === 'beton-prefab');
+    const plate = profiles.find((p) => !p.open && p.material === 'beton-prefab');
     const [ys, zs] = [0, 1].map((i) => plate.loops[0].map((c) => c[i]));
     const slab = { kind: 'box', id: 'plate', material: 'beton-prefab', x0: 0, x1: length, y0: Math.min(...ys), y1: Math.max(...ys), z0: Math.min(...zs), z1: Math.max(...zs) };
     const half = (d) => Array.from({ length: 17 }, (_, i) => [-(d / 2) * Math.cos((i * Math.PI) / 16), i % 16 ? (d / 2) * Math.sin((i * Math.PI) / 16) : 0]);
     return [slab, ...balls.flatMap(({ y, z, d, step }, i) => {
       const count = Math.max(1, Math.floor(length / step));
-      return Array.from({ length: count }, (_, k) => ({ kind: 'turn', id: `ball-${i + 1}-${k + 1}`, material: 'plastic', at: [y, z], section: half(d).map(([x, r]) => [x + length / 2 + (k - (count - 1) / 2) * step, r]) }));
+      return Array.from({ length: count }, (_, k) => ({ kind: 'turn', id: `ball-${i + 1}-${k + 1}`, material: 'kunststof-pe', at: [y, z], section: half(d).map(([x, r]) => [x + length / 2 + (k - (count - 1) / 2) * step, r]) }));
     })];
   }
   const lugs = profiles.filter((p) => p.lug).flatMap((p) => {
     const places = lugPlaces(p.lug, length);
     const piece = (id, material, [from, to]) => ({ kind: 'extrusion', id: `${p.id}-${id}`, material, outline: p.loops[0], length: to - from, x0: from });
     // Between the lugs the insulation goes on under the rib.
-    return [...places.map((place, i) => piece(`lug-${i + 1}`, known(p.material), place)),
-      ...places.slice(1).map(([to], i) => [places[i][1], to]).filter(([from, to]) => to - from > 1e-6).map((gap, i) => piece(`fill-${i + 1}`, known('insulation'), gap))];
+    return [...places.map((place, i) => piece(`lug-${i + 1}`, p.material, place)),
+      ...places.slice(1).map(([to], i) => [places[i][1], to]).filter(([from, to]) => to - from > 1e-6).map((gap, i) => piece(`fill-${i + 1}`, 'isolatie-eps', gap))];
   });
   // Boards that lie across follow each other along the length.
   const across = profiles.filter((p) => p.across).flatMap((p) => {
@@ -62,7 +58,7 @@ export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGT
     return Array.from({ length: count }, (_, i) => ({ kind: 'extrusion', id: `${p.id}-${i + 1}`, material: p.material, outline: p.loops[0], length: width, x0: i * width, shade: i % 2, ...(up ? { axis: 'z' } : {}) }));
   });
   return [...lugs, ...across, ...profiles.filter((p) => !p.open && !p.lug && !p.across).map((p) => ({
-    kind: 'extrusion', id: `${p.id}-body`, material: known(p.material ?? values?.material ?? family.identity.material ?? 'generiek'),
+    kind: 'extrusion', id: `${p.id}-body`, material: p.material ?? values?.material ?? family.identity.material ?? 'generiek',
     outline: p.loops[0], ...(p.loops.length > 1 ? { holes: p.loops.slice(1) } : {}), length, x0: 0, ...(p.shade ? { shade: p.shade } : {}), ...(up ? { axis: 'z' } : {}),
   }))];
 }
@@ -193,7 +189,7 @@ export function viewOf(solids, name) {
   const edges = [];
   const faces = [];
   for (const solid of solids) {
-    const clear = solid.material === 'glass';
+    const clear = solid.material === 'glas';
     const demolished = Boolean(solid.phase?.demolished);
     const { points, triangles, edges: found } = wiresOf(solid);
     const at = points.map(flat);
@@ -304,7 +300,7 @@ export function drawingOf(solids, profiles = []) {
     ...panes.filter((s) => s.sight !== undefined && s.y0 === Math.min(...panes.map((p) => p.y0))).map((s) => ({ layer: 'glass', view: 'front', outline: box(s.x0 + s.sight, s.z0 + s.sight, s.x1 - s.sight, s.z1 - s.sight) })),
     ...viewOf(solids, 'front').lines.map((l) => ({ ...l, view: 'front' })),
     ...cut.map((s) => (s.kind === 'box'
-      ? { layer: s.material === 'glass' ? 'glass' : 'section', ...(s.material === 'glass' ? {} : s.cut), hatch: null, outline: box(s.x0, s.y0 + shift, s.x1, s.y1 + shift) }
+      ? { layer: s.material === 'glas' ? 'glass' : 'section', ...(s.material === 'glas' ? {} : s.cut), hatch: null, outline: box(s.x0, s.y0 + shift, s.x1, s.y1 + shift) }
       : { layer: 'section', ...s.cut, hatch: null, outline: (s.side > 0 ? s.outline : [...s.outline].reverse()).map(([u, v]) => [s.at + s.side * u, v + shift, 0]) })),
   ];
 }
