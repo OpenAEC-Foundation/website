@@ -98,6 +98,7 @@ News per week: `scripts/build-news-weeks.js` counts unique release-note lines pl
 
 Tool documentation: `scripts/generate-tool-docs.js` builds `documentatie/` (versions, endpoints and AI tools per app) from the API descriptions in the GitHub repos listed in its `BRONNEN` config, cached in `data/tool-docs/`; use `--offline` to rebuild from the cache. `scripts/build-news-weeks.js` groups the news per ISO week into `data/news-weeks.json` for the homepage slider. Never hand-edit either output. Run `node --test scripts/check-tool-docs.test.js` after changing them.
 
+`juridisch/` holds the legal explanation and the full Clean Room Declaration; `beleid/`, `disclaimer/` and the FAQ summarise it and must not claim more than it does.
 
 ### Design system
 

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
+
   <!-- lang-boot:start -->
   <style>html.lang-pending body{visibility:hidden}</style>
   <script>(function(){try{var l=localStorage.getItem("openaec-lang");l=l||"en";if(l!=="nl"){var d=document.documentElement;d.classList.add("lang-pending");setTimeout(function(){d.classList.remove("lang-pending")},3000)}}catch(e){}})()</script>
@@ -19,6 +20,7 @@
   <link rel="alternate" hreflang="de" href="https://open-aec.com/de/faq/">
   <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/faq/">
   <!-- hreflang:end -->
+
 
 
 
@@ -73,15 +75,94 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "Waarom is alle OpenAEC software open source?", "acceptedAnswer": { "@type": "Answer", "text": "OpenAEC kiest voor open source omdat de AEC-sector (bouw, GWW, civiele techniek) software verdient die transparant, toekomstbestendig en door gebruikers zelf vormgegeven wordt. Open source betekent: geen vendor lock-in, geen licentiekosten, alle data leesbaar voor altijd, en iedereen kan de code reviewen en verbeteren. Alle tools zijn open source, meestal onder LGPL-3.0." } },
-      { "@type": "Question", "name": "Blijven de tools altijd gratis?", "acceptedAnswer": { "@type": "Answer", "text": "Ja. Alle OpenAEC tools blijven gratis en open source — voor altijd. Dat is geen marketingbelofte maar een licentiekwestie: alle tools hebben een open source licentie (meestal LGPL-3.0) en die kan niet eenzijdig worden ingetrokken. Als de ontwikkeling van een tool stopt, kan iedereen het project overnemen, forken of het ideeëngoed in een eigen tool integreren — net zoals wij dat hebben gedaan met Calcpad-concepten in Open CalcSheet Studio. Geen freemium, geen plotselinge betaalmuur, geen vendor lock-in." } },
-      { "@type": "Question", "name": "Met AI geschreven software is toch van slechte kwaliteit?", "acceptedAnswer": { "@type": "Answer", "text": "Wij ontwikkelen alle software binnen OpenAEC met AI-coding. Onze stelling: kwaliteit hangt af van hoe je het controleert, niet wie het schrijft. We borgen kwaliteit via verificatieberekeningen (geijkt tegen normen), visuele tests, open-source peer review op GitHub, en klassieke software-engineering (tests, builds, semver). AI-fouten zijn niet gevaarlijker dan menselijke fouten — alleen anders verdeeld. De richting van de beweging is duidelijk: begin 2026 was de output significant slechter dan nu (mei 2026), en over een half tot een jaar zal AI-gegenereerde code waarschijnlijk kwalitatief beter zijn dan wat de meeste menselijke ontwikkelaars vandaag schrijven. Bij vendor-risico: we zijn leveranciers-onafhankelijk (Claude, OpenAI, Grok, Gemini, Mistral, DeepSeek, Qwen, plus lokale open-weight modellen). Zelfs bij driedubbele tokenprijzen blijft AI-coding economisch interessanter dan een traditioneel ontwikkelteam." } },
-      { "@type": "Question", "name": "Hoe verdient de OpenAEC Foundation geld?", "acceptedAnswer": { "@type": "Answer", "text": "De OpenAEC Foundation is een non-profit stichting die zich financiert via: consultancy en implementatiebegeleiding, managed hosting met SLA, custom extensions en maatwerk, AI-ondersteuning op de tools (toekomstig — premium AI-assistenten als optionele betaalde dienst, terwijl de tools zelf gratis blijven), donaties van bedrijven en gebruikers, en overheidssubsidies voor innovatie. Onze prijzen liggen typisch ~20% lager dan de markt omdat er geen IP-kosten in rekening worden gebracht — u betaalt alleen voor de dienst, niet voor de software." } },
-      { "@type": "Question", "name": "Kan ik OpenAEC tools zelf hosten?", "acceptedAnswer": { "@type": "Answer", "text": "Ja, alle OpenAEC tools kunnen volledig self-hosted draaien. Tools zoals Open PDF Studio, Open 2D Studio en Open Heatloss Studio zijn desktop-apps (Windows/macOS/Linux) en draaien volledig lokaal. Server-tools zoals BCF Manager Studio, OpenAEC Docs en OpenAEC Cloud kunnen op uw eigen server of in uw eigen cloud worden gedeployed. Geen cloud-afhankelijkheid, geen tracking, uw data blijft van uzelf." } },
-      { "@type": "Question", "name": "Op welke technologie zijn de OpenAEC tools gebouwd?", "acceptedAnswer": { "@type": "Answer", "text": "De OpenAEC tools worden gebouwd op Rust voor de rekenkernen en backends (snelheid en geheugenveiligheid), TypeScript met React/SolidJS/Svelte voor de frontends, en Tauri 2 voor cross-platform desktop-distributie. Dezelfde codebase draait als desktop-app op Windows, macOS, Linux en als web-applicatie. Installers zijn klein (typisch 8-20 MB) — veel kleiner dan Electron-apps." } },
-      { "@type": "Question", "name": "Hoe kan ik bijdragen aan OpenAEC?", "acceptedAnswer": { "@type": "Answer", "text": "Iedereen kan bijdragen via GitHub (github.com/OpenAEC-Foundation): bug reports, feature requests, pull requests, vertalingen, documentatie, testing en feedback. Voor bedrijven: u kunt supporter worden, sponsor zijn, of custom extensions laten ontwikkelen. Alle tools zijn open source — fork, modificeer, contribute." } },
-      { "@type": "Question", "name": "Welke normen en standaarden ondersteunt OpenAEC?", "acceptedAnswer": { "@type": "Answer", "text": "OpenAEC ondersteunt alle open AEC-standaarden: IFC 2x3, IFC 4 en IFC 4.3 (inclusief civil schemas IfcRoad, IfcRail, IfcBridge, IfcTunnel, IfcMarineFacility), BCF 2.1 (XML) en BCF API 2.1 (REST), IDS (NL-BIM Basis ILS en RVB BIM Norm), NEN 12831, NEN 2767, NTA 8800, ISSO 51:2023, STABU en RAW. Daarnaast IFCX als universeel intern dataformaat." } },
-      { "@type": "Question", "name": "Voor welke projecten zijn OpenAEC tools geschikt?", "acceptedAnswer": { "@type": "Answer", "text": "OpenAEC dekt de volledige AEC-keten: bouw & utiliteit (B&U: woningen, kantoren, scholen, ziekenhuizen), GWW (grond-, weg- en waterbouw: wegen, dijken, waterkeringen, riolering), civiele techniek (bruggen, tunnels, viaducten, sluizen, havens, spoorwegen, geotechniek) en infrastructuur (energie- en nutsnetwerken, telecom, monumenten). Een ecosysteem voor de hele sector." } }
+      {
+        "@type": "Question",
+        "name": "Waarom alles open source?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "De bouw draait nog grotendeels op gesloten software. Dat kost veel licentiegeld en maakt bedrijven afhankelijk van een paar leveranciers. Open source verandert dat: Controleerbaar: iedereen kan de code bekijken en verbeteren. Geen licentiekosten: ook een klein bureau werkt met professionele tools. Je gegevens blijven van jou, in open formaten. Blijvend: de software verdwijnt niet als een bedrijf stopt."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Wat is de OpenAEC Foundation?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Een Nederlandse stichting zonder winstoogmerk, opgericht op 11 december 2026 en gevestigd in Dordrecht. We maken en steunen open source software en open kennis voor de hele gebouwde omgeving. Wie er in het bestuur en het team zitten, staat bij Structuur."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Blijven de tools gratis?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Elke tool heeft een open source licentie, meestal LGPL-3.0. Versies die onder zo'n licentie zijn uitgebracht, blijven voor iedereen vrij te gebruiken, ook als de stichting stopt of een andere koers kiest. Stopt de ontwikkeling van een tool, dan mag iedereen die overnemen. Zo is van Calcpad de open source variant stopgezet, en hebben wij een belangrijk deel van het gedachtegoed opgenomen in Open CalcSheet Studio."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Hoe komt de stichting aan geld?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Uit bijdragen van supporters en partners, donaties en mogelijk subsidies. De stichting verkoopt geen licenties en levert geen commerciële diensten. Bedrijven verdienen wel aan open source, en dat moedigen we aan: met support, hosting, inrichting, opleiding en maatwerk. Zo'n bedrijf is onder meer OpenAEC Studio, een zelfstandige onderneming. Wil jij dit ook doen? Word partner."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Mogen jullie gesloten bestandsformaten wel openen?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja, volgens ons mag dat. In Europa mag je een programma bestuderen om te begrijpen hoe het werkt, en een licentie kan dat niet verbieden. Het Europese Hof bepaalde in 2012 dat een bestandsindeling niet onder het auteursrecht op het programma valt. De wetsartikelen, de uitspraken en de grenzen staan bij Juridische verantwoording."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Wat bedoelen jullie met clean room?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We schrijven onze code vanaf nul en gebruiken geen beschermd materiaal van de fabrikant: geen broncode, geen ontwikkelpakketten en geen vertrouwelijke documentatie. We decompileren ook niets. We leren een formaat uit bestanden die we zelf maken of mogen gebruiken, en uit openbare specificaties. De volledige verklaring in tien punten lees je in de Clean Room Declaration."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is software die met AI is geschreven wel goed genoeg?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Dat hangt af van hoe je controleert, niet van wie de code schrijft. AI schrijft het grootste deel van onze code, ons team stuurt en controleert: Berekeningen vergelijken we met voorbeelden uit normen en handboeken. Beelden en tekeningen vergelijken we met gecontroleerde uitkomsten. Automatische tests draaien mee met de ontwikkeling. Iedereen kan meekijken: de code staat op GitHub. Controleer een berekening altijd zelf voordat je erop bouwt. Dat geldt voor elke rekensoftware. Zie je een fout, meld die dan. We zijn niet gebonden aan één AI-leverancier. Er zijn meerdere modellen die dit werk kunnen doen, ook modellen die op eigen apparatuur draaien."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kan ik alles op mijn eigen server zetten?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. De meeste tools installeer je gewoon op je computer. Wil je de hele werkomgeving zelf beheren, dan kan dat ook: lees meer over SuperCloud op je eigen server. Liever geen beheer? Dan kan een partner het voor je hosten."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kan ik de tools koppelen aan mijn eigen software?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Veel tools hebben een API voor scripts en eigen programma's, en opdrachten die een AI-assistent kan uitvoeren. In de documentatie staan per tool de nieuwste versie, de endpoints en alle velden."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Met welke techniek zijn de tools gebouwd?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "De meeste tools hebben een kern in Rust en draaien als programma op Windows, macOS en Linux. Veel tools werken ook in de browser. Meer staat bij Architectuur."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Hoe kan ik bijdragen?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Er zijn meerdere manieren om bij te dragen: Code bijdragen — fork een repo op GitHub en dien een pull request in Testen & feedback — gebruik de tools en meld bugs of suggesties Supporter worden — steun de stichting financieel via de supporters pagina Community — volg ons WhatsApp-kanaal"
+        }
+      }
     ]
   }
   </script>
@@ -121,7 +202,7 @@
           "@id": "https://open-aec.com/#website"
         },
         "inLanguage": "nl",
-        "dateModified": "2026-11-11",
+        "dateModified": "2026-12-23",
         "breadcrumb": {
           "@id": "https://open-aec.com/faq/#breadcrumb"
         }
@@ -190,7 +271,7 @@
     <div class="product-head-inner">
       <p class="pill-label" data-i18n="header.label">OpenAEC Foundation</p>
       <h1><span class="accent">FAQ</span></h1>
-      <p class="lead" data-i18n="header.desc">Veelgestelde vragen over open source in de bouw, ons verdienmodel en de toekomst van het ecosysteem.</p>
+      <p class="lead" data-i18n="header.desc">Vragen over de stichting, de software, geld, AI en de juridische kant.</p>
     </div>
   </header>
 
@@ -198,76 +279,46 @@
     <div class="faq-list">
       <details class="faq" open id="q1">
         <summary><span class="q-num">1</span><span class="q-text" data-i18n="q1.title">Waarom alles open source?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="faq-body" data-i18n="q1.body">          <p>De AEC-sector is een van de laatste grote industrieën die nog volledig draait op gesloten, proprietary software. Dat brengt hoge licentiekosten, vendor lock-in en afhankelijkheid van een handvol leveranciers.</p>
-          <p>Open source verandert dat fundamenteel:</p>
-          <ul>
-            <li><strong>Transparantie</strong> — iedereen kan de code inzien, controleren en verbeteren</li>
-            <li><strong>Geen licentiekosten</strong> — professionele tools worden toegankelijk voor elk bedrijf, groot of klein</li>
-            <li><strong>Geen vendor lock-in</strong> — je data blijft van jou, in open formaten</li>
-            <li><strong>Snellere innovatie</strong> — de hele community bouwt mee, niet een enkel bedrijf</li>
-            <li><strong>Toekomstbestendig</strong> — software verdwijnt niet als een bedrijf stopt</li>
-          </ul>
-          <div class="highlight-box">
-            <strong>De gamechanger: agentic coding.</strong> Met AI-gestuurde softwareontwikkeling is het intellectueel eigendom (IP) in software geen houdbaar verdienmodel meer. Code kan sneller en goedkoper geschreven worden dan ooit. De waarde zit niet langer in de code zelf, maar in het ecosysteem, de community en de diensten eromheen. Open source is de logische keuze voor de toekomst.
-          </div>
-        </div>
+        <div class="faq-body" data-i18n="q1.body"><p>De bouw draait nog grotendeels op gesloten software. Dat kost veel licentiegeld en maakt bedrijven afhankelijk van een paar leveranciers. Open source verandert dat:</p><ul><li><strong>Controleerbaar</strong>: iedereen kan de code bekijken en verbeteren.</li><li><strong>Geen licentiekosten</strong>: ook een klein bureau werkt met professionele tools.</li><li><strong>Je gegevens blijven van jou</strong>, in open formaten.</li><li><strong>Blijvend</strong>: de software verdwijnt niet als een bedrijf stopt.</li></ul></div>
+      </details>
+      <details class="faq" id="q8">
+        <summary><span class="q-num">2</span><span class="q-text" data-i18n="q8.title">Wat is de OpenAEC Foundation?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q8.body"><p>Een Nederlandse stichting zonder winstoogmerk, opgericht op 11 december 2026 en gevestigd in Dordrecht. We maken en steunen open source software en open kennis voor de hele gebouwde omgeving. Wie er in het bestuur en het team zitten, staat bij <a href="/structuur/">Structuur</a>.</p></div>
       </details>
       <details class="faq" id="q2">
-        <summary><span class="q-num">2</span><span class="q-text" data-i18n="q2.title">Blijven de tools altijd gratis?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="faq-body" data-i18n="q2.body">          <p>Ja, alle OpenAEC tools blijven gratis en open source — voor altijd. Dat is geen marketingbelofte, het is een licentiekwestie: alle tools hebben een open source licentie, meestal <strong>LGPL-3.0</strong>. Die licentie kunnen we niet eenzijdig intrekken. Ook als de stichting morgen stopt of een andere koers kiest, blijft de huidige code voor iedereen vrij beschikbaar.</p>
-          <p><strong>Wat als de ontwikkeling van één van onze tools stopt?</strong></p>
-          <p>Dat kan gebeuren — niet elke tool blijft door ons doorontwikkeld. Maar omdat alles open source is, kan iedereen het ontwikkelproject overnemen, forken, of het ideeëngoed in een eigen tool integreren. Een mooi voorbeeld is <strong>Calcpad</strong>: de open-source variant van die rekentool werd stopgezet, en wij hebben een belangrijk deel van het ideeëngoed daarvan opgenomen in <strong>Open CalcSheet Studio</strong>. Open source garandeert dat goede ideeën niet verloren gaan met een bedrijf.</p>
-          <p><strong>Geen freemium, geen plotselinge betaalmuur, geen vendor lock-in.</strong> Wat vandaag gratis is, is morgen ook gratis. Onze inkomsten halen we uit diensten op het ecosysteem (zie ons verdienmodel) — niet uit het verkopen van licenties.</p>
-        </div>
-      </details>
-      <details class="faq" id="q7">
-        <summary><span class="q-num">3</span><span class="q-text" data-i18n="q7.title">Met AI geschreven software is toch van slechte kwaliteit?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="faq-body" data-i18n="q7.body">          <p>We zien dat anders. Wij ontwikkelen alle software binnen OpenAEC met AI-coding — niet als experiment, maar als bewuste werkwijze. Dat verdient uitleg, want het is een nieuwe manier van ontwikkelen die nog wennen is.</p>
-          <p><strong>Onze stelling</strong>: kwaliteit hangt af van hoe je het <em>controleert</em>, niet wie het schrijft. Wij hebben zelf een programmeerachtergrond, maar het grootste deel van wat de AI produceert begrijpen we niet regel-voor-regel. Dat hoeft ook niet. Wat telt is of de uitkomst correct is. Daar sturen wij op met:</p>
-          <ul>
-            <li><strong>Verificatieberekeningen</strong> — rekentools (Open CalcSheet Studio, Open Heatloss Studio) worden geijkt tegen referentievoorbeelden uit normen en handboeken. Wijkt iets af, dan klopt het niet.</li>
-            <li><strong>Visuele tests</strong> — viewers en grafische tools worden vergeleken met screenshots van gevalideerde uitkomsten.</li>
-            <li><strong>Open source als peer review</strong> — al onze code staat publiek op GitHub. Iedereen kan meelezen, fouten vinden en pull requests indienen.</li>
-            <li><strong>Klassieke software-engineering</strong> — tests, builds, deploys, semver-versies. Niets anders dan een goed traditioneel team doet.</li>
-          </ul>
-          <p>Traditioneel ontwikkelde software is óók afhankelijk van mensen, en menselijke fouten zijn al decennia de grootste oorzaak van bugs. AI-fouten zijn niet gevaarlijker — ze zijn anders verdeeld. De vangnetten hierboven vangen beide soorten op.</p>
-          <p><strong>"Maar mensen kunnen de gegenereerde code niet onderhouden"</strong> — vandaag (mei 2026) zit daar nog een kern van waarheid in. AI-code is niet altijd zo leesbaar als handgeschreven code. Maar bedenk waar we vandaan komen: begin 2026 was de output significant slechter dan nu. Over een half jaar is er weer een grote stap voorwaarts, en zal onderhoud ook steeds vaker door AI gebeuren — onder onze regie.</p>
-          <p>Belangrijker nog dan het huidige niveau is <strong>de richting van de beweging</strong>. Onze stelling — en die is vandaag (mei 2026) bij sommigen nog discutabel — is dat AI-coding over een half tot een jaar niet alleen sneller en goedkoper zal zijn, maar <strong>kwalitatief beter</strong> dan wat de meeste menselijke ontwikkelaars vandaag schrijven. De richting is onmiskenbaar; alleen het exacte tempo verschilt nog van schatting tot schatting.</p>
-          <p><strong>"Wat als de AI-leverancier stopt of de prijzen verdrievoudigt?"</strong> — geen probleem. We zijn leveranciers-onafhankelijk. Anthropic Claude is onze huidige primaire keuze, maar OpenAI, xAI Grok, Google Gemini, Mistral, DeepSeek en Qwen zijn direct uitwisselbaar. En lokale modellen (Llama, Qwen open-weights) draaien op een gewone GPU. Zelfs bij driedubbele tokenprijzen blijft AI-coding economisch interessanter dan een team fulltime traditionele ontwikkelaars.</p>
-          <p><strong>De conclusie</strong>: AI-coding is geen experiment meer. Meer dan twintig tools, meer dan honderdduizend downloads, supporters die ze in productie gebruiken — allemaal op deze manier gebouwd. We pretenderen niet dat AI-coding zonder discipline kan, maar discipline is geen reden om de techniek af te wijzen. Het is reden om hem te omarmen, met de juiste vangnetten erbij.</p>
-        </div>
+        <summary><span class="q-num">3</span><span class="q-text" data-i18n="q2.title">Blijven de tools gratis?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q2.body"><p>Ja. Elke tool heeft een open source licentie, meestal <strong>LGPL-3.0</strong>. Versies die onder zo'n licentie zijn uitgebracht, blijven voor iedereen vrij te gebruiken, ook als de stichting stopt of een andere koers kiest.</p><p>Stopt de ontwikkeling van een tool, dan mag iedereen die overnemen. Zo is van <strong>Calcpad</strong> de open source variant stopgezet, en hebben wij een belangrijk deel van het gedachtegoed opgenomen in <a href="/open-calcsheet-studio/">Open CalcSheet Studio</a>.</p></div>
       </details>
       <details class="faq" id="q3">
-        <summary><span class="q-num">4</span><span class="q-text" data-i18n="q3.title">Hoe verdienen jullie geld?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="faq-body" data-i18n="q3.body">          <p>Vooralsnog wordt er veel geïnvesteerd om dit jaar het volledige ecosysteem werkend te krijgen. Alles is en blijft open source. Je kunt alles downloaden via <a href="https://github.com/OpenAEC-Foundation" target="_blank">onze GitHub</a>.</p>
-          <p>Als stichting leveren we diensten rondom het ecosysteem:</p>
-          <ul>
-            <li><strong>Consultancy</strong> — advies over implementatie, integratie en optimalisatie van de tools binnen jouw organisatie</li>
-            <li><strong>Hosting &amp; SLA</strong> — managed hosting van de tools met gegarandeerde uptime en ondersteuning. Vraag een <a href="/offerte/">offerte aan</a> voor bijvoorbeeld de BIM Validator</li>
-            <li><strong>Extensions &amp; maatwerk</strong> — ontwikkeling van uitbreidingen op de software voor specifieke wensen van opdrachtgevers. De basis blijft open source, de extensie wordt eigendom van de opdrachtgever of wordt bijgedragen aan het ecosysteem</li>
-            <li><strong>AI-ondersteuning op de tools</strong> <em>(toekomstig)</em> — premium AI-assistenten ingebed in de tools: automatische rapportage, slimme suggesties bij berekeningen, IFC-extractie via natuurlijke taal, batch-validatie van honderden modellen tegelijk. <strong>De tools zelf blijven gratis</strong>; de AI-laag is een optionele betaalde dienst voor wie er gebruik van wil maken.</li>
-            <li><strong>Donaties</strong> — bedrijven en individuen die de missie steunen</li>
-            <li><strong>Subsidies</strong> — overheidssubsidies voor innovatie en digitalisering in de bouw</li>
-          </ul>
-          <div class="highlight-box">
-            Doorgaans liggen onze prijzen <strong>ca. 20% lager dan de markt</strong> doordat er geen kosten voor intellectueel eigendom (IP) in rekening worden gebracht. Je betaalt alleen voor de dienst, niet voor de software.
-          </div>
-        </div>
+        <summary><span class="q-num">4</span><span class="q-text" data-i18n="q3.title">Hoe komt de stichting aan geld?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q3.body"><p>Uit bijdragen van supporters en partners, donaties en mogelijk subsidies. De stichting verkoopt geen licenties en levert geen commerciële diensten.</p><p>Bedrijven verdienen wel aan open source, en dat moedigen we aan: met support, hosting, inrichting, opleiding en maatwerk. Zo'n bedrijf is onder meer OpenAEC Studio, een zelfstandige onderneming. Wil jij dit ook doen? <a href="/partner/">Word partner</a>.</p></div>
+      </details>
+      <details class="faq" id="q9">
+        <summary><span class="q-num">5</span><span class="q-text" data-i18n="q9.title">Mogen jullie gesloten bestandsformaten wel openen?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q9.body"><p>Ja, volgens ons mag dat. In Europa mag je een programma bestuderen om te begrijpen hoe het werkt, en een licentie kan dat niet verbieden. Het Europese Hof bepaalde in 2012 dat een bestandsindeling niet onder het auteursrecht op het programma valt.</p><p>De wetsartikelen, de uitspraken en de grenzen staan bij <a href="/juridisch/">Juridische verantwoording</a>.</p></div>
+      </details>
+      <details class="faq" id="q10">
+        <summary><span class="q-num">6</span><span class="q-text" data-i18n="q10.title">Wat bedoelen jullie met clean room?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q10.body"><p>We schrijven onze code vanaf nul en gebruiken geen beschermd materiaal van de fabrikant: geen broncode, geen ontwikkelpakketten en geen vertrouwelijke documentatie. We decompileren ook niets. We leren een formaat uit bestanden die we zelf maken of mogen gebruiken, en uit openbare specificaties.</p><p>De volledige verklaring in tien punten lees je in de <a href="/juridisch/#verklaring">Clean Room Declaration</a>.</p></div>
+      </details>
+      <details class="faq" id="q7">
+        <summary><span class="q-num">7</span><span class="q-text" data-i18n="q7.title">Is software die met AI is geschreven wel goed genoeg?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q7.body"><p>Dat hangt af van hoe je controleert, niet van wie de code schrijft. AI schrijft het grootste deel van onze code, ons team stuurt en controleert:</p><ul><li><strong>Berekeningen</strong> vergelijken we met voorbeelden uit normen en handboeken.</li><li><strong>Beelden en tekeningen</strong> vergelijken we met gecontroleerde uitkomsten.</li><li><strong>Automatische tests</strong> draaien mee met de ontwikkeling.</li><li><strong>Iedereen kan meekijken</strong>: de code staat op GitHub.</li></ul><p>Controleer een berekening altijd zelf voordat je erop bouwt. Dat geldt voor elke rekensoftware. Zie je een fout, meld die dan.</p><p>We zijn niet gebonden aan één AI-leverancier. Er zijn meerdere modellen die dit werk kunnen doen, ook modellen die op eigen apparatuur draaien.</p></div>
       </details>
       <details class="faq" id="q4">
-        <summary><span class="q-num">5</span><span class="q-text" data-i18n="q4.title">Kan ik de tools ook zelf hosten?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="faq-body" data-i18n="q4.body">          <p>Absoluut. Alle tools zijn open source en kunnen zelfstandig geïnstalleerd worden op je eigen server. De meeste tools bieden Docker-images voor eenvoudige deployment. Je hebt volledige controle over je data en infrastructuur.</p>
-          <p>Als je liever geen beheer wilt, bieden wij managed hosting aan met SLA.</p>
-        </div>
+        <summary><span class="q-num">8</span><span class="q-text" data-i18n="q4.title">Kan ik alles op mijn eigen server zetten?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q4.body"><p>Ja. De meeste tools installeer je gewoon op je computer. Wil je de hele werkomgeving zelf beheren, dan kan dat ook: lees meer over <a href="/supercloud/#on-premise">SuperCloud op je eigen server</a>. Liever geen beheer? Dan kan een partner het voor je hosten.</p></div>
+      </details>
+      <details class="faq" id="q11">
+        <summary><span class="q-num">9</span><span class="q-text" data-i18n="q11.title">Kan ik de tools koppelen aan mijn eigen software?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q11.body"><p>Ja. Veel tools hebben een API voor scripts en eigen programma's, en opdrachten die een AI-assistent kan uitvoeren. In de <a href="/documentatie/">documentatie</a> staan per tool de nieuwste versie, de endpoints en alle velden.</p></div>
       </details>
       <details class="faq" id="q5">
-        <summary><span class="q-num">6</span><span class="q-text" data-i18n="q5.title">Op welke technologie zijn de tools gebouwd?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
-        <div class="faq-body" data-i18n="q5.body">          <p>Alle tools in het ecosysteem zijn gebouwd op dezelfde stack: <strong>Tauri 2.0</strong> (Rust backend) met een web-frontend. Dit betekent dat elke tool draait als desktop-applicatie (Windows, macOS, Linux), als web-app en als mobiele app — vanuit dezelfde codebase.</p>
-          <p>Lees meer op onze <a href="/architectuur/">architectuur pagina</a>.</p>
-        </div>
+        <summary><span class="q-num">10</span><span class="q-text" data-i18n="q5.title">Met welke techniek zijn de tools gebouwd?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <div class="faq-body" data-i18n="q5.body"><p>De meeste tools hebben een kern in <strong>Rust</strong> en draaien als programma op Windows, macOS en Linux. Veel tools werken ook in de browser. Meer staat bij <a href="/architectuur/">Architectuur</a>.</p></div>
       </details>
       <details class="faq" id="q6">
-        <summary><span class="q-num">7</span><span class="q-text" data-i18n="q6.title">Hoe kan ik bijdragen?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
+        <summary><span class="q-num">11</span><span class="q-text" data-i18n="q6.title">Hoe kan ik bijdragen?</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg></summary>
         <div class="faq-body" data-i18n="q6.body">          <p>Er zijn meerdere manieren om bij te dragen:</p>
           <ul>
             <li><strong>Code bijdragen</strong> — fork een repo op <a href="https://github.com/OpenAEC-Foundation" target="_blank">GitHub</a> en dien een pull request in</li>
