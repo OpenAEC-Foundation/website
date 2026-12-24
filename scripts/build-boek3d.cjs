@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..'), map = path.join(root, 'data/leesboeken/3d');
 const B = require('../shared/boek3d/kern.js');
-const DELEN = ['klassiek', 'timmer', 'staal'];
+const DELEN = ['klassiek', 'timmer', 'profielen', 'staal'];
 for (const d of DELEN) require('../shared/boek3d/' + d + '.js');
 let totaal = 0;
 for (const f of fs.readdirSync(path.join(root, 'data/leesboeken/opmaak')).sort()) {
@@ -14,7 +14,7 @@ for (const f of fs.readdirSync(path.join(root, 'data/leesboeken/opmaak')).sort()
   if (stenen) B.stenen(id, JSON.parse(fs.readFileSync(st, 'utf8')));
   if (vormen) require(js);
   // Gedeelde onderdelen die het boek gebruikt; de lezer laadt ze voor het boek zelf.
-  const tekst = vormen ? fs.readFileSync(js, 'utf8') : '', delen = DELEN.filter(d => tekst.includes('B.' + d));
+  const tekst = vormen ? fs.readFileSync(js, 'utf8') : '', delen = DELEN.filter(d => tekst.includes('B.' + (d === 'profielen' ? 'staal' : d)));
   const namen = B.lijst(id), uit = {};
   // In de volgorde van het boek.
   for (const file of Object.keys(figures).sort((a, b) => a.slice(0, 4).localeCompare(b.slice(0, 4)) || (parseInt(a.slice(5), 10) || 0) - (parseInt(b.slice(5), 10) || 0) || a.localeCompare(b))) {

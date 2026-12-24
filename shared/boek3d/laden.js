@@ -6,8 +6,12 @@
   const get = async url => { const r = await fetch(url); if (!r.ok) throw Error(url + ' ' + r.status); return r.json(); };
   const eens = (map, key, maak) => { if (!map.has(key)) map.set(key, maak().catch(e => { map.delete(key); throw e; })); return map.get(key); };
   const script = (naam, v) => eens(klaar, naam, () => new Promise((ok, fout) => { const s = document.createElement('script'); s.src = '/shared/boek3d/' + naam + '.js?v=' + v; s.onload = ok; s.onerror = () => { s.remove(); fout(Error(naam)); }; document.head.append(s); }));
+  // De 2D-tekening van een model: pas laden als iemand erom vraagt.
+  let versie = '';
+  const tekening = () => Promise.all([script('aanzicht', versie), window.boekIfccad || script('../boek-ifccad', versie)]);
   const lijst = (id, v) => eens(klaar, 'lijst ' + id, () => get(root + '3d/' + id + '.json?v=' + v));
   const boek = (id, v) => eens(klaar, 'boek ' + id, async () => {
+    versie = v;
     const l = await lijst(id, v); await script('kern', v);
     await Promise.all([script('viewer', v), ...(l.delen || []).map(d => script(d, v)), l.stenen && get(root + '3d/' + id + '-stenen.json?v=' + v).then(d => boek3d.stenen(id, d))]);
     if (l.vormen) await script(id, v);
@@ -20,5 +24,5 @@
     c.width = Math.ceil(w); c.height = Math.ceil(h); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, d.b[0] - x, d.b[1] - y);
     return c.toDataURL();
   }
-  window.boek3dLaden = { lijst, boek, scan };
+  window.boek3dLaden = { lijst, boek, scan, tekening };
 })();

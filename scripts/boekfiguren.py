@@ -10,13 +10,19 @@ from pathlib import Path
 
 NUM = re.compile(r'-?\d+(?:\.\d+)?')
 TOKEN = re.compile(r'([MmLlCcZz])([^MmLlCcZz]*)')
-CAPTION = re.compile(r'^[FP][il1][gq]s?[.,:i;]*\s*(\d{1,3})\s*([a-zA-Z]?)(?![a-zA-Z])')
+CAPTION = re.compile(r'^[FP][il1][gq](?:uur)?s?[.,:i;]*\s*(?:[A-H]-)?(\d{1,3})\s*([a-zA-Z]?)(?![a-zA-Z])')
 SPAN = re.compile(r'\s*(—|–|-|en|,|\.(?=\s?\d{3})|t/m|tot)\s*(?:(\d{1,3})\s*([a-z]?)|([a-z]))(?![a-zA-Z\d])')
 
 
 def plain(text):
     """Herstel leesfouten in het nummer van een bijschrift: 'Fig. 41 lb' is 411b."""
     text = re.sub(r'(?<=, )b ?en ?c\b', 'b en c', text)
+    m = FORMULES and re.fullmatch(r'\s*F[il1][gq][.,v:]?\s*([\dSBOlIrti][\dSBOlIrti. ]{0,9}?)[.,]?\s*', text)
+    if m:       # alleen 'Fig.' met een nummer: 'Fig. S' is 8 en 'r 1.12.10' is 11.12.10
+        return 'Fig. '+m[1].translate(str.maketrans('SBOlIrti', '88011111')).replace(' ', '')
+    m = re.match(r'^\s*Figuur\s+([A-Ha-h])\s?[-–—]\s?([\dIlO]{1,3})([a-z]?)(?![a-zA-Z])', text)
+    if m:       # 'Figuur A-lO' is A-10
+        return f"Figuur {m[1].upper()}-{m[2].translate(str.maketrans('IlO', '110'))}{m[3]}"+text[m.end():]
     m = re.match(r'^\s*[FP][il1][gq]s?[.,:i;]*\s*([\dIlO][\dIlO ]{0,5}?)\s?([a-z%]?)(?=[.,:;\s(—–-]|$)', text)
     if not m or re.fullmatch(r'\d+', m.group(1)) and m.group(2) != '%':
         return text
@@ -59,7 +65,7 @@ def is_caption(text):
     m = CAPTION.match(text)
     if not m:
         return False
-    rest = text[m.end():]
+    rest = re.sub(r'^(\.\d\d){1,2}(?!\d)', '', text[m.end():])
     while (k := SPAN.match(rest)):
         rest = rest[k.end():]
     return not re.match(r'\s*(?:\([^)]{1,16}\)?\s*)?,?\s*[a-zà-ÿ]{2,}', rest)
@@ -358,6 +364,18 @@ def clusters(boxes, gap):
     return list(groups.values())
 
 
+# Een rekenboek staat vol formules en tabellen; daar telt alleen een groep vormen met echt lijnwerk als tekening.
+FORMULES = False
+
+
+def lijnwerk(bs):
+    """Staat er in deze groep vormen een tekening, of zijn het tekens en breukstrepen?"""
+    size = [(b[2]-b[0], b[3]-b[1]) for b in bs]
+    if any(w > 34 and h > 34 for w, h in size):
+        return True
+    return sum(h > 44 and w < 12 for w, h in size) >= 2 and sum(w > 60 and h < 12 for w, h in size) >= 2
+
+
 def find_figures(page, lines, size, shapes, area, band=None):
     """Geef per blad de figuren: nummer, bijschrift, rechthoek en vormen."""
     w, h = size
@@ -405,7 +423,10 @@ def find_figures(page, lines, size, shapes, area, band=None):
         g = [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
         groups.append({'box': g, 'ids': ids})
     captions = [l for l in lines if l['kind'] == 'caption']
-    big = [g for g in groups if (g['box'][2]-g['box'][0]) > 22 and (g['box'][3]-g['box'][1]) > 14 or len(g['ids']) > 14]
+    if FORMULES:
+        for g in groups:
+            g['lijn'] = lijnwerk([keep[i][0] for i in g['ids']])
+    big = [g for g in groups if g['lijn']] if FORMULES else [g for g in groups if (g['box'][2]-g['box'][0]) > 22 and (g['box'][3]-g['box'][1]) > 14 or len(g['ids']) > 14]
     figs = []
     for c in captions:
         rows = [c]+c.get('more', [])
@@ -429,11 +450,18 @@ def find_figures(page, lines, size, shapes, area, band=None):
                 cost = 260+max(b-y1, 0)*3+max(-ov, 0)
             if best is None or cost < best[0]:
                 best = (cost, f)
-        if best and (best[0] < 900 or len(figs) == 1):
+        if best and (best[0] < 330 if FORMULES else best[0] < 900 or len(figs) == 1):
             best[1]['groups'].append(g)
         else:
             loose.append(g)
-    if loose:
+    if FORMULES:
+        # Losse tekeningen elk apart; een tabel zonder bijschrift blijft gewoon deel van het blad.
+        for ids in clusters([g['box'] for g in loose], 45):
+            gs = [loose[i] for i in ids]; own = [keep[i][0] for g in gs for i in g['ids']]
+            q = [min(b[0] for b in own), min(b[1] for b in own), max(b[2] for b in own), max(b[3] for b in own)]
+            if sum(q[0] < x[1] < q[2] and q[1] < x[2] < q[3] for l in lines for x in l['words']) <= 30 and q[2]-q[0] > 110 and q[3]-q[1] > 80:
+                figs.append({'nums': [], 'caption': '', 'groups': gs, 'cap': None})
+    elif loose:
         text = missed[0] if len(missed) == 1 and len(missed[0]) < 220 else ''
         figs.append({'nums': numbers(text), 'caption': text, 'groups': loose, 'cap': None})
     out = []
@@ -461,7 +489,8 @@ def find_figures(page, lines, size, shapes, area, band=None):
             if g in big:
                 continue
             a, b, c, d = g['box']; mx, my = (a+c)/2, (b+d)/2
-            if box[0]-14 <= mx <= box[2]+14 and box[1]-14 <= my <= box[3]+14 and \
+            r = 30 if FORMULES else 14
+            if box[0]-r <= mx <= box[2]+r and box[1]-r <= my <= box[3]+r and \
                not any(o['box'][0] <= mx <= o['box'][2] and o['box'][1] <= my <= o['box'][3] for o in others):
                 ids.update(g['ids'])
         sh = [keep[i] for i in sorted(ids)]
@@ -499,7 +528,10 @@ def text_areas(pages_lines, sizes):
     """Zetspiegel per kant, uit alle regels lopende tekst van het boek."""
     area = {}
     for side in 'LR':
-        ls = [l for pid, lines in pages_lines.items() if pid[-1] == side and not sizes[pid][2] for l in lines if l['kind'] == 'body' and l['x1']-l['x0'] > 700]
+        eigen = [l for pid, lines in pages_lines.items() if pid[-1] == side and not sizes[pid][2] for l in lines if l['kind'] == 'body' and len(l['words']) > 3]
+        ls = [l for l in eigen if l['x1']-l['x0'] > 700]
+        if len(ls) < .15*len(eigen):        # twee kolommen of een smalle bladzijde
+            vol = statistics.quantiles([l['x1']-l['x0'] for l in eigen], n=10)[7]; ls = [l for l in eigen if .85*vol < l['x1']-l['x0'] < 1.1*vol]
         if not ls:
             continue
         xs = sorted(l['x0'] for l in ls); xe = sorted(l['x1'] for l in ls)

@@ -8,8 +8,8 @@
   B.timmer = F => {
     const V = [30, 22], rij = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
     const zet = (id, naam, bouw, zicht = V, as = 'y', diep) => { F[id] = [naam, zicht, as, bouw, diep]; };
-    const bout = (m, x, z, y0, y1, r = .012) => m.met(([a, b, c]) => [x + a, y0 + c, z + b], () => { const l = y1 - y0; m.cilinder(r, l + 5 * r, STAAL, -2.5 * r); for (const q of [-2.2 * r, l]) m.plaat(veelhoek(6, r * 1.9), q, q + 2.2 * r, STAAL); });
-    const boutz = (m, x, y, z0, z1, r = .012) => m.schuif(x, y, 0, () => { m.cilinder(r, z1 - z0 + 5 * r, STAAL, z0 - 2.5 * r); for (const q of [z0 - 2.2 * r, z1]) { m.blok(-3 * r, 3 * r, -3 * r, 3 * r, q + (q === z1 ? 0 : 1.7 * r), q + (q === z1 ? .5 * r : 2.2 * r), STAAL); m.plaat(veelhoek(6, r * 1.9), q, q + 2.2 * r, STAAL); } });
+    const bout = (m, x, z, y0, y1, r = .012) => m.groep(() => m.met(([a, b, c]) => [x + a, y0 + c, z + b], () => { const l = y1 - y0; m.cilinder(r, l + 5 * r, STAAL, -2.5 * r); for (const q of [-2.2 * r, l]) m.plaat(veelhoek(6, r * 1.9), q, q + 2.2 * r, STAAL); }));
+    const boutz = (m, x, y, z0, z1, r = .012) => m.groep(() => m.schuif(x, y, 0, () => { m.cilinder(r, z1 - z0 + 5 * r, STAAL, z0 - 2.5 * r); for (const q of [z0 - 2.2 * r, z1]) { m.blok(-3 * r, 3 * r, -3 * r, 3 * r, q + (q === z1 ? 0 : 1.7 * r), q + (q === z1 ? .5 * r : 2.2 * r), STAAL); m.plaat(veelhoek(6, r * 1.9), q, q + 2.2 * r, STAAL); } }));
     const kap = (id, naam, L, dak, staven, { muur = 2.2, voet = [1], gord = 5, extra } = {}) => zet(id, naam, m => {
       const d = max(2.6, min(4, L * .55)), Y = [0, d, 2 * d], q = (x, z) => [x * L, z * L], h0 = L > 6 ? .24 : .18;
       for (const y of Y) for (const [x0, z0, x1, z1, hoog, mat = HOUT] of staven) for (const s of x0 === -x1 || !x0 && !x1 ? [1] : [1, -1]) { const h = (hoog || h0 * 100) / 100; mat === STAAL ? m.balk([s * x0 * L, y, z0 * L], [s * x1 * L, y, z1 * L], .035, .035, { mat }) : m.balk([s * x0 * L, y, z0 * L], [s * x1 * L, y, z1 * L], h * .7, h); }
@@ -60,11 +60,11 @@
     const vlak2 = (m, a, b, d, z0, z1) => { m.blok(0, a, 0, d, z0, z1, STEEN); m.blok(0, a, b - d, b, z0, z1, STEEN); for (const x of [0, a - d]) m.blok(x, x + d, d, b - d, z0, z1, STEEN); };
     const delen2 = (m, x0, x1, y0, y1, z) => { for (let y = y0; y < y1; y += .16) m.blok(x0, x1, y, y + .157, z, z + .025, HOUT); };
     const lat2 = (m, x, a, b) => m.balk([x, a[0], a[1]], [x, b[0], b[1]], .07, .08);
-    const vlak = (m, [x0, x1, z0, z1], gaten, y0, y1, mat = HOUT) => {
+    const vlak = (m, [x0, x1, z0, z1], gaten, y0, y1, mat = HOUT) => m.groep(() => {
       const uniek = a => [...new Set(a.map(v => +v.toFixed(5)))].sort((p, q) => p - q), X = uniek([x0, x1, ...gaten.flatMap(q => [q[0], q[1]])]).filter(v => v >= x0 && v <= x1), Z = uniek([z0, z1, ...gaten.flatMap(q => [q[2], q[3]])]).filter(v => v >= z0 && v <= z1);
       const vol = X.slice(1).map((_, i) => Z.slice(1).map((_, k) => { const x = (X[i] + X[i + 1]) / 2, z = (Z[k] + Z[k + 1]) / 2; return !gaten.some(q => x > q[0] && x < q[1] && z > q[2] && z < q[3]); }));
       for (let i = 0; i < vol.length; i++) for (let k = 0; k < vol[i].length; k++) if (vol[i][k]) { let K = k; while (vol[i][K + 1]) K++; let I = i; while (vol[I + 1] && vol[I + 1].slice(k, K + 1).every(Boolean)) I++; for (let a = i; a <= I; a++) for (let b = k; b <= K; b++) vol[a][b] = false; m.blok(X[i], X[I + 1], y0, y1, Z[k], Z[K + 1], mat); }
-    };
+    });
     const paneel = (m, [a, b, c, d], y = 0) => { const r = min(.05, (b - a) / 4, (d - c) / 4); m.blok(a, b, y + .014, y + .026, c, d, HOUT); m.lichaam((u, v, w) => { const e = w * r * .7 + r * .3; return [lerp(a + e, b - e, u), y + .014 - .01 * w, lerp(c + e, d - e, v)]; }, 1, 1, HOUT, 'u0 u1 v0 v1 w1'); };
     const deur = (m, w, h, gaten, { y = 0, glas = [] } = {}) => { vlak(m, [0, w, 0, h], gaten, y, y + .04); gaten.forEach((q, i) => glas.includes(i) ? m.blok(q[0], q[1], y + .017, y + .023, q[2], q[3], GLAS) : paneel(m, q, y)); };
     const raam = (m, [a, b, c, d], y, nx, nz, { r = .06, roe = .025, dik = .05 } = {}) => { vlak(m, [a, b, c, d], [[a + r, b - r, c + r, d - r]], y, y + dik); m.blok(a + r, b - r, y + dik * .4, y + dik * .55, c + r, d - r, GLAS); for (let i = 1; i < nx; i++) { const x = lerp(a + r, b - r, i / nx); m.blok(x - roe / 2, x + roe / 2, y + .004, y + dik - .004, c + r, d - r, HOUT); } for (let i = 1; i < nz; i++) { const z = lerp(c + r, d - r, i / nz); m.blok(a + r, b - r, y + .006, y + dik - .006, z - roe / 2, z + roe / 2, HOUT); } };

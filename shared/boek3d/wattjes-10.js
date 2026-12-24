@@ -1,7 +1,7 @@
 // 3D-modellen bij Wattjes deel X: spanten, hallen, houtverbindingen, staalprofielen en lamellendaken.
 (function (B) {
   'use strict';
-  const { PI, sin, cos, tan, hypot, atan2, max, min, abs, round, sqrt } = Math, { lerp, veelhoek, HOUT, STAAL, MUUR, BETON, PAN, LOOD, GLAS, GROND } = B.h;
+  const { PI, sin, cos, tan, hypot, atan2, max, min, abs, round, floor, sqrt } = Math, { lerp, veelhoek, HOUT, STAAL, MUUR, BETON, PAN, LOOD, GLAS, GROND } = B.h;
   const V = [26, 15], F = {};
   const rij = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
 
@@ -107,45 +107,88 @@
   knoop('020L-61a', 'Knooppunt met verticaal en twee diagonalen', m => { waaier(m, { rand: 2, boutjes: false, wand: [[G(90), 0, 5.5, 1.5]], b: .7 }); for (const k of [-1, 1]) { st(m, [.5, .1], [4.6, 4.2], k * 1.5, .7, 1.4); st(m, [-.5, .1], [-4.6, 4.2], k * 1.5, .7, 1.4); } for (const x of [-1, 0, 1]) bout(m, x, .3, -1.95, 1.95, .07); });
   knoop('024L-78b', 'Kruispunt van spant en langsvakwerk', m => { waaier(m, { rand: 2, hoek: G(18), wand: [[G(-90), 0, 6, 1.5], [G(-140), 1.62, 6, 1.4, .8], [G(-32), 1.62, 6, 1.4, .8]] }); for (const z of [1.7, 3.1]) m.blok(-.7, .7, -6, 6, z, z + 1.2, HOUT); });
   knoop('031R-102', 'Eenvoudig knooppunt met buisdeuvels', m => { waaier(m, { rand: 2, boutjes: false, wand: [[G(-90), 0, 7, 1.6], [G(-45), 1.62, 7, 1.5, .8]] }); for (const [x, z] of [[0, 0], [1, -.05], [-1, 0]]) m.met(([a, b, c]) => [x + a, c, z + b], () => m.ring(.22, .08, -2.1, 2.1, STAAL)); });
-  knoop('033L-103', 'Knooppunt met vierdelige bovenrand', m => waaier(m, { rand: 4, b: .5, br: .55, hoek: 0, wand: [[G(-90), 1.05, 6.5, 1.5, .5], [G(-140), 0, 6.5, 1.5, .5], [G(-40), 0, 6.5, 1.5, .5]] }));
-  knoop('033L-104', 'Knooppunt met scharnierdeuvel', m => { const a = [[0, 1], [180, 1], [-90, 0], [-45, 2]]; for (const [g, laag] of a) { const c = cos(G(g)), s = sin(G(g)); for (const k of laag ? [-1, 1] : [0]) { st(m, [c * 1.1, s * 1.1], [c * 7, s * 7], k * laag * .85, .75, 1.5); m.balk([0, k * laag * .85, 0], [c * 2.6, k * laag * .85, s * 2.6], .85, .7, { mat: STAAL }); } } m.met(([x, b, c]) => [x, c, b], () => m.cilinder(.35, 5, STAAL, -2.5)); });
+  // Rand van vier delen met klossen ertussen; schoor en stijl liggen in het midden.
+  const vierrand = (m, wang = 0) => {
+    const y = .73 + wang, V = (P, d = .72) => m.profiel(P, -d, d, HOUT); for (const s of [-1, 1]) for (const z of [-1.8, .62]) m.blok(-4.6, 7.6, min(s * y, s * (y + 1.15)), max(s * y, s * (y + 1.15)), z, z + 1.18, HOUT);
+    m.balk([-2.6, 0, 2.7], [6.6, 0, -6.6], 1.44, 1.7, { mat: HOUT }); V([[-.84, -6.6], [.6, -6.6], [.6, -1.85], [-.84, -.4]]);
+    V([[.65, .6], [5, .6], [5, -.6], [1.85, -.6]], y + 1.15); V([[-3.4, .6], [-1.85, .6], [-.95, -.3], [-.95, -.6], [-3.4, -.6]], y + 1.15);
+    for (const x of [2.7, 4.2]) for (const s of [-1, 1]) m.met(([a, b, c]) => [x + a, s * (y + .58) + b, c], () => { m.cilinder(.1, 4.2, STAAL, -2.1); for (const z of [-1.86, 1.8]) m.cilinder(.27, .06, STAAL, z); for (const z of [-2.04, 1.86]) B.staal.moer(m, .2, z, z + .18); });
+    if (!wang) for (const q of [-1.2, 0, 1.15]) bout(m, q, -q * 1.02, -1.88, 1.88);
+  };
+  knoop('033L-103', 'Knooppunt met vierdelige bovenrand', m => vierrand(m));
+  knoop('033L-104', 'Knooppunt met scharnierdeuvel', m => {
+    vierrand(m, .75); for (const s of [-1, 1]) for (const x of [-1.45, .35]) m.blok(x, x + .95, min(s * .74, s * 1.48), max(s * .74, s * 1.48), -5.2, .62, HOUT);
+    m.met(([a, b, c]) => [a, c, b], () => { m.cilinder(.52, 5.9, STAAL, -2.95); for (const y of [-2.85, 2.65]) m.cilinder(.95, .2, STAAL, y); });
+  });
   knoop('030R-94', 'Knooppunt met niet-symmetrische ringdeuvels', m => { waaier(m, { rand: 2, b: .8, br: 1.2, wand: [[G(-90), 0, 6.5, 1.7, 1.2], [G(-50), 2.2, 6.5, 1.4, .4]] }); });
   F['017R-47'] = ['Knooppunten met dubbele staven en klossen', [30, 18], 'y', m => { const n = 5; for (const z of [0, 9]) for (const y of [-1.2, 1.2]) m.blok(-1, n * 7 + 1, y - .4, y + .4, z - .9, z + .9, HOUT); for (let i = 0; i <= n; i++) { m.blok(i * 7 - .6, i * 7 + .6, -.75, .75, -1.2, 10.2, HOUT); if (i < n) st(m, [i * 7 + .3, .6], [i * 7 + 6.7, 8.4], 0, .8, 1.3); for (const z of [0, 9]) bout(m, i * 7, z, -1.6, 1.6, .12); } }];
   /* ---- deuvels, in centimeters ---- */
   const deuvel = (id, naam, bouw, z = [30, 28]) => { F[id] = [naam, z, 'x', bouw]; };
   deuvel('019L-52', 'Dubbelkegelvormige houten deuvel in een verbinding', m => { for (const s of [-1, 1]) { const z0 = s > 0 ? 3.2 : -7.2; m.blok(-8, 8, s > 0 ? -8 : -14, s > 0 ? 14 : 8, z0, z0 + 4, HOUT); } m.draaiwerk([[1, -3.2], [3.1, -3.2], [3.7, 0], [3.1, 3.2], [1, 3.2]], { mat: HOUT }); m.cilinder(.8, 18, STAAL, -9); for (const z of [-7.8, 7.2]) m.blok(-2.6, 2.6, -2.6, 2.6, z, z + .6, STAAL); });
-  deuvel('019R-54', 'Dubbelkegeldeuvel van langshout', m => { m.draaiwerk([[.9, -3.4], [2.9, -3.4], [3.5, 0], [2.9, 3.4], [.9, 3.4]], { mat: HOUT }); m.cilinder(.75, 14, STAAL, -7); });
+  deuvel('019R-54', 'Dubbelkegeldeuvel van langshout', m => { inHout(m, 0, [2.9, 3.5], 3.4, 6.5, 5.5); m.draaiwerk([[2.8, -3.35], [3.4, 0], [2.8, 3.35]], { mat: HOUT }); });
   // Omwentelingslichaam met een open midden: doorsneden [straal, onder, boven] van binnen naar buiten.
   const schijf = (m, D, van = 0, tot = 2 * PI) => { for (let i = 0; i + 1 < D.length; i++) m.lichaam((u, v, w) => { const a = lerp(van, tot, u), r = lerp(D[i][0], D[i + 1][0], v), z = lerp(lerp(D[i][1], D[i + 1][1], v), lerp(D[i][2], D[i + 1][2], v), w); return [r * cos(a), r * sin(a), z]; }, 48, 1, STAAL, tot - van < 6.28 ? 'u0 u1 v0 v1' : 'v0 v1'); };
   const plat = (a, b, z0, z1) => [[a, z0, z1], [b, z0, z1]];
-  deuvel('023R-74', 'Opengesneden stalen ringdeuvel', m => schijf(m, plat(5.4, 6, -1.5, 1.5), .05, 2 * PI - .03));
-  deuvel('023R-75', 'Ringdeuvel in een houtverbinding', m => { m.blok(-7, 7, -18, 9, 1.7, 6.7, HOUT); m.blok(-7, 7, -9, 18, -6.7, -1.7, HOUT); schijf(m, plat(4.5, 5, -1.6, 1.6), .06, 2 * PI - .04); m.cilinder(.7, 17, STAAL, -8.5); });
-  deuvel('025L-85a', 'Gietijzeren schoteldeuvel', m => { schijf(m, plat(5.1, 5.9, -1.7, .4)); schijf(m, plat(1.8, 5.1, -.4, .4)); schijf(m, plat(.9, 1.8, -.4, 1.5)); });
-  deuvel('025L-85b', 'Gietijzeren schoteldeuvel met opstaande naaf', m => { schijf(m, plat(6, 6.9, -2, 2)); schijf(m, plat(2.4, 6, -.45, .45)); schijf(m, plat(1.1, 2.4, -2, 2)); });
-  deuvel('029R-90', 'Verende ringdeuvel', m => schijf(m, [[1.2, -1.2, 1.2], [2.6, -1, 1], [3.6, -.25, .25], [5.4, -.25, .25], [6.4, -1.3, 1.3], [6.8, -1.3, 1.3]]));
-  deuvel('030R-93', 'Niet-symmetrische verende ringdeuvel', m => schijf(m, [[1.2, -.2, .3], [2.7, -.2, .3], [3.6, .5, 1], [5.4, .5, 1], [6.4, -1.4, -.9]]));
+  // Strook van dikte t langs een lijn door het hart.
+  const strook = (P, t) => { const kant = k => P.map((p, i) => { const e = (a, b) => { const l = hypot(b[0] - a[0], b[1] - a[1]); return [(a[1] - b[1]) / l, (b[0] - a[0]) / l]; }, u = e(P[max(0, i - 1)], P[max(1, i)]), v = e(P[min(P.length - 2, i)], P[min(P.length - 1, i + 1)]), c = 1 + u[0] * v[0] + u[1] * v[1]; return [0, 1].map(j => p[j] + k * t / 2 * (u[j] + v[j]) / c); }); return [...kant(1), ...kant(-1).reverse()]; };
+  // Bout met ringen, kop en moer langs as x of z, van vlak a tot b; kaal = kop in het hout.
+  const bt = (m, x, y, z, as, a, b, r = .7, kaal) => m.groep(() => m.met(as === 'x' ? ([i, j, k]) => [x + k, y + i, z + j] : ([i, j, k]) => [x + i, y + j, z + k], () => { m.cilinder(r, b - a + (kaal ? 1.6 : 3.4), STAAL, a - 1.6); for (const [q, s] of kaal ? [[a, -1]] : [[a, -1], [b, 1]]) { m.cilinder(r * 2.5, .3, STAAL, s < 0 ? q - .3 : q); B.staal.moer(m, r * 2, s < 0 ? q - 1.3 : q + .3, s < 0 ? q - .3 : q + 1.3); } }));
+  // Ring uit een doorsnede tussen twee lijnen A en B met evenveel punten [straal, hoogte]; scherpe hoeken krijgen een lijn.
+  const lijn = (m, P) => { for (let i = 1; i < P.length; i++) m.lines.push(...m.tf(P[i - 1]), ...m.tf(P[i])); };
+  const draaien = (m, [A, B], van = 0, tot = 2 * PI) => { const n = A.length - 1, dicht = tot - van > 6.28; m.lichaam((u, v, w) => { const i = min(n - 1, floor(v * n + 1e-9)), f = v * n - i, a = lerp(van, tot, u), P = [B, A].map(L => [0, 1].map(j => lerp(L[i][j], L[i + 1][j], f))), r = lerp(P[0][0], P[1][0], w); return [r * cos(a), r * sin(a), lerp(P[0][1], P[1][1], w)]; }, 48, n, STAAL, dicht ? 'v0 v1' : 'u0 u1 v0 v1');
+    for (const L of [A, B]) for (let i = 1; i < n; i++) { const [p, q, s] = [L[i - 1], L[i], L[i + 1]], x = [q[0] - p[0], q[1] - p[1]], y = [s[0] - q[0], s[1] - q[1]]; if (abs(x[0] * y[1] - x[1] * y[0]) > .5 * hypot(...x) * hypot(...y)) lijn(m, rij(48, t => { const a = lerp(van, tot, t); return [q[0] * cos(a), q[0] * sin(a), q[1]]; })); } };
+  // Dunne plaat van dikte t langs een afgeronde lijn; en een ring in zijn geheel met de halve ring ernaast, zoals in de doorsnede.
+  const dun = (P, t) => { const Q = B.staal.bocht(P, .7, 4), s = strook(Q, t); return [s.slice(0, Q.length), s.slice(Q.length).reverse()]; };
+  const heelhalf = (m, q, ...D) => { for (const d of D) { m.schuif(-q, 0, 0, () => draaien(m, d)); m.schuif(q, 0, 0, () => draaien(m, d, 0, PI)); } };
+  // Open ring met een tand die in de groef van het andere eind past.
+  const open = (m, ri, ro, h) => m.lichaam((u, v, w) => { const i = round(v * 5), a = [0, 0, .3, .3, 0, 0][i] + lerp(.03, 2 * PI - .03, u), r = lerp(ri, ro, w); return [r * cos(a), r * sin(a), [-h, -h / 3, -h / 3, h / 3, h / 3, h][i]]; }, 72, 5, STAAL);
+  // Blok met een rond gat; R mag onder en boven verschillen.
+  const gatplaat = (m, [x0, x1, y0, y1], R, z0, z1, mat, rand = 'v0 v1') => { const H = [[x1, y1], [x0, y1], [x0, y0], [x1, y0]].map(([x, y]) => (atan2(y, x) + 2 * PI) % (2 * PI)), A = [...new Set([...rij(48, t => t * 2 * PI), ...H])].sort((a, b) => a - b), [r0, r1] = [].concat(R, R), n = m.pos.length; m.lichaam((u, v, w) => { const a = A[round(u * (A.length - 1))], c = cos(a), s = sin(a), q = min(c > 1e-9 ? x1 / c : c < -1e-9 ? x0 / c : 1e9, s > 1e-9 ? y1 / s : s < -1e-9 ? y0 / s : 1e9), r = lerp(lerp(r0, r1, w), q, v); return [r * c, r * s, lerp(z0, z1, w)]; }, A.length - 1, 1, mat, rand); if (mat === HOUT) m.nerf(n, [0, 1, 0]); };
+  // Verbinding van twee planken met een deuvel in een sleuf van ri tot ro, d diep; de bovenste plank is half weggelaten.
+  const inHout = (m, ri, ro, d, b, D = 5, r = .7) => {
+    const E = [-b, b, -b - 9, b + 3], n = m.pos.length; m.groep(() => {
+      gatplaat(m, E, r, -D, -d, HOUT, ''); gatplaat(m, E, ro, -d, 0, HOUT, 'v0'); if (ri) m.cilinder(ri, d, HOUT, -d); m.nerf(n, [0, 1, 0]);
+      const H = [[b, -b - 9], [b, b + 3], [-b, b + 3], [-b, -b - 9], [b, -b - 9]]; for (const z of [-D, 0]) lijn(m, H.map(q => [...q, z])); for (const q of H.slice(1)) lijn(m, [[...q, -D], [...q, 0]]);
+    });
+    m.blok(0, b, -b - 3, b + 9, .03, D, HOUT); bt(m, 0, 0, 0, 'z', -D, D, r);
+  };
+  deuvel('023R-74', 'Opengesneden stalen ringdeuvel', m => open(m, 5.4, 6, 1.6));
+  deuvel('023R-75', 'Ringdeuvel in een houtverbinding', m => { inHout(m, 4.4, 5.1, 1.6, 7); open(m, 4.5, 5, 1.55); });
+  deuvel('025L-85a', 'Gietijzeren ringdeuvel met T-vormige doorsnede', m => { inHout(m, 5, 6, 1.9, 8, 3.4); draaien(m, [[[5.8, -1.8], [5.95, -.4], [5.95, -.35], [5.95, .35], [5.95, .4], [5.8, 1.8]], [[5.25, -1.8], [5.2, -.4], [4.1, -.3], [4.1, .3], [5.2, .4], [5.25, 1.8]]]); });
+  deuvel('025L-85b', 'Gietijzeren ringdeuvel met Z-vormige doorsnede', m => heelhalf(m, 9.6, [[[8, 0], [7.9, 2.4], [6.1, 2.4], [6, 4.2]], [[7.3, 0], [7.3, 1.8], [5.25, 1.8], [5.25, 4.2]]]));
+  deuvel('029R-90', 'Verende ringdeuvel', m => { const P = [[8, 2.9], [7.5, 1.5], [6.9, 1.5], [6.3, 2.7], [4.6, 2.3], [3.4, 1.8], [2.1, 1.7]]; heelhalf(m, 9.4, dun([...P, [2.1, .3]], .28), dun([...P.map(([r, z]) => [r, -z]), [1.7, -1.7], [1.7, .6]], .28)); });
+  deuvel('030R-93', 'Niet-symmetrische verende ringdeuvel', m => heelhalf(m, 9, dun([[7.6, .2], [7.3, .2], [6.7, 2], [5.7, 2], [4.8, .6], [3.3, .8], [2, 1.3], [2, .2]], .3)));
   deuvel('031R-100a', 'Getrapte ringdeuvel', m => { schijf(m, plat(4.6, 5.4, -1.5, 1), .02, PI - .02); schijf(m, plat(4.6, 5.4, -.4, 2.1), PI + .02, 2 * PI - .02); });
   deuvel('033L-105', 'Getande kramring', m => { const n = 14; for (let i = 0; i < n; i++) { const a = i * 2 * PI / n, b = (i + .5) * 2 * PI / n, c = (i + 1) * 2 * PI / n, R = 5; for (const [p, q, s] of [[a, b, 1], [b, c, -1]]) m.lichaam((u, v, w) => { const t = lerp(p, q, u), r = R + .22 * w + (s > 0 ? .55 * u : .55 * (1 - u)), piek = s > 0 ? u : 1 - u; return [r * cos(t), r * sin(t), (v * 2 - 1) * (1.1 + 1.4 * (i % 2 ? piek : 1 - piek))]; }, 2, 1, STAAL); } });
   deuvel('034L-107b', 'Vierkante kramplaat met tanden', m => { const r = 6; for (const [a, b, c, d] of [[-r, r, -r, -2.4], [-r, r, 2.4, r], [-r, -2.4, -2.4, 2.4], [2.4, r, -2.4, 2.4]]) m.blok(a, b, c, d, -.08, .08, STAAL); const tand = (x, y, dx, dy, s) => m.prisma([[-.7, 0], [.7, 0], [0, 1.9]], (u, v, w) => [x + dx * u + dy * (w * .14 - .07), y + dy * u + dx * (w * .14 - .07), s * v], STAAL); for (let i = 0; i < 8; i++) { const u = -5.25 + i * 1.5, s = i % 2 ? 1 : -1; for (const k of [-1, 1]) { tand(u, k * r, 1, 0, s); tand(k * r, u, 0, 1, s); } } for (let i = 0; i < 4; i++) { const u = -1.8 + i * 1.2, s = i % 2 ? 1 : -1; for (const k of [-1, 1]) { tand(u, k * 2.4, .75, 0, s); tand(k * 2.4, u, 0, .75, s); } } });
-  deuvel('034R-109', 'Gietijzeren schijfdeuvel', m => { schijf(m, plat(.8, 5.4, -.25, .25)); schijf(m, plat(5.4, 6, -1.2, 1.2)); });
+  deuvel('034R-109', 'Gietijzeren schijfdeuvel', m => {
+    const D = [[[6, -1.5], [6, -.3], [6, -.25], [6, .25], [6, .3], [6, 1.5]], [[5.3, -1.5], [5.2, -.3], [.55, -.25], [.55, .25], [5.2, .3], [5.3, 1.5]]]; m.schuif(-2, -20, -.5, () => draaien(m, D));
+    const X = [-7.5, 7.5]; for (const [x0, x1, z0, z1, y0] of [[-26, 15, -2, 2, -7.5], [-15, 27, -5.6, -2, -7.5], [-15, 27, 2, 5.6, 0]]) m.blok(x0, x1, y0, 7.5, z0, z1, HOUT);
+    for (const x of X) { for (const z of [-2, 2]) m.schuif(x, 0, z, () => draaien(m, D)); m.schuif(x, 0, 0, () => bt(m, 0, 0, 0, 'z', -5.6, 5.6, .5)); }
+  });
   deuvel('029R-91', 'Scharnierdeuvels aan een verbindingsplaat', m => { for (const x of [-13, 13]) m.schuif(x, 0, 0, () => schijf(m, [[1.2, -1.1, 1.1], [2.6, -.9, .9], [3.4, -.35, .35], [5.6, -.35, .35], [6, -1.1, 1.1], [6.4, -1.1, 1.1]])); m.plaat([[-8, -2.6], [8, -2.6], [8, 2.6], [-8, 2.6]], -.3, .3, STAAL); });
   /* ---- samengestelde staalprofielen, in centimeters: L = hoekstaal, D = vlak ijzer ---- */
-  const Lp = (x, z, b, h, t = 1, sx = 1, sz = 1) => [[0, 0], [b, 0], [b, t], [t, t], [t, h], [0, h]].map(([u, v]) => [x + sx * u, z + sz * v]);
+  const rond = (P, R) => B.staal.rond(P, R), Lp = (x, z, b, h, t = 1, sx = 1, sz = 1) => rond([[0, 0], [b, 0], [b, t], [t, t], [t, h], [0, h]], [0, 0, t * .5, t, t * .5, 0]).map(([u, v]) => [x + sx * u, z + sz * v]);
   const rp = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]];
-  const staaf = (id, naam, delen, L = 45, klink = []) => { F[id] = [naam, [34, 16], 'y', m => { for (const p of delen) m.profiel(p, 0, L, STAAL); for (const [x, z, as] of klink) for (let y = 4; y < L; y += 8) m.met(as === 'x' ? ([a, b, c]) => [x + c, y + a, z + b] : ([a, b, c]) => [x + a, y + b, z + c], () => m.draaiwerk([[0, 0], [1.1, 0], [.95, .5], [.5, .85], [0, 1]], { mat: STAAL, n: 12 })); }]; };
+  // Staaf met klinknagels [x, z, as] langs de lengte; koppel = plaatje tussen de profielen: [halve dikte, onder, boven, buitenvlak, nagelhoogten].
+  const staaf = (id, naam, delen, { L = 45, klink = [], koppel } = {}) => { F[id] = [naam, [34, 16], 'y', m => {
+    for (const p of delen) m.profiel(p, 0, L, STAAL); const nagel = (x, y, z, as) => { const s = x < 0 ? -1 : 1; m.met(as === 'x' ? ([a, b, c]) => [x + s * c, y + a, z + b] : ([a, b, c]) => [x + a, y + b, z + c], () => B.staal.klink(m, 1.1)); };
+    for (const [x, z, as] of klink) for (let y = 4; y < L; y += 8) nagel(x, y, z, as);
+    if (koppel) for (const y of [4, L - 14]) { const [d, z0, z1, x, ...Z] = koppel; m.blok(-d, d, y, y + 10, z0, z1, STAAL); for (const z of Z) for (const k of [2.5, 7.5]) for (const s of [-1, 1]) nagel(s * x, y + k, z, 'x'); }
+  }]; };
   const TT = (g, b = 8, h = 8, t = 1) => [Lp(g / 2, 0, b, h, t, 1, -1), Lp(-g / 2, 0, b, h, t, -1, -1)];
-  staaf('059R-207', 'Bovenrand van twee hoekstalen', TT(1.2));
-  staaf('059R-209', 'Bovenrand van twee hoekstalen met lijfplaat', [...TT(1.2), rp(-.6, .6, -20, 0)], 45, [[1.6, -4, 'x']]);
-  staaf('059R-211', 'Rand van vier hoekstalen', [...TT(1.2, 8, 8), Lp(.6, -24, 8, 8, 1, 1, 1), Lp(-.6, -24, 8, 8, 1, -1, 1)]);
-  staaf('060L-214', 'Bovenrand van twee hoekstalen met vulplaat', [...TT(1.6, 9, 9), rp(-.8, .8, -11, 0)], 45, [[1.8, -5, 'x']]);
-  staaf('060L-215', 'Kokervormige doorsnede van twee kanaalprofielen met dekplaat', [...[-1, 1].map(s => [[0, 0], [5, 0], [5, 1], [1, 1], [1, 17], [5, 17], [5, 18], [0, 18]].map(([u, v]) => [s * (5 + u * -1 + 5), v])), rp(-12, 12, 18, 19)], 45, [[-7.5, 19, 'z'], [7.5, 19, 'z']]);
-  staaf('060L-216', 'Wandstaaf van twee hoekstalen', TT(1.4, 9, 9));
-  staaf('060L-217', 'Onderrand van twee hoekstalen met strook', [...TT(1.6, 9, 8), rp(-.8, .8, -9.5, 0)]);
-  staaf('060L-219', 'Wandstaaf van twee tegengesteld geplaatste hoekstalen', [Lp(-.6, 0, 9, 9, 1, -1, -1), Lp(.6, -9, 9, 9, 1, 1, 1)]);
+  staaf('059R-207', 'Bovenrand van twee hoekstalen', TT(1.2), { koppel: [.6, -7.6, -.4, 1.6, -4.4] });
+  staaf('059R-209', 'Bovenrand van twee hoekstalen met lijfplaat', [...TT(1.2), rp(-.6, .6, -20, 0)], { klink: [[1.6, -4.4, 'x'], [-1.6, -4.4, 'x']] });
+  staaf('059R-211', 'Rand van twee kanaalprofielen', [-1, 1].map(s => B.staal.U(16, 7, .9, 1.2).map(([x, z]) => [s * (.8 + x), z])), { koppel: [.8, 1, 15, 1.7, 4.6, 11.4] });
+  staaf('060L-214', 'Bovenrand van twee hoekstalen met vulplaat', [...TT(1.6, 9, 9), rp(-.8, .8, -11, 0)], { klink: [[1.8, -5, 'x'], [-1.8, -5, 'x']] });
+  staaf('060L-215', 'Kokervormige doorsnede van lijfplaten, hoekstalen en dekplaat', [rp(-14.5, 14.5, 24, 25), ...[-1, 1].flatMap(s => [rp(s * 6, s * 7, 0, 24), Lp(s * 7, 24, 7, 7, 1, s, -1), Lp(s * 7, 0, 7, 7, 1, s, 1)])], { klink: [-1, 1].flatMap(s => [[s * 11, 25, 'z'], [s * 8, 19.6, 'x'], [s * 8, 4.4, 'x']]) });
+  staaf('060L-216', 'Wandstaaf van twee hoekstalen', TT(1.4, 9, 9), { koppel: [.7, -8.6, -.4, 1.7, -5] });
+  staaf('060L-217', 'Onderrand van twee hoekstalen met strook', [...TT(1.6, 9, 8), rp(-.8, .8, -9.5, 0)], { klink: [[1.8, -4.4, 'x'], [-1.8, -4.4, 'x']] });
+  staaf('060L-219', 'Wandstaaf van twee tegengesteld geplaatste hoekstalen', [Lp(-.6, 0, 9, 9, 1, -1, -1), Lp(.6, -9, 9, 9, 1, 1, 1)], { koppel: [.6, -8.6, -.4, 1.6, -4.5] });
   staaf('060L-220', 'Wandstaaf van twee kruislings geplaatste hoekstalen', [Lp(-.6, .6, 9, 9, 1, -1, 1), Lp(.6, -.6, 9, 9, 1, 1, -1)]);
   /* ---- geklonken knooppunten, in centimeters: dubbele hoekstalen op een knoopplaat ---- */
   function klinknagel(m, x, z, y, s) { m.met(([a, b, c]) => [x + a, y + s * c, z + s * b], () => m.draaiwerk([[0, 0], [1.05, 0], [.9, .5], [.45, .82], [0, .95]], { mat: STAAL, n: 12 })); }
-  const hoekst = (m, a, b, { br = 7, t = .8, plaat = 1, kant = 1, n = 3, p = 6, van = 3, dub = true } = {}) => { const l = hypot(b[0] - a[0], b[1] - a[1]), c = (b[0] - a[0]) / l, s = (b[1] - a[1]) / l, W = (u, v, y) => [a[0] + c * u - s * v * kant, y, a[1] + s * u + c * v * kant]; for (const k of dub ? [-1, 1] : [1]) { const prof = [[-br * .35, 0], [br * .65, 0], [br * .65, t], [-br * .35 + t, t], [-br * .35 + t, br], [-br * .35, br]]; m.prisma(prof, (v, y, w) => W(w * l, v, k * (plaat / 2 + y)), STAAL); for (let i = 0; i < n; i++) { const q = W(van + i * p, br * .22, 0); klinknagel(m, q[0], q[2], k * (plaat / 2 + t), k); } } };
+  const hoekst = (m, a, b, { br = 7, t = .8, plaat = 1, kant = 1, n = 3, p = 6, van = 3, dub = true } = {}) => { const l = hypot(b[0] - a[0], b[1] - a[1]), c = (b[0] - a[0]) / l, s = (b[1] - a[1]) / l, W = (u, v, y) => [a[0] + c * u - s * v * kant, y, a[1] + s * u + c * v * kant]; for (const k of dub ? [-1, 1] : [1]) { const prof = [[-br * .35, 0], [br * .65, 0], [br * .65, t], [-br * .35 + t, t], [-br * .35 + t, br], [-br * .35, br]]; m.prisma(rond(prof, [0, 0, t * .5, t, t * .5, 0]), (v, y, w) => W(w * l, v, k * (plaat / 2 + y)), STAAL); for (let i = 0; i < n; i++) { const q = W(van + i * p, br * .22, 0); klinknagel(m, q[0], q[2], k * (plaat / 2 + t), k); } } };
   const knst = (id, naam, plaat, staven, z = [24, 14]) => { F[id] = [naam, z, 'y', m => { m.profiel(plaat, -.5, .5, STAAL); for (const [a, b, o] of staven) hoekst(m, a, b, o); }]; };
   const uit = (g, r0, r1, z0 = 0) => [[r0 * cos(G(g)), z0 + r0 * sin(G(g))], [r1 * cos(G(g)), z0 + r1 * sin(G(g))]];
   knst('060R-221', 'Knooppunt met recht afgesneden staven', [[-15, -4], [15, -4], [19, 26], [-19, 26]], [[[-36, 0], [36, 0], { n: 5, p: 7, van: 22, kant: -1 }], [...uit(125, 11, 52), { n: 2, van: 4 }], [...uit(55, 11, 52), { n: 2, van: 4 }]]);
@@ -154,20 +197,63 @@
   knst('062L-228', 'Middenknooppunt van de onderrand van een Engels spant', [[-34, -5], [34, -5], [30, 10], [9, 24], [-9, 24], [-30, 10]], [[[-70, 0], [70, 0], { n: 9, p: 7.5, van: 40, kant: -1 }], [[0, 8], [0, 56], { n: 2 }], [...uit(148, 20, 72), { n: 2 }], [...uit(32, 20, 72), { n: 2 }]]);
   knst('059R-210', 'Knooppunt met lijfplaat in de bovenrand', [[-34, -14], [30, 6], [16, -26], [-14, -30]], [[[-46, -15], [46, 15], { n: 7, p: 9, van: 18, kant: 1 }], [...uit(-125, 6, 48), { n: 2, van: 6 }], [...uit(-92, 8, 50), { n: 2, van: 6 }], [...uit(-38, 8, 46), { n: 2, van: 6 }]]);
   /* ---- gordingen op een staalspant, in centimeters ---- */
-  const Ip = (h, b, t = .7, f = 1) => [[-b / 2, 0], [b / 2, 0], [b / 2, f], [t / 2, f], [t / 2, h - f], [b / 2, h - f], [b / 2, h], [-b / 2, h], [-b / 2, h - f], [-t / 2, h - f], [-t / 2, f], [-b / 2, f]];
-  const Up = (h, b, t = .8, f = 1) => [[0, 0], [b, 0], [b, f], [t, f], [t, h - f], [b, h - f], [b, h], [0, h]], Zp = (h, b, t = .8) => [[0, 0], [b, 0], [b, t], [t, t], [t, h], [-b + t, h], [-b + t, h - t], [0, h - t]];
-  const gording = (id, naam, teken) => { F[id] = [naam, [30, 18], 'y', m => { const a = G(28); m.met(([x, y, z]) => [x * cos(a) - z * sin(a), y, x * sin(a) + z * cos(a)], () => { for (const k of [-1, 1]) m.prisma(Lp(0, 0, 8, 8, 1, 1, -1), (u, v, w) => [lerp(-34, 34, w), k * (.6 + u), v], STAAL); teken(m, (p, y0 = -30, y1 = 30, mat = STAAL) => m.profiel(p, y0, y1, mat)); }); }]; };
-  gording('056R-185', 'Houten gording op een staalspant', (m, p) => { p(rp(-5, 5, 0, 16), -30, 30, HOUT); p(Lp(5, 0, 8, 10, 1), -5, 5); });
-  gording('057L-187', 'Z-ijzeren gording met houten regel', (m, p) => { p(Zp(14, 6)); p(rp(.8, 7, 1, 7.5), -30, 30, HOUT); });
-  gording('057R-193', 'U-ijzeren gording met hoekijzer', (m, p) => { p(Up(16, 6.5).map(([x, z]) => [-x, z])); p(Lp(0, 0, 8, 10, 1), -5, 5); });
-  gording('058L-194', 'I-ijzeren gording met twee omgezette platte ijzers', (m, p) => { p(Ip(16, 7.4)); for (const s of [-1, 1]) p([[s * .35, 1], [s * 3.9, 1], [s * 3.9, 0], [s * 11, 0], [s * 11, .9], [s * 4.8, .9], [s * 4.8, 1.9], [s * .35, 1.9]].map(q => q), -4, 4); });
-  gording('058L-198', 'Verticale I-ijzeren gording op een gesmede stoel', (m, p) => { const a = G(-28), R = (x, z) => [x * cos(a) - z * sin(a) - 1, x * sin(a) + z * cos(a) + 8]; p([[-12, 0], [12, 0], [12, 1], [3, 7.2], [-7, 4.6], [-9, 1], [-12, 1]], -4, 4); p(Ip(16, 7.4).map(([x, z]) => R(x, z - .4))); });
+  const Zp = (h, b, t = .8) => rond([[0, 0], [b, 0], [b, t], [t, t], [t, h], [-b + t, h], [-b + t, h - t], [0, h - t]], [0, 0, t * .5, t, 0, 0, t * .5, t]);
+  // Hoekijzers (L), hoekijzers met schetsplaat en wandstaaf (S) of kanaalprofielen (U) als spantrand; x loopt met het dakvlak omhoog.
+  const gording = (id, naam, teken, rand = 'L') => { F[id] = [naam, [30, 18], 'y', m => { const a = G(28); m.met(([x, y, z]) => [x * cos(a) - z * sin(a), y, x * sin(a) + z * cos(a)], () => {
+    for (const k of [-1, 1]) m.prisma(rand === 'U' ? B.staal.U(18, 7, .8, 1.1).map(([u, v]) => [u, v - 18]) : Lp(0, 0, 10, 10, 1, 1, -1), (u, v, w) => [lerp(-34, 34, w), k * (.5 + u), v], STAAL);
+    if (rand === 'S') { m.profiel([[-13, -3], [11, -3], [6, -25], [-5, -25]], -.5, .5, STAAL); hoekst(m, [0, -12], [0, -38], { br: 7.5, n: 2, p: 7 }); for (const x of [-8, 0, 8]) for (const k of [-1, 1]) klinknagel(m, x, -6, k * 1.5, k); }
+    teken(m, (p, y0 = -30, y1 = 30, mat = STAAL) => m.profiel(p, y0, y1, mat));
+  }); }]; };
+  const kn = (m, x, y, z, as = 'z', s = 1) => m.met(as === 'x' ? ([a, b, c]) => [x + s * c, y + a, z + b] : ([a, b, c]) => [x + a, y + b, z + c], () => B.staal.klink(m, 1));
+  // Dakbeschot op de achterste helft, zodat de gording zichtbaar blijft.
+  const beschot = (m, z) => { for (let y = 4; y < 30; y += 13) m.blok(-34, 34, y, y + 12.9, z, z + 2.2, HOUT); };
+  gording('056R-185', 'Houten gording op een staalspant', (m, p) => {
+    beschot(m, 16); p(rp(-4.5, 4.5, 0, 16), -30, 30, HOUT); p(Lp(-4.5, 0, 7.5, 9, .9, -1, 1), -7, 7);
+    for (const y of [-4, 4]) { bt(m, 0, y, 6, 'x', -5.4, 4.5, .7); kn(m, -8.6, y, .9); }
+  }, 'U');
+  gording('057L-187', 'Z-ijzeren gording met houten regel', (m, p) => {
+    beschot(m, 23); p(Zp(14, 7).map(([x, z]) => [.8 - x, z])); p(rp(0, 9, 14, 23), -30, 30, HOUT);
+    for (const y of [-22, -8, 8, 22]) bt(m, 4.2, y, 0, 'z', 13.2, 21, .6, 1); for (const y of [-4.6, 4.6]) kn(m, -3.6, y, .8);
+  });
+  gording('057R-193', 'U-ijzeren gording met hoekijzer', (m, p) => {
+    p(B.staal.U(16, 6.5, .75, 1.05)); p(Lp(0, 0, 7.5, 10, 1, -1, 1), -8, 8);
+    for (const y of [-4.6, 4.6]) { kn(m, -4.6, y, 1); for (const z of [3.6, 7.4]) for (const [x, s] of [[-1, -1], [.75, 1]]) kn(m, x, y, z, 'x', s); }
+  }, 'S');
+  gording('058L-194', 'I-ijzeren gording met twee omgezette platte ijzers', (m, p) => {
+    p(B.staal.I(16, 7.4, .65, .95));
+    for (const s of [-1, 1]) { p(strook([[.8, 11], [.8, 2.6], [4.6, 1.9], [4.6, .45], [11.5, .45]], .9).map(([x, z]) => [s * x, z]), -6, 6); for (const y of [-3.4, 3.4]) { for (const z of [5, 8.8]) kn(m, s * 1.25, y, z, 'x', s); kn(m, s * 8.6, y, .9); } }
+  }, 'S');
+  gording('058L-198', 'Verticale I-ijzeren gording op een gesmede stoel', (m, p) => {
+    const a = G(28), W = (u, v) => [u * cos(a) + v * sin(a), 9 - u * sin(a) + v * cos(a)], zadel = W(0, -.5);
+    p(B.staal.I(16, 7.4, .65, .95).map(q => W(...q)));
+    p(strook([[-18, .5], [-10.5, .5], W(-5.8, -.5), [zadel[0] + (zadel[1] - .5) / Math.tan(a), .5], [27, .5]], 1), -5, 5); p(strook([W(.8, 13), W(.8, 9), [19.5, 1.5], [27, 1.5]], 1), -5, 5);
+    for (const y of [-2.8, 2.8]) { kn(m, -15, y, 1); kn(m, 24, y, 2); for (const [q, s] of [[W(1.3, 11), 1], [W(-.33, 11), -1], [W(-2.4, .9), 0], [W(2.6, .9), 0]]) m.met(([x, b, c]) => { const [u, v] = s ? [s * c, x] : [x, c]; return [q[0] + u * cos(a) + v * sin(a), y + b, q[1] - u * sin(a) + v * cos(a)]; }, () => B.staal.klink(m, 1)); }
+  }, 'S');
   /* ---- opleggingen, in centimeters ---- */
   const opl = (id, naam, bouw) => { F[id] = [naam, [32, 22], 'y', bouw]; };
-  opl('064R-238a', 'Vaste roloplegging', m => { m.blok(-17, 17, -20, 20, -14, -11, STAAL); m.blok(-17, 17, -20, 20, 11, 14, STAAL); for (const s of [-1, 1]) m.profiel([[-11, s * 11], [11, s * 11], [4.6, s * 2.2], [2.6, s * 3.7], [0, s * 4.4], [-2.6, s * 3.7], [-4.6, s * 2.2]], -15, 15, STAAL); m.met(([a, b, c]) => [a, c, b], () => m.cilinder(4.4, 40, STAAL, -20)); });
-  opl('064R-238b', 'Beweegbare roloplegging', m => { for (const s of [-1, 1]) m.blok(-13, 13, -16, 16, s > 0 ? 4 : -10, s > 0 ? 10 : -4, STAAL); m.met(([a, b, c]) => [a, c, b], () => { m.cilinder(4, 36, STAAL, -18); for (const y of [-19.5, 17]) m.cilinder(5.4, 2.5, STAAL, y); }); });
-  opl('065L-239b', 'Roloplegging met boven- en onderplaat', m => { m.blok(-15, 15, -15, 15, -13, -7, STAAL); m.met(([a, b, c]) => [a, c, b], () => m.cilinder(7, 30, STAAL, -15)); m.profiel([[-15, 7], [15, 7], [13, 13], [-13, 13]], -15, 15, STAAL); for (const y of [-16.5, 15]) m.blok(-3, 3, y, y + 1.5, -10, 10, STAAL); });
-  opl('065L', 'Gietijzeren stoel onder een scharnier', m => { m.blok(-34, 34, -22, 22, 0, 4, STAAL); for (const y of [-14, 0, 14]) m.profiel([[-30, 4], [30, 4], [17, 34], [-17, 34]], y - 1.6, y + 1.6, STAAL); for (const x of [-9, 9]) m.blok(x - 1.6, x + 1.6, -14, 14, 4, 34, STAAL); m.blok(-19, 19, -18, 18, 34, 39, STAAL); m.met(([a, b, c]) => [a, c, 44 + b], () => m.cilinder(5, 36, STAAL, -18)); });
+  const rol = (m, r, h, R, d) => m.met(([a, b, c]) => [a, c, b], () => { m.cilinder(r, 2 * h, STAAL, -h); if (d) for (const y of [-h - d, h]) m.cilinder(R, d, STAAL, y); });
+  opl('064R-238a', 'Vaste roloplegging', m => {
+    for (const s of [-1, 1]) {
+      m.profiel([[-12, s * 11.5], [-12, s * 9.1], [-5, s * 1.4], ...rij(12, t => [-5.1 * cos(PI * lerp(.1, .9, t)), s * 5.1 * sin(PI * lerp(.1, .9, t))]), [5, s * 1.4], [12, s * 9.1], [12, s * 11.5]], -17, 17, STAAL);
+      for (const x of [-1, 1]) for (const y of [-1, 1]) m.schuif(x * 14.5, y * 12, 0, () => gatplaat(m, [-2.5, 2.5, y > 0 ? -12 : -5, y > 0 ? 5 : 12], 1.3, min(s * 9.1, s * 11.5), max(s * 9.1, s * 11.5), STAAL));
+    }
+    m.profiel([[-2.4, -11.5], [2.4, -11.5], [1.6, -14.5], [-1.6, -14.5]], -17, 17, STAAL); rol(m, 5, 17, 5.9, 1.8);
+  });
+  opl('064R-238b', 'Beweegbare roloplegging', m => {
+    for (const s of [-1, 1]) m.profiel([[-11.7, s * 10.4], [11.7, s * 10.4], [11.7, s * 3.4], [9.4, s * 3.4], [8, s * 4.9], [-8, s * 4.9], [-9.4, s * 3.4], [-11.7, s * 3.4]], -14, 14, STAAL);
+    m.profiel([[-2.2, -10.4], [2.2, -10.4], [1.5, -12.8], [-1.5, -12.8]], -14, 14, STAAL); rol(m, 4.9, 14, 5.8, 1.6);
+  });
+  opl('065L-239b', 'Roloplegging met boven- en onderplaat', m => {
+    m.profiel([[-15, 9], [15, 9], [15, 13], [13, 15], [-13, 15], [-15, 13]], -18, 18, STAAL); m.profiel([[-2, 15], [2, 15], [1.6, 17], [-1.6, 17]], -18, 18, STAAL);
+    m.blok(-15, 15, -20, 20, -12, -9, STAAL); m.blok(-15, 15, -20, 20, -14, -12.2, STAAL); for (const s of [-1, 1]) { m.profiel([[s * 7.6, -9], [s * 13, -9], [s * 12, -7.2], [s * 9, -7.2]], -18, 18, STAAL); m.met(([x, y, z]) => [x, s * y, z], () => m.prisma([[18, 15], [18, 9], [18.3, 9], [18.3, 6], [21, 6], [21, 13.4], [19.6, 15]], (y, z, w) => [lerp(-9, 9, w), y, z], STAAL)); }
+    rol(m, 9, 18, 0, 0);
+  });
+  opl('065L', 'Gietijzeren stoel onder een scharnier', m => {
+    m.profiel([[-33.5, 0], [33.5, 0], ...rij(8, t => [32 + 2.4 * sin(PI * t), 9 * t]).slice(1), ...rij(8, t => [-32 - 2.4 * sin(PI * t), 9 * (1 - t)]).slice(0, -1)], -15, 15, STAAL);
+    m.groep(() => { for (const s of [-1, 1]) m.profiel([[s * 32, 9], [s * 23.5, 30], [s * 23.5, 42], [s * 17.5, 42], [s * 17.5, 9]], -13, 13, STAAL); m.blok(-4, 4, -13, 13, 9, 42, STAAL); m.blok(-17.5, 17.5, -13, 13, 37, 42, STAAL); });
+    m.groep(() => { for (const x of [-20.5, 0, 20.5]) m.blok(x - (x ? 3 : 4), x + (x ? 3 : 4), -11, 11, 42.4, 55, STAAL); m.blok(-23.5, 23.5, -11, 11, 55, 59, STAAL); });
+    B.staal.liggend(m, 0, 0, 47, 'x', () => { m.cilinder(2.4, 54, STAAL, -27); for (const x of [-27, 23.5]) m.draaiwerk([[6, x], [6.7, x + .5], [6.7, x + 3], [6, x + 3.5]], { mat: STAAL, n: 32 }); });
+  });
   /* ---- staalhallen ---- */
   const perron = (id, naam, bouw) => schema(id, naam, bouw);
   perron('068R-247', 'Eenvoudig luifelspant', m => { const A = rij(5, t => [t * 5, 4.4 - t * .1]), O = rij(5, t => [t * 5, 3 + t * 1.25]); hal(m, y => vak(m, y, A, O, { b: .1, h: .1, s: .06, om: true }), { n: 4, d: 4, G: A, muren: [[-.25, 0, 5.4, .4]] }); });

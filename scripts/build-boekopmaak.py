@@ -36,6 +36,13 @@ HEADS = {h for h in HEADS if len(h) > 4}
 TITLES = {}
 for at, title, level in BOOK['toc']:
     TITLES.setdefault(BOOK['pages'][at]['id'], []).append((title, level))
+# Hoe het boek zijn figuren nummert: doorlopend (standaard), 'punt' (13.03.07),
+# 'letter' (A-12) of 'los' (elke paragraaf begint opnieuw).
+NUMMERS = FIX.get('nummers')
+bb.INKT, bb.RUIM = FIX.get('inkt', bb.INKT), bool(FIX.get('ruim'))
+bf.FORMULES = bb.FORMULES = bool(FIX.get('formules')); bb.STREEP = FIX.get('streep', bb.STREEP)
+bb.MARGE = tuple(FIX.get('marge', bb.MARGE))
+PATROON = {'punt': re.compile(r'\b\d{1,2}\.\d\d\.\d\d\b'), 'letter': re.compile(r'\b[A-H]-\d{1,3}[a-z]?\b')}
 VOCAB = None
 VECTOR = (WORK/f'svg{VOL}').is_dir()
 
@@ -46,7 +53,15 @@ def start(vocab):
 
 
 def lines_of(page, size):
-    return bf.classify(bf.ocr_lines(WORK/f"w{VOL}/o/{page['id']}.json", size), page, HEADS, size[1])
+    ls = bf.ocr_lines(WORK/f"w{VOL}/o/{page['id']}.json", size)
+    if bb.RUIM:
+        bb.kapitaal(ls, straight(page))
+        for l in ls:
+            for oud, nieuw in FIX.get('woorden', {}).items():
+                for w in l['words']:
+                    if str(w[0]).strip('„“.,;:()') == oud:
+                        w[0] = str(w[0]).replace(oud, nieuw); l['text'] = re.sub(rf'\b{oud}\b', nieuw, l['text'])
+    return bf.classify(ls, page, HEADS, size[1])
 
 
 def straight(page):
@@ -67,10 +82,13 @@ def is_photo(gray, box):
 def binding(page):
     """De linnen band van het boek: in kleur, zonder de donkere rand van de scanner."""
     im = Image.open(WORK/f"w{VOL}/p/{page['id']}.png").convert('RGB')
-    if np.median(np.asarray(im.convert('L'))) > 110:
-        return None
     w, h = im.size
-    im = im.crop((round(.038*w), round(.007*h), round(.995*w), round(.905*h)))
+    if page['id'] == FIX.get('omslag'):     # papieren omslag: het hele blad
+        im = im.crop((round(.02*w), round(.005*h), round(.98*w), round(.97*h)))
+    elif np.median(np.asarray(im.convert('L'))) > 110:
+        return None
+    else:
+        im = im.crop((round(.038*w), round(.007*h), round(.995*w), round(.905*h)))
     im.save(BLADEN/f"{page['id']}.webp", quality=72, method=6)
     data = {'s': list(im.size), 't': [], 'f': [], 'b': [0, 0, *im.size]}
     (BLADEN/f"{page['id']}.json").write_text(json.dumps(data, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
@@ -119,13 +137,14 @@ def zonder_rand(im):
     uit = np.where(blad, np.minimum(255, g*(1-rand)+vlak*rand), wit)
     # Restjes tafel of rug: lange donkere vormen die aan de rand of aan het weggehaalde deel vastzitten.
     buiten = ~blad; buiten[:4] = buiten[-4:] = True; buiten[:, :4] = buiten[:, -4:] = True
-    buiten = ndimage.binary_dilation(buiten, iterations=6); ruim = np.ones(g.shape, bool); ruim[2*k:-2*k, 2*m:-2*m] = False
+    # Een wortelteken of streep vlak bij de rand blijft staan: korte vormen gaan alleen weg als ze er echt aan vastzitten.
+    vast = ndimage.binary_dilation(buiten, iterations=2); buiten = ndimage.binary_dilation(buiten, iterations=6); ruim = np.ones(g.shape, bool); ruim[2*k:-2*k, 2*m:-2*m] = False
     marks, n = ndimage.label(uit < .8*wit, np.ones((3, 3)))
     if n:
-        raakt = np.unique(marks[buiten & (marks > 0)]); vakken = ndimage.find_objects(marks); weg = np.zeros(n+1, bool)
+        raakt, echt = np.unique(marks[buiten & (marks > 0)]), set(np.unique(marks[vast]).tolist()); vakken = ndimage.find_objects(marks); weg = np.zeros(n+1, bool)
         for q in raakt:
             y, x = vakken[q-1]; deel = marks[y, x] == q
-            weg[q] = max(y.stop-y.start, x.stop-x.start) > 45 and (deel & ruim[y, x]).sum() > .8*deel.sum()
+            weg[q] = max(y.stop-y.start, x.stop-x.start) > (45 if q in echt else 110) and (deel & ruim[y, x]).sum() > .8*deel.sum()
         uit[ndimage.binary_dilation(weg[marks], iterations=4)] = wit
     return Image.fromarray(uit.astype('uint8'))
 
@@ -192,7 +211,7 @@ def scan(job):
             size, own = bf.to_page(shapes, {'size': full, **p})
             own = bf.straighten(own, size, bf.tilt(WORK/f"w{VOL}/o/{p['id']}.json"))
         else:
-            im = zonder_rand(im)
+            im = im if FIX.get('strak') else zonder_rand(im)          # strak: de scan is al binnen het papier gesneden
             size, own = im.size, vlekken(im, WORK/f"w{VOL}/o/{p['id']}.json")
         lines = lines_of(p, size)
         heads = bf.titles(lines, TITLES.get(p['id'], ()))
@@ -217,6 +236,8 @@ def scan(job):
                         f['caption'] = 'Fig. '+right[0]+f['caption'][5+len(old):]
                     if 'caption' in fix:
                         f['caption'] = fix['caption']; f['rows'] = []
+            if NUMMERS in PATROON:
+                f['nums'] = list(dict.fromkeys(PATROON[NUMMERS].findall(' '.join([f['caption'], *(o['caption'] for o in f.get('also', []))]))))
             key = f"{p['id']}-{f['nums'][0]}" if f['nums'] else p['id']
             while key in used:
                 key += '_'
@@ -228,7 +249,12 @@ def scan(job):
                 f['file'] = key+'.svg'
                 f['size'] = [round(f['box'][2]-f['box'][0]+8), round(f['box'][3]-f['box'][1]+8)]
         pic, data = bb.blad(p, im, lines, figs, mirror.get(p['id'][-1]), VOCAB, [t for t, _ in TITLES.get(p['id'], ())], sizes)
+        if data and FIX.get('heel'):        # digitaal gemaakt boek: het blad blijft zoals het is, met de tekst er vindbaar overheen
+            x, y = data.pop('o'); pic = Image.open(DATA/f"{ID}/{p['id'][:3]}.webp").convert('RGB')
+            data.update(s=list(pic.size), b=[0, 0, *pic.size], f=[[f, round(a+x, 1), round(b+y, 1), w, h] for f, a, b, w, h in data['f']],
+                        t=[[round(r[0]+y, 1), r[1], r[2], [[w[0]+x, w[1], w[2], w[3] | 4] for w in r[3]]] for r in data['t']])
         if data:
+            data.pop('o', 0)
             if pic:
                 pic.save(BLADEN/f"{p['id']}.webp", quality=72, method=6)
             (BLADEN/f"{p['id']}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
@@ -279,7 +305,7 @@ def main():
         done = [r for rs in ex.map(scan, [(k, v, area, mirror, sizes) for k, v in sorted(jobs.items())]) for r in rs]
     # Een nummer dat ver buiten de volgorde valt is een leesfout.
     seq = [(pid, file, info) for pid, _, figs, _ in done for file, info in figs.items()]
-    first = [int(re.match(r'\d+', i['nums'][0])[0]) if i['nums'] else None for _, _, i in seq]
+    first = [int(re.match(r'\d+', i['nums'][0])[0]) if i['nums'] and not NUMMERS else None for _, _, i in seq]
     for k, (pid, file, info) in enumerate(seq):
         near = sorted(n for n in first[max(0, k-7):k+8] if n is not None)
         if first[k] is not None and near and abs(first[k]-near[len(near)//2]) > 75:
@@ -293,7 +319,7 @@ def main():
             info['nums'] = [str(fit[0])] if len(fit) == 1 else []
             print('nummer buiten de volgorde', pid, info['kwijt'], '->', info['nums'])
     # Eén ongenummerde tekening in een gat van hoogstens drie nummers: vul aan.
-    have = {int(re.match(r'\d+', n)[0]) for _, _, i in seq for n in i['nums']}
+    have = set() if NUMMERS else {int(re.match(r'\d+', n)[0]) for _, _, i in seq for n in i['nums']}
     for k, (pid, file, info) in enumerate(seq):
         if info['nums'] or not have:
             continue
@@ -308,7 +334,7 @@ def main():
         pages[pid] = blocks
         for file, info in figs.items():
             files[file] = [info['size'], info['nums']]
-    (DATA/f'opmaak/{ID}.json').write_text(json.dumps({'id': ID, 'cover': FIX.get('voorblad', BOOK['pages'][0]['id']), **({} if VOL.isdigit() else {'folio': {p['id']: p['folio'] for p in BOOK['pages'] if p.get('folio')}}), 'sizes': {pid: size for pid, _, _, size in done if size}, 'pages': pages, 'figures': files}, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
+    (DATA/f'opmaak/{ID}.json').write_text(json.dumps({'id': ID, **{k: FIX[k] for k in ('nummers', 'letter') if FIX.get(k)}, 'cover': FIX.get('voorblad', BOOK['pages'][0]['id']), **({} if VOL.isdigit() else {'folio': {p['id']: p['folio'] for p in BOOK['pages'] if p.get('folio')}}), 'sizes': {pid: size for pid, _, _, size in done if size}, 'pages': pages, 'figures': files}, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
     top = max(have) if have else 0
     print(ID, len(files), 'figuren,', sum(f.endswith('.webp') for f in files), 'foto\'s, zonder nummer', [f for f, i in files.items() if not i[1]])
     print('hoogste', top, 'ontbreekt', [n for n in range(1, top+1) if n not in have])

@@ -6,7 +6,7 @@
 #g3 h2{flex:1;margin:0 8px;font:600 19px/1.3 var(--font-heading,system-ui),sans-serif;color:inherit}
 #g3 .g3-link{padding:8px 12px;color:#92400e;font-weight:600;white-space:nowrap}
 #g3 .g3-link[hidden]{display:none}
-@media(max-width:600px){#g3 h2{font-size:16px}#g3 .g3-link{padding:8px 4px;font-size:13px;white-space:normal}}
+@media(max-width:600px){.g3-uitleg{display:none}#g3 h2{font-size:16px}#g3 .g3-link{padding:8px 4px;font-size:13px;white-space:normal}}
 #g3 button{min-height:40px;min-width:40px;padding:6px 12px;border:1px solid #cbbfa4;border-radius:6px;background:#fffdf6;color:inherit;font:inherit;cursor:pointer}
 #g3 button:hover{border-color:#d97706}
 #g3 button:focus-visible,#g3 canvas:focus-visible{outline:2px solid #d97706;outline-offset:-2px}
@@ -19,6 +19,11 @@
 .g3-beeld{position:relative;min-height:0}
 .g3-beeld canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .g3-beeld canvas:active{cursor:grabbing}
+.g3-blad{position:absolute;inset:0;display:grid;place-items:center;background:#fff;touch-action:none;cursor:grab;overflow:hidden}
+.g3-blad:active{cursor:grabbing}
+.g3-blad svg{width:100%;height:100%;user-select:none}
+#g3 .g3-blad[hidden],#g3 .g3-uit2[hidden],#g3 .g3-uit3[hidden]{display:none}
+.g3-uit2,.g3-uit3{display:contents}
 .g3-uitleg{max-width:none;position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:13px;color:#6b6455;pointer-events:none}
 .g3-balk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-top:1px solid #d9cfb8}
 .g3-balk label{display:flex;align-items:center;gap:8px;margin-right:6px}
@@ -36,3 +41,20 @@
 .m3-kaart strong{font-size:.9rem;line-height:1.35;font-weight:500}
 .m3-bezig{opacity:.55;cursor:progress}
 @media(max-width:480px){.m3-rij{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pl-kaart[hidden],#pl [hidden]{display:none}
+.pl-kaart{position:relative;padding:10px;border:1px solid rgba(42,42,50,.12);border-radius:8px;background:#fff;content-visibility:auto;contain-intrinsic-size:220px 260px}
+.bk-wrap .pl-kaart a{display:flex;flex-direction:column;gap:8px;color:var(--deep-forge);text-decoration:none;font-weight:400}
+.pl-kaart a:focus-visible,.pl-kaart button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.pl-kaart strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pl-kaart button{position:absolute;top:16px;right:16px;min-width:44px;min-height:34px;border:0;border-radius:6px;background:var(--deep-forge);color:#fff;font:600 .85rem var(--font-body);cursor:pointer}
+.pl-kaart button:hover{background:#B45309}
+.pl-kaart .pl-cad{position:static;align-self:flex-start;margin-top:8px;padding:0 10px;background:none;border:1px solid rgba(42,42,50,.3);color:var(--deep-forge);font-weight:500}
+.pl-kaart .pl-cad:hover{background:none;border-color:#B45309;color:#B45309}
+.pl-extra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.pl-extra label{display:flex;gap:8px;align-items:center;min-height:44px}
+.pl-boeken{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:2px 24px}
+.pl-boeken a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(42,42,50,.14)}
+.pl-boeken span{color:#5b5b66;white-space:nowrap;font-weight:400}
+.pl-extra label input{flex:none;width:20px;height:20px}
+.g3-deel{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border:1px solid #cbbfa4;border-radius:8px;background:#fffdf6;font-weight:600}
+#g3 .g3-deel[hidden],#g3 .g3-los[hidden]{display:none}

@@ -17,11 +17,11 @@ De Nederlandse bibliotheek staat in `academy/bibliotheek/`. De Engelstalige bedi
 
 De site gebruikt een bestand per boek met tekst, uitsneden en inhoudsopgave. De overige bronbeelden komen van de vastgelegde Open Books-versie op GitHub. Van het pdf-bestand van Nazari staan 16 webafbeeldingen bij de site. Bij uitval van een tekstbestand opent de scanlezer.
 
-De editie omvat 24 uitgaven, 5.347 bronbeelden en 8.404 leesbladen. De tien delen van Wattjes, Zwiers, Bosboom, beide delen van Gugel en Paneeldeuren hebben een opgemaakte uitgave: de tekst staat in kopjes en alinea's, met iedere tekening op haar plaats (zie hieronder). Voor illustraties in de andere boeken en voor de oorspronkelijke zetspiegel is de scan beschikbaar. OCR kan vooral in formules, maatvoering, tabellen en bijschriften fouten bevatten. Bladzijde 64 en 65 van Wattjes III ontbreken in de bron. Van Vandepitte I is blad 584 afkomstig uit de map van deel III.
+De editie omvat 24 uitgaven, 5.347 bronbeelden en 8.404 leesbladen. Alle boeken hebben een opgemaakte uitgave: blad voor blad zoals gedrukt, met iedere tekening op haar plaats (zie hieronder). De scan blijft ernaast beschikbaar. OCR kan vooral in formules, maatvoering, tabellen en bijschriften fouten bevatten. Bladzijde 64 en 65 van Wattjes III ontbreken in de bron. Van Vandepitte I is blad 584 afkomstig uit de map van deel III.
 
-## Nagebouwde uitgave van Wattjes
+## Opgemaakte uitgaven
 
-- De tien delen staan er blad voor blad zoals ze gedrukt zijn: dezelfde zetspiegel, regelval en paginanummers. Een deel opent met zijn eigen linnen band.
+- Alle boeken staan er blad voor blad zoals ze gedrukt zijn: dezelfde zetspiegel, regelval en paginanummers. Een deel van Wattjes opent met zijn eigen linnen band.
 - De tekst bestaat uit echte letters, woord voor woord op de oorspronkelijke plaats. Een woord dat de tekstherkenning niet zeker heeft (en iedere formule) blijft als scan zichtbaar, met daaroverheen onzichtbare tekst om te zoeken en te kopiëren.
 - Tekeningen en foto's komen standaard uit de scan. Klik op een tekening en kies **Digitaliseren**: de vectortekening (SVG) komt op dezelfde plaats te staan. **Toon de scan** zet haar terug. Bij **Opmaak** kunnen alle tekeningen in één keer om. Foto's blijven beeld, omdat er in lijnen weinig van overblijft.
 - **Vergroten** opent de tekening in een eigen venster: zoom met Ctrl + scrollen (op de muis), knijpen of de knoppen, en verschuif door te slepen. Bij het wisselen tussen scan en vectortekening blijft de uitsnede staan.
@@ -29,6 +29,23 @@ De editie omvat 24 uitgaven, 5.347 bronbeelden en 8.404 leesbladen. De tien dele
 - Op een breed scherm staan twee bladen naast elkaar, met de even bladzijde links; met **Twee bladen** zet je dat uit. Op een telefoon vallen de lege marges weg.
 - Figuurnummers, paragrafen, bladzijden en verwijzingen naar andere delen zijn links. `?boek=wattjes-4&fig=201` gaat naar een figuur en `&blz=98` naar een gedrukte bladzijde. Begrippen met een eigen artikel verwijzen naar de wiki.
 - Handmatige verbeteringen (figuurnummers, bijschriften, een foto die een tekening is, het blad met de band) staan in `scripts/boekopmaak-correcties.json`. Een bijschrift dat de tekstherkenning miste heeft geen eigen nummer; de verwijzing springt dan naar het blad van de vorige of volgende figuur.
+
+In boeken met veel formules (Vandepitte, Potma, Bernoulli en de betonvoorschriften) blijven formules, getallen, symbolen en losse letters altijd het beeld van de scan: een verkeerd herkend cijfer zou ongemerkt fout zijn. Alleen gewone woorden zijn gezet. Aantekeningen in de scan kunnen als vlekjes zichtbaar blijven.
+
+Instellingen per boek in `scripts/boekopmaak-correcties.json`:
+
+| Sleutel | Betekenis |
+|---|---|
+| `nummers` | figuurnummering: `punt` (13.03.07), `letter` (C-13) of `los` (begint per paragraaf opnieuw); standaard doorlopend |
+| `letter` | lettersoort in de lezer: `times`, `modern`, `baskerville`; standaard die van Wattjes |
+| `formules` | boek met formules: twijfel blijft scan, geen EPUB |
+| `inkt` | grens tussen papier en inkt; hoger houdt dunnere lijnen vast |
+| `ruim` | regels en kopjes buiten de zetspiegel horen bij het blad |
+| `marge` | extra strook links, boven, rechts, onder naast de zetspiegel, voor artikelnummers in de kantlijn |
+| `streep` | hoe bleek een min-, is- of breukstreep mag zijn om nog aangezet te worden; laag (0,02) voor een lichte druk |
+| `strak` | de scan is al binnen het papier gesneden; geen rand opruimen |
+| `heel` | digitaal gemaakt boek: het blad blijft zoals het is, met vindbare tekst eroverheen |
+| `voorblad`, `omslag`, `leeg`, `tekst`, `platen` | het blad met de band, een papieren omslag, lege bladen, bladen met alleen tekst, platenboek |
 
 Per deel zijn er drie uitvoermappen in `data/leesboeken/`. Pas ze niet met de hand aan:
 
@@ -46,17 +63,32 @@ python scripts/build-boekopmaak.py 4 <werkmap>
 python scripts/build-boektekeningen.py 4 6 --alles
 ```
 
+Bij de rekenboeken (`formules` in `scripts/boekopmaak-correcties.json`) blijven getallen, tekens en formules het beeld van de scan. Een teken dat te licht gedrukt is wordt als geheel vakje opgehaald (`ophalen` in `boekblad.py`), nooit alleen de liggende streep: anders leest een plus als een min. Of een woord met s, o, v, w, z, c of u een hoofdletter heeft beslist de hoogte op de scan (`kapitaal`), behalve aan het begin van een zin of alinea. Vaste leesfouten van een boek staan in `woorden`, de ruimte voor artikelnummers in de kantlijn in `marge`. Kijk na een wijziging een paar bladen na naast de scan, vooral de tekens.
+
 Welke tekeningen klaar zijn staat als `vectors` in `opmaak/wattjes-<n>.json`; bij de andere toont de lezer alleen de scan. Het tweede script zet de tekeningen van de bladen om (`scripts/boekherken.py`); het getal is het aantal processen. Zonder `--alles` maakt het alleen wat nog ontbreekt.
 
 Een figuur die is nagetekend staat als korte beschrijving in `data/leesboeken/tekeningen/wattjes-<n>/<figuur>.txt`. `python scripts/build-boekifccad.py 4` maakt daar IFCCAD en SVG van, met echte lagen, maatlijnen, arceringen en teksten. Deze versie gaat voor op de automatische. `python scripts/boektekening-hulp.py` helpt bij het natekenen: `kijk` toont de scan met een maatraster, `pas` schuift lijnen op de inkt en `meet` legt de natekening over de scan en geeft de dekking.
 
-De omslagen van de reeks van Wattjes komen uit `scripts/build-wattjes-omslagen.py` en `.cjs` (nodig: playwright); de oude band staat in de lezer.
+De omslagen van de reeks van Wattjes komen uit `scripts/build-wattjes-omslagen.py` en `.cjs` (nodig: playwright); de oude band staat in de lezer. De andere boeken krijgen hun omslag van `scripts/build-boekomslagen.py <werkmap> [boek…]` (snijdt de tekening uit het opgemaakte blad) en daarna `node scripts/build-boekomslagen.cjs <werkmap> [boek…]` (linnen en goud, 640 × 896). Welke tekening, titel en kleur het zijn staat in `scripts/boekomslagen.json`. Voor Nazari is een beeld van het 3D-model nodig (`gevel.png` in de werkmap).
 
 De werkmap bevat per deel `w<n>/p/<blad>.png` (losse bladen), `w<n>/o/<blad>.json` (herkende regels met plaats) en `svg<n>/<scan>.svg` (de vectorscans uit de release `boeken-2026-12`).
 
+## Tekeningen per boek
+
+`/academy/bibliotheek/tekeningen/?boek=…` (NL en EN) toont alle tekeningen van een boek als raster; een blokje **3D** opent het model. De knop op de tegel van het boek en deze pagina komen uit `build-boeken.js`, de lijst per boek staat in `data/leesboeken/platen/<boek>.json`. `shared/boek3d/platen.js` tekent de pagina.
+
+Elke omgezette tekening is te downloaden als IFCCAD, of alle tekeningen van een boek samen als ZIP. De bestanden worden in de browser gemaakt door `shared/boek-ifccad.js` (IFCCAD-vorm 0.15), dus er staat niets dubbels op de server:
+
+- lijnen die op een haar na recht zijn worden recht, hoeken sluiten en wat rondloopt wordt een gesloten vorm;
+- de lagen volgen de tekening: contour, dunne lijn, hartlijn, verborgen lijn, arcering, gevuld vlak, schrift en tekst;
+- een plaat met meer tekeningen wordt gesplitst: elk aanzicht, elke doorsnede en elk detail is een eigen blok;
+- herkende woorden zijn echte tekst. Ze staan in `data/leesboeken/woorden/<boek>.json`, gemaakt met `python scripts/build-boekwoorden.py <boek> <werkmap>`. Alleen woorden die ook in de lopende tekst voorkomen doen mee; getallen en twijfelgevallen blijven de inkt van de scan.
+
+De maat is die van het blad (geen eenheid), want de schaal staat niet bij elke tekening. Een bestand controleren kan in de [IFCCAD Explorer](https://ifccad-explorer.open-aec.com/). De nagetekende figuren schrijft `build-boekifccad.py` weg via `boekifccad-schrijf.cjs`, met dezelfde schrijver.
+
 ## 3D-modellen
 
-Tekeningen van bouwdelen hebben een knop **3D**: in alle delen van Wattjes, in Zwiers, Bosboom, Gugel en Paneeldeuren. `/academy/bibliotheek/modellen/` (NL en EN) toont alle modellen bij elkaar, met een zoekveld en een filter per boek; `?boek=…&model=…` opent er een. In het venster kun je draaien, doorsnijden, van onderen kijken, een gravurestijl kiezen en het model als GLB downloaden.
+Tekeningen van bouwdelen hebben een knop **3D**: in alle delen van Wattjes, in Zwiers, Bosboom, Gugel en Paneeldeuren. `/academy/bibliotheek/modellen/` (NL en EN) toont alle modellen bij elkaar, met een zoekveld en een filter per boek; `?boek=…&model=…` opent er een. In het venster kun je draaien, doorsnijden, de onderdelen uit elkaar schuiven, een onderdeel aanklikken en verbergen, van onderen kijken, een gravurestijl kiezen en het model als GLB downloaden. **2D-tekening** maakt er een werktekening van: vooraanzicht, zijaanzicht, bovenaanzicht, doorsnede en isometrie, met alleen de zichtbare lijnen, een arcering per materiaal en de gebruikte staalprofielen. Die is te downloaden als IFCCAD (in millimeters, een blok per aanzicht en daarin een blok per onderdeel) en als SVG.
 
 Alles staat in `shared/boek3d/`, zonder bibliotheek van buiten:
 
@@ -64,10 +96,12 @@ Alles staat in `shared/boek3d/`, zonder bibliotheek van buiten:
 |---|---|
 | `kern.js` | materialen en bouwstenen (blok, profiel, draaiwerk, balk, gewelf, metselverband) in meters |
 | `klassiek.js`, `timmer.js`, `staal.js` | gedeelde onderdelen: zuilen en lijsten, kappen/trappen/deuren/ramen, profielen/buizen/bouten |
+| `profielen.js` | gewalste profielen uit de bibliotheek (INP, UNP, DIN, Differdinger, hoekstaal, T), gemaakt met `node scripts/build-boekprofielen.js` |
+| `aanzicht.js` | de 2D-werktekening van een model |
 | `<boek>.js` | de modellen van een boek, met de naam van de tekening als sleutel |
 | `viewer.js`, `viewer.css`, `laden.js`, `modellen.js` | tekenen met WebGL2, het venster, laden per boek en de modellenpagina |
 
-Een nieuw model is een regel `zet('<figuur>', '<naam>', m => {…}, [draai, hoogte], as, snede)` in het bestand van het boek. De snede is het deel van de diepte dat bij openen weg is; laat haar weg als er niets doorgesneden hoeft. Steenverbanden van Wattjes I komen uit `data/leesboeken/3d/wattjes-1-stenen.json`. Draai daarna:
+Een nieuw model is een regel `zet('<figuur>', '<naam>', m => {…}, [draai, hoogte], as, snede)` in het bestand van het boek. De snede is het deel van de diepte dat bij openen weg is; laat haar weg als er niets doorgesneden hoeft. `staal.js` tekent bij `I`, `U`, `L` en `T` het echte profiel dat bij de maten past, met hellende flenzen en afrondingen; `NP(12)` en `UNP(24)` kiezen het profiel dat in het boek genoemd staat. Een model in een andere maat dan meters krijgt `mm` (millimeters per eenheid). Steenverbanden van Wattjes I komen uit `data/leesboeken/3d/wattjes-1-stenen.json`. Draai daarna:
 
 ```sh
 node scripts/build-boek3d.cjs
@@ -108,6 +142,6 @@ De twee bibliotheekindexen zijn handmatig onderhouden. De detailpagina’s en be
 
 ## Downloads en OCR
 
-Onder **Opmaak** staan de downloads voor het geopende boek uit [de openbare release](https://github.com/OpenAEC-Foundation/open-books/releases/tag/boeken-2026-12). De ZIP-bestanden combineren IFCCAD en SVG. De Wattjes-pdf's hebben een eerdere zoeklaag. Voor de gecorrigeerde versie gebruik je de tekst in de lezer of de Markdown-export.
+Onder **Opmaak** staan de downloads voor het geopende boek uit [de openbare release](https://github.com/OpenAEC-Foundation/open-books/releases/tag/boeken-2026-12). De knop **Tekeningen: IFCCAD en SVG** gaat naar de pagina met tekeningen; de oudere ZIP-bestanden in de release hebben nog de eerste vorm van IFCCAD. De Wattjes-pdf's hebben een eerdere zoeklaag. Voor de gecorrigeerde versie gebruik je de tekst in de lezer of de Markdown-export.
 
 De OCR-correcties komen uit de Markdown-bronnen in Open Books. Zie het [wijzigingenregister](https://github.com/OpenAEC-Foundation/open-books/blob/boeken-2026-12/correcties-leesuitgave.tsv). Een deels gecorrigeerd blad is geen verklaring dat iedere maat, formule of tekstregel is gecontroleerd.
