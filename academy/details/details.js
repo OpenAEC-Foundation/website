@@ -7,8 +7,8 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224zh';
-import { feedbackOn } from '/academy/details/feedback.js?v=20261224zh';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224zg';
+import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';

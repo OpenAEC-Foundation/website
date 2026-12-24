@@ -165,6 +165,57 @@ const LIP = 9;
 const HEADS = [[0, 9], [34, 42]];
 /** How much a tile rises per mm towards its foot, to lie on the one below. */
 export const riseOf = ({ thickness, form }, lath) => (thickness + (FLAT.has(form) ? 1 : LIP)) / lath;
+/** A solid drawn out along y, up the slope: seen from its foot the lock of a tile lies on the left. */
+const upSlope = (id, material, loop, from, to, more = {}) => ({ kind: 'extrusion', id, material, x0: from, length: to - from, outline: loop.map(([x, z]) => [-x, z, 0]).reverse(), aim: [0, 90], views: true, part: { ifc: 'IfcCovering' }, ...more });
+const block = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+/** One loose tile with its foot at y = 0. `side` makes it a verge tile: 'links' or 'rechts', seen from the eaves. */
+export function looseTile(tile, lath, { side = 'geen', material = 'keramiek', drop = 95 } = {}) {
+  const { width, cover, length, thickness: t, form, verge } = tile;
+  const over = width - cover;
+  const flat = FLAT.has(form) || over < 1;
+  const top = topOf(tile);
+  const under = (x) => Math.max(0, top(x) - t);
+  const pieces = piecesOf(tile);
+  const board = 12;
+  // Where the flange stands; the same places as on a whole roof.
+  const left = side === 'links' ? cover - verge[0] + over / 2 - 6 : -Infinity;
+  const right = side === 'rechts' ? verge[1] + over / 2 + 6 : Infinity;
+  const kept = (loop) => { const xs = loop.map((p) => p[0]); return Math.min(...xs) >= left && Math.max(...xs) <= right ? loop : cutAt(loop, left, right); };
+  const out = [];
+  const add = (name, loop, from, to, more) => { if (loop?.length > 2) out.push(upSlope(name, material, loop, from, to, more)); };
+  const smooth = { seamless: true };
+  add('pan', kept(pieces.body), 0, length);
+  if (pieces.cover) {
+    // A hollow verge tile on the right turns down in a round; a flat one has a straight edge.
+    const round_ = side === 'rechts' && !flat;
+    add('wel', round_ ? looped(flangeOf({ ...tile, width: Math.max(right + board, cover + 2.5 * t) }, drop)) : kept(pieces.cover), 0, round_ ? length : lath, smooth);
+    if (side !== 'links') add('sluiting', kept(pieces.lock), length - lath, length, smooth);
+    // Nothing lies over the left side of a left verge tile, so it has no lock.
+    else if (left < over) { const xs = steps(left, over, 8); add('rand', looped([xs.map((x) => [x, under(x)]), xs.map((x) => [x, top(x)])]), 0, length, smooth); }
+  }
+  if (side === 'links') add('zijkant', block(left - board, left, -drop, (flat ? height0(tile) + t : top(left)) + 8), 0, length);
+  if (side === 'rechts' && flat) add('zijkant', block(right, right + board, -drop, height0(tile) + t + 8), 0, length);
+  // Below: the nibs that hang behind the batten, and what a tile rests on.
+  const low = FLAT.has(form) ? height0(tile) : 0;
+  const [a, b] = [Math.max(over, left), Math.min(cover, right)];
+  const nib = length - HEAD;
+  const places = FLAT.has(form) || form === 'double' ? [0.25, 0.75].map((k) => a + (b - a) * k) : [Math.min(Math.max(cover / 2, a + 20), b - 20)];
+  places.forEach((x, i) => add(`neus-${i + 1}`, block(x - 18, x + 18, -16, low + 2), nib, nib + 14));
+  if (low > 4) places.forEach((x, i) => add(`rib-${i + 1}`, block(x - 9, x + 9, 0, low), 20, nib));
+  if (!flat) {
+    const [lower, upper] = sidesOf(tile).body.map((edge) => tidy(edge).filter(([x]) => x >= a && x <= b));
+    const band = (edge, h) => (h > 0 ? [...edge, ...edge.map(([x, z]) => [x, z + h]).reverse()] : [...edge.map(([x, z]) => [x, z + h]), ...[...edge].reverse()]);
+    HEADS.forEach(([p, q], i) => add(`kopribbe-${i + 1}`, band(upper, 6), length - q, length - p));
+    add('voetlip', band(lower, 1 - LIP), 1, 13);
+  }
+  return out;
+}
+/** One loose ridge tile along x, with the collar that lies over the one before. */
+export function looseRidge({ width, step, angular = false }, material = 'keramiek') {
+  const solid = (id, loop, x0, x1) => ({ kind: 'extrusion', id, material, x0, length: x1 - x0, outline: loop.map(([y, z]) => [y, z, 0]), views: true, part: { ifc: 'IfcCovering' } });
+  return [solid('vorst', ridgeOf(width, angular), 0, step + 45), solid('kraag', ridgeOf(width + 16, angular, 13), 0, 45)];
+}
+
 /** The roll beside the section along a tile, from the foot to the head: what is seen behind the cut. */
 export function rollOf(tile, lath) {
   const { length, thickness: t, height } = tile;

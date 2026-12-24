@@ -6,7 +6,7 @@ import { shelfAngle } from './facade.js';
 import { buildUp } from './layers.js';
 import { roadOf } from './paving.js';
 import { sheetWall } from './retaining.js';
-import { acrossRoof, tiledRoof } from './tiles.js';
+import { acrossRoof, looseRidge, looseTile, tiledRoof } from './tiles.js';
 import {
   areaOf, cShape, circleHollow, groovedRailShape, iShape, lShape, outline, railShape, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
 } from './profiles.js';
@@ -118,6 +118,25 @@ export const NODE_TYPES = {
       for (const [name, value, [low, high]] of [['batten spacing', v.lath, tile.lath], ['cover', v.cover, tile.covers]]) if (value < low - 1e-6 || value > high + 1e-6) throw new Error(`Node "${id}": the ${name} must be ${low} to ${high} mm for this tile`);
       const { solids } = tiledRoof({ ...v, tile, both: slopes === 2, ridge: true });
       return { solids, profiles: acrossRoof(tile, v.cover, v.columns).map(([material, loop]) => ({ layer: 'section', material: material ?? v.material, loops: [loop.map(([x, y]) => [x, y, 0])] })) };
+    },
+  },
+  // One loose roof tile that a type holds, or a verge tile when `side` is links or rechts.
+  'roofTile@1': {
+    inputs: { lath: 'number', material: 'text' },
+    optional: { side: 'text' },
+    run: ({ lath, side = 'geen', material }, id, type) => {
+      const tile = type.shape?.tile;
+      if (!tile) throw new Error(`Node "${id}": this type has no tile`);
+      if (!['geen', 'links', 'rechts'].includes(side)) throw new Error(`Node "${id}": unknown side "${side}"`);
+      return { solids: looseTile(tile, lath, { side, material }) };
+    },
+  },
+  // One loose ridge tile with a collar.
+  'ridgeTile@1': {
+    inputs: { material: 'text' },
+    run: ({ material }, id, type) => {
+      if (!type.shape?.ridgeTile) throw new Error(`Node "${id}": this type has no ridge tile`);
+      return { solids: looseRidge(type.shape.ridgeTile, material) };
     },
   },
   // The cross-section of a road that a type holds, drawn out along x.
