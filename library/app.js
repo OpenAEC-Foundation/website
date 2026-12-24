@@ -186,10 +186,10 @@ async function home(list) {
     front,
     group('Bouwonderdelen', [
       { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', counted: 'all' },
-      { href: '#/systemen/all', title: 'Systemen', text: 'HSB-wanden met stijlen en regels, metselverbanden, metal stud, vliesgevels, vloeren, plafonds en spoor.', mark: 'systems', counted: 'systems' },
+      { href: '#/systemen/all', title: 'Systemen', text: 'HSB-wanden met stijlen en regels, metselverbanden, metal stud, vliesgevels, zinken daken, houten gevels, vloeren, plafonds en spoor.', mark: 'systems', counted: 'systems' },
       kind('profiles', 'Profielen, liggers en kolommen', 'Staalprofielen, hoedliggers, kokers en buizen, als doorsnede, ligger of kolom, balken en kolommen van beton, en delen van bruggen.'),
       kind('worldprofiles', 'Staalprofielen buitenland', 'Reeksen uit de Verenigde Staten, het Verenigd Koninkrijk, Azië, Australië en Brazilië.'),
-      kind('timber', 'Hout', 'Vuren balken, gelamineerde liggers met hun lamellen, en CLT met gekruiste planken.'),
+      kind('timber', 'Hout', 'Balken, regels, gelamineerde liggers, CLT, plaatmateriaal, vlonderhout, plinten en lijstwerk.'),
       kind('precast', 'Prefab beton', 'Lateien, raamdorpels, afdekbanden, vorstranden en putten, met massa per meter.'),
       kind('foundations', 'Fundering', 'Heipalen, poeren, keerwanden en prefab kelders.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
@@ -775,7 +775,7 @@ async function supplierPage(list, id) {
   const sizes = own.reduce((n, f) => n + f.types.length, 0);
   app.replaceChildren(
     el('a', { class: 'back', href: '#/leverancier' }, 'Alle fabrikanten / leveranciers'),
-    el('div', { class: 'logo large' }, el('img', { src: supplier.logo, alt: `Logo ${supplier.name}` })),
+    el('div', { class: 'logo large' }, supplier.logo ? el('img', { src: supplier.logo, alt: `Logo ${supplier.name}` }) : el('strong', {}, supplier.name)),
     el('h1', {}, supplier.name),
     el('p', { class: 'intro' }, named(supplier.descriptions)),
     el('p', {}, 'Website: ', siteOf(supplier)),
@@ -796,7 +796,7 @@ function suppliersPage(list) {
   const makers = el('ul', { class: 'tiles ways' });
   const fill = () => makers.replaceChildren(...makersOf(list).map((s) => {
     const own = list.families.filter((f) => f.suppliers?.includes(s.name) && inSector(f));
-    return el('li', {}, el('div', { class: 'tile way maker' }, el('div', { class: 'logo' }, el('img', { src: s.logo, alt: '' })),
+    return el('li', {}, el('div', { class: 'tile way maker' }, el('div', { class: 'logo' }, s.logo ? el('img', { src: s.logo, alt: '' }) : el('strong', {}, s.name)),
       el('div', { class: 'tile-text' }, el('h3', {}, el('a', { href: `#/leverancier/${s.id}` }, s.name)), el('p', {}, named(s.descriptions)), el('p', { class: 'site' }, siteOf(s))),
       el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'component' : 'componenten'}`), el('span', {}, `${own.reduce((n, f) => n + f.types.length, 0)} maten`))));
   }));
