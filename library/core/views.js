@@ -97,6 +97,8 @@ function axesOf(solids) {
 /** Where round parts have their centre lines, as lines in space. */
 function centreLines(solids) {
   const lines = [];
+  // A machine has parts at many places; centre lines would only hide them.
+  if (solids.some((s) => s.pose)) return lines;
   // Parts of a pipe fitting point every way: each has its own axis, and axes in line are one line.
   if (solids.some((s) => s.aim)) return axesOf(solids);
   // A moulded thing such as a toilet has no centre lines, nor has a part that was put beside the axis.

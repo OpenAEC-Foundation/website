@@ -1,0 +1,44 @@
+.lift-page { max-width: 1560px; margin: 0 auto; padding: 28px 24px 72px; }
+.lift-page .intro { max-width: 68ch; margin: 10px 0 22px; }
+.lift-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 24px; align-items: start; }
+.lift-form { display: grid; gap: 18px; }
+.lift-form fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0 0 18px; border: 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.lift-form legend { padding: 0 0 8px; font: 700 1.1rem/1.2 var(--heading); }
+.lift-form label { min-width: 0; }
+.lift-form label > span { display: block; margin-bottom: 4px; font-size: 0.88rem; font-weight: 500; }
+.lift-form .full { grid-column: 1 / -1; }
+.lift-form button, .lift-bar button { min-height: 44px; }
+.lift-form .area { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px; background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; }
+.lift-form .area > :nth-child(-n + 2) { grid-column: span 2; }
+.lift-form .area button { grid-column: 1 / -1; min-height: 36px; }
+.lift-form .area input, .lift-form .area select { padding: 6px 8px; }
+.lift-main { min-width: 0; position: sticky; top: 12px; }
+.lift-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 10px; }
+.lift-bar label { flex: 0 0 auto; }
+.lift-bar label > span { display: block; font-size: 0.82rem; font-weight: 500; }
+.lift-bar select { width: auto; }
+.lift-bar .push { margin-left: auto; }
+.lift-stage { overflow: auto; max-height: min(78vh, 1000px); background: var(--sheet); border: 1px solid var(--line); }
+.lift-stage svg { display: block; width: 100%; height: auto; touch-action: pan-x pan-y; }
+.lift-stage [data-id] { cursor: grab; touch-action: none; }
+.lift-stage [data-id]:focus-visible { outline: none; }
+.lift-stage [data-id]:focus-visible .grip { stroke: var(--amber); stroke-width: 1; }
+.lift-stage .grip { fill: transparent; stroke: transparent; }
+.lift-stage [data-id]:hover .grip { stroke: var(--amber); stroke-width: 0.5; }
+.lift-checks { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; }
+.lift-checks li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 9px 12px; background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; }
+.lift-checks b { color: #14663A; }
+.lift-checks .no b { color: #A3271B; }
+.lift-checks .no { border-color: #A3271B; }
+.lift-hint { font-size: 0.88rem; margin: 8px 0 0; }
+@media (max-width: 900px) { .lift-grid { grid-template-columns: minmax(0, 1fr); } .lift-main { position: static; order: -1; } .lift-stage svg { min-width: 720px; } .lift-bar .push { margin-left: 0; } }
+@media print {
+  @page { margin: 0; }
+  body.lift { background: #FFF; }
+  body.lift > :not(main), .lift-page > :not(#content), .lift-form, .lift-bar, .lift-checks, .lift-hint, .lift-main .warning { display: none !important; }
+  .lift-page { max-width: none; padding: 0; margin: 0; }
+  .lift-grid { display: block; }
+  .lift-main { position: static; }
+  .lift-stage { border: 0; max-height: none; overflow: visible; }
+  .lift-stage svg { width: var(--paper) !important; min-width: 0; }
+}

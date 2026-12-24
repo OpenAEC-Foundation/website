@@ -18,13 +18,13 @@
   const PLAATS = `#version 300 es
 precision highp float; precision highp sampler2D;
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in uint id;
-uniform sampler2D stuk; uniform float uit, bouw;
-vec4 haal(int k){ int i=int(id); return texelFetch(stuk, ivec2((i%${BREED})*3+k, i/${BREED}), 0); }
+uniform sampler2D stuk; uniform float uit, los, bouw;
+vec4 haal(int k){ int i=int(id); return texelFetch(stuk, ivec2((i%${BREED})*4+k, i/${BREED}), 0); }
 bool plaats(out vec3 p, out vec3 n, out vec4 b, out vec4 d){
   vec4 a=haal(0); b=haal(1); d=haal(2);
   float c=cos(a.w), s=sin(a.w); vec3 q=pos*.1;
-  p=vec3(c*q.x-s*q.z, q.y, s*q.x+c*q.z)+a.xyz+b.xyz*uit; n=vec3(c*nor.x-s*nor.z, nor.y, s*nor.x+c*nor.z);
-  if(d.x==${VOEG}.) return uit<.002;
+  p=vec3(c*q.x-s*q.z, q.y, s*q.x+c*q.z)+a.xyz+b.xyz*uit+haal(3).xyz*los; n=vec3(c*nor.x-s*nor.z, nor.y, s*nor.x+c*nor.z);
+  if(d.x==${VOEG}.) return uit<.002&&los<.002;
   // Een steen die net geplaatst wordt, zakt op zijn plek.
   float nieuw=clamp((bouw-d.z)/260.,0.,1.); p.z+=(1.-nieuw)*(1.-nieuw)*420.; p.y-=(1.-nieuw)*(1.-nieuw)*200.;
   return bouw>d.z;
@@ -111,6 +111,8 @@ void main(){ float r=length((vP.xy-vec2(1793.,0.))/vec2(8600.,7600.)), a=1.-smoo
     return { pos, nor };
   }
 
+  // Steen voor steen: elk onderdeel schuift weg van dit punt, naar verhouding van zijn afstand (x, y, z).
+  const SPREID = [[1793, .75], [100, 5], [0, .75]];
   let M, vao, aantal = 0, diepTex, diepFbo, prikFbo, prikMaat = '', P1, P2, P3, deel = [];
   const leegVao = gl.createVertexArray();
   function bouwOp(m) {
@@ -127,17 +129,17 @@ void main(){ float r=length((vP.xy-vec2(1793.,0.))/vec2(8600.,7600.)), a=1.-smoo
     });
     // Houtdelen gaan uit elkaar rond het midden van hun eigen kozijn.
     const groep = new Map(); for (const d of deel) if (d.mat >= 3 && d.mat !== VOEG) { const g = groep.get(d.z) || groep.set(d.z, [[9e9, 9e9, 9e9], [-9e9, -9e9, -9e9]]).get(d.z); d.c.forEach((v, i) => { g[0][i] = min(g[0][i], v); g[1][i] = max(g[1][i], v); }); }
-    const rij = Math.ceil(n / BREED), tex = new Float32Array(BREED * 3 * rij * 4);
+    const rij = Math.ceil(n / BREED), tex = new Float32Array(BREED * 4 * rij * 4);
     deel.forEach((d, i) => {
       let mid = d.c, bij = [0, 0, 0];
       if (groep.has(d.z)) { const g = groep.get(d.z); mid = g[0].map((v, k) => (v + g[1][k]) / 2); bij = d.c.map((v, k) => (v - mid[k]) * [.35, 5, .22][k]); }
       const laag = d.mat === 2 ? -3300 : d.mat === 1 ? -1700 : d.mat >= 3 ? 1900 : / \((achter|achterwerk)\)$/.test(m.zone[d.z][0]) ? 4200 : 0;
       const a = (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
-      tex.set([...m.plaats.subarray(4 * i, 4 * i + 4), (mid[0] - 1793) * .5 + bij[0], laag + bij[1], mid[2] * .22 + bij[2], a, d.mat, d.s, d.onder, 0], i * 12);
+      tex.set([...m.plaats.subarray(4 * i, 4 * i + 4), (mid[0] - 1793) * .5 + bij[0], laag + bij[1], mid[2] * .22 + bij[2], a, d.mat, d.s, d.onder, 0, ...d.c.map((v, k) => (v - SPREID[k][0]) * SPREID[k][1]), 0], i * 16);
     });
     const b = gl.createBuffer(); vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 16, 8); gl.enableVertexAttribArray(2); gl.vertexAttribIPointer(2, 1, gl.UNSIGNED_INT, 16, 12);
-    const T = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, BREED * 3, rij, 0, gl.RGBA, gl.FLOAT, tex);
+    const T = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, BREED * 4, rij, 0, gl.RGBA, gl.FLOAT, tex);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     P1 = prog(VLAK_V, VLAK_F); P2 = prog(DIEP_V, DIEP_F); P3 = prog(GROND_V, GROND_F);
     const S = min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE), matchMedia('(pointer: coarse)').matches ? 2048 : 4096);
@@ -149,27 +151,27 @@ void main(){ float r=length((vP.xy-vec2(1793.,0.))/vec2(8600.,7600.)), a=1.-smoo
   // ---------- camera ----------
   // [midden x, y, z, zichtbare hoogte, zichtbare breedte, draaiing, hoogtehoek]
   const ZICHT = { gevel: [1793, 0, 5200, 12100, 5600, -30, 3], top: [1793, 0, 8300, 4000, 3300, 24, -10], boog: [980, 0, 5650, 1900, 1900, -32, -12], kopje: [1793, 0, 5080, 900, 900, 28, -6], raam: [980, 60, 4760, 1950, 1500, 26, 4], deur: [1793, 0, 1560, 3500, 2300, -24, 2] };
-  const st = { x: 1793, y: 0, z: 5200, h: 12100, b: 5600, az: -30, el: 3, uit: 0, bouw: 99999 };
-  let gekozen = -1, vies = true, wacht = 0, anim = null, speelt = false;
-  const afst = () => { const a = canvas.clientWidth / max(1, canvas.clientHeight), f = 2 * tan(FOV / 2); return max(st.h / f, st.b / f / a) * (1 + .5 * st.uit) + 300; };
+  const st = { x: 1793, y: 0, z: 5200, h: 12100, b: 5600, az: -30, el: 3, uit: 0, los: 0, bouw: 99999 };
+  let gekozen = -1, vies = true, wacht = 0, speelt = false;
+  const afst = () => { const a = canvas.clientWidth / max(1, canvas.clientHeight), f = 2 * tan(FOV / 2); return max(st.h / f, st.b / f / a) * (1 + .5 * st.uit + .8 * st.los) + 300; };
   const kruis = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], inw = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = a => { const l = hypot(...a); return a.map(v => v / l); };
   const zicht = (oog, voor, op0) => { const r = norm(kruis(voor, op0)), o = kruis(r, voor); return { r, o, m: [r[0], o[0], -voor[0], 0, r[1], o[1], -voor[1], 0, r[2], o[2], -voor[2], 0, -inw(r, oog), -inw(o, oog), inw(voor, oog), 1] }; };
   const maal = (a, b) => { const u = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) u[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return u; };
   function camera() {
-    const a = st.az * PI / 180, e = st.el * PI / 180, D = afst(), voor = [-sin(a) * cos(e), cos(a) * cos(e), -sin(e)], mid = [st.x, st.y + 500 * st.uit, st.z * (1 + .22 * st.uit)], oog = mid.map((v, i) => v - voor[i] * D);
+    const a = st.az * PI / 180, e = st.el * PI / 180, D = afst(), voor = [-sin(a) * cos(e), cos(a) * cos(e), -sin(e)], mid = [st.x + (st.x - SPREID[0][0]) * SPREID[0][1] * st.los, st.y + 500 * st.uit, st.z * (1 + .22 * st.uit + SPREID[2][1] * st.los)], oog = mid.map((v, i) => v - voor[i] * D);
     if (oog[2] < 120) oog[2] = 120; const v2 = norm(mid.map((v, i) => v - oog[i])), z = zicht(oog, v2, [0, 0, 1]), n = max(20, D * .02), f = D + 26000, k = 1 / tan(FOV / 2), as = canvas.width / canvas.height;
     return { oog, D, ...z, kijk: maal([k / as, 0, 0, 0, 0, k, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0], z.m) };
   }
   const ZON = norm([-.62, -.66, .60]);
   function zonMat() {
-    const u = st.uit, lo = [-200 - 950 * u, -300 - 3400 * u, -50], hi = [3786 + 950 * u, 400 + 4500 * u, 10150 + 2300 * u], c = lo.map((v, i) => (v + hi[i]) / 2), z = zicht(c.map((v, i) => v + ZON[i] * 14000), ZON.map(v => -v), [0, 0, 1]);
+    const u = st.uit, l = st.los, lo = [-200 - 950 * u - 1500 * l, -300 - 3400 * u - 2000 * l, -50], hi = [3786 + 950 * u + 1500 * l, 400 + 4500 * u + 1500 * l, 10150 + 2300 * u + 7700 * l], c = lo.map((v, i) => (v + hi[i]) / 2), z = zicht(c.map((v, i) => v + ZON[i] * 20000), ZON.map(v => -v), [0, 0, 1]);
     let bx = 0, by = 0; for (let i = 0; i < 8; i++) { const p = [i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]].map((v, k) => v - c[k]); bx = max(bx, abs(inw(z.r, p))); by = max(by, abs(inw(z.o, p))); }
-    return maal([1 / bx, 0, 0, 0, 0, 1 / by, 0, 0, 0, 0, -2 / 28000, 0, 0, 0, -1, 1], z.m);
+    return maal([1 / bx, 0, 0, 0, 0, 1 / by, 0, 0, 0, 0, -2 / 40000, 0, 0, 0, -1, 1], z.m);
   }
 
   // ---------- tekenen ----------
   let zonNu;
-  function gemeen(P) { gl.useProgram(P.p); gl.uniform1i(P.u.stuk, 0); gl.uniform1f(P.u.uit, st.uit); gl.uniform1f(P.u.bouw, st.bouw); gl.uniformMatrix4fv(P.u.zon, false, zonNu); if (P.u.schaduw) gl.uniform1i(P.u.schaduw, 1); }
+  function gemeen(P) { gl.useProgram(P.p); gl.uniform1i(P.u.stuk, 0); gl.uniform1f(P.u.uit, st.uit); gl.uniform1f(P.u.los, st.los); gl.uniform1f(P.u.bouw, st.bouw); gl.uniformMatrix4fv(P.u.zon, false, zonNu); if (P.u.schaduw) gl.uniform1i(P.u.schaduw, 1); }
   function gevelVlak(cam, prik) {
     gemeen(P1); gl.uniformMatrix4fv(P1.u.kijk, false, cam.kijk); gl.uniform3fv(P1.u.oog, cam.oog); gl.uniform3fv(P1.u.zonDir, ZON); gl.uniform1i(P1.u.prik, prik ? 1 : 0); gl.uniform1f(P1.u.gekozen, gekozen); gl.uniform1f(P1.u.soort, gekozen < 0 ? -1 : deel[gekozen].s);
     gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, aantal);
@@ -211,17 +213,21 @@ void main(){ float r=length((vP.xy-vec2(1793.,0.))/vec2(8600.,7600.)), a=1.-smoo
   }
 
   // ---------- bediening ----------
-  function naar(doel, ms = 800, klaar) {
-    cancelAnimationFrame(anim); const van = {}, nu = performance.now(); for (const k in doel) van[k] = st[k]; if (rustig.matches) ms = 0;
-    const stap = tijd => { const f = ms ? klem((tijd - nu) / ms, 0, 1) : 1, s = f * f * (3 - 2 * f); for (const k in doel) st[k] = van[k] + (doel[k] - van[k]) * s; if ('uit' in doel) { vies = true; schuif(); } vraag(); if (f < 1) anim = requestAnimationFrame(stap); else if (klaar) klaar(); }; stap(nu);
+  // Camera (kijk) en uit elkaar schuiven (open) bewegen los van elkaar.
+  const anim = { kijk: 0, open: 0 };
+  function naar(doel, ms = 800) {
+    const baan = 'uit' in doel ? 'open' : 'kijk'; cancelAnimationFrame(anim[baan]); const van = {}, nu = performance.now(); for (const k in doel) van[k] = st[k]; if (rustig.matches) ms = 0;
+    const stap = tijd => { const f = ms ? klem((tijd - nu) / ms, 0, 1) : 1, s = f * f * (3 - 2 * f); for (const k in doel) st[k] = van[k] + (doel[k] - van[k]) * s; if (baan === 'open') { vies = true; schuif(); } vraag(); if (f < 1) anim[baan] = requestAnimationFrame(stap); }; stap(nu);
   }
   const zetZicht = n => { const z = ZICHT[n]; naar({ x: z[0], y: z[1], z: z[2], h: z[3], b: z[4], az: z[5], el: z[6] }); app.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', b.dataset.zicht === n)); };
-  const vrij = () => { cancelAnimationFrame(anim); app.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', 'false')); };
+  const vrij = () => { cancelAnimationFrame(anim.kijk); app.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', 'false')); };
   const zoom = f => { vrij(); const r = klem(st.h * f, 260, 17000) / st.h; st.h *= r; st.b *= r; vraag(); };
   const TOP = 10300, rBouw = $('#gv-bouw'), rUit = $('#gv-uit'), speel = $('[data-a=speel]');
-  let hoogtes = [];
+  let hoogtes = [], wijze = 'uit';
+  // Uit elkaar in lagen (uit) of steen voor steen (los); nog een keer klikken sluit de gevel weer.
+  const zetUiteen = w => { const open = wijze === w && st[w] > .5; wijze = w; naar({ uit: 0, los: 0, [w]: open ? 0 : 1 }, 1400); };
   function schuif() {
-    const af = st.bouw >= TOP; rBouw.value = af ? 1000 : st.bouw / TOP * 1000; rUit.value = st.uit * 100;
+    const af = st.bouw >= TOP; rBouw.value = af ? 1000 : st.bouw / TOP * 1000; rUit.value = max(st.uit, st.los) * 100; const uiteen = max(st.uit, st.los) > .002; app.querySelectorAll('[data-uiteen]').forEach(b => b.setAttribute('aria-pressed', uiteen && b.dataset.uiteen === wijze)); rUit.setAttribute('aria-valuetext', uiteen ? Math.round(max(st.uit, st.los) * 100) + '%' : t('dicht', 'closed'));
     let n = M.stenen; if (!af) { let a = 0, b = hoogtes.length; while (a < b) { const m = (a + b) >> 1; hoogtes[m] < st.bouw ? a = m + 1 : b = m; } n = a; }
     const s = t(`${getal(n)} van ${getal(M.stenen)} stenen`, `${getal(n)} of ${getal(M.stenen)} stones`); $('.gv-tel').textContent = s; rBouw.setAttribute('aria-valuetext', s);
     speel.textContent = speelt ? t('Pauze', 'Pause') : t('Bouw op', 'Build up');
@@ -249,12 +255,12 @@ void main(){ float r=length((vP.xy-vec2(1793.,0.))/vec2(8600.,7600.)), a=1.-smoo
     canvas.addEventListener('wheel', e => { if (!actief && !e.ctrlKey && !document.fullscreenElement) return; e.preventDefault(); zoom(Math.exp(klem(e.deltaY, -80, 80) * .0022)); }, { passive: false });
     canvas.onkeydown = e => { const k = { ArrowLeft: [5, 0], ArrowRight: [-5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (k) { vrij(); st.az += k[0]; st.el = klem(st.el + k[1], -45, 85); vraag(); } else if (e.key === '+' || e.key === '=') zoom(.87); else if (e.key === '-') zoom(1.15); else if (e.key === 'Escape' && gekozen >= 0) kies(-1); else return; e.preventDefault(); };
     rBouw.oninput = () => { speelt = false; zetBouw(rBouw.value / 1000 * TOP); };
-    rUit.oninput = () => { cancelAnimationFrame(anim); st.uit = rUit.value / 100; vies = true; vraag(); };
+    rUit.oninput = () => { cancelAnimationFrame(anim.open); st.uit = st.los = 0; st[wijze] = rUit.value / 100; vies = true; schuif(); vraag(); };
     app.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return; if (b.dataset.zicht) return zetZicht(b.dataset.zicht);
+      const b = e.target.closest('button'); if (!b) return; if (b.dataset.zicht) return zetZicht(b.dataset.zicht); if (b.dataset.uiteen) return zetUiteen(b.dataset.uiteen);
       const a = b.dataset.a; if (a === 'in') zoom(.8); else if (a === 'uit') zoom(1.25); else if (a === 'speel') speelAf(); else if (a === 'weg') kies(-1);
       else if (a === 'vol') document.fullscreenElement ? document.exitFullscreen() : app.requestFullscreen();
-      else if (a === 'begin') { speelt = false; kies(-1); zetBouw(TOP); zetZicht('gevel'); const z = ZICHT.gevel; naar({ x: z[0], y: z[1], z: z[2], h: z[3], b: z[4], az: z[5], el: z[6], uit: 0 }); }
+      else if (a === 'begin') { speelt = false; kies(-1); zetBouw(TOP); zetZicht('gevel'); naar({ uit: 0, los: 0 }); }
     });
     if (!app.requestFullscreen) $('[data-a=vol]').hidden = true;
     new ResizeObserver(vraag).observe(canvas);

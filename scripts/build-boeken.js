@@ -53,6 +53,15 @@ const MARK = '<!-- gegenereerd door scripts/build-boeken.js; niet met de hand aa
 const ASSET_V = '20261221';           // ?v= van shared/boeken.css en shared/boeken-lezer.js
 // Boeken met een eigen 3D-pagina buiten de modellen per tekening.
 const PAGE_3D = { nazari: 'academy/dordtse-gevel/' };
+
+// Eigen document en modelbestanden bij een boek: [pad, naam NL, naam EN, grootte in MB].
+const EIGEN_BESTANDEN = {
+  nazari: [
+    ['academy/dordtse-gevel/Dordtse-gevel-Hofstraat-10.pdf', 'Document met alle tekeningen (pdf)', 'Document with all drawings (PDF, in Dutch)', 22],
+    ['academy/dordtse-gevel/Dordtse-gevel-Hofstraat-10.ifcx', 'Model van de gevel (IFCX)', 'Facade model (IFCX)', 10],
+    ['academy/dordtse-gevel/Dordtse-gevel-Hofstraat-10.ifc', 'Model van de gevel (IFC4)', 'Facade model (IFC4)', 10],
+  ],
+};
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp)$/i;
 
 // Mappen in open-books die geen boek zijn.
@@ -538,7 +547,10 @@ function bookPage(data, b, lang, c) {
     [t.size, t.pages(b.pages)],
     [t.language, t.langNames[b.lang] || b.lang],
     [t.source, t.sourceText],
-    ...(DOWNLOADS[b.id] ? [[t.downloads, DOWNLOADS[b.id].map(([k, f, mb]) => `<a href="${DOWNLOAD_BASE}${f}">${k === 'pdf' ? t.dlPdf : t.dlZip}</a>, ${mb} MB`).join('<br>')]] : []),
+    ...(DOWNLOADS[b.id] ? [[t.downloads, [
+      ...(EIGEN_BESTANDEN[b.id] || []).map(([f, nl, en, mb]) => `<a href="/${f}" download>${lang === 'nl' ? nl : en}</a>, ${mb} MB`),
+      ...DOWNLOADS[b.id].map(([k, f, mb]) => `<a href="${DOWNLOAD_BASE}${f}">${k === 'pdf' ? t.dlPdf : t.dlZip}</a>, ${mb} MB`),
+    ].join('<br>')]] : []),
   ];
   const main = `${wikiBar(t, c, [{ href: `${t.prefix}/academy/`, label: t.academy }, { href: libraryUrl(t), label: t.books }, { label: x.title }], b.lang === 'nl')}
 
@@ -564,7 +576,7 @@ ${rows.map(r => `            <div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join(
             <a class="btn btn-primary" href="${readerUrl(t, b.id)}">${t.readThis}</a>
             <a class="btn btn-secondary" href="${readerUrl(t, b.id)}&amp;scan=1">${lang==='nl'?'Originele scans':'Original scans'}</a>
             <a class="btn btn-secondary" id="bk-resume" href="${readerUrl(t, b.id)}" data-tpl="${esc(t.resume)}" hidden></a>
-            ${PAGE_3D[b.id] ? `<a class="btn btn-secondary" href="${t.prefix}/${PAGE_3D[b.id]}">${lang === 'nl' ? 'Bekijk de gevel in 3D' : 'View the facade in 3D'}</a>\n            ` : ''}${PLATES[b.id].length ? `<a class="btn btn-secondary" href="${libraryUrl(t)}tekeningen/?boek=${b.id}">${modelsOf(b.id).length ? (lang === 'nl' ? 'Tekeningen en 3D-modellen' : 'Drawings and 3D models') : lang === 'nl' ? 'Tekeningen' : 'Drawings'}</a>\n            ` : ''}${EPUB.test(b.id) ? `<button type="button" class="btn btn-secondary" data-epub="${b.id}" data-version="${READER_VERSION}" data-busy="${lang==='nl'?'EPUB maken':'Making EPUB'}" data-fail="${lang==='nl'?'Niet gelukt, probeer opnieuw':'Failed, try again'}">${lang==='nl'?'Download als EPUB':'Download as EPUB'}</button>`+'\n            ' : ''}<a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>${fs.existsSync(path.join(FORMULAS, b.id + '.js')) ? `
+            ${EIGEN_BESTANDEN[b.id] ? `<a class="btn btn-secondary" href="/${EIGEN_BESTANDEN[b.id][0][0]}">${lang === 'nl' ? 'Document over de gevel (pdf)' : 'Document about the facade (PDF)'}</a>\n            ` : ''}${PAGE_3D[b.id] ? `<a class="btn btn-secondary" href="${t.prefix}/${PAGE_3D[b.id]}">${lang === 'nl' ? 'Bekijk de gevel in 3D' : 'View the facade in 3D'}</a>\n            ` : ''}${PLATES[b.id].length ? `<a class="btn btn-secondary" href="${libraryUrl(t)}tekeningen/?boek=${b.id}">${modelsOf(b.id).length ? (lang === 'nl' ? 'Tekeningen en 3D-modellen' : 'Drawings and 3D models') : lang === 'nl' ? 'Tekeningen' : 'Drawings'}</a>\n            ` : ''}${EPUB.test(b.id) ? `<button type="button" class="btn btn-secondary" data-epub="${b.id}" data-version="${READER_VERSION}" data-busy="${lang==='nl'?'EPUB maken':'Making EPUB'}" data-fail="${lang==='nl'?'Niet gelukt, probeer opnieuw':'Failed, try again'}">${lang==='nl'?'Download als EPUB':'Download as EPUB'}</button>`+'\n            ' : ''}<a class="btn btn-secondary" href="${githubFolder(b)}" target="_blank" rel="noopener">${t.github}</a>${fs.existsSync(path.join(FORMULAS, b.id + '.js')) ? `
             <a class="btn btn-secondary" href="${t.prefix}/academy/bibliotheek/formules/${b.id}/">${lang === 'nl' ? 'Formules uit dit boek' : 'Formulas from this book'}</a>` : ''}
           </div>
           <form class="bk-goto" action="${libraryUrl(t)}lezen/" method="get">
