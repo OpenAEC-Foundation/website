@@ -427,7 +427,7 @@ def blad(page, im, lines, figs, area, vocab, titles=(), sizes=(None, None)):
     gone = np.zeros(count+1, bool)
     # Een letter van een woord dat scan blijft hoort niet bij de gezette regel erboven of eronder.
     scan = [(w[2], w[3], w[2]+w[4], w[3]+w[5]) for w in words if not w[6]] if RUIM else []
-    regels = [(l['x0']-6, l['y0']-6, l['x1']+6, l['y1']+6) for l in lines if len(l['words']) > 1] if RUIM else []
+    regels = [(l['x0']-6, l['y0']-6, l['x1']+6, l['y1']+6) for l in lines if len(l['words']) > 1 or re.search('[A-Za-z]{5}', l['text'])] if RUIM else []
     binnen = lambda x, y, q: any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in q)
     # In een formule steekt een wortel of breukstreep ver buiten het woord eronder: die blijft staan.
     deel = None
