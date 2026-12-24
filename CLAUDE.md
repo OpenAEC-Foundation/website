@@ -68,6 +68,14 @@ Note the apex/www duplication is only half-fixed in this repo: both hosts still 
 
 There is still no `hreflang` anywhere — language is a client-side toggle with no per-language URLs, so only the Dutch text is crawlable.
 
+### Homepage
+
+The homepage order is: hero with the 3D cross-section, `#sector`, `#foundation` (what the foundation offers), download counter, `#ecosysteem`, Open CAD Studio, `#nieuws` (weeks slider), early adopters, `#doelstellingen`, `#partner`. Contact is a dialog (`dialog.ct#contact`); links to `/#contact` open it. The page loads `shared/home.css` last in the head and `shared/home.js`, which defines `window.renderNews`, called by the inline language switch. New texts live under `home.*` in all six inline dictionaries. The tool switcher reads its list from the tool cards, so a new card appears there by itself. `build-homepage-stats.js` fills the tool counts (`data-tools-total/ready/soon`, also inside the dictionaries) and the download counter (`data-dl`).
+
+The 3D scene is `shared/home/` (`hero.js`, `tafereel.js` viewer without a library, `tafereel.bin` geometry, `muziek.js`). `tafereel.js` and `tafereel.bin` are generated from the scene sources on the `voorstel-shiny` branch (`voorstel/_bron/doorsnede/`); the still `shared/assets/home/doorsnede.webp` shows until the scene has loaded, on phones until a button is tapped, and always with reduced motion. Render both again together so they line up. `node --test scripts/check-homepage.test.js` guards all of this.
+
+Logo: `shared/assets/logo/openaec-symbol-v2-transparent.svg` holds two drawings, a simple one up to 34 px wide (favicon) and the full one above that. The word "Foundation" under the name in the menu comes from `.nav-word::after` in `shared/style.css`.
+
 ### Homepage tool cards
 
 The grid opens on the `AECI` filter (cards with A, E, C or I). `All` adds the general tools (`data-categories="COMMON"`: Office, Paint, Speech, OpenAEC Browser) and the international standards (`STD`: IFCCAD, IFCX), which each have their own filter too. Cards that are not out yet carry `is-soon` and a corner ribbon (`.tool-ribbon`). Cards tagged `NL` are normally shown only under Nederlandse normen. A general-purpose tool that also supports Dutch standards can use `data-catalog="general"` to remain listed under All and its A/E/C/I categories as well as NL. Pile Plan Studio uses this exception. Run `node --test scripts/check-ecosystem-filters.test.js` after changing category filtering or these card attributes.
@@ -85,6 +93,11 @@ Generated (committed, never hand-edit): `data/stats.json`, `data/news.json`, `da
 Hand-written: `llms.txt` (an *input* to `build-markdown-mirrors.js`), `robots.txt`, `sitemap.xml` (adding a page means adding a `<url>` entry manually — the checker enforces it), `data/manual-news.json`, and the `TOOLS` array in `build-tools-api.js`.
 
 News feed: `nieuws/index.html` merges `manual-news.json` (editorial, NL fields plus `_en`/`_fr`/`_tr` suffixed variants) ahead of the generated `news.json`, and filters out anything matching `/nightly/i`. Long-form articles live at `nieuws/<slug>/index.html` with `NewsArticle` JSON-LD; nothing links them into the feed automatically — add a `manual-news.json` entry pointing at the path.
+
+News per week: `scripts/build-news-weeks.js` counts unique release-note lines plus the items that appeared in the library, books, formulas, details, courses and wiki (`data/collection-log.json`, kept by `update-collection-log.js`; one component counts once, whatever its number of sizes). `data/commit-weeks.json` holds the public commits per week. The texts per week and language are in `data/week-notes/`; translations live in `data/release-notes-i18n/<lang>.json`. `node scripts/build-news-weeks.js --open` prints the lines that still need a translation; add them for all six languages. A week with more than 10% missing shows counts only.
+
+Tool documentation: `scripts/generate-tool-docs.js` builds `documentatie/` (versions, endpoints and AI tools per app) from the API descriptions in the GitHub repos listed in its `BRONNEN` config, cached in `data/tool-docs/`; use `--offline` to rebuild from the cache. `scripts/build-news-weeks.js` groups the news per ISO week into `data/news-weeks.json` for the homepage slider. Never hand-edit either output. Run `node --test scripts/check-tool-docs.test.js` after changing them.
+
 
 ### Design system
 

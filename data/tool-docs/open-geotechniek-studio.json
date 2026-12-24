@@ -1,0 +1,402 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/api",
+   "o": "Zelfbeschrijvende endpoint-index",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/api/health",
+   "o": "Status + aantal geladen CPT's",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/api/cpts",
+   "o": "Alle geparste CPT's (incl. meetdata)",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/api/cpts",
+   "o": "Gevalideerde .ifcgeo JSON-snapshot cachen",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/api/cpts/:id",
+   "o": "Eén CPT (incl. meetdata)",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/cpts/:id",
+   "o": "CPT uit de cache verwijderen",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/api/cpts/:id/layers",
+   "o": "Indicatieve qc/Rf-laagdetectie",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/api/cpts/:id/csv",
+   "o": "Meetdata als CSV (text/csv)",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/api/export/geojson",
+   "o": "GeoJSON FeatureCollection van CPT-locaties",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/api/export/dwg",
+   "o": "Tekening-geometrie naar DXF/DWG (bytes)",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/api/report",
+   "o": "Multi-CPT PDF-rapport (application/pdf)",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/api/ifc",
+   "o": "Experimentele IFCX-snapshot genereren",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/api/project/ifcx",
+   "o": "IFCX-preview van een tekening-state",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/api/bro/area",
+   "o": "BRO-sonderingen binnen een bbox",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/api/bro/bores",
+   "o": "BRO-boringen binnen een bbox",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/api/bro/cpt/:bro_id",
+   "o": "BRO CPT-XML",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/api/bro/bore/:bro_id",
+   "o": "BRO boring-XML",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/api/bro/meta/:kind/:bro_id",
+   "o": "BRO object-metadata (kind: cpt | bore)",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  }
+ ],
+ "tools": [
+  {
+   "n": "studio_get_state",
+   "o": "Read the live Studio state: the open documents, the active project with its CPTs and calculations. Call this first and keep working in the active project",
+   "velden": []
+  },
+  {
+   "n": "studio_new_project",
+   "o": "Create and activate a new, empty Studio project. Only when the user asks for a new project; otherwise keep working in the active project",
+   "velden": [
+    {
+     "n": "title",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_open_file",
+   "o": "Open a local project or CPT in Studio. A file that is already open is activated instead of opened a second time; reload:true re-reads a project file from disk into the same document",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "reload",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_add_cpt",
+   "o": "Add a GEF, BRO-XML or ifcgeo CPT file to the active project (no new document)",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_set_project_meta",
+   "o": "Update project metadata",
+   "velden": [
+    {
+     "n": "patch",
+     "t": "object",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_add_calculation",
+   "o": "Add and select a vertical or lateral pile calculation, or a foundation advice report that bundles them",
+   "velden": [
+    {
+     "n": "moduleId",
+     "t": "pile-bearing-capacity | laterally-loaded-pile | foundation-advice",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "input",
+     "t": "object",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_update_calculation",
+   "o": "Update an existing calculation",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "patch",
+     "t": "object",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_get_calculation",
+   "o": "Read a complete calculation and results",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_select_calculation",
+   "o": "Select a calculation in Studio and open a view: sheet, model, table (bearing capacity, optionally one sounding), print or settings",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "view",
+     "t": "sheet | model | table | print | settings",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "cptId",
+     "t": "string | null",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_get_capacity_table",
+   "o": "Read the bearing capacity table: Rc;net;d per sounding, pile size and toe level, with the shortest pile per size that reaches the search band and the level spread",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_get_foundation_advice",
+   "o": "Read the pile options of a foundation advice (or of one bearing capacity calculation): per pile type, size and toe level the lowest Rc;net;d over all its soundings, with the pile length",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_export_report",
+   "o": "Write the PDF report of a calculation to an absolute .pdf path",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_export_ifcx",
+   "o": "Write the active project as an IFC5 (IFCX alpha) file to an absolute .ifcx path: CPTs as IfcBorehole with metadata, measurement series and layer interpretation, the 3D ground model as IfcGeotechnicalStratum meshes, the bearing layer surface and piles from the pile calculations, georeferenced in RD (EPSG:28992) and NAP",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_save_project",
+   "o": "Save the project to an absolute path",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_get_cpt",
+   "o": "Read a complete opened CPT with measurements and diagnostics",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_select_document",
+   "o": "Activate an already opened Studio document",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "studio_show_view",
+   "o": "Open a Studio view (ribbon tab): home, map, report, drawing, calculations, model3d (3D soil model from the project's CPTs) or ifc. Drawing and calculations only appear when their extension is enabled",
+   "velden": [
+    {
+     "n": "view",
+     "t": "home | map | report | drawing | calculations | model3d | ifc",
+     "v": false,
+     "o": ""
+    }
+   ]
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-geotechniek-studio/blob/HEAD/docs/API.md",
+   "naam": "API.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-geotechniek-studio/blob/HEAD/apps/desktop/src-tauri/src/studio_mcp.rs",
+   "naam": "studio_mcp.rs"
+  }
+ ],
+ "basis": "http://127.0.0.1:8787",
+ "mcp": "",
+ "sleutel": false
+}

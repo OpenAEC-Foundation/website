@@ -1,0 +1,2164 @@
+{
+ "rest": [],
+ "tools": [
+  {
+   "n": "infra_catalog",
+   "o": "Search the NLCS 5.0.2 infrastructure library; returns parameters, connectors, material variants and source conflicts.",
+   "velden": [
+    {
+     "n": "query",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "category",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_place",
+   "o": "Place a parametric infrastructure object or attach it to an existing instance. Coordinates in the unit of the project's coordinate system (metres in RD), sizes and heights in metres; rotation in degrees. Conflict items require confirm=true and explicit design parameters. Returns instance, handles, ports and warnings.",
+   "velden": [
+    {
+     "n": "item",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    },
+    {
+     "n": "path",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "rotation",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "scale",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "B | N | T | V",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "discipline",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "parameters",
+     "t": "object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "instance",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "connect",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "port",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "own",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "confirm",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_inspect",
+   "o": "Read saved infrastructure instances, parameters, connector positions and warnings from the active drawing.",
+   "velden": [
+    {
+     "n": "instance",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_update",
+   "o": "Regenerate a saved infrastructure instance and its connections atomically. Invalid or incompatible edits leave the drawing unchanged.",
+   "velden": [
+    {
+     "n": "instance",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "parameters",
+     "t": "object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "path",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_oi_sessions",
+   "o": "List the running Open CAD Studio windows; select picks one by session id, pid or drawing name.",
+   "velden": [
+    {
+     "n": "select",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_oi_status",
+   "o": "The model: project location, axes (handles), length and design profiles, corridors, existing (B) and design (N) terrain, survey points.",
+   "velden": []
+  },
+  {
+   "n": "infra_oi_command",
+   "o": "Run one command line: Open Infra (GIS_…, CIV_…; waits for its answer) or a host command (e.g. 'ZOOM EXTENTS'). See GIS_HELP and CIV_HELP for the arguments.",
+   "velden": [
+    {
+     "n": "command",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "timeout_s",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_oi_site",
+   "o": "Set the project location and import area: RD centre (x, y) or WGS84 (lon, lat), width and height in m. Everything else works in this area.",
+   "velden": [
+    {
+     "n": "x",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "lon",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "lat",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "width",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "height",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "relative",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_gis_import",
+   "o": "Import a dataset into the project area on NLCS layers: bgt, brk, luchtfoto, kadastrale_kaart, ahn_kaart, bag, percelen, nwb, hectometer, spoor, osm, osm_kaart, satelliet, tekenblad, ahn_hoogtelijnen, ahn_hoogtepunten, ahn_puntenwolk",
+   "velden": [
+    {
+     "n": "dataset",
+     "t": "bgt | brk | luchtfoto | kadastrale_kaart | ahn_kaart | bag | percelen | nwb | hectometer | spoor | osm | osm_kaart | satelliet | tekenblad | ahn_hoogtelijnen | ahn_hoogtepunten | ahn_puntenwolk",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_gis_services",
+   "o": "Search the catalogue of about 620 public WMS, WFS and XYZ tile services in 50+ countries (cadastral parcels, aerial photos, elevation, geology, zoning, buildings …). Free text in Dutch or English (e.g. 'cadastral parcels Bavaria', 'luchtfoto', 'Flurstücke'); here keeps only services covering the project location, or give lon/lat. Returns id, type, name, provider, country, coverage, category, url, default_layer, crs (request CRS first), license and bbox per service. country filters ISO codes separated by semicolons, e.g. US;GLOBAL; omit it for all regions.",
+   "velden": [
+    {
+     "n": "query",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "category",
+     "t": "cadastre | aerial | elevation | subsurface | zoning | buildings | buildings3d | basemap | environment | roads | protected | water | rail | landcover | admin | structures | utilities",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "type",
+     "t": "WMS | WFS | XYZ",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "country",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "here",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "lon",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "lat",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "limit",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_gis_service_load",
+   "o": "Load one layer of a catalogue service (id from gis_services) into the project area: WMS and tiles as images, WFS as features with attributes, reprojected to the project CRS. layer defaults to the service's preset layer.",
+   "velden": [
+    {
+     "n": "service",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "layer",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "resolution",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "limit",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_planning_search",
+   "o": "Find legacy IMRO/TAM plans at an RD point or the project location. Requires OPENINFRA_RP_API_KEY in the plugin process; never pass a key as an argument. Returns plan IDs, status and dates.",
+   "velden": [
+    {
+     "n": "x",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_planning_import",
+   "o": "Download a selected legacy IMRO/TAM plan as editable styled geometry. Requires local OPENINFRA_RP_API_KEY and a project location.",
+   "velden": [
+    {
+     "n": "plan",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_planning_gml",
+   "o": "Import local IMRO GML with planning styles and source metadata; no API key required.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_nlcs_check",
+   "o": "NLCS 5.02 check of the drawing (report beside the drawing); repair=true sets layer styles and ByLayer.",
+   "velden": [
+    {
+     "n": "repair",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_bgt_mutation",
+   "o": "The NLCS design as a BGT mutation (IMGeo-GML 2.1.1) with a report, beside the drawing. Layers N become plan topography (as_built=true: built), R built (changed when it carries a BGT lokaal_id), V ends the BGT object. Type and function come from the BGT object data, the BGT object beneath or the NLCS layer; ambiguous objects are listed in the report, not exported.",
+   "velden": [
+    {
+     "n": "bronhouder",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "as_built",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "selection",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_ifc_export",
+   "o": "Export the drawing as IFC 4.3 (IFC4X3_ADD2), beside it as <drawing>_IFC4X3.ifc or to path. Every object becomes its IFC class from its NLCS layer and object data: terrain (TIN, photo terrain), 3D BAG and CityGML buildings, pavements, green, water, structures, cables and pipes, sewers, earthworks, CPTs and boreholes (IfcBorehole with IfcGeotechnicalStratum); axes become IfcAlignments with horizontal and vertical layout. Georeferenced from the project location; object data as property sets. Answers with the counts per IFC class.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "selection",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "texts",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_quantities",
+   "o": "Quantities per NLCS layer (count, length, area) as CSV beside the drawing.",
+   "velden": []
+  },
+  {
+   "n": "infra_civ_points_import",
+   "o": "Import a survey point file (PNEZD/PENZD/CSV). Supply the vertical datum only if known. No height conversion.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "format",
+     "t": "AUTO | PNEZD | PENZD | NEZD | ENZD",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "datum",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_height_reference",
+   "o": "Declare the verified vertical datum on selected survey points or complete terrains with their boundaries. Supply the previous name to correct it. Temporary unlocking requires explicit consent. No height conversion.",
+   "velden": [
+    {
+     "n": "datum",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "previous",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "unlock",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_points",
+   "o": "Place survey points; without z the ground height (TIN or AHN) is used.",
+   "velden": [
+    {
+     "n": "points",
+     "t": "array van array van number",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "number",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "code",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_points_export",
+   "o": "Export the drawing's points (or the selection) to a point file.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "format",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_landxml",
+   "o": "Import LandXML: points, surfaces (TIN) and alignments (lines, curves, spirals). Where existing ground overlaps, the one on top gives the height: by default a survey lies above a model and the later survey date (else the later import) on top. The result lists each overlap, which lies on top and how to change it.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "replaces",
+     "t": "string",
+     "v": false,
+     "o": "The survey this new existing ground replaces (terrain name or handle; several with ;), or GEEN for the default order"
+    },
+    {
+     "n": "above",
+     "t": "string",
+     "v": false,
+     "o": "Put the new existing ground directly above this terrain (name or handle) instead of in the default order"
+    },
+    {
+     "n": "below",
+     "t": "string",
+     "v": false,
+     "o": "Put the new existing ground directly under this terrain (name or handle) instead of in the default order"
+    },
+    {
+     "n": "design",
+     "t": "string",
+     "v": false,
+     "o": "Surfaces of the file (names, several with ;) to read as a design (status N)"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_tin",
+   "o": "Make a terrain (TIN, 3D faces on OG-TRIANGULATIE): from AHN in the project area, the survey points, the selection or a layer. status N makes a design surface.",
+   "velden": [
+    {
+     "n": "source",
+     "t": "AHN | PUNTEN | SELECTIE",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "layer",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "spacing",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "max_edge",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "B | N",
+     "v": false,
+     "o": "B = existing ground, N = design surface"
+    },
+    {
+     "n": "replaces",
+     "t": "string",
+     "v": false,
+     "o": "The survey this new existing ground replaces (terrain name or handle; several with ;), or GEEN for the default order"
+    },
+    {
+     "n": "above",
+     "t": "string",
+     "v": false,
+     "o": "Put the new existing ground directly above this terrain (name or handle) instead of in the default order"
+    },
+    {
+     "n": "below",
+     "t": "string",
+     "v": false,
+     "o": "Put the new existing ground directly under this terrain (name or handle) instead of in the default order"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_terrain_order",
+   "o": "The order of the existing ground: where terrains overlap, the one on top gives the height. Without arguments: the order, the superseded surveys and each overlap with its largest height difference. terrain with above/below moves a terrain; terrain with replaces marks it as the revision of another (the old one moves to the V layers, stays in the drawing and is no longer read as ground); restore makes a superseded survey current again at its default place. One undo step.",
+   "velden": [
+    {
+     "n": "terrain",
+     "t": "string",
+     "v": false,
+     "o": "The terrain to move or that replaces (name or handle)"
+    },
+    {
+     "n": "above",
+     "t": "string",
+     "v": false,
+     "o": "Put it directly above this terrain"
+    },
+    {
+     "n": "below",
+     "t": "string",
+     "v": false,
+     "o": "Put it directly under this terrain"
+    },
+    {
+     "n": "replaces",
+     "t": "string",
+     "v": false,
+     "o": "The survey it replaces (name or handle; several with ;)"
+    },
+    {
+     "n": "restore",
+     "t": "string",
+     "v": false,
+     "o": "A superseded survey (name or handle) to make current again"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_contours",
+   "o": "Contour lines of a terrain (default: existing ground).",
+   "velden": [
+    {
+     "n": "interval",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "major_every",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "surface",
+     "t": "B | N",
+     "v": false,
+     "o": "B = existing ground, N = design surface"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_analysis",
+   "o": "Height analysis: the terrain coloured in height bands with a legend.",
+   "velden": [
+    {
+     "n": "bands",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "surface",
+     "t": "B | N",
+     "v": false,
+     "o": "B = existing ground, N = design surface"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_volume",
+   "o": "Earthwork (cut/fill m³): design surface (N, or selected faces) against the existing ground, or the ground against a level.",
+   "velden": [
+    {
+     "n": "level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "cell",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "ground",
+     "t": "string",
+     "v": false,
+     "o": "Handle of a mesh of the existing ground when several surveys overlap"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_alignment",
+   "o": "Create an axis (alignment) with stationing, tangent points and radii: through points of intersection with curve radii (by layout), or from a line by handle.",
+   "velden": [
+    {
+     "n": "pis",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "radii",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "handle",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "start_station",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_offsets",
+   "o": "Offset lines beside an axis (m; left < 0).",
+   "velden": [
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "offsets",
+     "t": "array van number",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_station",
+   "o": "Station and offset of points relative to an axis.",
+   "velden": [
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "points",
+     "t": "array van array van number",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_length_profile",
+   "o": "Length profile of an axis over the existing terrain (TIN, else AHN), with stationing, heights and alignment band.",
+   "velden": [
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    },
+    {
+     "n": "step",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "exaggeration",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_design_profile",
+   "o": "Design (vertical) profile of an axis from PVIs [station, height] with parabolic vertical curves; drawn in its length profile.",
+   "velden": [
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "pvis",
+     "t": "array van array van number",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "curve_length",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_cross_sections",
+   "o": "Cross sections along an axis over the terrain, in a grid of views.",
+   "velden": [
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    },
+    {
+     "n": "every",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "left",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "right",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "exaggeration",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "per_row",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_corridor",
+   "o": "Corridor: an assembly swept along an axis and its design profile (or a level / height above ground), daylight to the ground, design TIN (N), feature lines, cut/fill per section and volumes; optional section views.",
+   "velden": [
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "assembly",
+     "t": "weg | fietspad | snelweg | dijk",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "above_ground",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "lane_width",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "shoulder_width",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "cross_slope_pct",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "shoulder_slope_pct",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fill_slope",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "cut_slope",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "crest_half_width",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "superelevation_pct",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "reach",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "frequency",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "sections",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "sections_at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_feature_line",
+   "o": "3D feature line (OG-BREUKLIJN, object data) from a line or points: heights from the ground (with grade breaks), from a start level and grades per segment (%), or fixed levels at corners ('2.5;;3' or '1:2.5;4:3').",
+   "velden": [
+    {
+     "n": "line",
+     "t": "string",
+     "v": false,
+     "o": "Handle of a line, polyline or feature line (hex); empty = the selection or points"
+    },
+    {
+     "n": "points",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "heights",
+     "t": "MAAIVELD | ONTWERP | EIGEN",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "grade_breaks",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "start_level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "grades_pct",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "levels",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "closed",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_feature_line_edit",
+   "o": "Edit a feature line in place: set a corner level (corner from 1, or the corner nearest 'at'), raise/lower all (dz), insert a height point at 'at', or a constant grade between two corners.",
+   "velden": [
+    {
+     "n": "line",
+     "t": "string",
+     "v": false,
+     "o": "Handle of a line, polyline or feature line (hex); empty = the selection or points"
+    },
+    {
+     "n": "action",
+     "t": "level | raise | point | grade",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "corner",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    },
+    {
+     "n": "z",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "dz",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "from_corner",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "to_corner",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "grade_pct",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_plateau",
+   "o": "Building plot plateau from a closed line or points at a level, optionally with a fall (% towards N/NE/E/…/NW or degrees), sloping to the existing ground with separate cut and fill slopes (1:n); joins the combined design surface (N).",
+   "velden": [
+    {
+     "n": "line",
+     "t": "string",
+     "v": false,
+     "o": "Handle of a line, polyline or feature line (hex); empty = the selection or points"
+    },
+    {
+     "n": "points",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fall_pct",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fall_direction",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "level_point",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    },
+    {
+     "n": "cut_slope",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fill_slope",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "reach",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "join",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_slope",
+   "o": "Slope from a (feature) line on one side: to the ground (cut/fill slopes), over a width, or to a level; joins the design surface.",
+   "velden": [
+    {
+     "n": "line",
+     "t": "string",
+     "v": false,
+     "o": "Handle of a line, polyline or feature line (hex); empty = the selection or points"
+    },
+    {
+     "n": "points",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "side",
+     "t": "LINKS | RECHTS",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "to",
+     "t": "MAAIVELD | AFSTAND | PEIL",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "slope",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "cut_slope",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fill_slope",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "width",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "up",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "edge_level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_volume_tin",
+   "o": "Exact cut and fill (prismoidal, TIN against TIN) of the design against the existing ground, with bulking and compaction factors and a cut/fill map in colour bands. design: BOUWRIJP (gradings only), PEIL (a level) or empty (selection / design surface N).",
+   "velden": [
+    {
+     "n": "design",
+     "t": "BOUWRIJP | PEIL",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "bulking",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "compaction",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "bands",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "map",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "compare_grid_cell",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "ground",
+     "t": "string",
+     "v": false,
+     "o": "Handle of a mesh of the existing ground when several surveys overlap"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_mass_haul",
+   "o": "Mass haul diagram of an axis from its corridor's cut and fill per section (or measured on the TINs): balance points, haul (m³·km), free haul and overhaul, surplus/shortage; drawn as a graph, returned per station.",
+   "velden": [
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "source",
+     "t": "AUTO | CORRIDOR | TIN",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "factor",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "reuse_pct",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "free_haul",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_assemblies",
+   "o": "The corridor assemblies (profieltypen): presets and the user's JSON files in <config>/OpenCADStudio/open-infra/assemblies/, with their parts per side (lanes, gutters, kerbs, footways, cycle paths, parking, verges, central reserve, ditches), pavement layers, conditions (cut/fill) and targets. With name: one in detail; copy_to copies it as a start for your own; at draws it as a template section.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "copy_to",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_corridor_range",
+   "o": "A corridor with any assembly (preset or own JSON) over a station range, e.g. from a junction's or roundabout's mouth (their result gives 'VAN=…' or 'TOT=…' per arm); targets are named lines in the drawing for width or level targets.",
+   "velden": [
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "assembly",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "from_station",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "to_station",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "targets",
+     "t": "object",
+     "v": false,
+     "o": "name → handle"
+    },
+    {
+     "n": "level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "frequency",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "sections",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_junction",
+   "o": "A T or X junction of a main road and a side road (axes with design profiles): corner radii per corner (CROW-based default 8 m, an estimate), kerb returns, the side road tied in to the main road's cross slope, a TIN patch; the result gives each arm's mouth station for its corridor.",
+   "velden": [
+    {
+     "n": "main",
+     "t": "string",
+     "v": true,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "side",
+     "t": "string",
+     "v": true,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "radii",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "assembly",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "main_assembly",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "side_assembly",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_roundabout",
+   "o": "A single-lane roundabout after CROW publication 126 on 2+ axes (3–6 arms): outer diameter, carriageway, overrunnable strip, entry and exit radii and splitter islands; 2D layout and a 3D surface falling outward. The result gives each arm's mouth station.",
+   "velden": [
+    {
+     "n": "axes",
+     "t": "array van string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "centre",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    },
+    {
+     "n": "kind",
+     "t": "binnen | buiten",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "diameter",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "assembly",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "level",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_bag3d",
+   "o": "3D BAG buildings of the project area (LoD 1.2, 1.3 or 2.2): roof and wall meshes per building. style: mooi (roof colours from the aerial photo, walls by building year, windows per storey, crisp planes), maquette (white architectural model), realistisch (two plain colours) or nlcs (layer colours).",
+   "velden": [
+    {
+     "n": "lod",
+     "t": "1.2 | 1.3 | 2.2",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "max",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "style",
+     "t": "mooi | maquette | realistisch | nlcs",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "windows",
+     "t": "boolean",
+     "v": false,
+     "o": "false: plain facades without windows"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_photo_terrain",
+   "o": "The AHN ground of the project area as a 3D surface coloured by the PDOK aerial photo.",
+   "velden": [
+    {
+     "n": "cell",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_water_level",
+   "o": "A water surface at a level (m NAP) over the project area, to see what floods; call again with another level to move it. Returns the share of the area below that level (AHN ground).",
+   "velden": [
+    {
+     "n": "level",
+     "t": "number",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_gis_server",
+   "o": "Import any map server of the catalogue by id (PDOK, 600 worldwide services, HisGIS, Topotijdreis, the user's own): tile/WMS as image, WFS as vectors. year gives Topotijdreis of that year (1815-2014).",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "layer",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "resolution",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "year",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_klic3d",
+   "o": "KLIC cables and pipes as 3D tubes under the AHN ground (depth from the delivery, else the usual cover depth per network type), in IMKL colours. Without path: the delivery imported last. scale thickens the tubes for overview pictures.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "scale",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_see_through",
+   "o": "Make the ground surfaces transparent (percent, default 70) so cables, pipes and CPT columns show beneath; all=true also buildings; percent=0 makes the ground opaque again.",
+   "velden": [
+    {
+     "n": "percent",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "all",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_citygml",
+   "o": "Import a CityGML file (2.0 or 3.0, also IMGeo/BGT GML) or CityJSON (1.x/2.0, also CityJSONSeq .jsonl) as 3D meshes in the project area: buildings with roof and wall meshes (LoD1/LoD2, walls by year of construction), roads, green, water, bridges and relief on NLCS layers; 2D objects draped on the AHN. The file's CRS is transformed to the project location.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "style",
+     "t": "mooi | maquette | realistisch | nlcs",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_bgt3d",
+   "o": "BGT in 3D: areas draped on the ground, buildings and walls extruded to the AHN surface, water at its level, bridges at deck height, posts and trees as symbols.",
+   "velden": [
+    {
+     "n": "groups",
+     "t": "array van wegen | terrein | water | gebouwen | kunstwerken | scheidingen | spoor | inrichting | vegetatie",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "buildings",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "colours",
+     "t": "realistisch | nlcs",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_subsurface",
+   "o": "The subsurface from the BRO (Dutch key register, successor of DINOloket): cone penetration tests (CPT) and geotechnical boreholes (BHR-GT) of the project area as 3D columns from the surface level (m NAP) down, one mesh per soil layer coloured by soil type (sand yellow, clay green, peat brown, silt grey-green, gravel orange); CPT layers from qc and Rf (Robertson 2010 SBT), boreholes from their described soil names; qc/Rf graphs beside the CPTs. plan_only=true draws just the plan symbols with BRO id (no measurements fetched). Returns per column the BRO id, surface level and layers.",
+   "velden": [
+    {
+     "n": "source",
+     "t": "alles | sonderingen | boringen",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "max",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "radius",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "min_layer",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "graphs",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "labels",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "plan_only",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_soil_units",
+   "o": "The soil units of NEN 9997-1 table 2.b (Dutch characteristic soil properties) with their codes and parameters (γ, γsat, c', φ', Koppejan C'p/C's, Cc/(1+e0), Csw/(1+e0), Cα; cv is an estimate). Use the codes in 'layers' and 'overrides'.",
+   "velden": []
+  },
+  {
+   "n": "infra_civ_soil_profile",
+   "o": "Soil profile along a line or axis from the BRO CPTs (Robertson 2010 classes) and boreholes (NEN-EN-ISO 14688 / NEN 5104 names) within 'radius' m: soil units per NEN 9997-1 table 2.b, layer boundaries interpolated linearly between neighbouring columns (unmatched layers wedge out), drawn as a profile view with the columns, the ground line and a legend, and kept as a soil model for civ_slope_stability and civ_settlement. Netherlands only (BRO).",
+   "velden": [
+    {
+     "n": "line",
+     "t": "string",
+     "v": false,
+     "o": "Handle of a line, polyline or feature line (hex); empty = the selection or points"
+    },
+    {
+     "n": "source",
+     "t": "alles | sonderingen | boringen",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "radius",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "max",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "min_layer",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "overrides",
+     "t": "object",
+     "v": false,
+     "o": "Per unit code: g, gsat, c, phi, cp, cs, cppre, cspre, cr, rr, ca, cc+e0, cv (m²/s), pop (kPa)"
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_slope_stability",
+   "o": "Slope stability of a cross section (a line across a dike, embankment or ditch bank, or square to an axis at a station) on the design/existing surface: Bishop simplified (iterated) or the ordinary method of slices, a grid of centres with tangent radii and a pattern search for the critical circle, pore pressures from a phreatic level or line, a surcharge strip. Draws the section, the critical circle and slices; returns the factor of safety, circle and slices. A calculation aid.",
+   "velden": [
+    {
+     "n": "line",
+     "t": "string",
+     "v": false,
+     "o": "Handle of a line, polyline or feature line (hex); empty = the selection or points"
+    },
+    {
+     "n": "axis",
+     "t": "string",
+     "v": false,
+     "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
+    },
+    {
+     "n": "station",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "left",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "right",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "phreatic",
+     "t": "number",
+     "v": false,
+     "o": "Phreatic level (m NAP); default the lowest ground of the section"
+    },
+    {
+     "n": "phreatic_points",
+     "t": "array van array van number",
+     "v": false,
+     "o": "[[x along the section, level], …]"
+    },
+    {
+     "n": "load",
+     "t": "array van number",
+     "v": false,
+     "o": "[kPa, from x, to x]"
+    },
+    {
+     "n": "method",
+     "t": "bishop | fellenius",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "surface",
+     "t": "AUTO | B | N",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "min_depth",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    },
+    {
+     "n": "layers",
+     "t": "array van array van waarden",
+     "v": false,
+     "o": "Horizontal layers [[top m NAP, unit code], …] from high to low (see civ_soil_units); empty = soil model or BRO"
+    },
+    {
+     "n": "base",
+     "t": "number",
+     "v": false,
+     "o": "Bottom of the given layers (m NAP)"
+    },
+    {
+     "n": "model",
+     "t": "string",
+     "v": false,
+     "o": "Name of a soil model kept by civ_soil_profile; empty = the nearest one, else the BRO"
+    },
+    {
+     "n": "overrides",
+     "t": "object",
+     "v": false,
+     "o": "Per unit code: g, gsat, c, phi, cp, cs, cppre, cspre, cr, rr, ca, cc+e0, cv (m²/s), pop (kPa)"
+    },
+    {
+     "n": "source",
+     "t": "alles | sonderingen | boringen",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "radius",
+     "t": "number",
+     "v": false,
+     "o": "BRO search distance from the line or area (m), default 50"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_settlement",
+   "o": "Settlement of a fill: the design surface (N) above the existing ground, or 'height' m over an 'area' polygon; stress below it by Boussinesq integrated over rectangles (Newmark), primary and secondary compression per layer (Koppejan, or Terzaghi with Cc/(1+e0)), consolidation in time (Terzaghi U(T), cv, drainage length). Draws a map in colour bands with contours and values, and a settlement–time graph for one point; returns all values. A calculation aid.",
+   "velden": [
+    {
+     "n": "area",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "height",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "design",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "gamma",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "years",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "cell",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "point",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] or [x, y, z], project coordinates in the unit of the project's coordinate system (metres in RD); z in metres"
+    },
+    {
+     "n": "method",
+     "t": "koppejan | terzaghi",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "phreatic",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "groundwater_depth",
+     "t": "number",
+     "v": false,
+     "o": "Phreatic level below the existing ground (m), default 1"
+    },
+    {
+     "n": "margin",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "bands",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "layers",
+     "t": "array van array van waarden",
+     "v": false,
+     "o": "Horizontal layers [[top m NAP, unit code], …] from high to low (see civ_soil_units); empty = soil model or BRO"
+    },
+    {
+     "n": "base",
+     "t": "number",
+     "v": false,
+     "o": "Bottom of the given layers (m NAP)"
+    },
+    {
+     "n": "model",
+     "t": "string",
+     "v": false,
+     "o": "Name of a soil model kept by civ_soil_profile; empty = the nearest one, else the BRO"
+    },
+    {
+     "n": "overrides",
+     "t": "object",
+     "v": false,
+     "o": "Per unit code: g, gsat, c, phi, cp, cs, cppre, cspre, cr, rr, ca, cc+e0, cv (m²/s), pop (kPa)"
+    },
+    {
+     "n": "source",
+     "t": "alles | sonderingen | boringen",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "radius",
+     "t": "number",
+     "v": false,
+     "o": "BRO search distance from the line or area (m), default 50"
+    }
+   ]
+  },
+  {
+   "n": "infra_civ_landxml_export",
+   "o": "Export LandXML 1.2: survey points, TINs (existing and design), alignments with ground and design profile, corridor feature lines.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Output file; empty = beside the drawing"
+    },
+    {
+     "n": "all",
+     "t": "boolean",
+     "v": false,
+     "o": "Everything (default); false = only the objects in the selection"
+    }
+   ]
+  },
+  {
+   "n": "infra_oi_view",
+   "o": "Set the view: preset (TOP, SWISO, SEISO, NEISO, NWISO, FRONT…), visual style (GOURAUDSHADED, FLATSHADED, WIREFRAME2D, HIDDENLINE…) and zoom to extents.",
+   "velden": [
+    {
+     "n": "preset",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "style",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "zoom_extents",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_oi_capture",
+   "o": "Capture the drawing viewport as PNG (returned as an image). region = [xmin, ymin, xmax, ymax] in drawing coordinates.",
+   "velden": [
+    {
+     "n": "region",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "max_dimension",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_oi_save",
+   "o": "Save the drawing (QSAVE), or as a new file with path.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_oi_open",
+   "o": "Open a drawing file or start a new one from a template.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "template",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_stand",
+   "o": "The state (SuperCloud): which drawing is open, the project location and the model (axes, profiles, corridors, terrains with handles).",
+   "velden": []
+  },
+  {
+   "n": "infra_open",
+   "o": "Open a drawing from the container's work folder (SuperCloud: Docs puts the file there).",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "infra_opslaan",
+   "o": "Save the drawing to its path (SuperCloud: Docs keeps it as a new version), or to path.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/Open-Infra-Studio/blob/HEAD/mcp/mcp-tools.json",
+   "naam": "mcp-tools.json"
+  }
+ ],
+ "basis": "",
+ "mcp": "",
+ "sleutel": false
+}

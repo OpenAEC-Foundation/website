@@ -1,0 +1,319 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/health",
+   "o": "Version and status",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/v1/documents",
+   "o": "Document summaries",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/documents",
+   "o": "Full document → stored document (201)",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/v1/documents/:id",
+   "o": "{id, revision, updatedAt, document}",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "PUT",
+   "p": "/v1/documents/:id",
+   "o": "{document, expectedRevision}",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/documents/:id/operations",
+   "o": "{operations, expectedRevision}",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/documents/:id/undo",
+   "o": "{expectedRevision}",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/v1/documents/:id/export.png",
+   "o": "Rendered PNG",
+   "naam": "",
+   "velden": [],
+   "antwoord": []
+  }
+ ],
+ "tools": [
+  {
+   "n": "paint_stand",
+   "o": "Stand van de tekening: naam, afmetingen, achtergrond, aantal lagen, het actieve gereedschap met kleur en dikte, en of ongedaan maken kan.",
+   "velden": []
+  },
+  {
+   "n": "paint_lagen",
+   "o": "De lagen van onder naar boven (elke vorm, tekst of afbeelding is een laag) met index, soort, kleur, dikte en begrenzing in px.",
+   "velden": [
+    {
+     "n": "van",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "aantal",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "paint_tekenen",
+   "o": "Teken rechthoeken, ellipsen, lijnen, tekst of penseellijnen in px (oorsprong linksboven). Elke vorm wordt een nieuwe laag; alles samen is één stap om ongedaan te maken.",
+   "velden": [
+    {
+     "n": "vormen",
+     "t": "array van object",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "paint_laag_wijzigen",
+   "o": "Wijzig een laag: kleur, dikte, dekking, gevuld, tekst, of verschuif hem. Eén stap om ongedaan te maken.",
+   "velden": [
+    {
+     "n": "index",
+     "t": "integer",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "kleur",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "dikte",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "dekking",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "gevuld",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "tekst",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "verschuif",
+     "t": "object",
+     "v": false,
+     "o": "verplaatsing in px"
+    }
+   ]
+  },
+  {
+   "n": "paint_laag_verwijderen",
+   "o": "Verwijder lagen op index (zie paint_lagen). Eén stap om ongedaan te maken.",
+   "velden": [
+    {
+     "n": "indices",
+     "t": "array van integer",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "paint_bijsnijden",
+   "o": "Snijd de afbeelding bij tot het gebied x, y, breedte, hoogte in px.",
+   "velden": [
+    {
+     "n": "x",
+     "t": "number",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "breedte",
+     "t": "number",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "hoogte",
+     "t": "number",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "paint_schalen",
+   "o": "Schaal de hele afbeelding naar breedte × hoogte px (maximaal 4096, samen maximaal 8 megapixel).",
+   "velden": [
+    {
+     "n": "breedte",
+     "t": "integer",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "hoogte",
+     "t": "integer",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "paint_draaien",
+   "o": "Draai de afbeelding een kwartslag naar rechts of links, of spiegel hem horizontaal of verticaal.",
+   "velden": [
+    {
+     "n": "richting",
+     "t": "rechts | links | horizontaal_spiegelen | verticaal_spiegelen",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "paint_filter",
+   "o": "Pas een filter toe op de hele afbeelding: grijswaarden, negatief, sepia, of aanpassen (helderheid en contrast -100..100, verzadiging 0..200, neutraal 100). Voegt de lagen samen tot één afbeelding.",
+   "velden": [
+    {
+     "n": "soort",
+     "t": "grijswaarden | negatief | sepia | aanpassen",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "helderheid",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "contrast",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "verzadiging",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "paint_nieuw",
+   "o": "Begin een nieuwe lege tekening (vervangt de huidige; ongedaan maken brengt hem terug). Achtergrond #RRGGBB of transparent, standaard wit.",
+   "velden": [
+    {
+     "n": "breedte",
+     "t": "integer",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "hoogte",
+     "t": "integer",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "naam",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "achtergrond",
+     "t": "string of string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "paint_undo",
+   "o": "Maak de laatste stap ongedaan, ook een stap van de gebruiker.",
+   "velden": []
+  },
+  {
+   "n": "paint_vastleggen",
+   "o": "Een kleine afbeelding van de tekening als data-URL (PNG, of JPEG als dat niet past; hoogstens 30.000 tekens), om te zien wat er staat.",
+   "velden": [
+    {
+     "n": "maximaal",
+     "t": "integer",
+     "v": false,
+     "o": "langste zijde in px, standaard 256"
+    }
+   ]
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-paint-studio/blob/HEAD/docs/API.md",
+   "naam": "API.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-paint-studio/blob/HEAD/src/supercloud/mcp-tools.json",
+   "naam": "mcp-tools.json"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-paint-studio/blob/HEAD/docs/MCP.md",
+   "naam": "MCP.md"
+  }
+ ],
+ "basis": "http://127.0.0.1:47831",
+ "mcp": "",
+ "sleutel": true
+}

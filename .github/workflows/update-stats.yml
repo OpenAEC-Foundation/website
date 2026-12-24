@@ -101,6 +101,19 @@ jobs:
       # Stond niet in deze workflow, waardoor llms.txt en md/about.md vanaf
       # begin november op oude cijfers bleven staan. Vóór de markdown-mirrors:
       # die nemen llms.txt over in md/about.md.
+      - name: API-documentatie per tool ophalen en bouwen
+        run: node scripts/generate-tool-docs.js
+
+      - name: Aanwinsten en wijzigingen per week bijhouden
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/update-collection-log.js
+          node scripts/generate-commit-weeks.js
+
+      - name: Nieuws per week samenvatten voor de homepage
+        run: node scripts/build-news-weeks.js
+
       - name: Refresh the generated key facts in llms.txt
         run: node scripts/build-llms-txt.js
 
@@ -127,7 +140,7 @@ jobs:
           # Nieuwe bestanden onder de gegenereerde mappen, plus alle
           # wijzigingen in reeds gevolgde bestanden — die laatste vangt de
           # productpagina's op die build-release-notes-static.js aanpast.
-          git add data/ api/ md/ index.html
+          git add data/ api/ md/ documentatie/ index.html
           git add -u
           if git diff --staged --quiet; then
             echo "No changes to commit"

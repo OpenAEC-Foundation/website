@@ -44,6 +44,10 @@ const STEPS = [
   // versienummers, aantal tools) die eerder met de hand werden ingetypt en
   // daardoor achterliepen op de rest van de site.
   { name: 'Fill in-text figures (downloads, versions, tool count)',       cmd: 'node scripts/build-figures.js' },
+  { name: 'Build /documentatie/ from the API descriptions on GitHub',    cmd: 'node scripts/generate-tool-docs.js' },
+  { name: 'Log new library, book and Academy items',                      cmd: 'node scripts/update-collection-log.js' },
+  { name: 'Count the public commits per week',                            cmd: 'node scripts/generate-commit-weeks.js' },
+  { name: 'Group the news per week for the homepage slider',              cmd: 'node scripts/build-news-weeks.js' },
   // Vindbaarheid. Deze drie moeten ná alle inhoudelijke stappen draaien:
   // ze bakken de uitkomst daarvan in de HTML en in llms.txt.
   { name: 'Rebuild AI skills from the wiki',                              cmd: 'node scripts/build-ai-skills.js' },

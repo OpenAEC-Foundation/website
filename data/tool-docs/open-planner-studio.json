@@ -1,0 +1,483 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/healthz",
+   "o": "Health and version",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "The server runs."
+    ],
+    [
+     "405",
+     ""
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/v1/schedule",
+   "o": "Calculate an IFC schedule",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "The schedule is calculated."
+    ],
+    [
+     "400",
+     "INVALID_INPUT (the body is not ISO-10303-21 text) or BAD_REQUEST (unknown output, or a request target that is not a valid URL)."
+    ],
+    [
+     "401",
+     "UNAUTHORIZED: the bearer token is missing or wrong."
+    ],
+    [
+     "405",
+     ""
+    ],
+    [
+     "408",
+     "UPLOAD_TIMEOUT: the body did not arrive within limits.uploadTimeoutMs."
+    ],
+    [
+     "413",
+     "PAYLOAD_TOO_LARGE: the body is larger than the limit."
+    ],
+    [
+     "415",
+     "UNSUPPORTED_MEDIA_TYPE: send one of the request content types."
+    ],
+    [
+     "422",
+     "|"
+    ],
+    [
+     "500",
+     "IFC_WRITE_FAILED or INTERNAL."
+    ],
+    [
+     "503",
+     "BUSY (a calculation runs or too many uploads; decided before the body is read) or TIMEOUT (calculation stopped). Try again after Retry-After seconds."
+    ]
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "n": "project.get",
+   "o": "Project metadata, counts (criticalTasks: leaf tasks), calendars, status date, schedule.projectEnd/projectDuration. Reads of dates, float, critical path or load refresh a stale schedule first (no undo step; scheduleRecalculated: true). statusDate is the DATA DATE: it can push unstarted work forward except work that stays pinned by MSO/MFO with constraint.hard: true. It can move the project end even without progress; use it for progress. Imported schedulingOptions.leveling is inactive. statistics.externalRelations counts links to tasks in other project files; externalSources: links and missing source tasks per source project.",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "document.inspect",
+   "o": "Read the whole document: the WBS tree with every relationship, in one call. Use id in other commands and parentId (not parent) for the tree. In \"→2.3 FS+2d #seq-7\", seq-7 is the seqId for dependency.update/dependency.delete. Large; task.list pages.",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "task.list",
+   "o": "Paged task list (integer limit 1–1000, default 50; integer offset ≥ 0); filters combine with AND: kritiek (critical; summary tasks count too, marked summary: true), status, van/tot (ISO dates; tasks overlapping the window, both inclusive), zonder_relaties (leaf tasks without relationships, also none on an ancestor; external ones count), externe_relaties (true: tasks with a link to another project file, own or on a summary task above, count in ext; false: tasks without).",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "task.get",
+   "o": "One task in full: early/late dates, total and free float, assignments, relationships.",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "schedule.criticalPath",
+   "o": "Critical tasks in topological order with total float, and the driving relationships between them (drivingRelations: null = unknown, [] = none).",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "calendar.list",
+   "o": "Complete calendars; pass an object unchanged to calendar.update (create: true in another document). Edit the project calendar at id projectDefaultId; changing the default requires the app.",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "resource.list",
+   "o": "Resources with capacity and an assignment summary, paged like task.list; field names as in resource.edit. A COST resource has no units; it gets totalCostAmount (sum of its costAmount; summary tasks do not count).",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "resource.histogram",
+   "o": "Resource load against capacity; COST resources have no load (a COST id is refused). Without resourceIds and van/tot (ISO dates) a summary per resource (peakLoad, overallocatedDayCount); with either, buckets per period (load = sum over the bucket). Week buckets snap to whole ISO weeks (Mon–Sun), so days outside [van, tot] can count.",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "baseline.list",
+   "o": "List baselines with their ids and which one is active.",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "baseline.compare",
+   "o": "Tasks whose start or finish deviates from the ACTIVE baseline (refused without one), plus new/dropped tasks and projectEndDelta. status follows the finish (late/early/onSchedule), so a task that only starts later is listed as onSchedule with its deltaStart. Deltas are working days with one decimal (working minutes on the CURRENT project calendar divided by its workday, later is positive; under 0.05 d counts as on schedule): after a calendar change trust the direction, not the size.",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "schedule.analyzeDelay",
+   "o": "Delay against the ACTIVE baseline (refused without one). The delivery impact is projectEndDelta (working days with one decimal; projectEndDeltaAvailable: false = unknown, not 0); NEVER add up the deltas of criticalShifters (that double-counts a cascade).",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "document.list",
+   "o": "Open documents (tabs) with id, project end and which is active. title is a display title, not the project name. Only the active document is recalculated; others may be scheduleStale.",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "xer.inspect",
+   "o": "Read the retained P6/XER source of an imported file. Without includeRawRows only id/code/label fields show. Resource names are hidden: before includeResourceNames: true, ask the user for permission, because the names are personal data and go to your AI provider.",
+   "g": "XER-herkomst",
+   "velden": []
+  },
+  {
+   "n": "task.add",
+   "o": "Create tasks, a nested WBS in one call (items in any order); parentId = a task id or a tempId from this call. Without duration: the project default (5 working days, or 5 hours when new tasks are in hours). One invalid item fails the whole call. Returns created (tempId → id).",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.update",
+   "o": "Always pair duration with durationUnit (omitted = days). One refused item changes nothing at all. progress needs the user's statusDate (project.update; ask, never invent it); pass the user's actual dates. Otherwise completion > 0 derives actualStart from the planned start; planned start after the status date: refused, pass actualStart. No duration or progress on summary tasks. On a started, unfinished task a new duration keeps the work done (10 d at 40% → 12 d: 8 d left, 33%; progressAdjusted); less than the work done is refused. Report remainingWorkRecomputed. Hypothetical delay: change duration or constraint, not progress.",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.delete",
+   "o": "Delete tasks WITH their whole subtree, relationships and assignments; check cascadedTaskIds. Without ids the app deletes the tasks the user selected, as the Delete key does; an assistant always passes ids.",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.move",
+   "o": "Move a task under newParentId (null = root) at position (index among the siblings). Refused under itself or a descendant, or when it creates a cycle.",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.setInterruptions",
+   "o": "Replace one task's work interruptions ([] clears) instead of splitting the task. Positions exclude pauses and count WORK from task start: {afterWorkDays: 5, pauseDays: 3}; hour tasks use afterWorkHours/pauseHours. A fraction must be a whole minute (2.25 h); pauses extend duration. Interruptions passed as read stay as they are. No milestones, summary tasks, hammocks, ELAPSEDTIME or manually scheduled tasks.",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.indent",
+   "o": "Indent tasks: each becomes a subtask of the task above it.",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.outdent",
+   "o": "Outdent tasks: each moves one level up in the structure.",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "dependency.add",
+   "o": "Add relationships. A summary task as endpoint is ALLOWED (it applies to its leaf tasks). A link to an own ancestor is refused; a cycle fails the whole call.",
+   "g": "relaties",
+   "velden": []
+  },
+  {
+   "n": "dependency.update",
+   "o": "Change relationships by seqId (after # in the read tools); keeps the id, so use it instead of remove + add. Only given fields change. A summary task as new endpoint is ALLOWED. A link to an own ancestor is refused; a cycle fails the whole call.",
+   "g": "relaties",
+   "velden": []
+  },
+  {
+   "n": "dependency.delete",
+   "o": "Delete relationships by seqId. To change one, use dependency.update instead.",
+   "g": "relaties",
+   "velden": []
+  },
+  {
+   "n": "calendar.update",
+   "o": "Update calendars by document-local id; create an unknown id with create: true, then use the returned id. generate replaces holidays; then rawHolidays adds (holidaysMode: \"replace\": exact list) and clears generation (becameLiteral). Create without holiday fields inherits app-default holidays; holidays: [] = none. DAY + break: hoursPerDay is derived; edit hours/break. HOUR: workDays follows bands; hoursPerDay too unless it differed from the old modal band sum; a changed hoursPerDay wins. A field equal to calendar.list counts as not sent. Duration units stay; dates can move; under FIXED_RATE (workRule), changed hours/day change day durations. Holiday and exception endDates are inclusive.",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.update",
+   "o": "Change project details. Set startDate before task.add: it anchors new tasks; a later start clamps roots without predecessor/constraint forward (anchorsClamped), leaving the rest. Shift all with project.move. statusDate (DATA DATE) can push unstarted work (completion 0) forward, except work that stays pinned by MSO/MFO with constraint.hard: true. It can move the project end even without progress; set it only for progress (statusDateEffect). Clearing it makes actuals inert. endDate enforces nothing; it can extend generated-holiday coverage.",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.move",
+   "o": "Shift every date to start on newStartDate: tasks (incl. actuals, constraints, deadlines), statusDate, endDate, resource availabilitySteps[].from. Calendars and external link anchors stay, so the end can move by a different number of days. Baselines only with shiftBaselines: true.",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.renumberWbs",
+   "o": "Give every task a fresh WBS code in outline order. Not while WBS codes are numbered automatically.",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.wbsAutoNumber",
+   "o": "Number the WBS codes automatically from the outline, or let the user type them.",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "schedule.calculate",
+   "o": "Recalculate the schedule now, as F5 does.",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "resource.edit",
+   "o": "Create (name), update (id + fields, unchanged ones as read are fine) or delete (id) resources; assign with assignment.edit. Omitted = unchanged; null clears. Delete clears assignments (needs cascade: true if any); deleting CREW clears members' parentId. Create tempId maps in created for later commands of the same run. Library locks name/type/description/costPerHour/unitOfMeasure: offer library change or unlinking. COST: a fixed amount per assignment (assignment.edit costAmount), no costPerHour/unitOfMeasure/calendarId/availabilitySteps/parentId, maxUnits 1; no load or leveling; no type change to or from COST while it has assignments.",
+   "g": "resources",
+   "velden": []
+  },
+  {
+   "n": "assignment.edit",
+   "o": "add: taskId, resourceId, unitsPerDay (+ curve/remainingWorkMinutes); update: assignmentId + unitsPerDay/curve/remainingWorkMinutes (other resource: remove + add); move: assignmentId to taskId; remove: assignmentId. Leaf tasks only, no milestones (except COST) or duplicate resources. Under FIXED_WORK/FIXED_RATE (workRule) unitsPerDay, remainingWorkMinutes or adding/removing a resource can change the DURATION (reread the task); otherwise remainingWorkMinutes sets the units. MATERIAL never drives duration. COST resource: add without unitsPerDay, optional costAmount (fixed amount >= 0); update: costAmount (null clears); no units, curve or work, never drives duration. One call = one undo step.",
+   "g": "resources",
+   "velden": []
+  },
+  {
+   "n": "resource.level",
+   "o": "Level resource overloads by delaying tasks. Default constrainToFloat: true stays within total float (end fixed; remaining peaks in unresolved); false may move the end (projectEndDelta). Material is never leveled. Preview with dryRun: true first. Resets earlier leveling itself, so reruns do not stack.",
+   "g": "resources",
+   "velden": []
+  },
+  {
+   "n": "resource.clearLeveling",
+   "o": "Remove all leveling delays.",
+   "g": "resources",
+   "velden": []
+  },
+  {
+   "n": "baseline.save",
+   "o": "Save the current schedule as the new active baseline.",
+   "g": "baselines",
+   "velden": []
+  },
+  {
+   "n": "baseline.activate",
+   "o": "Make a baseline the active yardstick of baseline.compare and schedule.analyzeDelay; null = none.",
+   "g": "baselines",
+   "velden": []
+  },
+  {
+   "n": "baseline.rename",
+   "o": "Rename a baseline; the new name must not be empty.",
+   "g": "baselines",
+   "velden": []
+  },
+  {
+   "n": "baseline.delete",
+   "o": "Delete a baseline; it cannot be rebuilt. Deleting the ACTIVE one activates the last remaining one.",
+   "g": "baselines",
+   "velden": []
+  },
+  {
+   "n": "file.new",
+   "o": "Open a new empty document and make it active; later calls go there. For a copy use document.duplicate.",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "document.switch",
+   "o": "Make another open document active, by its id or by its place among the tabs (1 = the first). Also resolves DOC_DRIFT (the user switched tabs): confirm the target here.",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "document.duplicate",
+   "o": "Copy the ACTIVE document into a new active tab, for what-if variants. Later calls go to the copy: switch back before making another variant. Leave closing to the user.",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "edit.undo",
+   "o": "Undo the last change in the ACTIVE document; check undone. The history is SHARED with the user (grid settings too): for what-if work use document.duplicate.",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "edit.redo",
+   "o": "Redo the last undone change in the ACTIVE document; check redone.",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "file.export",
+   "o": "",
+   "g": "bestanden",
+   "velden": []
+  },
+  {
+   "n": "file.open",
+   "o": "Open a schedule file (.ifc, .ifcx, .xml from P6 or MS Project, .csv, .xer, .mpp) inside the home folder in a new active tab, reusing an empty unchanged tab when available. Documents stay separate. For an IFCX schedule saved by this app, or for IFC when the running app (not the headless planner) answers, opening the same resolved path inside the home folder switches to the existing tab and returns alreadyOpen: true. The tab keeps its own content. If the file differs from the version that tab last read or saved, the response also has changedOnDisk: true and the app shows the user a strip that says to close the tab and open the file again to see the new version. If the app does not know which version that tab has, the file opens in a new tab. Tell the user what is lost: CSV has no calendar (dates can shift), resources or assignments; P6 XML maps Nonlabor resources to EQUIPMENT; MPP has no baselines or custom fields. Also pass on notice. Use documents in the response (one file can open several). Ids are per document; rebuild calendars with calendar.update. Without path the app asks the user which file to open; an assistant always passes path.",
+   "g": "bestanden",
+   "velden": []
+  },
+  {
+   "n": "file.save",
+   "o": "Save the active document to its own file, as the user does with Save in the app. Only the user saves: an assistant writes a copy with file.export.",
+   "g": "bestanden",
+   "velden": []
+  },
+  {
+   "n": "file.saveAs",
+   "o": "Save the active document to another file and keep working in that file, as Save as does in the app. Without path the app asks the user where. Only the user saves: an assistant writes a copy with file.export.",
+   "g": "bestanden",
+   "velden": []
+  },
+  {
+   "n": "externalLink.refresh",
+   "o": "Re-read external relationship anchors (links to a task in another project file) from their source files: read-only, not opened. Updates anchors and sourceMissing in one undo step, then recalculates. Reads only files inside the home folder; links to an unread file and site links (siteLinks) keep their anchor. A link without a file path refreshes only via another link to the same source project (manualLinks). Report sources (read per file) and changes (anchorBefore → anchorAfter).",
+   "g": "externe relaties",
+   "velden": []
+  },
+  {
+   "n": "guide.get",
+   "o": "Read before building or restructuring; for progress, part: \"progress-update\".",
+   "g": "gids",
+   "velden": []
+  },
+  {
+   "n": "edit.select",
+   "o": "Select tasks in the app, to show them to the user or to work on them with the commands for the selection.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "edit.selectAll",
+   "o": "Select every task in the task list.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "edit.deselect",
+   "o": "Select nothing, and leave the task dialog, the drawing and splitting modes, tracing and the project overview.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "edit.copy",
+   "o": "Copy to the clipboard of the app, with their relationships among each other.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "edit.paste",
+   "o": "Paste the copied tasks below the selection.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "task.insert",
+   "o": "Add a task or milestone where the user works: near the selection (below it, or at the end), above or below the selection, as a subtask of the first selected task, at the end of the list, or at date at the end. The new task is selected and its name field gets the focus. For tasks of your own use task.add.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "task.dissolve",
+   "o": "Dissolve : summary tasks hand their subtasks to their parent and disappear.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "task.reorder",
+   "o": "Move the one selected task one place up or down among its siblings.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "task.removeInterruption",
+   "o": "Remove one work interruption (index, 0 = the first) of the one selected task, or all of them.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "resource.assign",
+   "o": "Assign a resource to the one selected task, as the Assign button does. For tasks of your own use assignment.edit.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "dependency.chain",
+   "o": "Link one after the other, in the order they were selected, with finish-to-start relationships.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "dependency.pick",
+   "o": "Open the properties panel of the one selected task at its predecessors or successors, for the user to choose them.",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.exportAs",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.openRecent",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.autoSave",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.autoSaveByDefault",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "document.close",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "externalLink.findDependents",
+   "o": "Ask the user for a folder and look there for projects that depend on this one through external relationships; the app shows what it finds.",
+   "g": "scherm",
+   "velden": []
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-planner-studio/blob/HEAD/headless/server/openapi.yaml",
+   "naam": "openapi.yaml"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-planner-studio/blob/HEAD/docs/headless-mcp.md",
+   "naam": "headless-mcp.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-planner-studio/blob/HEAD/docs/headless-api.md",
+   "naam": "headless-api.md"
+  }
+ ],
+ "basis": "http://127.0.0.1:8080",
+ "mcp": "http://127.0.0.1:3878/mcp",
+ "sleutel": true
+}

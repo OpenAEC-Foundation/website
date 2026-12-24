@@ -1,0 +1,1024 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/api/v1/health",
+   "o": "Liveness probe",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/openapi.json",
+   "o": "Inline (minimal) OpenAPI spec served from the running app",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/budget",
+   "o": "Full project snapshot (schedule + items + companyInfo)",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "503",
+     "No state snapshot yet — open or interact with the UI once"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/budget/summary",
+   "o": "Chapter totals + staart breakdown + aanneemsom",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/budget/recalculate",
+   "o": "Trigger a recalculation in the UI",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/items",
+   "o": "List all cost items (optional filters)",
+   "velden": [
+    {
+     "n": "rowType",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "parentId",
+     "t": "string",
+     "v": false,
+     "o": "Use 'root' for top-level"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/items",
+   "o": "Create a new cost item",
+   "velden": [
+    {
+     "n": "parentId",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "rowType",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "description",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "code",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "quantity",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "unit",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/items/{id}",
+   "o": "Read one item",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "404",
+     "Not found"
+    ]
+   ]
+  },
+  {
+   "m": "PATCH",
+   "p": "/api/v1/items/{id}",
+   "o": "Update fields on an item",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/items/{id}",
+   "o": "Remove an item (and its descendants)",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/items/{id}/move",
+   "o": "Move an item before/after/inside another",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "targetId",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "position",
+     "t": "before | after | inside",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/schedule",
+   "o": "Get schedule (project metadata)",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "PATCH",
+   "p": "/api/v1/schedule",
+   "o": "Update schedule fields (projectName, client, author, …)",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "description",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "DRAFT | FINAL | REVISED",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "predefinedType",
+     "t": "BUDGET | ESTIMATE | TENDER",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "currency",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "projectName",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "projectNumber",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "client",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "author",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "reportDate",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "ifcGuid",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "uitvoeringskosten",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "algemeneKosten",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "winstRisico",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/company-info",
+   "o": "Get the company info / letterhead",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "PUT",
+   "p": "/api/v1/company-info",
+   "o": "Replace the company info",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "postalAddress",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "postalCity",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "visitAddress",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "visitCity",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "phone",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fax",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "email",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "kvk",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "btw",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "iban",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "logoLeft",
+     "t": "string",
+     "v": false,
+     "o": "Base64-encoded PNG"
+    },
+    {
+     "n": "logoRight",
+     "t": "string",
+     "v": false,
+     "o": "Base64-encoded PNG"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/staart",
+   "o": "List staart (markup) items and the cumulative breakdown",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "PUT",
+   "p": "/api/v1/staart",
+   "o": "Replace staart configuration (preset 'bouw1' or custom items array)",
+   "velden": [
+    {
+     "n": "preset",
+     "t": "bouw1 | custom",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "items",
+     "t": "array van StaartItem",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/sheets",
+   "o": "List all sub-sheets (spreadsheets)",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/sheets",
+   "o": "Create a new sub-sheet",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "PATCH",
+   "p": "/api/v1/sheets/{id}",
+   "o": "Rename a sheet",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/sheets/{id}",
+   "o": "Remove a sheet",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/sheets/{id}/cells",
+   "o": "Read all cells of a sheet",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "PUT",
+   "p": "/api/v1/sheets/{id}/cells/{ref}",
+   "o": "Set a single cell (A1)",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "ref",
+     "t": "string",
+     "v": true,
+     "o": "Cell reference like A1"
+    },
+    {
+     "n": "value",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/branches",
+   "o": "List all budget variant branches",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/branches",
+   "o": "Add a new branch",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "parentId",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/branches/{id}",
+   "o": "Remove a branch (and descendants). 'main' cannot be removed.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/resources",
+   "o": "List resource library items",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/resources",
+   "o": "Add a resource library item",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "code",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "description",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "unit",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "resourceType",
+     "t": "onderaannemer | materieel | materiaal | arbeid | overig",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "defaultUnitPrice",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "category",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/open",
+   "o": "Open a file by path",
+   "velden": [
+    {
+     "n": "filePath",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/save",
+   "o": "Save the current budget to disk",
+   "velden": [
+    {
+     "n": "filePath",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/export/pdf",
+   "o": "Generate a PDF report",
+   "velden": [
+    {
+     "n": "report_view",
+     "t": "werkbeschrijving | hoofdaanneming | onderaanneming | inschrijfstaat | nacalculatie | bouw1 | ibis | directie | offerte | afmetingenstaat",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "output_path",
+     "t": "string",
+     "v": false,
+     "o": "Optional; defaults to next to the open budget, else the temp folder"
+    },
+    {
+     "n": "page_size",
+     "t": "A4 | A3 | Letter | Tabloid",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "page_orientation",
+     "t": "portrait | landscape",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "File written"
+    ],
+    [
+     "500",
+     "Export failed in the app (e.g. no budget loaded)"
+    ],
+    [
+     "504",
+     "No response from the app window within 90 s"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/export/ifc",
+   "o": "Export current budget as IFC4X3 STEP",
+   "velden": [
+    {
+     "n": "output_path",
+     "t": "string",
+     "v": false,
+     "o": "Optional; defaults to next to the open budget, else the temp folder"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "File written"
+    ],
+    [
+     "500",
+     "Export failed in the app (e.g. no budget loaded)"
+    ],
+    [
+     "504",
+     "No response from the app window within 90 s"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/import/cuf",
+   "o": "Import a CUF-XML body",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/import/wpcalc",
+   "o": "Import a WpCalc (.calc) binary upload. For large files prefer POST /api/v1/open with a filePath instead.",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/import/xtb",
+   "o": "Import an .xtb (IBIS-TRAD SQLite) binary upload. For large files prefer POST /api/v1/open with a filePath instead.",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/documents",
+   "o": "List all open document tabs",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/documents",
+   "o": "Add a new document tab",
+   "velden": [
+    {
+     "n": "fileName",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "filePath",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/documents/{id}",
+   "o": "Close a document tab",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Queued"
+    ]
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "n": "calc_get_budget_summary",
+   "o": "Open documenten en, voor de actieve begroting, projectgegevens, hoofdstuktotalen, staart en prijsopbouw",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_get_items",
+   "o": "Regels van het actieve document; filters parentId, rowType, search, plus limit (standaard 100, maximaal 500) en offset",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_new_budget",
+   "o": "Nieuwe begroting met de standaardopzet als documenttab; optioneel fileName",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_create_budget_structure",
+   "o": "Hoofdstukken met posten en regels in één undo-stap (chapters)",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_preview",
+   "o": "assistant.preview: voorstel voorbereiden zonder mutatie; met apply: true meteen toepassen als het voorstel geen fouten heeft",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_apply",
+   "o": "assistant.apply: voorbereid voorstel toepassen (proposalId)",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_undo",
+   "o": "Laatste wijziging in de actieve begroting ongedaan maken",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_list_actions",
+   "o": "app_list_actions: groepen, namen met signatuur of de parameters van één actie",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_action",
+   "o": "app_action: een actie uit calc_list_actions uitvoeren met benoemde parameters",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_command_list",
+   "o": "Alle opdrachten van de app met hun vaste naam; met search ook de parameters. Werkt ook als de app dicht is",
+   "velden": [],
+   "invoer": ""
+  },
+  {
+   "n": "calc_command_run",
+   "o": "Opdrachten uit die lijst achter elkaar uitvoeren (commands)",
+   "velden": [],
+   "invoer": ""
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-calc-studio/blob/HEAD/docs/api/openapi.json",
+   "naam": "openapi.json"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-calc-studio/blob/HEAD/docs/mcp-desktop.md",
+   "naam": "mcp-desktop.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-calc-studio/blob/HEAD/docs/API.md",
+   "naam": "API.md"
+  }
+ ],
+ "basis": "http://127.0.0.1:9742",
+ "mcp": "",
+ "sleutel": false
+}
