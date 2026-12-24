@@ -20,6 +20,15 @@
     var scheduled = false;
     var panel;
     var settingsButton;
+    // [titel, uitleg, toestaan, weigeren, knop om de keuze te wijzigen]
+    var texts = {
+        nl: ['Mogen we je bezoek tellen?', 'Met jouw toestemming tellen we bezoeken met Google Analytics. Dat plaatst cookies en stuurt technische bezoekgegevens naar Google, geen zoektermen, formulieren of documentnamen. Wijzigen kan altijd via Statistieken.', 'Toestaan', 'Weigeren', 'Statistieken'],
+        en: ['May we count your visit?', 'With your permission, we count visits with Google Analytics. This sets cookies and sends technical visit data to Google, but no search terms, form content or document names. You can change your choice at any time using Statistics.', 'Allow', 'Decline', 'Statistics'],
+        fr: ['Pouvons-nous compter votre visite ?', 'Avec votre accord, nous comptons les visites avec Google Analytics. Cela dépose des cookies et envoie des données techniques de visite à Google, mais aucun terme de recherche, contenu de formulaire ni nom de document. Vous pouvez modifier votre choix à tout moment via Statistiques.', 'Autoriser', 'Refuser', 'Statistiques'],
+        tr: ['Ziyaretinizi sayabilir miyiz?', 'İzninizle ziyaretleri Google Analytics ile sayıyoruz. Bu işlem çerez yerleştirir ve Google\'a teknik ziyaret verileri gönderir; arama terimleri, form içerikleri veya belge adları gönderilmez. Seçiminizi istediğiniz zaman İstatistikler üzerinden değiştirebilirsiniz.', 'İzin ver', 'Reddet', 'İstatistikler'],
+        es: ['¿Podemos contar tu visita?', 'Con tu permiso, contamos las visitas con Google Analytics. Esto instala cookies y envía datos técnicos de la visita a Google, pero no términos de búsqueda, formularios ni nombres de documentos. Puedes cambiar tu elección en cualquier momento en Estadísticas.', 'Permitir', 'Rechazar', 'Estadísticas'],
+        de: ['Dürfen wir Ihren Besuch zählen?', 'Mit Ihrer Zustimmung zählen wir Besuche mit Google Analytics. Dabei werden Cookies gesetzt und technische Besuchsdaten an Google gesendet, aber keine Suchbegriffe, Formularinhalte oder Dokumentnamen. Sie können Ihre Wahl jederzeit über Statistik ändern.', 'Erlauben', 'Ablehnen', 'Statistik']
+    };
     var disableKey = 'ga-disable-' + config.measurementId;
     global[disableKey] = choice !== 'granted';
 
@@ -108,6 +117,21 @@
         });
     }
 
+    function showPanel(open) {
+        panel.hidden = !open;
+        settingsButton.hidden = open;
+        settingsButton.setAttribute('aria-expanded', String(open));
+    }
+
+    function translate() {
+        var lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+        var text = texts[lang] || texts.en;
+        ['analytics-title', 'analytics-text', 'analytics-accept', 'analytics-deny', 'analytics-settings'].forEach(function (id, i) {
+            document.getElementById(id).textContent = text[i];
+        });
+        panel.lang = settingsButton.lang = texts[lang] ? lang : 'en';
+    }
+
     function choose(value, persist) {
         var wasLoaded = loaded;
         choice = value;
@@ -116,8 +140,7 @@
         if (persist !== false) {
             try { global.localStorage.setItem(storageKey, value); } catch (_) { /* Keuze geldt voor deze pagina. */ }
         }
-        panel.hidden = true;
-        settingsButton.setAttribute('aria-expanded', 'false');
+        showPanel(false);
         if (value === 'granted') enable();
         else {
             clearCookies();
@@ -132,47 +155,47 @@
 
     function init() {
         var style = document.createElement('style');
-        style.textContent = '#analytics-consent{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom,0px));right:12px;z-index:10020;' +
-            'box-sizing:border-box;width:min(390px,calc(100vw - 24px));max-height:calc(100vh - 84px - env(safe-area-inset-bottom,0px));overflow:auto;padding:18px;border:1px solid var(--border-soft,#d7d4ca);' +
-            'border-radius:10px;background:var(--bg-surface,#fff);color:var(--text-primary,#142e42);' +
-            'box-shadow:0 4px 24px #0003;font:15px/1.5 system-ui,sans-serif}' +
-            '#analytics-consent[hidden]{display:none}#analytics-consent h2{font:600 18px system-ui;margin:0 0 8px}' +
-            '#analytics-consent p{margin:0 0 12px}#analytics-consent .analytics-actions{display:flex;gap:10px;flex-wrap:wrap}' +
-            '#analytics-consent button,#analytics-settings{font:inherit;cursor:pointer;border:1px solid #52686b;' +
-            'border-radius:6px;padding:8px 12px;background:var(--bg-surface,#fff);color:var(--text-primary,#142e42)}' +
-            '#analytics-consent button:focus-visible,#analytics-settings:focus-visible{outline:3px solid #c4a048;outline-offset:3px}' +
-            '#analytics-settings{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10019;font:13px system-ui;box-shadow:0 2px 8px #0002}';
+        style.textContent = '#analytics-consent,#analytics-settings{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));' +
+            'box-sizing:border-box;border:1px solid var(--border-soft,#efe4d3);background:var(--bg-surface,#fff);color:var(--text-primary,#1c1917);font:400 13px/1.45 Inter,system-ui,sans-serif}' +
+            '#analytics-consent{z-index:10020;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:16px;border-radius:12px;box-shadow:0 4px 20px rgba(28,25,23,.14)}' +
+            '#analytics-consent[hidden],#analytics-settings[hidden]{display:none}' +
+            '#analytics-consent h2{font:700 16px/1.25 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:0;color:inherit;text-align:left;margin:0 0 6px}' +
+            '#analytics-consent p{font:inherit;color:inherit;text-align:left;margin:0 0 12px}' +
+            // Beide knoppen even zwaar: weigeren is net zo makkelijk als toestaan.
+            '#analytics-consent .analytics-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+            '#analytics-consent button{font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;min-height:40px;padding:8px 12px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit}' +
+            '#analytics-settings{z-index:10019;cursor:pointer;font-size:12px;padding:6px 12px;border-radius:999px}' +
+            '#analytics-consent button:hover,#analytics-settings:hover{background:var(--bg-hover,#faf4ea)}' +
+            '#analytics-consent button:focus-visible,#analytics-settings:focus-visible{outline:3px solid #f08c0a;outline-offset:2px}' +
+            '@media print{#analytics-consent,#analytics-settings{display:none}}';
         document.head.appendChild(style);
         panel = document.createElement('section');
         panel.id = 'analytics-consent';
         panel.setAttribute('aria-labelledby', 'analytics-title');
-        panel.innerHTML = '<h2 id="analytics-title">Visitor statistics</h2>' +
-            '<p>With your permission, we use Google Analytics to count visits. ' +
-            'This sets cookies and sends technical visit data to Google. ' +
-            'We do not send search terms, form content, or document names. ' +
-            'You can change your choice using Statistics.</p>' +
-            '<div class="analytics-actions"><button type="button" id="analytics-accept">Allow</button>' +
-            '<button type="button" id="analytics-deny">Decline</button></div>';
-        panel.hidden = choice === 'granted' || choice === 'denied';
+        panel.innerHTML = '<h2 id="analytics-title"></h2><p id="analytics-text"></p>' +
+            '<div class="analytics-actions"><button type="button" id="analytics-accept"></button>' +
+            '<button type="button" id="analytics-deny"></button></div>';
         settingsButton = document.createElement('button');
         settingsButton.id = 'analytics-settings';
         settingsButton.type = 'button';
-        settingsButton.textContent = 'Statistics';
         settingsButton.setAttribute('aria-controls', panel.id);
-        settingsButton.setAttribute('aria-expanded', String(!panel.hidden));
         settingsButton.onclick = function () {
-            panel.hidden = !panel.hidden;
-            settingsButton.setAttribute('aria-expanded', String(!panel.hidden));
+            showPanel(true);
+            document.getElementById('analytics-accept').focus();
         };
         document.body.appendChild(panel);
         document.body.appendChild(settingsButton);
+        showPanel(choice !== 'granted' && choice !== 'denied');
+        translate();
+        // De taalwissel van de site past alleen het lang-attribuut aan.
+        new MutationObserver(translate).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
         document.getElementById('analytics-accept').onclick = function () { choose('granted'); };
         document.getElementById('analytics-deny').onclick = function () { choose('denied'); };
         if (choice === 'granted') enable();
     }
 
     global.OpenAECStatistics = { open: function () {
-        if (panel) { panel.hidden = false; settingsButton.setAttribute('aria-expanded', 'true'); }
+        if (panel) showPanel(true);
     } };
     ['pushState', 'replaceState'].forEach(function (method) {
         var original = global.history[method];

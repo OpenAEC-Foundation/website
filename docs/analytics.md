@@ -15,7 +15,7 @@ De loader kiest de meet-ID op de exacte HTTPS-productiehost. Lokale previews,
 andere hosts, afwijkende poorten en ingesloten documenten meten niet. Native
 apps die lokale HTML gebruiken laden geen Google-tag.
 
-Google Analytics laadt pas na **Allow**. **Decline** blijft bewaard. Via
+De melding volgt de taal van de pagina (`lang`: nl, en, fr, tr, es, de; anders Engels). Google Analytics laadt pas na **Allow**. **Decline** blijft bewaard. Via
 **Statistics** kan de bezoeker de keuze wijzigen. Intrekken stopt de tag,
 verwijdert de Analytics-cookies en herlaadt zonder Google-tag. Toestemming is
 afzonderlijk per website opgeslagen.
