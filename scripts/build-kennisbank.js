@@ -1146,7 +1146,7 @@ ${alt.join('\n')}${isEn ? '\n  <meta name="i18n-static" content="en">' : ''}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   ${tpl.stylesheet}
   <style>${css}

@@ -338,7 +338,7 @@ ${Object.entries(q.keuzes).map(([k, w]) => `      <label><input type="radio" nam
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">${nl ? naarEngels('/en' + pad) : ''}
@@ -414,7 +414,7 @@ for (const [lang, taal] of Object.entries(TALEN)) {
   const base = taal.base;
   const hoofd = `
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">`;
@@ -545,7 +545,7 @@ ${DELEN[lang].footer}
 </head>
 <body class="ex-page">
   <header class="ex-bar">
-    <a class="ex-bar-brand" href="${base}/academy/consultant/"><img src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="22" height="25"><span>${t.opleiding}</span></a>
+    <a class="ex-bar-brand" href="${base}/academy/consultant/"><img src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="22" height="25"><span>${t.opleiding}</span></a>
     <a class="ex-bar-back" href="${base}${pad}">&larr; ${t.terugLes}</a>
   </header>
   <main id="main" class="ex-main">
@@ -711,7 +711,7 @@ ${items}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">${lang === 'nl' && heeftEn ? naarEngels('/en' + pad) : ''}
@@ -792,7 +792,7 @@ function mijn(lang, taal) {
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://open-aec.com${base}${pad}">${nl ? '' : `\n  <meta name="i18n-static" content="${lang}">`}
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">
