@@ -246,7 +246,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
   const formulier = en => { const t = (a, b) => en ? b : a; return `<form class="g3-form" aria-label="Feedback" novalidate hidden><h3>${t('Wat klopt er niet?', 'What is not right?')}</h3>
 <p>${t('Dit model is een eerste versie. Vergelijk het met de tekening uit het boek en vertel wat beter kan.', 'This model is a first version. Compare it with the drawing from the book and tell us what can be better.')}</p>
 <p class="g3-over" role="status"></p><div class="g3-soort" role="group" aria-label="${t('Soort', 'Type')}">${SOORT.map(([k, , a, b], i) => `<button type="button" data-soort="${k}" aria-pressed="${!i}">${t(a, b)}</button>`).join('')}</div>
-<label>${t('Je opmerking', 'Your comment')}<textarea maxlength="4000" rows="5" placeholder="${t('Bijvoorbeeld: de anker loopt door tot in de muur', 'For example: the anchor runs into the wall')}"></textarea></label>
+<label>${t('Je opmerking', 'Your comment')}<textarea maxlength="4000" rows="5" placeholder="${t('Bijvoorbeeld: het anker loopt door tot in de muur', 'For example: the anchor runs into the wall')}"></textarea></label>
 <label>${t('E-mailadres (niet verplicht)', 'Email address (optional)')}<input type="email" autocomplete="email"></label><input class="g3-val" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="g3-klein">${t('Je opmerking komt openbaar op GitHub te staan, je e-mailadres niet.', 'Your comment will be public on GitHub, your email address will not.')}</p><p class="g3-fout" role="alert"></p>
 <div class="g3-stuur"><button type="submit">${t('Versturen', 'Send')}</button><button type="button" data-a="meld">${t('Sluiten', 'Close')}</button></div></form>`; };
