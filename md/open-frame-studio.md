@@ -6,19 +6,19 @@
 **License:** CC-BY-SA-4.0
 **Platforms:** Windows, macOS, Linux, Browser
 **Category:** Window & Door Frame Design
-**Current version:** v2026.52.4 (2026-12-22)
+**Current version:** v2026.52.7 (2026-12-23)
 **Tool ID:** `open-frame-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-frame-studio`
 
 ## Live stats
 
-- Stars: **25**
-- Commits: **314**
+- Stars: **26**
+- Commits: **343**
 - Forks: **9**
-- Open issues: **11**
-- Releases: **51**
-- Total downloads: **3,295**
-- Downloads by platform: Windows (2121), Linux (AppImage) (353), Linux (deb) (262), Linux (rpm) (185), macOS (160), Archive (125), Windows (MSI) (70), Other (19)
+- Open issues: **10**
+- Releases: **54**
+- Total downloads: **3,490**
+- Downloads by platform: Windows (2267), Linux (AppImage) (365), Linux (deb) (277), Linux (rpm) (194), macOS (167), Archive (131), Windows (MSI) (70), Other (19)
 
 ## Key features
 
@@ -54,7 +54,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-frame-studio/
 - Live demo: https://open-frame-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-frame-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-frame-studio/releases/tag/v2026.52.4
+- Latest release: https://github.com/OpenAEC-Foundation/open-frame-studio/releases/tag/v2026.52.7
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-frame-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)

@@ -6,18 +6,19 @@
 **License:** MIT
 **Platforms:** Web, Self-hosted
 **Category:** ERP
-**Current version:** n/a
+**Current version:** openaec-bouw-v0.14.33 (2026-12-23)
 **Tool ID:** `openaec-origin`
 **GitHub repo:** `OpenAEC-Foundation/openaec-origin`
 
 ## Live stats
 
 - Stars: **0**
-- Commits: **0**
+- Commits: **160**
 - Forks: **0**
-- Open issues: **0**
-- Releases: **0**
-- Total downloads: **0**
+- Open issues: **2**
+- Releases: **22**
+- Total downloads: **6**
+- Downloads by platform: Archive (4), Other (2)
 
 ## Key features
 
@@ -53,8 +54,14 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/openaec-origin/
 - Live demo: https://openaec-origin.open-aec.com/
 - GitHub repo: https://github.com/OpenAECStudio/openaec-origin
-- Latest release: https://github.com/OpenAECStudio/openaec-origin/releases
+- Latest release: https://github.com/OpenAECStudio/openaec-origin/releases/tag/openaec-bouw-v0.14.33
 - Nightly builds: https://github.com/OpenAECStudio/openaec-origin/releases/tag/nightly
+
+## Direct downloads (most popular)
+
+- [Other · SHA256SUMS.txt](https://github.com/OpenAECStudio/openaec-origin/releases/download/y-next-installer-v0.1.0/SHA256SUMS.txt) (y-next-installer-v0.1.0)
+- [Archive · y-next-installer-v0.1.0.tar.gz](https://github.com/OpenAECStudio/openaec-origin/releases/download/y-next-installer-v0.1.0/y-next-installer-v0.1.0.tar.gz) (y-next-installer-v0.1.0 — 2.9 MB)
+- [Archive · y-next-installer-v0.1.0.zip](https://github.com/OpenAECStudio/openaec-origin/releases/download/y-next-installer-v0.1.0/y-next-installer-v0.1.0.zip) (y-next-installer-v0.1.0 — 3.1 MB)
 
 ---
 

@@ -6,19 +6,19 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux, Web
 **Category:** Cost Estimation
-**Current version:** v2026.51.0 (2026-12-15)
+**Current version:** v2026.52.0 (2026-12-23)
 **Tool ID:** `open-calc-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-calc-studio`
 
 ## Live stats
 
 - Stars: **43**
-- Commits: **809**
+- Commits: **870**
 - Forks: **16**
-- Open issues: **43**
-- Releases: **29**
-- Total downloads: **4,163**
-- Downloads by platform: Windows (2560), Linux (AppImage) (441), Linux (deb) (298), Other (192), macOS (190), Windows (MSI) (182), Archive (150), Linux (rpm) (76), Linux (snap) (74)
+- Open issues: **91**
+- Releases: **30**
+- Total downloads: **4,286**
+- Downloads by platform: Windows (2619), Linux (AppImage) (457), Linux (deb) (312), Other (198), macOS (196), Windows (MSI) (192), Archive (157), Linux (rpm) (78), Linux (snap) (77)
 
 ## Key features
 
@@ -57,7 +57,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-calc-studio/
 - Live demo: https://open-calc-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-calc-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-calc-studio/releases/tag/v2026.51.0
+- Latest release: https://github.com/OpenAEC-Foundation/open-calc-studio/releases/tag/v2026.52.0
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-calc-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)

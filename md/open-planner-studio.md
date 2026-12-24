@@ -13,12 +13,12 @@
 ## Live stats
 
 - Stars: **123**
-- Commits: **13120**
+- Commits: **13160**
 - Forks: **45**
-- Open issues: **54**
+- Open issues: **53**
 - Releases: **30**
-- Total downloads: **11,600**
-- Downloads by platform: Windows (7408), Linux (AppImage) (1288), Linux (deb) (854), macOS (849), Archive (388), Linux (rpm) (332), Other (301), Linux (snap) (180)
+- Total downloads: **11,730**
+- Downloads by platform: Windows (7493), Linux (AppImage) (1304), Linux (deb) (871), macOS (854), Archive (395), Linux (rpm) (332), Other (301), Linux (snap) (180)
 
 ## Key features
 
