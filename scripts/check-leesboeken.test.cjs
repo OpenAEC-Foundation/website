@@ -318,3 +318,14 @@ test('Een 3D-model wordt geldige IFCX met elk onderdeel als eigen object',()=>{
     }
   }
 });
+
+test('gevels van Wattjes I zijn opgebouwd uit rechte lagen, natuursteen en een kozijn', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/leesboeken/3d/wattjes-1-stenen.json'), 'utf8')), vlak = k => d[k].d.flatMap(v => v.g || [v]);
+  assert.ok(!Object.values(d).some(v => v.s === 'gevel'), 'er staan nog overgetrokken gevels in de gegevens');
+  const g = vlak('068L-271'), soort = m => g.filter(v => v[0] === m).length;
+  assert.ok(soort(16) > 20 && soort(5) >= 5 && soort(6) === 1, 'figuur 271 mist natuursteen, raamhout of glas');
+  // Alle hele stenen liggen op lagen van 65 mm: de onderkant is een veelvoud van de laag plus een halve voeg.
+  const heel = g.filter(v => v[0] === 7 && v[1] === 0 && v[4].length === 4 && v[4][3] - v[4][1] === 55);
+  assert.ok(heel.length > 400, 'te weinig hele stenen in figuur 271');
+  for (const v of heel) assert.equal((v[4][1] - 5) % 65, 0, 'steen ligt niet in een laag: ' + v[4]);
+});
