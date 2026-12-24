@@ -92,6 +92,17 @@
       .suite-videos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
       .suite-video-main { grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; }
     }
+    .ex-text { max-width: 720px; margin: var(--sp-12) auto var(--sp-6); text-align: center; }
+    .ex-text h3 { margin: 0 0 var(--sp-3); }
+    .ex-text p { margin: 0; }
+    .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+    .ex-fig { margin: 0; }
+    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-lg); }
+    .ex-fig img { display: block; width: 100%; height: auto; }
+    .ex-grid .ex-fig img { aspect-ratio: 16 / 10; object-fit: cover; }
+    .ex-grid .ex-draw img { object-fit: contain; }
+    .ex-fig figcaption { margin-top: var(--sp-3); text-align: center; font-size: 0.95rem; }
+    @media (max-width: 700px) { .ex-grid { grid-template-columns: 1fr; } }
   </style>
   <meta name="i18n-static" content="de">
   <!-- schema:start -->
@@ -235,6 +246,7 @@
   <nav class="pp-subnav" aria-label="Auf dieser Seite" data-i18n="subnav.label" data-i18n-attr="aria-label">
     <div class="pp-subnav-inner">
       <a href="#modules" data-i18n="subnav.modules">Module</a>
+      <a href="#examples" data-i18n="subnav.examples">Beispiele</a>
       <a href="#features" data-i18n="subnav.features">Funktionen</a>
       <a href="#download" data-i18n="subnav.download">Download</a>
       <a href="#video" data-i18n="subnav.video">Video</a>
@@ -267,6 +279,21 @@
         <a href="/de/open-3d-viewer/" class="btn btn-secondary"><span>Open 3D Viewer Studio</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
         <a href="/de/open-bim-validator/" class="btn btn-secondary"><span>Open BIM Validator</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
       </div>
+    </div>
+  </div></section>
+
+  <section class="section pp-anchor" id="examples"><div class="container">
+    <div class="section-head"><p class="pill-label" data-i18n="examples.label">Beispiele</p><h2 data-i18n="examples.heading">Mit dem Modeller erstellt</h2><p data-i18n="examples.sub">Zwei Modelle mit den Zeichnungen, die daraus entstehen. Erstellt mit der neuesten Entwicklungsversion.</p></div>
+    <div class="ex-text"><h3 data-i18n="examples.hullTitle">Elementzeichnung einer Betonwanne</h3><p data-i18n="examples.hullDesc">Grundrisse, Schnitte, Bewehrungsdetails und eine Isometrie auf einem A1-Blatt, alles Ansichten desselben Modells. Ein Beispiel, nicht zur Ausführung.</p></div>
+    <figure class="ex-fig ex-sheet"><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-elementtekening.webp" width="1600" height="1130" alt="Elementzeichnung einer Betonwanne mit Grundrissen, Schnitten, Bewehrungsdetails, Legende und Isometrie" data-i18n="examples.altHull" data-i18n-attr="alt"></a><figcaption><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp" data-i18n="examples.hullOpen">Zeichnung groß öffnen</a></figcaption></figure>
+    <div class="ex-text"><h3 data-i18n="examples.plazaTitle">Maasplaza, Dordrecht</h3><p data-i18n="examples.plazaDesc">Ein geschwungenes Gebäude aus Betonfertigteilen: Pfähle, Pfahlkopfplatten, Stützen, Balken, Hohlplatten und Fassade in 3D, mit dem Verlegeplan und den Details aus demselben Modell.</p></div>
+    <div class="ex-grid">
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp" width="1600" height="1000" alt="3D-Modell von Maasplaza von vorn, mit der geschwungenen Fassade und den Pfählen darunter" data-i18n="examples.altFront" data-i18n-attr="alt"></a><figcaption data-i18n="examples.front">Das Gebäude auf seinen Pfählen</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp" width="1600" height="1000" alt="3D-Modell von Maasplaza von hinten, mit den großen Deckenfeldern" data-i18n="examples.altBack" data-i18n-attr="alt"></a><figcaption data-i18n="examples.back">Die Rückseite mit den Deckenfeldern</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp" width="1600" height="1000" alt="Das aufgeschnittene Modell von Maasplaza mit Decken, Balken und Stützen" data-i18n="examples.altSection" data-i18n-attr="alt"></a><figcaption data-i18n="examples.section">Mit der Schnittbox aufgeschnitten</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp" width="1600" height="1000" alt="Hohlplattendecke mit Ortbetonstreifen und Verbindungsaussparungen" data-i18n="examples.altSlabs" data-i18n-attr="alt"></a><figcaption data-i18n="examples.slabs">Hohlplatten mit Verbindungsaussparungen</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp" width="1335" height="704" alt="Verlegeplan der Hohlplatten im ersten Obergeschoss von Maasplaza" data-i18n="examples.altPlan" data-i18n-attr="alt"></a><figcaption data-i18n="examples.plan">Verlegeplan des 1. Obergeschosses</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp" width="960" height="860" alt="Vier Details von Hohlplatten auf Balken, mit Bewehrung und Maßen" data-i18n="examples.altDetails" data-i18n-attr="alt"></a><figcaption data-i18n="examples.details">Details mit der Bewehrung</figcaption></figure>
     </div>
   </div></section>
 

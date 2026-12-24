@@ -92,6 +92,17 @@
       .suite-videos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
       .suite-video-main { grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; }
     }
+    .ex-text { max-width: 720px; margin: var(--sp-12) auto var(--sp-6); text-align: center; }
+    .ex-text h3 { margin: 0 0 var(--sp-3); }
+    .ex-text p { margin: 0; }
+    .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+    .ex-fig { margin: 0; }
+    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-lg); }
+    .ex-fig img { display: block; width: 100%; height: auto; }
+    .ex-grid .ex-fig img { aspect-ratio: 16 / 10; object-fit: cover; }
+    .ex-grid .ex-draw img { object-fit: contain; }
+    .ex-fig figcaption { margin-top: var(--sp-3); text-align: center; font-size: 0.95rem; }
+    @media (max-width: 700px) { .ex-grid { grid-template-columns: 1fr; } }
   </style>
   <meta name="i18n-static" content="fr">
   <!-- schema:start -->
@@ -235,6 +246,7 @@
   <nav class="pp-subnav" aria-label="Sur cette page" data-i18n="subnav.label" data-i18n-attr="aria-label">
     <div class="pp-subnav-inner">
       <a href="#modules" data-i18n="subnav.modules">Modules</a>
+      <a href="#examples" data-i18n="subnav.examples">Exemples</a>
       <a href="#features" data-i18n="subnav.features">Fonctions</a>
       <a href="#download" data-i18n="subnav.download">Téléchargement</a>
       <a href="#video" data-i18n="subnav.video">Vidéo</a>
@@ -267,6 +279,21 @@
         <a href="/fr/open-3d-viewer/" class="btn btn-secondary"><span>Open 3D Viewer Studio</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
         <a href="/fr/open-bim-validator/" class="btn btn-secondary"><span>Open BIM Validator</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
       </div>
+    </div>
+  </div></section>
+
+  <section class="section pp-anchor" id="examples"><div class="container">
+    <div class="section-head"><p class="pill-label" data-i18n="examples.label">Exemples</p><h2 data-i18n="examples.heading">Réalisé avec le Modeller</h2><p data-i18n="examples.sub">Deux modèles et les dessins qui en sortent. Réalisés avec la dernière version de développement.</p></div>
+    <div class="ex-text"><h3 data-i18n="examples.hullTitle">Plan d’élément d’une coque en béton</h3><p data-i18n="examples.hullDesc">Plans, coupes, détails de ferraillage et une isométrie sur une seule feuille A1, tous des vues du même modèle. Un exemple, pas pour exécution.</p></div>
+    <figure class="ex-fig ex-sheet"><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-elementtekening.webp" width="1600" height="1130" alt="Plan d’élément d’une coque en béton avec plans, coupes, détails de ferraillage, légende et isométrie" data-i18n="examples.altHull" data-i18n-attr="alt"></a><figcaption><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp" data-i18n="examples.hullOpen">Ouvrir le dessin en grand</a></figcaption></figure>
+    <div class="ex-text"><h3 data-i18n="examples.plazaTitle">Maasplaza, Dordrecht</h3><p data-i18n="examples.plazaDesc">Un bâtiment courbe en béton préfabriqué : pieux, têtes de pieux, poteaux, poutres, dalles alvéolées et façade en 3D, avec le plan de pose et les détails issus du même modèle.</p></div>
+    <div class="ex-grid">
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp" width="1600" height="1000" alt="Modèle 3D de Maasplaza vu de face, avec la façade courbe et les pieux en dessous" data-i18n="examples.altFront" data-i18n-attr="alt"></a><figcaption data-i18n="examples.front">Le bâtiment sur ses pieux</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp" width="1600" height="1000" alt="Modèle 3D de Maasplaza vu de l’arrière, avec les grandes travées de plancher" data-i18n="examples.altBack" data-i18n-attr="alt"></a><figcaption data-i18n="examples.back">L’arrière avec ses travées de plancher</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp" width="1600" height="1000" alt="Le modèle de Maasplaza coupé, avec planchers, poutres et poteaux" data-i18n="examples.altSection" data-i18n-attr="alt"></a><figcaption data-i18n="examples.section">Ouvert avec la boîte de coupe</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp" width="1600" height="1000" alt="Plancher en dalles alvéolées avec une bande coulée et des réservations de liaison" data-i18n="examples.altSlabs" data-i18n-attr="alt"></a><figcaption data-i18n="examples.slabs">Dalles alvéolées avec réservations de liaison</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp" width="1335" height="704" alt="Plan de pose des dalles alvéolées au premier étage de Maasplaza" data-i18n="examples.altPlan" data-i18n-attr="alt"></a><figcaption data-i18n="examples.plan">Plan de pose du 1er étage</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp" width="960" height="860" alt="Quatre détails de dalles alvéolées sur poutres, avec ferraillage et cotes" data-i18n="examples.altDetails" data-i18n-attr="alt"></a><figcaption data-i18n="examples.details">Détails avec le ferraillage</figcaption></figure>
     </div>
   </div></section>
 
