@@ -224,6 +224,9 @@
 /* Het bouwsysteem staat bovenaan en geldt voor alle details van de woningen. */
 .dt-system { display: flex; padding-top: var(--sp-1); flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-4); }
 .dt-system[hidden] { display: none; }
+/* Keuzes die bij elkaar horen staan op één regel zolang het past. */
+.dt-choices { display: flex; flex-wrap: wrap; column-gap: var(--sp-8); }
+@media (max-width: 768px) { .dt-choices { display: block; } }
 .dt-system-name { font-weight: 600; }
 .dt-system button { font: inherit; padding: 9px 18px; color: var(--deep-forge); background: #fff; border: 1px solid rgba(42,42,50,0.28); border-radius: var(--radius-sm); cursor: pointer; }
 .dt-system button:hover { border-color: var(--amber); }
@@ -240,3 +243,33 @@
 /* Het kruis van een rollaag. */
 .dt-cross { fill: none; stroke: #2A2A32; stroke-width: calc(var(--thin) * var(--paper, 1px)); }
 .dt-thumb .dt-cross { stroke-width: 0.5; vector-effect: non-scaling-stroke; }
+
+/* Concept en feedback. */
+.dt-draft { display: inline-block; padding: 2px 9px; border: 1px solid #B45309; border-radius: var(--radius-sm); background: #FFF7E8; color: #8A3F06; font-size: 0.85rem; font-weight: 600; line-height: 1.5; }
+.dt-tile .dt-subject { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.dt-tile .dt-draft { margin-left: auto; }
+.dt-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: var(--sp-2) 0; }
+.dt-give, .dt-send { font: inherit; font-weight: 600; padding: 9px 16px; color: #fff; background: #B45309; border: 1px solid #B45309; border-radius: var(--radius-sm); cursor: pointer; }
+.dt-give:hover, .dt-send:hover { background: #8A3F06; }
+.dt-give:focus-visible, .dt-send:focus-visible { outline: 3px solid var(--warm-gold); outline-offset: 2px; }
+.dt-send:disabled { opacity: 0.6; cursor: default; }
+.dt-tools { padding: var(--sp-2) var(--sp-3); background: #FFF7E8; border: 1px solid #E7C28C; border-radius: var(--radius-sm); }
+.dt-tools[hidden], .dt-feedback[hidden] { display: none; }
+.dt-tools .dt-modes { margin: 0; }
+.dt-tools button:disabled { opacity: 0.45; cursor: default; }
+.dt-tools .dt-ink, .dt-tools .dt-ink[aria-pressed="true"] { width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; }
+.dt-tools .dt-ink[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--deep-forge); }
+.dt-feedback label { display: block; margin: var(--sp-3) 0 4px; font-weight: 600; font-size: 0.95rem; }
+.dt-feedback textarea, .dt-feedback input[type="email"] { box-sizing: border-box; width: 100%; font: inherit; padding: 8px 10px; border: 1px solid rgba(42,42,50,0.4); border-radius: var(--radius-sm); background: #fff; }
+.dt-feedback textarea { resize: vertical; }
+.dt-feedback code { font-size: 0.85em; overflow-wrap: anywhere; }
+.dt-feedback .dt-trap { position: absolute; left: -9999px; }
+.dt-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.dt-row button:not(.dt-send) { font: inherit; padding: 9px 14px; background: #fff; border: 1px solid rgba(42,42,50,0.28); border-radius: var(--radius-sm); cursor: pointer; }
+.dt-say:empty { display: none; }
+.dt-sheet .dt-pad { touch-action: none; stroke: none; }
+.dt-sheet[data-tool="pen"] .dt-pad, .dt-sheet[data-tool="arrow"] .dt-pad { cursor: crosshair; }
+.dt-sheet[data-tool="text"] .dt-pad { cursor: text; }
+.dt-sketch path, .dt-sketch text { pointer-events: none; }
+.dt-write { position: fixed; z-index: 60; width: 250px; padding: 7px 10px; font: inherit; border: 2px solid #B45309; border-radius: var(--radius-sm); background: #fff; }
+@media print { .dt-state, .dt-tools { display: none !important; } }
