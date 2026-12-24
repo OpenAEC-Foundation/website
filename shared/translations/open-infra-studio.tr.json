@@ -315,9 +315,9 @@
     "mobileNote": "Open Infra Studio, Windows, Linux veya macOS üzerinde Open CAD Studio için bir eklentidir. Bilgisayarınıza kurun.",
     "manual": "Elle kurulum için ayrı dosyalar",
     "gisTitle": "GIS eklentisi",
-    "winSize": "x86-64 · 74,5 MB",
-    "linuxSize": "x86-64 · 93,6 MB",
-    "macSize": "Apple silicon · 73,8 MB",
+    "winSize": "x86-64 · 74,9 MB",
+    "linuxSize": "x86-64 · 93,5 MB",
+    "macSize": "Apple silicon · 73,9 MB",
     "manifestSize": "Her sistemde gerekli",
     "civielTitle": "Civiel eklentisi",
     "civielWinSize": "x86-64 · 21,3 MB",
@@ -328,7 +328,7 @@
     "lead": "Sisteminize uygun dosyayı ve <code>plugin.toml</code> dosyasını indirin, ikisini de <code>&lt;config&gt;/OpenCADStudio/plugins/openaec.open-infra/</code> klasörüne koyun ve Open CAD Studio’yu yeniden başlatın.",
     "civielLead": "Sisteminize uygun zip dosyasını <code>&lt;config&gt;/OpenCADStudio/plugins/</code> klasörüne açın. İçinde kütüphane ve kendi <code>plugin.toml</code> dosyasıyla <code>openaec.open-infra-civiel</code> klasörü bulunur. Ardından Open CAD Studio’yu yeniden başlatın.",
     "config": "<code>&lt;config&gt;</code>, Windows’ta <code>%APPDATA%</code>, Linux’ta <code>~/.config</code> ve macOS’ta <code>~/Library/Application Support</code> klasörüdür.",
-    "signed": "Kütüphaneler imzalıdır: Windows’ta zaman damgalı Authenticode ile (yayıncı Impertio Studio B.V.), macOS’ta bir Developer ID ile ve Apple tarafından noter onaylı, Linux’ta ise OpenAEC Foundation’ın ayrı bir OpenPGP imzasıyla (<code>.asc</code>). Açık anahtar <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.52.1/openaec-signing-public-key.asc\"><code>openaec-signing-public-key.asc</code></a> sürümde yer alır; parmak izi <code>13F6D414ADEE4ED4CD09AC60601D86C93C504D29</code>.",
+    "signed": "Kütüphaneler imzalıdır: Windows’ta zaman damgalı Authenticode ile (yayıncı Impertio Studio B.V.), macOS’ta bir Developer ID ile ve Apple tarafından noter onaylı, Linux’ta ise OpenAEC Foundation’ın ayrı bir OpenPGP imzasıyla (<code>.asc</code>). Açık anahtar <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.52.3/openaec-signing-public-key.asc\"><code>openaec-signing-public-key.asc</code></a> sürümde yer alır; parmak izi <code>13F6D414ADEE4ED4CD09AC60601D86C93C504D29</code>.",
     "compat": "Bu sürüm Open CAD Studio v2026.52 (eklenti API’si 81) için derlenmiştir. Open CAD Studio’nun başka bir sürümü için <a href=\"#versies\">sürüm tablosuna</a> bakın."
   },
   "releases": {
@@ -344,34 +344,26 @@
     "note": "Open CAD Studio’nun daha eski sürümleri için eklenti yoktur. Eklenti API’si 14’ten itibaren eklenti, Open CAD Studio’nun tam derlemesine bağlı değildir; bu yüzden sonraki güncellemeler onu çok daha az bozar. Open CAD Studio bu tablodan daha mı yeni? O zaman Open Infra Studio <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases\" target=\"_blank\" rel=\"noopener\">sürümlerine</a> bakın."
   },
   "whatsnew": {
-    "label": "v2026.46.0’daki yenilikler",
-    "title": "Geoteknik ve <span>daha güvenli güncelleme</span>",
-    "desc": "9 Kasım 2026’da, Open CAD Studio v2026.44 için yayımlandı. Yeni geoteknik özelliklerin yanı sıra değişikliklerin çoğu büyük çizimleri ve zorlu dosyaları daha güvenli hâle getiriyor.",
+    "label": "v2026.52.3 sürümündeki yenilikler",
+    "title": "KLIC, kanalizasyon ve <span>koordinatlar</span>",
+    "desc": "24 Aralık 2026 tarihinde yayımlandı. Tam liste sürüm notlarında.",
     "ctaChangelog": "Tüm değişiklik günlüğü",
     "items": {
-      "geotech": {
-        "title": "Geoteknik",
-        "desc": "BRO konik penetrasyon deneyleri ve sondajlarından zemin profilleri, Bishop veya Fellenius ile kayma daireleri ve Koppejan veya Terzaghi ile oturma. Hesap yardımcılarıdır, onaylı bir tasarım değildir."
+      "n1": {
+        "title": "KLIC teslimatını yeniden içe aktarın",
+        "desc": "Önceki sürümler bazı kabloları ve boruları atlıyordu. Böyle bir çizime göre kazmayın veya tasarlamayın. Kesitler ve 3B henüz tam değil."
       },
-      "sections": {
-        "title": "Profiller kaynaklarını izler",
-        "desc": "Enine profiller büyük çizimlerde de BGT, KLIC ve ölçüm noktalarını okur ve bir kaynak değiştiğinde işaretlenir. Güncellemede bir hesap başarısız olursa eski geometri yerinde kalır."
+      "n2": {
+        "title": "Kanalizasyon gidiş dönüş",
+        "desc": "Kanalizasyon nesneleri GWSW ile aktarılırken kimliklerini korur."
       },
-      "nlcspp": {
-        "title": "NLCS++",
-        "desc": "Geometrisi olmayan ilişki nesneleri içe aktarmada korunur ve referanslar her teslimat için doğru biçimde yeniden yazılır."
+      "n3": {
+        "title": "10.700 koordinat sistemi",
+        "desc": "EPSG ve Esri sistemlerini çevrimdışı tanır ve dönüştüremediğinde bunu bildirir."
       },
-      "export": {
-        "title": "Daha temiz dışa aktarım",
-        "desc": "HydX, ağlar genelinde benzersiz rögar ve boru kimlikleri alır; GeoJSON koordinatlara yalnızca boylam ve enlemi, yüksekliği ise ayrı bir özelliğe yazar."
-      },
-      "robust": {
-        "title": "Daha sağlam okuma",
-        "desc": "Derin iç içe XML ve LandXML’deki aşırı spiraller artık eklentiyi kilitlemez; sekme değiştirdiğinizde her komut kendi çiziminde kalır."
-      },
-      "mcp": {
-        "title": "Jetonla HTTP üzerinden MCP",
-        "desc": "Kendi bilgisayarınızın dışında MCP sunucusu bir jeton ister ve her isteğin ana makinesini, kaynağını ve içerik türünü denetler."
+      "n4": {
+        "title": "Çizimleri karşılaştırma",
+        "desc": "Çiziminizi başka bir sürümle veya geri gelen bir GWSW dosyasıyla karşılaştırın."
       }
     }
   },

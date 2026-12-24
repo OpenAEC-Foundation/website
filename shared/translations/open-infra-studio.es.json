@@ -315,9 +315,9 @@
     "mobileNote": "Open Infra Studio es un plugin para Open CAD Studio en Windows, Linux o macOS. Instálalo en tu ordenador.",
     "manual": "Archivos sueltos para una instalación manual",
     "gisTitle": "Plugin GIS",
-    "winSize": "x86-64 · 74,5 MB",
-    "linuxSize": "x86-64 · 93,6 MB",
-    "macSize": "Apple silicon · 73,8 MB",
+    "winSize": "x86-64 · 74,9 MB",
+    "linuxSize": "x86-64 · 93,5 MB",
+    "macSize": "Apple silicon · 73,9 MB",
     "manifestSize": "Necesario en todos los sistemas",
     "civielTitle": "Plugin Civiel",
     "civielWinSize": "x86-64 · 21,3 MB",
@@ -328,7 +328,7 @@
     "lead": "Descarga el archivo de tu sistema y <code>plugin.toml</code>, coloca ambos en <code>&lt;config&gt;/OpenCADStudio/plugins/openaec.open-infra/</code> y reinicia Open CAD Studio.",
     "civielLead": "Descomprime el archivo zip de tu sistema en <code>&lt;config&gt;/OpenCADStudio/plugins/</code>. Contiene la carpeta <code>openaec.open-infra-civiel</code> con la biblioteca y su propio <code>plugin.toml</code>. Después reinicia Open CAD Studio.",
     "config": "<code>&lt;config&gt;</code> es <code>%APPDATA%</code> en Windows, <code>~/.config</code> en Linux y <code>~/Library/Application Support</code> en macOS.",
-    "signed": "Las bibliotecas están firmadas: en Windows con Authenticode y sello de tiempo (editor Impertio Studio B.V.), en macOS con un Developer ID y notarizadas por Apple, y en Linux con una firma OpenPGP separada (<code>.asc</code>) de la OpenAEC Foundation. La clave pública <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.52.1/openaec-signing-public-key.asc\"><code>openaec-signing-public-key.asc</code></a> está en la versión; su huella es <code>13F6D414ADEE4ED4CD09AC60601D86C93C504D29</code>.",
+    "signed": "Las bibliotecas están firmadas: en Windows con Authenticode y sello de tiempo (editor Impertio Studio B.V.), en macOS con un Developer ID y notarizadas por Apple, y en Linux con una firma OpenPGP separada (<code>.asc</code>) de la OpenAEC Foundation. La clave pública <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.52.3/openaec-signing-public-key.asc\"><code>openaec-signing-public-key.asc</code></a> está en la versión; su huella es <code>13F6D414ADEE4ED4CD09AC60601D86C93C504D29</code>.",
     "compat": "Esta versión está compilada para Open CAD Studio v2026.52 (API de plugins 81). Para otra versión de Open CAD Studio, consulta la <a href=\"#versies\">tabla de versiones</a>."
   },
   "releases": {
@@ -344,34 +344,26 @@
     "note": "Las versiones anteriores de Open CAD Studio no tienen plugin. A partir de la API de plugins 14, el plugin ya no depende de la compilación exacta de Open CAD Studio, así que las actualizaciones posteriores lo rompen mucho menos. ¿Open CAD Studio es más reciente que esta tabla? Consulta entonces las <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases\" target=\"_blank\" rel=\"noopener\">versiones</a> de Open Infra Studio."
   },
   "whatsnew": {
-    "label": "Novedades de la v2026.46.0",
-    "title": "Geotecnia y <span>actualizaciones más seguras</span>",
-    "desc": "Publicada el 9 de noviembre de 2026, para Open CAD Studio v2026.44. Además de la nueva geotecnia, la mayoría de los cambios hacen más seguro trabajar con dibujos grandes y archivos complicados.",
+    "label": "Novedades de v2026.52.3",
+    "title": "KLIC, saneamiento y <span>coordenadas</span>",
+    "desc": "Publicado el 24 de diciembre de 2026. La lista completa está en las notas de la versión.",
     "ctaChangelog": "Registro de cambios completo",
     "items": {
-      "geotech": {
-        "title": "Geotecnia",
-        "desc": "Perfiles de suelo a partir de ensayos de penetración y sondeos de la BRO, círculos de deslizamiento con Bishop o Fellenius y asientos con Koppejan o Terzaghi. Ayudas de cálculo, no un diseño visado."
+      "n1": {
+        "title": "Vuelve a importar una entrega KLIC",
+        "desc": "Las versiones anteriores omitían cables y tuberías. No excaves ni diseñes con un dibujo así. Las secciones y el 3D aún no están completos."
       },
-      "sections": {
-        "title": "Los perfiles siguen su origen",
-        "desc": "Los perfiles transversales leen BGT, KLIC y puntos topográficos también en dibujos grandes, y se marcan cuando cambia un origen. Al actualizar, la geometría antigua se conserva si un cálculo falla."
+      "n2": {
+        "title": "Saneamiento de ida y vuelta",
+        "desc": "Los objetos de saneamiento conservan su identidad al intercambiarlos por GWSW."
       },
-      "nlcspp": {
-        "title": "NLCS++",
-        "desc": "Los objetos de relación sin geometría se conservan al importar, y las referencias se reescriben correctamente en cada entrega."
+      "n3": {
+        "title": "10.700 sistemas de coordenadas",
+        "desc": "Conoce los sistemas EPSG y Esri sin conexión y avisa cuando no puede convertir uno."
       },
-      "export": {
-        "title": "Exportación más limpia",
-        "desc": "HydX asigna identificadores únicos a pozos y tuberías en todas las redes; GeoJSON pone solo longitud y latitud en las coordenadas y la altura en una propiedad aparte."
-      },
-      "robust": {
-        "title": "Lectura más robusta",
-        "desc": "El XML muy anidado y las espirales extremas en LandXML ya no bloquean el plugin, y cada comando se queda con su propio dibujo cuando cambias de pestaña."
-      },
-      "mcp": {
-        "title": "MCP por HTTP con token",
-        "desc": "Fuera de tu propio ordenador, el servidor MCP pide un token y comprueba el host, el origen y el tipo de contenido de cada solicitud."
+      "n4": {
+        "title": "Comparar dibujos",
+        "desc": "Compara tu dibujo con otra versión o con un archivo GWSW devuelto."
       }
     }
   },

@@ -315,9 +315,9 @@
     "mobileNote": "Open Infra Studio ist ein Plugin für Open CAD Studio unter Windows, Linux oder macOS. Installieren Sie es auf Ihrem Computer.",
     "manual": "Einzelne Dateien für die manuelle Installation",
     "gisTitle": "GIS-Plugin",
-    "winSize": "x86-64 · 74,5 MB",
-    "linuxSize": "x86-64 · 93,6 MB",
-    "macSize": "Apple Silicon · 73,8 MB",
+    "winSize": "x86-64 · 74,9 MB",
+    "linuxSize": "x86-64 · 93,5 MB",
+    "macSize": "Apple Silicon · 73,9 MB",
     "manifestSize": "Auf jedem System erforderlich",
     "civielTitle": "Civiel-Plugin",
     "civielWinSize": "x86-64 · 21,3 MB",
@@ -328,7 +328,7 @@
     "lead": "Laden Sie die Datei für Ihr System und <code>plugin.toml</code> herunter, legen Sie beide in <code>&lt;config&gt;/OpenCADStudio/plugins/openaec.open-infra/</code> ab und starten Sie Open CAD Studio neu.",
     "civielLead": "Entpacken Sie die ZIP-Datei für Ihr System nach <code>&lt;config&gt;/OpenCADStudio/plugins/</code>. Sie enthält den Ordner <code>openaec.open-infra-civiel</code> mit der Bibliothek und einer eigenen <code>plugin.toml</code>. Starten Sie anschließend Open CAD Studio neu.",
     "config": "<code>&lt;config&gt;</code> ist <code>%APPDATA%</code> unter Windows, <code>~/.config</code> unter Linux und <code>~/Library/Application Support</code> unter macOS.",
-    "signed": "Die Bibliotheken sind signiert: unter Windows mit Authenticode und Zeitstempel (Herausgeber Impertio Studio B.V.), unter macOS mit einer Developer ID und von Apple notarisiert, unter Linux mit einer separaten OpenPGP-Signatur (<code>.asc</code>) der OpenAEC Foundation. Der öffentliche Schlüssel <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.52.1/openaec-signing-public-key.asc\"><code>openaec-signing-public-key.asc</code></a> liegt im Release; sein Fingerabdruck lautet <code>13F6D414ADEE4ED4CD09AC60601D86C93C504D29</code>.",
+    "signed": "Die Bibliotheken sind signiert: unter Windows mit Authenticode und Zeitstempel (Herausgeber Impertio Studio B.V.), unter macOS mit einer Developer ID und von Apple notarisiert, unter Linux mit einer separaten OpenPGP-Signatur (<code>.asc</code>) der OpenAEC Foundation. Der öffentliche Schlüssel <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases/download/v2026.52.3/openaec-signing-public-key.asc\"><code>openaec-signing-public-key.asc</code></a> liegt im Release; sein Fingerabdruck lautet <code>13F6D414ADEE4ED4CD09AC60601D86C93C504D29</code>.",
     "compat": "Dieses Release ist für Open CAD Studio v2026.52 gebaut (Plugin-API 81). Für eine andere Version von Open CAD Studio siehe die <a href=\"#versies\">Versionstabelle</a>."
   },
   "releases": {
@@ -344,34 +344,26 @@
     "note": "Für ältere Versionen von Open CAD Studio gibt es kein Plugin. Ab Plugin-API 14 ist das Plugin nicht mehr an den exakten Build von Open CAD Studio gebunden, sodass spätere Updates es deutlich seltener unbrauchbar machen. Ist Ihr Open CAD Studio neuer als diese Tabelle? Dann sehen Sie in den <a href=\"https://github.com/OpenAEC-Foundation/Open-Infra-Studio/releases\" target=\"_blank\" rel=\"noopener\">Releases</a> von Open Infra Studio nach."
   },
   "whatsnew": {
-    "label": "Neu in v2026.46.0",
-    "title": "Geotechnik und <span>sicherere Aktualisierungen</span>",
-    "desc": "Veröffentlicht am 9. November 2026, für Open CAD Studio v2026.44. Neben der neuen Geotechnik machen die meisten Änderungen die Arbeit mit großen Zeichnungen und schwierigen Dateien sicherer.",
+    "label": "Neu in v2026.52.3",
+    "title": "KLIC, Kanalisation und <span>Koordinaten</span>",
+    "desc": "Veröffentlicht am 24. Dezember 2026. Die vollständige Liste steht in den Release Notes.",
     "ctaChangelog": "Vollständiges Änderungsprotokoll",
     "items": {
-      "geotech": {
-        "title": "Geotechnik",
-        "desc": "Bodenprofile aus Drucksondierungen und Bohrungen des BRO, Gleitkreise nach Bishop oder Fellenius und Setzungen nach Koppejan oder Terzaghi. Rechenhilfen, kein geprüfter Nachweis."
+      "n1": {
+        "title": "KLIC-Lieferung neu einlesen",
+        "desc": "Frühere Versionen ließen Kabel und Leitungen weg. Graben oder planen Sie nicht nach einer solchen Zeichnung. Schnitte und 3D sind noch nicht vollständig."
       },
-      "sections": {
-        "title": "Profile folgen ihrer Quelle",
-        "desc": "Querprofile lesen BGT, KLIC und Vermessungspunkte auch in großen Zeichnungen und werden markiert, wenn sich eine Quelle ändert. Beim Aktualisieren bleibt die alte Geometrie erhalten, wenn eine Berechnung fehlschlägt."
+      "n2": {
+        "title": "Kanalisation hin und zurück",
+        "desc": "Kanalobjekte behalten beim Austausch über GWSW ihre Identität."
       },
-      "nlcspp": {
-        "title": "NLCS++",
-        "desc": "Beziehungsobjekte ohne Geometrie bleiben beim Import erhalten, und Verweise werden je Lieferung korrekt umgeschrieben."
+      "n3": {
+        "title": "10.700 Koordinatensysteme",
+        "desc": "Kennt die Systeme von EPSG und Esri offline und meldet, wenn eine Umrechnung nicht möglich ist."
       },
-      "export": {
-        "title": "Saubererer Export",
-        "desc": "HydX erhält netzübergreifend eindeutige Schacht- und Haltungs-IDs; GeoJSON führt in den Koordinaten nur Länge und Breite und die Höhe in einer eigenen Eigenschaft."
-      },
-      "robust": {
-        "title": "Robusteres Einlesen",
-        "desc": "Tief verschachteltes XML und extreme Übergangsbögen in LandXML lassen das Plugin nicht mehr hängen, und jeder Befehl bleibt bei seiner eigenen Zeichnung, wenn Sie die Registerkarte wechseln."
-      },
-      "mcp": {
-        "title": "MCP über HTTP mit Token",
-        "desc": "Außerhalb Ihres eigenen Computers verlangt der MCP-Server ein Token und prüft Host, Origin und Inhaltstyp jeder Anfrage."
+      "n4": {
+        "title": "Zeichnungen vergleichen",
+        "desc": "Vergleichen Sie Ihre Zeichnung mit einer anderen Version oder einer zurückerhaltenen GWSW-Datei."
       }
     }
   },
