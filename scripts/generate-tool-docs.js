@@ -225,8 +225,8 @@ function pagina({ titel, oms, url, kruimel, main }) {
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
-  <link rel="stylesheet" href="/shared/documentatie.css">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
+  <link rel="stylesheet" href="/shared/documentatie.css?v=20261225">
 </head>
 <body>
 <!-- Gemaakt door scripts/generate-tool-docs.js; niet met de hand wijzigen. -->

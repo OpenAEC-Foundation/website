@@ -1,24 +1,24 @@
 /* Forum (forum.js): tabbladen, categorieën en recent naast elkaar, onderwerpen en formulieren in de huisstijl. */
 .fo-head { padding-bottom: var(--sp-8) !important; }
-.fo-balk { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: center; align-items: center; margin-top: var(--sp-6); min-height: 44px; }
+.fo-balk { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-top: var(--sp-6); min-height: 44px; }
 .fo-ik { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .fo-knop { cursor: pointer; }
 .fo-melding { background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.3); color: var(--error); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-6); }
 
 /* Tabbladen */
 .fo-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin: 0 0 var(--sp-6); }
-.fo-tabrij { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: rgba(42,42,50,0.06); }
+.fo-tabrij { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: rgba(28,25,23,0.06); }
 .fo-tab { padding: 7px 16px; border-radius: calc(var(--radius-md) - 2px); color: var(--text-on-light); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
 .fo-tab:hover { color: var(--deep-forge); }
-.fo-tab[aria-current] { background: #fff; color: var(--deep-forge); box-shadow: 0 1px 3px rgba(42,42,50,0.12); }
+.fo-tab[aria-current] { background: #fff; color: var(--deep-forge); box-shadow: 0 1px 3px rgba(28,25,23,0.12); }
 .fo-nieuw { white-space: nowrap; }
 
 /* Panelen: categorieën en onderwerpen */
 .fo-twee { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--sp-8); align-items: start; }
-.fo-paneel { background: #fff; border: 1px solid rgba(42,42,50,0.1); border-radius: var(--radius-lg); overflow: hidden; }
-.fo-paneel-kop { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) var(--sp-5); border-bottom: 1px solid rgba(42,42,50,0.1); font-size: 0.82rem; font-weight: 600; color: var(--text-on-light); }
-.fo-paneel-voet { display: block; padding: var(--sp-3) var(--sp-5); border-top: 1px solid rgba(42,42,50,0.08); }
-.fo-catrij { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5); border-bottom: 1px solid rgba(42,42,50,0.08); border-left: 4px solid var(--kleur, var(--amber)); color: inherit; text-decoration: none; transition: background 0.15s ease; }
+.fo-paneel { background: #fff; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); overflow: hidden; }
+.fo-paneel-kop { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) var(--sp-5); border-bottom: 1px solid rgba(28,25,23,0.1); font-size: 0.82rem; font-weight: 600; color: var(--text-on-light); }
+.fo-paneel-voet { display: block; padding: var(--sp-3) var(--sp-5); border-top: 1px solid rgba(28,25,23,0.08); }
+.fo-catrij { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5); border-bottom: 1px solid rgba(28,25,23,0.08); border-left: 4px solid var(--kleur, var(--amber)); color: inherit; text-decoration: none; transition: background 0.15s ease; }
 .fo-catrij:last-child { border-bottom: 0; }
 .fo-catrij:hover { background: rgba(217,119,6,0.05); }
 .fo-catrij-tekst { display: grid; gap: 4px; min-width: 0; }
@@ -27,7 +27,7 @@
 .fo-catrij-tekst em { font-style: normal; font-size: 0.8rem; color: #B45309; }
 .fo-catrij-tal { flex: none; font-family: var(--font-code); font-weight: 600; color: var(--deep-forge); }
 .fo-rijen { list-style: none; margin: 0; padding: 0; }
-.fo-rij { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-4); align-items: center; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid rgba(42,42,50,0.08); }
+.fo-rij { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-4); align-items: center; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid rgba(28,25,23,0.08); }
 .fo-rij:last-child { border-bottom: 0; }
 /* De hele regel opent het onderwerp; de categorie blijft een eigen link. */
 .fo-rij { position: relative; transition: background 0.15s ease; }
@@ -50,12 +50,12 @@
 .fo-meer-link:hover { text-decoration: underline; }
 
 /* Tools met hun GitHub-issues */
-.fo-toolskop { border-top: 1px solid rgba(42,42,50,0.1); background: rgba(42,42,50,0.03); }
+.fo-toolskop { border-top: 1px solid rgba(28,25,23,0.1); background: rgba(28,25,23,0.03); }
 .fo-toolskop span:last-child { font-weight: 400; }
 .fo-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fo-catrij-tool { padding: var(--sp-3) var(--sp-5); align-items: center; }
 .fo-catrij-tool .fo-catrij-tekst strong { font-size: 0.95rem; }
-.fo-gh, .fo-nummer { font-size: 0.68rem; font-weight: 600; color: var(--text-on-light); border: 1px solid rgba(42,42,50,0.25); border-radius: var(--radius-full); padding: 1px 7px; font-family: var(--font-code); }
+.fo-gh, .fo-nummer { font-size: 0.68rem; font-weight: 600; color: var(--text-on-light); border: 1px solid rgba(28,25,23,0.25); border-radius: var(--radius-full); padding: 1px 7px; font-family: var(--font-code); }
 .fo-gh { margin-left: 4px; font-family: var(--font-body); }
 .fo-gh-uitleg { border-left: 3px solid var(--amber); padding-left: var(--sp-3); }
 .fo-onderwerp > .fo-meta .fo-meer-link { position: relative; }
@@ -68,9 +68,9 @@
 .fo-head.fo-compact + .section { padding-top: var(--sp-8); }
 
 /* Community, ontwikkeling of alles */
-.fo-soort { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: var(--radius-full); background: rgba(42,42,50,0.07); }
+.fo-soort { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: var(--radius-full); background: rgba(28,25,23,0.07); }
 .fo-soort button { font: inherit; font-size: 0.78rem; font-weight: 600; border: 0; background: none; color: var(--text-on-light); padding: 3px 10px; border-radius: var(--radius-full); cursor: pointer; white-space: nowrap; }
-.fo-soort button[aria-pressed="true"] { background: #fff; color: var(--deep-forge); box-shadow: 0 1px 2px rgba(42,42,50,0.15); }
+.fo-soort button[aria-pressed="true"] { background: #fff; color: var(--deep-forge); box-shadow: 0 1px 2px rgba(28,25,23,0.15); }
 .fo-paneel-kop { align-items: center; flex-wrap: wrap; }
 .fo-label-ai { color: #6D28D9; border-color: rgba(109,40,217,0.4); }
 .fo-toollogo { flex: none; width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
@@ -87,21 +87,21 @@
 .fo-ik .fo-av { width: 32px; height: 32px; font-size: 0.78rem; }
 
 /* Labels */
-.fo-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #B45309; border: 1px solid rgba(217,119,6,0.4); border-radius: var(--radius-full); padding: 1px 8px; margin-left: 6px; vertical-align: middle; font-family: var(--font-body); }
-.fo-label-grijs { color: var(--text-on-light); border-color: rgba(42,42,50,0.25); }
+.fo-label { font-size: 0.8rem; font-weight: 600; color: #B45309; border: 1px solid rgba(217,119,6,0.4); border-radius: var(--radius-full); padding: 1px 8px; margin-left: 6px; vertical-align: middle; font-family: var(--font-body); }
+.fo-label-grijs { color: var(--text-on-light); border-color: rgba(28,25,23,0.25); }
 .fo-label-rood { color: var(--error); border-color: rgba(220,38,38,0.4); }
-.fo-team { font-size: 0.68rem; font-weight: 600; color: #fff; background: var(--amber); border-radius: var(--radius-full); padding: 1px 7px; margin-left: 4px; }
+.fo-team { font-size: 0.68rem; font-weight: 600; color: var(--ink); background: var(--orange); border-radius: var(--radius-full); padding: 1px 7px; margin-left: 4px; }
 .fo-auteur { font-weight: 600; color: var(--deep-forge); }
 
 /* Kaarten onder de startpagina */
 .fo-onder { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr); gap: var(--sp-6); margin-top: var(--sp-10); }
-.fo-kaart { background: var(--surface-light-top); border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-lg); padding: var(--sp-6); }
+.fo-kaart { background: var(--surface-light-top); border: 1px solid var(--line-warm); border-radius: var(--radius-lg); padding: var(--sp-6); }
 .fo-kaart h2 { color: var(--deep-forge); font-size: 1.5rem; margin: 0 0 var(--sp-4); }
 .fo-kaart h3 { font-size: 1.05rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
 .fo-kaart p { color: var(--text-on-light); line-height: 1.55; margin: 0 0 var(--sp-4); }
 .fo-fora { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.fo-fora a { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--radius-md); background: #fff; border: 1px solid rgba(42,42,50,0.08); color: inherit; text-decoration: none; transition: border-color 0.15s ease, transform 0.15s ease; }
-.fo-fora a:hover { border-color: var(--amber); transform: translateY(-1px); }
+.fo-fora a { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--radius-md); background: #fff; border: 1px solid var(--line-warm); color: inherit; text-decoration: none; transition: border-color 0.15s ease, transform 0.15s ease; }
+.fo-fora a:hover { border-color: var(--amber); }
 .fo-forum-merk { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-family: var(--font-heading); font-weight: 700; }
 .fo-forum-tekst { display: grid; min-width: 0; flex: 1; }
 .fo-forum-tekst strong { color: var(--deep-forge); font-size: 0.95rem; }
@@ -109,7 +109,7 @@
 .fo-uit { flex: none; color: #B45309; font-weight: 700; }
 .fo-badges { border-top: 3px solid var(--amber); }
 .fo-badgerij { display: flex; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
-.fo-profiel-badges { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid rgba(42,42,50,0.1); }
+.fo-profiel-badges { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid rgba(28,25,23,0.1); }
 .fo-profiel-badges h3 { font-size: 1rem; margin: 0 0 var(--sp-3); }
 .fo-onder-twee { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .fo-regels-link { margin: var(--sp-4) 0 0 !important; }
@@ -141,8 +141,8 @@
 .fo-kruimel a { color: #B45309; text-decoration: none; }
 .fo-onderwerp-titel { color: var(--deep-forge); font-size: 1.75rem; margin: 0; overflow-wrap: anywhere; }
 .fo-onderwerp > .fo-meta { margin: var(--sp-2) 0 var(--sp-6); }
-.fo-posts { border-top: 1px solid rgba(42,42,50,0.1); }
-.fo-post { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-6) 0; border-bottom: 1px solid rgba(42,42,50,0.1); }
+.fo-posts { border-top: 1px solid rgba(28,25,23,0.1); }
+.fo-post { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-6) 0; border-bottom: 1px solid rgba(28,25,23,0.1); }
 .fo-post-lijf { min-width: 0; }
 .fo-post header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .fo-post-tijd { font-size: 0.84rem; color: var(--text-on-light); }
@@ -157,18 +157,18 @@
 .fo-tekst ul, .fo-tekst ol { margin: 0 0 var(--sp-3); padding-left: 1.4rem; }
 .fo-tekst li { margin: 0.2rem 0; }
 .fo-tekst li.fo-taak { list-style: none; margin-left: -1.2rem; }
-.fo-tekst blockquote { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-4); border-left: 3px solid rgba(42,42,50,0.2); color: var(--text-on-light); }
+.fo-tekst blockquote { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-4); border-left: 3px solid rgba(28,25,23,0.2); color: var(--text-on-light); }
 .fo-tekst blockquote > :last-child { margin-bottom: 0; }
-.fo-tekst hr { border: 0; border-top: 1px solid rgba(42,42,50,0.15); margin: var(--sp-4) 0; }
-.fo-tekst code { font-family: var(--font-code); font-size: 0.88em; background: rgba(42,42,50,0.07); border-radius: 4px; padding: 1px 5px; }
+.fo-tekst hr { border: 0; border-top: 1px solid rgba(28,25,23,0.15); margin: var(--sp-4) 0; }
+.fo-tekst code { font-family: var(--font-code); font-size: 0.88em; background: rgba(28,25,23,0.07); border-radius: 4px; padding: 1px 5px; }
 .fo-tekst pre code { background: none; padding: 0; font-size: inherit; }
 .fo-tabel { overflow-x: auto; margin: 0 0 var(--sp-3); }
 .fo-tabel table { border-collapse: collapse; min-width: 0; font-size: 0.92rem; }
-.fo-tabel th, .fo-tabel td { border: 1px solid rgba(42,42,50,0.15); padding: 6px 10px; text-align: left; vertical-align: top; }
-.fo-tabel th { background: rgba(42,42,50,0.04); color: var(--deep-forge); }
+.fo-tabel th, .fo-tabel td { border: 1px solid var(--line-warm); padding: 6px 10px; text-align: left; vertical-align: top; }
+.fo-tabel th { background: rgba(28,25,23,0.04); color: var(--deep-forge); }
 .fo-tekst pre { background: var(--night-build); color: var(--text-on-dark); border-radius: var(--radius-md); padding: var(--sp-4); overflow-x: auto; font-family: var(--font-code); font-size: 0.85rem; }
 .fo-beeld { display: inline-block; max-width: 100%; }
-.fo-beeld img { display: block; max-width: 100%; max-height: 520px; height: auto; border-radius: var(--radius-md); border: 1px solid rgba(42,42,50,0.12); }
+.fo-beeld img { display: block; max-width: 100%; max-height: 520px; height: auto; border-radius: var(--radius-md); border: 1px solid var(--line-warm); }
 .fo-beeldrij { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .fo-beeldrij .btn { padding: 4px 12px; font-size: 0.85rem; }
 .fo-acties { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
@@ -180,12 +180,12 @@
 
 /* Inloggen met Google, GitHub of Apple */
 .fo-aanbieders { display: grid; gap: var(--sp-3); margin: 0 0 var(--sp-4); max-width: 420px; }
-.fo-aanbieder { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); width: 100%; padding: 11px var(--sp-4); font: inherit; font-weight: 600; color: var(--deep-forge); background: #fff; border: 1px solid rgba(42,42,50,0.25); border-radius: var(--radius-md); cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
-.fo-aanbieder:hover { border-color: var(--amber); box-shadow: 0 1px 4px rgba(42,42,50,0.12); }
+.fo-aanbieder { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); width: 100%; padding: 11px var(--sp-4); font: inherit; font-weight: 600; color: var(--deep-forge); background: #fff; border: 1px solid rgba(28,25,23,0.25); border-radius: var(--radius-md); cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.fo-aanbieder:hover { border-color: var(--amber); box-shadow: 0 1px 4px rgba(28,25,23,0.12); }
 .fo-aanbieder:disabled { opacity: 0.6; cursor: progress; }
 .fo-aanbieder svg { flex: none; width: 20px; height: 20px; }
 .fo-of { display: flex; align-items: center; gap: var(--sp-3); max-width: 420px; margin: var(--sp-4) 0 !important; font-size: 0.85rem; color: var(--text-on-light); }
-.fo-of::before, .fo-of::after { content: ''; flex: 1; border-top: 1px solid rgba(42,42,50,0.15); }
+.fo-of::before, .fo-of::after { content: ''; flex: 1; border-top: 1px solid rgba(28,25,23,0.15); }
 .fo-inlog-voet { margin: var(--sp-5) 0 0 !important; }
 .fo-methodes { margin: 0 0 var(--sp-4) !important; }
 .fo-methode { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; font-weight: 600; color: var(--deep-forge); }
@@ -194,7 +194,7 @@
 /* Formulieren */
 .fo-form { display: flex; flex-direction: column; gap: var(--sp-4); margin: 0; }
 .fo-form label { display: flex; flex-direction: column; gap: var(--sp-2); font-weight: 600; color: var(--deep-forge); }
-.fo-form input:not([type=checkbox]), .fo-form textarea, .fo-form select { font: inherit; font-weight: 400; padding: var(--sp-3); border: 1px solid rgba(42,42,50,0.2); border-radius: var(--radius-md); background: #fff; color: var(--text-on-light); }
+.fo-form input:not([type=checkbox]), .fo-form textarea, .fo-form select { font: inherit; font-weight: 400; padding: var(--sp-3); border: 1px solid rgba(28,25,23,0.2); border-radius: var(--radius-md); background: #fff; color: var(--text-on-light); }
 .fo-form textarea { resize: vertical; min-height: 120px; }
 .fo-form input:focus, .fo-form textarea:focus, .fo-form select:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
 .fo-form p { margin: 0; }
@@ -241,7 +241,7 @@
 .fo-pveld { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-2) var(--sp-4); align-items: center; }
 .fo-pveld > label:first-child { grid-column: 1 / -1; }
 .fo-form .fo-toon { flex-direction: row; align-items: center; gap: var(--sp-2); font-weight: 400; font-size: 0.875rem; color: var(--text-on-light); white-space: nowrap; }
-.fo-pveld input:disabled { background: rgba(42,42,50,0.05); }
+.fo-pveld input:disabled { background: rgba(28,25,23,0.05); }
 .fo-lid-over { white-space: pre-line; overflow-wrap: anywhere; margin: 0 0 var(--sp-4) !important; }
 .fo-lid-links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0 0 var(--sp-4) !important; }
 .fo-lid-links a { color: #B45309; font-weight: 600; overflow-wrap: anywhere; }
@@ -259,16 +259,16 @@
 .fo-rij-discussie { box-shadow: inset 3px 0 0 var(--amber); }
 .fo-herkomstrij { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-4); }
 .fo-herkomstrij p { margin: 0; flex: 1 1 260px; }
-.fo-herkomsttabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: rgba(42,42,50,0.07); }
+.fo-herkomsttabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: rgba(28,25,23,0.07); }
 .fo-herkomsttab { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.9rem; font-weight: 600; border: 0; background: none; color: var(--text-on-light); padding: 7px 14px; border-radius: calc(var(--radius-md) - 2px); cursor: pointer; white-space: nowrap; }
 .fo-herkomsttab span { font-family: var(--font-code); font-size: 0.75rem; opacity: 0.75; }
-.fo-herkomsttab[aria-pressed="true"] { background: #fff; color: var(--deep-forge); box-shadow: 0 1px 3px rgba(42,42,50,0.12); }
-.fo-herkomsttab-discussie[aria-pressed="true"] { background: var(--amber); color: #fff; }
+.fo-herkomsttab[aria-pressed="true"] { background: #fff; color: var(--deep-forge); box-shadow: 0 1px 3px rgba(28,25,23,0.12); }
+.fo-herkomsttab-discussie[aria-pressed="true"] { background: var(--orange); color: var(--ink); }
 .fo-herkomsttab-github[aria-pressed="true"] { background: #24292F; color: #fff; }
 .fo-soortkeuze { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .fo-soortkeuze[hidden] { display: none; }
 .fo-soortkeuze legend { font-weight: 600; color: var(--deep-forge); padding: 0; margin-bottom: var(--sp-2); }
-.fo-form .fo-soortoptie { flex-direction: row; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px solid rgba(42,42,50,0.2); border-radius: var(--radius-md); background: #fff; font-weight: 400; cursor: pointer; }
+.fo-form .fo-soortoptie { flex-direction: row; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px solid rgba(28,25,23,0.2); border-radius: var(--radius-md); background: #fff; font-weight: 400; cursor: pointer; }
 .fo-soortoptie > span { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 2px 6px; }
 .fo-soortoptie svg { margin-top: 4px; }
 .fo-soortoptie em { grid-column: 1 / -1; font-style: normal; font-size: 0.84rem; color: var(--text-on-light); }
@@ -307,7 +307,7 @@ button.fo-beroep[aria-pressed="true"] { background: #1D4ED8; border-color: #1D4E
 
 /* De beroepsgroepen van een lid bij de naam. */
 .fo-beroep-lid { font-size: 0.66rem; padding: 0 7px; margin-left: 2px; vertical-align: 1px; }
-.fo-pform select { font: inherit; font-weight: 400; padding: var(--sp-3); border: 1px solid rgba(42,42,50,0.2); border-radius: var(--radius-md); background: #fff; color: var(--text-on-light); }
+.fo-pform select { font: inherit; font-weight: 400; padding: var(--sp-3); border: 1px solid rgba(28,25,23,0.2); border-radius: var(--radius-md); background: #fff; color: var(--text-on-light); }
 
 /* Elders over OpenAEC: gesprekken op andere forums. De link opent het gesprek daar. */
 .fo-elders { margin-top: var(--sp-6); }
@@ -324,27 +324,28 @@ button.fo-beroep[aria-pressed="true"] { background: #1D4ED8; border-color: #1D4E
 
 /* Zoeken, statistiek en de logo's van de andere fora */
 .fo-zoek { flex: 1 1 220px; max-width: 360px; margin: 0 auto 0 var(--sp-2); }
-.fo-zoek input { width: 100%; padding: 9px 12px 9px 34px; border-radius: var(--radius-md); border: 1px solid rgba(42,42,50,0.15); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center / 16px; font: inherit; font-size: 0.92rem; color: var(--deep-forge); }
+.fo-zoek input { width: 100%; padding: 9px 12px 9px 34px; border-radius: var(--radius-md); border: 1px solid var(--line-warm); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center / 16px; font: inherit; font-size: 0.92rem; color: var(--deep-forge); }
 .fo-zoek input:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,0.15); }
 .fo-forum-merk { position: relative; overflow: hidden; }
 .fo-forum-merk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; }
 .fo-stattegels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-4); }
-.fo-stattegel { background: #fff; border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-md); padding: var(--sp-4); display: grid; gap: 2px; }
-.fo-stattegel span { font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #71717A; }
+.fo-stattegel { background: #fff; border: 1px solid var(--line-warm); border-radius: var(--radius-md); padding: var(--sp-4); display: grid; gap: 2px; }
+.fo-stattegel span { font-family: var(--font-body); font-size: 0.8rem; color: #71717A; }
 .fo-stattegel strong { font-family: var(--font-heading); font-size: 1.9rem; color: var(--deep-forge); line-height: 1.1; }
 .fo-stattegel em { font-style: normal; font-size: 0.82rem; color: #71717A; }
 .fo-statpaneel { margin-bottom: var(--sp-4); }
 .fo-statsvg { display: block; width: 100%; height: auto; padding: var(--sp-2) var(--sp-3) var(--sp-3); }
-.fo-statraster { stroke: rgba(42,42,50,0.08); stroke-width: 1; }
+.fo-statraster { stroke: rgba(28,25,23,0.08); stroke-width: 1; }
 .fo-statas { font-family: var(--font-code); font-size: 10px; fill: #71717A; }
 rect.fo-statforum { fill: #D97706; }
 rect.fo-statgh { fill: #52525B; }
 .fo-statstaaf:hover rect.fo-statforum, .fo-statstaaf:hover rect.fo-statgh { opacity: 0.8; }
 .fo-statlegenda { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; }
 .fo-statlegenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 6px; }
-.fo-statlegenda i.fo-statforum { background: #D97706; }
+.fo-statlegenda i.fo-statforum { background: var(--orange); }
 .fo-statlegenda i.fo-statgh { background: #52525B; }
 @media (max-width: 768px) {
   .fo-zoek { order: 3; flex-basis: 100%; max-width: none; margin: 0; }
   .fo-stattegels { grid-template-columns: minmax(0, 1fr); }
 }
+.fo-tabrij { max-width: 100%; overflow-x: auto; }

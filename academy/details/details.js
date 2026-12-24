@@ -268,7 +268,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       const [p, q, r, u] = part.profiles[0].loops[0];
       const half = (m, n) => [(m[0] + n[0]) / 2, (m[1] + n[1]) / 2];
       const middle = Math.hypot(q[0] - p[0], q[1] - p[1]) > Math.hypot(r[0] - q[0], r[1] - q[1]) ? [half(p, u), half(q, r)] : [half(p, q), half(r, u)];
-      g.style.setProperty('--own', colour ? tint(materials.get(part.values.material)?.colour ?? [0, 0, 0], 1) : '#2A2A32');
+      g.style.setProperty('--own', colour ? tint(materials.get(part.values.material)?.colour ?? [0, 0, 0], 1) : '#1C1917');
       g.append(svg('polyline', { class: 'dt-line-hit', points: points(middle) }), svg('polyline', { class: `dt-line${part.component.type.endsWith('/dampopen') ? ' dt-dashed' : ''}`, points: points(middle) }));
       if (pick) g.addEventListener('click', () => pick(id));
       area.append(g);
@@ -303,7 +303,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       else if (view.paint === 'fire') fill = fireColour(p.material, properties);
       else if (view.paint === 'plain') fill = full ? '#FFFFFF' : '#D9D6D0';
       else if (concrete) fill = /prefab/.test(p.material) ? '#A6A6A6' : /kanaalplaat|appartementenvloer|leidingplaatvloer/.test(p.material) ? '#BABABA' : '#CFCFCF';
-      else if (style.solid) fill = '#2A2A32';
+      else if (style.solid) fill = '#1C1917';
       // Een paal in aanzicht is alleen een omtrek.
       else if (/_aanzicht$/.test(material?.pattern ?? '')) fill = '#FFFFFF';
       // Wat er al staat is lichter dan wat nieuw is.
