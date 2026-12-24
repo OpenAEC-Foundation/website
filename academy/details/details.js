@@ -7,8 +7,8 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224zf';
-import { feedbackOn } from '/academy/details/feedback.js?v=20261224zf';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224zg';
+import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -292,7 +292,10 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     }
     // Een rollaag krijgt een kruis in plaats van een arcering.
     const crossed = full && !structural ? crossOf(part) : [];
-    for (const p of part.profiles) {
+    // De golf naast een doorgesneden dakpan is aanzicht: een leeg vlak met een dunne lijn, achter de scherf.
+    const beside = part.component.type.includes('/dakpan/') ? part.profiles.filter((p) => p.open) : [];
+    g.append(...beside.map((p) => svg('path', { class: `dt-view dt-roll${full ? '' : ' dt-pale'}`, d: pathOf(p.loops) })));
+    for (const p of part.profiles.filter((q) => !beside.includes(q))) {
       const material = materials.get(p.material);
       const d = pathOf(p.loops);
       const concrete = structural && material?.category === 'concrete' && !/_aanzicht$/.test(material.pattern ?? '');
@@ -496,8 +499,6 @@ function model(d, view, { materials, properties }, { chosen, opened }) {
     const own = materials.get(solid.material);
     const metal = Math.max(...(own?.colour ?? [1])) === 0;
     let colour = metal ? (/staal|metaal/.test(solid.material) ? [0.55, 0.57, 0.62] : [0.3, 0.3, 0.33]) : own?.colour ?? [0.78, 0.77, 0.75];
-    // Keramiek is in de bibliotheek neutraal; een dakpan is in 3D rood gebakken.
-    if (component.type.includes('/dakpan/')) colour = [0.62, 0.3, 0.23];
     if (view.paint === 'fire') colour = rgb(fireColour(solid.material, properties));
     if (component.state === 'existing' && view.paint !== 'fire') { const grey = (colour[0] + colour[1] + colour[2]) / 3; colour = colour.map((c) => 0.25 * c + 0.45 * grey + 0.24); }
     if (!full) colour = [0.86, 0.85, 0.82];

@@ -92,6 +92,17 @@
       .suite-videos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
       .suite-video-main { grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; }
     }
+    .ex-text { max-width: 720px; margin: var(--sp-12) auto var(--sp-6); text-align: center; }
+    .ex-text h3 { margin: 0 0 var(--sp-3); }
+    .ex-text p { margin: 0; }
+    .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+    .ex-fig { margin: 0; }
+    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); }
+    .ex-fig img { display: block; width: 100%; height: auto; }
+    .ex-grid .ex-fig img { aspect-ratio: 16 / 10; object-fit: cover; }
+    .ex-grid .ex-draw img { object-fit: contain; }
+    .ex-fig figcaption { margin-top: var(--sp-3); text-align: center; font-size: 0.95rem; }
+    @media (max-width: 700px) { .ex-grid { grid-template-columns: 1fr; } }
   </style>
   <meta name="i18n-static" content="en">
   <!-- schema:start -->
@@ -235,6 +246,7 @@
   <nav class="pp-subnav" aria-label="On this page" data-i18n="subnav.label" data-i18n-attr="aria-label">
     <div class="pp-subnav-inner">
       <a href="#modules" data-i18n="subnav.modules">Modules</a>
+      <a href="#examples" data-i18n="subnav.examples">Examples</a>
       <a href="#features" data-i18n="subnav.features">Features</a>
       <a href="#download" data-i18n="subnav.download">Download</a>
       <a href="#video" data-i18n="subnav.video">Video</a>
@@ -267,6 +279,21 @@
         <a href="/en/open-3d-viewer/" class="btn btn-secondary"><span>Open 3D Viewer Studio</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
         <a href="/en/open-bim-validator/" class="btn btn-secondary"><span>Open BIM Validator</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
       </div>
+    </div>
+  </div></section>
+
+  <section class="section pp-anchor" id="examples"><div class="container">
+    <div class="section-head"><p class="pill-label" data-i18n="examples.label">Examples</p><h2 data-i18n="examples.heading">Made with the Modeller</h2><p data-i18n="examples.sub">Two models and the drawings that come out of them. Made with the latest development version.</p></div>
+    <div class="ex-text"><h3 data-i18n="examples.hullTitle">Element drawing of a concrete hull</h3><p data-i18n="examples.hullDesc">Floor plans, sections, reinforcement details and an isometric on one A1 sheet, all of them views of the same model. An example, not for construction.</p></div>
+    <figure class="ex-fig ex-sheet"><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-elementtekening.webp" width="1600" height="1130" alt="Element drawing of a concrete hull with floor plans, sections, reinforcement details, legend and an isometric" data-i18n="examples.altHull" data-i18n-attr="alt"></a><figcaption><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp" data-i18n="examples.hullOpen">Open the drawing full size</a></figcaption></figure>
+    <div class="ex-text"><h3 data-i18n="examples.plazaTitle">Maasplaza, Dordrecht</h3><p data-i18n="examples.plazaDesc">A curved building in precast concrete: piles, pile caps, columns, beams, hollow-core slabs and façade in 3D, with the laying plan and the details from that same model.</p></div>
+    <div class="ex-grid">
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp" width="1600" height="1000" alt="3D model of Maasplaza from the front, with the curved façade and the piles below" data-i18n="examples.altFront" data-i18n-attr="alt"></a><figcaption data-i18n="examples.front">The building on its piles</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp" width="1600" height="1000" alt="3D model of Maasplaza from the rear, with the large floor bays" data-i18n="examples.altBack" data-i18n-attr="alt"></a><figcaption data-i18n="examples.back">The rear with its floor bays</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp" width="1600" height="1000" alt="The Maasplaza model cut open, showing floors, beams and columns" data-i18n="examples.altSection" data-i18n-attr="alt"></a><figcaption data-i18n="examples.section">Cut open with the section box</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp" width="1600" height="1000" alt="Hollow-core floor with a cast strip and connection recesses" data-i18n="examples.altSlabs" data-i18n-attr="alt"></a><figcaption data-i18n="examples.slabs">Hollow-core slabs with connection recesses</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp" width="1335" height="704" alt="Laying plan of the hollow-core slabs on the first floor of Maasplaza" data-i18n="examples.altPlan" data-i18n-attr="alt"></a><figcaption data-i18n="examples.plan">Laying plan of the first floor</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp" width="960" height="860" alt="Four details of hollow-core slabs on beams, with reinforcement and dimensions" data-i18n="examples.altDetails" data-i18n-attr="alt"></a><figcaption data-i18n="examples.details">Details with the reinforcement</figcaption></figure>
     </div>
   </div></section>
 
@@ -468,7 +495,6 @@
         <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
         <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
         <a href="/en/ifcx/">IFCX</a>
-        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
         <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
         <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
         <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>

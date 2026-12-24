@@ -341,3 +341,15 @@ test('profielbladen van Gugel (deel I, blad 1 tot 14) staan met alle figuren en 
     for (const v of vorm) assert.ok([v[2], v[3], v[4]].flat().every(Number.isFinite), 'ongeldige maat op blad ' + k);
   }
 });
+
+test('elk boek met 3D-modellen laadt in de browser met alleen de onderdelen die het noemt', () => {
+  const vm = require('node:vm');
+  const js = n => fs.readFileSync(path.join(base, 'shared/boek3d', n + '.js'), 'utf8');
+  for (const f of fs.readdirSync(path.join(base, 'data/leesboeken/3d')).filter(f => f.endsWith('.json') && !f.endsWith('-stenen.json'))) {
+    const id = f.slice(0, -5), l = JSON.parse(fs.readFileSync(path.join(base, 'data/leesboeken/3d', f), 'utf8'));
+    if (!l.vormen) continue;
+    // Net als shared/boek3d/laden.js: eerst de kern, dan de gedeelde onderdelen, dan het boek zelf.
+    const c = { console }; c.window = c; vm.createContext(c);
+    assert.doesNotThrow(() => { for (const n of ['kern', ...(l.delen || []), id]) vm.runInContext(js(n), c, { filename: n + '.js' }); }, `${id}: een gedeeld onderdeel ontbreekt in "delen"`);
+  }
+});
