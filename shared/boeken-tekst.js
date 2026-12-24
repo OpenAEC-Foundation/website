@@ -15,12 +15,18 @@ window.leesBoek = async function (app) {
   // Nagebouwd boek: elk blad met echte tekst op de oorspronkelijke plaats (scripts/build-boekopmaak.py).
   const [catalog, edition, setting] = await Promise.all([
     get(app.dataset.data), get(root+id+'.json?v='+app.dataset.edition),
-    /^wattjes-/.test(id) ? get(root+'opmaak/'+id+'.json?v='+app.dataset.edition).catch(()=>null) : null
+    get(root+'opmaak/'+id+'.json?v='+app.dataset.edition).catch(()=>null)
   ]);
+  // Tekeningen met een 3D-model (scripts/build-boek3d.cjs).
+  const shapes = setting ? await get(root+'3d/'+id+'.json?v='+app.dataset.edition).catch(()=>({})) : {};
+  const models = new Map(Object.entries(shapes.figuren||{}));
   const book = catalog.books.find(b=>b.id===id);
   if (!book || edition.id!==id || !edition.pages.length) throw Error('uitgave');
   const meta = book[en?'en':'nl'];
   const {pages,toc} = edition;
+  // Bladzijnummers die bij het nabouwen op het blad zelf zijn gevonden.
+  for(const p of pages)if(setting?.folio?.[p.id])p.folio=setting.folio[p.id];
+  const wattjes = /^wattjes-/.test(id);
   const library = app.dataset.books;
   const releases = 'https://github.com/OpenAEC-Foundation/open-books/releases/';
   const tag = 'boeken-2026-12';
@@ -161,13 +167,22 @@ window.leesBoek = async function (app) {
       <a id="lr-cad" target="_blank" rel="noopener" hidden>${t('Open dit blad in IFCCAD ↗','Open this page in IFCCAD ↗')}</a>
       <a id="lr-local" hidden>${t('Open in de lokale Codex-redactie ↗','Open in the local Codex editor ↗')}</a>
     </form></dialog>
-    <dialog id="lr-zoom"><form method="dialog"><button aria-label="${t('Sluiten','Close')}">${icon('close')}</button><button type="button" id="lr-digital" hidden></button><button type="button" id="lr-place" hidden>${t('Ga naar de plaats in het boek','Go to its place in the book')}</button><a id="lr-detail" target="_blank" rel="noopener" hidden>IFCCAD ↗</a><a id="lr-file" target="_blank" rel="noopener">${t('Volledige afbeelding','Full image')} ↗</a></form><p id="lr-zoom-text"></p><div id="lr-zoom-view" tabindex="0"><img alt="" draggable="false"></div><div class="lr-zoom-bar"><button type="button" id="lr-smaller" aria-label="${t('Uitzoomen','Zoom out')}">−</button><output id="lr-scale">100%</output><button type="button" id="lr-larger" aria-label="${t('Inzoomen','Zoom in')}">+</button><button type="button" id="lr-fit">${t('Passend','Fit')}</button><span>${t('Ctrl + scrollen om te zoomen, slepen om te verschuiven','Ctrl + scroll to zoom, drag to move')}</span></div></dialog>`;
+    <dialog id="lr-zoom"><form method="dialog"><button aria-label="${t('Sluiten','Close')}">${icon('close')}</button><button type="button" id="lr-digital" hidden></button><button type="button" id="lr-3d" hidden>${t('Bekijk in 3D','View in 3D')}</button><button type="button" id="lr-place" hidden>${t('Ga naar de plaats in het boek','Go to its place in the book')}</button><a id="lr-detail" target="_blank" rel="noopener" hidden>IFCCAD ↗</a><a id="lr-file" target="_blank" rel="noopener">${t('Volledige afbeelding','Full image')} ↗</a></form><p id="lr-zoom-text"></p><div id="lr-zoom-view" tabindex="0"><img alt="" draggable="false"></div><div class="lr-zoom-bar"><button type="button" id="lr-smaller" aria-label="${t('Uitzoomen','Zoom out')}">−</button><output id="lr-scale">100%</output><button type="button" id="lr-larger" aria-label="${t('Inzoomen','Zoom in')}">+</button><button type="button" id="lr-fit">${t('Passend','Fit')}</button><span>${t('Ctrl + scrollen om te zoomen, slepen om te verschuiven','Ctrl + scroll to zoom, drag to move')}</span></div></dialog>`;
   function extraFile(file,label){
     const a=node('a','',label);
     a.href=download(file);
     $('downloads').append(a);
   }
-  extraFile(edition.cad+'.zip','↓ IFCCAD + SVG (ZIP)');
+  if(setting&&window.boekEpub){
+    const b=node('button','','↓ '+t('Boek als EPUB','Book as EPUB'));
+    Object.assign(b.dataset,{epub:id,version:app.dataset.edition,busy:t('EPUB maken','Making EPUB'),fail:t('Niet gelukt, probeer opnieuw','Failed, try again')});
+    b.type='button';$('downloads').append(b);boekEpub.bind($('downloads'));
+  }
+  if(setting){
+    const a=node('a','',t('Tekeningen: IFCCAD en SVG','Drawings: IFCCAD and SVG'));
+    a.href=library+'tekeningen/?boek='+id;
+    $('downloads').append(a);
+  }
   if(edition.volume<=10){
     extraFile('Wattjes-'+String(edition.volume).padStart(2,'0')+'.pdf','↓ '+t('Boek als PDF','Book as PDF'));
   }
@@ -256,7 +271,14 @@ window.leesBoek = async function (app) {
   if(setting){
     // Letters die het dichtst bij het zetsel van het boek liggen.
     const fonts=node('link');fonts.rel='stylesheet';
-    fonts.href='https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Sorts+Mill+Goudy:ital@0;1&display=swap';
+    const zetsel={
+      modern:['Old+Standard+TT:ital,wght@0,400;0,700;1,400','"Old Standard TT","Century Schoolbook",Georgia,serif'],
+      times:['Tinos:ital,wght@0,400;0,700;1,400','"Times New Roman",Tinos,"Liberation Serif",serif'],
+      baskerville:['Baskervville:ital,wght@0,400;0,700;1,400','Baskervville,Baskerville,Georgia,serif'],
+      garamond:['EB+Garamond:ital,wght@0,500;0,700;1,500','"EB Garamond",Garamond,Georgia,serif'],
+      schreefloos:['Carlito:ital,wght@0,400;0,700;1,400','Calibri,Carlito,sans-serif']}[setting.letter];
+    fonts.href='https://fonts.googleapis.com/css2?family='+(zetsel?zetsel[0]:'Goudy+Bookletter+1911&family=Sorts+Mill+Goudy:ital@0;1')+'&display=swap';
+    if(zetsel){app.style.setProperty('--zetsel',zetsel[1]);app.style.setProperty('--zetsel-cijfer',zetsel[1]);app.style.setProperty('--zetsel-dik',{modern:'.016em',baskerville:'.02em'}[setting.letter]||'0')}
     document.head.append(fonts);
     for(const k of ['size','line','margin','cols','font','justify','rules'])$(k).closest('label').hidden=true;
     app.style.setProperty('--reading-font','Georgia, "Liberation Serif", serif');
@@ -384,6 +406,24 @@ window.leesBoek = async function (app) {
     };
     view.onpointerup=view.onpointercancel=e=>{touches.delete(e.pointerId);pinch=0;drag=null;view.classList.remove('lr-drag')};
   }
+  // De scan van een tekening, uitgeknipt uit de ondergrond van het blad.
+  async function scanOf(file){
+    const pid=file.slice(0,4), ground=new Image();
+    ground.src=folder+pid+'.webp'+stamp;
+    const [data]=await Promise.all([plate(pid),ground.decode()]);
+    const [,x,y,w,h]=data.f.find(f=>f[0]===file), c=node('canvas');
+    c.width=Math.ceil(w);c.height=Math.ceil(h);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+    g.drawImage(ground,data.b[0]-x,data.b[1]-y);
+    return c.toDataURL();
+  }
+  // 3D-model bij een tekening; de viewer wordt pas geladen als iemand hem opent.
+  const has3d=file=>models.has(file);
+  function open3d(file){
+    const name=file.replace(/\.\w+$/,'');
+    boek3dLaden.boek(id,app.dataset.edition).then(()=>{if($('zoom').open)$('zoom').close();boek3dViewer.open({boek:id,file,titel:(setting.figures[file][1].length?'Fig. '+setting.figures[file][1].join(', ')+'. ':'')+models.get(file),en,scan:scanOf(file),naam:id+'-'+name,link:[t('Alle 3D-modellen','All 3D models'),library+'modellen/?boek='+id],stap:d=>{const all=[...models.keys()];open3d(all[(all.indexOf(file)+d+all.length)%all.length])}})})
+      .catch(()=>message(t('3D niet geladen. Probeer het opnieuw.','3D unavailable. Try again.')));
+  }
   function zoom(src,caption){
     const img=$('zoom').querySelector('img');
     const file=setting?.figures[src]?src:null;
@@ -393,6 +433,7 @@ window.leesBoek = async function (app) {
     $('zoom-text').textContent=img.alt=file?captionOf(file):caption;
     $('digital').hidden=!file||scanOnly(file);
     $('place').hidden=!file;
+    $('3d').hidden=!file||!has3d(file);$('3d').onclick=()=>open3d(file);
     if(file){
       $('digital').textContent=vector?t('Toon de scan','Show the scan'):t('Digitaliseren','Digitise');
       $('digital').onclick=()=>{setDigital(file,!vector);zoom(file)};
@@ -402,23 +443,14 @@ window.leesBoek = async function (app) {
     else{
       // De scan van deze tekening: knip haar uit de ondergrond van het blad.
       img.removeAttribute('src');$('file').removeAttribute('href');
-      const pid=file.slice(0,4), ground=new Image();
-      ground.src=folder+pid+'.webp'+stamp;
-      Promise.all([plate(pid),ground.decode()]).then(([data])=>{
-        const [,x,y,w,h]=data.f.find(f=>f[0]===file), c=node('canvas');
-        c.width=Math.ceil(w);c.height=Math.ceil(h);
-        const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
-        g.drawImage(ground,data.b[0]-x,data.b[1]-y);
-        if($('zoom-text').textContent===captionOf(file)&&!isDigital(file)){img.src=c.toDataURL();}
-      }).catch(()=>message(t('Beeld niet geladen.','Image unavailable.')));
+      scanOf(file).then(url=>{if($('zoom-text').textContent===captionOf(file)&&!isDigital(file))img.src=url}).catch(()=>message(t('Beeld niet geladen.','Image unavailable.')));
     }
     $('file').hidden=!vector;
     const own=!file&&src.match(/\/figuren\/([0-9a-z-]+)\.svg$/);
     $('detail').hidden=!own;
     if(own){
-      const bundle=id==='wattjes-10'?'wattjes-10-platen':'wattjes-01-figuren';
-      $('detail').href=local?cadUrl(bundle+'/'+own[1]):download(bundle+'.zip');
-      $('detail').textContent=local?'IFCCAD ↗':'↓ IFCCAD (ZIP)';
+      $('detail').href=src;$('detail').textContent='↓ IFCCAD';
+      $('detail').onclick=e=>{e.preventDefault();boekIfccad.bewaar(root,id,own[1]+'.svg','?v='+app.dataset.edition,'').catch(()=>message(t('Niet gelukt, probeer opnieuw.','Failed, try again.')))};
     }
     if(!$('zoom').open){lens.scale=1;$('zoom').showModal();fitZoom()}
   }
@@ -498,6 +530,15 @@ window.leesBoek = async function (app) {
     if(run)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();run()};
     return a;
   }
+  // Begint het boek per paragraaf opnieuw te tellen, dan is de dichtstbijzijnde figuur met dat nummer bedoeld.
+  const los=setting?.nummers==='los', byNumber=new Map();
+  if(los)for(const [file,[,nums]] of Object.entries(setting.figures))for(const n of nums)byNumber.set(n,[...byNumber.get(n)||[],file]);
+  function nearest(n,at){
+    const row=(byNumber.get(n)||[]).map(f=>[Math.abs(pageOfDrawing(f)-at),f]).sort((a,b)=>a[0]-b[0])[0];
+    return row&&row[0]<=8?anchor(link(pages[pageOfDrawing(row[1])]),()=>zoom(row[1]),captionOf(row[1])):null;
+  }
+  // Eigen nummering: 13.03.07 of A-12.
+  const EIGEN={punt:/\b(?:figg?(?:uur|uren|\.)?\s*)?(\d{1,2}\.\d\d\.\d\d)\b/gi,letter:/\bfig(?:uur|uren|\.)\s*([A-H]-\d{1,3}[a-z]?)\b/g}[setting?.nummers];
   function figureLink(n){
     const file=findDrawing(n.toLowerCase().replace(/\s/g,''));
     if(!file){
@@ -509,9 +550,10 @@ window.leesBoek = async function (app) {
     return anchor(link(pages[pageOfDrawing(file)]),()=>zoom(file),captionOf(file));
   }
   // Verwijzingen in de tekst van een blad: [van, tot, maak], waarbij maak(tekst) de link geeft.
-  function references(text){
-    const spots=[], seen=new Set(), found=[];
-    for(const m of text.matchAll(REF))spots.push([m.index,m.index+m[0].length,m]);
+  function references(text,at0=0){
+    const spots=[], seen=new Set(), found=[], punt=Boolean(EIGEN);
+    if(punt)for(const m of text.matchAll(EIGEN))if(findDrawing(m[1]))found.push([m.index,m.index+m[0].length,()=>anchor(link(pages[pageOfDrawing(findDrawing(m[1]))]),()=>zoom(findDrawing(m[1])),captionOf(findDrawing(m[1])))]);
+    for(const m of text.matchAll(REF))if(!punt||!m[3])spots.push([m.index,m.index+m[0].length,m]);
     for(const [re,to] of terms){
       if(seen.has(to))continue;
       const m=text.match(re);
@@ -534,13 +576,13 @@ window.leesBoek = async function (app) {
         add(()=>anchor(wiki+page,null,t('Lees meer in de wiki','Read more in the wiki')));
       }else if(m[1]){
         const v=volumeOf(m[1]);
-        other=v>=1&&v<=10&&v!==edition.volume?v:0;
+        other=wattjes&&v>=1&&v<=10&&v!==edition.volume?v:0;
         if(other)add(()=>anchor('?boek=wattjes-'+v+(m[2]?'&fig='+m[2].replace(/\s/g,''):''),null,t('Open deel ','Open volume ')+v));
       }else if(m[3]){
         // Elk nummer in 'fig. 54, 55 en 57b' is een eigen link; het eerste neemt 'fig.' mee.
         let first=true;
         for(const part of str.matchAll(/\d{1,3}\s?[a-z]?\b/g)){
-          found.push([first?from:from+part.index,from+part.index+part[0].length,()=>figureLink(part[0])]);
+          found.push([first?from:from+part.index,from+part.index+part[0].length,()=>los?nearest(part[0].toLowerCase().replace(/\s/g,''),at0):figureLink(part[0])]);
           first=false;
         }
       }else if(m[4]){
@@ -595,9 +637,11 @@ window.leesBoek = async function (app) {
     menu.replaceChildren();
     if(isPhoto(file))menu.append(node('span','',t('Foto','Photo')));
     else if(!scanOnly(file))add(on?t('Toon de scan','Show the scan'):t('Digitaliseren','Digitise'),()=>setDigital(file,!on),'lr-main');
+    if(has3d(file))add(t('Bekijk in 3D','View in 3D'),()=>open3d(file),scanOnly(file)?'lr-main':'');
     add(t('Vergroten','Enlarge'),()=>zoom(file));
-    if(on){const a=node('a','',t('Download SVG','Download SVG'));a.href=drawingUrl(file);a.download='wattjes-'+edition.volume+'-'+file;menu.append(a);
-      if(setting.ifccad?.includes(file)){const c=node('a','','IFCCAD');c.href=a.href.replace(/svg$/,'ifccad');c.download=a.download.replace(/svg$/,'ifccad');menu.append(c)}}
+    if(on){const a=node('a','',t('Download SVG','Download SVG'));a.href=drawingUrl(file);a.download=id+'-'+file;menu.append(a);
+      if(setting.ifccad?.includes(file)){const c=node('a','','IFCCAD');c.href=a.href.replace(/svg$/,'ifccad');c.download=a.download.replace(/svg$/,'ifccad');menu.append(c)}
+      else if(window.boekIfccad)add('IFCCAD',()=>boekIfccad.bewaar(root,id,file,stamp).catch(()=>message(t('Tekening niet geladen.','Drawing unavailable.'))))}
     menu.classList.toggle('lr-below',parseFloat(box.style.top)<6);
     menu.classList.toggle('lr-right',parseFloat(box.style.left)>55);
     box.append(menu);
@@ -607,7 +651,7 @@ window.leesBoek = async function (app) {
     for(const b of sheets.querySelectorAll('.lr-chosen'))b.classList.remove('lr-chosen');
   }
   view.addEventListener('click',e=>{if(!e.target.closest('.lr-figure'))unchoose()});
-  function words(svg,data){
+  function words(svg,data,at0){
     // Eén doorlopende tekst met de plaats van elk woord, voor verwijzingen en zoeken.
     let text='';
     const at=[];
@@ -626,7 +670,7 @@ window.leesBoek = async function (app) {
         }
       }
     }
-    const links=references(text);
+    const links=references(text,at0);
     let line,group;
     for(const w of at){
       if(line!==w.line){line=w.line;group=vec('g',{});svg.append(group)}
@@ -647,7 +691,7 @@ window.leesBoek = async function (app) {
     article.setAttribute('aria-label',pageName(p));
     const size=setting.sizes[p.id]||setting.sizes[pages[edition.start].id];
     const band=p.id===setting.cover||!setting.pages[p.id].length&&i>pages.length-4;
-    if(i===first)article.classList.add('lr-cover');
+    if(p.id===setting.cover)article.classList.add('lr-cover');
     // Op een telefoon vallen de lege marges weg, zodat de letters zo groot mogelijk zijn.
     const tight=narrow.matches&&!band?[size[0]*.075,size[1]*.05]:[0,0];
     const w=size[0]-2*tight[0], h=size[1]-2*tight[1];
@@ -663,7 +707,7 @@ window.leesBoek = async function (app) {
         place(img,data.b);face.append(img);
       }
       const svg=vec('svg',{viewBox:[tight[0],tight[1],w,h].join(' '),class:'lr-type'});
-      words(svg,data);
+      words(svg,data,i);
       face.append(svg);
       for(const [file,...box] of data.f){
         const fig=node('div','lr-figure');fig.dataset.file=file;
@@ -672,6 +716,7 @@ window.leesBoek = async function (app) {
         b.setAttribute('aria-label',captionOf(file));b.title=scanOnly(file)?captionOf(file):t('Klik om te digitaliseren','Click to digitise');
         b.onclick=()=>fig.classList.contains('lr-chosen')?unchoose():choose(fig);
         fig.append(b);face.append(fig);
+        if(has3d(file)){const d=node('button','lr-3d','3D');d.type='button';d.setAttribute('aria-label',t('Bekijk in 3D: ','View in 3D: ')+captionOf(file));d.onclick=e=>{e.stopPropagation();open3d(file)};fig.append(d)}
         if(isDigital(file))paint(fig);
       }
     }).catch(()=>{
@@ -1013,7 +1058,7 @@ window.leesBoek = async function (app) {
   go(current);
   const wanted=query.get('fig');
   if(wanted&&setting){
-    const file=findDrawing(wanted.toLowerCase());
+    const file=findDrawing(wanted)||findDrawing(wanted.toLowerCase());
     if(file)showDrawing(file)
   }
 };

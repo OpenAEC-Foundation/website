@@ -101,7 +101,8 @@ for(let volume=1;volume<=10;volume++)test('Wattjes '+volume+' • nagebouwde bla
   for(const file of set.vectors||[])assert.ok(known.includes(file)&&fs.readFileSync(path.join(base,dir,file),'utf8').trimEnd().endsWith('</svg>'),file);
   for(const file of set.ifccad||[])assert.ok(set.vectors.includes(file)&&JSON.parse(fs.readFileSync(path.join(base,dir,file.replace(/svg$/,'ifccad')),'utf8')).data.length>5,file);
   for(const [file,[[w,h]]] of Object.entries(set.figures))assert.ok(w>0&&h>0,file);
-  assert.ok(set.sizes[set.cover],'band '+set.cover);
+  // Een boek zonder eigen band begint gewoon met de eerste bladzijde.
+  if(set.cover)assert.ok(set.sizes[set.cover],'band '+set.cover);
   // Elk blad heeft zijn woorden, ondergrond en figuren binnen het papier.
   const sheets='data/leesboeken/bladen/'+id+'/', files=new Set(fs.readdirSync(path.join(base,sheets))), found=[];
   let words=0, sure=0;
@@ -166,4 +167,129 @@ test('Het voorwoord, titelbladen en de historische spelling blijven behouden',()
   assert.match(text('gugel-tekst','005R'),/E\. GUGEL/);
   assert.match(text('bosboom','004R'),/Gesongen ter eeren van haren MEESTER/);
   assert.match(text('vandepitte-3','002L'),/STORY-SCIENTIA/);
+});
+
+test('Elk opgemaakt boek geeft een EPUB met kloppende links en unieke ankers',()=>{
+  const {compose}=require('../shared/boeken-epub.js');
+  // Rekenboeken krijgen geen EPUB: hun formules staan als beeld op het blad.
+  const epub=new RegExp(fs.readFileSync(path.join(__dirname,'build-boeken.js'),'utf8').match(/const EPUB = \/(.+)\/;/)[1]);
+  for(const id of fs.readdirSync(path.join(__dirname,'../data/leesboeken/opmaak')).map(f=>f.replace('.json','')).filter(id=>epub.test(id))){
+    const meta=catalog.books.find(b=>b.id===id).nl;
+    const {files,figures}=compose(edition(id),require('../data/leesboeken/opmaak/'+id+'.json'),meta,'2026-01-01T00:00:00Z');
+    assert.equal(files[0][0],'mimetype',id);
+    assert.ok(figures.length>10,id+': tekeningen');
+    const ids=new Map(files.map(([name,text])=>[name.replace('OEBPS/',''),[...text.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])]));
+    for(const [name,list] of ids)assert.equal(new Set(list).size,list.length,id+' '+name+': dubbel anker');
+    for(const [name,text] of files)for(const [,link] of text.matchAll(/href="([^":]+\.xhtml(?:#[^"]+)?)"/g)){
+      const [file,anchor]=link.split('#');
+      assert.ok(ids.has(file)&&(!anchor||ids.get(file).includes(anchor)),id+' '+name+' -> '+link);
+    }
+  }
+});
+
+test('De 3D-modellen bij de boeken zijn gesloten vormen bij bestaande tekeningen',()=>{
+  const B=require('../shared/boek3d/kern.js'), map=path.join(__dirname,'../data/leesboeken/3d');
+  for(const f of fs.readdirSync(map).filter(f=>f.endsWith('.json')&&!f.includes('-stenen'))){
+  const boek=f.replace('.json',''), lijst=JSON.parse(fs.readFileSync(path.join(map,f),'utf8'));
+  const {figures}=require('../data/leesboeken/opmaak/'+f);
+  if(lijst.stenen)B.stenen(boek,require('../data/leesboeken/3d/'+boek+'-stenen.json'));
+  for(const deel of lijst.delen||[])require('../shared/boek3d/'+deel+'.js');
+  if(lijst.vormen)require('../shared/boek3d/'+boek+'.js');
+  assert.deepEqual(Object.keys(lijst.figuren).map(f=>f.replace(/\.\w+$/,'')).sort(),B.lijst(boek).sort(),boek+': draai scripts/build-boek3d.cjs');
+  for(const [naam,name] of Object.entries(lijst.figuren)){
+    const id=naam.replace(/\.\w+$/,''), m=B.bouw(boek,id), file=boek+' '+naam;
+    assert.ok(figures[naam],file);
+    assert.ok(fs.existsSync(path.join(map,'beeld',boek,id+'.webp')),file+': draai scripts/build-boek3d-beelden.cjs');
+    assert.equal(name,B.naam(boek,id),file);
+    assert.ok(m.pos.length>=108&&m.pos.length===m.nor.length&&m.pos.length/3===m.mat.length&&m.tex.length===m.mat.length*2,file);
+    // Een gesloten vorm met alle vlakken naar buiten: de oppervlaktevectoren heffen elkaar op en de inhoud is positief.
+    let inhoud=0, som=[0,0,0], opp=0;
+    for(let i=0;i<m.pos.length;i+=9){
+      const [a,b,c]=[0,3,6].map(k=>[m.pos[i+k],m.pos[i+k+1],m.pos[i+k+2]]);
+      const u=b.map((v,k)=>v-a[k]), w=c.map((v,k)=>v-a[k]);
+      const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+      assert.ok(n.every(Number.isFinite),file);
+      som=som.map((v,k)=>v+n[k]);opp+=Math.hypot(...n);
+      inhoud+=(a[0]*n[0]+a[1]*n[1]+a[2]*n[2])/6;
+    }
+    assert.ok(Math.hypot(...som)<opp*2e-3,file+': niet gesloten');
+    assert.ok(inhoud>0,file+': binnenstebuiten');
+  }
+  }
+});
+
+test('De formules zijn leesbaar, horen bij een blad en kloppen met de rekenvoorbeelden uit het boek',()=>{
+  const {mathml}=require('./mathml.js'), map=path.join(__dirname,'../content/formules');
+  for(const f of fs.readdirSync(map).filter(f=>f.endsWith('.js'))){
+    const {boek,onderwerpen,formules}=require(path.join(map,f)), bladen=new Set(edition(boek).pages.map(p=>p.id)), ids=new Set();
+    for(const x of formules){
+      const naam=boek+' '+x.id;
+      assert.ok(!ids.has(x.id),naam+': dubbel');ids.add(x.id);
+      assert.ok(onderwerpen[x.o]&&bladen.has(x.p),naam+': onderwerp of blad');
+      for(const tex of [x.tex,x.uit[0],...x.sym.map(s=>s[0])])assert.match(mathml(tex),/^<math/);
+      assert.ok(x.nl[0]&&x.en[0]&&x.nl.length===2&&x.en.length===2&&x.sym.every(s=>s.length===5&&s[3]&&s[4]),naam+': tekst');
+      if(!x.reken){assert.ok(!x.vb,naam+': voorbeeld zonder reken');continue;}
+      const namen=x.sym.map(s=>s[1]), som=new Function('pi','sin','cos','tan','sqrt',...namen,'return '+x.reken), reken=v=>som(Math.PI,Math.sin,Math.cos,Math.tan,Math.sqrt,...v);
+      assert.ok(Number.isFinite(reken(namen.map((_,i)=>2+i))),naam+': rekent niet');
+      if(x.vb){
+        assert.deepEqual(Object.keys(x.vb[0]).sort(),[...namen].sort(),naam+': invoer');
+        const uit=reken(namen.map(n=>x.vb[0][n]));
+        assert.ok(Math.abs(uit-x.vb[1])<=Math.abs(x.vb[1])*.01,naam+': '+uit+' in plaats van '+x.vb[1]);
+      }
+    }
+  }
+});
+
+// Loopt het IFCCAD-bestand na: elke verwijzing bestaat, de laag klopt en er staan geen onmogelijke getallen in.
+function keurIfccad(tekst,wat){
+  assert.doesNotMatch(tekst,/NaN|Infinity/,wat);
+  const d=JSON.parse(tekst),paden=new Map(d.data.map(x=>[x.path,x])),A='ifccad::';
+  assert.equal(d.imports[0].uri,'urn:example:ifccad:0.15.0',wat);
+  assert.equal(paden.size,d.data.length,wat+': dubbel pad');
+  const blokken=[],lagen=new Set();
+  for(const x of d.data){
+    for(const k of Object.values(x.children||{}))assert.ok(paden.has(k),`${wat}: ${k}`);
+    const laag=x.attributes[A+'entity']?.layer;if(laag)lagen.add(paden.get(laag).attributes[A+'layer'].name);
+    if(x.attributes[A+'blockDefinition'])blokken.push(x.attributes[A+'blockDefinition'].name);
+    const b=x.attributes[A+'blockInstance'];if(b)assert.ok(paden.has(b.definition),wat);
+  }
+  assert.equal(new Set(blokken).size,blokken.length,wat+': dubbele bloknaam');
+  return {blokken,lagen,tekst:[...tekst.matchAll(/"text":"([^"]*)"/g)].map(m=>m[1])};
+}
+const cad=require('../shared/boek-ifccad.js');
+test('Een tekening uit een boek wordt IFCCAD met lagen, aanzichten en tekst',()=>{
+  const lees=(boek,naam)=>{
+    const woorden=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/leesboeken/woorden',boek+'.json'),'utf8'))[naam];
+    return keurIfccad(cad(fs.readFileSync(path.join(__dirname,'../data/leesboeken/figuren',boek,naam+'.svg'),'utf8'),boek,naam,woorden),boek+' '+naam);
+  };
+  const plaat=lees('wattjes-6','072R-369a');
+  assert.ok(plaat.blokken.length>=8,'de plaat valt uiteen in losse aanzichten');
+  assert.ok(plaat.blokken.some(b=>/^Doorsnede/.test(b))&&plaat.blokken.some(b=>/^Isometrie/.test(b)));
+  for(const l of ['Arcering','Hartlijn','Verborgen lijn','Tekst'])assert.ok(plaat.lagen.has(l),l);
+  assert.ok(plaat.tekst.includes('Buitenkant'));
+  assert.ok(lees('wattjes-3','157R-580').blokken.length>=4);
+  for(const f of fs.readdirSync(path.join(__dirname,'../data/leesboeken/figuren/wattjes-4')).filter(f=>/\.ifccad$/.test(f)))
+    keurIfccad(fs.readFileSync(path.join(__dirname,'../data/leesboeken/figuren/wattjes-4',f),'utf8'),f);
+});
+test('Van elk 3D-model is een 2D-tekening te maken, met de echte profielen',()=>{
+  const boek3d=require('../shared/boek3d/kern.js');
+  for(const d of ['klassiek','timmer','profielen','staal','wattjes-6','zwiers'])require(`../shared/boek3d/${d}.js`);
+  const aanzicht=require('../shared/boek3d/aanzicht.js');
+  const maak=(boek,naam,en)=>{const b=aanzicht.blad(boek3d.bouw(boek,naam),en);return {b,svg:aanzicht.svg(b),...keurIfccad(aanzicht.ifccad(b,'urn:test'),naam)}};
+  const g=maak('wattjes-6','012R-14');
+  for(const v of ['Vooraanzicht','Linkerzijaanzicht','Bovenaanzicht','Doorsnede','Isometrie'])assert.ok(g.blokken.includes(v),v);
+  assert.ok(g.blokken.includes('Doorsnede - INP 160 1'),'het profiel is een benoemd onderdeel');
+  assert.match(g.svg,/Staalprofielen: 3 × INP 160/);
+  assert.ok(g.lagen.has('Beton arcering')||g.lagen.has('Metselwerk arcering')||g.lagen.has('Vulling arcering'));
+  const t=maak('zwiers','027R-90a',true);
+  assert.match(t.svg,/Steel sections: 4 × INP 120/);assert.ok(t.blokken.includes('Section'));
+  // Beslag is in centimeters gemodelleerd: de knop is op de tekening geen meters breed.
+  const k=maak('zwiers','125L-473');assert.ok(k.b.kader[2]*k.b.mm<900);
+});
+test('Elk 3D-model heeft een beeld voor de tegel met 2D en 3D naast elkaar',()=>{
+  const map=path.join(__dirname,'../data/leesboeken/3d');
+  for(const f of fs.readdirSync(map).filter(f=>f.endsWith('.json')&&!f.endsWith('-stenen.json')))
+    for(const file of Object.keys(JSON.parse(fs.readFileSync(path.join(map,f),'utf8')).figuren)){
+      const beeld=path.join('beeld',f.slice(0,-5),file.replace(/\.\w+$/,'')+'.webp');assert.ok(fs.existsSync(path.join(map,beeld)),beeld);
+    }
 });

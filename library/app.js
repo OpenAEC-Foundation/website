@@ -9,6 +9,8 @@ import { ONE_KIND, baseOf, componentsOf, formsOf, kindOf } from './forms.js';
 import { opened } from './core/layers.js';
 import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
 import { composerOf } from './composer.js';
+import { forModel, withoutShapes } from './core/load-chart.js';
+import { loadChart } from './load-chart.js';
 import { hatchParts, sectionStyle } from './core/hatch.js';
 import { quantitiesOf } from './core/quantities.js';
 import { swatch } from './swatch.js';
@@ -17,7 +19,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen, liggers en kolommen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
+const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen, liggers en kolommen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', site: 'Bouwplaats & materieel', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
 const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember'], ['Hang- en sluitwerk', 'IfcDiscreteAccessory']] };
 // The first class is that of the whole; the others are of its parts.
@@ -137,7 +139,7 @@ function shortBody(family, type) {
   // On sanitary ware, stairs, hardware and services a bar is a rail, a leg or a hose: that keeps its length.
   // A build-up opened in steps, so that all its layers show.
   if (result.solids.some((s) => s.rank !== undefined)) return opened(result.solids);
-  if (!drawnOut && !member) return ['plumbing', 'electrical', 'ventilation', 'furniture', 'stairs', 'windows'].includes(family.identity.category) ? result.solids : shortBars(result.solids);
+  if (!drawnOut && !member) return ['plumbing', 'electrical', 'ventilation', 'furniture', 'site', 'stairs', 'windows'].includes(family.identity.category) ? result.solids : shortBars(result.solids);
   const loops = [...result.profiles.flatMap((p) => p.loops), ...result.solids.flatMap((s) => (s.outline ? [s.outline] : []))];
   if (!loops.length) return shortBars(bodyOf(result, family));
   const across = (i) => { const all = loops.flatMap((loop) => loop.map((c) => c[i])); return Math.max(...all) - Math.min(...all); };
@@ -185,11 +187,11 @@ async function home(list) {
     group('Bouwonderdelen', [
       { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', counted: 'all' },
       { href: '#/systemen/all', title: 'Systemen', text: 'HSB-wanden met stijlen en regels, metselverbanden, metal stud, vliesgevels, vloeren, plafonds en spoor.', mark: 'systems', counted: 'systems' },
-      kind('profiles', 'Profielen, liggers en kolommen', 'Staalprofielen, hoedliggers, kokers en buizen, als doorsnede, ligger of kolom, en balken en kolommen van beton.'),
+      kind('profiles', 'Profielen, liggers en kolommen', 'Staalprofielen, hoedliggers, kokers en buizen, als doorsnede, ligger of kolom, balken en kolommen van beton, en delen van bruggen.'),
       kind('worldprofiles', 'Staalprofielen buitenland', 'Reeksen uit de Verenigde Staten, het Verenigd Koninkrijk, Azië, Australië en Brazilië.'),
       kind('timber', 'Hout', 'Vuren balken, gelamineerde liggers met hun lamellen, en CLT met gekruiste planken.'),
       kind('precast', 'Prefab beton', 'Lateien, raamdorpels, afdekbanden, vorstranden en putten, met massa per meter.'),
-      kind('foundations', 'Fundering', 'Heipalen, poeren en prefab kelders.'),
+      kind('foundations', 'Fundering', 'Heipalen, poeren, keerwanden en prefab kelders.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('track', 'Spoor', 'Spoorstaven van S7 tot 60E1, groefrails, een betonnen dwarsligger en ballastspoor.'),
       kind('paving', 'Verharding', 'Asfalt, klinkers, tegels en grasbeton met hun opbouw, banden en wegprofielen, met NLCS-code.'),
@@ -205,8 +207,9 @@ async function home(list) {
       kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
       kind('ventilation', 'Klimaat & ventilatie', 'Luchtkanalen, bochten, kleppen, dempers, roosters, een drycooler, een cv-ketel en verdelers.'),
       kind('plumbing', 'Water & sanitair', 'Sanitair, Geberit-frames, kranen, leidingen, afvoer, brandslanghaspels en sprinklers.'),
-      kind('electrical', 'Elektra & verlichting', 'Kabelgoten, contactdozen, armaturen, melders, camera’s, noodverlichting en verdelers.'),
-      kind('furniture', 'Inrichting', 'Tafels, stoelen, kasten, keukenapparaten, beeldschermen, stellingen en een europallet.'),
+      kind('electrical', 'Elektra & verlichting', 'Kabelgoten, contactdozen, lampen, lichtmasten, melders, camera’s en verdelers.'),
+      kind('furniture', 'Inrichting', 'Tafels, stoelen, bureaus, keukens, keukenapparaten, beeldschermen en stellingen.'),
+      kind('site', 'Bouwplaats & materieel', 'Kranen tot 750 ton met lastentabel, een steigersysteem, hoogwerkers, bouwliften en voertuigen.'),
       kind('services', 'Installaties & liften', 'Zonnepanelen, een radiator en liftkooien.'),
     ]),
     group('Materialen en tekenen', [
@@ -226,6 +229,7 @@ async function home(list) {
       { href: '#/leverancier', mark: 'suppliers', title: 'Fabrikanten / leveranciers', text: 'Per fabrikant of leverancier alle producten bij elkaar.', counted: 'suppliers' },
     ]),
     group('Gereedschap', [
+      { href: 'lift-plan/', mark: 'site', title: 'Hijsplan', text: 'Teken in plattegrond waar de kraan staat en wat die op elke afstand draagt.', facts: ['op schaal', 'PDF, SVG en IFCX'] },
       { href: 'cad/', mark: 'cad', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
       { href: 'api/', mark: 'api', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
     ]),
@@ -449,7 +453,10 @@ function formBar(list, item, type) {
   return el('nav', { class: 'choice forms', 'aria-label': 'Vorm' }, ...forms.map((f) => el('a', { href: `#/${f.id}/${f.types.some((t) => t.id === type.id) ? type.id : ''}`, ...(f === item ? { 'aria-current': 'page' } : {}) }, FORMS[f.category])));
 }
 
+// Components that another took the place of; an old address leads to the new one.
+const REPLACED = { 'nl-mobiele-kraan': 'nl-telescoopkraan-30t' };
 async function component(list, id, typeId, current) {
+  if (REPLACED[id]) { window.location.replace(`#/${REPLACED[id]}`); return; }
   const item = list.families.find((f) => f.id === id);
   if (!item) {
     app.replaceChildren(el('h1', {}, 'Onderdeel niet gevonden'), el('p', { class: 'notice' }, el('a', { href: '#/onderdelen' }, 'Bekijk alle onderdelen')));
@@ -567,6 +574,13 @@ async function component(list, id, typeId, current) {
       ? el('p', { class: 'notice', style: 'padding:24px' }, 'Dit onderdeel komt niet op de tekening. Het blijft in het model en telt mee in de hoeveelheden.')
       : view === 'section' ? drawing(hatchParts(result, family, materials, hatches), { label, axes: area, style: sectionStyle(family, result.values, materials, hatches) }) : drawing({ solids }, { label, view }));
   }
+  // A crane has its load chart below the model, and each moves the other.
+  const chart = !family.loadChart ? null : loadChart({ el, number, link, named, locale, chart: family.loadChart, plan: `lift-plan/#/${id}`,
+    radiusAt: (values, angle) => resolve(withoutShapes(family), type.path, { ...read(), ...forModel(family, values), [family.loadChart.angleParameter]: angle }).values[family.loadChart.radiusParameter] / 1000,
+    set: (values) => {
+      for (const [key, value] of Object.entries(values)) { const input = inputs.get(key); if (input.type === 'checkbox') input.checked = Boolean(value); else input.value = String(value); }
+      update();
+    } });
   function update() {
     for (const input of inputs.values()) input.removeAttribute('aria-invalid');
     let result;
@@ -586,6 +600,7 @@ async function component(list, id, typeId, current) {
     message.className = 'message';
     message.textContent = tr(changed ? 'Je bekijkt aangepaste maten.' : 'Je bekijkt de standaardmaten.');
     show(result);
+    chart?.show(result.values);
     // Profiles: area and mass per metre follow from the shape itself.
     const surface = area ? result.profiles.reduce((sum, p) => sum + p.area, 0) : 0;
     const shape = surface ? [
@@ -707,6 +722,7 @@ async function component(list, id, typeId, current) {
         ...['Open BIM Suite Modeler', 'Open CAD Studio'].map((program) => el('button', { type: 'button', disabled: true }, `Open in ${program}`)),
         el('p', { class: 'small' }, 'Deze knoppen werken binnenkort.'))), form),
     el('div', { class: 'details' },
+      chart?.section,
       el('section', { class: 'wide' }, el('h2', {}, 'IFCX-code'), codeView(item, type.path)),
       el('section', {}, el('h2', {}, 'Eigenschappen'), computed,
         family.period ? el('dl', { class: 'period' }, el('dt', {}, 'Toepassingsperiode'), el('dd', {}, periodOf(family.period))) : null,

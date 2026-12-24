@@ -570,7 +570,7 @@ export function forView(detail, parts, view) {
 const EMPTY = /\/(kruipruimte\/|stootvoeg\/|kanaal\/types\/kop-)/;
 /** How wide steel is that a section shows lengthwise: its web and its flanges, or a plate. The middle lies where the bolts are. */
 const WIDE = {
-  spantligger: { lijf: 9.4, flens: 190 }, spantkolom: { lijf: 8.5, flens: 300, kopplaat: 300 }, vute: { lijf: 9.4, flens: 190 }, trekstang: 24, schetsplaat: 12, 'schetsplaat/gaffel-m24': 40, 'deurloopwerk/looprail': 30, 'deurloopwerk/looprol': 16, 'deurloopwerk/torsieveer': 900,
+  spantligger: { lijf: 9.4, flens: 190 }, spantkolom: { lijf: 8.5, flens: 300, kopplaat: 300 }, vute: { lijf: 9.4, flens: 190 }, trekstang: 24, 'schetsplaat-gaffel': 12, 'schetsplaat-gaffel/gaffel-m24': 40, 'deurloopwerk/looprail': 30, 'deurloopwerk/looprol': 16, 'deurloopwerk/torsieveer': 900,
   'staalligger/hea200-lijf': 6.5, 'staalligger/hea300-lijf': 8.5, 'staalligger/hea300-lijfdikte': 262, 'staalligger/flens-10': 200, 'staalligger/flens-14': 300, 'staalligger/plaat-20': 300, 'staalligger/schot-8': 95, 'staalligger/schot-12': 290, 'staalligger/koker-100': 100,
 };
 const MIDDLE = DEPTH - 285;

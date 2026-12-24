@@ -18,6 +18,7 @@ buurfiguur): dat komt wel in de SVG, zodat het blad heel blijft, maar niet in de
 """
 import json
 import math
+import subprocess
 import sys
 from html import escape
 from pathlib import Path
@@ -68,45 +69,40 @@ def lees(src):
 
 def maak(src, uit, boek, naam):
     W,H,K,items=lees(src)
-    R=f'/boek/{boek}/{naam}'; e=[]; y=lambda p:[round(p[0]/K,2),round((H-p[1])/K,2)]
-    A='ifccad::'; svg=[]; defs=''; pats={}
+    e=[]; y=lambda p:[round(p[0]/K,2),round((H-p[1])/K,2)]
+    svg=[]; defs=''; pats={}
     for laag,k,p,txt,par,buiten in items:
-        at={A+'entity':{'layer':f'{R}/layer/{list(LAAG).index(laag)}'}}; dik=LAAG[laag][0]*1.6*K; ds=[v*K/5 for v in LAAG[laag][1]]; st=f'stroke-width="{dik:g}"'+(f' stroke-dasharray="{" ".join(f"{v:g}" for v in ds)}"' if ds else '')
+        at={'laag':laag}; dik=LAAG[laag][0]*1.6*K; ds=[v*K/5 for v in LAAG[laag][1]]; st=f'stroke-width="{dik:g}"'+(f' stroke-dasharray="{" ".join(f"{v:g}" for v in ds)}"' if ds else '')
         if laag in ('arcering','vlak') and k in 'vc':
-            if k=='c': rand=[{'boundary':{'kind':'circle','center':y(p[:2]),'radius':round(p[2]/K,2)}}]; d=f'M{p[0]-p[2]:g} {p[1]:g}a{p[2]:g} {p[2]:g} 0 1 0 {2*p[2]:g} 0a{p[2]:g} {p[2]:g} 0 1 0 {-2*p[2]:g} 0z'
-            else: rand=[{'boundary':{'kind':'polyline','vertices':[y(q) for q in g]}} for g in [p,*txt]]; d=''.join('M'+'L'.join(f'{a:g} {b:g}' for a,b in g)+'z' for g in [p,*txt])
-            if laag=='vlak': vul={'kind':'solid'}; kleur='#000'
+            if k=='c': rand=[[y([p[0]+p[2]*math.cos(i*math.pi/24),p[1]+p[2]*math.sin(i*math.pi/24)]) for i in range(48)]]; d=f'M{p[0]-p[2]:g} {p[1]:g}a{p[2]:g} {p[2]:g} 0 1 0 {2*p[2]:g} 0a{p[2]:g} {p[2]:g} 0 1 0 {-2*p[2]:g} 0z'
+            else: rand=[[y(q) for q in g] for g in [p,*txt]]; d=''.join('M'+'L'.join(f'{a:g} {b:g}' for a,b in g)+'z' for g in [p,*txt])
+            if laag=='vlak': vul=None; kleur='#000'
             else:
-                ang,step=par; vul={'kind':'linePattern','name':'arcering','families':[{'angle':round(math.radians(ang),5),'basePoint':[0,0],'offset':[0,round(step/K,3)],'dashes':[]}]}; kleur=f'url(#a{pats.setdefault((ang,step),len(pats))})'
-            at[A+'hatch']={'areaRule':'normal','fill':vul,'loops':rand}; svg.append(f'<path fill="{kleur}" fill-rule="evenodd" d="{d}"/>')
+                ang,step=par; vul=[ang,round(step/K,3)]; kleur=f'url(#a{pats.setdefault((ang,step),len(pats))})'
+            at.update(vlak=rand,vul=vul); svg.append(f'<path fill="{kleur}" fill-rule="evenodd" d="{d}"/>')
         elif k=='c':
-            at[A+'geom::placement']={'origin':y(p[:2])+[0],'xAxis':[1,0,0],'yAxis':[0,1,0]}; at[A+'geom::circle']={'radius':round(p[2]/K,3)}; svg.append(f'<circle fill="none" stroke="#000" {st} cx="{p[0]:g}" cy="{p[1]:g}" r="{p[2]:g}"/>')
+            at.update(cirkel=[y(p[:2]),round(p[2]/K,3)]); svg.append(f'<circle fill="none" stroke="#000" {st} cx="{p[0]:g}" cy="{p[1]:g}" r="{p[2]:g}"/>')
         elif k in 'lv':
-            at[A+'geom::planarPolyline']={'vertices':[y(q) for q in p],'closed':k=='v'}; svg.append(f'<path fill="none" stroke="#000" stroke-linejoin="round" {st} d="M'+'L'.join(f'{a:g} {b:g}' for a,b in p)+('z' if k=='v' else '')+'"/>')
+            at.update(lijn=[y(q) for q in p],dicht=k=='v'); svg.append(f'<path fill="none" stroke="#000" stroke-linejoin="round" {st} d="M'+'L'.join(f'{a:g} {b:g}' for a,b in p)+('z' if k=='v' else '')+'"/>')
         elif k=='b':
-            c,r,s,w=boog(*p); cc=y(c); at[A+'geom::placement']={'origin':cc+[0],'xAxis':[1,0,0],'yAxis':[0,1,0]}; at[A+'geom::arc']={'radius':round(r/K,3),'startParameter':-s,'sweepParameter':-w}
+            c,r,s,w=boog(*p); at.update(boog=[y(c),round(r/K,3),-s,-w])
             svg.append(f'<path fill="none" stroke="#000" {st} d="M{p[0][0]:g} {p[0][1]:g}A{r:.1f} {r:.1f} 0 {int(abs(w)>math.pi)} {int(w>0)} {p[2][0]:g} {p[2][1]:g}"/>')
         elif k=='p':
             x0,y0,h=p; t=math.radians(h); q=[(x0,y0)]+[(x0-K*(3.4*math.cos(t)-s*math.sin(t)),y0+K*(3.4*math.sin(t)+s*math.cos(t))) for s in(1,-1)]
-            at[A+'hatch']={'areaRule':'normal','fill':{'kind':'solid'},'loops':[{'boundary':{'kind':'polyline','vertices':[y(z) for z in q]}}]}; svg.append('<path d="M'+'L'.join(f'{a:.1f} {b:.1f}' for a,b in q)+'z"/>')
+            at.update(vlak=[[y(z) for z in q]],vul=None); svg.append('<path d="M'+'L'.join(f'{a:.1f} {b:.1f}' for a,b in q)+'z"/>')
         else:
-            t=math.radians(par[1] if len(par)>1 else 0); c,z=round(math.cos(t),5),round(math.sin(t),5)
-            at[A+'geom::placement']={'origin':y(p)+[0],'xAxis':[c,z,0],'yAxis':[-z,c,0]}; at[A+'mText']={'height':par[0]/K,'attachment':'bottomCenter','content':[{'inlines':[{'kind':'run','text':txt}]}]}
+            t=par[1] if len(par)>1 else 0; at.update(tekst=txt,plek=y(p),hoog=round(.72*par[0]/K,3),hoek=t)
             svg.append(f'<text x="{p[0]:g}" y="{p[1]:g}" font-size="{par[0]:g}" text-anchor="middle"{f' transform="rotate({-par[1]:g} {p[0]:g} {p[1]:g})"' if t else ''} font-family="{"Georgia,serif" if buiten else "Inter,Arial,sans-serif"}">{escape(txt)}</text>')
-        if not buiten: e.append({'path':f'{R}/e{len(e)+1}','attributes':at})
+        if not buiten: e.append(at)
     for (ang,step),i in pats.items(): defs+=f'<pattern id="a{i}" width="{step:g}" height="{step:g}" patternUnits="userSpaceOnUse" patternTransform="rotate({-ang:g})"><path d="M0 {step/2:g}H{step:g}" stroke="#000" stroke-width="{.36*K:g}"/></pattern>'
-    lp=[{'path':f'{R}/linePattern/{i}','attributes':{A+'linePattern':{'name':n if d else 'Continuous','pattern':[v/5*(1 if j%2==0 else -1) for j,v in enumerate(d)]}}} for i,(n,(_,d)) in enumerate(LAAG.items())]
-    la=[{'path':f'{R}/layer/{i}','attributes':{A+'layer':{'name':n,'appearance':{'color':{'rgb':[0,0,0]},'linePattern':f'{R}/linePattern/{i}','lineWeight':w,'opacity':1}}}} for i,(n,(w,_)) in enumerate(LAAG.items())]
-    kids={'model':R+'/layout/1',**{f'linePattern{i}':n['path'] for i,n in enumerate(lp)},**{f'layer{i}':n['path'] for i,n in enumerate(la)}}
-    data=[{'path':R,'children':kids,'attributes':{A+'drawing':{},'openaec::label':naam}},{'path':R+'/layout/1','children':{str(i):n['path'] for i,n in enumerate(e)},'attributes':{A+'layout':{'kind':'Model','name':'Model','tabIndex':0}}},*lp,*la,*e]
-    json.dump({'header':{'id':'urn:openaec:boeken:'+boek+':'+naam,'ifcxVersion':'ifcx_alpha','dataVersion':'0.1.0','author':'OpenAEC Foundation','timestamp':'2026-12-23T00:00:00Z'},'imports':[{'uri':'urn:example:ifccad:0.1.0'}],'schemas':{},'data':data},open(f'{uit}.ifccad','w',encoding='utf-8',newline='\n'),ensure_ascii=False,separators=(',',':'))
     open(f'{uit}.svg','w',encoding='utf-8',newline='\n').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:g} {H:g}" width="{W/K:g}" height="{H/K:g}"><defs>{defs}</defs>'+''.join(svg)+'</svg>'); print(naam,len(e),'objecten')
+    return {'uit':f'{uit}.ifccad','id':f'urn:openaec:boeken:{boek}:{naam}','naam':naam,'maat':[W/K,H/K],'items':e}
 
 
 if __name__ == '__main__':
     boek = 'wattjes-'+sys.argv[1]; uit = DATA/'figuren'/boek; uit.mkdir(parents=True, exist_ok=True)
-    for bron in sorted((DATA/'tekeningen'/boek).glob('*.txt')):
-        maak(bron, uit/bron.stem, boek, bron.stem)
+    werk = [maak(bron, uit/bron.stem, boek, bron.stem) for bron in sorted((DATA/'tekeningen'/boek).glob('*.txt'))]
+    subprocess.run(['node', str(Path(__file__).with_name('boekifccad-schrijf.cjs'))], input=json.dumps(werk), encoding='utf-8', check=True)
     vorm = DATA/'opmaak'/f'{boek}.json'; data = json.loads(vorm.read_text(encoding='utf-8'))
     data['ifccad'] = sorted(p.stem+'.svg' for p in uit.glob('*.ifccad')); data['vectors'] = sorted({p.name for p in uit.glob('*.svg')} & set(data['figures']))
     vorm.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')

@@ -524,6 +524,54 @@ export const NODE_TYPES = {
       return { ...box({ ...pane, x0: pane.x0 + dx, x1: pane.x1 + dx, z0: pane.z0 + dz, z1: pane.z1 + dz }, `${id}-${k + 1}`), sight, part: { ifc: 'IfcPlate' } };
     }) }),
   },
+  // Straight bars of one size between points in space. Each bar is a loop of three pairs:
+  // from and to along x, along y and along z. `sides` gives the flat sides round them, 4 for a square bar.
+  'rods@1': {
+    inputs: { lines: 'loops', d: 'number', material: 'text' },
+    optional: { sides: 'number', ifc: 'text' },
+    run: ({ lines, d, material, sides = 8, ifc }, id) => {
+      if (!(d > 0) || !Number.isInteger(sides) || sides < 3 || lines.some((l) => l.length !== 3)) throw new Error(`Node "${id}": needs a size and three pairs for each bar`);
+      const all = lines.map((l) => [0, 1].map((end) => l.map((pair) => pair[end]))).filter(([a, b]) => Math.hypot(...a.map((v, i) => v - b[i])) > 1e-6);
+      return { solids: all.length ? [{ kind: 'rods', id, material, d, sides, lines: all, views: true, ...part(ifc) }] : [] };
+    },
+  },
+  // A lattice along x from 0 to `length` in `bays` bays, for a mast or a boom: four chords round
+  // b x h, or with the form "triangle" two below and one above. Its underside lies at z = 0.
+  // b1, h1 and z1 are its width, height and underside at the far end.
+  'lattice@1': {
+    inputs: { ...numbers('length', 'bays', 'b', 'h', 'chord', 'brace'), material: 'text', form: 'text' },
+    optional: { ...numbers('b1', 'h1', 'z1', 'sides'), ifc: 'text' },
+    run: ({ length, bays, b, h, chord, brace, material, form, b1 = b, h1 = h, z1 = 0, sides = 8, ifc }, id) => {
+      if (!(length > 0 && b > 0 && h > 0 && b1 > 0 && h1 > 0 && chord > 0 && brace > 0) || !Number.isInteger(bays) || bays < 1) throw new Error(`Node "${id}": needs positive sizes and a whole number of bays`);
+      if (!['square', 'triangle'].includes(form)) throw new Error(`Node "${id}": unknown form "${form}"`);
+      const at = (t, y, z) => [t * length, y * (b + t * (b1 - b)), t * z1 + z * (h + t * (h1 - h))];
+      const corners = form === 'square' ? [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]] : [[-0.5, 0], [0.5, 0], [0, 1]];
+      const place = (corner, t) => at(t, ...corners[corner]);
+      const bracing = corners.flatMap((_, k) => {
+        const next = (k + 1) % corners.length;
+        return Array.from({ length: bays }, (_i, i) => [place(i % 2 ? next : k, i / bays), place(i % 2 ? k : next, (i + 1) / bays)])
+          .concat(Array.from({ length: bays + 1 }, (_i, i) => [place(k, i / bays), place(next, i / bays)]));
+      });
+      const rods = (name, lines, d) => ({ kind: 'rods', id: `${id}-${name}`, material, d, sides, lines, views: true, ...part(ifc) });
+      return { solids: [rods(1, corners.map((_, k) => [place(k, 0), place(k, 1)]), chord), rods(2, bracing, brace)] };
+    },
+  },
+  // A place for other parts, which take it as their input `pose`: first repeated along x, y and z,
+  // then with x lifted towards z over `lean` and turned round z over `swing`, in degrees, and then
+  // moved. A pose may stand in another pose, as a boom stands on the turntable of a crane.
+  // With a count of 0 its parts are not there. `at` lists other places, each an x and a y.
+  'pose@1': {
+    inputs: {},
+    optional: { ...numbers('lean', 'swing', 'dx', 'dy', 'dz', 'countX', 'stepX', 'countY', 'stepY', 'countZ', 'stepZ'), at: 'loops', pose: 'port' },
+    run: ({ lean = 0, swing = 0, dx = 0, dy = 0, dz = 0, countX = 1, stepX = 0, countY = 1, stepY = 0, countZ = 1, stepZ = 0, at, pose = [] }, id) => {
+      const counts = [countX, countY, countZ];
+      if (counts.some((n) => !Number.isInteger(n) || n < 0)) throw new Error(`Node "${id}": a count must be a whole number`);
+      if (!pose || counts.includes(0)) return { pose: null };
+      const grid = Array.from({ length: countX * countY * countZ }, (_, i) => [(i % countX) * stepX, (Math.floor(i / countX) % countY) * stepY, Math.floor(i / (countX * countY)) * stepZ]);
+      const copies = at ? at[0].flatMap(([x, y]) => grid.map(([gx, gy, gz]) => [x + gx, y + gy, gz])) : grid;
+      return { pose: [{ ...(lean || swing ? { aim: [lean, swing] } : {}), move: [dx, dy, dz], ...(at || copies.length > 1 ? { copies } : {}) }, ...pose] };
+    },
+  },
   'divide@1': {
     inputs: { from: 'number', to: 'number', count: 'number', divider: 'number' },
     run: ({ from, to, count, divider }, id) => {
@@ -559,6 +607,7 @@ export function readFamily(document) {
     classification: attribute('openaec::library::classification') ?? [],
     provenance: attribute('openaec::library::provenance'),
     period: attribute('openaec::library::period'),
+    loadChart: attribute('openaec::library::loadChart'),
     composition: attribute('openaec::library::composition'),
     appearance: attribute('openaec::library::appearance') ?? [],
     parameters: attribute('openaec::parametric::parameters') ?? [],
@@ -678,10 +727,11 @@ function runNodes(family, hidden, look, type) {
     const definition = own(NODE_TYPES, node.type) ? NODE_TYPES[node.type] : fail(`unknown type "${node.type}"`);
     if (outputs.has(node.id)) fail('occurs twice');
     const given = new Map(node.inputs.map((i) => [i.name, i]));
-    for (const name of given.keys()) if (!own(definition.inputs, name) && !own(definition.optional ?? {}, name)) fail(`unknown input "${name}"`);
+    for (const name of given.keys()) if (name !== 'pose' && !own(definition.inputs, name) && !own(definition.optional ?? {}, name)) fail(`unknown input "${name}"`);
     const input = {};
     let skip = hidden.has(node.id);
-    const wanted = [...Object.entries(definition.inputs), ...Object.entries(definition.optional ?? {}).filter(([name]) => given.has(name))];
+    const optional = { ...definition.optional, pose: 'port' };
+    const wanted = [...Object.entries(definition.inputs), ...Object.entries(optional).filter(([name]) => given.has(name))];
     for (const [name, kind] of wanted) {
       const source = given.get(name) ?? fail(`input "${name}" is missing`);
       if (skip) continue;
@@ -710,7 +760,9 @@ function runNodes(family, hidden, look, type) {
         if (typeof input[name] !== 'number') fail(`input "${name}" needs a number`);
       }
     }
-    const result = skip ? null : definition.run(input, node.id, type);
+    const { pose, ...plainly } = input;
+    let result = skip ? null : definition.run(own(definition.optional ?? {}, 'pose') ? input : plainly, node.id, type);
+    if (result?.solids && pose !== undefined) result = { ...result, solids: pose ? result.solids.map((s) => ({ ...s, pose, views: true })) : [] };
     outputs.set(node.id, result);
     if (result?.solids) solids.push(...result.solids);
     if (result?.profile) profiles.push({ id: node.id, loops: result.profile, area: areaOf(result.profile) });
