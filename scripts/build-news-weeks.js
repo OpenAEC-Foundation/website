@@ -92,12 +92,13 @@ for (const w of uit) {
   }
   const mist = l => regels.filter(x => !vertaald[l][x.id]);
   w.notities = regels.length > 0 && Object.keys(vertaald).every(l => mist(l).length <= regels.length * 0.1);
+  // Ook als de nieuwste week nog niet volledig is, laat --open zien wat er ontbreekt.
+  if (w.notities || w === uit[0]) for (const l of Object.keys(vertaald)) for (const x of mist(l)) (open[l] = open[l] || {})[x.id] = `${x.naam}: ${x.s}`;
   if (!w.notities) continue;
   for (const l of Object.keys(vertaald)) {
     const o = {};
     for (const x of regels) { const v = o[x.bron] = o[x.bron] || []; let b = v[v.length - 1]; if (!b || b[0] !== x.tag) v.push(b = [x.tag, []]); b[1].push(vertaald[l][x.id] || x.s); }
     fs.writeFileSync(path.join(MAP, `${w.id}.${l}.json`), JSON.stringify(o) + '\n');
-    for (const x of mist(l)) (open[l] = open[l] || {})[x.id] = `${x.naam}: ${x.s}`;
   }
 }
 for (const w of uit) for (const r of w.releases) delete r.noten;

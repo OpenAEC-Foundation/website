@@ -92,6 +92,17 @@
       .suite-videos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
       .suite-video-main { grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; }
     }
+    .ex-text { max-width: 720px; margin: var(--sp-12) auto var(--sp-6); text-align: center; }
+    .ex-text h3 { margin: 0 0 var(--sp-3); }
+    .ex-text p { margin: 0; }
+    .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+    .ex-fig { margin: 0; }
+    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-lg); }
+    .ex-fig img { display: block; width: 100%; height: auto; }
+    .ex-grid .ex-fig img { aspect-ratio: 16 / 10; object-fit: cover; }
+    .ex-grid .ex-draw img { object-fit: contain; }
+    .ex-fig figcaption { margin-top: var(--sp-3); text-align: center; font-size: 0.95rem; }
+    @media (max-width: 700px) { .ex-grid { grid-template-columns: 1fr; } }
   </style>
   <meta name="i18n-static" content="tr">
   <!-- schema:start -->
@@ -235,6 +246,7 @@
   <nav class="pp-subnav" aria-label="Bu sayfada" data-i18n="subnav.label" data-i18n-attr="aria-label">
     <div class="pp-subnav-inner">
       <a href="#modules" data-i18n="subnav.modules">Modüller</a>
+      <a href="#examples" data-i18n="subnav.examples">Örnekler</a>
       <a href="#features" data-i18n="subnav.features">Özellikler</a>
       <a href="#download" data-i18n="subnav.download">İndir</a>
       <a href="#video" data-i18n="subnav.video">Video</a>
@@ -267,6 +279,21 @@
         <a href="/tr/open-3d-viewer/" class="btn btn-secondary"><span>Open 3D Viewer Studio</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
         <a href="/tr/open-bim-validator/" class="btn btn-secondary"><span>Open BIM Validator</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
       </div>
+    </div>
+  </div></section>
+
+  <section class="section pp-anchor" id="examples"><div class="container">
+    <div class="section-head"><p class="pill-label" data-i18n="examples.label">Örnekler</p><h2 data-i18n="examples.heading">Modeller ile yapıldı</h2><p data-i18n="examples.sub">İki model ve onlardan çıkan çizimler. En yeni geliştirme sürümüyle yapıldı.</p></div>
+    <div class="ex-text"><h3 data-i18n="examples.hullTitle">Beton teknenin eleman çizimi</h3><p data-i18n="examples.hullDesc">Planlar, kesitler, donatı detayları ve bir izometri tek bir A1 paftada; hepsi aynı modelin görünümleri. Bir örnektir, uygulama için değildir.</p></div>
+    <figure class="ex-fig ex-sheet"><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-elementtekening.webp" width="1600" height="1130" alt="Planlar, kesitler, donatı detayları, lejant ve izometri içeren beton tekne eleman çizimi" data-i18n="examples.altHull" data-i18n-attr="alt"></a><figcaption><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp" data-i18n="examples.hullOpen">Çizimi büyük aç</a></figcaption></figure>
+    <div class="ex-text"><h3 data-i18n="examples.plazaTitle">Maasplaza, Dordrecht</h3><p data-i18n="examples.plazaDesc">Prefabrik betondan kavisli bir bina: kazıklar, kazık başlıkları, kolonlar, kirişler, boşluklu döşemeler ve cephe 3B olarak, aynı modelden gelen yerleşim planı ve detaylarla birlikte.</p></div>
+    <div class="ex-grid">
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp" width="1600" height="1000" alt="Maasplaza’nın önden 3B modeli, kavisli cephe ve altındaki kazıklar" data-i18n="examples.altFront" data-i18n-attr="alt"></a><figcaption data-i18n="examples.front">Kazıkları üzerindeki bina</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp" width="1600" height="1000" alt="Maasplaza’nın arkadan 3B modeli, geniş döşeme alanlarıyla" data-i18n="examples.altBack" data-i18n-attr="alt"></a><figcaption data-i18n="examples.back">Döşeme alanlarıyla arka taraf</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp" width="1600" height="1000" alt="Döşemeleri, kirişleri ve kolonları gösteren kesilmiş Maasplaza modeli" data-i18n="examples.altSection" data-i18n-attr="alt"></a><figcaption data-i18n="examples.section">Kesit kutusuyla açılmış hâli</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp" width="1600" height="1000" alt="Yerinde dökme şerit ve bağlantı boşlukları olan boşluklu döşeme" data-i18n="examples.altSlabs" data-i18n-attr="alt"></a><figcaption data-i18n="examples.slabs">Bağlantı boşluklu döşeme plakları</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp" width="1335" height="704" alt="Maasplaza birinci kat boşluklu döşeme yerleşim planı" data-i18n="examples.altPlan" data-i18n-attr="alt"></a><figcaption data-i18n="examples.plan">1. katın yerleşim planı</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp" width="960" height="860" alt="Kirişler üzerindeki boşluklu döşemelerin donatılı ve ölçülü dört detayı" data-i18n="examples.altDetails" data-i18n-attr="alt"></a><figcaption data-i18n="examples.details">Donatılı detaylar</figcaption></figure>
     </div>
   </div></section>
 
