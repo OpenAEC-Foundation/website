@@ -2,6 +2,7 @@
 // Begint in precies dezelfde stand als het plaatje; slepen draait, + en - zoomen, pijltjestoetsen werken ook.
 // Wat stilstaat wordt één keer getekend en daarna verfijnd en bewaard; alleen wat beweegt (auto's, kraan, vliegtuig,
 // vogels, rook, lichten en datastromen) komt er elk beeld opnieuw overheen.
+// De muis duwt de rook opzij; een klik laat schoorstenen, kraan, verkeer, meeuwen, vliegtuig en ramen reageren.
 // Wereld in meters: x naar rechts, y naar achteren, z omhoog. Het model (tafereel.bin) is gzip: lengte, JSON, gegevens.
 const { sin, cos, PI, min, max, sqrt, hypot, round } = Math, klem = (v, a, b) => max(a, min(b, v));
 const AZ = 22 * PI / 180, R = [cos(AZ), sin(AZ), 0], F = [-sin(AZ), cos(AZ), 0], BREED = 88, D = 130, OOG = 30, HOR = 137.5 / 2200, BOVEN = .16;
@@ -73,12 +74,13 @@ const ROOK_V = KOP + `uniform mat4 PV; uniform vec3 c, rx, ry; uniform vec2 s; o
 // soort 0 rook, 1 lichtpunt, 2 schaduwvlek
 const ROOK_F = KOP + `in vec2 uv; uniform vec3 kl; uniform float dek, z; uniform int soort; uniform sampler3D ruisT; out vec4 uit; ${RUIS}
 void main(){ float l=length(uv); if(soort==1){ float g=max(1.-l,0.); uit=vec4(kl*(pow(g,6.)*1.4+pow(g,2.)*.32)*dek,0.); return; } if(soort==2){ uit=vec4(0,0,0,(1.-smoothstep(.35,1.,l))*dek); return; }
-  float n=fbm(vec3(uv*1.1,z),0.); float a=(1.-smoothstep(.1,1.,l))*smoothstep(.3,.68,n)*dek; uit=vec4(kl*(.72+.3*uv.y+(n-.5)*.5)*a,a); }`;
+  float d=z*.6; vec2 q=mat2(cos(d),sin(d),-sin(d),cos(d))*uv; float n=fbm(vec3(q*1.25,z),0.), m=fbm(vec3(q*3.1+7.,z*1.6),0.); float a=(1.-smoothstep(.15,1.,l+(m-.5)*.5))*smoothstep(.22,.6,n*.72+m*.28)*dek; uit=vec4(kl*(.7+.32*uv.y+(n-.5)*.7+(m-.5)*.5)*a,a); }`;
 // ramen die aan- en uitgaan en glinsteringen op het water, bovenop het bewaarde beeld
-const GLOEI_F = KOP + `in vec3 vP, vN; flat in int vM; out vec4 uit; uniform sampler2D mat; uniform sampler3D ruisT; uniform vec3 oog; uniform float tijd; ${RUIS}
+const GLOEI_F = KOP + `in vec3 vP, vN; flat in int vM; out vec4 uit; uniform sampler2D mat; uniform sampler3D ruisT; uniform vec3 oog; uniform vec4 golf; uniform float tijd; ${RUIS}
 void main(){ vec4 B=texelFetch(mat,ivec2(1,vM),0); vec3 V=normalize(oog-vP);
   if(B.x>10.5){ vec3 w=vP*vec3(1.6,3.8,1.); float n=fbm(w+vec3(tijd*.1,tijd*.5,tijd*.35),0.)*fbm(w*1.6-vec3(tijd*.3,tijd*.14,0),0.)*4.; uit=vec4(vec3(1.,.72,.42)*smoothstep(1.35,2.1,n)*.26*clamp(1.7-length(oog-vP)/170.,.15,1.),0.); return; }
   vec3 N=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(N,V)<0.) N=-N; vec3 q=vP-N*.02, cel=floor(q/vec3(1.9,1.9,3.05)); float k=h13(cel+7.3), h=h13(cel+2.1), s=sin(tijd*(.1+.12*h)+h*50.);
+  float g=golf.w*(1.-smoothstep(golf.z*.8,golf.z,distance(gl_FragCoord.xy,golf.xy))); vec3 vl=vec3(1.,.67,.3)*(.45+.4*smoothstep(.7,2.9,mod(q.z,3.05))); if(g>.01){ uit=vec4(vl*g*(.45+.75*k),0.); return; }
   if(h>.45){ uit=vec4(0); return; } float a=smoothstep(.72,.76,s); if(k>1.-B.y) uit=vec4(.004,.006,.009,1.)*a*.86; else uit=vec4(vec3(1.,.67,.3)*(.45+.4*smoothstep(.7,2.9,mod(q.z,3.05)))*a,0.); }`;
 // datastromen: een kromme met lichtkoppen die erlangs schieten
 const STROOM_V = KOP + `uniform mat4 PV; uniform vec3 p[4]; uniform vec2 scherm; uniform float dikte, tekst; out float t; out float d; out float vrij;
@@ -167,17 +169,35 @@ export async function start(doek, { bestand, beeld, labels, klaar, bezig }) {
   const blok = (p, M) => maal(M, schuif(-p[0], -p[1], -p[2])), zacht = v => { v = klem(v, 0, 1); return v * v * (3 - 2 * v); }, rond = (v, a, b) => a + ((v - a) % (b - a) + (b - a)) % (b - a);
   const schaal = z => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]);
   const kraanP = kop.los.kraan, fietsers = vol.filter(v => v.n.startsWith('fietser')), autos = vol.filter(v => v.n.startsWith('auto')).flatMap(v => [[v, 0], [v, 60]]);
+  // reacties: extra tijd per onderdeel, laatste klik en de (vertraagde) plek van de muis, van -1 tot 1
+  const extra = { weg: 0, kraan: 0, vlieg: 0, stroom: 0 }, haast = { weg: 0, kraan: 0, stroom: 0, vlieg: 0 }, stoot = kop.rook.map(() => -99), muis = { x: 0, y: 0, nx: 0, ny: 0, vx: 0, aan: 0, in: false }; let schrik = -99, golf = [0, 0, -99], laatste = null, onder = null;
+  const scherm = (PV, p) => { const w = PV[3] * p[0] + PV[7] * p[1] + PV[11] * p[2] + PV[15]; return [(PV[0] * p[0] + PV[4] * p[1] + PV[8] * p[2] + PV[12]) / w, (PV[1] * p[0] + PV[5] * p[1] + PV[9] * p[2] + PV[13]) / w, w]; };
+  // wat ligt er onder de muis?
+  function raak(x, y) {
+    if (!laatste) return null; const { PV, los, f, vh } = laatste, op = []; let best = null, min_ = 1;
+    kop.rook.forEach(([p, r0], j) => { const ver = p[1] > 300; for (const z of ver ? [0, 12, 24] : [0, 5, 10]) op.push({ n: 'rook', j, c: [p[0], p[1], p[2] - z], r: ver ? 15 : 3.2 }); });
+    for (const l of los) { if (l.auto && l.dek > .5) op.push({ n: 'weg', c: [l.x, l.y + 2.1, .8], r: 3 }); if (l.v.n === 'last') { const M = l.M; op.push({ n: 'kraan', c: [M[12], M[13], M[14]], r: 5 }); } if (l.vlieg) op.push({ n: 'vlieg', c: l.vlieg, r: 22 }); }
+    for (const z of [0, 7, 14]) op.push({ n: 'kraan', c: [kraanP[0], kraanP[1], kraanP[2] - z], r: 4 }); op.push({ n: 'meeuw', c: [13.4, 11.4, 2.3], r: 3.2 });
+    for (const o of op) { const q = scherm(PV, o.c); if (q[2] < 5) continue; const d = hypot(q[0] - x, (q[1] - y) / vh) / max(o.r * f / q[2], .012); if (d < min_) { min_ = d; best = o; } } return best;
+  }
+  function tik(x, y) {
+    if (rustig || !laatste) return; const alles = x === undefined, o = alles ? null : raak(x, y), n = o && o.n; golf = [alles ? 0 : x, alles ? 0 : y, klok]; haast.stroom = 1.6;
+    if (alles) { stoot.fill(klok); haast.weg = haast.kraan = 4; schrik = klok; return; }
+    if (n === 'rook') stoot[o.j] = klok; else if (n === 'weg') haast.weg = 3.5; else if (n === 'kraan') haast.kraan = 5; else if (n === 'meeuw' && klok - schrik > 7) schrik = klok;
+    else if (!n) { const px = new Uint8Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, doel.B.f); gl.readPixels(round((x + 1) / 2 * laatste.w), round((y + 1) / 2 * laatste.h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (px[3] < 60 && !laatste.los.some(l => l.vlieg)) { klok = max(klok, 4.1); extra.vlieg = 7.4 - (klok - 4) % 46; haast.vlieg = 3; } } // lucht: daar komt een vliegtuig aan
+  }
   // waar alles is op tijdstip t (seconden); op t = 0 staat alles zoals op het plaatje
   function plaatsen(t) {
     const uit = [], f = fietsers.map(v => { const op = v.p[0] > -33.4, y = rond(v.p[1] + (op ? 4.2 : -4.2) * t, 3, 118); uit.push({ v, M: schuif(v.p[0], y, 0), dek: zacht((y - 3) / 3) * zacht((118 - y) / 25), w: [v.p[0], y, .35, .95] }); return [op, y]; });
-    for (const [v, extra] of autos) { const op = v.p[0] > -33.4, y = rond(v.p[1] + extra + (op ? 8.6 : -8.6) * t, 1.5, 122); let x = v.p[0]; for (const [o, yf] of f) if (o === op) x += (op ? -.85 : .85) * Math.exp(-(((y + 2.1 - yf) / 7) ** 2)); const dek = zacht((y - 1.5) / 3) * zacht((122 - y) / 30); uit.push({ v, M: schuif(x, y, 0), dek, auto: op ? 1 : -1, x, y }); }
-    const c = t % 48, hoek = -2.27 * (zacht((c - 3) / 14) - zacht((c - 31) / 14)), L = 5.4 * (zacht((c - 18) / 5) - zacht((c - 25) / 5)), draai = maal(schuif(...kraanP), maal(om('z', hoek), schuif(-kraanP[0], -kraanP[1], -kraanP[2])));
+    for (const [v, bij] of autos) { const op = v.p[0] > -33.4, y = rond(v.p[1] + bij + (op ? 8.6 : -8.6) * (t + extra.weg), 1.5, 122); let x = v.p[0]; for (const [o, yf] of f) if (o === op) x += (op ? -.85 : .85) * Math.exp(-(((y + 2.1 - yf) / 7) ** 2)); const dek = zacht((y - 1.5) / 3) * zacht((122 - y) / 30); uit.push({ v, M: schuif(x, y, 0), dek, auto: op ? 1 : -1, x, y }); }
+    const vlucht = zacht((t - schrik) / 1.2) * (1 - zacht((t - schrik - 3.5) / 3)), c = (t + extra.kraan) % 48, hoek = -2.27 * (zacht((c - 3) / 14) - zacht((c - 31) / 14)), L = 5.4 * (zacht((c - 18) / 5) - zacht((c - 25) / 5)), draai = maal(schuif(...kraanP), maal(om('z', hoek), schuif(-kraanP[0], -kraanP[1], -kraanP[2])));
     for (const v of vol) {
       if (v.n === 'kraan') uit.push({ v, M: maal(draai, schuif(...v.p)), dek: 1 });
       else if (v.n === 'kabel') uit.push({ v, M: maal(draai, maal(schuif(...v.p), schaal(1 + L / 3))), dek: 1 });
       else if (v.n === 'last') uit.push({ v, M: maal(draai, schuif(v.p[0], v.p[1], v.p[2] - L)), dek: 1 });
-      else if (v.n.startsWith('meeuw')) { const i = +v.n.slice(5), k = t * (.5 + i * .04) + i; uit.push({ v, M: maal(schuif(v.p[0] + sin(k) * 1.5 - sin(i) * 1.5, v.p[1] + cos(k * .8) - cos(i * .8), v.p[2] + sin(k * 1.3) * .5), schaal(t ? 1.8 * sin(t * (7 + i % 3) + i) : 1)), dek: 1 }); }
-      else if (v.n === 'vliegtuig') { const k = ((t - 4) % 46 + 46) % 46 / 30, u = -560 + 1150 * k, d = 760; if (t > 4 && k < 1) { const p = [R[0] * (u - 16) + F[0] * (d - 122), R[1] * (u - 16) + F[1] * (d - 122), 66 + 14 * k]; uit.push({ v, M: maal(schuif(...p), om('z', AZ)), dek: 1, vlieg: p }); } }
+      else if (v.n.startsWith('meeuw')) { const i = +v.n.slice(5), k = t * (.5 + i * .04) + i; uit.push({ v, M: maal(schuif(v.p[0] + sin(k) * 1.5 - sin(i) * 1.5 + sin(i * 2.4 + t * .9) * 5 * vlucht, v.p[1] + cos(k * .8) - cos(i * .8) + cos(i * 2.4 + t * .9) * 5 * vlucht, v.p[2] + sin(k * 1.3) * .5 + (5 + i % 4 * 1.6) * vlucht), schaal(t ? 1.8 * sin(t * (7 + i % 3) + i + vlucht * 9) : 1)), dek: 1 }); }
+      else if (v.n === 'vliegtuig') { const k = ((t - 4 + extra.vlieg) % 46 + 46) % 46 / 30, u = -560 + 1150 * k, d = 760; if (t > 4 && k < 1) { const p = [R[0] * (u - 16) + F[0] * (d - 122), R[1] * (u - 16) + F[1] * (d - 122), 66 + 14 * k]; uit.push({ v, M: maal(schuif(...p), om('z', AZ)), dek: 1, vlieg: p }); } }
     }
     return uit;
   }
@@ -193,6 +213,8 @@ export async function start(doek, { bestand, beeld, labels, klaar, bezig }) {
   function frame(nu) { requestAnimationFrame(frame); beeldje(nu); }
   function beeldje(nu) {
     if (!zicht || document.hidden || !W) return; const dt = min(.05, max(0, (nu - vorige) / 1000)); vorige = nu; let beweegt = false; if (!rustig) klok += dt;
+    for (const [k, v] of [['weg', 3], ['kraan', 3.5], ['stroom', 2.5], ['vlieg', 3]]) { extra[k] += dt * v * zacht(haast[k]); haast[k] = max(0, haast[k] - dt); }
+    { const q = 1 - Math.exp(-dt * 10), ox = muis.x; muis.x += (muis.nx - muis.x) * q; muis.y += (muis.ny - muis.y) * q; muis.vx += ((dt ? klem((muis.x - ox) / dt, -3, 3) : 0) - muis.vx) * q; muis.aan += ((muis.in && !beweegt ? 1 : 0) - muis.aan) * q * .6; }
     for (const k of ['a', 'h', 'z']) { const v = T[k] - S[k]; if (Math.abs(v) > 1e-4) { S[k] += rustig ? v : v * (1 - Math.exp(-dt * 9)); beweegt = true; } else S[k] = T[k]; }
     if (beweegt && !eerste) { duur += (dt - duur) * .15; if (duur > .036 && fijnheid > .45) { fijnheid *= .86; duur = .024; } } else if (!beweegt && fijnheid < 1) { fijnheid = 1; vuil = true; }
     if (rustig && !vuil && !beweegt && stap >= VERFIJN) return;
@@ -211,22 +233,27 @@ export async function start(doek, { bestand, beeld, labels, klaar, bezig }) {
     }
     // 2. bewaard beeld met daaroverheen alles wat leeft
     diepte(doel.A, doel.B, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, doel.B.f); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); kopieer(doel.A, w, h, 1); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const los = plaatsen(t), rx = [V[0], V[4], V[8]], ry = [V[1], V[5], V[9]], naar = [V[2], V[6], V[10]], r_ = P.rook.u;
+    const los = plaatsen(t); laatste = { PV, los, f, vh, w, h }; const rx = [V[0], V[4], V[8]], ry = [V[1], V[5], V[9]], naar = [V[2], V[6], V[10]], r_ = P.rook.u;
     const vlek = (soort, c, a, b, s, kl, dek, z = 0) => { gl.uniform1i(r_.soort, soort); gl.uniform3fv(r_.c, c); gl.uniform3fv(r_.rx, a); gl.uniform3fv(r_.ry, b); gl.uniform2fv(r_.s, s); gl.uniform3fv(r_.kl, kl); gl.uniform1f(r_.dek, dek); gl.uniform1f(r_.z, z); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }, licht_ = (c, s, kl, dek) => vlek(1, c.map((v, i) => v + naar[i] * .4), rx, ry, [s, s], kl, dek);
     const rookAan = () => { gl.useProgram(P.rook.p); gl.uniformMatrix4fv(r_.PV, false, PV); gl.bindVertexArray(null); gl.depthMask(false); };
     rookAan(); for (const l of los) if (l.auto) { vlek(2, [l.x, l.y + 2.15, .055], [1, 0, 0], [0, 1, 0], [1.35, 2.75], [0, 0, 0], .62 * l.dek); }
-    gl.useProgram(P.gloei.p); gl.uniformMatrix4fv(P.gloei.u.PV, false, PV); gl.uniformMatrix4fv(P.gloei.u.M, false, STIL); gl.uniform3fv(P.gloei.u.oog, oog); gl.uniform1f(P.gloei.u.tijd, t); gl.uniform4fv(P.gloei.u.los, groep.gloei.los); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); gl.bindVertexArray(groep.gloei.vao); gl.drawElements(gl.TRIANGLES, groep.gloei.t, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.useProgram(P.gloei.p); gl.uniformMatrix4fv(P.gloei.u.PV, false, PV); gl.uniformMatrix4fv(P.gloei.u.M, false, STIL); gl.uniform3fv(P.gloei.u.oog, oog); gl.uniform1f(P.gloei.u.tijd, t); { const g = t - golf[2]; gl.uniform4f(P.gloei.u.golf, (golf[0] + 1) / 2 * w, (golf[1] + 1) / 2 * h, g * w * .7 + 1, zacht(g / .1) * (1 - zacht((g - 1.4) / 1.6))); } gl.uniform4fv(P.gloei.u.los, groep.gloei.los); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); gl.bindVertexArray(groep.gloei.vao); gl.drawElements(gl.TRIANGLES, groep.gloei.t, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.depthMask(true); const q = P.vlak; gl.useProgram(q.p); gl.uniformMatrix4fv(q.u.PV, false, PV); gl.uniform3fv(q.u.oog, oog); gl.uniform1f(q.u.zaad, 1); gl.uniform1f(q.u.beeldpunt, 2 / (f * w));
     for (const l of los) { if (l.dek < .01) continue; gl.uniform1f(q.u.dekking, l.dek); gl.uniformMatrix4fv(q.u.M, false, blok(l.v.p, l.M)); gl.uniform4fv(q.u.los, l.v.g.los); gl.bindVertexArray(l.v.g.vao); gl.drawElements(gl.TRIANGLES, l.v.g.t, gl.UNSIGNED_INT, 0); }
-    rookAan(); const N = klein ? 14 : 24;
-    for (const [p, r0, r1, l, st, kl, dek] of kop.rook) for (let i = 0; i < N; i++) { const k = (i / N + t * .03) % 1, r = r0 + (r1 - r0) * k, u = l * k ** 1.3; vlek(0, [p[0] + R[0] * u, p[1] + R[1] * u, p[2] + r * .1 + st * k ** .75], rx, ry, [r * 1.35, r], kl, dek * .6 * min(1, k * 9) * (1 - k), i * 3.7 + t * .05); }
+    rookAan(); const N = klein ? 16 : 30, pluim = (c, r, kl, dek, z) => {
+      if (muis.aan > .01) { const q = scherm(PV, c), dx = q[0] - muis.x, dy = (q[1] - muis.y) / vh, d = hypot(dx, dy) + 1e-4, k = zacht(1 - d / .15) * muis.aan; if (k > 0) { const m = k * q[2] / f, a = m * (dx / d * .07 + klem(muis.vx, -1.2, 1.2) * .06), b = m * dy / d * .07; c = c.map((v, i) => v + rx[i] * a + ry[i] * b); dek *= 1 - .35 * k; } }
+      vlek(0, c, rx, ry, [r * 1.2, r], kl, dek, z); };
+    kop.rook.forEach(([p, r0, r1, l, st, , dek], j) => { const ver = p[1] > 300, kl = ver ? [1, .9, .78] : [.92, .8, .68], R1 = r1 * (ver ? 1.35 : 1.7), op = st * (ver ? 2.1 : 2.4), tempo = ver ? .034 : .06, sterk = ver ? .8 : .72, sinds = t - stoot[j];
+      for (let i = 0; i < N; i++) { const k = (i / N + t * tempo) % 1, r = r0 * .9 + (R1 - r0) * k ** .8, golft = sin(k * 9 - t * 1.1 + j * 2) * r * .3 * k, u = l * k ** 1.3 + golft; pluim([p[0] + R[0] * u, p[1] + R[1] * u, p[2] + r * .1 + op * k ** .7 + cos(k * 7 - t * .8 + j) * r * .14 * k], r, kl, sterk * (.8 + .2 * sin(i * 2.4)) * min(1, k * 12) * (1 - k) ** 1.15, i * 3.7 + t * .22); }
+      if (sinds < 7) for (let i = 0; i < 12; i++) { const k = (sinds - i * .11) / 5.2; if (k <= 0 || k >= 1) continue; const h = 1 - (1 - k) ** 2.2, r = r0 * (1 + 3.4 * h * (.75 + .25 * sin(i * 1.9))), u = l * .55 * k ** 1.5 + sin(i * 2.4) * r0 * 1.7 * h; pluim([p[0] + R[0] * u, p[1] + R[1] * u, p[2] + r * .1 + op * 1.7 * h + cos(i * 2.4) * r0 * h], r, [1, .93, .84], .95 * min(1, k * 14) * (1 - k), i * 5.1 + t * .3); } });
+    { const o = muis.in && muis.aan > .3 ? raak(muis.x, muis.y) : null, n = o ? o.n : null; if (n !== onder) { onder = n; doek.style.cursor = n ? 'pointer' : ''; } if (o) licht_(o.c, o.r * 1.5, AMBER, .5 * muis.aan); }
     for (const l of los) { // koplampen, achterlichten en licht op de weg
       if (l.auto) { const s = l.auto, voor = s > 0 ? l.y + 4.25 : l.y, achter = s > 0 ? l.y : l.y + 4.25, k = l.dek; vlek(1, [l.x, voor + s * 4.2, .12], [1, 0, 0], [0, 1, 0], [1.9, 5], [1, .82, .5], .42 * k); const ziet = (oog[1] - voor) * s > 0; for (const e of [-.61, .61]) { licht_([l.x + e, voor + s * .05, .62], ziet ? .8 : .35, [1, .9, .7], k * (ziet ? 1 : .4)); licht_([l.x + e, achter - s * .05, .78], ziet ? .22 : .5, [1, .08, .03], k * (ziet ? .3 : .9)); } }
       if (l.vlieg) { const p = l.vlieg, c = AZ, z = (x, y, h) => [p[0] + cos(c) * x - sin(c) * y, p[1] + sin(c) * x + cos(c) * y, p[2] + h]; licht_(z(-6, -17.4, 1), 4, [1, .1, .05], .9); licht_(z(-6, 17.4, 1), 4, [.1, 1, .3], .9); if (t % 1.2 < .12) licht_(z(-2, 0, -2.4), 14, [1, 1, 1], 1); licht_(z(19, 0, -.4), 5, [1, .95, .8], .8); }
     }
     for (const p of lampen) licht_(p, 2.4, [1, .66, .3], .8); const knip = zacht(sin(t * 2.6) * 2); licht_([kraanP[0], kraanP[1], kraanP[2] + 8], 1.7, [1, .08, .04], knip); for (const [p] of kop.rook) licht_([p[0], p[1], p[2] - 1.4], p[1] > 300 ? 8 : 1.6, [1, .08, .04], zacht(sin(t * 2.1 + p[0]) * 2));
     // datastromen
-    if (t > .6 || rustig) { const s_ = P.stroom, aan = rustig ? 1 : zacht((t - .6) / 2.5); gl.useProgram(s_.p); gl.uniformMatrix4fv(s_.u.PV, false, PV); gl.uniform2f(s_.u.scherm, w, h); gl.uniform1f(s_.u.tekst, matchMedia('(min-width:901px)').matches ? 1 : 0); /* geen lijnen door de kop */ gl.uniform1f(s_.u.dikte, max(1.8, w / 560)); stromen.forEach((q, i) => { gl.uniform3fv(s_.u.p, q.vlak ||= q.p.flat()); gl.uniform3fv(s_.u.kl, q.kl); gl.uniform4f(s_.u.loop, t * q.s * q.n, q.n, i * .37, q.w * aan); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 162); });
+    if (t > .6 || rustig) { const s_ = P.stroom, aan = rustig ? 1 : zacht((t - .6) / 2.5); gl.useProgram(s_.p); gl.uniformMatrix4fv(s_.u.PV, false, PV); gl.uniform2f(s_.u.scherm, w, h); gl.uniform1f(s_.u.tekst, matchMedia('(min-width:901px)').matches ? 1 : 0); /* geen lijnen door de kop */ gl.uniform1f(s_.u.dikte, max(1.8, w / 560)); stromen.forEach((q, i) => { gl.uniform3fv(s_.u.p, q.vlak ||= q.p.flat()); gl.uniform3fv(s_.u.kl, q.kl); gl.uniform4f(s_.u.loop, (t + extra.stroom) * q.s * q.n, q.n, i * .37, q.w * aan * (1 + zacht(haast.stroom) * .8)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 162); });
       const v = los.find(l => l.vlieg); if (v) { const p = v.vlieg, a = p.map((x, i) => x - R[i] * 24), b = p.map((x, i) => x - R[i] * 190); gl.uniform3fv(s_.u.p, [...b, ...b.map((x, i) => x + (a[i] - x) / 3), ...b.map((x, i) => x + (a[i] - x) / 1.5), ...a]); gl.uniform3f(s_.u.kl, 1, .8, .62); gl.uniform4f(s_.u.loop, 0, .98, 0, .55); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 162); }
       rookAan(); Object.values(plek).forEach((p, i) => licht_(p, 1.5, i % 2 ? AMBER : BLAUW, aan * (.45 + .35 * sin(t * 1.7 + i * 1.9)))); }
     gl.depthMask(true);
@@ -238,5 +265,5 @@ export async function start(doek, { bestand, beeld, labels, klaar, bezig }) {
   }
   maten(); requestAnimationFrame(frame);
   const zetStand = (a, h, z) => { T.a = a; T.h = klem(h, -.09, HM_); T.z = klem(z, -90, 118); bezig && bezig(T); };
-  return { draai: (da, dh) => zetStand(T.a + da, T.h + dh, T.z), zoom: d => zetStand(T.a, T.h, T.z + d), terug: () => zetStand(round(T.a / (2 * PI)) * 2 * PI, 0, 0), stand: T, nu: S, boven: BOVEN, tijden, tijd: v => { klok = v; vuil = true; }, meet: () => { const px = new Uint8Array(4), m = f => { const t0 = performance.now(); for (let i = 0; i < 6; i++) { f(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return round((performance.now() - t0) / 6); }; return 'draaiend ' + m(() => { vuil = true; beeldje(performance.now()); }) + ' ms, stil ' + m(() => { stap = 99; vuil = false; beeldje(performance.now()); }) + ' ms op ' + W + 'x' + H; } };
+  return { tik, wijs: (x, y) => { muis.in = !rustig && x !== undefined; if (muis.in) { if (muis.aan < .02) { muis.x = x; muis.y = y; } muis.nx = x; muis.ny = y; } else doek.style.cursor = onder = ''; }, draai: (da, dh) => zetStand(T.a + da, T.h + dh, T.z), zoom: d => zetStand(T.a, T.h, T.z + d), terug: () => zetStand(round(T.a / (2 * PI)) * 2 * PI, 0, 0), stand: T, nu: S, boven: BOVEN, tijden, tijd: v => { klok = v; vuil = true; }, meet: () => { const px = new Uint8Array(4), m = f => { const t0 = performance.now(); for (let i = 0; i < 6; i++) { f(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return round((performance.now() - t0) / 6); }; return 'draaiend ' + m(() => { vuil = true; beeldje(performance.now()); }) + ' ms, stil ' + m(() => { stap = 99; vuil = false; beeldje(performance.now()); }) + ' ms op ' + W + 'x' + H; } };
 }
