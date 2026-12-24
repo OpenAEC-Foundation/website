@@ -5,10 +5,10 @@ import { readFamily } from '/library/core/engine.js';
 import { behindOf, buildUp, castPieces, compose, crossOf, defaultsOf, DEPTH, fireOf, foilsAlong, forView, hiddenOf, insulating, jointsOf, offered, readDetail, settled, shownAs, solidsOf, vary, weightOf } from '/library/core/detail.js';
 import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/thermal.js';
 import { flatten } from '/library/core/geometry.js';
-import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
+import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224zd';
-import { feedbackOn } from '/academy/details/feedback.js?v=20261224zd';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224zf';
+import { feedbackOn } from '/academy/details/feedback.js?v=20261224zf';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -380,9 +380,9 @@ function extraFor(part, view, properties) {
 }
 
 /** Het hele blad: detail, afbreeklijnen, teksten bij de onderdelen, kader en titelblok. */
-function sheetOf(d, view, base, { system, label, warm, pick, over, datum = 0, level }) {
+function sheetOf(d, view, base, { system, label, warm, pick, over, datum, level }) {
   const { parts } = d.drawn;
-  const detail = datum ? { ...d.drawn.detail, datumAt: datum } : d.drawn.detail;
+  const detail = { ...d.drawn.detail, datumAt: datum };
   const s = detail.scale;
   const block = wordsOf(detail, named(view.names), lang, system);
   if (view.id === 'constructief') block.discipline = [block.discipline[0], t('Constructie', 'Structure')];
@@ -403,7 +403,7 @@ function sheetOf(d, view, base, { system, label, warm, pick, over, datum = 0, le
   root.append(svg('g', { class: 'dt-measures' },
     ...measures.lines.map((l) => svg(l.closed ? 'polygon' : 'polyline', { class: `dt-${l.kind}${l.filled ? ' dt-filled' : ''}${l.ring ? ' dt-ring' : ''}${l.heavy ? ' dt-heavy' : ''}`, points: points(l.points) })),
     ...measures.texts.map(lettering)));
-  root.append(...level(measures));
+  root.append(...level(measures, levelsOf(detail, parts, lang)));
   const words = textWords(lang, (part) => (view.style === 'structural' ? labelOf(part, d.nameOf(part.component.type), lang) : d.nameOf(part.component.type)), (part) => extraFor(part, view, base.properties));
   const { lists, notes: loose, legend: codes } = textsOf(detail, parts, { behind, shown: full, marked: seen, words, language: lang });
   const notes = svg('g', { class: 'dt-notes' });
@@ -542,8 +542,8 @@ async function overview(current) {
   const fill = () => {
     const list = shown();
     tiles.replaceChildren(...list.map((item) => el('li', {}, el('a', { class: 'dt-tile', href: linkOf(item) },
-      el('span', { class: 'dt-thumb' }),
-      el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`, DRAFT()),
+      el('span', { class: 'dt-stamped' }, DRAFT(), el('span', { class: 'dt-thumb' })),
+      el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`),
       el('strong', {}, item.names[lang]),
       el('span', {}, item.descriptions[lang])))));
     const where = housing() ? (settings.building === 'verbouw' ? t(` bij een ${systemNameOf(system(), 'nl')}`, ` for ${systemNameOf(system(), 'en')}`) : ` in ${nameOfSystem(system())}`) : '';
@@ -848,7 +848,7 @@ function drag(paper) {
   paper.addEventListener('click', (e) => { from = null; if (moved) { e.stopPropagation(); moved = false; } }, true);
 }
 
-/** Elk detail is nog een concept; dat staat bij de titel, op de tegels en in het titelblok. */
+/** Elk detail is nog een concept; dat staat bij de titel, op de tegels, boven elke tekening en in het titelblok. */
 const DRAFT = () => el('span', { class: 'dt-draft' }, t('Concept, nog in bewerking', 'Draft, still in progress'));
 /** Schetsen bij een detail, per aanzicht, zolang de pagina openstaat. */
 const sketches = {};
@@ -935,29 +935,30 @@ async function page(item, viewId, wanted, current) {
     if (current() && mine === asked) { Object.assign(state, answer); draw(); }
   };
 
-  /** Het peilmerk van de vloer: aanklikken om de hoogte te kiezen, de andere peilen lopen mee. */
-  const level = (measures) => measures.lines.filter((l) => l.kind === 'datum').slice(0, 1).map((l) => {
+  /** Hoe hoog het peil van dit detail ligt: zelf ingevuld, of de hoogte van zijn plek in het gebouw. */
+  const height = () => settings.datum[item.id] ?? d.detail.datumAt ?? 0;
+  /** Elke peilmaat is aan te klikken om hem in te vullen; de andere peilen lopen mee. */
+  const level = (measures, levels) => levels.map((own) => [own, measures.lines.find((l) => !l.closed && l.link === own.component && l.points.length === 2 && Math.abs(l.points[0][1] - own.y) < 0.5)]).filter(([, l]) => l).map(([own, l]) => {
     const [[x0, y], [x1]] = l.points;
     const s = d.detail.scale;
-    const hit = svg('rect', { class: 'dt-level-hit', x: x0 - s, y: -(y + 5 * s), width: x1 - x0 + 2 * s, height: 7 * s, rx: s, role: 'button', tabindex: '0', 'aria-label': t('Peil aanpassen', 'Change the level') }, svg('title', {}, t('Klik om het peil aan te passen', 'Click to change the level')));
-    hit.addEventListener('click', (event) => { event.stopPropagation(); askLevel(); });
-    hit.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); askLevel(); } });
+    const hit = svg('rect', { class: 'dt-level-hit', x: x0 - s, y: -(y + 5 * s), width: x1 - x0 + 2 * s, height: 7 * s, rx: s, role: 'button', tabindex: '0', 'data-level': own.component, 'aria-label': t(`Peilmaat aanpassen: ${own.text}`, `Change the level: ${own.text}`) }, svg('title', {}, t('Klik om deze peilmaat in te vullen', 'Click to fill in this level')));
+    hit.addEventListener('click', (event) => { event.stopPropagation(); askLevel(own); });
+    hit.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); askLevel(own); } });
     return hit;
   });
-  const askLevel = () => {
+  const askLevel = (own) => {
     sheet.querySelector('.dt-ask')?.remove();
-    const now = settings.datum[item.id] ?? 0;
-    const input = el('input', { id: 'dt-peil', type: 'text', inputmode: 'decimal', value: number(now / 1000, 3, 3), 'aria-describedby': 'dt-peil-uitleg' });
-    const close = () => { form.remove(); sheet.querySelector('.dt-level-hit')?.focus({ preventScroll: true }); };
-    const set = (mm) => { settings.datum[item.id] = mm; draw(); close(); };
+    const input = el('input', { id: 'dt-peil', type: 'text', inputmode: 'decimal', value: number(own.value, 3, 3), 'aria-describedby': 'dt-peil-uitleg' });
+    const close = () => { form.remove(); sheet.querySelector(`.dt-level-hit[data-level="${own.component}"]`)?.focus({ preventScroll: true }); };
+    const set = (mm) => { if (mm === null) delete settings.datum[item.id]; else settings.datum[item.id] = mm; draw(); close(); };
     const form = el('form', { class: 'dt-ask', onsubmit: (event) => {
       event.preventDefault();
       const value = Number(input.value.trim().replace('−', '-').replace(',', '.'));
       if (input.value.trim() === '' || !(Math.abs(value) < 1000)) { input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
-      set(Math.round(value * 1000));
+      set(height() + Math.round((value - own.value) * 1000));
     }, onkeydown: (event) => { if (event.key === 'Escape') close(); } },
-    el('label', { for: 'dt-peil' }, t('Hoogte van dit peil in meters', 'Height of this level in metres')), input,
-    el('button', { type: 'submit' }, t('Toepassen', 'Apply')), el('button', { type: 'button', onclick: () => set(0) }, t('Terug naar 0', 'Back to 0')), el('button', { type: 'button', onclick: close }, t('Sluiten', 'Close')),
+    el('label', { for: 'dt-peil' }, t('Hoogte van deze peilmaat in meters', 'Height of this level in metres')), input,
+    el('button', { type: 'submit' }, t('Toepassen', 'Apply')), el('button', { type: 'button', onclick: () => set(null) }, t('Terug naar begin', 'Back to start')), el('button', { type: 'button', onclick: close }, t('Sluiten', 'Close')),
     el('p', { class: 'dt-small', id: 'dt-peil-uitleg' }, t('Bijvoorbeeld 3,120. De andere peilen in het detail lopen mee.', 'For example 3.120. The other levels in the detail move along.')));
     sheet.prepend(form);
     input.focus({ preventScroll: true });
@@ -967,7 +968,7 @@ async function page(item, viewId, wanted, current) {
   const draw = () => {
     const label = `${item.names[lang]}${housing ? `, ${systemNameOf(system, lang)}` : ''}, ${named(view.names)}`;
     state.space = null;
-    const flat = sheetOf(d, view, base, { system, label, warm: view.paint === 'temperature' ? state.result : null, pick, over, datum: settings.datum[item.id] ?? 0, level });
+    const flat = sheetOf(d, view, base, { system, label, warm: view.paint === 'temperature' ? state.result : null, pick, over, datum: height(), level });
     flat.classList.toggle('dt-bare', !choices.notes);
     flat.classList.toggle('dt-unmeasured', !choices.measures);
     const paper = el('div', { class: 'dt-paper', hidden: choices.space ? '' : null }, flat);
@@ -977,7 +978,7 @@ async function page(item, viewId, wanted, current) {
     const { paper: format } = flat.dataset;
     const [, , wide, high] = flat.getAttribute('viewBox').split(' ').map((v) => Number(v) / d.detail.scale);
     const size = el('style', {}, `@media print { @page { size: ${format}; margin: 5mm; } .dt-paper { height: ${high + 1}mm; } .dt-sheet svg.dt-drawing { width: ${wide}mm; height: ${high}mm; } }`);
-    sheet.replaceChildren(size, paper);
+    sheet.replaceChildren(size, el('p', { class: 'dt-stamp' }, DRAFT()), paper);
     paper.style.setProperty('--zoom', choices.zoom);
     drag(paper);
     // Op een smal scherm schuift het blad: begin bij het detail, niet bij de witte rand.
@@ -1052,7 +1053,7 @@ async function page(item, viewId, wanted, current) {
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
     housing ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : null,
     ...(settings.building !== 'hal' ? [] : [el('div', { class: 'dt-choices' }, hallPickers((key, next) => { settings.focus = next; window.location.hash = linkTo(hallAt(key, next), system, view.id); }, hallAt))]),
-    el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('div', { class: 'dt-state' }, DRAFT(), feedback.button), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
+    el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('div', { class: 'dt-state' }, feedback.button), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
     el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: housing ? linkTo(item, system, v.id) : `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
     bar, feedback.bar, bench, applyBox(item, () => d),
     el('section', { class: 'dt-foot' }, el('h3', {}, t('Bestanden en herkomst', 'Files and origin')),

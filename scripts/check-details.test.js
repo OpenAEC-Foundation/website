@@ -92,3 +92,23 @@ test('elke plek bij verbouw heeft voor elke bestaande vloer één detail', () =>
   assert.equal(places.size, 11);
   for (const place of places) assert.deepEqual(renovation.filter((d) => d.place === place).flatMap((d) => d.systems.map((s) => s.system)).sort(), [...FLOORS].sort(), place);
 });
+
+test('een verdiepingsdetail staat niet op peil = 0, en elke peilmaat is in te vullen', () => {
+  for (const item of index.details.filter((d) => d.id.startsWith('verdiepingsvloer-'))) {
+    const detail = JSON.parse(read(`library/api/v1/${item.files.detail.url}`)).data.map((n) => n.attributes?.['openaec::detail']).find(Boolean);
+    assert.equal(detail.datumAt, 3000, item.id);
+  }
+  assert.match(read('academy/details/details.js'), /level\(measures, levelsOf\(detail, parts, lang\)\)/);
+});
+
+test('elke tegel en elke tekening draagt de vermelding concept', () => {
+  const code = read('academy/details/details.js');
+  assert.match(code, /class: 'dt-stamped' }, DRAFT\(\)/);
+  assert.match(code, /class: 'dt-stamp' }, DRAFT\(\)/);
+});
+
+test('de pagina zelf meldt bovenaan dat alle details concept zijn', () => {
+  for (const [page, word] of [['academy/details/index.html', 'Concept'], ['en/academy/details/index.html', 'Draft']]) {
+    assert.match(fs.readFileSync(path.join(__dirname, '..', page), 'utf8'), new RegExp(`class="dt-notice"[^>]*><strong>${word}`), page);
+  }
+});

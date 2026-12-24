@@ -595,6 +595,16 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
     const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
     const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
     const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);
+    if (part.component.type.includes('/tegeldrager-doorsnede/') && !standing) {
+      // A support is round, and stands below each crossing of the joints. Its spacer is a small plate.
+      const [xs, ys] = [0, 1].map((k) => big.map((q) => q[k]));
+      const [r, cy, z0, high] = [(Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...xs) + Math.min(...xs)) / 2, Math.min(...ys), Math.max(...ys) - Math.min(...ys)];
+      if (high < 0.1) return [];
+      return [152, 456, 760].map((cx, i) => ({
+        kind: 'extrusion', id: `${p.id}-${i + 1}`, part: part.component.id, material: p.material, x0: z0, length: high, holes: [], axis: 'z',
+        outline: r < 5 ? [[cx - 25, cy - r], [cx + 25, cy - r], [cx + 25, cy + r], [cx - 25, cy + r]] : Array.from({ length: 32 }, (_, k) => [cx + r * Math.cos((k * Math.PI) / 16), cy + r * Math.sin((k * Math.PI) / 16)]),
+      }));
+    }
     if (part.component.type.includes('/heipaal/types/rond-') && !standing) {
       // A round pile stands: its circle is drawn out along the height.
       const [xs, ys] = [0, 1].map((k) => big.map((q) => q[k]));
