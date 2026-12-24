@@ -20,8 +20,8 @@ module.exports = {
   titel: ['Bestanden synchroniseren en versturen', 'Sync and send files'],
   kort: ['Koppel je **SuperCloud** aan je **computer**.', 'Connect your **SuperCloud** to your **computer**.'],
   omschrijving: [
-    'Installeer de OpenAEC Desktop App, log in op je SuperCloud, synchroniseer je projecten en verstuur bestanden met rechtsklik. Zes korte stappen in de echte app.',
-    'Install the OpenAEC Desktop App, log in to your SuperCloud, sync your projects and send files with a right click. Six short steps in the real app.',
+    'Installeer de OpenAEC Desktop App, log in op je SuperCloud, synchroniseer je projecten en verstuur bestanden met rechtsklik. Zeven korte stappen in de echte app.',
+    'Install the OpenAEC Desktop App, log in to your SuperCloud, sync your projects and send files with a right click. Seven short steps in the real app.',
   ],
   stappen: [
     {
@@ -57,7 +57,7 @@ module.exports = {
       acties: [{ klik: 'Instellen', in: 'app' }, { wacht: 'Openen in Verkenner', in: 'app' }],
     },
     {
-      titel: ['Kies een project', 'Choose a project'],
+      titel: ['Synchroniseer een project', 'Sync a project'],
       tekst: [
         'Ga naar [[Ruimtes]], kies je **project** en klik op [[In de hoofdmap synchroniseren]].',
         'Go to [[Ruimtes]] (spaces), pick your **project** and click [[In de hoofdmap synchroniseren]] (sync).',
@@ -69,6 +69,21 @@ module.exports = {
         { klik: 'In de hoofdmap synchroniseren', in: 'app' },
         { klik: 'Overzicht', in: 'app' },
         { wacht: 'Laatste synchronisatie', in: 'app' },
+      ],
+    },
+    {
+      titel: ['Controleer je map', 'Check your folder'],
+      tekst: [
+        'Staat er **Bijgewerkt**? Klik op [[Openen in Verkenner]]. **Let op:** zonder een gesynchroniseerde map op je computer werkt **delen** niet.',
+        'Does it say **Bijgewerkt** (up to date)? Click [[Openen in Verkenner]] (open folder). Without a synced folder on your computer, **sharing** does **not work**.',
+      ],
+      beeldNa: 1,
+      vensters: [app('sync')],
+      acties: [
+        { wijs: 'Woonhuis De Linde', in: 'app', lang: true },
+        { klik: 'Openen in Verkenner', nummer: 2, in: 'app' }, // de eerste is die van de hoofdmap
+        { open: verkenner },
+        { wacht: 'Bijgewerkt', in: 'verkenner' },
       ],
     },
     {

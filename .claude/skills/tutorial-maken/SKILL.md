@@ -36,7 +36,7 @@ Eén tutorial leert **één ding**. De lezer kijkt, klikt mee en is binnen twee 
 
 | Actie | Wat hij doet |
 |---|---|
-| `{ klik: 'Tekst', in: 'app' }` | klikt op de knop met die tekst (`knop: 'primair'` als er meer zijn) |
+| `{ klik: 'Tekst', in: 'app' }` | klikt op de knop met die tekst (`knop: 'primair'` of `nummer: 2` als er meer zijn) |
 | `{ typ: 'tekst', op: 'Label', in: 'app' }` | typt in het veld bij dat label |
 | `{ rechtsklik: 'Tekst', in }` / `{ wijs: 'Tekst', in }` | rechtsklik / alleen aanwijzen |
 | `{ wacht: 'Tekst', in }` | wacht tot die tekst in beeld staat; kies tekst die er eerst nog niet stond |
