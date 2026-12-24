@@ -293,3 +293,12 @@ test('Elk 3D-model heeft een beeld voor de tegel met 2D en 3D naast elkaar',()=>
       const beeld=path.join('beeld',f.slice(0,-5),file.replace(/\.\w+$/,'')+'.webp');assert.ok(fs.existsSync(path.join(map,beeld)),beeld);
     }
 });
+
+test('Elk 3D-model heeft een conceptlabel en een feedbackpaneel met een link terug naar het model',()=>{
+  const lees=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'), viewer=lees('shared/boek3d/viewer.js');
+  for(const deel of ['Concept, eerste versie','Draft, first version','open-feedback-studio.pages.dev/api/feedback','openbaar op GitHub','public on GitHub'])assert.ok(viewer.includes(deel),'viewer.js mist: '+deel);
+  assert.match(viewer,/q\.set\('stand'/);assert.match(lees('shared/boek3d/modellen.js'),/stand: url\.get\('stand'\)/);
+  // De schuifregelaars mogen de velden van het formulier niet meenemen.
+  assert.doesNotMatch(viewer,/querySelectorAll\('input'\)/);
+  for(const p of ['','en/'])assert.ok(lees(p+'academy/bibliotheek/modellen/index.html').includes('m3-nota'),p+'modellen: conceptmelding ontbreekt');
+});

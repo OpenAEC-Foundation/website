@@ -63,7 +63,34 @@
 .pl-boeken a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(42,42,50,.14)}
 .pl-boeken span{color:#5b5b66;white-space:nowrap;font-weight:400}
 .pl-extra label input{flex:none;width:20px;height:20px}
-.g3-deel{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border:1px solid #cbbfa4;border-radius:8px;background:#fffdf6;font-weight:600}
+.g3-deel{position:absolute;left:14px;top:14px;display:grid;gap:4px;max-width:calc(100% - 28px);padding:10px 12px 12px;border:1px solid #cbbfa4;border-left:4px solid #2563eb;border-radius:8px;background:#fffdf6;font-weight:600}
+.g3-deel small{font-weight:400;color:#5d5747}
+.g3-deel div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#g3 .g3-alles{position:absolute;right:14px;top:14px}
+#g3 .g3-alles[hidden],#g3 .g3-form[hidden]{display:none}
+.g3-concept{padding:4px 10px;border-radius:5px;background:#fde68a;color:#5f3205;font-size:14px;font-weight:600;white-space:nowrap}
+#g3 header .g3-meld,#g3 .g3-stuur [type=submit]{border-color:#92400e;background:#92400e;color:#fff;font-size:15px;font-weight:600}
+#g3 header .g3-meld:hover,#g3 .g3-stuur [type=submit]:hover{background:#78350f}
+/* Feedback naast het model; op een telefoon als blad onderin, zodat het model zichtbaar blijft. */
+.g3-form{flex:0 0 330px;display:flex;flex-direction:column;gap:12px;padding:16px;overflow:auto;border-left:1px solid #d9cfb8;background:#fffdf6}
+.g3-form h3{margin:0;font:600 18px/1.3 var(--font-heading,system-ui),sans-serif;color:inherit}
+.g3-form p{margin:0;max-width:none;color:inherit}
+.g3-form .g3-over{padding-left:10px;border-left:4px solid #2563eb}
+.g3-form .g3-over:empty,.g3-form .g3-fout:empty{display:none}
+.g3-form .g3-klein{font-size:13px;color:#5d5747}
+.g3-form label{display:grid;gap:5px;font-weight:600}
+.g3-form textarea,.g3-form [type=email]{box-sizing:border-box;width:100%;padding:9px 11px;border:1px solid #a99d82;border-radius:6px;background:#fff;color:inherit;font:inherit;font-size:16px;font-weight:400;resize:vertical}
+.g3-form textarea:focus-visible,.g3-form input:focus-visible{outline:2px solid #d97706;outline-offset:-1px}
+.g3-form .g3-val{position:absolute;left:-9999px;width:1px}
+.g3-form .g3-fout{color:#9a3412;font-weight:600}
+.g3-form.g3-klaar .g3-fout{color:#166534}
+.g3-form .g3-fout a{color:inherit;text-decoration:underline}
+.g3-soort,.g3-stuur{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:768px){#g3 header{flex-wrap:wrap;gap:5px;padding:8px 10px}#g3 header button{padding:6px 9px}#g3 header h2{order:9;flex:1 1 60%;margin:0}#g3 .g3-link{order:10}.g3-concept{flex:1;text-align:center;font-size:12px;padding:4px 5px}.g3-form{flex:0 1 52%;gap:9px;padding:12px;border-left:0;border-top:2px solid #92400e}.g3-form h3,.g3-form h3+p{display:none}.g3-form textarea{height:76px}.g3-werk:has(.g3-form:not([hidden])) .g3-2d{display:none}#g3 .g3-werk:has(.g3-form:not([hidden])) .g3-beeld[hidden]{display:block}#g3:has(.g3-form:not([hidden])) .g3-balk{display:none}.g3-deel{left:8px;top:8px}}
+/* Alle modellen zijn een eerste versie. */
+.bk-wrap .m3-nota{padding:12px 16px;border-left:4px solid var(--amber);background:#fff7e6;color:var(--deep-forge)}
+.bk-wrap a.m3-kaart{position:relative}
+a.m3-kaart::after{content:'Concept';position:absolute;left:16px;top:16px;padding:2px 8px;border-radius:5px;background:#fde68a;color:#5f3205;font:600 .75rem var(--font-body)}
 #g3 .g3-deel[hidden],#g3 .g3-los[hidden]{display:none}
 /* Tegel met een model: tekening links, model rechts. */
 #pl-rij{grid-auto-flow:dense}
@@ -73,6 +100,6 @@
 .pl-paar .pl-zij{inset:auto;padding:0;background:none;border-radius:5px;text-align:inherit}
 .pl-paar .pl-zij:hover{background:none}
 .pl-paar a::after,.pl-paar .pl-zij::after{content:'2D';position:absolute;left:6px;top:6px;padding:3px 9px;border-radius:5px;background:var(--deep-forge);color:#fff;font:600 .8rem var(--font-body)}
-.pl-paar .pl-zij::after{content:'3D'}
+.pl-paar .pl-zij::after{content:'3D, concept'}
 .pl-paar .pl-zij:hover::after,.bk-wrap .pl-paar a:hover::after{background:#B45309}
 .pl-paar .pl-cad{margin-top:0;justify-self:start}

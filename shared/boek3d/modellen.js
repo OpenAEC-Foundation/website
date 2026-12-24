@@ -11,11 +11,11 @@
     for (const g of groepen) { let hier = 0; for (const k of g.querySelectorAll('.m3-kaart')) { const aan = (!kies.value || kies.value === g.dataset.boek) && woorden.every(w => tekst.get(k).includes(w)); k.hidden = !aan; hier += aan; } g.hidden = !hier; n += hier; }
     tel.textContent = n ? n + (en ? ' models' : n === 1 ? ' model' : ' modellen') : en ? 'No model found. Try another word.' : 'Geen model gevonden. Probeer een ander woord.';
   }
-  async function open(kaart, stil) {
+  async function open(kaart, stil, extra) {
     const id = kaart.closest('.m3-boek').dataset.boek, file = kaart.dataset.file; kaart.classList.add('m3-bezig');
     try {
       await boek3dLaden.boek(id, v);
-      boek3dViewer.open({ boek: id, file, titel: kaart.querySelector('strong').textContent, en, scan: boek3dLaden.scan(id, file, v), naam: id + '-' + file.replace(/\.\w+$/, ''), link: [en ? 'Open in the book' : 'Bekijk in het boek', kaart.href],
+      boek3dViewer.open({ boek: id, file, titel: kaart.querySelector('strong').textContent, en, scan: boek3dLaden.scan(id, file, v), naam: id + '-' + file.replace(/\.\w+$/, ''), link: [en ? 'Open in the book' : 'Bekijk in het boek', kaart.href], ...extra,
         stap: d => { const zicht = kaarten.filter(k => !k.hidden), i = zicht.indexOf(kaart); open(zicht[(i + d + zicht.length) % zicht.length]); } });
       if (!stil) history.replaceState(null, '', '?boek=' + id + '&model=' + file.replace(/\.\w+$/, ''));
     } catch (e) { tel.textContent = en ? 'The model did not load. Try again.' : 'Het model is niet geladen. Probeer het opnieuw.'; }
@@ -24,5 +24,5 @@
   doos.addEventListener('click', e => { const k = e.target.closest('.m3-kaart'); if (!k || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); open(k); });
   zoek.oninput = kies.onchange = filter; doos.querySelector('.m3-filter').hidden = false;
   const boek = url.get('boek'); if (boek && groepen.some(g => g.dataset.boek === boek)) kies.value = boek; filter();
-  const model = url.get('model'), start = model && kaarten.find(k => k.closest('.m3-boek').dataset.boek === boek && k.dataset.file.replace(/\.\w+$/, '') === model); if (start) open(start, true);
+  const model = url.get('model'), start = model && kaarten.find(k => k.closest('.m3-boek').dataset.boek === boek && k.dataset.file.replace(/\.\w+$/, '') === model); if (start) open(start, true, { deel: url.get('deel'), stand: url.get('stand') }); // uit de link in een melding
 })();
