@@ -88,10 +88,12 @@ export function vary({ source, ...given }, values = {}) {
     return copy;
   };
   const components = detail.components.filter(here).map(set);
+  // The heat calculation can be bound to one of the choices.
+  const cold = detail.heat?.when && !here(detail.heat);
   const there = new Set(components.map((c) => c.id));
   const own = set(detail);
   return {
-    ...own, source: detail, components, behind: detail.behind.filter(here).map(set),
+    ...own, ...(cold ? { heat: undefined } : {}), source: detail, components, behind: detail.behind.filter(here).map(set),
     ...(own.levels ? { levels: own.levels.filter((l) => there.has(l.component) && here(l)) } : {}),
     ...(own.sizes ? { sizes: own.sizes.filter(here) } : {}),
   };
@@ -103,6 +105,8 @@ const inBuildUp = (part) => !EXTRA.has(part.component.group);
 
 /** Brick of 210 x 100 x 50 in a joint of 12.5: what repeats in a wall that is cut, upright or lying. */
 const COURSE = { vertical: { brick: 50, joint: 12.5 }, horizontal: { brick: 210, joint: 10 } };
+/** The bed below the first course on a foundation. */
+const BED = 15;
 /**
  * The mortar joints of brickwork, as rectangles. The courses start at the bottom;
  * a wall that runs on below the drawing, or that ends under another one, counts down from its top.
@@ -119,6 +123,19 @@ export function jointsOf(part, detail) {
     const [from, to] = box[k];
     const edge = detail.frame[k];
     const down = part.component.group === 'structure' || (k === 1 && from < edge && detail.frame[3] > to);
+    // On a foundation the first course lies on a bed of its own. The other joints take up what the height
+    // leaves over; where that is too much, a layer of mortar closes the top.
+    if (k && part.component.group === 'structure') {
+      const first = from + BED + brick;
+      const n = Math.max(1, Math.round((to - first) / (brick + joint)));
+      const own = (to - first) / n - brick;
+      const fits = own >= 7 && own <= 17;
+      const pitch = brick + (fits ? own : joint);
+      const count = fits ? n : Math.floor((to - first + 0.01) / pitch);
+      const at = [[from, from + BED], ...Array.from({ length: count }, (_, i) => [first + i * pitch, first + (i + 1) * pitch - brick])];
+      if (to - first - count * pitch > 0.01) at.push([first + count * pitch, to]);
+      return at.map(([a, b]) => [box[0][0], a, box[0][1], b]);
+    }
     const joints = [];
     for (let u = brick; u < to - from; u += brick + joint) {
       const [a, b] = down ? [to - u - joint, to - u] : [from + u, from + u + joint];
@@ -131,7 +148,7 @@ export function jointsOf(part, detail) {
 
 /**
  * Lines of a part that lies behind the section, drawn dashed and without a hatch: a bearing nib as a
- * crossed rectangle, and so an open head joint, the cores of a slab that ends on the wall as two
+ * crossed rectangle, an open head joint as no more than a cross, the cores of a slab that ends on the wall as two
  * lines. Null for any other part.
  */
 export function hiddenOf(part) {
@@ -142,16 +159,16 @@ export function hiddenOf(part) {
   const [xs, ys] = [0, 1].map((k) => all.map((p) => p[k]));
   const [a, b, c, d] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   const round = [[[a, b], [c, b]], [[c, b], [c, d]], [[c, d], [a, d]], [[a, d], [a, b]]];
-  return joint || nib ? [...round, [[a, b], [c, d]], [[a, d], [c, b]]] : [[[a, b], [c, b]], [[a, d], [c, d]]];
+  const cross = [[[a, b], [c, d]], [[a, d], [c, b]]];
+  return joint ? cross : nib ? [...round, ...cross] : [[[a, b], [c, b]], [[a, d], [c, d]]];
 }
 
-/** A soldier course is drawn as a brick on end with a cross; above an open head joint the cross starts there. */
-export function crossOf(part, parts) {
+/** A soldier course is always drawn as a whole brick on end with a cross, corner to corner. */
+export function crossOf(part) {
   if (!part.component.type.includes('/steenlaag/types/rollaag-')) return [];
-  const box = (p) => { const all = p.profiles.flatMap((q) => q.loops.flat()); const [xs, ys] = [0, 1].map((k) => all.map((q) => q[k])); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-  const [a, low, c, high] = box(part);
-  const b = parts.filter((p) => p.component.type.includes('/stootvoeg/')).map(box).filter((j) => Math.abs(j[0] - a) < 1 && Math.abs(j[1] - low) < 1).reduce((y, j) => Math.max(y, j[3]), low);
-  const d = high - COURSE.vertical.joint;
+  const all = part.profiles.flatMap((q) => q.loops.flat());
+  const [xs, ys] = [0, 1].map((k) => all.map((q) => q[k]));
+  const [a, b, c, d] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys) - COURSE.vertical.joint];
   return [[[a, b], [c, d]], [[a, d], [c, b]]];
 }
 

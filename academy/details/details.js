@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, labelOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224za';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224zb';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
 const EN = document.documentElement.lang === 'en';
@@ -268,14 +268,18 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       const { x0: a, y0: b, x1: c, y1: e } = boxOf(part.profiles.flatMap((p) => p.loops));
       g.classList.add('dt-hidden-part');
       // De isolatie loopt voor de nok langs; haar arcering stopt aan de rand, zodat alleen het kruis overblijft.
-      const clear = full && /\/(oplegnok|stootvoeg)\//.test(part.component.type) && !warm;
+      const clear = full && part.component.type.includes('/oplegnok/') && !warm;
+      // Zo ook de arcering van de plaat in de zone van de kanalen: anders lezen de stippellijnen als arcering.
+      const slab = full && view.paint === 'hatch' && !structural && part.component.type.includes('/kanaal/') && parts.find((o) => o.component.type.includes('/betonlaag/types/kanaalplaat-') && ((q) => q.x0 < c - 1 && q.x1 > a + 1 && q.y0 < b && q.y1 > e)(boxOf(o.profiles.flatMap((q) => q.loops))));
+      const plain = slab && (colour ? tint(materials.get(slab.values.material)?.colour ?? [0.8, 0.8, 0.8], 0.6) : '#FFFFFF');
+      if (plain) { const [from, to] = ((q) => [Math.max(a, q.x0), Math.min(c, q.x1)])(boxOf(slab.profiles.flatMap((q) => q.loops))); g.append(svg('rect', { x: from, y: -e, width: to - from, height: e - b, fill: old ? paler(plain) : plain })); }
       g.append(svg('rect', { class: `dt-hidden-hit${clear ? ' dt-hidden-clear' : ''}`, x: a, y: -e, width: c - a, height: e - b }), ...hidden.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: 'dt-hidden', points: points(l) })));
       if (pick) g.addEventListener('click', () => pick(id));
       area.append(g);
       continue;
     }
     // Een rollaag krijgt een kruis in plaats van een arcering.
-    const crossed = full && !structural && ['hatch', 'plain'].includes(view.paint) ? crossOf(part, parts) : [];
+    const crossed = full && !structural ? crossOf(part) : [];
     for (const p of part.profiles) {
       const material = materials.get(p.material);
       const d = pathOf(p.loops);
@@ -286,7 +290,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       if (view.paint === 'temperature') fill = warm && (full || group === 'nib') ? 'transparent' : '#F4F3F0';
       else if (view.paint === 'fire') fill = fireColour(p.material, properties);
       else if (view.paint === 'plain') fill = full ? '#FFFFFF' : '#D9D6D0';
-      else if (concrete) fill = /prefab/.test(p.material) ? '#A6A6A6' : /kanaalplaat/.test(p.material) ? '#BABABA' : '#CFCFCF';
+      else if (concrete) fill = /prefab/.test(p.material) ? '#A6A6A6' : /kanaalplaat|appartementenvloer|leidingplaatvloer/.test(p.material) ? '#BABABA' : '#CFCFCF';
       else if (style.solid) fill = '#2A2A32';
       // Een paal in aanzicht is alleen een omtrek.
       else if (/_aanzicht$/.test(material?.pattern ?? '')) fill = '#FFFFFF';
@@ -317,7 +321,8 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     }
     // Metselwerk: elke steen apart, met de voegen ertussen.
     const joints = full && !structural && ['hatch', 'plain'].includes(view.paint) ? jointsOf(part, detail) : [];
-    if (joints.length) g.append(svg('path', { class: 'dt-joint', d: joints.map(([a, b, c, e]) => `M${a.toFixed(1)},${(-b).toFixed(1)}H${c.toFixed(1)}V${(-e).toFixed(1)}H${a.toFixed(1)}Z`).join('') }), ...crossed.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: 'dt-cross', points: points(l) })));
+    if (joints.length) g.append(svg('path', { class: 'dt-joint', d: joints.map(([a, b, c, e]) => `M${a.toFixed(1)},${(-b).toFixed(1)}H${c.toFixed(1)}V${(-e).toFixed(1)}H${a.toFixed(1)}Z`).join('') }));
+    g.append(...crossed.map((l) => cutLine(l, detail)).filter(Boolean).map((l) => svg('polyline', { class: 'dt-cross', points: points(l) })));
     // Een paneel uit lamellen krijgt één dikke omtrek; de lijnen tussen de lamellen zijn dun.
     if (full && group === 'structure' && part.profiles.length > 1 && part.profiles.every((p) => p.loops.length === 1 && p.loops[0].length === 4 && p.loops[0].every(([x, y], i, l) => { const [u, v] = l[(i + 1) % 4]; return Math.abs(x - u) < 0.01 || Math.abs(y - v) < 0.01; }))) {
       g.classList.add('dt-lamellae');
@@ -602,11 +607,23 @@ function tick(key, text, then) {
 
 const row = (name, value) => el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, value));
 
+/** Bij een vloer met ribben of liggers zegt één lijn niets over de Rc: dan geldt de waarde van het vloertype. */
+const declared = (layers) => { const m = layers.map((l) => /\/grondvloerisolatie\/types\/[a-z]+(\d)(\d)-/.exec(l.part?.component.type ?? '')).find(Boolean); return m ? Number(`${m[1]}.${m[2]}`) : null; };
+/** Het beton van zo'n vloer weegt gemiddeld over de breedte iets anders dan op de lijn, in kg/m². Uitgerekend uit de doorsnede, met 2400 kg/m³. */
+function averaged(made) {
+  const id = (r) => r.part?.component.type.split('/types/').map((x) => x.split('/').pop()).join('/') ?? '';
+  const beams = made.rows.some((r) => id(r) === 'grondvloer/combi-kop');
+  const mass = (r) => (id(r).startsWith('grondvloer/rib') ? 191 : id(r) === 'grondvloer/combi-kop' ? 49 : id(r) === 'grondvloerdruklaag/combi-zij' ? 201 : beams && id(r) === 'betonlaag/druklaag-50' ? 152 : r.mass);
+  const rows = made.rows.map((r) => ({ ...r, mass: mass(r) }));
+  return { ...made, rows, mass: rows.reduce((sum, r) => sum + r.mass, 0) };
+}
+
 function buildUpCards(d, { properties, materials }) {
   const counted = insulating(d.parts);
   return d.detail.buildUps.map((b) => {
     const layers = buildUp(d.detail, d.parts, b.id);
-    const heat = heatOfBuildUp(b.use, buildUp(d.detail, counted, b.id), d.parts, properties);
+    const own = declared(layers);
+    const heat = own ? null : heatOfBuildUp(b.use, buildUp(d.detail, counted, b.id), d.parts, properties);
     const resistance = (l) => { const r = heat?.rows.find((x) => (l.part ? x.part === l.part && x.material === l.material : !x.part && Math.abs(x.thickness - l.thickness) < 0.5)); return r ? number(r.resistance, 2, 2) : '–'; };
     const inner = b.use.startsWith('inner');
     const cells = (tag, ...texts) => el('tr', {}, texts.map((x, i) => el(i ? 'td' : tag, i ? {} : { scope: 'row' }, x)));
@@ -616,7 +633,9 @@ function buildUpCards(d, { properties, materials }) {
         el('tbody', {}, layers.map((l) => cells('th', l.part ? el('a', { href: libraryUrl(l.part) }, layers.filter((o) => o.part === l.part).length > 1 ? `${bareName(d.nameOf(l.part.component.type))}: ${materialName(l.material, materials)}` : bareName(d.nameOf(l.part.component.type))) : t('Luchtspouw', 'Cavity'), number(l.thickness, 1), resistance(l))),
           foilsAlong(d.parts, b.from, b.to).map((f) => cells('th', el('a', { href: libraryUrl(f.part) }, bareName(d.nameOf(f.part.component.type))), number(f.thickness, 1), '–')),
           cells('th', t('Totaal', 'Total'), number(layers.reduce((s, l) => s + l.thickness, 0), 1), ''),
+          own ? el('tr', { class: 'dt-rc' }, el('th', { scope: 'row', colspan: '2' }, t('Rc van het vloertype', 'Rc of the floor type')), el('td', {}, el('strong', {}, number(own, 1, 1)))) : null,
           heat ? el('tr', { class: 'dt-rc' }, el('th', { scope: 'row', colspan: '2' }, inner ? t('Warmteweerstand Rc', 'Thermal resistance Rc') : heat.share ? t('Rc met stijlen', 'Rc with studs') : 'Rc'), el('td', {}, el('strong', {}, number(heat.rc, 2, 2)))) : null)),
+      own ? el('p', { class: 'dt-small' }, t('In m²K/W, voor de vloer zonder afwerkvloer. De isolatie ligt hier tussen ribben of liggers, dus de lagen op één lijn zijn niet bij elkaar op te tellen.', 'In m²K/W, for the floor without its screed. The insulation lies between ribs or beams here, so the layers on one line cannot be added up.')) : null,
       heat ? el('p', { class: 'dt-small' }, rcText(heat, inner, layers.length > heat.rows.length)) : null,
       el('p', { class: 'dt-small' }, { verdiepingsvloer: t('Van boven naar onder.', 'From top to bottom.'), 'woningscheidende-wand': t('Van woning naar woning.', 'From dwelling to dwelling.'), galerijvloer: t('Van boven naar onder.', 'From top to bottom.'), trappenhuiswand: t('Van woning naar trappenhuis.', 'From dwelling to stairwell.'), voorzetwand: t('Van woning naar betonwand.', 'From dwelling to concrete wall.') }[b.id] ?? t('Van binnen naar buiten.', 'From inside to outside.')));
   });
@@ -666,7 +685,7 @@ function weightCard(d, { properties }) {
   if (!d.detail.buildUps.length) return null;
   const rows = d.detail.buildUps.map((b) => {
     const layers = buildUp(d.detail, d.parts, b.id);
-    const made = weightOf(layers, properties, studsOf(layers, d.parts, properties));
+    const made = averaged(weightOf(layers, properties, studsOf(layers, d.parts, properties)));
     const studs = weightOf(layers.filter((l) => l.part?.component.group === 'insulation'), properties, studsOf(layers, d.parts, properties)).mass - weightOf(layers.filter((l) => l.part?.component.group === 'insulation'), properties).mass;
     return { b, ...made, bearing: made.rows.reduce((sum, r) => sum + (BEARING.has(r.part?.component.group) ? r.mass : 0), 0) + Math.max(0, studs) };
   });
@@ -755,7 +774,7 @@ function junctionCard({ detail }, { junctions }) {
 
 function heatCard(d, state) {
   const { detail } = d;
-  if (!detail.heat) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, detail.notes.map(named).join(' ')));
+  if (!detail.heat) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, detail.source?.heat ? t('Voor deze vloer is geen psi-waarde uitgerekend: ribben en liggers vragen een berekening in drie dimensies. Kies de geïsoleerde kanaalplaatvloer om de psi-waarde te zien.', 'No psi value was worked out for this floor: ribs and beams need a calculation in three dimensions. Choose the insulated hollow-core slab to see the psi value.') : detail.notes.map(named).join(' ')));
   if (state.error) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, t('De berekening is niet gelukt. Laad de pagina opnieuw.', 'The calculation failed. Reload the page.')));
   if (!state.result) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', { role: 'status' }, t('Bezig met rekenen…', 'Calculating…')));
   const { psi, nta, f, lowest, flanks, L2D, alone } = state.result;
