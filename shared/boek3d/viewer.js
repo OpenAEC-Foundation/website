@@ -5,11 +5,11 @@
   const { sin, cos, PI, min, max, hypot } = Math;
   const VLAK = `#version 300 es
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in vec2 tex; layout(location=3) in float mat; layout(location=4) in vec4 deel;
-uniform mat4 kijk, zon; uniform float los, kies; out vec3 n, p; out vec4 s; out vec2 t; flat out int m; flat out float aan;
+uniform mat4 kijk, zon; uniform vec3 los; uniform float kies; out vec3 n, p; out vec4 s; out vec2 t; flat out int m; flat out float aan;
 void main(){ n=nor; p=pos+deel.xyz*los; t=tex; m=int(mat+.5); aan=kies>.5&&abs(deel.w-kies)<.5?1.:0.; s=zon*vec4(p,1.); gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):kijk*vec4(p,1.); }`;
   // Schaduw: het model gezien vanaf de zon.
   const DIEP = `#version 300 es
-layout(location=0) in vec3 pos; layout(location=4) in vec4 deel; uniform mat4 zon; uniform float los; out vec3 p; void main(){ p=pos+deel.xyz*los; gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):zon*vec4(p,1.); }`;
+layout(location=0) in vec3 pos; layout(location=4) in vec4 deel; uniform mat4 zon; uniform vec3 los; out vec3 p; void main(){ p=pos+deel.xyz*los; gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):zon*vec4(p,1.); }`;
   const ZWART = `#version 300 es
 precision highp float; in vec3 p; uniform vec4 snij; void main(){ if(dot(p,snij.xyz)>snij.w) discard; }`;
   const KLEUR = `#version 300 es
@@ -73,7 +73,7 @@ void main(){
   uit=vec4(min(vec3(1.),k*licht)*(1.-.6*om),1.);
 }`;
   const LIJN = `#version 300 es
-layout(location=0) in vec3 pos; layout(location=4) in vec4 deel; uniform mat4 kijk; uniform float los; out vec3 p; void main(){ p=pos+deel.xyz*los; gl_Position=kijk*vec4(p,1.); gl_Position.z-=.0006*gl_Position.w; if(deel.w<0.) gl_Position=vec4(2.,2.,2.,1.); }`;
+layout(location=0) in vec3 pos; layout(location=4) in vec4 deel; uniform mat4 kijk; uniform vec3 los; out vec3 p; void main(){ p=pos+deel.xyz*los; gl_Position=kijk*vec4(p,1.); gl_Position.z-=.0006*gl_Position.w; if(deel.w<0.) gl_Position=vec4(2.,2.,2.,1.); }`;
   const INKT = `#version 300 es
 precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out vec4 uit; void main(){ if(dot(p,snij.xyz)>snij.w) discard; uit=vec4(vec3(.13,.11,.10)*sterk,sterk); }`;
 
@@ -88,13 +88,30 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     const st = { az: 0, el: 20, dist: 1, schuif: [0, 0], gravure: false, snede: 1, as: 'x', los: 0, kies: 0, weg: new Set() };
     let model, vaoV, vaoL, bufs = [], wacht = 0;
     const buf = (loc, data, n) => { const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); return b; };
-    // Per punt: de richting waarin het onderdeel wegschuift en zijn nummer (negatief: verborgen).
-    let delen = []; const deel = nr => { const a = new Float32Array(nr.length * 4); for (let i = 0; i < nr.length; i++) { const k = nr[i], c = model.midden[k]; if (k) for (let j = 0; j < 3; j++) a[4 * i + j] = c[j] - model.c[j]; a[4 * i + 3] = st.weg.has(k) ? -k : k; } return a; };
-    function verberg() { [model.nr, model.lnr].forEach((nr, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, delen[i]); gl.bufferData(gl.ARRAY_BUFFER, deel(nr), gl.STATIC_DRAW); }); teken(); }
+    // Uit elkaar: waar elk onderdeel heen schuift. Metselwerk gaat eerst per laag omhoog en dan steen voor steen
+    // opzij, zonder de mortel; de stenen houden hun maat en het beeld zoomt alleen uit voor zover dat moet.
+    function schuiven(m) {
+      const soort = new Uint8Array(m.midden.length); for (let i = 0; i < m.nr.length; i += 3) soort[m.nr[i]] = Math.round(m.mat[i]);
+      let bak = 0; soort.forEach((k, i) => { if (i && k === 7) bak++; }); m.metsel = bak > 7 && bak > .6 * (soort.filter(k => k !== 8).length - 1); m.mortel = soort.map(k => k === 8);
+      m.weg = m.midden.map((c, i) => i ? c.map((v, j) => (v - m.c[j]) * (m.metsel ? 1 : .6)) : [0, 0, 0]);
+      if (m.metsel) {
+        if (m.stap) { const n = Math.round((m.hi[2] - m.lo[2]) / m.stap[0]) - 1; m.weg = m.midden.map((c, i) => i ? [(c[0] - m.c[0]) * .42, (c[1] - m.c[1]) * .42, (Math.floor((c[2] - m.lo[2]) / m.stap[0]) - n / 2) * m.stap[0] * 1.5] : [0, 0, 0]); }
+        else m.weg = m.weg.map(v => [v[0] * .45, 0, v[2] * .6]);
+      }
+      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < m.pos.length; i++) { const k = m.nr[i / 3 | 0]; if (m.metsel && m.mortel[k]) continue; const v = m.pos[i] + m.weg[k][i % 3]; lo[i % 3] = min(lo[i % 3], v); hi[i % 3] = max(hi[i % 3], v); }
+      m.lo2 = lo; m.hi2 = hi;
+    }
+    const glad = v => { v = min(1, max(0, v)); return v * v * (3 - 2 * v); };
+    const uiteen = () => { if (!model.metsel) return [st.los, st.los, st.los]; const h = glad((st.los - .35) / .65); return [h, h, glad(st.los / .6)]; };
+    const groei = () => { const { lo, hi, lo2, hi2, c } = model, L = uiteen(); return max(1, hypot(...c.map((m, i) => max(hi[i] + (hi2[i] - hi[i]) * L[i] - m, m - lo[i] - (lo2[i] - lo[i]) * L[i]))) / hypot(...c.map((m, i) => hi[i] - m)) * (1 + .04 * min(1, st.los * 3))); }, zonderMortel = () => model.metsel && st.los > .002;
+    // Per punt: hoe ver het onderdeel wegschuift en zijn nummer (negatief: verborgen).
+    let delen = [], mortelWeg = false; const deel = nr => { const a = new Float32Array(nr.length * 4); for (let i = 0; i < nr.length; i++) { const k = nr[i]; a.set(model.weg[k], 4 * i); a[4 * i + 3] = st.weg.has(k) || mortelWeg && model.mortel[k] ? -k : k; } return a; };
+    function vulDelen() { [model.nr, model.lnr].forEach((nr, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, delen[i]); gl.bufferData(gl.ARRAY_BUFFER, deel(nr), gl.STATIC_DRAW); }); }
+    function verberg() { vulDelen(); teken(); }
     function laad(m) {
       bufs.forEach(b => gl.deleteBuffer(b)); bufs = []; model = m;
       const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < m.pos.length; i++) { lo[i % 3] = min(lo[i % 3], m.pos[i]); hi[i % 3] = max(hi[i % 3], m.pos[i]); }
-      m.lo = lo; m.hi = hi; m.c = lo.map((v, i) => (v + hi[i]) / 2); m.r = hypot(...hi.map((v, i) => v - lo[i])) / 2; if (hi[2] - lo[2] > 1.7 * m.r) m.r *= 1.12;
+      m.lo = lo; m.hi = hi; m.c = lo.map((v, i) => (v + hi[i]) / 2); m.r = hypot(...hi.map((v, i) => v - lo[i])) / 2; if (hi[2] - lo[2] > 1.7 * m.r) m.r *= 1.12; schuiven(m); mortelWeg = false;
       st.weg.clear(); st.kies = 0; st.los = 0;
       vaoV = gl.createVertexArray(); gl.bindVertexArray(vaoV); buf(0, m.pos, 3); buf(1, m.nor, 3); buf(2, m.tex, 2); buf(3, m.mat, 1); const v = buf(4, deel(m.nr), 4);
       vaoL = gl.createVertexArray(); gl.bindVertexArray(vaoL); buf(0, m.lines, 3); delen = [v, buf(4, deel(m.lnr), 4)];
@@ -105,36 +122,36 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       const a = st.az * PI / 180, e = st.el * PI / 180;
       const voor = [-sin(-a) * cos(e), cos(-a) * cos(e), -sin(e)], rechts = [cos(-a), sin(-a), 0], op = [rechts[1] * voor[2] - rechts[2] * voor[1], rechts[2] * voor[0] - rechts[0] * voor[2], rechts[0] * voor[1] - rechts[1] * voor[0]];
       // Passend maken op de omtrek van het model in dit aanzicht, niet op de omhullende bol.
-      const f = 3.6, G = 1 + st.los * .75, D = model.r * f * .98 * st.dist * G * max(1, 1.12 * h / b), oog = model.c.map((v, i) => v - voor[i] * D - rechts[i] * st.schuif[0] * model.r - op[i] * st.schuif[1] * model.r);
+      const f = 3.6, G = groei(), D = model.r * f * .98 * st.dist * G * max(1, 1.12 * h / b), oog = model.c.map((v, i) => v - voor[i] * D - rechts[i] * st.schuif[0] * model.r - op[i] * st.schuif[1] * model.r);
       const n = max(D * .01, D - model.r * 2.5 * G), v = D + model.r * 2.5 * G, sx = f * h / b, dot = q => q[0] * oog[0] + q[1] * oog[1] + q[2] * oog[2], A = (v + n) / (v - n), B = -2 * v * n / (v - n);
       const m = [sx * rechts[0], f * op[0], A * voor[0], voor[0], sx * rechts[1], f * op[1], A * voor[1], voor[1], sx * rechts[2], f * op[2], A * voor[2], voor[2], -sx * dot(rechts), -f * dot(op), -A * dot(voor) + B, -dot(voor)];
       return { m, oog, voor, rechts, op, sx, f };
     }
     // Het model recht vanaf de zon gezien, met de schaduw als dieptekaart.
-    function zonnen() { const l = hypot(.45, .6, .85), z = [.45 / l, .6 / l, -.85 / l], k = hypot(z[0], z[1]), x = [z[1] / k, -z[0] / k, 0], y = [x[1] * z[2] - x[2] * z[1], x[2] * z[0] - x[0] * z[2], x[0] * z[1] - x[1] * z[0]], R = 1 / (model.r * (1 + st.los) * 1.02), c = model.c, d = q => -(q[0] * c[0] + q[1] * c[1] + q[2] * c[2]) * R; return [x[0] * R, y[0] * R, z[0] * R, 0, x[1] * R, y[1] * R, z[1] * R, 0, x[2] * R, y[2] * R, z[2] * R, 0, d(x), d(y), d(z), 1]; }
-    function vlakVan() { const i = 'xyz'.indexOf(st.as), a = model.zicht[0] * PI / 180, naar = [-sin(a), -cos(a), 1], k = naar[i] >= 0 ? 1 : -1, s = [0, 0, 0]; s[i] = k; const U = q => q + (q - model.c[i]) * st.los, a1 = U(model.lo[i]) * k, a2 = U(model.hi[i]) * k, lo = min(a1, a2), hi = max(a1, a2); let w = lo + (hi - lo) * st.snede; if (i === 2 && model.stap && !st.los) w = model.lo[2] + Math.round((w - model.lo[2]) / model.stap[0]) * model.stap[0] - (model.stap[0] - model.stap[1]); return [...s, st.snede >= .999 ? 1e6 : w + 1e-4]; }
+    function zonnen() { const l = hypot(.45, .6, .85), z = [.45 / l, .6 / l, -.85 / l], k = hypot(z[0], z[1]), x = [z[1] / k, -z[0] / k, 0], y = [x[1] * z[2] - x[2] * z[1], x[2] * z[0] - x[0] * z[2], x[0] * z[1] - x[1] * z[0]], R = 1 / (model.r * groei() * 1.02), c = model.c, d = q => -(q[0] * c[0] + q[1] * c[1] + q[2] * c[2]) * R; return [x[0] * R, y[0] * R, z[0] * R, 0, x[1] * R, y[1] * R, z[1] * R, 0, x[2] * R, y[2] * R, z[2] * R, 0, d(x), d(y), d(z), 1]; }
+    function vlakVan() { const i = 'xyz'.indexOf(st.as), a = model.zicht[0] * PI / 180, naar = [-sin(a), -cos(a), 1], k = naar[i] >= 0 ? 1 : -1, s = [0, 0, 0]; s[i] = k; const L = uiteen()[i], a1 = (model.lo[i] + (model.lo2[i] - model.lo[i]) * L) * k, a2 = (model.hi[i] + (model.hi2[i] - model.hi[i]) * L) * k, lo = min(a1, a2), hi = max(a1, a2); let w = lo + (hi - lo) * st.snede; if (i === 2 && model.stap && !st.los) w = model.lo[2] + Math.round((w - model.lo[2]) / model.stap[0]) * model.stap[0] - (model.stap[0] - model.stap[1]); return [...s, st.snede >= .999 ? 1e6 : w + 1e-4]; }
     function nu() {
-      wacht = 0; if (!model) return;
+      wacht = 0; if (!model) return; if (mortelWeg !== zonderMortel()) { mortelWeg = !mortelWeg; vulDelen(); }
       const d = min(2, window.devicePixelRatio || 1), b = max(1, Math.round(canvas.clientWidth * d)), h = max(1, Math.round(canvas.clientHeight * d));
       if (canvas.width !== b || canvas.height !== h) { canvas.width = b; canvas.height = h; }
       const { m, oog } = matrix(b, h), s = vlakVan(), zon = zonnen(), N = model.pos.length / 3; gl.enable(gl.DEPTH_TEST);
       if (!st.gravure) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, beeld); gl.viewport(0, 0, VAK, VAK); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.5, 6);
-        gl.useProgram(diep.p); gl.uniformMatrix4fv(diep.u.zon, false, zon); gl.uniform4fv(diep.u.snij, s); gl.uniform1f(diep.u.los, st.los); gl.bindVertexArray(vaoV); gl.drawArrays(gl.TRIANGLES, 0, N); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.useProgram(diep.p); gl.uniformMatrix4fv(diep.u.zon, false, zon); gl.uniform4fv(diep.u.snij, s); gl.uniform3fv(diep.u.los, uiteen()); gl.bindVertexArray(vaoV); gl.drawArrays(gl.TRIANGLES, 0, N); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
       gl.viewport(0, 0, b, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(vlak.p); gl.uniformMatrix4fv(vlak.u.kijk, false, m); gl.uniform4fv(vlak.u.snij, s); gl.uniform3fv(vlak.u.oog, oog); gl.uniform1f(vlak.u.gravure, st.gravure ? 1 : 0); gl.uniform1f(vlak.u.fijn, 28 / model.r); gl.uniform1f(vlak.u.korrel, max(.0008, min(.022, model.r * .011))); gl.uniform1f(vlak.u.los, st.los); gl.uniform1f(vlak.u.kies, st.kies); gl.uniformMatrix4fv(vlak.u.zon, false, zon); gl.bindTexture(gl.TEXTURE_2D, kaart); gl.bindVertexArray(vaoV);
+      gl.useProgram(vlak.p); gl.uniformMatrix4fv(vlak.u.kijk, false, m); gl.uniform4fv(vlak.u.snij, s); gl.uniform3fv(vlak.u.oog, oog); gl.uniform1f(vlak.u.gravure, st.gravure ? 1 : 0); gl.uniform1f(vlak.u.fijn, 28 / model.r); gl.uniform1f(vlak.u.korrel, max(.0008, min(.022, model.r * .011))); gl.uniform3fv(vlak.u.los, uiteen()); gl.uniform1f(vlak.u.kies, st.kies); gl.uniformMatrix4fv(vlak.u.zon, false, zon); gl.bindTexture(gl.TEXTURE_2D, kaart); gl.bindVertexArray(vaoV);
       // Waar twee lichamen elkaar raken wint het snijvlak van het lichaam ervoor.
       gl.enable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 4); gl.cullFace(gl.BACK); gl.drawArrays(gl.TRIANGLES, 0, N);
       gl.disable(gl.POLYGON_OFFSET_FILL); if (s[3] < 1e5) { gl.cullFace(gl.FRONT); gl.drawArrays(gl.TRIANGLES, 0, N); } gl.disable(gl.CULL_FACE);
-      gl.useProgram(lijn.p); gl.uniformMatrix4fv(lijn.u.kijk, false, m); gl.uniform4fv(lijn.u.snij, s); gl.uniform1f(lijn.u.los, st.los); gl.uniform1f(lijn.u.sterk, st.gravure ? .95 : .6); gl.bindVertexArray(vaoL); gl.drawArrays(gl.LINES, 0, model.lines.length / 3);
+      gl.useProgram(lijn.p); gl.uniformMatrix4fv(lijn.u.kijk, false, m); gl.uniform4fv(lijn.u.snij, s); gl.uniform3fv(lijn.u.los, uiteen()); gl.uniform1f(lijn.u.sterk, st.gravure ? .95 : .6); gl.bindVertexArray(vaoL); gl.drawArrays(gl.LINES, 0, model.lines.length / 3);
     }
     function teken() { if (!wacht) wacht = requestAnimationFrame(nu); }
     // Welk onderdeel ligt onder dit punt van het beeld? Geeft [nummer, materiaal] of null.
     function wijs(px, py) {
-      const b = canvas.clientWidth, h = canvas.clientHeight, { oog, voor, rechts, op, sx, f } = matrix(b, h), X = (2 * px / b - 1) / sx, Y = (1 - 2 * py / h) / f, d = voor.map((v, i) => v + rechts[i] * X + op[i] * Y), s = vlakVan(), P = model.pos; let best = 1e9, uit = null;
+      const b = canvas.clientWidth, h = canvas.clientHeight, { oog, voor, rechts, op, sx, f } = matrix(b, h), X = (2 * px / b - 1) / sx, Y = (1 - 2 * py / h) / f, d = voor.map((v, i) => v + rechts[i] * X + op[i] * Y), s = vlakVan(), P = model.pos, L = uiteen(); let best = 1e9, uit = null;
       for (let i = 0; i < P.length; i += 9) {
-        const nr = model.nr[i / 3]; if (st.weg.has(nr)) continue; const c = model.midden[nr], o = nr ? [0, 1, 2].map(k => (c[k] - model.c[k]) * st.los) : [0, 0, 0];
+        const nr = model.nr[i / 3]; if (st.weg.has(nr) || mortelWeg && model.mortel[nr]) continue; const w = model.weg[nr], o = [w[0] * L[0], w[1] * L[1], w[2] * L[2]];
         const ax = P[i] + o[0], ay = P[i + 1] + o[1], az = P[i + 2] + o[2], ex = P[i + 3] + o[0] - ax, ey = P[i + 4] + o[1] - ay, ez = P[i + 5] + o[2] - az, gx = P[i + 6] + o[0] - ax, gy = P[i + 7] + o[1] - ay, gz = P[i + 8] + o[2] - az;
         const hx = d[1] * gz - d[2] * gy, hy = d[2] * gx - d[0] * gz, hz = d[0] * gy - d[1] * gx, det = ex * hx + ey * hy + ez * hz; if (det > -1e-14 && det < 1e-14) continue;
         const tx = oog[0] - ax, ty = oog[1] - ay, tz = oog[2] - az, u = (tx * hx + ty * hy + tz * hz) / det; if (u < 0 || u > 1) continue;

@@ -42,10 +42,16 @@ Instellingen per boek in `scripts/boekopmaak-correcties.json`:
 | `inkt` | grens tussen papier en inkt; hoger houdt dunnere lijnen vast |
 | `ruim` | regels en kopjes buiten de zetspiegel horen bij het blad |
 | `marge` | extra strook links, boven, rechts, onder naast de zetspiegel, voor artikelnummers in de kantlijn |
+| `uitloop` | de zetspiegel groeit mee met brede tabellen, kopregels en bijschriften langs de kant; voor een heel boek of voor één blad |
+| `wit` | per blad: vakken `[x0, y0, x1, y1]` in scanpunten die wit worden, voor een schaduw of vouw over het papier |
+| `extra` | per blad: tekeningen die de herkenning miste, als `[nummer, [x0, y0, x1, y1]]` in scanpunten |
+| `zonder` | per blad: namen van figuren die geen tekening zijn (een tabel, een los stuk) en in de scan blijven |
 | `streep` | hoe bleek een min-, is- of breukstreep mag zijn om nog aangezet te worden; laag (0,02) voor een lichte druk |
 | `strak` | de scan is al binnen het papier gesneden; geen rand opruimen |
 | `heel` | digitaal gemaakt boek: het blad blijft zoals het is, met vindbare tekst eroverheen |
 | `voorblad`, `omslag`, `leeg`, `tekst`, `platen` | het blad met de band, een papieren omslag, lege bladen, bladen met alleen tekst, platenboek |
+
+Een dubbele scan wordt in de vouw van het boek geknipt, niet in het midden van het beeld: `box` in `data/leesboeken/<boek>.json` geeft per blad `[x0, y0, x1, y1]`, en de rechterkant van het linkerblad is de linkerkant van het rechterblad. Ligt een boek scheef op de scanner, kies de knip dan op de onderkant van de vouw. Controleer na een nieuwe knip of er geen letters van de bladzijde ernaast op het blad staan en of de laatste letters van de regels er nog zijn; herken daarna de tekst van dat blad opnieuw, want een afgesneden regel blijft anders in de tekst en de zoekfunctie staan. Platen die over de vouw doorlopen blijven twee helften.
 
 Per deel zijn er drie uitvoermappen in `data/leesboeken/`. Pas ze niet met de hand aan:
 
@@ -100,6 +106,8 @@ Alles staat in `shared/boek3d/`, zonder bibliotheek van buiten:
 | `aanzicht.js` | de 2D-werktekening van een model |
 | `<boek>.js` | de modellen van een boek, met de naam van de tekening als sleutel |
 | `viewer.js`, `viewer.css`, `laden.js`, `modellen.js` | tekenen met WebGL2, het venster, laden per boek en de modellenpagina |
+
+De stenen van het metselwerk in deel 1 komen uit de tekeningen: `python scripts/build-boekstenen.py wattjes-1 <werkmap>` leest ze (recepten in `scripts/boekstenen-recepten.json`), knipt drieklezoren die tegen elkaar liggen op de getekende lijn en zet alles op baksteenmaat met overal 10 mm voeg (`scripts/boekvoegen.py`). Een tekening die niet te lezen is, staat met de hand overgenomen onder `met de hand` in de recepten. Wat niet op het raster past, zoals een boog, houdt zijn vorm; alleen de zijden schuiven. De werkmap bewaart de herkenning, zodat een tweede keer snel gaat. Draai daarna `build-boek3d.cjs` en `build-boek3d-beelden.cjs wattjes-1 --alles`. In de viewer gaan bij **Uit elkaar** eerst de lagen omhoog en daarna schuiven de stenen opzij; de mortel verdwijnt dan.
 
 Een nieuw model is een regel `zet('<figuur>', '<naam>', m => {…}, [draai, hoogte], as, snede)` in het bestand van het boek. De snede is het deel van de diepte dat bij openen weg is; laat haar weg als er niets doorgesneden hoeft. `staal.js` tekent bij `I`, `U`, `L` en `T` het echte profiel dat bij de maten past, met hellende flenzen en afrondingen; `NP(12)` en `UNP(24)` kiezen het profiel dat in het boek genoemd staat. Een model in een andere maat dan meters krijgt `mm` (millimeters per eenheid). Steenverbanden van Wattjes I komen uit `data/leesboeken/3d/wattjes-1-stenen.json`. Draai daarna:
 

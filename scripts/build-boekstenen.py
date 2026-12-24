@@ -7,7 +7,9 @@ Welke tekening hoe wordt gebruikt staat in scripts/boekstenen-recepten.json:
           "0+2" voegt groepen samen)
   gevel   een aanzicht; elke steen krijgt diepte
 Achter een | staan opties: maat=<mm van de korte steenzijde>, diep=<mm>, venster=x0,y0,x1,y1 (0-1),
-hals= en drempel= (vaste instelling voor de herkenning), kanaal=1 (grote vakken zijn rookkanalen), mat=1 (natuursteen), naam=<tekst>.
+hals= en drempel= (vaste instelling voor de herkenning), club= (hoeveel snippers samen een steen mogen zijn), kanaal=1 (grote vakken zijn rookkanalen), vrij=1 (stenen niet op maat zetten), mat=1 (natuursteen), naam=<tekst>.
+Onder "met de hand" staan tekeningen die niet te lezen zijn (arcering, streeplijnen), per laag de omtrek van elke steen.
+Baksteen komt daarna op maat met overal 10 mm voeg (scripts/boekvoegen.py).
 Uitvoer: data/leesboeken/3d/<boek>-stenen.json, maten in mm. In de werkmap blijft de herkenning bewaard.
 """
 import json, math, re, sys
@@ -20,6 +22,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).parent))
 import boekstenen as bs
+import boekvoegen as bv
 
 ROOT = Path(__file__).resolve().parents[1]; DATA = ROOT/'data/leesboeken'
 PART = re.compile(r'^\s*(?:Fig\.\s*)?\d+\s*[a-z]?\s*(?:[,—–-]\s*\d*\s*[a-z]?\s*|en\s+\d*\s*[a-z]?\s*)*\.?\s*')
@@ -71,14 +74,32 @@ def naast(vast, los):
     return top
 
 
-def maak(job):
-    boek, naam, soort, recept, titel, klaar = job
-    deel, _, o = recept.partition('|'); opt = dict([v.strip() for v in x.split('=', 1)] for x in o.split(';') if x.strip())
-    kw = {k: float(opt[k]) for k in ('hals', 'drempel') if k in opt}
+def metsel(net, voeg):
+    """De stenen van een laag met de mortel ertussen, een halve voeg terugliggend."""
+    m = unary_union([q.buffer(voeg, join_style=2) for q in net]).buffer(-voeg-5, join_style=2)
+    return {'b': [plat(q) for q in net], 'm': [plat(s) for s in zonder_gaten(m) if s.area > 300]}
+
+
+def opties(recept):
+    return dict([v.strip() for v in x.split('=', 1)] for x in recept.partition('|')[2].split(';') if x.strip())
+
+
+def instelling(recept):
+    """Waar de herkenning van afhangt; verandert dit, dan wordt de tekening opnieuw gelezen."""
+    return ';'.join(f'{k}={v}' for k, v in sorted(opties(recept).items()) if k in ('hals', 'drempel', 'venster', 'club'))
+
+
+def lees(job):
+    boek, naam, soort, recept = job; opt = opties(recept); kw = {k: float(opt[k]) for k in ('hals', 'drempel', 'club') if k in opt}
     if 'venster' in opt:
         kw['venster'] = [float(v) for v in opt['venster'].split(',')]
-    if kw or klaar is None:
-        klaar = bs.stenen(boek, naam, **kw) if 'hals' in kw and 'drempel' in kw else bs.beste(boek, naam, **kw)
+    g = bs.stenen(boek, naam, **kw) if 'hals' in kw and 'drempel' in kw else bs.beste(boek, naam, **kw)
+    return bs.nabewerking(boek, naam, g) if soort == 'lagen' and 'mat' not in opt else g
+
+
+def maak(job):
+    boek, naam, soort, recept, titel, klaar = job
+    deel = recept.partition('|')[0]; opt = opties(recept)
     groepen = [[Polygon([(x, -y) for x, y in q]) for q in g] for g in klaar]
     lagen = [[q for k in l.split('+') for q in groepen[int(k)]] for l in deel.split()] if deel.strip() else [max(groepen, key=len)]
     if 'kanaal' in opt:                                              # rookkanalen: vakken die in beide richtingen te groot zijn
@@ -90,7 +111,7 @@ def maak(job):
     past = 1
     for i in range(1, len(lagen)):
         past, dx, dy = naast(lagen[0], lagen[i]); lagen[i] = [affinity.translate(q, dx, dy) for q in lagen[i]]
-    x0, y0, x1, y1 = kader([q for l in lagen for q in l]); uit = []
+    x0, y0, x1, y1 = kader([q for l in lagen for q in l]); uit, netten, kozijnen, raster = [], [], [], 0
     for l in lagen:
         l = [affinity.scale(affinity.translate(q, -(x0+x1)/2, -(y0 if soort == 'gevel' else (y0+y1)/2)), f, f, origin=(0, 0)).buffer(0) for q in l]
         l = [q for q in l if q.geom_type == 'Polygon' and q.area > 60]
@@ -110,12 +131,13 @@ def maak(job):
             for s in (q.geoms if hasattr(q, 'geoms') else [q]):
                 if s.geom_type == 'Polygon' and s.area > 200:
                     net.append(Polygon(s.exterior))
-        voeg = max(8, .8*2.2*f)
-        m = unary_union([q.buffer(voeg, join_style=2) for q in net]).buffer(-voeg-5, join_style=2)
-        d = {'b': [plat(q) for q in net], 'm': [plat(s) for s in zonder_gaten(m) if s.area > 300]}
+        netten.append(net); kozijnen.append(kozijn)
+    if 'mat' not in opt and 'vrij' not in opt:                       # baksteen: op maat, met overal dezelfde voeg
+        netten, raster = bv.gelijk(netten, soort)
+    for net, kozijn in zip(netten, kozijnen):
+        net = [q for q in net if q.geom_type == 'Polygon' and q.area > 200]; uit.append(metsel(net, max(8, .8*2.2*f)))
         if kozijn:
-            d['h'] = [plat(q) for q in kozijn]
-        uit.append(d)
+            uit[-1]['h'] = [plat(q) for q in kozijn]
     r = {'n': opt.get('naam') or titel, 's': soort, 'l': uit}
     if 'diep' in opt or 'mat' in opt:
         r['o'] = {**({'diep': float(opt['diep'])/1000} if 'diep' in opt else {}), **({'mat': int(opt['mat'])} if 'mat' in opt else {})}
@@ -125,16 +147,27 @@ def maak(job):
 
 
 if __name__ == '__main__':
-    boek = sys.argv[1]; recept = json.loads((ROOT/'scripts/boekstenen-recepten.json').read_text(encoding='utf-8'))[boek]
+    boek = sys.argv[1]; recept = json.loads((ROOT/'scripts/boekstenen-recepten.json').read_text(encoding='utf-8')); hand = recept['met de hand']; recept = recept[boek]
     bewaard = Path(sys.argv[2])/f'{boek}.json' if len(sys.argv) > 2 else None
     klaar = json.loads(bewaard.read_text()) if bewaard and bewaard.exists() else {}
     titels = bijschriften(boek)
-    jobs = [(boek, n, soort, r, titels.get(n, ''), klaar.get(n)) for soort, lijst in recept.items() for n, r in lijst.items()]
-    with ProcessPoolExecutor(12) as ex:
-        res = list(ex.map(maak, jobs))
+    recepten = [(soort, n, r) for soort, lijst in recept.items() for n, r in lijst.items()]
+    with ProcessPoolExecutor(7) as ex:
+        # De herkenning is het trage deel en wordt per tekening bewaard; het bouwen erna duurt een halve minuut.
+        # Een gearceerde doorsnede of streeplijnen van de andere laag zijn niet te lezen: zo'n tekening staat met de hand overgenomen in de recepten.
+        klaar.update({n: [instelling(r), [[list(zip(p[::2], p[1::2])) for p in laag] for laag in hand[n]]] for _, n, r in recepten if n in hand})
+        nodig = [(boek, n, soort, r) for soort, n, r in recepten if klaar.get(n, [None])[0] != instelling(r)]
+        for (_, n, _, r), g in zip(nodig, ex.map(lees, nodig)):
+            klaar[n] = [instelling(r), g]
+            if bewaard:
+                bewaard.write_text(json.dumps(klaar), encoding='utf-8')
+        fout = [n for _, n, r in recepten if max([int(k) for k in re.findall(r'\d+', r.partition('|')[0])] or [0]) >= len(klaar[n][1])]
+        if fout:
+            sys.exit('recept wijst naar een groep die er niet is: '+' '.join(fout))
+        res = list(ex.map(maak, [(boek, n, soort, r, titels.get(n, ''), klaar[n][1]) for soort, n, r in recepten]))
     for n, r, k, past in res:
         if past < .8 or not r['n']:
             print('let op', n, k, 'past', past, r['n'])
     (DATA/'3d').mkdir(exist_ok=True)
     (DATA/f'3d/{boek}-stenen.json').write_text(json.dumps({n: r for n, r, *_ in sorted(res)}, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
-    print(boek, len(res), 'modellen,', sum(sum(k) for _, _, k, _ in res), 'stenen')
+    print(boek, len(res), 'modellen,', sum(sum(k) for _, _, k, *_ in res), 'stenen')
