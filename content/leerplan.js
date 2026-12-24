@@ -37,7 +37,7 @@ module.exports = {
   ],
   vormen: [
     [['Korte cursus', 'Short course'], ['Een nieuw onderwerp', 'A new subject'], ['Uitleg, voorbeeld, opdracht en vragen', 'Explanation, example, assignment and questions'], [['/academy/functieprofielen/domeinen/', 'Kennisdomeinen', 'Knowledge domains']]],
-    [['Praktijkcursus', 'Practical course'], ['Een vaardigheid zoals tekenen of rekenen', 'A skill such as drawing or calculating'], ['Lessen met een eindopdracht', 'Lessons with a final assignment'], [['/academy/#cursussen', 'Cursussen', 'Courses']]],
+    [['Praktijkcursus', 'Practical course'], ['Een vaardigheid zoals tekenen of rekenen', 'A skill such as drawing or calculating'], ['Lessen met een eindopdracht', 'Lessons with a final assignment'], [['/academy/leren/#cursussen', 'Cursussen', 'Courses']]],
     [['Namaken', 'Copying'], ['De eerste weken in het vak', 'The first weeks in the profession'], ['Een bestaande set exact natekenen en daarna versnellen', 'Copying an existing set exactly and then speeding up'], [['/academy/functieprofielen/bouwkundig/', 'Zo begint een leerling', 'How a trainee starts']]],
     [['Meelopen en samen doen', 'Shadowing and doing it together'], ['Een taak die je nog niet alleen kunt', 'A task you cannot do alone yet'], ['Eerst kijken, dan samen, dan zelf', 'First watch, then together, then alone'], [['/wiki/principe-van-leren/', 'Principe van leren', 'Principle of learning']]],
     [['Opzoeken', 'Looking it up'], ['Een vraag tijdens het werk', 'A question during work'], ['Wiki, wetstekst, vakboeken en details', 'Wiki, legal text, handbooks and details'], [['/wiki/', 'Wiki', 'Wiki']]],

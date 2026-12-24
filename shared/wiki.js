@@ -319,37 +319,8 @@
     targets.forEach(function (el) { io.observe(el); });
   }
 
-  // ---- Startpagina: tabs, feit van de dag, rij recent ---------------------------
+  // ---- Startpagina: feit van de dag ---------------------------
   var each = function (sel, fn, ctx) { Array.prototype.forEach.call((ctx || document).querySelectorAll(sel), fn); };
-
-  // Uitgelicht: zonder JavaScript staat alleen het eerste artikel er; met JavaScript
-  // komen de tabs erbij (pijltjes, Home en End wisselen, Tab gaat naar het paneel).
-  each('[data-wiki-feat]', function (box) {
-    var list = box.querySelector('[role="tablist"]');
-    if (!list) return;
-    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
-    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
-    if (tabs.length < 2 || panels.some(function (p) { return !p; })) return;
-    panels.forEach(function (p, i) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[i].id); });
-    function select(i, focus) {
-      tabs.forEach(function (t, k) {
-        t.setAttribute('aria-selected', k === i ? 'true' : 'false');
-        t.tabIndex = k === i ? 0 : -1;
-        panels[k].hidden = k !== i;
-      });
-      if (focus) tabs[i].focus();
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { select(i); });
-      t.addEventListener('keydown', function (e) {
-        var n = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-        if (n === undefined) return;
-        e.preventDefault();
-        select((n + tabs.length) % tabs.length, true);
-      });
-    });
-    list.hidden = false;
-  });
 
   // Wist je dat: elke dag het volgende feit.
   each('[data-wiki-facts]', function (box) {
@@ -358,27 +329,6 @@
     var d = new Date();
     var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
     Array.prototype.forEach.call(facts, function (p, i) { p.hidden = i !== day % facts.length; });
-  });
-
-  // Recent bijgewerkt: knoppen vorige en volgende voor de rij.
-  each('[data-wiki-row]', function (box) {
-    var row = box.querySelector('ol, ul');
-    var nav = box.querySelector('.wiki-row-nav');
-    if (!row || !nav) return;
-    var btns = nav.querySelectorAll('button');
-    function state() {
-      var max = row.scrollWidth - row.clientWidth;
-      nav.hidden = max <= 4;
-      Array.prototype.forEach.call(btns, function (b) {
-        b.disabled = +b.getAttribute('data-dir') < 0 ? row.scrollLeft <= 2 : row.scrollLeft >= max - 2;
-      });
-    }
-    Array.prototype.forEach.call(btns, function (b) {
-      b.addEventListener('click', function () { row.scrollLeft += +b.getAttribute('data-dir') * row.clientWidth * 0.9; });
-    });
-    row.addEventListener('scroll', state, { passive: true });
-    window.addEventListener('resize', state);
-    state();
   });
 
   // ---- Startpagina -----------------------------------------------------------------

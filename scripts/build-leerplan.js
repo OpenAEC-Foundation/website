@@ -74,10 +74,10 @@ function hub(i) {
     [P('Functies per vakgroep', 'Roles per discipline'), P(`${roles.length} functies met doel, taken, verantwoordelijkheden, eindproducten en meetpunten; ${nDraft} daarvan zijn nog een voorstel`, `${roles.length} roles with purpose, tasks, responsibilities, deliverables and measures; ${nDraft} of these are still a proposal`), 0, `${pre(i)}${FP}`, P('Functieprofielen', 'Job profiles')],
     [P('Taken in drie fasen en persoonlijke ontwikkeling', 'Tasks in three phases and personal development'), P('Voor elke functie in te vullen en te bewaren', 'To fill in and save for every role'), 1, u('groeiplan/'), T.groei[i]],
     [P('Kennis per functie', 'Knowledge per role'), P(`${nSubjects} onderwerpen met een code en een niveau`, `${nSubjects} subjects with a code and a level`), 1, `${pre(i)}${FP}domeinen/`, P('Kennisdomeinen', 'Knowledge domains')],
-    [P('Cursussen per onderwerp', 'Courses per subject'), P(`${nCourses} korte cursussen klaar; de andere onderwerpen volgen`, `${nCourses} short courses ready; the other subjects will follow`), 0, `${pre(i)}/academy/#cursussen`, P('Cursussen', 'Courses')],
+    [P('Cursussen per onderwerp', 'Courses per subject'), P(`${nCourses} korte cursussen klaar; de andere onderwerpen volgen`, `${nCourses} short courses ready; the other subjects will follow`), 0, `${pre(i)}/academy/leren/#cursussen`, P('Cursussen', 'Courses')],
     [P('Algemene vaardigheden', 'General skills'), P(`${plan.modules.length} modules met opdracht en meetpunt`, `${plan.modules.length} modules with assignment and measure`), 1, u('algemene-vaardigheden/'), T.skills[i]],
     [P('Kennis van het eigen bureau', 'Knowledge of your own firm'), P('Een opzet die elk bureau zelf invult', 'An outline that every firm fills in itself'), 1, u('je-bureau/#eigen'), T.bureau[i]],
-    [P('Toetsen', 'Tests'), P('Vragen of opdrachten bij elke cursus; een certificaat alleen bij de opleidingen', 'Questions or assignments with every course; a certificate only with the training programmes'), 0, `${pre(i)}/academy/#opleidingen`, P('Opleidingen', 'Training')],
+    [P('Toetsen', 'Tests'), P('Vragen of opdrachten bij elke cursus; een certificaat alleen bij de opleidingen', 'Questions or assignments with every course; a certificate only with the training programmes'), 0, `${pre(i)}/academy/leren/#opleidingen`, P('Opleidingen', 'Training')],
     [P('Evaluatie', 'Evaluation'), P('Vragen voor na een cursus, elk kwartaal en elk jaar', 'Questions for after a course, every quarter and every year'), 1, u('je-bureau/#evaluatie'), P('Evaluatievragen', 'Evaluation questions')],
   ];
   return `<ul class="lp-doors">
@@ -294,9 +294,9 @@ for (const i of [0, 1]) {
   save(`${HUB}functies.${LANGS[i]}.json`, JSON.stringify({ niveaus: scale.map((x) => x[i]), functies: rolesJson(i) }) + '\n');
 }
 
-// de tegels op de met de hand geschreven Academy-voorpagina
+// de tegels op de met de hand geschreven pagina Leren
 for (const i of [0, 1]) {
-  const f = `${pre(i)}/academy/index.html`;
+  const f = `${pre(i)}/academy/leren/index.html`;
   const old = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
   const re = /<!-- basis:start -->[\s\S]*?<!-- basis:end -->/;
   if (!re.test(old)) throw new Error(`Geen plek voor de basis in ${f}`);

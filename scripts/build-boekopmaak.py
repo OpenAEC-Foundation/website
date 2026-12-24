@@ -42,6 +42,7 @@ NUMMERS = FIX.get('nummers')
 bb.INKT, bb.RUIM = FIX.get('inkt', bb.INKT), bool(FIX.get('ruim'))
 bf.FORMULES = bb.FORMULES = bool(FIX.get('formules')); bb.STREEP = FIX.get('streep', bb.STREEP)
 bb.MARGE = tuple(FIX.get('marge', bb.MARGE))
+bb.UITLOOP, bb.UITLOPERS = bool(FIX.get('uitloop')), {k for k, v in FIX.items() if isinstance(v, dict) and v.get('uitloop')}
 PATROON = {'punt': re.compile(r'\b\d{1,2}\.\d\d\.\d\d\b'), 'letter': re.compile(r'\b[A-H]-\d{1,3}[a-z]?\b')}
 VOCAB = None
 VECTOR = (WORK/f'svg{VOL}').is_dir()
@@ -205,6 +206,8 @@ def scan(job):
         if band:
             result.append((p['id'], [], {}, band)); continue
         im = straight(p)
+        for w in fix.get('wit', ()):          # een schaduw of vouw die over het papier valt
+            im.paste('white', tuple(w))
         if FIX.get('platen'):
             result.append(plaat(p, im)); continue
         if VECTOR:
@@ -225,6 +228,9 @@ def scan(job):
         for f in figs:
             if not VECTOR and not f['caption'] and 0 < len(p['text']) < 140:
                 f['caption'] = p['text']
+        # extra: tekeningen die niet vanzelf gevonden worden, [nummer of '', [x0, y0, x1, y1]] op de scan.
+        for n, box in fix.get('extra', ()):
+            figs.append({'nums': [n] if n else [], 'caption': 'Fig. '+n if n else '', 'rows': [], 'groups': [], 'cap': None, 'box': box, 'shapes': [], 'vast': 1})
         gray = np.asarray(im)
         used = set()
         for f in figs:
@@ -242,12 +248,14 @@ def scan(job):
             while key in used:
                 key += '_'
             used.add(key)
+            f['weg'] = key in fix.get('zonder', ())          # een tabel of los stuk dat geen tekening is
             pic = is_photo(gray, f['box']) if 'foto' not in fix else fix['foto']
             if pic:
                 f['file'] = key+'.webp'; f['size'] = [round(f['box'][2]-f['box'][0]), round(f['box'][3]-f['box'][1])]
             else:
                 f['file'] = key+'.svg'
                 f['size'] = [round(f['box'][2]-f['box'][0]+8), round(f['box'][3]-f['box'][1]+8)]
+        figs = [f for f in figs if not f.pop('weg')]
         pic, data = bb.blad(p, im, lines, figs, mirror.get(p['id'][-1]), VOCAB, [t for t, _ in TITLES.get(p['id'], ())], sizes)
         if data and FIX.get('heel'):        # digitaal gemaakt boek: het blad blijft zoals het is, met de tekst er vindbaar overheen
             x, y = data.pop('o'); pic = Image.open(DATA/f"{ID}/{p['id'][:3]}.webp").convert('RGB')

@@ -349,10 +349,11 @@ if (require.main === module) {
     if (fs.existsSync(f) && fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') === svg) continue;
     fs.writeFileSync(f, svg); n++;
   }
-  ['academy/index.html', 'en/academy/index.html'].forEach((rel, i) => { // de twee tekeningen met tekst, tussen markeringen
+  ['academy/leren/index.html', 'en/academy/leren/index.html', 'academy/index.html', 'en/academy/index.html'].forEach((rel, n4) => { // de twee tekeningen met tekst, tussen markeringen
+    const i = n4 % 2;
     const f = path.join(__dirname, '..', rel), oud = fs.readFileSync(f, 'utf8');
     let h = oud;
-    for (const [naam, svg] of [['huis', huisSvg(i)], ['trap', trapSvg(i)]]) {
+    for (const [naam, svg] of [['huis', huisSvg(i)], ['trap', trapSvg(i)]].slice(n4 > 1 ? 1 : 0)) { // het huis staat alleen op Leren
       const re = new RegExp(`<!-- ${naam}:start -->[\\s\\S]*?<!-- ${naam}:end -->`);
       if (!re.test(h)) throw new Error(`${rel}: markering ${naam} ontbreekt`);
       h = h.replace(re, () => `<!-- ${naam}:start -->${svg}<!-- ${naam}:end -->`);
