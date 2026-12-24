@@ -231,7 +231,7 @@ function pagina({ titel, oms, url, kruimel, main }) {
 <body>
 <!-- Gemaakt door scripts/generate-tool-docs.js; niet met de hand wijzigen. -->
 <div id="shared-nav"></div>
-<script src="/shared/nav.js?v=20261128"></script>
+<script src="/shared/nav.js?v=20261225"></script>
 <script src="/shared/feedback.js?v=20261225" defer></script>
 <main id="main" class="dc">
 ${kruimel ? `<nav class="dc-kruimel" aria-label="Kruimelpad"><a href="/documentatie/">Documentatie</a><span aria-hidden="true">/</span><span aria-current="page">${esc(kruimel)}</span></nav>` : ''}
