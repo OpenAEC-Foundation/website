@@ -72,6 +72,28 @@ async function fetchChangelog(repo, fetchImpl = fetch, owner = ORG) {
   return null;
 }
 
+// Repo's die hun notities per release in een eigen bestand bewaren (<map>/<tag>.md),
+// terwijl de release-body op GitHub alleen de downloads noemt.
+const NOTES_DIRS = { 'open-3d-viewer': 'docs/release-notes' };
+
+async function fetchReleaseNotes(repo, tag, fetchImpl = fetch, owner = ORG) {
+  const dir = NOTES_DIRS[repo];
+  if (!dir) return null;
+  try {
+    const res = await fetchImpl(
+      `https://api.github.com/repos/${owner}/${repo}/contents/${dir}/${encodeURIComponent(tag)}.md`,
+      { headers: { ...headers, Accept: 'application/vnd.github.v3.raw' } }
+    );
+    if (!res.ok) return null;
+    // Een link naar een bestand in de repo werkt op de website niet: alleen de tekst blijft.
+    return (await res.text())
+      .replace(/\s*\(\[[^\]]+\]\((?!https?:)[^)]*\)\)/g, '')
+      .replace(/\[([^\]]+)\]\((?!https?:)[^)]*\)/g, '$1');
+  } catch (e) {
+    return null;
+  }
+}
+
 // Haalt de sectie voor één versie uit de changelog. Koppen zien eruit als
 // "## v2026.7.13 — 2026-07-27"; de sectie loopt tot de volgende "## ".
 function extractChangelogSection(md, tag) {
@@ -190,6 +212,15 @@ async function processRepo(entry) {
     console.log(`  excluding ${before - stable.length} legacy releases matching ${pattern} (pre-reset versions)`);
   }
 
+  // Noemt de release-body geen wijzigingen, dan komen ze uit het notitiebestand van die release.
+  const changesOf = new Map();
+  for (const rel of stable) {
+    const changes = parseChanges(rel.body);
+    changesOf.set(rel.tag_name, changes.length
+      ? changes
+      : parseChanges(await fetchReleaseNotes(repo, rel.tag_name, fetch, owner)));
+  }
+
   // Group by minor version
   const groups = {};
   stable.forEach(rel => {
@@ -203,7 +234,7 @@ async function processRepo(entry) {
         lastDate: rel.published_at?.substring(0, 10),
       };
     }
-    const changes = parseChanges(rel.body);
+    const changes = changesOf.get(rel.tag_name);
     groups[minor].releases.push({
       tag: rel.tag_name,
       name: rel.name || rel.tag_name,
@@ -296,4 +327,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { fetchChangelog, parseChanges, processRepo, splitRepo };
+module.exports = { fetchChangelog, fetchReleaseNotes, parseChanges, processRepo, splitRepo };
