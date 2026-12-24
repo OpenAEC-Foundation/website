@@ -140,7 +140,7 @@ Free, open SKILL.md work instructions with the matching wiki articles included. 
 - Statistics: https://open-aec.com/statistieken/
 - Policy & clean-room reverse engineering: https://open-aec.com/beleid/
 - IFCX specification: https://open-aec.com/ifcx/
-- Quote request: https://open-aec.com/offerte/
+- Commercial support and quotes (OpenAEC Studio, a separate company): https://open-aec-studio.com/en/contact
 - All social channels: https://open-aec.com/socials/
 - LinkedIn: https://www.linkedin.com/company/openaec-foundation-io
 - Mastodon: https://mastodon.social/@openaec

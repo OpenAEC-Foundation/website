@@ -13,12 +13,12 @@ const CLEAR = 3;
 
 /** Heights along the cover of a tile as [part of the cover, part of the height]; between them the line is smooth. */
 const FORMS = {
-  // One wave: a trough and a roll over the lock.
-  wave: [[0, 0.5], [0.36, 0], [0.5, 0], [0.96, 1], [1.27, 0.62]],
+  // One wave: a hollow trough and a round roll over the lock.
+  wave: [[0, 0.3], [0.47, 0], [0.53, 0], [1.02, 1], [1.3, 0.5]],
   // A nearly flat tile with a roll over the lock.
   roll: [[0, 0.12], [0.1, 0], [0.62, 0], [0.92, 1], [1.02, 1], [1.2, 0.55]],
   // Two rolls over the width of one tile.
-  double: [[0, 0.3], [0.1, 0], [0.3, 0], [0.46, 1], [0.54, 1], [0.7, 0], [0.84, 0], [0.98, 1], [1.02, 1], [1.12, 0.6]],
+  double: [[0, 0.1], [0.1, 0], [0.3, 0], [0.46, 1], [0.54, 1], [0.7, 0], [0.84, 0], [0.98, 1], [1.02, 1], [1.12, 0.6]],
   // Flat, with two shallow troughs.
   troughs: [[0, 1], [0.1, 1], [0.18, 0], [0.38, 0], [0.46, 1], [0.6, 1], [0.68, 0], [0.88, 0], [0.96, 1], [1.2, 1]],
   flat: [[0, 1], [1.4, 1]],
@@ -43,58 +43,100 @@ const steps = (from, to, n) => Array.from({ length: n + 1 }, (_, i) => from + ((
 const between = (ys, under, over) => [...ys.map((y) => [round(y), round(under(y))]), ...[...ys].reverse().map((y) => [round(y), round(over(y))])];
 const fineness = (form) => (form === 'flat' ? 1 : form === 'troughs' ? 14 : form === 'double' ? 22 : 16);
 
+/** Small ribs on a line: each is [from, to, height], with a height below zero for one that hangs. */
+const ribbed = (ys, at, ribs) => [
+  ...ys.filter((y) => !ribs.some(([a, b]) => y >= a && y <= b)).map((y) => [y, at(y)]),
+  ...ribs.flatMap(([a, b, h]) => [[a, at(a)], [a + 1, at((a + b) / 2) + h], [b - 1, at((a + b) / 2) + h], [b, at(b)]]),
+].sort((p, q) => p[0] - q[0]);
+const tidy = (side) => side.map(([y, z]) => [round(y), round(z)]).filter((p, i, all) => !i || p[0] !== all[i - 1][0] || p[1] !== all[i - 1][1]);
+
+/**
+ * The lower and upper side of a tile, both from left to right, in three stretches: the lock below
+ * the previous tile, the body, and the cover over the lock of the next one. The lock is a pad with
+ * two upright ribs, and a rib below the cover hangs between them: that keeps the water out.
+ */
+function sidesOf(tile, fine = 1) {
+  const { width, cover, thickness: t, form } = tile;
+  const over = width - cover;
+  const top = topOf(tile);
+  const under = (y) => Math.max(0, top(y) - t);
+  const n = fineness(form) * fine;
+  const few = Math.max(1, Math.round(n / 3));
+  // The lock stays clear of the cover above it.
+  const lid = (y) => Math.max(t * 0.8, top(y + cover) - t - CLEAR);
+  const pad = (y) => Math.min(top(y), lid(y));
+  const low = (y) => Math.max(0, pad(y) - (pad(y) < top(y) - 0.5 ? t * 0.8 : t));
+  const [first, second] = [4, over * 0.55];
+  const room = (y) => lid(y) - pad(y);
+  const ribs = [first, second].map((y) => [y, y + 6, Math.min(13, room(y), room(y + 6))]).filter(([, , h]) => h > 3);
+  const middle = (first + 6 + second) / 2;
+  const drop = Math.min(12, room(middle) + CLEAR - 5);
+  const hook = ribs.length > 1 && drop > 3 ? [[cover + middle - 3, cover + middle + 3, -drop]] : [];
+  const ys = steps(over, cover, n);
+  const step = top(over) - pad(over) > 0.6;
+  return {
+    lock: [ribbed(steps(0, over, few), low, []), ribbed(steps(0, over, few), pad, ribs)],
+    body: step ? rimmed(ys, under, top, [low(over), pad(over)]) : [ys.map((y) => [y, under(y)]), ys.map((y) => [y, top(y)])],
+    cover: [ribbed(steps(cover, width, few), under, hook), steps(cover, width, few).map((y) => [y, top(y)])],
+  };
+}
+/** The lower and upper side of the body with the rim that joins it to a lock that lies lower. */
+function rimmed(ys, under, over, [low, high]) {
+  const at = ys[0] + RIM;
+  const rest = [at, ...ys.filter((y) => y > at)];
+  const [down, up] = [Math.min(low, under(at)), Math.max(high, over(at))];
+  return [[[ys[0], down], [at, down], ...rest.map((y) => [y, under(y)])], [[ys[0], up], [at, up], ...rest.map((y) => [y, over(y)])]];
+}
+const looped = ([lower, upper]) => [...tidy(lower), ...tidy(upper).reverse()];
+
 /**
  * The section across a tile in its pieces: `body` from the lock to the end of the cover, `cover`
  * the piece that lies over the lock of the next tile, and `lock` the piece below the previous one.
  * The lock follows the cover above it, so that two tiles always fit.
  */
 export function piecesOf(tile) {
-  const { width, cover, thickness: t, form } = tile;
-  const over = width - cover;
-  if (over < 1) return { body: between([0, cover], () => 0, () => t) };
-  const top = topOf(tile);
-  const under = (y) => Math.max(0, top(y) - t);
-  const n = fineness(form);
-  const lid = (y) => Math.max(t * 0.8, top(y + cover) - t - CLEAR);
-  return {
-    body: rimmed(steps(over, cover, n), under, top, [Math.max(0, lid(over) - t * 0.8), lid(over)]).flat(),
-    cover: between(steps(cover, width, Math.max(1, Math.round(n / 3))), under, top),
-    lock: between(steps(0, over, Math.max(1, Math.round(n / 3))), (y) => Math.max(0, lid(y) - t * 0.8), lid),
-  };
-}
-/** The lower and upper side of the body with the rim that joins it to the lock. */
-function rimmed(ys, under, over, [low, high]) {
-  const at = ys[0] + RIM;
-  const rest = [at, ...ys.filter((y) => y > at)];
-  const [down, up] = [Math.min(low, under(at)), Math.max(high, over(at))];
-  return [[[ys[0], down], [at, down], ...rest.map((y) => [y, under(y)])], [...rest.map((y) => [y, over(y)]).reverse(), [at, up], [ys[0], up]]]
-    .map((side) => side.map(([y, z]) => [round(y), round(z)]).filter((p, i, all) => !i || p[0] !== all[i - 1][0] || p[1] !== all[i - 1][1]));
+  if (tile.width - tile.cover < 1) return { body: between([0, tile.cover], () => 0, () => tile.thickness) };
+  return Object.fromEntries(Object.entries(sidesOf(tile)).map(([name, sides]) => [name, looped(sides)]));
 }
 /** The whole section across a tile as one outline, for a drawing. */
 export function acrossOf(tile) {
-  const { width, cover, thickness: t, form } = tile;
+  const { width, cover, form } = tile;
   const over = width - cover;
-  if (over < 1) return between([0, cover], () => 0, () => t);
-  const { lock, cover: lid } = piecesOf(tile);
-  const top = topOf(tile);
-  const n = fineness(form);
-  const half = (loop, k) => (k ? loop.slice(loop.length / 2) : loop.slice(0, loop.length / 2));
-  const mid = steps(over, cover, n);
-  const [under, upper] = rimmed(mid, (y) => Math.max(0, top(y) - t), top, lock.filter(([y]) => y === round(over)).map((p) => p[1]).sort((a, b) => a - b));
+  if (over < 1) return between([0, cover], () => 0, () => tile.thickness);
+  const { lock, body, cover: lid } = sidesOf(tile, form === 'flat' ? 1 : 2);
   // A flat tile stands on two ribs.
-  const foot = (y) => [[y - 9, 0], [y + 9, 0]].map(([a, b]) => [round(a), b]);
   const low = height0(tile);
-  const ribs = FLAT.has(form) && low > 4 ? [over + (cover - over) * 0.25, over + (cover - over) * 0.78].flatMap((y) => [[round(y - 9), low], ...foot(y), [round(y + 9), low]]) : [];
-  return [...half(lock, 0), ...(ribs.length ? [under[0], ...ribs, under.at(-1)] : under), ...half(lid, 0).slice(1), ...half(lid, 1).slice(0, -1), ...upper, ...half(lock, 1)];
+  const feet = FLAT.has(form) && low > 4 ? [over + (cover - over) * 0.25, over + (cover - over) * 0.78].flatMap((y) => [[y - 9, low], [y - 9, 0], [y + 9, 0], [y + 9, low]]) : [];
+  const under = feet.length ? [body[0][0], ...feet, body[0].at(-1)] : body[0];
+  return looped([[...lock[0], ...under, ...lid[0]], [...lock[1], ...body[1], ...lid[1]]]);
+}
+/** What closes a verge tile on the right instead of its cover: the roll that turns down over the edge. */
+function flangeOf(tile, drop) {
+  const { width, cover, thickness: t } = tile;
+  const top = topOf(tile);
+  if (!FLAT.has(tile.form)) {
+    // From its highest point the roll goes round until it hangs down.
+    const [z, down] = [top(cover), Math.min(top(cover) * 0.55, width - cover)];
+    const round_ = (inset) => steps(0, 90, 10).map((a) => [cover + (width - cover - inset) * Math.sin(a * RAD), z - down + (down - inset) * Math.cos(a * RAD)]);
+    return [[...round_(t), [width - t, -drop]], [...round_(0), [width, -drop]]];
+  }
+  const ys = steps(cover, width - t, 5);
+  return [[...ys.map((y) => [y, Math.max(0, top(y) - t)]), [width - t, -drop]], [...ys.map((y) => [y, top(y)]), [width - t * 0.4, top(width - t) - t * 0.25], [width, top(width - t) - t * 0.9], [width, -drop]]];
 }
 /** A verge tile on the right: the whole tile, of which the end of the cover turns down over the edge. */
 export function vergeOf(tile, drop = 95) {
-  const { width, thickness: t } = tile;
-  const loop = acrossOf(tile);
-  // The two corners at the far end of the cover become the flange.
-  const under = loop.findIndex(([y]) => y === round(width));
-  const top = loop[under + 1][1];
-  return [...loop.slice(0, under), [round(width - t), loop[under][1]], [round(width - t), -drop], [round(width), -drop], [round(width), top], ...loop.slice(under + 2)].filter(([y], i) => y <= width - t || i >= under);
+  const { lock, body } = sidesOf(tile, 2);
+  const flange = flangeOf(tile, drop);
+  return looped([[...lock[0], ...body[0], ...flange[0]], [...lock[1], ...body[1], ...flange[1]]]);
+}
+/**
+ * What one tile is made of in space: [name, outline, from, to] along the tile from its foot. The
+ * cover ends where the next row lies over it, and the lock begins there, so that nothing cuts through.
+ */
+export function partsOf(tile, lath, { verge = false, drop = 95 } = {}) {
+  const { length } = tile;
+  const pieces = piecesOf(tile);
+  return [['', pieces.body, 0, length], ['-wel', verge ? looped(flangeOf(tile, drop)) : pieces.cover, 0, lath], ['-sluiting', pieces.lock, length - lath, length]].filter(([, loop]) => loop);
 }
 const height0 = (tile) => round(topOf(tile)(tile.cover * 0.3) - tile.thickness);
 
@@ -110,15 +152,26 @@ export function alongOf(tile, lath) {
   const at = (x, z) => [round(x), round(z + rise * (length - HEAD - x))];
   const nib = length - HEAD + 2;
   return [
-    at(0, low - Math.min(low, 5)), at(10, low - Math.min(low, 5)), at(16, low), ...(low > 4 ? [at(nib - 44, low), at(nib - 40, 0), at(nib - 8, 0)] : []),
-    ...(low > 4 ? [] : [at(nib - 0.5, low)]), at(nib, -16), at(nib + 14, -16), at(nib + 14, low),
-    at(length, low), at(length, low + t + (low > 4 ? 0 : 6)), at(length - 9, low + t + (low > 4 ? 0 : 6)), at(length - 9, low + t), at(0, low + t),
+    ...(low > 4 ? [at(0, low - 5), at(10, low - 5), at(16, low)] : FLAT.has(form) ? [at(0, low)] : [at(1, 1 - LIP), at(13, 1 - LIP), at(18, 0)]), ...(low > 4 ? [at(nib - 44, low), at(nib - 40, 0), at(nib - 8, 0)] : []),
+    ...(low > 4 ? [] : [at(nib - 0.5, low)]), at(nib, -16), at(nib + 9, -16), at(nib + 14, low),
+    at(length, low), ...(FLAT.has(form) ? [at(length, low + t)] : HEADS.flatMap(([a, b]) => [at(length - a, t), at(length - a - 1, t + 6), at(length - b + 1, t + 6), at(length - b, t)])),
+    ...(FLAT.has(form) ? [] : [at(2, t)]), at(0, low + t - (FLAT.has(form) ? 0 : 2)),
   ];
 }
 /** How far the head of a tile reaches past the upper edge of its batten. */
 export const HEAD = 24;
+/** A hollow tile rests on the one below with a lip below its foot; two ribs across its head stop the water there. */
+const LIP = 9;
+const HEADS = [[0, 9], [34, 42]];
 /** How much a tile rises per mm towards its foot, to lie on the one below. */
-export const riseOf = ({ thickness }, lath) => (thickness + 1) / lath;
+export const riseOf = ({ thickness, form }, lath) => (thickness + (FLAT.has(form) ? 1 : LIP)) / lath;
+/** The roll beside the section along a tile, from the foot to the head: what is seen behind the cut. */
+export function rollOf(tile, lath) {
+  const { length, thickness: t, height } = tile;
+  const rise = riseOf(tile, lath);
+  const at = (x, z) => [round(x), round(z + rise * (length - HEAD - x))];
+  return [at(0, t - 2), at(0, height - 7), at(2, height - 2), at(7, height), at(length - 20, height), at(length - 9, height - 5), at(length - 9, t)];
+}
 
 /**
  * How `count` steps between `minimum` and `maximum` fill `total`: every number that fits, with its
@@ -149,7 +202,7 @@ const arc = (r, from, to, n) => steps(from, to, n).map((a) => [round(r * Math.co
 /** The section of a ridge tile, `width` wide inside, with its springing at z = 0; angular or half round. */
 export function ridgeOf(width, angular = false, t = 14) {
   const r = width / 2;
-  if (!angular) return [...arc(r + t, 0, 180, 18), ...arc(r, 180, 0, 18)];
+  if (!angular) return [...arc(r + t, 0, 180, 30), ...arc(r, 180, 0, 30)];
   const [a, b, h] = [r + t, r * 0.32, r * 0.62];
   return [[a, 0], [b + t * 0.6, h + t], [-b - t * 0.6, h + t], [-a, 0], [-r, 0], [-b, h], [b, h], [r, 0]].map((p) => p.map(round));
 }
@@ -167,6 +220,7 @@ export function tiledRoof({ tile: model, lath, cover, rows, columns, pitch = 0, 
   const rise = riseOf(tile, lath);
   const lean = Math.atan(rise) / RAD;
   const pieces = piecesOf(tile);
+  const parts = partsOf(tile, lath);
   // Of the first row the battens start at the eaves; the ridge lies `tile.ridge` above the last.
   const top = tile.eaves + (rows - 1) * lath;
   const slope = top + tile.ridge;
@@ -175,13 +229,15 @@ export function tiledRoof({ tile: model, lath, cover, rows, columns, pitch = 0, 
   const solids = [];
   const sides = both && pitch ? [0, 1] : [0];
   /** Puts something of the flat roof, tilted by `tilt`, on its slope: x, y and z are places on the flat roof. */
-  const put = (side, solid, [x, y, z], tilt = 0) => {
+  const put = (side, solid, [x, across, z], tilt = 0) => {
+    // Seen from the eaves the lock lies on the left. Up the slope along x that is where y is highest.
+    const y = solid.outline ? wide - across : across;
+    if (solid.outline) solid = { ...solid, outline: solid.outline.map(([a, ...rest]) => [-a, ...rest]).reverse() };
     if (!pitch) return { ...solid, views: true, ...(tilt ? { aim: [-tilt, 0] } : {}), move: [x, y, z] };
     const [u, up] = [x * c - z * s - slope * c, x * s + z * c - slope * s];
     return { ...solid, views: true, aim: [pitch - tilt, side ? 180 : 0], move: side ? [-u, wide - y, up] : [u, y, up] };
   };
   const extrusion = (id, outline, from, to, ifc, m = material, more = {}) => ({ kind: 'extrusion', id, material: m, outline: outline.map(([y, z]) => [y, z, 0]), x0: from, length: to - from, part: { ifc }, ...more });
-  const roll = pieces.cover ?? [];
   const highest = Math.max(...pieces.body.map((p) => p[1]));
   const FLANGE = 95;
   for (const side of sides) {
@@ -199,8 +255,8 @@ export function tiledRoof({ tile: model, lath, cover, rows, columns, pitch = 0, 
         const at = verge ? tile.verge[0] - cover + k * cover - shift - lock * 0.5 : k * cover - shift;
         const [low, high] = verge ? [-6, wide + 6] : [0, wide + lock];
         const clip = (loop) => { const xs = loop.map((p) => p[0] + at); return Math.min(...xs) >= low - 0.01 && Math.max(...xs) <= high + 0.01 ? loop : cutAt(loop, low - at, high - at); };
-        for (const [part, loop, from, to] of [['', pieces.body, 0, length], ['-wel', pieces.cover, 0, lath], ['-sluiting', pieces.lock, length - lath, length]]) {
-          const shape = loop && clip(loop);
+        for (const [part, loop, from, to] of parts) {
+          const shape = clip(loop);
           if (shape?.length > 2) solids.push(put(side, extrusion(`${id}${part}`, shape, from, to, 'IfcCovering', material, { ...tint, seamless: part !== '' }), [foot, at, lift], lean));
         }
       }
@@ -242,7 +298,7 @@ export function acrossRoof(model, cover, columns, wood = 'hout-vuren-c18') {
 
 const studs = (length, width, spacing) => { const n = Math.max(1, Math.round((length - width) / spacing)); return Array.from({ length: n + 1 }, (_, i) => (i * (length - width)) / n); };
 /** A loop without what lies left of `low` or right of `high`. */
-function cutAt(loop, low, high) {
+export function cutAt(loop, low, high) {
   const half = (points, inside, edge) => points.flatMap((p, i) => {
     const q = points[(i + 1) % points.length];
     const [a, b] = [inside(p[0]), inside(q[0])];

@@ -7,6 +7,7 @@ import { evaluate } from './formula.js';
 import { flatten } from './geometry.js';
 import { inside, solve } from './heat.js';
 import { isEdge } from './sheet.js';
+import { HEAD, cutAt, partsOf, riseOf } from './tiles.js';
 
 const FULL = 'openaec::detail';
 export const familyPath = (typePath) => typePath.split('/types/')[0];
@@ -581,6 +582,64 @@ function widthOf({ component }, profile) {
   const own = typeof wide === 'number' ? wide : profile.id.endsWith('lijf') || profile.material === 'staal-aanzicht' ? wide.lijf : profile.id.endsWith('kopplaat') ? wide.kopplaat : wide.flens;
   return [MIDDLE - own / 2, MIDDLE + own / 2];
 }
+/** How far apart counter battens lie, and how wide battens are. */
+const [STUDS, LATH] = [600, 50];
+/**
+ * Roof tiles and battens in space. The section shows one tile; behind it lie the others of the roof,
+ * between `from` and `to` along the depth. Null for any other part.
+ */
+function roofed(part, profile, loops, from, to) {
+  const { component, family } = part;
+  const [, folder, id] = component.type.match(/\/([^/]+)\/types\/([^/]+)$/) ?? [];
+  if (!['dakpan', 'lat'].includes(folder)) return null;
+  const base = { kind: 'extrusion', part: component.id, material: profile.material, holes: [] };
+  const drawn = (key, x0, x1, outline) => ({ ...base, id: `${profile.id}-${key}`, x0, length: x1 - x0, outline });
+  const lengthwise = component.rotation % 90 !== 0;
+  const [outline] = loops;
+  const rows = (lath) => Array.from({ length: Math.ceil((to - from) / lath) }, (_, k) => to - k * lath);
+  if (folder === 'lat') return rows(id.startsWith('panlat') ? 312 : STUDS).map((x, k) => drawn(k + 1, Math.max(from, x - LATH), x, outline));
+  const { tile, lath, step } = family.types.find((t) => t.id === id).shape;
+  if (step) {
+    // Ridge tiles: each has a collar that lies over the one before.
+    const middle = [0, 1].map((k) => (k ? Math.min(...outline.map((p) => p[1])) : (Math.min(...outline.map((p) => p[0])) + Math.max(...outline.map((p) => p[0]))) / 2));
+    const collar = outline.map((p) => p.map((v, k) => middle[k] + (v - middle[k]) * 1.06));
+    return rows(step).flatMap((x, k) => [drawn(k + 1, Math.max(from, x - step), x, outline), ...(k ? [drawn(`${k + 1}-wel`, Math.max(from, x - 45), x, collar)] : [])]);
+  }
+  const rise = riseOf(tile, lath);
+  const lean = (Math.atan(rise) * 180) / Math.PI;
+  const reach = tile.length - HEAD;
+  const [px, py] = component.position;
+  const mirrored = (loop) => loop.map(([a, b]) => [-a, b]).reverse();
+  if (!lengthwise) {
+    // Across the slope the rows run away from the section, which goes through a batten.
+    return rows(lath).flatMap((x, k) => {
+      const foot = x - LATH + reach;
+      return partsOf(tile, lath, { verge: id.startsWith('gevelpan') }).flatMap(([name, loop, a, b]) => {
+        const [start, end] = [Math.max(a, foot - to), Math.min(b, foot - from)];
+        return end - start < 1 ? [] : [{ ...drawn(`${k + 1}${name}`, start, end, mirrored(loop)), seamless: name !== '', aim: [-lean, 180], move: [foot, px, py + rise * reach] }];
+      });
+    });
+  }
+  // Along the slope the tiles lie beside each other; the section goes through the trough of one.
+  const angle = (component.rotation * Math.PI) / 180;
+  const side = component.mirror ? -1 : 1;
+  const down = [side * Math.cos(angle), side * Math.sin(angle)];
+  const [y, z] = [0, 1].map((k) => [px, py][k] + down[k] * reach + [-Math.sin(angle), Math.cos(angle)][k] * rise * reach);
+  const slope = (Math.asin(-down[1]) * 180) / Math.PI;
+  const turn = down[0] < 0 ? 1 : -1;
+  const count = Math.ceil((to - from) / tile.cover) + 2;
+  return Array.from({ length: count }, (_, k) => k - 1).flatMap((k) => {
+    // The lock lies on the left for who looks up the slope.
+    const x = to - turn * tile.cover / 2 - k * tile.cover;
+    const [low, high] = turn > 0 ? [from - x, to - x] : [x - to, x - from];
+    return partsOf(tile, lath).flatMap(([name, loop, a, b]) => {
+      const xs = loop.map((p) => p[0]);
+      if (Math.min(...xs) >= high - 1 || Math.max(...xs) <= low + 1) return [];
+      const kept = Math.min(...xs) >= low && Math.max(...xs) <= high ? loop : cutAt(loop, low, high);
+      return kept.length < 3 ? [] : [{ ...drawn(`${k + 2}${name}`, a, b, mirrored(kept)), seamless: name !== '', aim: [slope - lean, 90 * turn], move: [x, y, z] }];
+    });
+  });
+}
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
   // A core that the break line cuts in two would stick out beside the end of its slab.
@@ -612,6 +671,8 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
       const circle = Array.from({ length: 32 }, (_, i) => [DEPTH - 20 - r + r * Math.cos((i * Math.PI) / 16), cy + r * Math.sin((i * Math.PI) / 16)]);
       return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: Math.min(...ys), length: Math.max(...ys) - Math.min(...ys), outline: circle, holes: [], axis: 'z' }];
     }
+    const roof = standing ? null : roofed(part, p, [turned(big, 1)], from, to);
+    if (roof) return roof;
     return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: from, length: to - from, outline: turned(big, 1), holes: loops.filter((l) => l !== big).map((l) => turned(l, -1)), ...(standing ? { axis: 'z' } : {}) }];
   }));
 }
