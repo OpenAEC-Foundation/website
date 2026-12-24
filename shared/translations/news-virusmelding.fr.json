@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "title": "Une alerte antivirus au téléchargement ? Voici ce qui se passe — OpenAEC Foundation",
+    "description": "Pourquoi certains antivirus signalent les programmes OpenAEC, ce que nous avons fait et comment vérifier vous-même un téléchargement."
+  },
+  "article": {
+    "when": "24 décembre 2026",
+    "h1": "Une alerte antivirus au téléchargement ? Voici ce qui se passe",
+    "lead": "Certains antivirus signalent nos programmes pour Windows, surtout Open PDF Studio et l’OpenAEC Installer. C’est inquiétant. Nous avons cherché : aucun virus connu n’a été trouvé dans ces deux programmes. Les antivirus réagissent à un soupçon.",
+    "h2a": "D’où cela vient-il ?",
+    "p1": "Un antivirus reconnaît les virus connus, mais il juge aussi les fichiers qu’il n’a jamais vus. Dans notre cas, trois choses jouent.",
+    "l1": "<b>Chaque version est un nouveau fichier.</b> Open PDF Studio a connu dix versions en deux semaines. Presque personne n’a encore téléchargé un nouveau fichier, et les antivirus s’en méfient.",
+    "l2": "<b>Notre installation faisait des choses qui semblent suspectes.</b> L’OpenAEC Installer téléchargeait les programmes dans un dossier temporaire et les y lançait. Les logiciels malveillants font souvent de même. Open PDF Studio exécute des scripts à l’installation pour son imprimante PDF.",
+    "l3": "<b>La signature pouvait être améliorée.</b> Nous placions notre signature par-dessus celle de Microsoft, et des programmes auxiliaires n’avaient ni nom ni version.",
+    "p2": "On reconnaît souvent un tel soupçon au nom de l’alerte : il se termine par <code>!ml</code> ou <code>!rfn</code>, ou contient « Generic ».",
+    "h2b": "Qu’avons-nous fait ?",
+    "l4": "L’OpenAEC Installer garde désormais les téléchargements dans son propre dossier et contrôle la signature avant de lancer quoi que ce soit.",
+    "l5": "Depuis la version 2026.52.4 d’Open PDF Studio, les fichiers de Microsoft gardent leur propre signature et les programmes auxiliaires ont un nom et une version.",
+    "l6": "L’installation d’Open PDF Studio est construite automatiquement à partir du code source public, signée et analysée avec Microsoft Defender avant publication.",
+    "p3": "Les alertes ne disparaissent pas aussitôt pour autant. Chaque nouvelle version redevient un fichier inconnu.",
+    "h2c": "Vérifier un téléchargement",
+    "s1": "Téléchargez uniquement via open-aec.com, l’OpenAEC Installer ou nos pages sur GitHub.",
+    "s2": "Faites un clic droit sur le fichier, puis Propriétés, Signatures numériques. Pour Open PDF Studio et l’OpenAEC Installer, vous y lisez <b>Impertio Studio B.V.</b>",
+    "s3": "Vous voulez en être sûr ? Comparez le SHA-256 de votre fichier avec celui de la page de téléchargement sur GitHub.",
+    "p4": "Si quelque chose ne correspond pas, n’ouvrez pas le fichier et prévenez-nous. Ne désactivez pas votre antivirus.",
+    "h2d": "Une autre alerte ?",
+    "p5": "Indiquez-nous l’antivirus, le nom de l’alerte et le fichier concerné, avec le bouton Feedback ou dans <a href=\"https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/1418\" target=\"_blank\" rel=\"noopener\">l’aperçu sur GitHub</a>. Un signalement reste à élucider : Malwarebytes juge l’installation d’Open 3D Viewer potentiellement indésirable. Nous ne savons pas encore pourquoi."
+  }
+}
