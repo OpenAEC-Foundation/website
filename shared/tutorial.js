@@ -64,7 +64,7 @@
     var eigen = function (e) { return norm([].filter.call(e.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.data; }).join(' ')); };
     var kies = a.wijs || a.rechtsklik ? '.r .n,nav div,button,h2,td' : a.knop ? 'button.' + a.knop : 'button,a,[role=button],[role=radio]';
     var alle = [].filter.call(d.querySelectorAll(kies), zichtbaar), t = function (e) { return norm(e.innerText); };
-    return alle.filter(function (e) { return t(e) === wat || eigen(e) === wat; })[0] ||
+    return alle.filter(function (e) { return t(e) === wat || eigen(e) === wat; })[(a.nummer || 1) - 1] ||
       alle.filter(function (e) { return t(e).split(/\n| (?=\d+$)/)[0] === wat || t(e).indexOf(wat) === 0; })[0] || null;
   }
   function wachtOp(f, n, wat) {
