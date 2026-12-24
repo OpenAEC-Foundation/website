@@ -155,8 +155,9 @@
 
     function init() {
         var style = document.createElement('style');
+        // Vaste kleuren: webapps gebruiken dezelfde variabelenamen met andere waarden.
         style.textContent = '#analytics-consent,#analytics-settings{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));' +
-            'box-sizing:border-box;border:1px solid var(--border-soft,#efe4d3);background:var(--bg-surface,#fff);color:var(--text-primary,#1c1917);font:400 13px/1.45 Inter,system-ui,sans-serif}' +
+            'box-sizing:border-box;border:1px solid #efe4d3;background:#fff;color:#1c1917;font:400 13px/1.45 Inter,system-ui,sans-serif}' +
             '#analytics-consent{z-index:10020;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:16px;border-radius:12px;box-shadow:0 4px 20px rgba(28,25,23,.14)}' +
             '#analytics-consent[hidden],#analytics-settings[hidden]{display:none}' +
             '#analytics-consent h2{font:700 16px/1.25 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:0;color:inherit;text-align:left;margin:0 0 6px}' +
@@ -165,7 +166,7 @@
             '#analytics-consent .analytics-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
             '#analytics-consent button{font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;min-height:40px;padding:8px 12px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit}' +
             '#analytics-settings{z-index:10019;cursor:pointer;font-size:12px;padding:6px 12px;border-radius:999px}' +
-            '#analytics-consent button:hover,#analytics-settings:hover{background:var(--bg-hover,#faf4ea)}' +
+            '#analytics-consent button:hover,#analytics-settings:hover{background:#faf4ea}' +
             '#analytics-consent button:focus-visible,#analytics-settings:focus-visible{outline:3px solid #f08c0a;outline-offset:2px}' +
             '@media print{#analytics-consent,#analytics-settings{display:none}}';
         document.head.appendChild(style);
