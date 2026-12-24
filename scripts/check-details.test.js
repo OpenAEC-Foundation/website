@@ -106,3 +106,9 @@ test('elke tegel en elke tekening draagt de vermelding concept', () => {
   assert.match(code, /class: 'dt-stamped' }, DRAFT\(\)/);
   assert.match(code, /class: 'dt-stamp' }, DRAFT\(\)/);
 });
+
+test('de pagina zelf meldt bovenaan dat alle details concept zijn', () => {
+  for (const [page, word] of [['academy/details/index.html', 'Concept'], ['en/academy/details/index.html', 'Draft']]) {
+    assert.match(fs.readFileSync(path.join(__dirname, '..', page), 'utf8'), new RegExp(`class="dt-notice"[^>]*><strong>${word}`), page);
+  }
+});
