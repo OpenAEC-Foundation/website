@@ -9,6 +9,7 @@
   // De 2D-tekening van een model: pas laden als iemand erom vraagt.
   let versie = '';
   const tekening = () => Promise.all([script('aanzicht', versie), window.boekIfccad || script('../boek-ifccad', versie)]);
+  const ifcx = () => script('ifcx', versie);
   const lijst = (id, v) => eens(klaar, 'lijst ' + id, () => get(root + '3d/' + id + '.json?v=' + v));
   const boek = (id, v) => eens(klaar, 'boek ' + id, async () => {
     versie = v;
@@ -24,5 +25,5 @@
     c.width = Math.ceil(w); c.height = Math.ceil(h); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, d.b[0] - x, d.b[1] - y);
     return c.toDataURL();
   }
-  window.boek3dLaden = { lijst, boek, scan, tekening };
+  window.boek3dLaden = { lijst, boek, scan, tekening, ifcx };
 })();

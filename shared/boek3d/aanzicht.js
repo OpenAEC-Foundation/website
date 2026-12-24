@@ -5,7 +5,7 @@
   'use strict';
   const { PI, min, max, abs, hypot, round, floor, ceil, atan2, sin, cos } = Math, punt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const NAAM = {
-    nl: ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout'],
+    nl: ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen'],
     en: ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber'],
   };
   const WOORD = { nl: { voor: 'Vooraanzicht', links: 'Linkerzijaanzicht', rechts: 'Rechterzijaanzicht', boven: 'Bovenaanzicht', snede: 'Doorsnede', iso: 'Isometrie', staal: 'Staalprofielen', deel: 'doorsnede', arc: 'arcering', titel: 'Titels', maat: 'Nagebouwd naar de tekening in het boek; maten bij benadering.' }, en: { voor: 'Front view', links: 'Left view', rechts: 'Right view', boven: 'Top view', snede: 'Section', iso: 'Isometric view', staal: 'Steel sections', deel: 'section', arc: 'hatch', titel: 'Titles', maat: 'Rebuilt from the drawing in the book; dimensions are approximate.' } };

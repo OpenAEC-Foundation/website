@@ -302,3 +302,42 @@ test('Elk 3D-model heeft een conceptlabel en een feedbackpaneel met een link ter
   assert.doesNotMatch(viewer,/querySelectorAll\('input'\)/);
   for(const p of ['','en/'])assert.ok(lees(p+'academy/bibliotheek/modellen/index.html').includes('m3-nota'),p+'modellen: conceptmelding ontbreekt');
 });
+
+test('Een 3D-model wordt geldige IFCX met elk onderdeel als eigen object',()=>{
+  const boek3d=require('../shared/boek3d/kern.js');for(const d of ['klassiek','timmer','profielen','staal','wattjes-6'])require(`../shared/boek3d/${d}.js`);
+  const X=require('../shared/boek3d/ifcx.js'), mag=new Set(['bsi::ifc::class','bsi::ifc::prop::Name','bsi::ifc::prop::Description','bsi::ifc::material','bsi::ifc::presentation::diffuseColor','bsi::ifc::presentation::opacity','usd::usdgeom::mesh']);
+  for(const id of boek3d.lijst('wattjes-6')){
+    const m=boek3d.bouw('wattjes-6',id),d=JSON.parse(X.schrijf(m,{id:'urn:test',titel:id,bron:'x',en:false,naam:(nr,k)=>m.heet?.[nr]||'stof '+k,stof:k=>'stof '+k}));
+    assert.equal(d.header.ifcxVersion,'ifcx_alpha');assert.deepEqual(d.imports.map(i=>i.uri),['ifc','prop','usd']);
+    const paden=new Map(d.data.map(x=>[x.path,x]));assert.equal(paden.size,d.data.length,id+': dubbel pad');
+    assert.equal(Object.keys(paden.get('/model').children).length,new Set(m.nr).size,id+': onderdeel ontbreekt');
+    for(const x of d.data){
+      for(const k of Object.values(x.children||{}))assert.ok(paden.has(k),id+' '+k);
+      for(const k of Object.keys(x.attributes))assert.ok(mag.has(k),id+': '+k);
+      const g=x.attributes['usd::usdgeom::mesh'];if(g){assert.ok(g.points.flat().every(Number.isFinite),id);assert.ok(g.faceVertexIndices.every(i=>i>=0&&i<g.points.length),id)}
+    }
+  }
+});
+
+test('gevels van Wattjes I zijn opgebouwd uit rechte lagen, natuursteen en een kozijn', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/leesboeken/3d/wattjes-1-stenen.json'), 'utf8')), vlak = k => d[k].d.flatMap(v => v.g || [v]);
+  assert.ok(!Object.values(d).some(v => v.s === 'gevel'), 'er staan nog overgetrokken gevels in de gegevens');
+  const g = vlak('068L-271'), soort = m => g.filter(v => v[0] === m).length;
+  assert.ok(soort(16) > 20 && soort(5) >= 5 && soort(6) === 1, 'figuur 271 mist natuursteen, raamhout of glas');
+  // Alle hele stenen liggen op lagen van 65 mm: de onderkant is een veelvoud van de laag plus een halve voeg.
+  const heel = g.filter(v => v[0] === 7 && v[1] === 0 && v[4].length === 4 && v[4][3] - v[4][1] === 55);
+  assert.ok(heel.length > 400, 'te weinig hele stenen in figuur 271');
+  for (const v of heel) assert.equal((v[4][1] - 5) % 65, 0, 'steen ligt niet in een laag: ' + v[4]);
+});
+
+test('profielbladen van Gugel (deel I, blad 1 tot 14) staan met alle figuren en echte bogen in 3D', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/leesboeken/3d/gugel-platen-stenen.json'), 'utf8'));
+  const minstens = { '003L': 12, '004L': 12, '005L': 34, '006L': 34, '007L': 200, '008L': 200, '009L': 20, '010L': 60, '011L': 100, '012L': 100, '013L': 100, '014L': 800, '015L': 34, '016L': 500, '017L': 300 };
+  for (const [k, n] of Object.entries(minstens)) {
+    assert.ok(d[k] && d[k].s === 'opbouw', 'blad ' + k + ' ontbreekt');
+    assert.ok(d[k].d.length >= n, 'blad ' + k + ' mist figuren: ' + d[k].d.length);
+    const vorm = d[k].d.flatMap(v => v.g || [v]);
+    assert.ok(vorm.some(v => v[4].length > 24), 'blad ' + k + ' heeft geen afgeronde profielen');
+    for (const v of vorm) assert.ok([v[2], v[3], v[4]].flat().every(Number.isFinite), 'ongeldige maat op blad ' + k);
+  }
+});

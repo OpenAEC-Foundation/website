@@ -8,8 +8,8 @@
   const { PI, sin, cos, acos, asin, tan, sqrt, hypot, min, max, abs } = Math;
   const lerp = (a, b, t) => a + (b - a) * t;
   // Materialen: steen met voegen, natuursteen, muur, beton, vulling, hout, glas, losse baksteen, mortel,
-  // staal, lood of zink, dakpan, lei, grond, wit porselein of email. KOPS is kopshout: dat kiest de kern zelf.
-  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15;
+  // staal, lood of zink, dakpan, lei, grond, wit porselein of email. KOPS is kopshout: dat kiest de kern zelf. BLOK is natuursteen uit één stuk, zonder getekende voegen.
+  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16;
 
   // ---- Bogen ----
   const ellips = (h, f) => (s, d = 0) => [(h + d) * cos(PI / 2 * s), (f + d) * sin(PI / 2 * s)];
@@ -193,17 +193,19 @@
       const p = o < 0 ? [...omtrek].reverse() : omtrek, n = p.length, Q = (q, w) => this.tf(P(q[0], q[1], w));
       const c = p[0], e = 1e-3, m0 = Q(c, .5), D = [Q([c[0] + e, c[1]], .5), Q([c[0], c[1] + e], .5), Q(c, .5 + e)].map(q => q.map((v, k) => (v - m0[k]) / e));
       const om = D[0][0] * (D[1][1] * D[2][2] - D[1][2] * D[2][1]) - D[0][1] * (D[1][0] * D[2][2] - D[1][2] * D[2][0]) + D[0][2] * (D[1][0] * D[2][1] - D[1][1] * D[2][0]) < 0;
-      const t0 = tint ?? this.gok(), drie = (a, b, d, ta, tb, td) => {
+      const t0 = tint ?? this.gok(), glad = omtrek.glad, drie = (a, b, d, ta, tb, td, ka, kb, kd) => {
         if (om) [b, d, tb, td] = [d, b, td, tb];
         const x = b.map((v, k) => v - a[k]), y = d.map((v, k) => v - a[k]), N = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], l = hypot(...N); if (l < 1e-12) return;
-        this.pos.push(...a, ...b, ...d); for (let k = 0; k < 3; k++) { this.nor.push(N[0] / l, N[1] / l, N[2] / l); this.mat.push(mat); } this.tex.push(...ta, ...tb, ...td);
+        this.pos.push(...a, ...b, ...d); if (om) [kb, kd] = [kd, kb]; for (const h of [ka, kb, kd]) { this.nor.push(...h || N.map(v => v / l)); this.mat.push(mat); } this.tex.push(...ta, ...tb, ...td);
       };
       const plek = mat === BAK || mat === MORTEL ? () => [t0, 0] : q => [q[0], q[1]];
       for (const [i, j, k] of driehoeken(p)) { const a = p[i], b = p[j], d = p[k]; drie(Q(a, 1), Q(b, 1), Q(d, 1), plek(a), plek(b), plek(d)); drie(Q(a, 0), Q(d, 0), Q(b, 0), plek(a), plek(d), plek(b)); }
+      // Ronde leden (omtrek.glad): op een flauwe knik krijgen beide zijvlakken dezelfde richting.
+      const rand = glad && p.map((a, i) => { const b = p[(i + 1) % n], x = b[0] - a[0], y = b[1] - a[1], l = hypot(x, y) || 1; return [y / l, -x / l]; }), kant = (i, j) => { const a = rand[i], b = rand[j], v = a[0] * b[0] + a[1] * b[1] > .95 ? [a[0] + b[0], a[1] + b[1]] : a, w = [0, 1, 2].map(k => D[0][k] * v[0] + D[1][k] * v[1]), l = hypot(...w); return w.map(q => q / l); };
       let s = 0; for (let i = 0; i < n; i++) {
         const a = p[i], b = p[(i + 1) % n], l = hypot(b[0] - a[0], b[1] - a[1]), A = Q(a, 0), B = Q(b, 0), C = Q(b, 1), E = Q(a, 1), h = hypot(...E.map((v, k) => v - A[k]));
         const t = mat === BAK || mat === MORTEL ? [[t0, 0], [t0, 0], [t0, 0], [t0, 0]] : [[s, 0], [s + l, 0], [s + l, h], [s, h]]; s += l;
-        drie(A, B, C, t[0], t[1], t[2]); drie(A, C, E, t[0], t[2], t[3]);
+        const g = glad && kant(i, (i + n - 1) % n), g1 = glad && kant(i, (i + 1) % n); drie(A, B, C, t[0], t[1], t[2], g, g1, g1); drie(A, C, E, t[0], t[2], t[3], g, g1, g);
         if (mat !== MORTEL) {
           this.lines.push(...A, ...B, ...E, ...C); const v = p[(i + n - 1) % n], x1 = a[0] - v[0], y1 = a[1] - v[1], x2 = b[0] - a[0], y2 = b[1] - a[1];
           if (abs(x1 * y2 - y1 * x2) > .22 * hypot(x1, y1) * hypot(x2, y2)) this.lines.push(...A, ...E);
@@ -293,6 +295,15 @@
         for (const q of m) this.prisma(paren(q), (x, y, w) => [x, lerp(diep - .004, .006, w), y], MORTEL);
       }
     }
+    // Opgebouwde gevel (scripts/boekgevels.py): vormen [materiaal, as, van, tot, omtrek, scheefte], maten in mm.
+    // Een omtrek van vier getallen is een rechthoek; de scheefte laat begin of eind meelopen met de omtrek.
+    opbouw(d) {
+      const zet = ([mat, as, a, b, q, ka = 0, kb = 0, k = 1]) => {
+        const o = paren(q.length === 4 ? [q[0], q[1], q[2], q[1], q[2], q[3], q[0], q[3]] : q), l = (p, w) => lerp(a / 1000 + ka * p[k], b / 1000 + kb * p[k], w); o.glad = mat !== BAK && mat !== MORTEL && q.length > 16;
+        this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, mat === BAK || mat === MORTEL || mat === BLOK ? this.gok() : null);
+      };
+      for (const v of d.d) v.g ? this.groep(() => v.g.forEach(zet)) : zet(v);
+    }
   }
   const paren = q => { const u = []; for (let i = 0; i < q.length; i += 2) u.push([q[i] / 1000, q[i + 1] / 1000]); return u; };
   // Verdeel een veelhoek (linksom, zonder gaten) in driehoeken.
@@ -317,7 +328,7 @@
   function boek(id, F) { boeken[id] = Object.assign(boeken[id] || {}, F); }
   // Tekeningen waarvan de stenen uit de tekening zelf komen (data/leesboeken/3d/<boek>-stenen.json).
   function stenen(id, data) {
-    const F = {}; for (const [k, d] of Object.entries(data)) F[k] = d.s === 'lagen' ? [d.n, d.z || [-35, 38], 'z', m => m.lagen(d, d.o)] : [d.n, d.z || [-24, 12], 'x', m => m.gevel(d, d.o)];
+    const F = {}; for (const [k, d] of Object.entries(data)) F[k] = d.s === 'opbouw' ? [d.n, d.z || [-24, 12], 'x', m => m.opbouw(d)] : d.s === 'lagen' ? [d.n, d.z || [-35, 38], 'z', m => m.lagen(d, d.o)] : [d.n, d.z || [-24, 12], 'x', m => m.gevel(d, d.o)];
     boek(id, F);
   }
   function bouw(id, naam) {
@@ -335,6 +346,6 @@
     return { nr, lnr, midden, heet };
   }
   const api = { boek, stenen, bouw, lijst: id => Object.keys(boeken[id] || {}), naam: (id, n) => boeken[id]?.[n]?.[0], Model,
-    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS } };
+    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK } };
   if (typeof module === 'object') module.exports = api; else root.boek3d = api;
 })(typeof window === 'undefined' ? globalThis : window);
