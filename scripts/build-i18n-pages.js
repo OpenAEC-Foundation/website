@@ -366,6 +366,11 @@ for (const page of pages) {
     html = translateElements(html, tr);
     html = translateInlineAttrs(html, lang);
     if (page.source.kind === 'inline') html = translateAlts(html, lang);
+    // De wiki heeft een eigen Engelse voorkant; de andere talen gebruiken de Nederlandse.
+    if (lang === 'en') html = html.replace(/href="\/wiki\/"/g, 'href="/en/wiki/"');
+    if (lang === 'en' && page.source.kind === 'inline') {
+      html = html.replace(/href="(\/academy\/[a-z/-]*)"/g, (m, u) => (fs.existsSync(path.join(ROOT, 'en', u, 'index.html')) ? `href="/en${u}"` : m));
+    }
     html = setHead(html, {
       lang,
       url: page.url,

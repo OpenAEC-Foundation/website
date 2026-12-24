@@ -1,0 +1,2553 @@
+{
+ "rest": [],
+ "tools": [
+  {
+   "n": "app.project.import",
+   "o": "Een bestand via een ingeschakelde lokale extensie als nieuw project openen. Niet-opgeslagen werk wordt alleen met discardChanges true vervangen.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": true,
+     "o": "Absoluut pad naar het te importeren bestand."
+    },
+    {
+     "n": "importer",
+     "t": "string",
+     "v": false,
+     "o": "Optionele importeur-id (of extensie-id/importeur-id)."
+    },
+    {
+     "n": "discardChanges",
+     "t": "boolean",
+     "v": false,
+     "o": "Niet-opgeslagen wijzigingen bewust weggooien."
+    }
+   ]
+  },
+  {
+   "n": "app.project.open",
+   "o": "Een projectbestand openen in de app (zoals Openen). Heeft het huidige project niet-opgeslagen wijzigingen, dan weigert de app, tenzij discardChanges true is.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": true,
+     "o": "Absoluut pad naar een .ifcfem- of .ifcfem2d-bestand."
+    },
+    {
+     "n": "discardChanges",
+     "t": "boolean",
+     "v": false,
+     "o": "Ook openen als het huidige project niet-opgeslagen wijzigingen heeft; die gaan verloren."
+    }
+   ]
+  },
+  {
+   "n": "app.project.save",
+   "o": "Het project opslaan (zoals Opslaan). Met path: opslaan als dat bestand, zonder dialoog.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Absoluut pad naar een .ifcfem-bestand."
+    }
+   ]
+  },
+  {
+   "n": "app.redo",
+   "o": "De ongedaan gemaakte wijziging opnieuw doen (zoals Ctrl+Y).",
+   "velden": []
+  },
+  {
+   "n": "app.undo",
+   "o": "De laatste modelwijziging ongedaan maken (zoals Ctrl+Z).",
+   "velden": []
+  },
+  {
+   "n": "app.view3d.explode",
+   "o": "De 3D-weergave uiteentrekken, zonder het rekenmodel te veranderen: per level (levels) of per elementsoort (elementTypes: opleggingen 0, kolommen 1×, liggers 2× en platen 3× de afstand omhoog). 0 mm zet de normale weergave terug.",
+   "velden": [
+    {
+     "n": "mode",
+     "t": "levels | elementTypes",
+     "v": true,
+     "o": "levels: per level; elementTypes: per elementsoort."
+    },
+    {
+     "n": "amountMm",
+     "t": "number",
+     "v": true,
+     "o": "Afstand per stap (level of elementsoort) in mm (0–10000)."
+    }
+   ]
+  },
+  {
+   "n": "extensions.list",
+   "o": "De lokale extensies, importeurs en hun aan/uit-status opvragen.",
+   "velden": []
+  },
+  {
+   "n": "model3d.beam.add",
+   "o": "Een 3D-staaf tussen twee bestaande knopen toevoegen. Zonder profiel en materiaal: IPE 200 in S235, net als het tekengereedschap. Met profileNameEnd een verlopende staaf (begin → eind, lineair). Een onbekend profiel of materiaal, of een combinatie die niet bij elkaar past (\"IPE 300\" in C24), wordt geweigerd met de onbekende naam en bekende namen als suggestie; de staaf wordt dan niet opgeslagen.",
+   "velden": [
+    {
+     "n": "startNodeId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "endNodeId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "profileName",
+     "t": "string",
+     "v": false,
+     "o": "Profielnaam uit de bibliotheek of een bewaarde eigen doorsnede, bijv. \"IPE 200\", \"HEA 300\", \"CHS 88.9x4\", \"EIGEN:Mijn doorsnede\"."
+    },
+    {
+     "n": "profileNameEnd",
+     "t": "string",
+     "v": false,
+     "o": "Verlopende staaf: het profiel aan het EINDE (eindknoop); de maten verlopen lineair van profileName (beginknoop) naar dit profiel. Dezelfde regels als een 2D-staaf: rechthoek naar rechthoek (\"100x500\" → \"100x300\") of I/H-profiel naar I/H-profiel uit de staalcatalogus (\"IPE 500\" → \"IPE 300\", gerekend als gelast I-profiel zonder afrondingsstraal); kokers, buizen, hoeklijnen, U-profielen, kruislaaghout en beton kennen geen verloop en worden met de reden geweigerd. Gelijk aan profileName = prismatisch. De kern rekent de staaf in gelijke delen met elk de doorsnede van hun midden."
+    },
+    {
+     "n": "material",
+     "t": "string",
+     "v": false,
+     "o": "Materiaal, bijv. \"S235\", \"S355\", \"C24\", \"C30/37\"."
+    },
+    {
+     "n": "rollAngleDeg",
+     "t": "number",
+     "v": false,
+     "o": "Rotatie van de lokale y/z-assen om de staafas, in graden."
+    },
+    {
+     "n": "releases",
+     "t": "object",
+     "v": false,
+     "o": "Eindscharnieren in lokale assen; een ontbrekende vrijheidsgraad is vast."
+    },
+    {
+     "n": "tensionOnly",
+     "t": "boolean",
+     "v": false,
+     "o": "Trek-alleen staaf (bijv. een windverband): valt weg zolang hij op druk staat."
+    },
+    {
+     "n": "shearDeformation",
+     "t": "boolean",
+     "v": false,
+     "o": "Afschuifvervorming (Timoshenko) meenemen; gebruikt Av;y en Av;z. Standaard uit (Euler–Bernoulli)."
+    },
+    {
+     "n": "bedding",
+     "t": "object",
+     "v": false,
+     "o": "Staaf op bedding (Winkler): de grond steunt de staaf over haar hele lengte; de rekenkern knipt de staaf fijn genoeg. Geef kKnPerM3, kLateralKnPerM3 of beide."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Naam van de staaf (alleen weergave en rapport)."
+    },
+    {
+     "n": "group",
+     "t": "string",
+     "v": false,
+     "o": "Groep, bijv. \"kolom\", \"spantligger\", \"windverband\"."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.connectNodes",
+   "o": "Knopen op staven aansluiten (issue #63), zoals de lintknop Knopen aansluiten en de knop Aansluiten in de modelcontrole: elke 3D-staaf waarop een knoop ligt zonder eraan vast te zitten, wordt in één keer op al die knopen gesplitst. Een knoop ligt op een staaf als hij niet haar begin- of eindknoop is, hoogstens toleranceMm van de staafas af ligt, en zijn projectie op de as verder dan toleranceMm van beide staafeinden ligt (langs de as gemeten; geen stompje). De knoop wordt niet verschoven: ligt hij net naast de as, dan lopen de delen naar de knoop. Lijnlasten (lokaal en globaal), puntlasten, temperatuur, scharnieren (begin op het eerste deel, eind op het laatste), profiel, materiaal, rolhoek, trek-alleen, bedding en groep gaan mee; de oorspronkelijke id blijft bij het eerste deel. Zonder beamIds en nodeIds het hele model; anders alleen de paren met een genoemde knoop of een genoemde staaf. Geeft per gesplitste staaf de knopen en de delen (splits, met parts), het aantal gesplitste staven (count) en aangesloten knopen (nodeCount), en wat overgeslagen is (skipped: nearNode = te dicht bij een ander knippunt, met otherNodeId; duplicate = de knip zou een bestaande staaf verdubbelen, want de staven overlappen, met otherBeamId). Eén stap ongedaan maken.",
+   "velden": [
+    {
+     "n": "toleranceMm",
+     "t": "number",
+     "v": false,
+     "o": "Verbindingstolerantie in mm (0.1–25); weglaten = 5 mm, de standaard van de app."
+    },
+    {
+     "n": "beamIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Alleen deze staven splitsen (op elke knoop die erop ligt)."
+    },
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Alleen deze knopen aansluiten (op elke staaf waarop ze liggen)."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.delete",
+   "o": "Een 3D-staaf verwijderen, met zijn lasten. De knopen blijven.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de staaf."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.flipLocalAxes",
+   "o": "De lokale dwarsassen van een 3D-staaf omkeren (profielrotatie + 180°), zoals de knop in het eigenschappenpaneel. De lokale componenten van de staaf-, puntlasten en temperatuurgradiënten draaien mee, zodat hun richting in het wereldstelsel gelijk blijft.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de staaf."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.pinToColumns",
+   "o": "Liggers scharnierend op kolommen aansluiten, zoals de knop in het lint: elk eind van een ligger (een staaf die niet bijna verticaal staat; een schuine spant telt mee) op een kolomkop krijgt My en Mz los. Een kolomkop is het bovenste eind van een kolom (|ex·Z| > 0,95) die naar beneden op een oplegging of veer steunt; het onderste eind telt niet, dus een balkrooster onder een kolomvoet of poer en een ligger waar een kolom op staat, blijven doorgaand. Kolommen blijven doorgaand; torsie blijft zoals hij is. Een eind blijft momentvast als het deel achter de ligger anders zou gaan draaien: reason cantilever (het hangt alleen aan die kolomkop, zoals een uitkraging of luifel) of hingeLine (het hangt alleen aan scharnieren op één lijn zonder staaf langs die lijn). Zonder beamIds alle staven, anders alleen de genoemde (een kolom ertussen wordt overgeslagen). Geeft de staafeinden die veranderden (changed, count) en die momentvast bleven (skipped); een eind dat al scharnierend was, telt niet mee.",
+   "velden": [
+    {
+     "n": "beamIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Alleen deze staven; weglaten = alle staven."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.setBedding",
+   "o": "Eén of meer 3D-staven op dezelfde bedding zetten (Winkler, zoals het vinkje Op bedding in het eigenschappenpaneel), of de bedding weghalen met null. Eén stap ongedaan maken. Een (bijna) verticale staaf krijgt alleen een zijdelingse bedding (kLateralKnPerM3); een verticale k wordt dan geweigerd.",
+   "velden": [
+    {
+     "n": "beamIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "De staven."
+    },
+    {
+     "n": "bedding",
+     "t": "object of null",
+     "v": true,
+     "o": "De bedding voor alle genoemde staven; null haalt haar weg."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.setEndHinge",
+   "o": "Eén eind van een 3D-staaf scharnierend maken of weer vast, zoals het gereedschap Scharnier aan staafeind: My en Mz aan dat eind samen los (hinged true) of vast (false); torsie blijft zoals hij is. Zonder hinged wisselt het, zoals een klik: stonden My en Mz daar allebei los, dan gaan ze vast, anders allebei los. Zonder losse vrijheidsgraad verdwijnt het scharnierveld (momentvast). Een losse combinatie (bijv. alleen My) zet je met model3d.beam.update (releases).",
+   "velden": [
+    {
+     "n": "beamId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de staaf."
+    },
+    {
+     "n": "end",
+     "t": "start | end",
+     "v": true,
+     "o": "start: het eind bij startNodeId; end: het eind bij endNodeId."
+    },
+    {
+     "n": "hinged",
+     "t": "boolean",
+     "v": false,
+     "o": "true: My en Mz los; false: vast; weglaten: wisselen."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.setReleasePreset",
+   "o": "Eén of meer 3D-staven een standaardsituatie voor hun eindscharnieren geven, zoals de knoppen Momentvast en Scharnierend in het eigenschappenpaneel. rigid (momentvast): geen scharnieren. pinned (scharnierend): My en Mz los aan beide einden; torsie gaat over, anders draait de staaf vrij om zijn as. Een losse combinatie zet je met model3d.beam.update (releases).",
+   "velden": [
+    {
+     "n": "beamIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "De staven."
+    },
+    {
+     "n": "preset",
+     "t": "rigid | pinned",
+     "v": true,
+     "o": "rigid (momentvast) of pinned (scharnierend)."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.setTensionOnly",
+   "o": "Staven trek-alleen maken (on: true) of weer gewoon (on: false).",
+   "velden": [
+    {
+     "n": "beamIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "De staven."
+    },
+    {
+     "n": "on",
+     "t": "boolean",
+     "v": true,
+     "o": "true = trek-alleen."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.split",
+   "o": "Een 3D-staaf in twee delen splitsen met een nieuwe tussenknoop. Geef fraction (0–1) óf positionM (m vanaf het begin).",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de staaf."
+    },
+    {
+     "n": "fraction",
+     "t": "number",
+     "v": false,
+     "o": "Plaats als deel van de lengte, strikt tussen 0 en 1."
+    },
+    {
+     "n": "positionM",
+     "t": "number",
+     "v": false,
+     "o": "Plaats in m vanaf de beginknoop."
+    }
+   ]
+  },
+  {
+   "n": "model3d.beam.update",
+   "o": "Eigenschappen of knopen van een 3D-staaf wijzigen. null wist een optioneel veld; lasten en toetsinstellingen blijven. Een nieuw profiel of materiaal dat niet meer bij het eindprofiel van een verlopende staaf past, wordt geweigerd: geef dan ook profileNameEnd (of null). Een onbekend profiel of materiaal wordt eveneens geweigerd, zoals bij model3d.beam.add.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de staaf."
+    },
+    {
+     "n": "startNodeId",
+     "t": "integer",
+     "v": false,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "endNodeId",
+     "t": "integer",
+     "v": false,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "profileName",
+     "t": "string of null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "profileNameEnd",
+     "t": "string of null",
+     "v": false,
+     "o": "Eindprofiel van een verlopende staaf; null maakt de staaf prismatisch."
+    },
+    {
+     "n": "material",
+     "t": "string of null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "rollAngleDeg",
+     "t": "number of null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "releases",
+     "t": "object of null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "tensionOnly",
+     "t": "boolean",
+     "v": false,
+     "o": "Trek-alleen staaf (bijv. een windverband): valt weg zolang hij op druk staat."
+    },
+    {
+     "n": "shearDeformation",
+     "t": "boolean",
+     "v": false,
+     "o": "Afschuifvervorming (Timoshenko) meenemen; gebruikt Av;y en Av;z. Standaard uit (Euler–Bernoulli)."
+    },
+    {
+     "n": "bedding",
+     "t": "object of null",
+     "v": false,
+     "o": "Staaf op bedding; null haalt de bedding weg."
+    },
+    {
+     "n": "name",
+     "t": "string of null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "group",
+     "t": "string of null",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "model3d.diaphragm.add",
+   "o": "Een starre horizontale schijf (bijv. een vloer met druklaag) uit knopen op één hoogte: X, Y en rotatie om Z bewegen samen.",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "Knopen op één hoogte (binnen 1 mm)."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Naam van de schijf."
+    }
+   ]
+  },
+  {
+   "n": "model3d.diaphragm.delete",
+   "o": "Een starre schijf verwijderen; de knopen blijven.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de schijf."
+    }
+   ]
+  },
+  {
+   "n": "model3d.envelope.generateLoads",
+   "o": "Genereer wind op gevel en dak, sneeuw, bekledingsgewicht en optioneel dakgebruik uit 3D-schilpanelen. Vervangt alleen eerder gegenereerde lasten; handmatige lasten blijven staan.",
+   "velden": [
+    {
+     "n": "windCodeId",
+     "t": "nl-en-1991-1-4-legacy",
+     "v": false,
+     "o": "Expliciete windnormroute; ontbrekend betekent de historische Nederlandse route."
+    },
+    {
+     "n": "windgebied",
+     "t": "I | II | III",
+     "v": false,
+     "o": "Nederlands windgebied. Windgeneratie vraagt ook terreincategorie."
+    },
+    {
+     "n": "terreincategorie",
+     "t": "0 | I | II | III | IV",
+     "v": false,
+     "o": "Terreincategorie voor wind. Windgeneratie vraagt ook windgebied."
+    },
+    {
+     "n": "manualPressureKnPerM2",
+     "t": "number",
+     "v": false,
+     "o": "Handmatig onderbouwde stuwdruk q_p in kN/m²; alternatief voor windgebied en terreincategorie."
+    },
+    {
+     "n": "manualPressureSource",
+     "t": "string",
+     "v": false,
+     "o": "Herleidbare bron van de handmatig ingevoerde stuwdruk."
+    },
+    {
+     "n": "structuralFactor",
+     "t": "number",
+     "v": false,
+     "o": "Constructiefactor c_s·c_d; standaard 1."
+    },
+    {
+     "n": "backgroundPermeabilityFraction",
+     "t": "number",
+     "v": false,
+     "o": "Aangenomen achtergrondlekkage als fractie van het schiloppervlak, standaard 0,001 (0,1%)."
+    },
+    {
+     "n": "groundSnowKnPerM2",
+     "t": "number",
+     "v": false,
+     "o": "Karakteristieke grondsneeuwlast s_k in kN/m²; ontbreekt of 0 slaat sneeuw over."
+    },
+    {
+     "n": "snowExposure",
+     "t": "number",
+     "v": false,
+     "o": "Sneeuwblootstellingsfactor C_e; standaard 1."
+    },
+    {
+     "n": "snowThermal",
+     "t": "number",
+     "v": false,
+     "o": "Sneeuwtemperatuurfactor C_t; standaard 1."
+    },
+    {
+     "n": "imposedRoofKnPerM2",
+     "t": "number",
+     "v": false,
+     "o": "Optionele dakgebruikslast categorie H in kN/m² horizontale projectie."
+    }
+   ]
+  },
+  {
+   "n": "model3d.get",
+   "o": "Het 3D-model lezen: knopen, staven, platen, opleggingen, lasten, belastingvlakken en schijven, met de aantallen. Staan er staven in met een profiel of materiaal dat Berekenen weigert (bijvoorbeeld uit een met de hand bewerkt projectbestand), dan noemt onbekendeDoorsneden ze met staafnummer, namen en reden.",
+   "velden": []
+  },
+  {
+   "n": "model3d.levels.get",
+   "o": "De levels van het project lezen, met hun id, naam en hoogte in m.",
+   "velden": []
+  },
+  {
+   "n": "model3d.levels.set",
+   "o": "De levels (bouwlagen) zetten: elk een naam en een hoogte in m. Een level met een bestaande naam houdt zijn koppelingen; gekoppelde knopen en platen schuiven mee met de hoogte. Een level dat verdwijnt, laat zijn knopen los.",
+   "velden": [
+    {
+     "n": "levels",
+     "t": "array van object",
+     "v": true,
+     "o": "Alle levels; vervangt de huidige lijst."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.member.add",
+   "o": "Een (trapeziumvormige) lijnlast op een staaf toevoegen: in lokale y/z (qyStart … qzEnd), of met globalDirection in een globale richting (qStart/qEnd, per staafmeter of met perProjection per meter projectie). Zonder positie: over de hele staaf.",
+   "velden": [
+    {
+     "n": "beamId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-staaf."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    },
+    {
+     "n": "qyStart",
+     "t": "number",
+     "v": false,
+     "o": "Lijnlast in lokale y aan het begin, kN/m. Alleen bij een lokale last."
+    },
+    {
+     "n": "qyEnd",
+     "t": "number",
+     "v": false,
+     "o": "Lijnlast in lokale y aan het eind, kN/m."
+    },
+    {
+     "n": "qzStart",
+     "t": "number",
+     "v": false,
+     "o": "Lijnlast in lokale z aan het begin, kN/m. Alleen bij een lokale last."
+    },
+    {
+     "n": "qzEnd",
+     "t": "number",
+     "v": false,
+     "o": "Lijnlast in lokale z aan het eind, kN/m."
+    },
+    {
+     "n": "globalDirection",
+     "t": "x | y | z",
+     "v": false,
+     "o": "Globale richting van de last: x, y of z. Met dit veld is het een globale lijnlast (qStart/qEnd langs die as, de kern zet hem om naar de staaf); zonder is het een lokale last (qy/qz)."
+    },
+    {
+     "n": "qStart",
+     "t": "number",
+     "v": false,
+     "o": "Globale lijnlast aan het begin, kN/m, met teken langs de globale as (z negatief = omlaag). Alleen met globalDirection."
+    },
+    {
+     "n": "qEnd",
+     "t": "number",
+     "v": false,
+     "o": "Globale lijnlast aan het eind, kN/m; ontbreekt bij toevoegen = qStart."
+    },
+    {
+     "n": "perProjection",
+     "t": "boolean",
+     "v": false,
+     "o": "Alleen met globalDirection. true: per meter projectie van de staaf op het vlak loodrecht op de lastrichting (sneeuw op een schuin dak: per horizontale meter); false of ontbreekt: per meter staaflengte."
+    },
+    {
+     "n": "startPositionM",
+     "t": "number",
+     "v": false,
+     "o": "Begin van de last in m vanaf de beginknoop; ontbreekt = 0."
+    },
+    {
+     "n": "endPositionM",
+     "t": "number",
+     "v": false,
+     "o": "Eind van de last in m vanaf de beginknoop; ontbreekt = de staaflengte."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.member.delete",
+   "o": "Een lijnlast verwijderen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de lijnlast."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.member.update",
+   "o": "Waarden, richting of positie van een lijnlast wijzigen; niet genoemde velden blijven. globalDirection maakt een lokale last globaal (met qStart), null maakt hem weer lokaal (met qy/qz).",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de lijnlast."
+    },
+    {
+     "n": "qyStart",
+     "t": "number",
+     "v": false,
+     "o": "Lijnlast in lokale y aan het begin, kN/m. Alleen bij een lokale last."
+    },
+    {
+     "n": "qyEnd",
+     "t": "number",
+     "v": false,
+     "o": "Lijnlast in lokale y aan het eind, kN/m."
+    },
+    {
+     "n": "qzStart",
+     "t": "number",
+     "v": false,
+     "o": "Lijnlast in lokale z aan het begin, kN/m. Alleen bij een lokale last."
+    },
+    {
+     "n": "qzEnd",
+     "t": "number",
+     "v": false,
+     "o": "Lijnlast in lokale z aan het eind, kN/m."
+    },
+    {
+     "n": "globalDirection",
+     "t": "x | y | z of null",
+     "v": false,
+     "o": "Globale richting x, y of z (een lokale last wordt globaal; geef dan qStart), of null: weer een lokale last (geef dan qy/qz). Ontbreekt = blijft."
+    },
+    {
+     "n": "qStart",
+     "t": "number",
+     "v": false,
+     "o": "Globale lijnlast aan het begin, kN/m, met teken langs de globale as (z negatief = omlaag). Alleen met globalDirection."
+    },
+    {
+     "n": "qEnd",
+     "t": "number",
+     "v": false,
+     "o": "Globale lijnlast aan het eind, kN/m; ontbreekt bij toevoegen = qStart."
+    },
+    {
+     "n": "perProjection",
+     "t": "boolean",
+     "v": false,
+     "o": "Alleen met globalDirection. true: per meter projectie van de staaf op het vlak loodrecht op de lastrichting (sneeuw op een schuin dak: per horizontale meter); false of ontbreekt: per meter staaflengte."
+    },
+    {
+     "n": "startPositionM",
+     "t": "number",
+     "v": false,
+     "o": "Begin van de last in m vanaf de beginknoop; ontbreekt = 0."
+    },
+    {
+     "n": "endPositionM",
+     "t": "number",
+     "v": false,
+     "o": "Eind van de last in m vanaf de beginknoop; ontbreekt = de staaflengte."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.memberPoint.add",
+   "o": "Een puntlast op een staaf toevoegen, in lokale y/z, op een plaats vanaf de beginknoop.",
+   "velden": [
+    {
+     "n": "beamId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-staaf."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    },
+    {
+     "n": "py",
+     "t": "number",
+     "v": false,
+     "o": "Puntlast in lokale y, kN."
+    },
+    {
+     "n": "pz",
+     "t": "number",
+     "v": false,
+     "o": "Puntlast in lokale z, kN."
+    },
+    {
+     "n": "positionM",
+     "t": "number",
+     "v": true,
+     "o": "Plaats in m vanaf de beginknoop."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.memberPoint.delete",
+   "o": "Een puntlast verwijderen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de puntlast."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.memberPoint.update",
+   "o": "Waarden of plaats van een puntlast op een staaf wijzigen; niet genoemde velden blijven.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de puntlast."
+    },
+    {
+     "n": "py",
+     "t": "number",
+     "v": false,
+     "o": "Puntlast in lokale y, kN."
+    },
+    {
+     "n": "pz",
+     "t": "number",
+     "v": false,
+     "o": "Puntlast in lokale z, kN."
+    },
+    {
+     "n": "positionM",
+     "t": "number",
+     "v": false,
+     "o": "Plaats in m vanaf de beginknoop."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.nodal.add",
+   "o": "Een knooplast (krachten en momenten in globale assen) toevoegen. Ontbrekende componenten zijn 0.",
+   "velden": [
+    {
+     "n": "nodeId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    },
+    {
+     "n": "fx",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in X, kN."
+    },
+    {
+     "n": "fy",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in Y, kN."
+    },
+    {
+     "n": "fz",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in Z, kN (negatief = omlaag)."
+    },
+    {
+     "n": "mx",
+     "t": "number",
+     "v": false,
+     "o": "Moment om X, kNm."
+    },
+    {
+     "n": "my",
+     "t": "number",
+     "v": false,
+     "o": "Moment om Y, kNm."
+    },
+    {
+     "n": "mz",
+     "t": "number",
+     "v": false,
+     "o": "Moment om Z, kNm."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.nodal.delete",
+   "o": "Een knooplast verwijderen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de knooplast."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.nodal.update",
+   "o": "Componenten van een knooplast wijzigen; niet genoemde componenten blijven.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de knooplast."
+    },
+    {
+     "n": "fx",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in X, kN."
+    },
+    {
+     "n": "fy",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in Y, kN."
+    },
+    {
+     "n": "fz",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in Z, kN (negatief = omlaag)."
+    },
+    {
+     "n": "mx",
+     "t": "number",
+     "v": false,
+     "o": "Moment om X, kNm."
+    },
+    {
+     "n": "my",
+     "t": "number",
+     "v": false,
+     "o": "Moment om Y, kNm."
+    },
+    {
+     "n": "mz",
+     "t": "number",
+     "v": false,
+     "o": "Moment om Z, kNm."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.placePoint",
+   "o": "Een puntlast plaatsen zoals het gereedschap Puntlast in de app: op een knoop een knooplast (globale assen), op een staaf een staafpuntlast op die plek (lokale y/z; de staaf blijft heel). Zonder waarden: −10 kN omlaag (Fz op een knoop, Pz op een staaf). fx … mz alleen bij een knoop, py en pz alleen bij een staaf.",
+   "velden": [
+    {
+     "n": "target",
+     "t": "object of object",
+     "v": true,
+     "o": "Waar de puntlast komt."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    },
+    {
+     "n": "fx",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in X, kN."
+    },
+    {
+     "n": "fy",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in Y, kN."
+    },
+    {
+     "n": "fz",
+     "t": "number",
+     "v": false,
+     "o": "Kracht in Z, kN (negatief = omlaag)."
+    },
+    {
+     "n": "mx",
+     "t": "number",
+     "v": false,
+     "o": "Moment om X, kNm."
+    },
+    {
+     "n": "my",
+     "t": "number",
+     "v": false,
+     "o": "Moment om Y, kNm."
+    },
+    {
+     "n": "mz",
+     "t": "number",
+     "v": false,
+     "o": "Moment om Z, kNm."
+    },
+    {
+     "n": "py",
+     "t": "number",
+     "v": false,
+     "o": "Puntlast in lokale y, kN."
+    },
+    {
+     "n": "pz",
+     "t": "number",
+     "v": false,
+     "o": "Puntlast in lokale z, kN."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.surface.add",
+   "o": "Een oppervlaktebelasting op een plaat toevoegen, in globale assen. Ontbrekende componenten zijn 0.",
+   "velden": [
+    {
+     "n": "plateId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-plaat."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    },
+    {
+     "n": "qx",
+     "t": "number",
+     "v": false,
+     "o": "Vlaklast in X, kN/m²."
+    },
+    {
+     "n": "qy",
+     "t": "number",
+     "v": false,
+     "o": "Vlaklast in Y, kN/m²."
+    },
+    {
+     "n": "qz",
+     "t": "number",
+     "v": false,
+     "o": "Vlaklast in Z, kN/m² (negatief = omlaag)."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.surface.delete",
+   "o": "Een oppervlaktebelasting verwijderen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de oppervlaktebelasting."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.surface.update",
+   "o": "Een oppervlaktebelasting wijzigen; niet genoemde componenten blijven.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de oppervlaktebelasting."
+    },
+    {
+     "n": "qx",
+     "t": "number",
+     "v": false,
+     "o": "Vlaklast in X, kN/m²."
+    },
+    {
+     "n": "qy",
+     "t": "number",
+     "v": false,
+     "o": "Vlaklast in Y, kN/m²."
+    },
+    {
+     "n": "qz",
+     "t": "number",
+     "v": false,
+     "o": "Vlaklast in Z, kN/m² (negatief = omlaag)."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.thermal.add",
+   "o": "Een temperatuurbelasting op een staaf toevoegen (gelijkmatig en/of gradiënt). Ontbrekende waarden zijn 0; niet alles 0.",
+   "velden": [
+    {
+     "n": "beamId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-staaf."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    },
+    {
+     "n": "deltaTUniformK",
+     "t": "number",
+     "v": false,
+     "o": "Gelijkmatige temperatuurverandering, K."
+    },
+    {
+     "n": "deltaTGradientYK",
+     "t": "number",
+     "v": false,
+     "o": "Temperatuurverschil over de hoogte in lokale y, K."
+    },
+    {
+     "n": "deltaTGradientZK",
+     "t": "number",
+     "v": false,
+     "o": "Temperatuurverschil over de hoogte in lokale z, K."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.thermal.delete",
+   "o": "Een temperatuurbelasting verwijderen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de temperatuurbelasting."
+    }
+   ]
+  },
+  {
+   "n": "model3d.load.thermal.update",
+   "o": "Een temperatuurbelasting wijzigen; niet genoemde waarden blijven.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de temperatuurbelasting."
+    },
+    {
+     "n": "deltaTUniformK",
+     "t": "number",
+     "v": false,
+     "o": "Gelijkmatige temperatuurverandering, K."
+    },
+    {
+     "n": "deltaTGradientYK",
+     "t": "number",
+     "v": false,
+     "o": "Temperatuurverschil over de hoogte in lokale y, K."
+    },
+    {
+     "n": "deltaTGradientZK",
+     "t": "number",
+     "v": false,
+     "o": "Temperatuurverschil over de hoogte in lokale z, K."
+    }
+   ]
+  },
+  {
+   "n": "model3d.loadPanel.add",
+   "o": "Een belastingvlak over bestaande knopen toevoegen: draagt zijn vlaklast af naar de liggers in het vlak (bijv. een dak of gevel). Standaard q = 1 kN/m², zwaartekracht, tweezijdig.",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "Hoekknopen in volgorde, in één vlak."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    },
+    {
+     "n": "q",
+     "t": "number",
+     "v": false,
+     "o": "Belasting op het vlak, kN/m²."
+    },
+    {
+     "n": "direction",
+     "t": "gravity | normal | verticalSurface",
+     "v": false,
+     "o": "gravity = verticaal per horizontale projectie; normal = loodrecht op het vlak; verticalSurface = verticaal per werkelijk vlakoppervlak."
+    },
+    {
+     "n": "distribution",
+     "t": "oneWay | twoWay",
+     "v": false,
+     "o": "Afdracht: oneWay naar de liggers dwars op de overspanning, twoWay naar alle randliggers."
+    },
+    {
+     "n": "spanDirection",
+     "t": "object",
+     "v": false,
+     "o": "Richting in globale assen."
+    },
+    {
+     "n": "excludedBeamIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Liggers in het vlak die geen last krijgen."
+    },
+    {
+     "n": "openings",
+     "t": "array van object",
+     "v": false,
+     "o": "Openingen zonder vlaklast."
+    }
+   ]
+  },
+  {
+   "n": "model3d.loadPanel.delete",
+   "o": "Een belastingvlak verwijderen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van het belastingvlak."
+    }
+   ]
+  },
+  {
+   "n": "model3d.loadPanel.duplicate",
+   "o": "Een belastingvlak kopiëren naar een ander belastinggeval (zelfde hoeken en instellingen).",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van het belastingvlak."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": true,
+     "o": "Bestaand belastinggeval van de kopie."
+    }
+   ]
+  },
+  {
+   "n": "model3d.loadPanel.update",
+   "o": "Een belastingvlak wijzigen: q, richting, afdracht, overspanning, uitgesloten liggers of belastinggeval.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van het belastingvlak."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Ander bestaand belastinggeval."
+    },
+    {
+     "n": "q",
+     "t": "number",
+     "v": false,
+     "o": "Belasting op het vlak, kN/m²."
+    },
+    {
+     "n": "direction",
+     "t": "gravity | normal | verticalSurface",
+     "v": false,
+     "o": "gravity = verticaal per horizontale projectie; normal = loodrecht op het vlak; verticalSurface = verticaal per werkelijk vlakoppervlak."
+    },
+    {
+     "n": "distribution",
+     "t": "oneWay | twoWay",
+     "v": false,
+     "o": "Afdracht: oneWay naar de liggers dwars op de overspanning, twoWay naar alle randliggers."
+    },
+    {
+     "n": "spanDirection",
+     "t": "object of null",
+     "v": false,
+     "o": "Overspanningsrichting; null = de standaard."
+    },
+    {
+     "n": "excludedBeamIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Liggers in het vlak die geen last krijgen."
+    },
+    {
+     "n": "openings",
+     "t": "array van object",
+     "v": false,
+     "o": "Openingen zonder vlaklast."
+    }
+   ]
+  },
+  {
+   "n": "model3d.material.setAnalysis",
+   "o": "Analyse-E en ν per 3D-materiaal instellen. Beton blijft dezelfde normklasse; ontbrekende E-keuze gebruikt E_cm. null wist de betreffende keuze. De instelling geldt voor alle staven en platen met deze materiaalnaam.",
+   "velden": [
+    {
+     "n": "material",
+     "t": "string",
+     "v": true,
+     "o": "Bestaande materiaalnaam in het 3D-model, bijvoorbeeld C30/37."
+    },
+    {
+     "n": "concreteModulus",
+     "t": "object of object of object of null",
+     "v": false,
+     "o": "E_cm, E_cm/(1+φ), eigen E of null om de keuze te wissen."
+    },
+    {
+     "n": "nu",
+     "t": "number of null",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "model3d.nbc2025.previewWind",
+   "o": "Bereken een NBC 2025-proefplan voor een rechthoekig laag gebouw met plat dak: UGT/BGT-druk per schilvlak, exacte 3D-driehoeklasten en horizontale §4.1.7.9-acties. Wijzigt het project niet en kiest geen provinciaal geldende norm; bron voor q, Ct, Cpi en eigenfrequentie is verplicht.",
+   "velden": [
+    {
+     "n": "windCodeId",
+     "t": "ca-nbc-2025",
+     "v": true,
+     "o": "Expliciet gekozen norm voor deze proefberekening."
+    },
+    {
+     "n": "widthXM",
+     "t": "number",
+     "v": true,
+     "o": "Buitenmaat X in m."
+    },
+    {
+     "n": "widthYM",
+     "t": "number",
+     "v": true,
+     "o": "Buitenmaat Y in m."
+    },
+    {
+     "n": "heightM",
+     "t": "number",
+     "v": true,
+     "o": "Gebouwhoogte in m; maximaal 20 m en kleiner dan beide plattegrondmaten."
+    },
+    {
+     "n": "naturalFrequencyHz",
+     "t": "number",
+     "v": true,
+     "o": "Laagste eigenfrequentie in Hz; minimaal 1 Hz."
+    },
+    {
+     "n": "naturalFrequencySource",
+     "t": "string",
+     "v": true,
+     "o": "Herleidbare bron van de laagste eigenfrequentie."
+    },
+    {
+     "n": "noWakeOrChannelling",
+     "t": "boolean",
+     "v": true,
+     "o": "Bevestig dat er geen wake- of kanaaleffect is."
+    },
+    {
+     "n": "referencePressureKPa",
+     "t": "number",
+     "v": true,
+     "o": "Projectspecifieke NBC-referentiedruk q met jaarlijkse overschrijdingskans 1/500 in kPa."
+    },
+    {
+     "n": "referencePressureSource",
+     "t": "string",
+     "v": true,
+     "o": "Herleidbare bron van q, inclusief plaats en kaarteditie."
+    },
+    {
+     "n": "importanceCategory",
+     "t": "low | normal | high | post-disaster",
+     "v": true,
+     "o": "NBC-belangcategorie."
+    },
+    {
+     "n": "terrain",
+     "t": "open | rough",
+     "v": true,
+     "o": "NBC-terreinprofiel; overgangsterrein wordt niet ondersteund."
+    },
+    {
+     "n": "topographicFactor",
+     "t": "number",
+     "v": true,
+     "o": "NBC-topografiefactor Ct, minimaal 1."
+    },
+    {
+     "n": "topographicFactorSource",
+     "t": "string",
+     "v": true,
+     "o": "Herleidbare bron van Ct."
+    },
+    {
+     "n": "internalPressureCoefficientMin",
+     "t": "number",
+     "v": true,
+     "o": "Onderbouwde minimumwaarde van Cpi."
+    },
+    {
+     "n": "internalPressureCoefficientMax",
+     "t": "number",
+     "v": true,
+     "o": "Onderbouwde maximumwaarde van Cpi."
+    },
+    {
+     "n": "internalCoefficientSource",
+     "t": "string",
+     "v": true,
+     "o": "Herleidbare bron van de Cpi-grenzen."
+    }
+   ]
+  },
+  {
+   "n": "model3d.node.add",
+   "o": "Een 3D-knoop toevoegen. Op de plek van een bestaande knoop wordt geweigerd.",
+   "velden": [
+    {
+     "n": "x",
+     "t": "number",
+     "v": true,
+     "o": "x-coördinaat in m (globaal, z omhoog)."
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": true,
+     "o": "y-coördinaat in m (globaal, z omhoog)."
+    },
+    {
+     "n": "z",
+     "t": "number",
+     "v": true,
+     "o": "z-coördinaat in m (globaal, z omhoog)."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Naam van de knoop."
+    }
+   ]
+  },
+  {
+   "n": "model3d.node.delete",
+   "o": "Een 3D-knoop verwijderen, met de staven en platen die eraan hangen en hun lasten.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    }
+   ]
+  },
+  {
+   "n": "model3d.node.linkLevel",
+   "o": "Knopen en platen aan een level koppelen (ze gaan op die hoogte liggen en schuiven mee) of ontkoppelen (levelId null).",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Knopen."
+    },
+    {
+     "n": "plateIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Platen (hun knopen en openingen gaan mee)."
+    },
+    {
+     "n": "levelId",
+     "t": "string of null",
+     "v": true,
+     "o": "Level; null ontkoppelt."
+    }
+   ]
+  },
+  {
+   "n": "model3d.node.update",
+   "o": "Een 3D-knoop verplaatsen of hernoemen. Staven, platen, opleggingen en lasten blijven eraan hangen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "x",
+     "t": "number",
+     "v": false,
+     "o": "x-coördinaat in m (globaal, z omhoog)."
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": false,
+     "o": "y-coördinaat in m (globaal, z omhoog)."
+    },
+    {
+     "n": "z",
+     "t": "number",
+     "v": false,
+     "o": "z-coördinaat in m (globaal, z omhoog)."
+    },
+    {
+     "n": "name",
+     "t": "string of null",
+     "v": false,
+     "o": "Nieuwe naam; null wist de naam."
+    }
+   ]
+  },
+  {
+   "n": "model3d.nodes.merge",
+   "o": "Knopen samenvoegen (issue #75), zoals de lintknop Knopen samenvoegen en de knop Samenvoegen in de modelcontrole: 3D-knopen die binnen toleranceMm van elkaar liggen (transitief: een groep), worden één knoop. De knoop met de laagste id blijft op zijn plek; staven, platen (hoeken, getekende randen met boogstuurknopen, openingen), knooplasten, opleggingen, schijven, belastingvlakken en het level gaan naar hem. Een groep breder dan 2 × toleranceMm wordt geweigerd (tooWide): zo ver mag een verbinding niet verschuiven. Opleggingen: de geblokkeerde vrijheidsgraden samen; een veer en een blokkering in dezelfde richting: de blokkering wint (notes: springOverruled); twee veren of verschillende opgelegde verplaatsingen in één richting: geweigerd (springs, prescribed). Een staaf van lengte 0 verdwijnt met haar lasten (removedBeams); een staaf die omhangt houdt haar lasten over dezelfde fractie van haar lengte. Een dubbele staaf (dezelfde eindknopen, in welke volgorde ook) blijft één keer, de laagste id, met de lasten van beide (mergedBeams; reversed: in omgekeerde richting, posities gespiegeld en de lokale componenten volgens de lokale assen: met dezelfde rolhoek qy, py en de temperatuurgradiënt in y van teken om, qz en pz niet; een globale lijnlast houdt zijn richting). Verschillen de staven in profiel, materiaal, stand van de doorsnede, scharnieren, trek-alleen, bedding, toetsinstellingen of groep, of sluit een belastingvlak er maar één uit: geweigerd (beamProperties, beamExcluded). Verder geweigerd: verschillende levels (levels), een plaat op een level waarvan de blijvende knoop niet op die hoogte ligt (levelPlate), twee schijven (diaphragms) of een schijf die niet meer op één hoogte ligt (diaphragmHeight), een plaat, opening of belastingvlak met minder dan drie hoeken, een rand die zichzelf raakt, een ontaarde boog, een niet meer vlakke plaat of een randoplegging op een rand van lengte 0. Weigeren gaat per groep: de rest wordt samengevoegd. Zonder nodeIds het hele model; anders alleen de groepen met een genoemde knoop (de paren met die knoop). Geeft groups (keepNodeId, nodeIds die verdwenen, distanceMm), count (groepen), nodeCount (verdwenen knopen), removedBeams, mergedBeams, plates (hoeken die wegvielen), notes en refused (per groep nodeIds, keepNodeId en reason met kind). Eén stap ongedaan maken.",
+   "velden": [
+    {
+     "n": "toleranceMm",
+     "t": "number",
+     "v": false,
+     "o": "Tolerantie in mm (0.1–25); weglaten = 5 mm, de verbindingstolerantie van de app."
+    },
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Alleen de groepen rond deze knopen samenvoegen (de paren met een van deze knopen)."
+    }
+   ]
+  },
+  {
+   "n": "model3d.panel.add",
+   "o": "Een gevel- of dakpaneel zonder stijfheid toevoegen, onafhankelijk van belastinggevallen.",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "Hoekknopen van het gevel- of dakpaneel."
+    },
+    {
+     "n": "type",
+     "t": "facade | roof",
+     "v": true,
+     "o": "Gevel of dak."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Naam of groep van het paneel."
+    },
+    {
+     "n": "flipOuterSide",
+     "t": "boolean",
+     "v": false,
+     "o": "Keer de buitenwaartse normaal om."
+    },
+    {
+     "n": "distribution",
+     "t": "oneWay | twoWay",
+     "v": true,
+     "o": "Afdracht: oneWay naar de liggers dwars op de overspanning, twoWay naar alle randliggers."
+    },
+    {
+     "n": "spanDirection",
+     "t": "object",
+     "v": false,
+     "o": "Richting in globale assen."
+    },
+    {
+     "n": "openings",
+     "t": "array van object",
+     "v": false,
+     "o": "Openingen zonder vlaklast."
+    },
+    {
+     "n": "claddingWeightKnPerM2",
+     "t": "number",
+     "v": false,
+     "o": "Bekledingsgewicht per werkelijk vlakoppervlak, kN/m²."
+    }
+   ]
+  },
+  {
+   "n": "model3d.panel.createLoad",
+   "o": "Een vlaklast uit een gevel- of dakpaneel maken met dezelfde afdracht als een handmatig belastingvlak.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van het paneel."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    },
+    {
+     "n": "q",
+     "t": "number",
+     "v": true,
+     "o": "Lastintensiteit in kN/m²; bij normal positief naar buiten."
+    },
+    {
+     "n": "direction",
+     "t": "gravity | normal | verticalSurface",
+     "v": true,
+     "o": "gravity = verticaal per horizontale projectie; normal = loodrecht op het vlak; verticalSurface = verticaal per werkelijk vlakoppervlak."
+    }
+   ]
+  },
+  {
+   "n": "model3d.panel.delete",
+   "o": "Een gevel- of dakpaneel verwijderen; knopen en staven blijven staan.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van het paneel."
+    }
+   ]
+  },
+  {
+   "n": "model3d.panel.update",
+   "o": "Een gevel- of dakpaneel wijzigen, inclusief openingen, buitenzijde en afdracht.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van het paneel."
+    },
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Hoekknopen van het gevel- of dakpaneel."
+    },
+    {
+     "n": "type",
+     "t": "facade | roof",
+     "v": false,
+     "o": "Gevel of dak."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Naam of groep van het paneel."
+    },
+    {
+     "n": "flipOuterSide",
+     "t": "boolean",
+     "v": false,
+     "o": "Keer de buitenwaartse normaal om."
+    },
+    {
+     "n": "distribution",
+     "t": "oneWay | twoWay",
+     "v": false,
+     "o": "Afdracht: oneWay naar de liggers dwars op de overspanning, twoWay naar alle randliggers."
+    },
+    {
+     "n": "spanDirection",
+     "t": "object",
+     "v": false,
+     "o": "Richting in globale assen."
+    },
+    {
+     "n": "openings",
+     "t": "array van object",
+     "v": false,
+     "o": "Openingen zonder vlaklast."
+    },
+    {
+     "n": "claddingWeightKnPerM2",
+     "t": "number",
+     "v": false,
+     "o": "Bekledingsgewicht per werkelijk vlakoppervlak, kN/m²."
+    }
+   ]
+  },
+  {
+   "n": "model3d.plate.add",
+   "o": "Een vlakke 3D-plaat (schaalelementen) toevoegen op bestaande knopen in één vlak.",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "Knoopvolgorde rond de plaat; alle knopen in één vlak."
+    },
+    {
+     "n": "thicknessM",
+     "t": "number",
+     "v": true,
+     "o": "Dikte in m."
+    },
+    {
+     "n": "material",
+     "t": "string",
+     "v": false,
+     "o": "Materiaal, bijv. \"C30/37\"."
+    },
+    {
+     "n": "cornerRadiusM",
+     "t": "number",
+     "v": false,
+     "o": "Afrondingsstraal van de hoeken in m."
+    },
+    {
+     "n": "boundary",
+     "t": "array van object of object",
+     "v": false,
+     "o": "Getekende contour met rechte stukken en bogen; ontbreekt = rechte randen tussen nodeIds."
+    },
+    {
+     "n": "bedding",
+     "t": "object",
+     "v": false,
+     "o": "Plaat op bedding (Winkler), bijvoorbeeld een vloer op zand: de grond steunt de plaat over haar hele oppervlak. Het resultaat geeft per plaat de zakking en de gronddruk per knoop van het rekennet."
+    }
+   ]
+  },
+  {
+   "n": "model3d.plate.addOpening",
+   "o": "Een opening in een 3D-plaat maken, op bestaande knopen binnen de plaat.",
+   "velden": [
+    {
+     "n": "plateId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de plaat."
+    },
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "Knoopvolgorde rond de opening; alle knopen in één vlak."
+    },
+    {
+     "n": "cornerRadiusM",
+     "t": "number",
+     "v": false,
+     "o": "Afrondingsstraal van de hoeken in m."
+    },
+    {
+     "n": "boundary",
+     "t": "array van object of object",
+     "v": false,
+     "o": "Getekende contour van de opening; ontbreekt = rechte randen."
+    }
+   ]
+  },
+  {
+   "n": "model3d.plate.delete",
+   "o": "Een 3D-plaat verwijderen, met haar openingen en oppervlaktelasten. De knopen blijven.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de plaat."
+    }
+   ]
+  },
+  {
+   "n": "model3d.plate.setBedding",
+   "o": "Eén of meer 3D-platen op dezelfde bedding zetten (Winkler, bijvoorbeeld een vloer op zand; zoals het vinkje Op bedding in het eigenschappenpaneel), of de bedding weghalen met null. Eén stap ongedaan maken. De uitkomst noemt per plaat de grondzijde (groundSide, bijv. \"−Z\" onder een vloer) en waarschuwt bij een wand (warnings): daar ligt die zijde vast door de plaatassen.",
+   "velden": [
+    {
+     "n": "plateIds",
+     "t": "array van integer",
+     "v": true,
+     "o": "De platen."
+    },
+    {
+     "n": "bedding",
+     "t": "object of null",
+     "v": true,
+     "o": "De bedding voor alle genoemde platen; null haalt haar weg."
+    }
+   ]
+  },
+  {
+   "n": "model3d.plate.setLintel",
+   "o": "Een latei boven een opening van een metselwerkwand zetten, wijzigen of weghalen (null; dan verdwijnt ook de lateistaaf). De opening moet een rechte, horizontale bovenrand hebben en de opleggingen moeten in het metselwerk liggen. De uitkomst geeft de staaf (beamId) en de lateibelasting voor de toets (design: karakteristiek eigen gewicht van het metselwerk, met de gekozen en de toegepaste spreiding).",
+   "velden": [
+    {
+     "n": "plateId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de metselwerkwand."
+    },
+    {
+     "n": "openingId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de opening in die plaat."
+    },
+    {
+     "n": "lintel",
+     "t": "object of null",
+     "v": true,
+     "o": "De latei; null haalt haar weg."
+    }
+   ]
+  },
+  {
+   "n": "model3d.plate.setMasonry",
+   "o": "Een verticale 3D-plaat tot metselwerkwand maken (#97), of terugzetten met null (dan verdwijnen ook de lateien van haar openingen; de lateistaven blijven als gewone staven staan).",
+   "velden": [
+    {
+     "n": "plateId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de plaat."
+    },
+    {
+     "n": "masonry",
+     "t": "object of null",
+     "v": true,
+     "o": "De metselwerkwand; null zet de plaat terug."
+    }
+   ]
+  },
+  {
+   "n": "model3d.plate.toLoadPanels",
+   "o": "Een plaat omzetten in belastingvlakken: de plaat verdwijnt, haar omtrek draagt alleen nog last af. Openingen, bogen of een schuine last worden geweigerd.",
+   "velden": [
+    {
+     "n": "plateId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de plaat."
+    },
+    {
+     "n": "caseId",
+     "t": "integer",
+     "v": false,
+     "o": "Belastinggeval; ontbreekt = het actieve geval van het project."
+    }
+   ]
+  },
+  {
+   "n": "model3d.plate.update",
+   "o": "Dikte, materiaal, afronding, netgrootte, randopleggingen of bedding van een 3D-plaat wijzigen. bedding: null haalt de bedding weg.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de plaat."
+    },
+    {
+     "n": "thicknessM",
+     "t": "number",
+     "v": false,
+     "o": "Dikte in m."
+    },
+    {
+     "n": "material",
+     "t": "string",
+     "v": false,
+     "o": "Materiaal."
+    },
+    {
+     "n": "cornerRadiusM",
+     "t": "number",
+     "v": false,
+     "o": "Afrondingsstraal van de hoeken in m."
+    },
+    {
+     "n": "meshSizeM",
+     "t": "number",
+     "v": false,
+     "o": "Gewenste elementgrootte in m."
+    },
+    {
+     "n": "edgeSupports",
+     "t": "array van object",
+     "v": false,
+     "o": "Randopleggingen; vervangt de bestaande lijst."
+    },
+    {
+     "n": "bedding",
+     "t": "object of null",
+     "v": false,
+     "o": "Plaat op bedding; null haalt de bedding weg."
+    }
+   ]
+  },
+  {
+   "n": "model3d.selection.delete",
+   "o": "Knopen, staven, platen en lasten in één keer verwijderen, met alles wat eraan hangt (zoals Delete in de app). De lastvelden zijn die van model3d.selection.filter, zodat een gefilterde selectie met lasten er zo in kan; een selectie met alleen lasten mag ook. De uitkomst noemt alles wat verdween, ook wat met een knoop, staaf of plaat meeging.",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Knopen."
+    },
+    {
+     "n": "beamIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Staven (hun knopen gaan mee)."
+    },
+    {
+     "n": "plateIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Platen (hun knopen en openingen gaan mee)."
+    },
+    {
+     "n": "nodalLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Knooplasten die weg moeten."
+    },
+    {
+     "n": "memberLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Lijnlasten die weg moeten."
+    },
+    {
+     "n": "memberPointLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Puntlasten op staven die weg moeten."
+    },
+    {
+     "n": "thermalLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Temperatuurlasten die weg moeten."
+    },
+    {
+     "n": "surfaceLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Vlaklasten die weg moeten."
+    },
+    {
+     "n": "loadPanelIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Belastingvlakken die weg moeten."
+    }
+   ]
+  },
+  {
+   "n": "model3d.selection.filter",
+   "o": "Een selectie verfijnen zoals het venster Selectiefilter: id's in, id's uit. Zonder id's werkt het op het hele model. Criteria op type, profiel, materiaal, groep, richting, level, lengte (mm), belastinggeval en soort last; per criterium keep (alleen deze houden) of remove (deze weghalen); alle criteria samen (EN). Het document verandert niet. In de draaiende app zet select: true de uitkomst als selectie (zoals Toepassen); buiten de app zet het niets (selectionApplied: false).",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Knopen in de selectie."
+    },
+    {
+     "n": "beamIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Staven in de selectie."
+    },
+    {
+     "n": "plateIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Platen in de selectie."
+    },
+    {
+     "n": "nodalLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Knooplasten in de selectie."
+    },
+    {
+     "n": "memberLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Lijnlasten in de selectie."
+    },
+    {
+     "n": "memberPointLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Puntlasten op staven in de selectie."
+    },
+    {
+     "n": "thermalLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Temperatuurlasten in de selectie."
+    },
+    {
+     "n": "surfaceLoadIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Vlaklasten in de selectie."
+    },
+    {
+     "n": "loadPanelIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Belastingvlakken in de selectie."
+    },
+    {
+     "n": "criteria",
+     "t": "array van object of object of object of object of object of object",
+     "v": false,
+     "o": "De criteria; een criterium zonder waarden doet niet mee."
+    },
+    {
+     "n": "select",
+     "t": "boolean",
+     "v": false,
+     "o": "In de draaiende app de uitkomst als selectie zetten (zoals Toepassen)."
+    }
+   ]
+  },
+  {
+   "n": "model3d.settings.update",
+   "o": "Modelinstellingen voor trek-alleen staven: montage na de permanente belasting en de kruisregel.",
+   "velden": [
+    {
+     "n": "tensionOnlyFitAfterPermanent",
+     "t": "boolean",
+     "v": false,
+     "o": "Trek-alleen staven gemonteerd na de permanente belasting (spanningsloos daaronder)."
+    },
+    {
+     "n": "tensionOnlyCrossRule",
+     "t": "boolean",
+     "v": false,
+     "o": "Kruisregel: van twee kruisende trek-alleen staven blijft de staaf met de grootste N actief."
+    }
+   ]
+  },
+  {
+   "n": "model3d.support.place",
+   "o": "Een oplegging of veer plaatsen zoals de gereedschappen Oplegging en Veer in de app: op een knoop; op een staaf (de staaf wordt op die plek gesplitst zoals bij een tussenknoop, lasten en eindscharnieren blijven goed verdeeld; op t = 0 of 1 de eindknoop); op een plaat (nieuwe knoop in het middenvlak, het punt loodrecht geprojecteerd, met het level van de plaat; een punt in een opening of buiten de plaat wordt geweigerd); of op een vrij punt (de knoop die daar ligt, of een nieuwe). Geef preset (oplegging) óf springAxis (veer). Knoop en oplegging zijn één bewerking.",
+   "velden": [
+    {
+     "n": "target",
+     "t": "object of object of object of object",
+     "v": true,
+     "o": "Waar de oplegging of veer komt."
+    },
+    {
+     "n": "preset",
+     "t": "fixed | pinned | xRoller | yRoller | zRoller | revoluteX | revoluteY | revoluteZ",
+     "v": false,
+     "o": "Oplegging: fixed (inklemming), pinned (scharnier), x-/y-/zRoller, revoluteX/Y/Z."
+    },
+    {
+     "n": "springAxis",
+     "t": "kx | ky | kz | krx | kry | krz",
+     "v": false,
+     "o": "Veer: kx, ky, kz (translatie, kN/m) of krx, kry, krz (rotatie, kNm/rad), in globale assen. Andere veren op de knoop blijven."
+    },
+    {
+     "n": "stiffness",
+     "t": "number",
+     "v": false,
+     "o": "Stijfheid van de veer; ontbreekt = 10 000 kN/m (translatie) of 1000 kNm/rad (rotatie)."
+    }
+   ]
+  },
+  {
+   "n": "model3d.support.remove",
+   "o": "De oplegging van een knoop weghalen, met haar veren en opgelegde verplaatsingen. De knoop blijft.",
+   "velden": [
+    {
+     "n": "nodeId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    }
+   ]
+  },
+  {
+   "n": "model3d.support.set",
+   "o": "Een oplegging op een knoop zetten of vervangen: een standaardtype (preset) óf alle zes vrijheidsgraden.",
+   "velden": [
+    {
+     "n": "nodeId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "preset",
+     "t": "fixed | pinned | xRoller | yRoller | zRoller | revoluteX | revoluteY | revoluteZ",
+     "v": false,
+     "o": "Standaardtype: fixed (inklemming), pinned (scharnier), x-/y-/zRoller, revoluteX/Y/Z (scharnier met één vrije draaias)."
+    },
+    {
+     "n": "ux",
+     "t": "boolean",
+     "v": false,
+     "o": "Verplaatsing in X verhinderd."
+    },
+    {
+     "n": "uy",
+     "t": "boolean",
+     "v": false,
+     "o": "Verplaatsing in Y verhinderd."
+    },
+    {
+     "n": "uz",
+     "t": "boolean",
+     "v": false,
+     "o": "Verplaatsing in Z verhinderd."
+    },
+    {
+     "n": "rx",
+     "t": "boolean",
+     "v": false,
+     "o": "Rotatie om X verhinderd."
+    },
+    {
+     "n": "ry",
+     "t": "boolean",
+     "v": false,
+     "o": "Rotatie om Y verhinderd."
+    },
+    {
+     "n": "rz",
+     "t": "boolean",
+     "v": false,
+     "o": "Rotatie om Z verhinderd."
+    }
+   ]
+  },
+  {
+   "n": "model3d.support.setMany",
+   "o": "Meerdere knopen in één keer hetzelfde standaardtype oplegging geven, bijvoorbeeld alle opleggingen scharnierend (allSupports + preset pinned). Zoals een lintknop: veren en opgelegde verplaatsingen in richtingen die vrij blijven, blijven staan.",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "De knopen; niet samen met allSupports."
+    },
+    {
+     "n": "allSupports",
+     "t": "boolean",
+     "v": false,
+     "o": "Alle knopen die nu een oplegging hebben."
+    },
+    {
+     "n": "preset",
+     "t": "fixed | pinned | xRoller | yRoller | zRoller | revoluteX | revoluteY | revoluteZ",
+     "v": true,
+     "o": "Standaardtype: fixed (inklemming), pinned (scharnier), x-/y-/zRoller, revoluteX/Y/Z."
+    }
+   ]
+  },
+  {
+   "n": "model3d.support.setPrescribed",
+   "o": "Opgelegde verplaatsingen of rotaties op een knoop zetten (vervangt de bestaande). Een opgelegde waarde verhindert zijn richting automatisch.",
+   "velden": [
+    {
+     "n": "nodeId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "uxM",
+     "t": "number",
+     "v": false,
+     "o": "Opgelegde verplaatsing in X, m."
+    },
+    {
+     "n": "uyM",
+     "t": "number",
+     "v": false,
+     "o": "Opgelegde verplaatsing in Y, m."
+    },
+    {
+     "n": "uzM",
+     "t": "number",
+     "v": false,
+     "o": "Opgelegde verplaatsing in Z, m."
+    },
+    {
+     "n": "rxRad",
+     "t": "number",
+     "v": false,
+     "o": "Opgelegde rotatie om X, rad."
+    },
+    {
+     "n": "ryRad",
+     "t": "number",
+     "v": false,
+     "o": "Opgelegde rotatie om Y, rad."
+    },
+    {
+     "n": "rzRad",
+     "t": "number",
+     "v": false,
+     "o": "Opgelegde rotatie om Z, rad."
+    }
+   ]
+  },
+  {
+   "n": "model3d.support.setSprings",
+   "o": "Veren op een knoop zetten (vervangt de bestaande veren). Een veer maakt zijn richting vrij: op een verhinderde richting vervangt de veer de vaste oplegging, en een opgelegde waarde in die richting vervalt.",
+   "velden": [
+    {
+     "n": "nodeId",
+     "t": "integer",
+     "v": true,
+     "o": "Id van een bestaande 3D-knoop."
+    },
+    {
+     "n": "kxKnPerM",
+     "t": "number",
+     "v": false,
+     "o": "Veer in X, kN/m."
+    },
+    {
+     "n": "kyKnPerM",
+     "t": "number",
+     "v": false,
+     "o": "Veer in Y, kN/m."
+    },
+    {
+     "n": "kzKnPerM",
+     "t": "number",
+     "v": false,
+     "o": "Veer in Z, kN/m."
+    },
+    {
+     "n": "krxKnmPerRad",
+     "t": "number",
+     "v": false,
+     "o": "Rotatieveer om X, kNm/rad."
+    },
+    {
+     "n": "kryKnmPerRad",
+     "t": "number",
+     "v": false,
+     "o": "Rotatieveer om Y, kNm/rad."
+    },
+    {
+     "n": "krzKnmPerRad",
+     "t": "number",
+     "v": false,
+     "o": "Rotatieveer om Z, kNm/rad."
+    }
+   ]
+  },
+  {
+   "n": "model3d.transform",
+   "o": "Een selectie verplaatsen, kopiëren, roteren of spiegelen, zoals het transformatiepaneel. De uitkomst noemt de selectie erna (bij kopiëren de nieuwe elementen). Zou een staaf op een verticale bedding (kKnPerM3) daardoor (bijna) verticaal komen te staan, dan wordt de bewerking geweigerd.",
+   "velden": [
+    {
+     "n": "nodeIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Knopen."
+    },
+    {
+     "n": "beamIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Staven (hun knopen gaan mee)."
+    },
+    {
+     "n": "plateIds",
+     "t": "array van integer",
+     "v": false,
+     "o": "Platen (hun knopen en openingen gaan mee)."
+    },
+    {
+     "n": "command",
+     "t": "object of object of object of object",
+     "v": true,
+     "o": "De bewerking."
+    }
+   ]
+  },
+  {
+   "n": "project.combination.add",
+   "o": "Een eigen belastingcombinatie toevoegen (UGT of BGT) met een factor per geval. De app past een eigen combinatie niet meer aan.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "Naam."
+    },
+    {
+     "n": "type",
+     "t": "uls | sls",
+     "v": true,
+     "o": "uls = UGT, sls = BGT."
+    },
+    {
+     "n": "factors",
+     "t": "array van object",
+     "v": true,
+     "o": "Factor per belastinggeval; een niet genoemd geval telt niet mee."
+    },
+    {
+     "n": "formula",
+     "t": "string",
+     "v": false,
+     "o": "Formule voor weergave; ontbreekt = uit de factoren."
+    }
+   ]
+  },
+  {
+   "n": "project.combination.delete",
+   "o": "Een combinatie verwijderen. Een standaardcombinatie komt terug bij Standaard herstellen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de combinatie."
+    }
+   ]
+  },
+  {
+   "n": "project.combination.update",
+   "o": "Een combinatie wijzigen. Daarmee wordt het een eigen combinatie: de app werkt haar niet meer bij als de gevallen veranderen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van de combinatie."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Naam."
+    },
+    {
+     "n": "type",
+     "t": "uls | sls",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "factors",
+     "t": "array van object",
+     "v": false,
+     "o": "Factor per belastinggeval; een niet genoemd geval telt niet mee."
+    },
+    {
+     "n": "formula",
+     "t": "string",
+     "v": false,
+     "o": "Formule voor weergave."
+    }
+   ]
+  },
+  {
+   "n": "project.combinations.confirmOwnFactors",
+   "o": "Eigen factoren bewust houden (de knop \"Behoud eigen factoren\"): de huidige factoren van de genoemde eigen combinaties — zonder ids alle eigen combinaties — worden vastgelegd als bewust gekozen, bijvoorbeeld K_FI × NB tabel NB.4 (1,22 / 1,08). Een blijvend geval met zo'n factor geeft dan geen FOUT meer, en een eigen combinatie met dezelfde gevallen telt als vervanger van de standaardcombinatie waarvan ze alleen in bevestigde factoren afwijkt. De bevestiging geldt per factor en alleen voor precies die waarde: een gewijzigde factor verliest haar. Standaardcombinaties, combinaties van de windgenerator en de standaardset van versie 0.3.11 en ouder worden niet bevestigd (met ids: GEWEIGERD). De berekening verandert niet.",
+   "velden": [
+    {
+     "n": "ids",
+     "t": "array van integer",
+     "v": false,
+     "o": "Welke combinaties; ontbreekt = alle eigen combinaties."
+    }
+   ]
+  },
+  {
+   "n": "project.combinations.resetToStandard",
+   "o": "Alle combinaties vervangen door de standaardset volgens de norm (gevolgklasse en nationale bijlage van het project).",
+   "velden": []
+  },
+  {
+   "n": "project.combinations.revokeOwnFactors",
+   "o": "De bevestiging van eigen factoren intrekken (zonder ids: van alle combinaties). Daarna meldt de app een blijvend geval met een factor buiten NB tabel NB.4/NB.5 weer als FOUT. De berekening verandert niet.",
+   "velden": [
+    {
+     "n": "ids",
+     "t": "array van integer",
+     "v": false,
+     "o": "Welke combinaties; ontbreekt = alle eigen combinaties."
+    }
+   ]
+  },
+  {
+   "n": "project.get",
+   "o": "Het project in het kort: dimensie, analysetype, eigen gewicht, actief geval, de belastinggevallen en combinaties, en de aantallen.",
+   "velden": []
+  },
+  {
+   "n": "project.grid.get",
+   "o": "Het stramien lezen: aan of uit, de assen in X en Y (naam en positie in m) en de levels (hoogte in m).",
+   "velden": []
+  },
+  {
+   "n": "project.grid.set",
+   "o": "Het stramien zetten, zoals het venster Stramienen en levels: aan of uit, en de assen in X en/of Y. Een lijst vervangt de huidige; een as met een bestaande naam houdt zijn id. De levels zet model3d.levels.set.",
+   "velden": [
+    {
+     "n": "enabled",
+     "t": "boolean",
+     "v": false,
+     "o": "Stramien aan (tonen en erop snappen) of uit."
+    },
+    {
+     "n": "xAxes",
+     "t": "array van object",
+     "v": false,
+     "o": "Assen in X: lijnen met een vaste x (in 2D de verticale stramienlijnen)."
+    },
+    {
+     "n": "yAxes",
+     "t": "array van object",
+     "v": false,
+     "o": "Assen in Y: lijnen met een vaste y (alleen in 3D)."
+    }
+   ]
+  },
+  {
+   "n": "project.loadCase.add",
+   "o": "Een belastinggeval toevoegen. De standaardcombinaties nemen het meteen mee (blijvend met γ_G, veranderlijk als leidende en begeleidende last).",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "Naam, bijv. \"Sneeuw (S)\"."
+    },
+    {
+     "n": "type",
+     "t": "dead | live | snow | wind | other",
+     "v": true,
+     "o": "dead = blijvend; live = gebruiksbelasting; snow; wind; other."
+    },
+    {
+     "n": "categorie",
+     "t": "A | B | C | C-menigte | D | E | F | G | H | industrie-kort | industrie-lang",
+     "v": false,
+     "o": "Gebruikscategorie (NB tabel NB.2–A1.1), alleen bij type live; ontbreekt = A."
+    }
+   ]
+  },
+  {
+   "n": "project.loadCase.delete",
+   "o": "Een belastinggeval verwijderen, met al zijn 2D- en 3D-lasten en belastingvlakken; zijn factoren verdwijnen uit elke combinatie. Het laatste geval kan niet weg.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van het belastinggeval."
+    }
+   ]
+  },
+  {
+   "n": "project.loadCase.update",
+   "o": "Naam, type of gebruikscategorie van een belastinggeval wijzigen; de standaardcombinaties volgen.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": "Id van het belastinggeval."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Nieuwe naam."
+    },
+    {
+     "n": "type",
+     "t": "dead | live | snow | wind | other",
+     "v": false,
+     "o": "dead = blijvend; live = gebruiksbelasting; snow; wind; other."
+    },
+    {
+     "n": "categorie",
+     "t": "A | B | C | C-menigte | D | E | F | G | H | industrie-kort | industrie-lang of null",
+     "v": false,
+     "o": "Gebruikscategorie; null = standaard (A)."
+    }
+   ]
+  },
+  {
+   "n": "project.new",
+   "o": "Een nieuw, leeg 3D-project met de standaardgevallen (zoals Bestand → Nieuw); vervangt het huidige project. In de app zonder bestand; heeft het huidige project daar niet-opgeslagen wijzigingen, dan weigert de app, tenzij discardChanges true is.",
+   "velden": [
+    {
+     "n": "discardChanges",
+     "t": "boolean",
+     "v": false,
+     "o": "Alleen in de app: ook als het huidige project niet-opgeslagen wijzigingen heeft; die gaan verloren."
+    }
+   ]
+  },
+  {
+   "n": "project.sway.get",
+   "o": "De instellingen van de initiële scheefstand (EN 1993-1-1 5.3.2): schakelaar voor de resultaten, bron van φ, vaste noemer, handmatige h en m, in 3D m per richting (membersX, membersY) en de torsievarianten van 5.3.2(10).",
+   "velden": []
+  },
+  {
+   "n": "project.sway.set",
+   "o": "De initiële scheefstand (EN 1993-1-1 5.3.2) instellen; alleen de opgegeven velden veranderen. membersX/membersY (alleen 3D, issue #212) overschrijven m per richting (5.3.2(3): een kolom met minder dan 50 % van de gemiddelde verticale kolomkracht mag eruit); null = de gedeelde m of de afleiding uit de kolomrijen. torsion (alleen 3D) zet de torsievarianten van 5.3.2(10) (figuur 5.5) aan: per richting met twee of meer kolomrijen twee varianten extra, wat het aantal P-Δ-berekeningen verdubbelt; niet bij vlaklasten op platen.",
+   "velden": [
+    {
+     "n": "enabled",
+     "t": "boolean",
+     "v": false,
+     "o": "Scheefstand in de resultaten."
+    },
+    {
+     "n": "source",
+     "t": "vast | en1993 | en1992 | en1995 | ongunstigste",
+     "v": false,
+     "o": "Bron van φ: vast (1/denominator) of een norm."
+    },
+    {
+     "n": "denominator",
+     "t": "number",
+     "v": false,
+     "o": "Vaste noemer x in φ = 1/x."
+    },
+    {
+     "n": "heightM",
+     "t": "number of null",
+     "v": false,
+     "o": "null = afleiden."
+    },
+    {
+     "n": "members",
+     "t": "integer of null",
+     "v": false,
+     "o": "null = afleiden."
+    },
+    {
+     "n": "membersX",
+     "t": "integer of null",
+     "v": false,
+     "o": "null = members of afleiden."
+    },
+    {
+     "n": "membersY",
+     "t": "integer of null",
+     "v": false,
+     "o": "null = members of afleiden."
+    },
+    {
+     "n": "torsion",
+     "t": "boolean",
+     "v": false,
+     "o": "Alleen 3D: de torsievarianten van EN 1993-1-1 5.3.2(10)."
+    }
+   ]
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-fem-studio-mechanics/blob/HEAD/src-tauri/crates/openaec-mcp-server/assets/api-catalogus.json",
+   "naam": "api-catalogus.json"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-fem-studio-mechanics/blob/HEAD/src-tauri/crates/openaec-mcp-server/README.md",
+   "naam": "README.md"
+  }
+ ],
+ "basis": "",
+ "mcp": "",
+ "sleutel": false
+}

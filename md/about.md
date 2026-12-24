@@ -70,7 +70,7 @@ Roadmap: https://open-aec.com/roadmap/ · Machine-readable catalog: https://open
 
 ### Alpha — first versions
 - [Open Heatloss Studio](https://open-aec.com/open-heatloss-studio/) — v0.1.1-alpha. Heat loss calculation per room to NEN 12831 + ISSO 51:2023: transmission and ventilation.
-- [Open BIM Studio](https://open-aec.com/open-bim-studio/) — v0.1.1. BIM modeller in DynLex: direct modelling, building systems, reinforcement and drawings from the model.
+- [Open BIM Studio](https://open-aec.com/open-bim-studio/) — v0.1.1. Development is paused. BIM modeller in DynLex: direct modelling, building systems, reinforcement and drawings from the model.
 - [Open Paint Studio](https://open-aec.com/open-paint-studio/) — v2026.43.2. Simple image editor in the spirit of MS Paint with editable vector objects. Opens more than twenty image formats including PSD, camera RAW and IFCX; exports PNG, JPEG, WebP, SVG and IFCX. Local API and MCP server for AI assistants. Windows, macOS, Linux. MIT.
 
 ### In development

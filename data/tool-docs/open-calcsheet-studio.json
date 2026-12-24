@@ -1,0 +1,4157 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/info",
+   "o": "Name and version of the app, the MCP and REST addresses, the OpenAPI document, and whether the API is read-only or paused.",
+   "naam": "app_info",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/project",
+   "o": "Read the open project: its name, file path, whether it has unsaved changes, the project data (fields that apply to every sheet, such as consequence class CC and wind region, with their options), the sheets (id, name, module, UC and verdict when known), which parts are hidden from the project tree, and the undo/redo steps. UC is the governing unity check (UC_max); a sheet passes when UC <= 1.0 and the sheet's own verdict agrees. By default UC is only reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+   "naam": "project_get",
+   "velden": [
+    {
+     "n": "evaluate",
+     "t": "boolean",
+     "v": false,
+     "o": "Compute every sheet now (a large sheet can take a second or more). Default false."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/project/new",
+   "o": "Start a new, empty project. Refused with CONFLICT when the open project has unsaved changes, unless force=true (then those changes are lost).",
+   "naam": "project_new",
+   "velden": [
+    {
+     "n": "force",
+     "t": "boolean",
+     "v": false,
+     "o": "Discard unsaved changes."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/project/open",
+   "o": "path, force",
+   "naam": "project_open",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/project/save",
+   "o": "path",
+   "naam": "project_save",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/project/save-as",
+   "o": "path",
+   "naam": "project_save_as",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/project/recent",
+   "o": "",
+   "naam": "recent_files",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "PUT",
+   "p": "/project/name",
+   "o": "Set the project name (the name of the project file and the heading of the printout). The project data field project_naam is separate (project_set_data).",
+   "naam": "project_set_name",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "New project name."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PUT",
+   "p": "/project/visibility",
+   "o": "Hide or show the project data form or the report in the project tree (as removing/adding them in the app does). Hiding keeps their content; showing brings it back.",
+   "naam": "project_set_visibility",
+   "velden": [
+    {
+     "n": "part",
+     "t": "projectData | report",
+     "v": true,
+     "o": "Which part."
+    },
+    {
+     "n": "visible",
+     "t": "boolean",
+     "v": true,
+     "o": "true = show in the project tree, false = hide."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/report",
+   "o": "Read the structural report (cover, language, revisions, chapters, assumptions, loads, layout) or one part of it by path, e.g. 'taal', 'belastingen.wind', 'revisies' or 'revisies.0.omschrijving' (numbers are list indexes).",
+   "naam": "report_get",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Dot path into the report. Default: the whole report."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PATCH",
+   "p": "/report",
+   "o": "Set report fields by dot path (see report_get), e.g. {path: 'belastingen.wind.gebouwhoogte', value: '12'}. Text and checkbox fields take a string or boolean. Setting 'taal' ('en', 'nl') switches the report language: built-in texts switch along, text typed by the user stays. A list or object value replaces that part (e.g. append a revision with path 'revisies.2'); the app then completes it to a valid report. Images under the text of a paragraph: path 'beelden.<paragraph id>' (e.g. 'beelden.projectomschrijving', or 'beelden.berekeningen' for the start of the Calculations chapter) with a list of {path: 'C:/.../plan.png', bijschrift: 'caption', breedte: 20-100 (% of the text width)}; PNG or JPEG, or pass data (a data URL) instead of path. An empty list removes them. Pass values {path: value} for several. The parent of each path must exist.",
+   "naam": "report_set",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Dot path into the report."
+    },
+    {
+     "n": "value",
+     "t": "",
+     "v": false,
+     "o": "New value: string, boolean, number, list or object."
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": "Several fields at once: {path: value}."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/undo",
+   "o": "Undo the last change to the project (as Ctrl+Z in the app), whoever made it.",
+   "naam": "undo",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/redo",
+   "o": "Redo the last undone change (as Ctrl+Y in the app).",
+   "naam": "redo",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/modules",
+   "o": "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. standards: the standards the calculation text uses, one per entry (e.g. 'NEN-EN 1992-1-1'), with 'NB' when it uses the Dutch national annexes. To start an empty sheet with your own calculation text, call sheet_add without templateId.",
+   "naam": "modules_list",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/sheets",
+   "o": "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+   "naam": "sheets_list",
+   "velden": [
+    {
+     "n": "evaluate",
+     "t": "boolean",
+     "v": false,
+     "o": "Compute every calculation sheet now (a large sheet can take a second or more). Default false."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/sheets",
+   "o": "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. name sets the sheet name (default: the module name with a number). Returns the new sheet id and its input fields.",
+   "naam": "sheet_add",
+   "velden": [
+    {
+     "n": "templateId",
+     "t": "string",
+     "v": false,
+     "o": "Module to insert (see modules_list). Omit for an empty sheet."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Name of the new sheet."
+    },
+    {
+     "n": "source",
+     "t": "string",
+     "v": false,
+     "o": "Calculation text of an empty sheet. Not allowed together with templateId, except with templateId \"canvas\"."
+    },
+    {
+     "n": "units",
+     "t": "array van object",
+     "v": false,
+     "o": "Only with templateId \"canvas\": the units to place on the canvas sheet. Each unit is a piece of calculation text at a position in millimetres from the top-left corner of the sheet (snapped to a 5 mm grid). Units are calculated by position: top to bottom, then left to right; a variable exists for everything placed lower."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/sheets/pdf",
+   "o": "Add a PDF sheet: a PDF file (e.g. a supplier calculation or a FEM report) that sits between the calculation sheets and goes into the structural report. Pass path (a PDF on this computer) or base64. name defaults to the file name without .pdf.",
+   "naam": "sheet_add_pdf",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Path of a PDF file on this computer (desktop app only)."
+    },
+    {
+     "n": "base64",
+     "t": "string",
+     "v": false,
+     "o": "The PDF file as base64 (a data: prefix is allowed)."
+    },
+    {
+     "n": "fileName",
+     "t": "string",
+     "v": false,
+     "o": "File name to store with the PDF. Default: the name in path, or document.pdf."
+    },
+    {
+     "n": "force",
+     "t": "boolean",
+     "v": false,
+     "o": "Allow a PDF above 20 MB."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Name of the new sheet."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/sheets/{id}",
+   "o": "Read one sheet: its calculation text (source), its input fields (input fields and choice lists, with current value, unit and options) and, unless evaluate=false, the outcome: title, norm, governing UC (UC_max), verdict (passes) and every UC value. For a PDF sheet: the file name and size.",
+   "naam": "sheet_get",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    },
+    {
+     "n": "evaluate",
+     "t": "boolean",
+     "v": false,
+     "o": "Compute the sheet to report the outcome (a large sheet can take a second). Default true."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PUT",
+   "p": "/sheets/{id}/source",
+   "o": "Replace the calculation text of a sheet. Input values already entered stay as they are. Undoable (undo). Returns the input fields of the new text.",
+   "naam": "sheet_set_source",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "source",
+     "t": "string",
+     "v": true,
+     "o": "The new calculation text."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PATCH",
+   "p": "/sheets/{id}/inputs",
+   "o": "Set input values of a sheet: an input field or a choice list (see inputs in sheet_get). Pass name and value for one value, or values as an object {name: value} for several. For a choice list pass the option value (the option text is also accepted). Numbers may be given as number or text ('4.2' or '4,2'), in the unit of the field. Nothing is written if one value is invalid.",
+   "naam": "sheet_set_input",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Input name."
+    },
+    {
+     "n": "value",
+     "t": "string | number",
+     "v": false,
+     "o": "New value."
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": "Several values at once: {name: value}."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PUT",
+   "p": "/sheets/{id}/pdf",
+   "o": "Replace the PDF file of a PDF sheet (path or base64); name and position stay.",
+   "naam": "sheet_set_pdf",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Path of a PDF file on this computer (desktop app only)."
+    },
+    {
+     "n": "base64",
+     "t": "string",
+     "v": false,
+     "o": "The PDF file as base64 (a data: prefix is allowed)."
+    },
+    {
+     "n": "fileName",
+     "t": "string",
+     "v": false,
+     "o": "File name to store with the PDF. Default: the name in path, or document.pdf."
+    },
+    {
+     "n": "force",
+     "t": "boolean",
+     "v": false,
+     "o": "Allow a PDF above 20 MB."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PUT",
+   "p": "/sheets/{id}/images/{name}",
+   "o": "Put an image in the images of a sheet (PNG, JPEG or SVG, at most 8 MB, at most 64 images per sheet), under a name. The calculation text shows it with the line beeld(\"name\") or beeld(\"name\"; 120) (width in mm on paper), with the title as caption. Pass data (base64 or a data URL with base64) or path (an image file on this computer, desktop app only). An image with the same name is replaced. Images from Open FEM Studio come from a @fembeeld block in the sheet; an image set here under such a name is replaced when the app fetches that view again.",
+   "naam": "sheet_set_image",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Alias of id."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "Name of the image (at most 64 characters): letters, digits and _, not starting with a digit (like a name in the calculation text)."
+    },
+    {
+     "n": "data",
+     "t": "string",
+     "v": false,
+     "o": "The image as base64, or a data URL with base64 (data:image/png;base64,…)."
+    },
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Path of an image file on this computer (desktop app only)."
+    },
+    {
+     "n": "title",
+     "t": "string",
+     "v": false,
+     "o": "Caption under the image."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/sheets/{id}/images",
+   "o": "List the images of a sheet: name, title, type, size in bytes, source (fem-studio, api or user), the key of the model view it was made from, date and FEM Studio version. Without the image data, unless includeData=true (then data is a data URL with base64). name limits the list to one image.",
+   "naam": "sheet_get_images",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Alias of id."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Only this image."
+    },
+    {
+     "n": "includeData",
+     "t": "boolean",
+     "v": false,
+     "o": "Also return the image itself as a data URL. Default false."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "DELETE",
+   "p": "/sheets/{id}/images/{name}",
+   "o": "Remove an image from the images of a sheet. A beeld(\"name\") line in the text then shows that the image is missing; a @fembeeld block fetches its own images again.",
+   "naam": "sheet_remove_image",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Alias of id."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "Name of the image."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/requirements",
+   "o": "Add a requirements sheet to the project and open it: a list of requirements (from a brief, a specification or a code), each tied to a result of a calculation sheet. Fill it with requirement_add or requirements_set; requirements_get gives the verdict per requirement.",
+   "naam": "requirements_add",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Name of the sheet. Default: Requirements."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/sheets/{id}/requirements",
+   "o": "Read a requirements sheet: every requirement with the sheet and result it is checked against, the current value from that sheet (in valueUnit) and the verdict (met, notMet, notChecked, open; reason says why a requirement is open or not checked), plus the verdict and counts of the whole list. The verdicts follow the calculation sheets as they are now.",
+   "naam": "requirements_get",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PUT",
+   "p": "/sheets/{id}/requirements",
+   "o": "Replace the whole list of a requirements sheet, in the order given. A requirement with the id of an existing one keeps that id; without id it gets a new one. Use this to load many requirements at once. Returns the list with the verdicts.",
+   "naam": "requirements_set",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "requirements",
+     "t": "array van object",
+     "v": true,
+     "o": "The requirements, in order."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/sheets/{id}/requirements",
+   "o": "id, code, text, source, sheetId, result, comparison, limit, unit",
+   "naam": "requirement_add",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "code",
+     "t": "string",
+     "v": false,
+     "o": "The number of the requirement as its source names it, e.g. E-012 or 4.3.2."
+    },
+    {
+     "n": "text",
+     "t": "string",
+     "v": false,
+     "o": "The requirement in words."
+    },
+    {
+     "n": "source",
+     "t": "string",
+     "v": false,
+     "o": "Where the requirement comes from: document and clause."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Id of the calculation sheet that proves the requirement (from sheets_list). Empty: not linked yet."
+    },
+    {
+     "n": "result",
+     "t": "string",
+     "v": false,
+     "o": "Name of the result in that sheet (a name from the calculation text, see the values of sheet_evaluate), or UC for the governing unity check. Not used with comparison passes."
+    },
+    {
+     "n": "comparison",
+     "t": "<= | >= | = | passes",
+     "v": false,
+     "o": "<=, >= or = against limit, or passes: the sheet's own verdict."
+    },
+    {
+     "n": "limit",
+     "t": "string | number",
+     "v": false,
+     "o": "The limit as a number, in unit. Not used with comparison passes."
+    },
+    {
+     "n": "unit",
+     "t": "string",
+     "v": false,
+     "o": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PATCH",
+   "p": "/sheets/{id}/requirements/{requirementId}",
+   "o": "id, requirementId, code, text, source, sheetId, result, comparison, limit, unit",
+   "naam": "requirement_update",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "requirementId",
+     "t": "string",
+     "v": true,
+     "o": "Id of the requirement within its list (from requirements_get)."
+    },
+    {
+     "n": "code",
+     "t": "string",
+     "v": false,
+     "o": "The number of the requirement as its source names it, e.g. E-012 or 4.3.2."
+    },
+    {
+     "n": "text",
+     "t": "string",
+     "v": false,
+     "o": "The requirement in words."
+    },
+    {
+     "n": "source",
+     "t": "string",
+     "v": false,
+     "o": "Where the requirement comes from: document and clause."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Id of the calculation sheet that proves the requirement (from sheets_list). Empty: not linked yet."
+    },
+    {
+     "n": "result",
+     "t": "string",
+     "v": false,
+     "o": "Name of the result in that sheet (a name from the calculation text, see the values of sheet_evaluate), or UC for the governing unity check. Not used with comparison passes."
+    },
+    {
+     "n": "comparison",
+     "t": "<= | >= | = | passes",
+     "v": false,
+     "o": "<=, >= or = against limit, or passes: the sheet's own verdict."
+    },
+    {
+     "n": "limit",
+     "t": "string | number",
+     "v": false,
+     "o": "The limit as a number, in unit. Not used with comparison passes."
+    },
+    {
+     "n": "unit",
+     "t": "string",
+     "v": false,
+     "o": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "DELETE",
+   "p": "/sheets/{id}/requirements/{requirementId}",
+   "o": "Remove one requirement from a requirements sheet. Returns the list with the verdicts.",
+   "naam": "requirement_remove",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "requirementId",
+     "t": "string",
+     "v": true,
+     "o": "Id of the requirement within its list (from requirements_get)."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/sheets/{id}/proves",
+   "o": "List the requirements, from all requirements sheets of the project, that a calculation sheet proves, each with its verdict.",
+   "naam": "requirements_for_sheet",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "PATCH",
+   "p": "/sheets/{id}",
+   "o": "Rename a sheet. The name shows in the project tree, the report and on the printout.",
+   "naam": "sheet_rename",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "New name."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/sheets/{id}/duplicate",
+   "o": "Duplicate a sheet with its own copy of text and inputs, directly after the original, and open the copy. name sets the name of the copy.",
+   "naam": "sheet_duplicate",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Name of the copy."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/sheets/{id}/move",
+   "o": "Move a sheet up or down in the project (and thus in the report and the printout). steps defaults to 1; the sheet stops at the top or bottom.",
+   "naam": "sheet_move",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "direction",
+     "t": "up | down",
+     "v": true,
+     "o": "up = towards the start of the project."
+    },
+    {
+     "n": "steps",
+     "t": "integer",
+     "v": false,
+     "o": "Number of places. Default 1."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "DELETE",
+   "p": "/sheets/{id}",
+   "o": "Remove a sheet from the project. Undoable (undo).",
+   "naam": "sheet_remove",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/sheets/{id}/select",
+   "o": "Open a sheet in the app so the user sees it. id is a sheet id, or 'project' for the project data form, or 'report' for the structural report. Does not change the project.",
+   "naam": "sheet_select",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id, 'project' or 'report'."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/sheets/{id}/evaluate",
+   "o": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out.",
+   "naam": "sheet_evaluate",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    },
+    {
+     "n": "numbers",
+     "t": "boolean",
+     "v": false,
+     "o": "Include the numbers of the sheet. Default true."
+    },
+    {
+     "n": "names",
+     "t": "array van string",
+     "v": false,
+     "o": "Only these numbers (variable names)."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/sheets/{id}/formulas",
+   "o": "Insert a formula from the formula library (formulas_list) into a sheet's calculation text: its inputs with example values and the formula lines. position: 'end' (default), 'start', or a line number to insert after (0 = before the first line). Returns the lines that were inserted.",
+   "naam": "sheet_insert_formula",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "formulaId",
+     "t": "string",
+     "v": true,
+     "o": "Formula id (from formulas_list)."
+    },
+    {
+     "n": "position",
+     "t": "string | integer",
+     "v": false,
+     "o": "'end', 'start' or a line number after which to insert."
+    },
+    {
+     "n": "language",
+     "t": "en | nl",
+     "v": false,
+     "o": "Language of the text lines of a worked example. Default: the language of the app."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/evaluate",
+   "o": "source, values, useProjectData, maxLines",
+   "naam": "calc_evaluate",
+   "velden": [
+    {
+     "n": "source",
+     "t": "string",
+     "v": true,
+     "o": "Calculation text."
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": "Input values {name: value}."
+    },
+    {
+     "n": "useProjectData",
+     "t": "boolean",
+     "v": false,
+     "o": "Make the project data available as variables. Default true."
+    },
+    {
+     "n": "maxLines",
+     "t": "integer",
+     "v": false,
+     "o": "At most this many lines. Default 400."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/library",
+   "o": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, and whether it is installed (and an update is available). refresh=true fetches the catalog again. Needs internet.",
+   "naam": "library_list",
+   "velden": [
+    {
+     "n": "refresh",
+     "t": "boolean",
+     "v": false,
+     "o": "Fetch the catalog again. Default: only the first time."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/library/{id}/install",
+   "o": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. Needs internet.",
+   "naam": "library_install",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Module id from library_list."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "DELETE",
+   "p": "/library/{id}",
+   "o": "Remove a module installed from the online module library. A built-in module with the same id comes back; sheets already in the project keep their text.",
+   "naam": "library_remove",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Module id."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/formulas",
+   "o": "Search the formula library: standard formulas from mechanics and the Eurocodes (EN 1990, 1991, 1992, 1993, 1995) as ready-to-run calculation text. query searches names, explanations, sources and code; group limits to one group. includeCode=true adds the calculation text. Insert one with sheet_insert_formula. Formulas with library are the worked examples of the app's Library panel; these and the beams and sections, whose drawing follows the input, have their text lines in Dutch in code and in English in codeEn.",
+   "naam": "formulas_list",
+   "velden": [
+    {
+     "n": "query",
+     "t": "string",
+     "v": false,
+     "o": "Search text."
+    },
+    {
+     "n": "group",
+     "t": "mechanica-ligger | mechanica-doorsnede | mechanica-spanning | mechanica-stabiliteit | vandepitte | en1990 | en1991 | en1992 | en1993 | en1995",
+     "v": false,
+     "o": "Group id."
+    },
+    {
+     "n": "includeCode",
+     "t": "boolean",
+     "v": false,
+     "o": "Include the calculation text. Default false."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/formulas/{id}",
+   "o": "One formula from the formula library, with its calculation text.",
+   "naam": "formula_get",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Formula id."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/export/ifc",
+   "o": "The IFC of the whole project or one sheet, as text: format 'ifcx' (IFCX JSON, the same document as the project file: every sheet with its text, input and results, and the report) or 'ifc' (IFC4X3 STEP with the same content: every sheet as a document and property sets). Without id the whole project. To write it to a file, use export_ifc.",
+   "naam": "ifc_get",
+   "velden": [
+    {
+     "n": "format",
+     "t": "ifc | ifcx",
+     "v": true,
+     "o": "ifc = STEP, ifcx = JSON."
+    },
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the whole project."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/export/ifc",
+   "o": "format, path, id",
+   "naam": "export_ifc",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/export/pdf",
+   "o": "path, ids",
+   "naam": "export_pdf",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/report/export/pdf",
+   "o": "path",
+   "naam": "report_export_pdf",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/print",
+   "o": "Print from the app, as the Print buttons do: what='report' for the structural report (cover, chapters, sheets in appendix A), what='sheets' for calculation sheets (ids, default all). The system print dialog opens in the app; the user picks the printer there, or a PDF printer to save a PDF. MCP and REST requests may block until someone closes the dialog. For unattended report export on Windows or Linux, use report_export_pdf.",
+   "naam": "print",
+   "velden": [
+    {
+     "n": "what",
+     "t": "report | sheets",
+     "v": true,
+     "o": "The structural report or calculation sheets."
+    },
+    {
+     "n": "ids",
+     "t": "array van string",
+     "v": false,
+     "o": "Only for sheets: these sheet ids. Default: all."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/view",
+   "o": "The view of the open sheet in the app: code-visual, code-output, visual-output, print-preview or ifc.",
+   "naam": "view_get",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "PUT",
+   "p": "/view",
+   "o": "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
+   "naam": "view_set",
+   "velden": [
+    {
+     "n": "view",
+     "t": "code-visual | code-output | visual-output | print-preview | ifc",
+     "v": true,
+     "o": "The view."
+    }
+   ],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/settings",
+   "o": "The app settings: theme, language, text size and units (angle mode, default display units).",
+   "naam": "settings_get",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "PATCH",
+   "p": "/settings",
+   "o": "Set the building height (m) and/or the building contour [[x,y],…] used for the construction safety zone when there is no IFC model, or to override the model height. Pass null to clear a value. Returns the new site check.",
+   "naam": "settings_set",
+   "velden": [
+    {
+     "n": "buildingHeight",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "contour",
+     "t": "array | null",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": []
+  }
+ ],
+ "tools": [
+  {
+   "n": "calcsheet_app_info",
+   "o": "Name and version of the app, the MCP and REST addresses, the OpenAPI document, and whether the API is read-only or paused.",
+   "velden": []
+  },
+  {
+   "n": "calcsheet_project_get",
+   "o": "Read the open project: its name, file path, whether it has unsaved changes, the project data (fields that apply to every sheet, such as consequence class CC and wind region, with their options), the sheets (id, name, module, UC and verdict when known), which parts are hidden from the project tree, and the undo/redo steps. UC is the governing unity check (UC_max); a sheet passes when UC <= 1.0 and the sheet's own verdict agrees. By default UC is only reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+   "velden": [
+    {
+     "n": "evaluate",
+     "t": "boolean",
+     "v": false,
+     "o": "Compute every sheet now (a large sheet can take a second or more). Default false."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_project_new",
+   "o": "Start a new, empty project. Refused with CONFLICT when the open project has unsaved changes, unless force=true (then those changes are lost).",
+   "velden": [
+    {
+     "n": "force",
+     "t": "boolean",
+     "v": false,
+     "o": "Discard unsaved changes."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_project_set_name",
+   "o": "Set the project name (the name of the project file and the heading of the printout). The project data field project_naam is separate (project_set_data).",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "New project name."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_project_set_data",
+   "o": "Set project data fields (see projectData in project_get). Project data applies to every sheet, e.g. CC (consequence class), windgebied (wind region), terreincategorie (terrain category), DesignLife, project_nummer, land (country code; the report follows it), eurocode_generatie (1 or 2). Pass name and value, or values {name: value} for several. For a choice field pass one of its option values (a label or the part of the label before ' — ' is also accepted). Only existing fields can be set; nothing is written if one value is invalid.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "eenheden | rekenwijze | project_nummer | project_naam | opdrachtgever | constructeur | locatie | onderdeel | land | eurocode_generatie | CC | RC | DesignLife | windgebied | terreincategorie",
+     "v": false,
+     "o": "Field name."
+    },
+    {
+     "n": "value",
+     "t": "string | number",
+     "v": false,
+     "o": "New value."
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": "Several fields at once: {name: value}."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_project_set_visibility",
+   "o": "Hide or show the project data form or the report in the project tree (as removing/adding them in the app does). Hiding keeps their content; showing brings it back.",
+   "velden": [
+    {
+     "n": "part",
+     "t": "projectData | report",
+     "v": true,
+     "o": "Which part."
+    },
+    {
+     "n": "visible",
+     "t": "boolean",
+     "v": true,
+     "o": "true = show in the project tree, false = hide."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_report_get",
+   "o": "Read the structural report (cover, language, revisions, chapters, assumptions, loads, layout) or one part of it by path, e.g. 'taal', 'belastingen.wind', 'revisies' or 'revisies.0.omschrijving' (numbers are list indexes).",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Dot path into the report. Default: the whole report."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_report_set",
+   "o": "Set report fields by dot path (see report_get), e.g. {path: 'belastingen.wind.gebouwhoogte', value: '12'}. Text and checkbox fields take a string or boolean. Setting 'taal' ('en', 'nl') switches the report language: built-in texts switch along, text typed by the user stays. A list or object value replaces that part (e.g. append a revision with path 'revisies.2'); the app then completes it to a valid report. Images under the text of a paragraph: path 'beelden.<paragraph id>' (e.g. 'beelden.projectomschrijving', or 'beelden.berekeningen' for the start of the Calculations chapter) with a list of {path: 'C:/.../plan.png', bijschrift: 'caption', breedte: 20-100 (% of the text width)}; PNG or JPEG, or pass data (a data URL) instead of path. An empty list removes them. Pass values {path: value} for several. The parent of each path must exist.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Dot path into the report."
+    },
+    {
+     "n": "value",
+     "t": "",
+     "v": false,
+     "o": "New value: string, boolean, number, list or object."
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": "Several fields at once: {path: value}."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_report_update_bureau",
+   "o": "Replace the copy of the firm profile stored in the report (logo, footer image, house style, header and footer template, firm details, engineers) with the firm profile from Settings > Firm, as the button 'Update to firm profile' does. Returns the changes per field (old and new; images as size only). With dryRun: true nothing changes, only the differences come back. One undo step.",
+   "velden": [
+    {
+     "n": "dryRun",
+     "t": "boolean",
+     "v": false,
+     "o": "Only return what would change."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_undo",
+   "o": "Undo the last change to the project (as Ctrl+Z in the app), whoever made it.",
+   "velden": []
+  },
+  {
+   "n": "calcsheet_redo",
+   "o": "Redo the last undone change (as Ctrl+Y in the app).",
+   "velden": []
+  },
+  {
+   "n": "calcsheet_modules_list",
+   "o": "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. standards: the standards the calculation text uses, one per entry (e.g. 'NEN-EN 1992-1-1'), with 'NB' when it uses the Dutch national annexes. To start an empty sheet with your own calculation text, call sheet_add without templateId.",
+   "velden": []
+  },
+  {
+   "n": "calcsheet_sheets_list",
+   "o": "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+   "velden": [
+    {
+     "n": "evaluate",
+     "t": "boolean",
+     "v": false,
+     "o": "Compute every calculation sheet now (a large sheet can take a second or more). Default false."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_add",
+   "o": "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. name sets the sheet name (default: the module name with a number). Returns the new sheet id and its input fields.",
+   "velden": [
+    {
+     "n": "templateId",
+     "t": "string",
+     "v": false,
+     "o": "Module to insert (see modules_list). Omit for an empty sheet."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Name of the new sheet."
+    },
+    {
+     "n": "source",
+     "t": "string",
+     "v": false,
+     "o": "Calculation text of an empty sheet. Not allowed together with templateId, except with templateId \"canvas\"."
+    },
+    {
+     "n": "units",
+     "t": "array van object",
+     "v": false,
+     "o": "Only with templateId \"canvas\": the units to place on the canvas sheet. Each unit is a piece of calculation text at a position in millimetres from the top-left corner of the sheet (snapped to a 5 mm grid). Units are calculated by position: top to bottom, then left to right; a variable exists for everything placed lower."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_add_pdf",
+   "o": "Add a PDF sheet: a PDF file (e.g. a supplier calculation or a FEM report) that sits between the calculation sheets and goes into the structural report. Pass path (a PDF on this computer) or base64. name defaults to the file name without .pdf.",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Path of a PDF file on this computer (desktop app only)."
+    },
+    {
+     "n": "base64",
+     "t": "string",
+     "v": false,
+     "o": "The PDF file as base64 (a data: prefix is allowed)."
+    },
+    {
+     "n": "fileName",
+     "t": "string",
+     "v": false,
+     "o": "File name to store with the PDF. Default: the name in path, or document.pdf."
+    },
+    {
+     "n": "force",
+     "t": "boolean",
+     "v": false,
+     "o": "Allow a PDF above 20 MB."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Name of the new sheet."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_get",
+   "o": "Read one sheet: its calculation text (source), its input fields (input fields and choice lists, with current value, unit and options) and, unless evaluate=false, the outcome: title, norm, governing UC (UC_max), verdict (passes) and every UC value. For a PDF sheet: the file name and size.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    },
+    {
+     "n": "evaluate",
+     "t": "boolean",
+     "v": false,
+     "o": "Compute the sheet to report the outcome (a large sheet can take a second). Default true."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_set_source",
+   "o": "Replace the calculation text of a sheet. Input values already entered stay as they are. Undoable (undo). Returns the input fields of the new text.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "source",
+     "t": "string",
+     "v": true,
+     "o": "The new calculation text."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_set_input",
+   "o": "Set input values of a sheet: an input field or a choice list (see inputs in sheet_get). Pass name and value for one value, or values as an object {name: value} for several. For a choice list pass the option value (the option text is also accepted). Numbers may be given as number or text ('4.2' or '4,2'), in the unit of the field. Nothing is written if one value is invalid.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Input name."
+    },
+    {
+     "n": "value",
+     "t": "string | number",
+     "v": false,
+     "o": "New value."
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": "Several values at once: {name: value}."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_set_pdf",
+   "o": "Replace the PDF file of a PDF sheet (path or base64); name and position stay.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Path of a PDF file on this computer (desktop app only)."
+    },
+    {
+     "n": "base64",
+     "t": "string",
+     "v": false,
+     "o": "The PDF file as base64 (a data: prefix is allowed)."
+    },
+    {
+     "n": "fileName",
+     "t": "string",
+     "v": false,
+     "o": "File name to store with the PDF. Default: the name in path, or document.pdf."
+    },
+    {
+     "n": "force",
+     "t": "boolean",
+     "v": false,
+     "o": "Allow a PDF above 20 MB."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_set_image",
+   "o": "Put an image in the images of a sheet (PNG, JPEG or SVG, at most 8 MB, at most 64 images per sheet), under a name. The calculation text shows it with the line beeld(\"name\") or beeld(\"name\"; 120) (width in mm on paper), with the title as caption. Pass data (base64 or a data URL with base64) or path (an image file on this computer, desktop app only). An image with the same name is replaced. Images from Open FEM Studio come from a @fembeeld block in the sheet; an image set here under such a name is replaced when the app fetches that view again.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Alias of id."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "Name of the image (at most 64 characters): letters, digits and _, not starting with a digit (like a name in the calculation text)."
+    },
+    {
+     "n": "data",
+     "t": "string",
+     "v": false,
+     "o": "The image as base64, or a data URL with base64 (data:image/png;base64,…)."
+    },
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": "Path of an image file on this computer (desktop app only)."
+    },
+    {
+     "n": "title",
+     "t": "string",
+     "v": false,
+     "o": "Caption under the image."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_get_images",
+   "o": "List the images of a sheet: name, title, type, size in bytes, source (fem-studio, api or user), the key of the model view it was made from, date and FEM Studio version. Without the image data, unless includeData=true (then data is a data URL with base64). name limits the list to one image.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Alias of id."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Only this image."
+    },
+    {
+     "n": "includeData",
+     "t": "boolean",
+     "v": false,
+     "o": "Also return the image itself as a data URL. Default false."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_remove_image",
+   "o": "Remove an image from the images of a sheet. A beeld(\"name\") line in the text then shows that the image is missing; a @fembeeld block fetches its own images again.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Alias of id."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "Name of the image."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_rename",
+   "o": "Rename a sheet. The name shows in the project tree, the report and on the printout.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": "New name."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_duplicate",
+   "o": "Duplicate a sheet with its own copy of text and inputs, directly after the original, and open the copy. name sets the name of the copy.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Name of the copy."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_move",
+   "o": "Move a sheet up or down in the project (and thus in the report and the printout). steps defaults to 1; the sheet stops at the top or bottom.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "direction",
+     "t": "up | down",
+     "v": true,
+     "o": "up = towards the start of the project."
+    },
+    {
+     "n": "steps",
+     "t": "integer",
+     "v": false,
+     "o": "Number of places. Default 1."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_remove",
+   "o": "Remove a sheet from the project. Undoable (undo).",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_select",
+   "o": "Open a sheet in the app so the user sees it. id is a sheet id, or 'project' for the project data form, or 'report' for the structural report. Does not change the project.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id, 'project' or 'report'."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_evaluate",
+   "o": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    },
+    {
+     "n": "numbers",
+     "t": "boolean",
+     "v": false,
+     "o": "Include the numbers of the sheet. Default true."
+    },
+    {
+     "n": "names",
+     "t": "array van string",
+     "v": false,
+     "o": "Only these numbers (variable names)."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_insert_formula",
+   "o": "Insert a formula from the formula library (formulas_list) into a sheet's calculation text: its inputs with example values and the formula lines. position: 'end' (default), 'start', or a line number to insert after (0 = before the first line). Returns the lines that were inserted.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "formulaId",
+     "t": "string",
+     "v": true,
+     "o": "Formula id (from formulas_list)."
+    },
+    {
+     "n": "position",
+     "t": "string | integer",
+     "v": false,
+     "o": "'end', 'start' or a line number after which to insert."
+    },
+    {
+     "n": "language",
+     "t": "en | nl",
+     "v": false,
+     "o": "Language of the text lines of a worked example. Default: the language of the app."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_calc_evaluate",
+   "o": "Compute a piece of calculation text without changing the project, and return the result line by line (headings, text, assignments with expression, result and unit, inputs, choices) plus the governing UC and verdict if the text has them. The project data (CC, K_FI, windgebied, …) are available as variables unless useProjectData=false. values sets input fields and choice lists by name.",
+   "velden": [
+    {
+     "n": "source",
+     "t": "string",
+     "v": true,
+     "o": "Calculation text."
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": "Input values {name: value}."
+    },
+    {
+     "n": "useProjectData",
+     "t": "boolean",
+     "v": false,
+     "o": "Make the project data available as variables. Default true."
+    },
+    {
+     "n": "maxLines",
+     "t": "integer",
+     "v": false,
+     "o": "At most this many lines. Default 400."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirements_add",
+   "o": "Add a requirements sheet to the project and open it: a list of requirements (from a brief, a specification or a code), each tied to a result of a calculation sheet. Fill it with requirement_add or requirements_set; requirements_get gives the verdict per requirement.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": "Name of the sheet. Default: Requirements."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirements_get",
+   "o": "Read a requirements sheet: every requirement with the sheet and result it is checked against, the current value from that sheet (in valueUnit) and the verdict (met, notMet, notChecked, open; reason says why a requirement is open or not checked), plus the verdict and counts of the whole list. The verdicts follow the calculation sheets as they are now.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirements_for_sheet",
+   "o": "List the requirements, from all requirements sheets of the project, that a calculation sheet proves, each with its verdict.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirement_add",
+   "o": "Add one requirement to a requirements sheet. Link it with sheetId and result (a name from the sheet, or UC) and give comparison and limit; or use comparison passes to take the sheet's own verdict. Fields left out stay empty and the requirement stays open. Returns the list with the verdicts.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "code",
+     "t": "string",
+     "v": false,
+     "o": "The number of the requirement as its source names it, e.g. E-012 or 4.3.2."
+    },
+    {
+     "n": "text",
+     "t": "string",
+     "v": false,
+     "o": "The requirement in words."
+    },
+    {
+     "n": "source",
+     "t": "string",
+     "v": false,
+     "o": "Where the requirement comes from: document and clause."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Id of the calculation sheet that proves the requirement (from sheets_list). Empty: not linked yet."
+    },
+    {
+     "n": "result",
+     "t": "string",
+     "v": false,
+     "o": "Name of the result in that sheet (a name from the calculation text, see the values of sheet_evaluate), or UC for the governing unity check. Not used with comparison passes."
+    },
+    {
+     "n": "comparison",
+     "t": "<= | >= | = | passes",
+     "v": false,
+     "o": "<=, >= or = against limit, or passes: the sheet's own verdict."
+    },
+    {
+     "n": "limit",
+     "t": "string | number",
+     "v": false,
+     "o": "The limit as a number, in unit. Not used with comparison passes."
+    },
+    {
+     "n": "unit",
+     "t": "string",
+     "v": false,
+     "o": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirement_update",
+   "o": "Change fields of one requirement; fields left out keep their value. Returns the list with the verdicts.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "requirementId",
+     "t": "string",
+     "v": true,
+     "o": "Id of the requirement within its list (from requirements_get)."
+    },
+    {
+     "n": "code",
+     "t": "string",
+     "v": false,
+     "o": "The number of the requirement as its source names it, e.g. E-012 or 4.3.2."
+    },
+    {
+     "n": "text",
+     "t": "string",
+     "v": false,
+     "o": "The requirement in words."
+    },
+    {
+     "n": "source",
+     "t": "string",
+     "v": false,
+     "o": "Where the requirement comes from: document and clause."
+    },
+    {
+     "n": "sheetId",
+     "t": "string",
+     "v": false,
+     "o": "Id of the calculation sheet that proves the requirement (from sheets_list). Empty: not linked yet."
+    },
+    {
+     "n": "result",
+     "t": "string",
+     "v": false,
+     "o": "Name of the result in that sheet (a name from the calculation text, see the values of sheet_evaluate), or UC for the governing unity check. Not used with comparison passes."
+    },
+    {
+     "n": "comparison",
+     "t": "<= | >= | = | passes",
+     "v": false,
+     "o": "<=, >= or = against limit, or passes: the sheet's own verdict."
+    },
+    {
+     "n": "limit",
+     "t": "string | number",
+     "v": false,
+     "o": "The limit as a number, in unit. Not used with comparison passes."
+    },
+    {
+     "n": "unit",
+     "t": "string",
+     "v": false,
+     "o": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirement_remove",
+   "o": "Remove one requirement from a requirements sheet. Returns the list with the verdicts.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "requirementId",
+     "t": "string",
+     "v": true,
+     "o": "Id of the requirement within its list (from requirements_get)."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirements_set",
+   "o": "Replace the whole list of a requirements sheet, in the order given. A requirement with the id of an existing one keeps that id; without id it gets a new one. Use this to load many requirements at once. Returns the list with the verdicts.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Sheet id (from project_get or sheets_list)."
+    },
+    {
+     "n": "requirements",
+     "t": "array van object",
+     "v": true,
+     "o": "The requirements, in order."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirements_context",
+   "o": "Everything a plan builds on: the project data used by plans (municipality, contractor, schedule, on_water…), the facts derived from the IFC model (height, storeys, footprint contour, basement, roof edges, floor openings, element counts per IFC class), the site layout with its check (construction safety zone from table 1 of the national construction safety guideline, crane reach, lifting areas, warnings), the available plan libraries and the plan sheets with their open questions, the area calculations, and the design briefs (programma van eisen) with their check and the available brief templates, and the handover files with their progress. Call this first. Pass classes to also list IFC elements (GlobalId, class, storey, bounding box) of those classes, e.g. to link V&G risks to roof elements.",
+   "velden": [
+    {
+     "n": "classes",
+     "t": "array van string",
+     "v": false,
+     "o": "IFC classes to list elements of, e.g. [\"IfcRoof\", \"IfcSlab\"]."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirements_project_set",
+   "o": "Set several project data fields at once, e.g. after looking the project up in ERPNext: values {municipality fields by their names, e.g. gemeente, aannemer, start_bouw, op_water ('ja'/'nee')}. Or pass erpnextProject: the raw ERPNext Project document ({data:{…}} or the document itself); the app maps it to project data (project_naam, project_nummer, opdrachtgever, start_bouw, einde_bouw, bouwkosten, erpnext_project).",
+   "velden": [
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": "Project data {name: value}."
+    },
+    {
+     "n": "erpnextProject",
+     "t": "object",
+     "v": false,
+     "o": "An ERPNext Project document."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_site_object_set",
+   "o": "Add a site object, or change one when id is given: kind (torenkraan, mobiele-kraan, kraanschip, hekwerk, keet, laadplaats, route, opslag, …; see siteObjectKinds), name, x/y in metres in the model coordinates (z up, the building contour from requirements_context.model.facts.contour), rotation in degrees, phase, properties (e.g. giek_m, hoogte_m, last_afmeting_m for cranes), and points [[x,y],…] for lines (a closed fence hekwerk needs at least 3 points). Returns the object and the new site check with its warnings (crane outside the fence, slewing circle over public area, cabin too close to the building, safety zone outside the fence).",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "kind",
+     "t": "torenkraan | mobiele-kraan | kraanschip | bouwlift | steiger | hekwerk | poort | keet | container | silo | opslag | laadplaats | route | verkeersmaatregel | bouwbord | boom | brandkraan | aggregaat | ponton | bouwveiligheidszone",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "x",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "z",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "rotation",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "phase",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "properties",
+     "t": "object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "points",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_site_settings_set",
+   "o": "Set the building height (m) and/or the building contour [[x,y],…] used for the construction safety zone when there is no IFC model, or to override the model height. Pass null to clear a value. Returns the new site check.",
+   "velden": [
+    {
+     "n": "buildingHeight",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "contour",
+     "t": "array | null",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_site_object_remove",
+   "o": "Remove a site object by id.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_plan_library",
+   "o": "A plan library (blvc, vg or bestek): sections and components with their text template ({field}, {gegeven:name}, {feit:name}), fields with the question to ask, conditions, related site object kinds and IFC classes, and for V&G the risk (phase, hazard, design measure, residual risk).",
+   "velden": [
+    {
+     "n": "library",
+     "t": "blvc | vg | bestek",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_plan_create",
+   "o": "Add a plan sheet (library blvc = site logistics BLVC plan, vg = health and safety plan, bestek = specification) and compose it from its library: conditions on the model facts and project data decide per component yes/no/unknown. Returns the plan summary and its open questions. Then fill fields with plan_component_set and ask the user the questions you cannot answer from the context.",
+   "velden": [
+    {
+     "n": "library",
+     "t": "blvc | vg | bestek",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_plan_read",
+   "o": "A plan with every component: applicability and reason, status, origin (bibliotheek/regel/ai/gebruiker), field values, the rendered text, responsible party, links, and for V&G the risk; plus the open questions and the plan check warnings. Pass applicableOnly to leave out components that do not apply.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "applicableOnly",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_plan_component_set",
+   "o": "Change one plan component: applicability (ja/nee/onbekend), values {field: value}, text (own text replacing the library text; placeholders still work; pass null to restore the library text), responsible, links (GlobalIds of IFC elements or site object ids), status (open, voorstel or concept). What you write is marked as written by the AI and stays a proposal (voorstel) until the user checks it; you cannot set gecontroleerd or definitief. Never overwrite a component the user wrote (origin gebruiker) unless the user asked you to.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Plan sheet id."
+    },
+    {
+     "n": "component",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "applicability",
+     "t": "ja | nee | onbekend",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "text",
+     "t": "string | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "responsible",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "links",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "open | voorstel | concept",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_plan_questions",
+   "o": "The open questions of a plan: whether an undecided component applies, missing field values and missing project data. Answer the ones the context answers with plan_answer; ask the user the rest, a few at a time.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_plan_answer",
+   "o": "Answer an open question (questionId from plan_questions). A project data answer (gegeven:…) is stored on the project and re-evaluates every rule that uses it. Pass byUser true when you relay the user's own answer, so it counts as the user's choice.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "questionId",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "answer",
+     "t": "string | number",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "byUser",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_plan_status_set",
+   "o": "Set the plan status (concept, ter_beoordeling, definitief, ingediend). Definitief and ingediend are refused while components are undecided, questions are open or applicable components are not checked by the user; only set them when the user asks.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "concept | ter_beoordeling | definitief | ingediend",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_plan_recompose",
+   "o": "Re-apply the library to a plan after the model or project data changed: new library components are added and rule-based applicability is re-evaluated. Own text, field values, manual choices and checked components stay as they are.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_areas_create",
+   "o": "Add an area calculation sheet and fill it with the spaces (IfcSpace) of the project's IFC model, with a proposed category (verblijf, functioneel, verkeer, technisch, gemeenschappelijk, buitenruimte, externe_berging, schacht, liftschacht, vide) and function per space, and the gross floor area per storey from the floor slabs. Returns the totals (gross floor area BVO, usable floor area GO, NVO, VVO per storey, function and unit) and warnings.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_areas_read",
+   "o": "An area calculation: every space (id, name, storey, category, function, unit, area, part lower than 1.5 m, source, what counts for GO and why not) and the totals per storey, function and unit, with warnings and the indicative building-code checks.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_areas_import",
+   "o": "Update an area calculation from the current IFC model: new spaces are added with a proposal, measured values are refreshed, spaces no longer in the model are marked; everything the user set stays.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_areas_space_set",
+   "o": "Change a space (by space id) or add one (without space id): name, storey, category, function (e.g. woonfunctie, kantoorfunctie), unit (verblijfsobject), areaM2, lowM2 (part with clear height under 1.5 m). Changed fields are kept on later imports. Returns the new totals.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Area calculation sheet id."
+    },
+    {
+     "n": "space",
+     "t": "string",
+     "v": false,
+     "o": "Space id; omit to add a space."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "storey",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "category",
+     "t": "verblijf | functioneel | verkeer | technisch | gemeenschappelijk | buitenruimte | externe_berging | schacht | liftschacht | vide | onbekend",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "function",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "unit",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "areaM2",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "lowM2",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_areas_storey_set",
+   "o": "Set the gross floor area (BVO, m²) of a storey by hand, or pass null to use the floor slabs of the model again.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "storey",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "grossM2",
+     "t": "number | null",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_areas_status_set",
+   "o": "Set the status of an area calculation. Definitief and ingediend are refused while spaces have no category or area, or a storey with spaces has no gross floor area; only set them when the user asks.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "concept | ter_beoordeling | definitief | ingediend",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_program_templates",
+   "o": "The built-in design brief templates (grondgebonden woning, appartement, kantoor) with their space types and general requirements. Their numbers are example values, not code values: adjust them to the client's brief. Pass id to get one template in full.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_program_create",
+   "o": "Add a design brief (programma van eisen) sheet, empty or composed from a template (see program_templates). Requirements from a template start as proposals. Returns the sheet id and the check against the spaces of the project's area calculation.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "template",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_program_read",
+   "o": "A design brief: every space type (id, name, description, recognition by keywords/category/function, linked spaces, count, area per space, total area, minimum clear height, quality requirements, status, origin), the general requirements, and the check against the spaces of the area calculation per part (verdict voldoet / voldoet_niet / niet_te_bepalen) with the matched spaces and the spaces that belong to no requirement.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_program_requirement_set",
+   "o": "Change a space type (by requirement id) or add one (without requirement id). keywords are matched against space names; category and function narrow the match; spaces links space ids from the area calculation explicitly (overrides recognition). count, areaM2 (per space) and totalM2 are {min, max}; pass null for a bound to remove it. The requirement becomes a proposal (origin ai) until the user checks it. Returns the new check.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Design brief sheet id."
+    },
+    {
+     "n": "requirement",
+     "t": "string",
+     "v": false,
+     "o": "Requirement id; omit to add a space type."
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "description",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "keywords",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "category",
+     "t": "verblijf | functioneel | verkeer | technisch | gemeenschappelijk | buitenruimte | externe_berging | schacht | liftschacht | vide | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "function",
+     "t": "string",
+     "v": false,
+     "o": "Part of the use function, e.g. woonfunctie or kantoor."
+    },
+    {
+     "n": "spaces",
+     "t": "array van string",
+     "v": false,
+     "o": "Space ids from the area calculation."
+    },
+    {
+     "n": "count",
+     "t": "object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "areaM2",
+     "t": "object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "totalM2",
+     "t": "object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "minHeightM",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "remark",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_program_quality_set",
+   "o": "Change or add a quality requirement of a space type (with requirement), or a general requirement of the project (without requirement). item is the id of an existing one; omit it to add. verification is when it can be checked (ontwerp, berekening, uitvoering, oplevering); assessment is the verdict once known (voldoet, voldoet_niet, niet_te_bepalen, niet_van_toepassing) with a note on how it was checked. It becomes a proposal (origin ai) until the user checks it.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "requirement",
+     "t": "string",
+     "v": false,
+     "o": "Space type id; omit for a general requirement."
+    },
+    {
+     "n": "item",
+     "t": "string",
+     "v": false,
+     "o": "Quality or general requirement id; omit to add one."
+    },
+    {
+     "n": "theme",
+     "t": "string",
+     "v": false,
+     "o": "E.g. Daglicht, Binnenklimaat, Geluid, Duurzaamheid, Toegankelijkheid."
+    },
+    {
+     "n": "text",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "verification",
+     "t": "ontwerp | berekening | uitvoering | oplevering",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "assessment",
+     "t": "voldoet | voldoet_niet | niet_te_bepalen | niet_van_toepassing",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "note",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_program_remove",
+   "o": "Remove a space type (requirement), a quality requirement of a space type (requirement and item), or a general requirement (item only). Only remove what the user asked to remove.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "requirement",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "item",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_program_settings_set",
+   "o": "Choose the area calculation sheet the design brief is checked against (null: the first one in the project) and the allowed margin on areas in percent.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "areasSheet",
+     "t": "string | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "marginPct",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_program_status_set",
+   "o": "Set the status of a design brief. Definitief and ingediend mean the brief is agreed; they are refused while any part is not checked by the user or a space type has nothing to check. Only set them when the user asks.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "concept | ter_beoordeling | definitief | ingediend",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_bbl_create",
+   "o": "Add a building code check of spaces (Bbl-toets op ruimten) sheet. It checks the spaces of an area calculation (areasSheet, default the first one in the project) for habitable area, habitable rooms, daylight, ventilation and clear passage, with the norm package for topic bbl-ruimten (built in: new dwellings only). Returns the sheet id and the check; missing data gives niet_te_bepalen, never voldoet.",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "areasSheet",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_bbl_read",
+   "o": "A building code check of spaces: the data entered per space, and the check per use function (share of habitable area in the usable area, minimum habitable area, one large habitable room, daylight per habitable area) and per space (area, width, clear height, daylight, ventilation, passage) with requested and found values and the verdict voldoet / voldoet_niet / niet_te_bepalen / niet_van_toepassing. perSpace has the GlobalId in the IFC model, as the 3D view colours it.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_bbl_space_set",
+   "o": "Set the building code data of one space (space id from the area calculation, see areas_read). Only the fields you pass change; pass null to clear a field (then it is derived or unknown). habitable and cooking null means derived. habitableArea groups habitable rooms into one habitable area (verblijfsgebied) by name; empty: the room is its own area. lowerAreaM2 is the floor part below the required clear height (e.g. under a sloping roof). Daylight: daylightAreaM2 is the equivalent daylight area determined by the user according to NEN 2057; or pass windows with glassM2 (above 0.6 m), cb and cu factors. Do not guess daylight or ventilation values: ask the user. Returns the new check of that space.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Building code check sheet id."
+    },
+    {
+     "n": "space",
+     "t": "string",
+     "v": true,
+     "o": "Space id from the area calculation."
+    },
+    {
+     "n": "habitable",
+     "t": "boolean | null",
+     "v": false,
+     "o": "null: derive it (category verblijf, or a kitchen by name)."
+    },
+    {
+     "n": "habitableArea",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "sanitary",
+     "t": "auto | geen | toilet | badruimte | toilet_en_bad",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "cooking",
+     "t": "boolean | null",
+     "v": false,
+     "o": "null: derive it (category verblijf, or a kitchen by name)."
+    },
+    {
+     "n": "widthM",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "lowerAreaM2",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "daylightAreaM2",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "windows",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "ventilationDm3s",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "passageWidthM",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "passageHeightM",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "remark",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_bbl_status_set",
+   "o": "Set the status of a building code check of spaces, and optionally the area calculation it checks (areasSheet; null: the first in the project). Definitief and ingediend are refused while any verdict is niet_te_bepalen: that says the check is complete, not that the design complies. Only set them when the user asks.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "concept | ter_beoordeling | definitief | ingediend",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "areasSheet",
+     "t": "string | null",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_energy_create",
+   "o": "Add an energy sheet: the BENG calculation under NTA 8800 (monthly method) with BENG 1, 2 and 3, TOjuli and the energy label. Optionally pass a whole model (the same fields as energy_set, or the JSON of an energy model file). Returns the sheet id and the BENG result if the model can be calculated.",
+   "velden": [
+    {
+     "n": "sheetName",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "description",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "buildingFunction",
+     "t": "residential_detached | residential_apartment | office | education | assembly | retail | healthcare | healthcare_beds | sport | lodging | cell | industrial | other",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "address",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "city",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "zones",
+     "t": "array van object",
+     "v": false,
+     "o": "Zones with floorArea (A_g, m2), volume (m3), height (m), surfaces (each with type wall/roof/floor/internal, area, orientation, constructionId, windows), thermalBridges and airTightness {qv10}."
+    },
+    {
+     "n": "constructions",
+     "t": "array van object",
+     "v": false,
+     "o": "Constructions with id, name, layers, rcValue and uValue."
+    },
+    {
+     "n": "heatingSystems",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "ventilationSystems",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "coolingSystems",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "hotWaterSystems",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "solarPV",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "solarThermal",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_energy_read",
+   "o": "An energy sheet: the whole model (zones, surfaces, windows, thermal bridges, constructions, installations, renewables) and the BENG summary.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_energy_set",
+   "o": "Set the model of an energy sheet, wholly or in part: the project fields you pass (name, description, buildingFunction, address, city) change, and every list you pass (zones, constructions, heatingSystems, ventilationSystems, coolingSystems, hotWaterSystems, solarPV, solarThermal) replaces that list. Read the model first with energy_read and send back a list with your change. Missing fields get their defaults. Returns the new BENG summary.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "description",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "buildingFunction",
+     "t": "residential_detached | residential_apartment | office | education | assembly | retail | healthcare | healthcare_beds | sport | lodging | cell | industrial | other",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "address",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "city",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "zones",
+     "t": "array van object",
+     "v": false,
+     "o": "Zones with floorArea (A_g, m2), volume (m3), height (m), surfaces (each with type wall/roof/floor/internal, area, orientation, constructionId, windows), thermalBridges and airTightness {qv10}."
+    },
+    {
+     "n": "constructions",
+     "t": "array van object",
+     "v": false,
+     "o": "Constructions with id, name, layers, rcValue and uValue."
+    },
+    {
+     "n": "heatingSystems",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "ventilationSystems",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "coolingSystems",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "hotWaterSystems",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "solarPV",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "solarThermal",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_energy_calculate",
+   "o": "Calculate an energy sheet: BENG 1 (energy demand, kWh/m2.yr), BENG 2 (primary fossil energy, kWh/m2.yr) and BENG 3 (renewable share, %) with their limits and verdicts, TOjuli (overheating risk, K) with its limit and whether it applies, the energy label, the energy breakdown and the monthly values. applicable false: the use has no BENG requirement. null when the model cannot be calculated yet.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_energy_zones_from_areas",
+   "o": "Propose calculation zones from an area calculation of the same project (areasSheet, default the first): one zone per unit (object) and use function, with the usable floor area and the volume (area x height). Spaces without a height use defaultHeightM (default 2.6; say so to the user). New zones are added; an existing zone with the same name is only updated (area, volume, height) when its name is in update. Surfaces, windows and other input are never touched. dryRun: only return the proposal.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "areasSheet",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "defaultHeightM",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "update",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "dryRun",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_handover_create",
+   "o": "Add a handover file (opleverdossier) sheet, composed from the library of handover documents (with conditions on project data and the IFC model), the applicable specification paragraphs and the design brief requirements checked at handover. Returns the sheet id, the state per building part and recipient, and the questions that decide which documents are needed (e.g. gegeven:wkb_gevolgklasse, gegeven:opdrachtgever_consument).",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_handover_read",
+   "o": "A handover file: per item the building part, title, kind, recipients (opdrachtgever, bevoegd_gezag, beheerder), whether it is required, whether it applies and why, its status (ontbreekt, aangevraagd, ontvangen, gecontroleerd), the inspection result, the evidence, and its links to the specification, the design brief and the model; with the totals, warnings and open questions. Pass openOnly to list only items that apply and are not checked yet.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "openOnly",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_handover_item_set",
+   "o": "Change a handover item (by item id) or add one (without item id, then title and part are needed). Set what you know for sure: status (ontbreekt, aangevraagd, ontvangen; only the user marks an item gecontroleerd), the inspection result (goedgekeurd, met_voorbehoud, afgekeurd, or null), who is responsible, the date, a note, evidence as a reference (file path, link or document number), and whether the item applies (ja, nee, onbekend) when the user says so.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Handover file sheet id."
+    },
+    {
+     "n": "item",
+     "t": "string",
+     "v": false,
+     "o": "Item id; omit to add an item."
+    },
+    {
+     "n": "title",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "description",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "part",
+     "t": "string",
+     "v": false,
+     "o": "Building part id, e.g. algemeen, fundering, installaties-e (see handover_read parts)."
+    },
+    {
+     "n": "kind",
+     "t": "tekening | berekening | productinformatie | garantie | keuring | meting | verklaring | handleiding | onderhoud | foto | overig",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "for",
+     "t": "array van opdrachtgever | bevoegd_gezag | beheerder",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "required",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "applies",
+     "t": "ja | nee | onbekend",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "ontbreekt | aangevraagd | ontvangen",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "result",
+     "t": "goedgekeurd | met_voorbehoud | afgekeurd | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "responsible",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "date",
+     "t": "string",
+     "v": false,
+     "o": "YYYY-MM-DD"
+    },
+    {
+     "n": "note",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "evidence",
+     "t": "string",
+     "v": false,
+     "o": "A reference to add as evidence: file path, link or document number."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_handover_recompose",
+   "o": "Compose the handover file again from the current project data, model, specification and design brief: new items are added and applicability is updated; status, results, evidence, notes, own items and chosen applicability stay. Use it after answering a question with requirements_project_set.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_handover_status_set",
+   "o": "Set the status of a handover file. Definitief and ingediend are refused while it is undecided whether items are needed, a required item is not checked, or an inspection failed; only set them when the user asks.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "concept | ter_beoordeling | definitief | ingediend",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_quickscan_create",
+   "o": "Add a quick scan sheet of the surroundings. Theme stikstof (nitrogen, the default): the NOx and NH3 emissions of equipment and transport during construction (TNO emission factors), the Natura 2000 sites within 25 km with nitrogen-sensitive habitats, an indicative deposition and whether the official deposition calculation or a Natura 2000 permit is likely needed; the equipment starts from a standard template (nieuwbouw, groot or verbouw, chosen from the project data). Theme archeologie (archaeology): whether the work lies in an archaeological zone of the zoning plan and the ground disturbance (area and depth, see archaeology_disturbance_set) exceeds the limits in its rules, with national archaeological monuments, known sites (AMK), earlier research and the municipal policy. Theme oo (unexploded ordnance from the Second World War): whether the work area lies in an area the municipality marks as suspect on its open ordnance map, and whether the work depth (see oo_work_set) reaches the suspect layer; where no open map exists the status is unknown, not clear. Theme bodem (soil): the expected environmental quality of the excavated soil (clean, slightly contaminated, suspect or unknown) from the national soil desk, cadastral restrictions, provincial layers, the soil quality map, boreholes, groundwater, railway and road verges, paving and building years, with the safety class (CROW 400), asbestos, tar, the volume and the notification duty (see soil_work_set). Theme ecologie (flora and fauna): area protection (Natura 2000 within 10 km, the national nature network, provincial layers in Noord-Brabant) and species protection per group (breeding birds, nests, bats, amphibians, reptiles, badger and others) from the terrain, a questionnaire about the work (see ecology_work_set) and open observations, with the sensitive months, clashes with the construction period and the earliest date surveys can be done. The work area starts as a circle of 25 m around the project address (rd_x, rd_y in the project data). Pass fetch: true to query the open map services right away (takes up to a minute).",
+   "velden": [
+    {
+     "n": "theme",
+     "t": "stikstof | archeologie | oo | bodem | ecologie",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fetch",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_quickscan_read",
+   "o": "A quick scan: the work area (RD coordinates), the period, the inputs (equipment, transport, own sources), the conclusion (geen, aandacht, onbekend, onderzoek, vergunning), the findings per Natura 2000 site with distance, habitat, KDW, total deposition and indicative deposition, the advice, the queried sources with date and result, and the user's own note.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_quickscan_area_set",
+   "o": "Set the work area of a quick scan: kind adres (a circle of radiusM around centre, or around the project address when centre is omitted), perceel (the cadastral parcel at centre or at the project address, fetched from the cadastral map) or eigen (outline: at least three [x, y] points in RD, EPSG:28992, metres). A new work area clears what was fetched; call quickscan_fetch afterwards. period sets the construction period as text.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "kind",
+     "t": "adres | perceel | eigen",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "centre",
+     "t": "array van number",
+     "v": false,
+     "o": "[x, y] in RD"
+    },
+    {
+     "n": "radiusM",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "outline",
+     "t": "array van array van number",
+     "v": false,
+     "o": "[[x, y], ...] in RD"
+    },
+    {
+     "n": "description",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "period",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_quickscan_fetch",
+   "o": "Query the open map services for a quick scan and store the answers with source and date. For stikstof: the Natura 2000 boundaries (RVO via PDOK), which sites contain nitrogen-sensitive nature (RIVM), the nearest sensitive habitat type (BIJ12 habitat map) and the total deposition there (RIVM, 1 x 1 km). For archeologie: the archaeological zones of the zoning plans on the work area (PDOK), the article each zone refers to (read for its area and depth limits), and from the national heritage agency the known sites (AMK), archaeological national monuments, earlier research, the expectation map and the municipal policy links. For oo: the municipal boundaries, the open ordnance maps of the municipalities on the work area (suspect, released and clear areas with their depth), open registers of earlier ordnance research, the built-up area and the paving. For bodem: the national soil desk (locations, coverage, competent authority), cadastral soil restrictions, the provincial soil layers of Noord-Brabant, the soil quality map and policy, the soil map and groundwater model, boreholes from the national subsurface register, railway, roads, paving and building years. For ecologie: Natura 2000, the national nature network, goose areas, the provincial nature layers, water, greenery, trees and buildings, and open observations of protected species (precise within 250 m and per grid cell). Takes up to a minute. A failed query is recorded and the rest continues. Returns the conclusion.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_nitrogen_item_set",
+   "o": "Change or add an input line of a nitrogen quick scan. list equipment: name, kind (a TNO machine kind, see nitrogen_catalog), powerKw, stage (V, IV, IIIB, IIIA, II, onbekend, elektrisch; omit for the default), count, hoursPerDay, days or runningHours (total per machine), phase. list transport: name, vehicle (bestelbus, lichte_vrachtauto, middelzware_vrachtauto, zware_vrachtauto), movements (there and back count as two), kmPerMovement (until the traffic merges into regular traffic; omit for the default), euro (gemiddeld, euro6), phase. list own: a source with emissions determined elsewhere, e.g. traffic or installations in the use phase: name, noxKg, nh3Kg (over the whole period), phase. Pass item to change an existing line, omit it to add one. Use what the contractor's planning says; lines from the template are estimates.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "list",
+     "t": "equipment | transport | own",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "item",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "kind",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "powerKw",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "stage",
+     "t": "V | IV | IIIB | IIIA | II | onbekend | elektrisch | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "count",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "hoursPerDay",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "days",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "runningHours",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "vehicle",
+     "t": "bestelbus | lichte_vrachtauto | middelzware_vrachtauto | zware_vrachtauto",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "movements",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "kmPerMovement",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "euro",
+     "t": "gemiddeld | euro6 | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "noxKg",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "nh3Kg",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "phase",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "note",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_nitrogen_item_remove",
+   "o": "Remove an input line (equipment, transport or own source) from a nitrogen quick scan by its item id.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "item",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_nitrogen_settings_set",
+   "o": "Settings of a nitrogen quick scan: template (replace the template lines with another template: nieuwbouw, groot, verbouw; own and changed lines stay), defaultStage for equipment without its own stage, defaultEuro for transport (gemiddeld, euro6), distanceKmPerMovement (default 2 km), years the construction spans (the emission is spread evenly; below one year it all counts in one year), and note: the user's own text under the conclusion.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "template",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "defaultStage",
+     "t": "V | IV | IIIB | IIIA | II | onbekend | elektrisch",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "defaultEuro",
+     "t": "gemiddeld | euro6",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "distanceKmPerMovement",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "years",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "note",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_nitrogen_catalog",
+   "o": "The machine kinds of the TNO emission factor table, the vehicle classes, stages and equipment templates of the nitrogen quick scan, with the threshold (0,005 mol/ha/yr), the safety factor on the upper bound and the 25 km search radius.",
+   "velden": []
+  },
+  {
+   "n": "calcsheet_nitrogen_input_export",
+   "o": "The input for the official deposition calculation as CSV (semicolon separated, decimal comma): one line per source with the yearly NOx and NH3 emission and its location (centre of the work area in RD).",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_nitrogen_examples",
+   "o": "Realistic assumptions for a nitrogen quick scan: published construction-phase calculations per kind of project, with NOx, NH3, machine hours and source. With kind and size (dwellings, m2, km, as given per kind) it also returns what is usual for that size; with id it compares the emissions of that sheet.",
+   "velden": [
+    {
+     "n": "kind",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "size",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_nitrogen_example_apply",
+   "o": "Replace the library equipment and transport of a nitrogen quick scan by those of a published example (see nitrogen_examples), scaled to size when given. Own and edited rows stay.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "example",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "size",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_nitrogen_ifc_export",
+   "o": "The nitrogen quick scan as IFC4 (STEP text) in RD New (EPSG:28992): the work area, every machine and transport as an object whose height is its NOx emission, and the direction of each Natura 2000 area, with all assumptions as properties.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_archaeology_disturbance_set",
+   "o": "Set the ground disturbance of an archaeology check: areaM2 (the disturbed area; null means the whole work area), depthCm below ground level (the deepest of foundation, basement or excavation), piling (true, false or null for unknown) and a note. The check compares these with the limits in the rules of each archaeological zone. Use what the design or the user says; do not guess a depth.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "areaM2",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "depthCm",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "piling",
+     "t": "boolean | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "note",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_ecology_work_set",
+   "o": "Set the work and the questionnaire of an ecological quick scan: depthCm (excavation depth; from 150 cm dewatering is assumed when not answered), influenceM (zone around the work area where species can be disturbed, default 50) and the answers water (work in or at water or banks), trees (nee, snoeien = prune, kappen = fell), lighting (night work or lighting), dewatering, rough (fallow land or rough vegetation) and buildings (demolition or work on buildings or structures): ja, nee or onbekend. An unknown answer is derived from the map or assumed; felling is never assumed. Use what the design or the user says.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "depthCm",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "influenceM",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "water",
+     "t": "ja | nee | onbekend",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "trees",
+     "t": "ja | nee | onbekend | kappen | snoeien",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "lighting",
+     "t": "ja | nee | onbekend",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "dewatering",
+     "t": "ja | nee | onbekend",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "rough",
+     "t": "ja | nee | onbekend",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "buildings",
+     "t": "ja | nee | onbekend",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_soil_work_set",
+   "o": "Set the excavation of a soil quick scan: areaM2 (null means the whole work area), depthCm below ground level, and removed (true: the soil leaves the site and needs a batch inspection; false: it goes back into the same excavation). The volume decides whether the national rules for excavation apply (above 25 m³). Use what the design or the user says; do not guess a depth.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "areaM2",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "depthCm",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "removed",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_oo_work_set",
+   "o": "Set the work of an unexploded ordnance quick scan: depthCm (the deepest excavation below ground level), drilling (a horizontal drilling is part of the work) with drillDepthCm, existingCables (the work is in the trench of existing cables and pipes) and foundations (within existing foundations). A suspect layer only counts when the work or the drilling reaches it. Use what the design or the user says; do not guess a depth.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "depthCm",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "drilling",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "drillDepthCm",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "existingCables",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "foundations",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_archaeology_rule_set",
+   "o": "Record the limits of an archaeological zone as read by a person from the plan rules (zone id from quickscan_read). It overrides the machine reading. areaM2 and depthCm are the limits above which research is required; areaInclusive means the duty starts at the area limit itself (vanaf) instead of above it; logic en (both limits exceeded, the usual reading) or of (either); always: every ground disturbance requires research; note: where it says so, e.g. the article number. Pass clear: true to go back to the machine reading. Only use limits you have actually read in the article (link in regelUrl); never invent them.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "zone",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "areaM2",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "areaInclusive",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "depthCm",
+     "t": "number | null",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "logic",
+     "t": "en | of",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "always",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "note",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "clear",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_quickscan_status_set",
+   "o": "Set the status of a quick scan. Definitief and ingediend are refused while there is no work area, the data has not been fetched, a query failed or inputs are missing; only set them when the user asks.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "status",
+     "t": "concept | ter_beoordeling | definitief | ingediend",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_specification_outline",
+   "o": "The numbered outline of a specification (bestek): chapters (00, 01, …) and the paragraphs that apply (e.g. 05.01), the bill of quantities from the IFC model per paragraph and IFC class (count, and length, area and volume only where the model provides quantities), warnings such as elements counted in two paragraphs, and proposals to fill empty count fields from the model.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_specification_counts_apply",
+   "o": "Fill the empty count fields of the applicable paragraphs (e.g. aantal_palen) with the number of elements in the IFC model. Filled fields are left alone. The paragraphs become proposals (origin ai) until the user checks them.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_specification_export_markdown",
+   "o": "Add the specification as an editable Markdown sheet to the project: numbered chapters and paragraphs with their text, and the bill of quantities from the model. Returns the new sheet id.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "name",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_specification_writer_status",
+   "o": "Where writing a specification (bestek) stands: per applicable paragraph its number, state (leeg, deels, ingevuld, gecontroleerd) and the open places in its text (fields, project data, model facts, clause fields, products) with the question to ask; the progress, the next paragraph to work on, consistency warnings (e.g. an Rc below the Bbl minimum) and proposals for empty fields from the IFC model (materials, FireRating, counts) and from regulations. Work paragraph by paragraph: fill fields with plan_component_set, clauses with specification_clause_set, products with specification_product_set. Pass openOnly to list only paragraphs that still need work.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "openOnly",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_specification_clauses",
+   "o": "The additional clauses (aanvullende bepalingen) of the specification writer: standard sentences on equivalent products, certificates, samples, shop drawings, tolerances, fire resistance, guarantees, maintenance instructions, inspections, provisional sums and more. Each has an id, title, the line it is added to (omschrijving, materialen, uitvoering, oplevering), its text with {field} placeholders and its fields. With paragraph: only the clauses that fit that paragraph, and which are on.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "paragraph",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_specification_clause_set",
+   "o": "Turn an additional clause on or off for a paragraph of the specification, and set the values of its fields (an empty value clears a field). The clause sentence is added to its line of the paragraph text. The paragraph becomes a proposal (origin ai) until the user checks it.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "paragraph",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "clause",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "on",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "values",
+     "t": "object",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_specification_product_set",
+   "o": "Add or change a reference product of a paragraph (part, manufacturer, type, properties, and whether 'or equivalent' follows), or remove one with remove: item. It is added to the Materialen line as 'Part: fabrikaat …, type …, properties, of gelijkwaardig.' Only name products the user or the project documents give; do not invent brands.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "paragraph",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "item",
+     "t": "string",
+     "v": false,
+     "o": "Product id; omit to add a product."
+    },
+    {
+     "n": "part",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "manufacturer",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "type",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "properties",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "equivalent",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "remove",
+     "t": "string",
+     "v": false,
+     "o": "Product id to remove."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_specification_proposals_apply",
+   "o": "Fill empty fields of the applicable paragraphs with the proposals from specification_writer_status: counts and materials from the IFC model, FireRating, and minimum values from regulations (e.g. Rc of facade and roof for new buildings). Pass only (a list of 'paragraph:field') to apply some; filled fields are never overwritten. The paragraphs become proposals (origin ai) until the user checks them.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "only",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_norms_list",
+   "o": "The norm library: per topic (oppervlakte = area measurement rules, bouwveiligheid = construction safety zone table and site values, bbl = building-code values for dwellings) the available norm packages (built-in public ones and the user's own, with version, licence and values) and which one the project uses. Calculations use the chosen package; without a choice the built-in one.",
+   "velden": []
+  },
+  {
+   "n": "calcsheet_norms_set",
+   "o": "Choose the norm package for a topic in this project (package id from norms_list), or pass null to use the built-in one. Only change this when the user asks.",
+   "velden": [
+    {
+     "n": "topic",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "package",
+     "t": "string | null",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_norms_import",
+   "o": "Add the user's own norm package to the local library from its text (TOML or JSON in the format of docs/normen.md: id, titel, onderwerp, versie, licentie, waarden with the required ids per topic, tabellen). The package stays on this computer; it is checked for completeness first. Only import what the user gives you; never write values from a paid standard yourself.",
+   "velden": [
+    {
+     "n": "text",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirements_templates_list",
+   "o": "The report templates of the Requirements extension: ready-made starts for one sheet (kind single, e.g. a design brief, a nitrogen calculation, a health and safety plan, BENG for an office) or several sheets at once (kind composite, e.g. a housing feasibility study, a building permit application, the quick scans for excavation work, the BLVC and health and safety plans). The built-in templates all make calculation sheets (kind rekenblad): text, input fields, formulas and checks in the calculation language, with marked places to fill in. The user's own templates (group eigen) may hold other sheet kinds. Names and descriptions in the language asked (nl, en or lt; default en). Apply one with requirements_template_apply.",
+   "velden": [
+    {
+     "n": "group",
+     "t": "rapporten | gebouw | regelgeving | omgeving | uitvoering | energie | oplevering | eigen",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "language",
+     "t": "nl | en | lt",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_requirements_template_apply",
+   "o": "Apply a report template (see requirements_templates_list): its sheets are added at the end of the project, in the template's order, as one undo step, and the first one opens. A built-in template makes calculation sheets: read and edit them with sheet_get, sheet_set_source and sheet_set_input. A user's own template may also make form sheets (plans, design briefs, quick scans and so on), each with its own tools. Nothing is added if any sheet cannot be made. Returns the new sheet ids.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "language",
+     "t": "nl | en | lt",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_library_list",
+   "o": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, and whether it is installed (and an update is available). refresh=true fetches the catalog again. Needs internet.",
+   "velden": [
+    {
+     "n": "refresh",
+     "t": "boolean",
+     "v": false,
+     "o": "Fetch the catalog again. Default: only the first time."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_library_install",
+   "o": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. Needs internet.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Module id from library_list."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_library_remove",
+   "o": "Remove a module installed from the online module library. A built-in module with the same id comes back; sheets already in the project keep their text.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Module id."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_formulas_list",
+   "o": "Search the formula library: standard formulas from mechanics and the Eurocodes (EN 1990, 1991, 1992, 1993, 1995) as ready-to-run calculation text. query searches names, explanations, sources and code; group limits to one group. includeCode=true adds the calculation text. Insert one with sheet_insert_formula. Formulas with library are the worked examples of the app's Library panel; these and the beams and sections, whose drawing follows the input, have their text lines in Dutch in code and in English in codeEn.",
+   "velden": [
+    {
+     "n": "query",
+     "t": "string",
+     "v": false,
+     "o": "Search text."
+    },
+    {
+     "n": "group",
+     "t": "mechanica-ligger | mechanica-doorsnede | mechanica-spanning | mechanica-stabiliteit | vandepitte | en1990 | en1991 | en1992 | en1993 | en1995",
+     "v": false,
+     "o": "Group id."
+    },
+    {
+     "n": "includeCode",
+     "t": "boolean",
+     "v": false,
+     "o": "Include the calculation text. Default false."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_formula_get",
+   "o": "One formula from the formula library, with its calculation text.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Formula id."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_ifc_get",
+   "o": "The IFC of the whole project or one sheet, as text: format 'ifcx' (IFCX JSON, the same document as the project file: every sheet with its text, input and results, and the report) or 'ifc' (IFC4X3 STEP with the same content: every sheet as a document and property sets). Without id the whole project. To write it to a file, use export_ifc.",
+   "velden": [
+    {
+     "n": "format",
+     "t": "ifc | ifcx",
+     "v": true,
+     "o": "ifc = STEP, ifcx = JSON."
+    },
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the whole project."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_print",
+   "o": "Print from the app, as the Print buttons do: what='report' for the structural report (cover, chapters, sheets in appendix A), what='sheets' for calculation sheets (ids, default all). The system print dialog opens in the app; the user picks the printer there, or a PDF printer to save a PDF. MCP and REST requests may block until someone closes the dialog. For unattended report export on Windows or Linux, use report_export_pdf.",
+   "velden": [
+    {
+     "n": "what",
+     "t": "report | sheets",
+     "v": true,
+     "o": "The structural report or calculation sheets."
+    },
+    {
+     "n": "ids",
+     "t": "array van string",
+     "v": false,
+     "o": "Only for sheets: these sheet ids. Default: all."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_view_get",
+   "o": "The view of the open sheet in the app: code-visual, code-output, visual-output, print-preview or ifc.",
+   "velden": []
+  },
+  {
+   "n": "calcsheet_view_set",
+   "o": "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
+   "velden": [
+    {
+     "n": "view",
+     "t": "code-visual | code-output | visual-output | print-preview | ifc",
+     "v": true,
+     "o": "The view."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_settings_get",
+   "o": "The app settings: theme, language, text size and units (angle mode, default display units).",
+   "velden": []
+  },
+  {
+   "n": "calcsheet_settings_set",
+   "o": "Change app settings, as Settings does: theme, language ('auto' follows the system), textSize, and units (any subset of angleMode, defaultLength, defaultForce, defaultStress, returnAngleUnits, stelsel). Takes effect immediately and is saved.",
+   "velden": [
+    {
+     "n": "theme",
+     "t": "light | dark | blueprint | high-contrast-dark | high-contrast-light",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "language",
+     "t": "auto | en | nl",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "textSize",
+     "t": "compact | standard | large",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "units",
+     "t": "object",
+     "v": false,
+     "o": ""
+    }
+   ]
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/blob/HEAD/packages/desktop/public/mcp-tools.json",
+   "naam": "mcp-tools.json"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/blob/HEAD/docs/api.md",
+   "naam": "api.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/blob/HEAD/docs/mcp.md",
+   "naam": "mcp.md"
+  }
+ ],
+ "basis": "http://127.0.0.1:3879/api/v1",
+ "mcp": "http://127.0.0.1:3879/mcp",
+ "sleutel": true
+}
