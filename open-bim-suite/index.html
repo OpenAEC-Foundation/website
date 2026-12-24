@@ -96,6 +96,17 @@
       .suite-videos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
       .suite-video-main { grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; }
     }
+    .ex-text { max-width: 720px; margin: var(--sp-12) auto var(--sp-6); text-align: center; }
+    .ex-text h3 { margin: 0 0 var(--sp-3); }
+    .ex-text p { margin: 0; }
+    .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+    .ex-fig { margin: 0; }
+    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-lg); }
+    .ex-fig img { display: block; width: 100%; height: auto; }
+    .ex-grid .ex-fig img { aspect-ratio: 16 / 10; object-fit: cover; }
+    .ex-grid .ex-draw img { object-fit: contain; }
+    .ex-fig figcaption { margin-top: var(--sp-3); text-align: center; font-size: 0.95rem; }
+    @media (max-width: 700px) { .ex-grid { grid-template-columns: 1fr; } }
   </style>
   <!-- schema:start -->
   <script type="application/ld+json">
@@ -238,6 +249,7 @@
   <nav class="pp-subnav" aria-label="Op deze pagina" data-i18n="subnav.label" data-i18n-attr="aria-label">
     <div class="pp-subnav-inner">
       <a href="#modules" data-i18n="subnav.modules">Modules</a>
+      <a href="#examples" data-i18n="subnav.examples">Voorbeelden</a>
       <a href="#features" data-i18n="subnav.features">Functies</a>
       <a href="#download" data-i18n="subnav.download">Download</a>
       <a href="#video" data-i18n="subnav.video">Video</a>
@@ -270,6 +282,21 @@
         <a href="/open-3d-viewer/" class="btn btn-secondary"><span>Open 3D Viewer Studio</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
         <a href="/open-bim-validator/" class="btn btn-secondary"><span>Open BIM Validator</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
       </div>
+    </div>
+  </div></section>
+
+  <section class="section pp-anchor" id="examples"><div class="container">
+    <div class="section-head"><p class="pill-label" data-i18n="examples.label">Voorbeelden</p><h2 data-i18n="examples.heading">Gemaakt met de Modeller</h2><p data-i18n="examples.sub">Twee modellen met de tekeningen die eruit komen. Gemaakt met de nieuwste ontwikkelversie.</p></div>
+    <div class="ex-text"><h3 data-i18n="examples.hullTitle">Elementtekening van een betonbak</h3><p data-i18n="examples.hullDesc">Plattegronden, doorsneden, wapeningsdetails en een isometrie op één A1, allemaal views van hetzelfde model. Een voorbeeld, niet voor uitvoering.</p></div>
+    <figure class="ex-fig ex-sheet"><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-elementtekening.webp" width="1600" height="1130" alt="Elementtekening van een betonbak met plattegronden, doorsneden, wapeningsdetails, renvooi en een isometrie" data-i18n="examples.altHull" data-i18n-attr="alt"></a><figcaption><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp" data-i18n="examples.hullOpen">Open de tekening groot</a></figcaption></figure>
+    <div class="ex-text"><h3 data-i18n="examples.plazaTitle">Maasplaza, Dordrecht</h3><p data-i18n="examples.plazaDesc">Een gebogen gebouw in prefab beton: palen, poeren, kolommen, balken, kanaalplaten en gevel in 3D, met het legplan en de details uit datzelfde model.</p></div>
+    <div class="ex-grid">
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp" width="1600" height="1000" alt="3D-model van Maasplaza van voren, met de gebogen gevel en de palen eronder" data-i18n="examples.altFront" data-i18n-attr="alt"></a><figcaption data-i18n="examples.front">Het gebouw op zijn palen</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp" width="1600" height="1000" alt="3D-model van Maasplaza van achteren, met de grote vloervelden" data-i18n="examples.altBack" data-i18n-attr="alt"></a><figcaption data-i18n="examples.back">De achterzijde met de vloervelden</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp" width="1600" height="1000" alt="Het model van Maasplaza opengesneden, met vloeren, balken en kolommen" data-i18n="examples.altSection" data-i18n-attr="alt"></a><figcaption data-i18n="examples.section">Opengesneden met de doorsnedebox</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp" width="1600" height="1000" alt="Kanaalplaatvloer met een betonstrook en koppelsparingen" data-i18n="examples.altSlabs" data-i18n-attr="alt"></a><figcaption data-i18n="examples.slabs">Kanaalplaten met koppelsparingen</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp" width="1335" height="704" alt="Legplan van de kanaalplaten op de eerste verdieping van Maasplaza" data-i18n="examples.altPlan" data-i18n-attr="alt"></a><figcaption data-i18n="examples.plan">Legplan van de 1e verdieping</figcaption></figure>
+      <figure class="ex-fig ex-draw"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-details.webp" width="960" height="860" alt="Vier details van kanaalplaten op balken, met wapening en maten" data-i18n="examples.altDetails" data-i18n-attr="alt"></a><figcaption data-i18n="examples.details">Details met de wapening</figcaption></figure>
     </div>
   </div></section>
 
