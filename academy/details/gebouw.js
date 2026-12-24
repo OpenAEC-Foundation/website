@@ -110,6 +110,61 @@ function floorOf(material, a, b, c, d, z0, z1, open = false) {
   const at = Array.from({ length: count + 1 }, (_, i) => c + (i * (d - c - 60)) / count);
   return [box('plaat', a, b, open ? c + 1300 : c, d, z1 - 35, z1), ...at.map((y) => (material === 'cprofiel' ? channel(material, a, b, y, z0, z1 - 35) : box(material, a, b, y, y + 60, z0, z1 - 35)))];
 }
+// Een gegolfde dakpan: de golf over een dekbreedte van 204 mm, met de wel over de sluiting van de volgende.
+const [TILE, SCHERF, FLIP] = [204, 12, 20];
+const WAVE = [[0, 22], [50, 5], [100, 0], [135, 12], [165, 40], [190, 46], [TILE, 42]];
+/**
+ * De pannen op een dakvlak van 40 graden tussen x0 en x1, van y0 (laag) tot y1 (hoog): rij voor rij,
+ * elke rij met zijn voet op de rij eronder. `at(y)` is de hoogte van de panlatten, `verge` zijn de
+ * kanten met een gevelpan (-1 links, 1 rechts) en D is de diepte van het huis.
+ */
+function tileRows(x0, x1, y0, y1, D, at, back = false, verge = []) {
+  const [first, count] = [-460, 21];
+  const row = (D / 2 - first) / count;
+  const slope = (40 * Math.PI) / 180;
+  const lean = slope - Math.atan(FLIP / (row / Math.cos(slope)));
+  const wave = (from, to) => {
+    const points = [];
+    for (let k = Math.floor((from + 1000) / TILE); k * TILE - 1000 < to; k++) for (const [u, z] of WAVE) points.push([k * TILE - 1000 + u, z]);
+    const height = (x) => { const i = points.findIndex((p) => p[0] >= x); if (i < 1) return points[0][1]; const [[a, p], [b, q]] = [points[i - 1], points[i]]; return b - a ? p + ((q - p) * (x - a)) / (b - a) : q; };
+    return [[from, height(from)], ...points.filter(([x]) => x > from + 1 && x < to - 1), [to, height(to)]];
+  };
+  // Van onderaf gezien ligt de wel rechts; op het achterdakvlak kijk je de andere kant op.
+  const place = back ? (x) => D - x : (x) => x;
+  const closed = (points) => [...points, ...points.map(([x, z]) => [x, z - SCHERF]).reverse()];
+  const sections = [];
+  const [a, b] = [place(x0), place(x1)].sort((p, q) => p - q);
+  for (let x = a; x < b - 1; x += 8 * TILE) sections.push(closed(wave(x, Math.min(b, x + 8 * TILE))));
+  for (const side of verge) {
+    const edge = place(side < 0 ? x0 : x1);
+    const dir = (back ? -1 : 1) * side;
+    const roll = (r) => Array.from({ length: 7 }, (_, i) => [edge + dir * (-20 - r * Math.cos((i * Math.PI) / 6)), 4 + r * Math.sin((i * Math.PI) / 6)]);
+    const loop = [...roll(45), [edge + dir * 25, -95], [edge + dir * 13, -95], ...roll(33).reverse()];
+    sections.push(dir > 0 ? loop : loop.reverse());
+  }
+  const out = [];
+  for (let k = 0; k < count; k++) {
+    const y = first + k * row;
+    const [lo, hi] = [Math.max(y, y0 - 130), Math.min(y + row + 45, y1)];
+    if (hi - lo < 60) continue;
+    const [from, to] = [(lo - y) / Math.cos(lean), (hi - y) / Math.cos(lean)];
+    const foot = at(y) + (SCHERF + FLIP) / Math.cos(slope);
+    for (const outline of sections) {
+      const turned = outline.map(([x, z]) => [back ? place(x) : -x, z]);
+      const area = turned.reduce((sum, [p, q], i) => { const [r, t] = turned[(i + 1) % turned.length]; return sum + p * t - r * q; }, 0);
+      out.push(seamless({ ...shape('dakpan', from, to, area > 0 ? turned : turned.reverse()), aim: [(lean * 180) / Math.PI, back ? -90 : 90], move: [0, back ? D - y : y, foot] }));
+    }
+  }
+  return out;
+}
+/** De nokvorsten van x0 tot x1: halfronde vorsten van 225 mm breed, elk met een kraag over de vorige. */
+function ridgeTiles(x0, x1, y, z) {
+  const half = (r) => [...Array.from({ length: 13 }, (_, i) => [y + r * Math.cos((i * Math.PI) / 12), z + r * Math.sin((i * Math.PI) / 12)]), ...Array.from({ length: 13 }, (_, i) => [y - (r - 13) * Math.cos((i * Math.PI) / 12), z + (r - 13) * Math.sin((i * Math.PI) / 12)])];
+  const count = Math.round((x1 - x0) / 322);
+  const step = (x1 - x0) / count;
+  return Array.from({ length: count }, (_, i) => x0 + i * step).flatMap((x) => [seamless(shape('dakpan', x, x + step, half(113))), seamless(shape('dakpan', x, x + 45, half(121)))]);
+}
+
 /** De drie lagen van een gevel met metselwerk: binnenblad, isolatie en buitenblad. */
 const layersOf = ({ wall, leaf }) => [[wall, leaf], ['isolatie', 330 - leaf], ['metselwerk', 110]];
 /** Die lagen elk met een eigen bovenkant, om de openingen heen. */
@@ -152,15 +207,8 @@ function rowHouses(system = 'kalkzandsteen') {
     const side = (y) => (back ? D - y : y);
     const layer = (material, a, b, lo, hi) => shape(material, a, b, [[side(lo[0]), under(lo[0]) + lo[1]], [side(hi[0]), under(hi[0]) + hi[1]], [side(hi[0]), under(hi[0]) + hi[2]], [side(lo[0]), under(lo[0]) + lo[2]]]);
     const parts = [layer('clt', x0, x1, [y0, 0, 40], [y1, 0, 40]), layer('isolatie', x0, x1, [y0, 40, thick], [y1, 40, thick]), layer('lat', x0, x1, [y0 - 60, thick, thick + 45], [y1, thick, thick + 45])];
-    // De pannen liggen in rijen, elke rij met zijn voet op de rij eronder.
-    const row = 330 / UP;
-    for (let y = -640; y < y1; y += row) {
-      const [lo, hi] = [Math.max(y, y0 - 130), Math.min(y + row, y1)];
-      if (hi - lo < 40) continue;
-      const lift = (v) => 60 * (1 - (v - y) / row);
-      parts.push(layer('dakpan', x0, x1, [lo, thick + 45, thick + 85 + lift(lo)], [hi, thick + 45, thick + 85 + lift(hi)]));
-    }
-    return parts;
+    const verge = [...(x0 === -470 ? [-1] : []), ...(x1 === END + 470 ? [1] : [])];
+    return [...parts, ...tileRows(x0, x1, y0, y1, D, (y) => under(y) + thick + 45, back, verge)];
   };
   /** Een wand onder de kap, van y0 tot y1. */
   const party = (material, x0, x1, y0, y1, z0, more = 0) => shape(material, x0, x1, [[y0, z0], [y1, z0], [y1, under(y1) + more], ...(y0 < D / 2 && y1 > D / 2 ? [[D / 2, under(D / 2) + more]] : []), [y0, under(y0) + more]]);
@@ -225,13 +273,12 @@ function rowHouses(system = 'kalkzandsteen') {
     const start = CUT - 1240;
     out.push({ ...box(wood, -200, -40, start, CUT, z0, z0 + 40), gable: true }, { ...box(wood, -200, -40, start, CUT, z1 - 40, z1), gable: true });
   }
-  // Boeidelen langs de goot en gevelpannen die voor het metselwerk van de kopgevel hangen.
-  const verge = (a, b, y0, y1, back = false) => { const side = (y) => (back ? D - y : y); return shape('dakpan', a, b, [[side(y0), under(y0) + thick - 70], [side(y1), under(y1) + thick - 70], [side(y1), under(y1) + thick + 130], [side(y0), under(y0) + thick + 130]]); };
+  // Boeidelen langs de goot; de gevelpannen hangen voor het metselwerk van de kopgevel.
   const edge = (a, b, y0, y1, back = false) => { const side = (y) => (back ? D - y : y); return shape('kozijn', a, b, [[side(y0), under(y0) - 40], [side(y1), under(y1) - 40], [side(y1), under(y1) + thick + 60], [side(y0), under(y0) + thick + 60]]); };
-  out.push(edge(W, END + 470, -355, -330), edge(-470, END + 470, -355, -330, true), verge(-495, -470, CUT, D / 2), verge(-495, -470, -400, D / 2, true), verge(END + 470, END + 495, -400, D / 2), verge(END + 470, END + 495, -400, D / 2, true));
+  out.push(edge(W, END + 470, -355, -330), edge(-470, END + 470, -355, -330, true));
   // Nokvorsten, goten, een regenpijp en de schoorsteen.
   const ridge = under(D / 2) + thick + 60;
-  for (let x = -495; x < END + 495; x += 400) out.push(shape('dakpan', x, Math.min(x + 392, END + 495), Array.from({ length: 9 }, (_, i) => [D / 2 + 170 * Math.cos((i * Math.PI) / 8), ridge - 20 + 150 * Math.sin((i * Math.PI) / 8)])));
+  out.push(...ridgeTiles(-495, END + 495, D / 2, ridge - 32));
   const gutter = (x0, x1, y, dir) => shape('zink', x0, x1, [[0, 130], [0, 0], [150, 0], [150, 130], [135, 130], [135, 15], [15, 15], [15, 130]].map(([a, b]) => [y + dir * a, EAVES - 60 + b]));
   out.push(gutter(W, END + 470, -480, -1), gutter(-470, END + 470, D + 480, 1), box('zink', 2 * W - 40, 2 * W + 40, -530, -450, -100, EAVES - 60));
   out.push(box('metselwerk', 2 * W - 330, 2 * W + 330, 5000, 5600, under(5300) + 200, ridge + 850), box('beton', 2 * W - 400, 2 * W + 400, 4930, 5670, ridge + 850, ridge + 930), box('dakpan', 2 * W - 200, 2 * W - 20, 5210, 5390, ridge + 930, ridge + 1150), box('dakpan', 2 * W + 60, 2 * W + 240, 5210, 5390, ridge + 930, ridge + 1150));
@@ -461,8 +508,7 @@ function villa(system = 'kalkzandsteen') {
   const band = (material, a, b, y0, y1, lo, hi, back) => { const side = (y) => (back ? D - y : y); return shape(material, a, b, [[side(y0), under(y0) + lo], [side(y1), under(y1) + lo], [side(y1), under(y1) + hi], [side(y0), under(y0) + hi]]); };
   const roof = (a, b, y0, back = false) => {
     out.push(band('clt', a, b, y0, D / 2, 0, 40, back), band('isolatie', a, b, y0, D / 2, 40, thick, back), band('lat', a, b, y0 - 60, D / 2, thick, thick + 45, back));
-    const row = 330 / UP;
-    for (let y = -640; y < D / 2; y += row) { const [lo, hi] = [Math.max(y, y0 - 130), Math.min(y + row, D / 2)]; if (hi - lo > 40) { const side = (v) => (back ? D - v : v); const lift = (v) => thick + 85 + 60 * (1 - (v - y) / row); out.push(shape('dakpan', a, b, [[side(lo), under(lo) + thick + 45], [side(hi), under(hi) + thick + 45], [side(hi), under(hi) + lift(hi)], [side(lo), under(lo) + lift(lo)]])); } }
+    out.push(...tileRows(a, b, y0, D / 2, D, (y) => under(y) + thick + 45, back, [...(a === -470 ? [-1] : []), ...(b === W + 470 ? [1] : [])]));
   };
   const gableWall = (material, a, b, y0, y1, more) => shape(material, a, b, [[y0, -200], [y1, -200], [y1, under(y1) + more], ...(y0 < D / 2 ? [[D / 2, under(D / 2) + more]] : []), [y0, under(y0) + more]]);
 
@@ -489,10 +535,9 @@ function villa(system = 'kalkzandsteen') {
   }
   // Het dak, met gevelpannen langs beide kopgevels en een nok.
   roof(-470, MID, CUT); roof(MID, W + 470, -330); roof(-470, W + 470, -330, true);
-  for (const [a, b, y0, back] of [[-495, -470, CUT, false], [-495, -470, -400, true], [W + 470, W + 495, -400, false], [W + 470, W + 495, -400, true]]) out.push(band('dakpan', a, b, y0, D / 2, thick - 70, thick + 130, back));
   out.push(band('kozijn', MID, W + 470, -355, -330, -40, thick + 60), band('kozijn', -470, W + 470, -355, -330, -40, thick + 60, true));
   const ridge = under(D / 2) + thick + 60;
-  for (let x = -495; x < W + 495; x += 400) out.push(shape('dakpan', x, Math.min(x + 392, W + 495), Array.from({ length: 9 }, (_, i) => [D / 2 + 170 * Math.cos((i * Math.PI) / 8), ridge - 20 + 150 * Math.sin((i * Math.PI) / 8)])));
+  out.push(...ridgeTiles(-495, W + 495, D / 2, ridge - 32));
   const gutter = (a, b, y, dir) => shape('zink', a, b, [[0, 130], [0, 0], [150, 0], [150, 130], [135, 130], [135, 15], [15, 15], [15, 130]].map(([p, q]) => [y + dir * p, EAVES - 60 + q]));
   out.push(gutter(MID, W + 470, -480, -1), gutter(-470, W + 470, D + 480, 1));
   const z = (y, h) => [y, under(y) + thick + h];
