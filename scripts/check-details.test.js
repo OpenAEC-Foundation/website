@@ -30,7 +30,7 @@ test('de viewer laadt alleen bestanden die er zijn', () => {
   for (const page of ['academy/details/index.html', 'en/academy/details/index.html']) {
     for (const [, url] of read(page).matchAll(/(?:href|src)="(\/academy\/details\/[^"?]+\.(?:js|css))/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${page}: ${url}`);
   }
-  for (const file of ['details.js', 'heat-worker.js', 'gebouw.js']) {
+  for (const file of ['details.js', 'heat-worker.js', 'gebouw.js', 'feedback.js']) {
     for (const [, url] of read(`academy/details/${file}`).matchAll(/from '(\/[^'?]+)(?:\?[^']*)?'/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${file}: ${url}`);
   }
 });
@@ -52,7 +52,7 @@ test('elk detail heeft precies één plek in de 3D-gebouwen', () => {
 
 test('elke plek in de woning heeft in elk bouwsysteem één detail, met hetzelfde nummer en dezelfde naam', () => {
   const places = new Set(housing.map((d) => d.place));
-  assert.equal(places.size, 30);
+  assert.equal(places.size, 29);
   for (const place of places) {
     const here = housing.filter((d) => d.place === place);
     for (const system of SYSTEMS) assert.equal(here.filter((d) => d.systems.some((s) => s.system === system)).length, 1, `${place}: ${system}`);
@@ -76,13 +76,19 @@ test('elke plek in de stalen hal heeft één detail, met het nummer en de naam u
   const from = source.indexOf('export const HALL_PLACES');
   const block = source.slice(from, source.indexOf('};', from));
   const names = Object.fromEntries([...block.matchAll(/(?:'([a-z-]+)'|\b([a-z]+)): \['(H-\d+)', '([^']+)', '([^']+)'/g)].map((m) => [m[1] ?? m[2], [m[3], m[4], m[5]]]));
-  const steel = halls.filter((d) => d.systems.some((s) => s.system === 'staal'));
+  const all = halls.filter((d) => d.systems.some((s) => s.system === 'staal'));
+  // Bij elk dak en elke gevel heeft een plek precies één detail.
+  for (const roof of ['hellend', 'plat']) for (const facade of ['sandwich', 'binnendoos']) {
+    const here = all.filter((d) => (!d.roof || d.roof === roof) && (!d.facade || d.facade === facade));
+    assert.deepEqual(here.map((d) => d.number).sort(), Object.values(names).map(([number]) => number).sort(), `${roof}, ${facade}`);
+  }
+  const steel = all.filter((d) => d.roof !== 'plat' && d.facade !== 'binnendoos');
   assert.deepEqual(Object.fromEntries(steel.map((d) => [d.place, [d.number, d.names.nl, d.names.en]])), names);
   assert.equal(steel.length, 12);
 });
 
 test('elke plek bij verbouw heeft voor elke bestaande vloer één detail', () => {
   const places = new Set(renovation.map((d) => d.place));
-  assert.equal(places.size, 10);
-  for (const place of places) assert.deepEqual(renovation.filter((d) => d.place === place).map((d) => d.systems[0].system).sort(), [...FLOORS].sort(), place);
+  assert.equal(places.size, 11);
+  for (const place of places) assert.deepEqual(renovation.filter((d) => d.place === place).flatMap((d) => d.systems.map((s) => s.system)).sort(), [...FLOORS].sort(), place);
 });

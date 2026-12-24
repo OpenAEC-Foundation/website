@@ -617,10 +617,10 @@ const LABELS = {
     funderingsbalk: (id) => `BB ${id}`, funderingsrib: (id) => `rib ${id}`, betonlaag: (id, d) => (id.startsWith('strook') ? `betonstrook ${d}` : `${id.startsWith('kanaalplaat-app') ? 'APV' : id.startsWith('kanaalplaat-leiding') ? 'LPV' : id.startsWith('kanaalplaat') ? 'KPV' : id.startsWith('wand') ? 'BW' : id.startsWith('breedplaat') ? 'BPV, schil' : id.startsWith('druklaag') ? 'druklaag' : 'TPG'} ${d}`),
     grondvloer: (id) => (id.startsWith('rib') ? 'RCV 350' : 'PS-combinatievloer, ligger'), grondvloerdruklaag: () => 'druklaag 50',
     heipaal: (id, d) => `prefab paal ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `latei ${id}`, muurplaat: (id) => `HB ${id}`, 'houten-deel': (id, d, state) => `${id.startsWith('38x') ? 'SLS' : 'HB'} ${id}${id === '71x196' && state === 'existing' ? ' hoh 600' : ''}`,
-    poer: (id) => `poer ${id}`, dakplaat: () => 'staaldak 35', dakplaatgolf: () => 'staaldak 35/207', betonplint: () => 'prefab plint 270', spantligger: () => 'IPE450', spantkolom: () => 'HEA300', vute: () => 'vute uit IPE450', gordinglengte: (id) => `${id.toUpperCase()}x70x2,5`, gording: (id) => `C${id.slice(1)}x2,5`, trekstang: () => 'trekstang M24',
+    poer: (id) => `poer ${id}`, dakplaat: (id, d) => `staaldak ${d}`, dakplaatgolf: (id, d) => `staaldak ${d}/${d === '35' ? 207 : 250}`, dakligger: () => 'IPE450', betonplint: () => 'prefab plint 270', spantligger: () => 'IPE450', spantkolom: () => 'HEA300', vute: () => 'vute uit IPE450', gordinglengte: (id) => `${id.toUpperCase()}x70x2,5`, gording: (id) => `C${id.slice(1)}x2,5`, trekstang: () => 'trekstang M24',
     balkdrager: () => 'balkdrager', aangieting: () => 'aanstorten',
   },
-  en: { poer: (id) => `pad ${id}`, dakplaat: () => 'steel deck 35', dakplaatgolf: () => 'steel deck 35/207', betonplint: () => 'precast plinth 270', spantligger: () => 'IPE450', spantkolom: () => 'HEA300', vute: () => 'haunch from IPE450', gordinglengte: (id) => `${id.toUpperCase()}x70x2.5`, gording: (id) => `C${id.slice(1)}x2.5`, trekstang: () => 'tie rod M24', balkdrager: () => 'joist hanger', aangieting: () => 'concrete infill', schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : id.startsWith('bout') ? 'bolt' : id.startsWith('lijmanker') ? 'bonded anchor' : 'screw'} ${SIZED(id).replace('m', 'M')}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'metselwerk' ? 'brickwork' : id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'soldier course' : id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, grondvloer: (id) => (id.startsWith('rib') ? 'rib cassette floor 350' : 'beam and block floor, beam'), grondvloerdruklaag: () => 'topping 50', betonlaag: (id, d) => `${id.startsWith('kanaalplaat-app') ? 'apartment slab' : id.startsWith('kanaalplaat-leiding') ? 'slab with pipe grooves' : id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
+  en: { poer: (id) => `pad ${id}`, dakplaat: (id, d) => `steel deck ${d}`, dakplaatgolf: (id, d) => `steel deck ${d}/${d === '35' ? 207 : 250}`, dakligger: () => 'IPE450', betonplint: () => 'precast plinth 270', spantligger: () => 'IPE450', spantkolom: () => 'HEA300', vute: () => 'haunch from IPE450', gordinglengte: (id) => `${id.toUpperCase()}x70x2.5`, gording: (id) => `C${id.slice(1)}x2.5`, trekstang: () => 'tie rod M24', balkdrager: () => 'joist hanger', aangieting: () => 'concrete infill', schroef: (id) => `${id.startsWith('beton') ? 'concrete screw' : id.startsWith('bout') ? 'bolt' : id.startsWith('lijmanker') ? 'bonded anchor' : 'screw'} ${SIZED(id).replace('m', 'M')}`, hoekanker: (id) => `angle bracket ${id}`, oplegnok: () => 'bearing nib', oplegblok: (id, size) => `concrete padstone h=${size}`, wandvlak: (id) => (id === 'metselwerk' ? 'brickwork' : id === 'poriso' ? 'Poriso blocks' : 'sand-lime brick'), trede: (id, size) => `tread ${size} mm`, steenlaag: (id, d) => (id.startsWith('kimblok') ? '' : `${id.startsWith('rollaag') ? 'soldier course' : id.startsWith('baksteen') ? 'brickwork' : id.startsWith('poriso') ? 'Poriso blocks' : 'sand-lime brick'} ${d} mm`), funderingsbalk: (id) => `beam ${id}`, grondvloer: (id) => (id.startsWith('rib') ? 'rib cassette floor 350' : 'beam and block floor, beam'), grondvloerdruklaag: () => 'topping 50', betonlaag: (id, d) => `${id.startsWith('kanaalplaat-app') ? 'apartment slab' : id.startsWith('kanaalplaat-leiding') ? 'slab with pipe grooves' : id.startsWith('kanaalplaat') ? 'hollow-core slab' : id.startsWith('wand') ? 'concrete wall' : id.startsWith('vloer') ? 'concrete floor' : 'concrete strip'} ${d}`, heipaal: (id, d) => `precast pile ${id.startsWith('rond') ? `\u00d8${d}` : `${d}x${d}`}`, latei: (id) => `lintel ${id}`, muurplaat: (id) => `wall plate ${id}` },
 };
 const PLAIN = { staalligger: (id, size) => (/^(hea|heb|ipe|unp)\d/.test(id) ? id.split('-')[0].toUpperCase() : id === 'koker-100' ? 'K100/5' : id.startsWith('flens') ? '' : `strip ${size} mm`), 'clt-paneel': (id) => `CLT D ${id.split('-')[1]} mm`, staalprofiel: (id) => (id === 'koker-120x5' ? 'K120/5' : id.toUpperCase()), hoeklijn: (id) => (id === 'gordingsteun' ? 'L150x80x8' : `L${id}`), 'houten-deel': (id) => id };
 /** The short label of a part on a structural drawing; empty when it needs none. */
@@ -917,8 +917,8 @@ export function frameOf(detail, parts, words) {
 }
 
 const WORDS = {
-  nl: { title: 'onderwerp', number: 'bladnummer', view: 'aanzicht', discipline: ['discipline', 'Bouwkunde'], phase: ['fase', 'TO'], licence: 'licentie', scale: 'schaal', format: 'formaat', date: 'datum', version: 'versie', status: 'status', proof: 'proef' },
-  en: { title: 'title', number: 'sheet', view: 'view', discipline: ['discipline', 'Architecture'], phase: ['phase', 'TO'], licence: 'licence', scale: 'scale', format: 'format', date: 'date', version: 'version', status: 'status', proof: 'trial' },
+  nl: { title: 'onderwerp', number: 'bladnummer', view: 'aanzicht', discipline: ['discipline', 'Bouwkunde'], phase: ['fase', 'TO'], licence: 'licentie', scale: 'schaal', format: 'formaat', date: 'datum', version: 'versie', status: 'status', proof: 'concept' },
+  en: { title: 'title', number: 'sheet', view: 'view', discipline: ['discipline', 'Architecture'], phase: ['phase', 'TO'], licence: 'licence', scale: 'scale', format: 'format', date: 'date', version: 'version', status: 'status', proof: 'draft' },
 };
 const say = (list, language) => list.find((n) => n.language === language)?.text ?? list[0].text;
 
@@ -932,6 +932,11 @@ export const FLOOR_NAMES = {
 export const systemNameOf = (system, language) => SYSTEM_NAMES[language][system] ?? FLOOR_NAMES[language][system] ?? HALL_NAMES[language][system];
 /** What the frame of a hall is made of. */
 export const HALL_NAMES = { nl: { staal: 'staal', hout: 'hout', beton: 'prefab beton' }, en: { staal: 'steel', hout: 'timber', beton: 'precast concrete' } };
+/** The roof and the facade a detail of a hall is drawn for; without one it holds for both. */
+export const HALL_PARTS = {
+  nl: { hellend: 'hellend dak', plat: 'plat dak', sandwich: 'sandwichpaneel', binnendoos: 'binnendoos' },
+  en: { hellend: 'pitched roof', plat: 'flat roof', sandwich: 'sandwich panel', binnendoos: 'liner tray' },
+};
 export const SYSTEM_NAMES = {
   nl: { kalkzandsteen: 'kalkzandsteen', gietbouw: 'gietbouw', hsb: 'HSB', clt: 'CLT' },
   en: { kalkzandsteen: 'sand-lime brick', gietbouw: 'cast concrete', hsb: 'timber frame', clt: 'CLT' },
@@ -942,7 +947,7 @@ export function wordsOf(detail, view, language = 'nl', system = detail.systems?.
   const w = WORDS[language];
   return {
     office: 'OpenAEC Foundation', site: 'open-aec.com',
-    title: [w.title, say(detail.names, language)], number: [w.number, detail.number], view: [w.view, system ? `${view}, ${systemNameOf(system, language)}` : view],
+    title: [w.title, say(detail.names, language)], number: [w.number, detail.number], view: [w.view, [view, system && systemNameOf(system, language), ...[detail.roof, detail.facade].map((p) => p && HALL_PARTS[language][p])].filter(Boolean).join(', ')],
     licence: [w.licence, detail.license.replace(/^CC-BY-(.*)$/, 'CC BY $1')], scale: [w.scale, `1:${detail.scale}`], format: w.format, discipline: w.discipline, phase: w.phase,
     date: [w.date, detail.date.split('-').reverse().join('-')], version: [w.version, detail.version], status: [w.status, w[detail.status] ?? detail.status],
   };

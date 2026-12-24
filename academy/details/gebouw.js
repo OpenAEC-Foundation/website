@@ -93,6 +93,17 @@ function floorOf(material, a, b, c, d, z0, z1, open = false) {
     for (let y = c; y < d - 1; y += 1200) { const to = Math.min(d, y + 1190); out.push({ ...box('prefab', a, b, y, to, z0, z1), holes: coresIn(y, to, z0, z1) }); }
     return out;
   }
+  if (material === 'breedplaat') {
+    // Prefab schillen met tralieliggers; de druklaag begint bij de open kant een stuk verder terug.
+    const from = open ? c + 1000 : c;
+    const out = [box('gietwerk', a, b, from, d, z0 + 60, z1)];
+    for (let y = c; y < d - 1; y += 2400) {
+      const to = Math.min(d, y + 2390);
+      out.push(box('prefab', a, b, y, to, z0, z0 + 60));
+      if (open) for (let g = y + 300; g < Math.min(to, from); g += 500) out.push(box('staal', a, b, g - 60, g - 48, z0 + 60, z0 + 76), box('staal', a, b, g + 48, g + 60, z0 + 60, z0 + 76), box('staal', a, b, g - 7, g + 7, z0 + 145, z0 + 160), ...Array.from({ length: Math.floor((b - a) / 200) }, (_, i) => box('staal', a + i * 200 + 90, a + i * 200 + 100, g - 5, g + 5, z0 + 60, z0 + 145)));
+    }
+    return out;
+  }
   if (material === 'clt') return [0, 1, 2, 3, 4].map((i) => box(i % 2 ? 'cltdwars' : 'clt', a, b, c, d, z0 + (i * (z1 - z0)) / 5, z0 + ((i + 1) * (z1 - z0)) / 5));
   if (material === 'gietwerk') return [box('gietwerk', a, b, c, d, z0, z1), ...(open ? [40, z1 - z0 - 40].flatMap((h) => Array.from({ length: Math.floor((b - a - 200) / 300) }, (_, i) => box('staal', a + 150 + i * 300, a + 166 + i * 300, c - 260, c, z0 + h - 8, z0 + h + 8))) : [])];
   const count = Math.max(1, Math.ceil((d - c - 60) / 600));
@@ -293,7 +304,6 @@ function rowHouses(system = 'kalkzandsteen') {
     ['dakkapel-onderdorpel', [W + 2000, dy - 40, base + 150]], ['dakkapel-dakrand', [W + 2700, dy - 200, top - 100]], ['dakkapel-hellend-dak', [W + 3400, back, top + 20]], ['dakkapel-zijwang', [dx0, dy + 700, under(dy + 700) + thick + 60]],
     ['aanbouw-dakrand', [ex0, ey + 200, 2900]], ['aanbouw-doorbraak', [ex0, -300, 2800]], ['dakrand', [gx0 + 2300, gy0, 3000]],
     ['fundering-voordeur', [W + 1200, -440, -60]],
-    ['fundering-aanbouw', [ex0, -600, -300]],
     ['fundering-schuifpui', [ex0 + 1700, ey, 0]],
     ['verdiepingsvloer-trapgat', [1100, 5300, 2800]],
     ['voordeur-bovendorpel', [W + 1200, -440, 2450]],
@@ -429,7 +439,7 @@ function renovation(floor = 'balklaag') {
     ['verbouw-doorbraak-ligger-onder', [W + 2600, WALL + 50, H - 340]], ['verbouw-doorbraak-ligger-in-vloer', [W + 2400, FLUSH, H - 60]],
     ['verbouw-doorbraak-oplegging-wand', [W + 780, WALL + 50, H - 500]], ['verbouw-doorbraak-oplegging-kolom', [X - 420, WALL + 50, H - 460]], ['verbouw-doorbraak-kolomvoet', [X - 420, WALL + 50, 20]],
     ['verbouw-doorbraak-woningscheiding', [W - 110, 7000, H - 360]], ['verbouw-doorbraak-achtergevel', [W + 1000, -130, H - 340]], ['verbouw-sparing-vloer', [HOLE.x0, 7000, H]],
-    ['verbouw-aanbouw-fundering-bestaand', [W + 250, -300, -500]], ['verbouw-aanbouw-dak-bestaand', [X - 300, -260, H - 150]],
+    ['verbouw-aanbouw-fundering-bestaand', [W + 250, -300, -500]], ['verbouw-aanbouw-fundering-los', [W + 1500, -200, 0]], ['verbouw-aanbouw-dak-bestaand', [X - 300, -260, H - 150]],
   ] };
 }
 
@@ -459,7 +469,8 @@ function villa(system = 'kalkzandsteen') {
   // De vloeren steken links trapsgewijs uit de doorsnede.
   out.push(box('isolatie', 150, W - 150, FRONT[0] + 500, D, -350, -200));
   for (const [n, z] of [0, 2850, EAVES].entries()) {
-    const kind = z ? build.floor : 'prefab';
+    // In een villa zijn de verdiepingsvloeren bij kalkzandsteen van breedplaat.
+    const kind = !z ? 'prefab' : build.floor === 'prefab' ? 'breedplaat' : build.floor;
     out.push(...floorOf(kind, 0, MID, FRONT[n], D, z - 200, z, true), box('dekvloer', 140, MID, FRONT[n] + 1900, D, z, z + 75));
     out.push(...floorOf(kind, MID, W, 0, D, z - 200, z), box('dekvloer', MID, W - 140, 0, D, z, z + 75));
   }
@@ -526,11 +537,13 @@ export const HALL_PLACES = {
 
 /**
  * Een demonstratiehal van 30 bij 18 meter met spanten om de 6 meter, in staal, gelamineerd hout of
- * prefab beton. De hoek vooraan is open, zodat de draagconstructie te zien is.
+ * prefab beton. De hoek vooraan is open, zodat de draagconstructie te zien is. Het dak helt of is plat;
+ * de gevel bestaat uit sandwichpanelen op regels of uit binnendozen op de kolommen.
  */
-function hall(system = 'staal') {
+function hall(system = 'staal', { roof = 'hellend', facade = 'sandwich' } = {}) {
   const [LONG, WIDE, STEP, H] = [30000, 18000, 6000, 6000];
-  const TAN = Math.tan((6 * Math.PI) / 180);
+  const [flat, tray] = [roof === 'plat', facade === 'binnendoos' && system !== 'beton'];
+  const TAN = flat ? 0 : Math.tan((6 * Math.PI) / 180);
   const out = [];
   const [steel, timber] = [system === 'staal', system === 'hout'];
   const BEAM = steel ? 450 : timber ? 760 : 800;
@@ -538,8 +551,8 @@ function hall(system = 'staal') {
   const roofAt = (y) => H + Math.min(y, WIDE - y) * TAN;
   const MIDDLE = WIDE / 2;
   const slanted = (material, x0, x1, y0, y1, lo, hi) => shape(material, x0, x1, [[y0, roofAt(y0) + lo], ...(y0 < MIDDLE && y1 > MIDDLE ? [[MIDDLE, roofAt(MIDDLE) + lo]] : []), [y1, roofAt(y1) + lo], [y1, roofAt(y1) + hi], ...(y0 < MIDDLE && y1 > MIDDLE ? [[MIDDLE, roofAt(MIDDLE) + hi]] : []), [y0, roofAt(y0) + hi]]);
-  // Bij staal en hout liggen er gordingen op het spant; op beton draagt de dakplaat zelf van spant naar spant.
-  const PURLIN = steel ? 200 : timber ? 240 : 0;
+  // Bij staal en hout liggen er gordingen op het spant; op beton en bij een plat dak draagt de dakplaat zelf van spant naar spant.
+  const PURLIN = flat ? 0 : steel ? 200 : timber ? 240 : 0;
   const top = -PURLIN;
 
   for (let i = 0; i <= LONG / STEP; i += 1) {
@@ -574,7 +587,7 @@ function hall(system = 'staal') {
   }
   const OPEN = [12000, 7200];
   const RAIL = steel ? 'gording' : 'lat';
-  if (system !== 'beton') for (const z of [1300, 2900, 4500, 5914]) out.push(box(RAIL, -150, LONG + 150, -120, 0, z, z + 70), box(RAIL, -150, LONG + 150, WIDE, WIDE + 120, z, z + 70), box(RAIL, -270, -150, 0, WIDE, z, z + 70), box(RAIL, LONG + 150, LONG + 270, 0, WIDE, z, z + 70));
+  if (system !== 'beton' && !tray) for (const z of [1300, 2900, 4500, flat ? 5800 : 5914]) out.push(box(RAIL, -150, LONG + 150, -120, 0, z, z + 70), box(RAIL, -150, LONG + 150, WIDE, WIDE + 120, z, z + 70), box(RAIL, -270, -150, 0, WIDE, z, z + 70), box(RAIL, LONG + 150, LONG + 270, 0, WIDE, z, z + 70));
   // De vloer, de funderingsbalken en de plint.
   out.push(box('gietwerk', 100, LONG - 100, 100, WIDE - 100, -200, 0), box('isolatie', 100, LONG - 100, 100, WIDE - 100, -350, -200));
   for (const [a, b, c, d] of [[-460, LONG + 460, -310, -40], [-460, LONG + 460, WIDE + 40, WIDE + 310], [-460, -190, -40, WIDE + 40], [LONG + 190, LONG + 460, -40, WIDE + 40]]) out.push(box('prefab', a, b, c, d, -350, 350), box('beton', a, b, c - (b - a > d - c ? 100 : 0), d + (b - a > d - c ? 80 : 0), -980, -380));
@@ -585,29 +598,47 @@ function hall(system = 'staal') {
     return Array.from({ length: Math.ceil((z1 - z0) / 1900) }, (_, i) => box('prefab', x0, x1, y0, y1, z0 + i * 1900, Math.min(z1, z0 + i * 1900 + 1885)));
   };
   // Aan de lange kanten loopt het dak over het paneel heen naar een goot.
-  const EDGE = system === 'beton' ? H + 380 : H - 38;
+  const PARAPET = flat ? 450 : 380;
+  const EDGE = system === 'beton' || flat ? H + PARAPET : H - 38;
+  // Van binnen naar buiten, gemeten vanaf de kolom: een paneel, of een binnendoos met isolatie en een buitenplaat.
+  const FACE = tray ? [['cprofiel', 0, 129], ['isolatie', 130, 190], ['paneel', 191, 226]] : [['paneel', 120, 250]];
+  const OUTER = FACE.at(-1)[2];
+  /** Een stuk lange gevel. `open` laat bij de open hoek de binnenste lagen verder uitsteken. */
+  const side = (x0, x1, back, z0, open = false) => {
+    if (!tray) return skin(x0, x1, ...(back ? [WIDE + 120, WIDE + 250] : [-250, -120]), z0, EDGE);
+    return FACE.flatMap(([material, a, b], i) => {
+      const [y0, y1] = back ? [WIDE + a, WIDE + b] : [-b, -a];
+      const from = x0 - (open ? [1500, 700, 0][i] : 0);
+      if (material === 'cprofiel') return Array.from({ length: Math.ceil((EDGE - z0) / 600) }, (_, k) => box(material, from, x1, y0, y1, z0 + k * 600, Math.min(EDGE, z0 + k * 600 + 592)));
+      if (material === 'isolatie') return [box(material, from, x1, y0, y1, z0, EDGE)];
+      return Array.from({ length: Math.ceil((x1 - from) / 414) }, (_, k) => box(material, from + k * 414, Math.min(x1, from + k * 414 + 390), y0, y1, z0, EDGE));
+    });
+  };
   const DOORS = [[19000, 23000], [25500, 29000]];
   // Vooraan staat de gevel pas vanaf de open hoek.
   let from = OPEN[0];
-  for (const [a, b] of DOORS) { out.push(...skin(from, a, -250, -120, 350, EDGE), ...skin(a, b, -250, -120, 4300, EDGE)); from = b; }
-  out.push(...skin(from, LONG + 400, -250, -120, 350, EDGE), ...skin(-400, LONG + 400, WIDE + 120, WIDE + 250, 350, EDGE));
+  for (const [a, b] of DOORS) { out.push(...side(from, a, false, 350, from === OPEN[0]), ...side(a, b, false, 4300)); from = b; }
+  out.push(...side(from, LONG + 150 + OUTER, false, 350), ...side(-150 - OUTER, LONG + 150 + OUTER, true, 350));
   for (const [a, b] of DOORS) { for (let z = 0; z < 4300; z += 540) out.push(box(z === 1620 ? 'ruit' : 'deur', a, b, 22, 62, z + 6, Math.min(4300, z + 534))); out.push(box('kozijn', a - 90, a, -255, 0, 0, 4390), box('kozijn', b, b + 90, -255, 0, 0, 4390), box('kozijn', a, b, -255, 0, 4300, 4390)); }
-  const endWall = (material, a, b, y0, y1, extra = {}) => ({ ...shape(material, a, b, [[y0, 350], [y1, 350], [y1, roofAt(y1) + 380], ...(y0 < MIDDLE && y1 > MIDDLE ? [[MIDDLE, roofAt(MIDDLE) + 380]] : []), [y0, roofAt(y0) + 380]]), ...extra });
-  const cladding = system === 'beton' ? 'prefab' : 'paneel';
-  out.push(endWall(cladding, -400, -270, OPEN[1], WIDE + 250, { gable: true }), endWall(cladding, LONG + 270, LONG + 400, -250, WIDE + 250));
+  const endWall = (material, a, b, y0, y1, extra = {}) => ({ ...shape(material, a, b, [[y0, 350], [y1, 350], [y1, roofAt(y1) + PARAPET], ...(y0 < MIDDLE && y1 > MIDDLE ? [[MIDDLE, roofAt(MIDDLE) + PARAPET]] : []), [y0, roofAt(y0) + PARAPET]]), ...extra });
+  for (const [material, a, b] of FACE) { const own = system === 'beton' ? 'prefab' : material; out.push(endWall(own, -150 - b, -150 - a, OPEN[1], WIDE + OUTER, { gable: true }), endWall(own, LONG + 150 + a, LONG + 150 + b, -OUTER, WIDE + OUTER)); }
   // Het dak: stalen dakplaat, isolatie en dakbedekking, met een lichtstraat in de nok.
   const LIGHT = 900;
-  const deck = (x0, x1, y0, y1) => { out.push(slanted('dakplaat', x0, x1, y0, y1, 0, 35), slanted('isolatie', x0 + 250, x1, y0, y1, 35, 195), slanted('dak', x0 + 500, x1, y0, y1, 195, 205)); };
-  const OVER = system === 'beton' ? 120 : 260;
-  deck(OPEN[0], LONG + 270, -OVER, MIDDLE - LIGHT); deck(3000, LONG + 270, MIDDLE + LIGHT, WIDE + OVER);
+  const RIB = flat ? 106 : 35;
+  const deck = (x0, x1, y0, y1) => { out.push(slanted('dakplaat', x0, x1, y0, y1, 0, RIB), slanted('isolatie', x0 + 250, x1, y0, y1, RIB, RIB + 160), slanted('dak', x0 + 500, x1, y0, y1, RIB + 160, RIB + 170)); };
+  // Een plat dak ligt binnen de gevel; een hellend dak loopt eroverheen naar de goot.
+  const OVER = tray ? (flat ? 0 : 235) : flat || system === 'beton' ? 120 : 260;
+  const END = LONG + 150 + FACE[0][1];
+  deck(OPEN[0], END, -OVER, MIDDLE - LIGHT); deck(3000, END, MIDDLE + LIGHT, WIDE + OVER);
   const z = (y, h) => [y, roofAt(y) + h];
-  out.push(shape('ruit', OPEN[0], LONG - 1000, [z(MIDDLE - LIGHT, 300), [MIDDLE, roofAt(MIDDLE) + 620], z(MIDDLE + LIGHT, 300), [MIDDLE, roofAt(MIDDLE) + 580]]));
-  for (const y of [MIDDLE - LIGHT - 60, MIDDLE + LIGHT]) out.push(shape('kozijn', OPEN[0], LONG - 1000, [z(y, 0), z(y + 60, 0), z(y + 60, 330), z(y, 330)]));
-  out.push(slanted('dak', LONG - 1000, LONG + 270, MIDDLE - LIGHT, MIDDLE + LIGHT, 0, 205));
-  // Goten langs de lange kanten en een afdekking op de kopgevel.
-  if (system === 'beton') out.push(box('zink', OPEN[0], LONG + 420, -280, -90, EDGE, EDGE + 40), box('zink', -420, LONG + 420, WIDE + 90, WIDE + 280, EDGE, EDGE + 40));
-  else out.push(box('zink', OPEN[0], LONG + 400, -484, -284, H - 55, H + 115), box('zink', -400, LONG + 400, WIDE + 284, WIDE + 484, H - 55, H + 115));
-  out.push(slanted('zink', LONG + 250, LONG + 420, -270, WIDE + 270, 380, 420), { ...slanted('zink', -420, -250, OPEN[1], WIDE + 270, 380, 420), gable: true });
+  out.push(shape('ruit', OPEN[0], LONG - 1000, [z(MIDDLE - LIGHT, RIB + 265), [MIDDLE, roofAt(MIDDLE) + RIB + 585], z(MIDDLE + LIGHT, RIB + 265), [MIDDLE, roofAt(MIDDLE) + RIB + 545]]));
+  for (const y of [MIDDLE - LIGHT - 60, MIDDLE + LIGHT]) out.push(shape('kozijn', OPEN[0], LONG - 1000, [z(y, 0), z(y + 60, 0), z(y + 60, RIB + 295), z(y, RIB + 295)]));
+  out.push(slanted('dak', LONG - 1000, END, MIDDLE - LIGHT, MIDDLE + LIGHT, 0, RIB + 170));
+  // Goten langs de lange kanten, of een afdekking als de gevel boven het dak uitsteekt.
+  if (flat && system !== 'beton') { const [a, b] = [FACE[0][1] - 15, OUTER + 15]; out.push(box('zink', OPEN[0], LONG + 150 + b, -b, -a, EDGE, EDGE + 40), box('zink', -150 - b, LONG + 150 + b, WIDE + a, WIDE + b, EDGE, EDGE + 40)); } else if (system === 'beton') out.push(box('zink', OPEN[0], LONG + 420, -280, -90, EDGE, EDGE + 40), box('zink', -420, LONG + 420, WIDE + 90, WIDE + 280, EDGE, EDGE + 40));
+  else { const g = OUTER + 34; out.push(box('zink', OPEN[0], LONG + 150 + OUTER, -g - 200, -g, H - 55, H + 115), box('zink', -150 - OUTER, LONG + 150 + OUTER, WIDE + g, WIDE + g + 200, H - 55, H + 115)); }
+  const cap = [150 + FACE[0][1] - 20, 170 + OUTER];
+  out.push(slanted('zink', LONG + cap[0], LONG + cap[1], -OUTER - 20, WIDE + OUTER + 20, PARAPET, PARAPET + 40), { ...slanted('zink', -cap[1], -cap[0], OPEN[1], WIDE + OUTER + 20, PARAPET, PARAPET + 40), gable: true });
   // Windverbanden: kruisen in het tweede vak, in beide langsgevels en in het dak.
   const rod = (x, y, z0, dx, dz) => ({ ...box('staal', 0, Math.hypot(dx, dz), -18, 18, -18, 18), id: `verband-${x}-${y}-${z0}`, aim: [(Math.atan2(dz, dx) * 180) / Math.PI, 0], move: [x, y, z0] });
   if (system !== 'beton') for (const y of [150, WIDE - 150]) out.push(rod(STEP + 150, y, 250, STEP - 300, H - 1100), rod(STEP + 150, y, H - 850, STEP - 300, 1100 - H));
@@ -615,7 +646,7 @@ function hall(system = 'staal') {
   out.push(box('grond', -2500, LONG + 2500, WIDE + 390, WIDE + 2500, -1200, -70), box('grond', LONG + 460, LONG + 2500, -3500, WIDE + 390, -1200, -70), box('tegel', OPEN[0] + 5000, LONG + 460, -3500, -310, -200, -20));
   return { solids: out, marks: Object.entries({
     kolomvoet: [STEP, 0, -60], plint: [OPEN[0] + 1500, -310, 200], knie: [STEP, 0, H - 300], 'nok-spant': [STEP, MIDDLE, roofAt(MIDDLE) - 400], gording: [2 * STEP, 4500, roofAt(4500)],
-    'dakrand-langs': [OPEN[0] + 3000, -400, EDGE + 100], 'dakrand-kop': [-300, 12500, roofAt(12500) + 380], 'gevel-kolom': [3 * STEP, -260, 3300], 'hoek-hal': [LONG + 300, -260, 3000], overheaddeur: [21000, -260, 4350], windverband: [STEP + 400, 150, 600], lichtstraat: [18000, MIDDLE - LIGHT, roofAt(MIDDLE) + 300],
+    'dakrand-langs': [OPEN[0] + 3000, -400, EDGE + 100], 'dakrand-kop': [-300, 12500, roofAt(12500) + PARAPET], 'gevel-kolom': [3 * STEP, -260, 3300], 'hoek-hal': [LONG + 300, -260, 3000], overheaddeur: [21000, -260, 4350], windverband: [STEP + 400, 150, 600], lichtstraat: [18000, MIDDLE - LIGHT, roofAt(MIDDLE) + 300],
   }) };
 }
 
@@ -628,16 +659,16 @@ export const BUILDINGS = { rijwoningen: rowHouses, villa, verbouw: renovation, a
 /** De plekken met een nummer in een gebouw. */
 export const placesIn = (which) => BUILDINGS[which]().marks.map(([id]) => id);
 
-export function building(stage, which, label, find, system, { gable = true } = {}) {
+export function building(stage, which, label, find, system, { gable = true, roof, facade } = {}) {
   const canvas = document.createElement('canvas');
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', label);
   stage.replaceChildren(canvas);
   const view = viewer(canvas, [0, 0], [0.62, -0.42]);
   if (!view) return null;
-  let now = { system, gable };
+  let now = { system, gable, roof, facade };
   /** Wat er te zien is: zonder de kopgevel als de lezer die weglaat. */
-  const visible = () => { const made = BUILDINGS[which](now.system); return { ...made, solids: made.solids.filter((s) => now.gable || !s.gable) }; };
+  const visible = () => { const made = BUILDINGS[which](now.system, now); return { ...made, solids: made.solids.filter((s) => now.gable || !s.gable) }; };
   const { solids, marks } = visible();
   const english = document.documentElement.lang === 'en';
   /** Vult een nummer. Een detail dat nog getekend moet worden heeft een nummer zonder link. */
