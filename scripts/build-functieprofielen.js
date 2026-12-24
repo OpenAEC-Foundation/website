@@ -32,7 +32,7 @@ const HUB = '/academy/functieprofielen/';
 const DOM = `${HUB}domeinen/`;
 const basis = require('../content/leerplan-basis.js');
 const AI = require('../content/ai-skills.js');
-const CSS = '20261224a';
+const CSS = '20261225';
 const EXAM_JS = `\n  <script src="${HUB}wiskunde-examen.js?v=20261222a"></script>`;
 const T = {
   profiles: ['Functieprofielen', 'Job profiles'],

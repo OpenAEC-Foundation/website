@@ -19,7 +19,7 @@
 
 'use strict';
 
-const VERSION = '20261223a';
+const VERSION = '20261225';
 const CSS_LINK = `<link rel="stylesheet" href="/shared/academy-tabs.css?v=${VERSION}">`;
 const CSS_RE = /<link rel="stylesheet" href="\/shared\/academy-tabs\.css[^"]*">/;
 const BLOCK_RE = /<!-- academy-tabs:start -->[\s\S]*?<!-- academy-tabs:end -->/;

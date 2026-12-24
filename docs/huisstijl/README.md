@@ -84,3 +84,7 @@ Slogan, in alle talen gelijk: **Build free. Build together.**
 ## In code
 
 De waarden staan als variabelen boven in `shared/style.css`. Gebruik die, geen losse kleurcodes.
+
+## LinkedIn
+
+Logo (profielfoto) en banners voor de bedrijfspagina en een persoonlijk profiel, in het Nederlands en Engels, staan in `linkedin/`.

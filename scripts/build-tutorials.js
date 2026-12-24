@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { tabsBlock, applyTabs } = require('./academy-tabs');
-const ROOT = path.resolve(__dirname, '..'), SITE = 'https://open-aec.com', HUB = '/academy/tutorials/', FROM = '/academy/ai-skills/', V = '20261224a';
+const ROOT = path.resolve(__dirname, '..'), SITE = 'https://open-aec.com', HUB = '/academy/tutorials/', FROM = '/academy/ai-skills/', V = '20261225';
 const DEFS = path.join(ROOT, 'content/tutorials');
 const defs = fs.readdirSync(DEFS).filter((f) => /^[\w-]+\.js$/.test(f)).sort().map((f) => {
   const d = require(path.join(DEFS, f));
