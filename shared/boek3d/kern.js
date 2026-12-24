@@ -300,7 +300,7 @@
     opbouw(d) {
       const zet = ([mat, as, a, b, q, ka = 0, kb = 0, k = 1]) => {
         const o = paren(q.length === 4 ? [q[0], q[1], q[2], q[1], q[2], q[3], q[0], q[3]] : q), l = (p, w) => lerp(a / 1000 + ka * p[k], b / 1000 + kb * p[k], w); o.glad = mat !== BAK && mat !== MORTEL && q.length > 16;
-        this.prisma(o, as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, mat === BAK || mat === MORTEL || mat === BLOK ? this.gok() : null);
+        this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, mat === BAK || mat === MORTEL || mat === BLOK ? this.gok() : null);
       };
       for (const v of d.d) v.g ? this.groep(() => v.g.forEach(zet)) : zet(v);
     }

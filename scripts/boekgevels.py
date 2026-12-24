@@ -331,9 +331,11 @@ def hart(d):
     vlak = [c for v in d for c in (v['g'] if 'g' in v else [v])]
     xs = [v for c in vlak if c[1] in (0, 2) for v in c[4][::2]]+[v for c in vlak if c[1] == 1 and len(c) == 5 for v in c[2:4]]; m = round((min(xs)+max(xs))/2)
     for c in vlak:
-        if c[1] == 1:
+        if c[1] == 3:
+            c[2][0] = round(c[2][0]-m, 1); c[3][0] = round(c[3][0]-m, 1)
+        elif c[1] == 1:
             c[2] -= m; c[3] -= m
         else:
-            if len(c) == 8 and c[1] == 0:                             # scheef vlak dat met x meeloopt
+            if len(c) == 8 and c[1] == 0 and c[7] == 0:                             # scheef vlak dat met x meeloopt
                 c[2] += round(c[5]*m); c[3] += round(c[6]*m)
             c[4] = [round(v-m, 1) if i % 2 == 0 else v for i, v in enumerate(c[4])]
