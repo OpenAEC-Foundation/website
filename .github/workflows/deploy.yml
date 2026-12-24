@@ -13,7 +13,9 @@ permissions:
 
 concurrency:
   group: deploy-website
-  cancel-in-progress: true
+  # Let a running deploy finish: cancelling it halfway leaves the site half updated.
+  # A newer push waits; only the newest waiting run is kept.
+  cancel-in-progress: false
 
 jobs:
   deploy:
