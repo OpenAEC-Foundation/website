@@ -421,7 +421,7 @@ window.leesBoek = async function (app) {
   const has3d=file=>models.has(file);
   function open3d(file){
     const name=file.replace(/\.\w+$/,'');
-    boek3dLaden.boek(id,app.dataset.edition).then(()=>{if($('zoom').open)$('zoom').close();boek3dViewer.open({boek:id,file,titel:(setting.figures[file][1].length?'Fig. '+setting.figures[file][1].join(', ')+'. ':'')+models.get(file),en,scan:scanOf(file),naam:id+'-'+name,link:[t('Alle 3D-modellen','All 3D models'),library+'modellen/?boek='+id],stap:d=>{const all=[...models.keys()];open3d(all[(all.indexOf(file)+d+all.length)%all.length])}})})
+    boek3dLaden.boek(id,app.dataset.edition,file).then(()=>{if($('zoom').open)$('zoom').close();boek3dViewer.open({boek:id,file,titel:(setting.figures[file][1].length?'Fig. '+setting.figures[file][1].join(', ')+'. ':'')+models.get(file),en,scan:scanOf(file),naam:id+'-'+name,link:[t('Alle 3D-modellen','All 3D models'),library+'modellen/?boek='+id],stap:d=>{const all=[...models.keys()];open3d(all[(all.indexOf(file)+d+all.length)%all.length])}})})
       .catch(()=>message(t('3D niet geladen. Probeer het opnieuw.','3D unavailable. Try again.')));
   }
   function zoom(src,caption){

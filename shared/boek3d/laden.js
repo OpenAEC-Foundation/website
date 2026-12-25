@@ -11,13 +11,19 @@
   const tekening = () => Promise.all([script('aanzicht', versie), window.boekIfccad || script('../boek-ifccad', versie)]);
   const ifcx = () => script('ifcx', versie);
   const lijst = (id, v) => eens(klaar, 'lijst ' + id, () => get(root + '3d/' + id + '.json?v=' + v));
-  const boek = (id, v) => eens(klaar, 'boek ' + id, async () => {
+  const laad = (id, v) => eens(klaar, 'boek ' + id, async () => {
     versie = v;
     const l = await lijst(id, v); await script('kern', v);
     await Promise.all([script('viewer', v), ...(l.delen || []).map(d => script(d, v)), l.stenen && get(root + '3d/' + id + '-stenen.json?v=' + v).then(d => boek3d.stenen(id, d))]);
     if (l.vormen) await script(id, v);
     return l;
   });
+  // Een tekening uit `los` heeft een eigen bestand; dat komt pas binnen als het model opengaat.
+  const boek = async (id, v, file) => {
+    const l = await laad(id, v), k = file && file.replace(/\.\w+$/, '');
+    if (l.los && l.los.includes(k)) await eens(klaar, 'model ' + id + k, () => get(root + '3d/' + id + '/' + k + '.json?v=' + v).then(d => boek3d.stenen(id, { [k]: d })));
+    return l;
+  };
   async function scan(id, file, v) {
     const p = file.slice(0, 4), map = root + 'bladen/' + id + '/' + p, d = await eens(bladen, id + p, () => get(map + '.json?v=' + v));
     const img = new Image(); img.src = map + '.webp?v=' + v; await img.decode();

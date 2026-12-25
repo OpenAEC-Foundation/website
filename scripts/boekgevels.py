@@ -10,7 +10,7 @@ from shapely import affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
-NATUUR, BETON, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN = 16, 3, 5, 6, 7, 8, 9, 10, 11
+NATUUR, BETON, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, GEEL, ZWART = 16, 3, 5, 6, 7, 8, 9, 10, 11, 17, 18
 K, S, L = 110, 220, 65                                                # kop, strek en laag, met voeg
 R = box
 
@@ -86,7 +86,7 @@ class Bouw:
 
     def samen(self, doe):
         """Alles wat `doe` toevoegt is één onderdeel."""
-        n = len(self.d); doe(); g = self.d[n:]; del self.d[n:]
+        n = len(self.d); doe(); g = [v for u in self.d[n:] for v in (u['g'] if isinstance(u, dict) and set(u) == {'g'} else [u])]; del self.d[n:]
         if g:
             self.d.append({'g': g} if len(g) > 1 else g[0])
 
@@ -326,12 +326,42 @@ def krul(x, z, r, slagen=1.4, begin=0, dik=16, richting=1, kern=.18):
     return LineString(p).buffer(dik/2, quad_segs=2).union(Point(p[-1]).buffer(dik*.75, quad_segs=3))
 
 
-def hart(d):
+def plaats(c):
+    """Punten (x, y, z) die de vorm omsluiten."""
+    a = c[1]
+    if a in (4, 5, 11):
+        return [(c[2][i], 0, c[2][i+1]) if a != 5 else (c[2][i], c[2][i+1], 0) for i in range(0, len(c[2]), 2)]
+    if a == 10:
+        return [(c[2], 0, c[3]), (c[2]+c[4][0]*(c[4][1]-1), 0, c[3]-c[4][0]*(len(c[5])//c[4][1]-1))]
+    if a in (6, 7, 8, 9, 12):
+        return [(c[2], c[3], 0) if a not in (7, 9) else (c[2], 0, c[3])]
+    if a == 3:
+        return [(c[2][0], c[2][1], 0), (c[3][0], c[3][1], 0)]
+    q = c[4]; q = [(q[0], q[1]), (q[2], q[3])] if len(q) == 4 else list(zip(q[::2], q[1::2])); u = c[2:4] if len(c) == 5 or a != 1 else [None]
+    return [(x, y, z) for v, w in q for t in u for x, y, z in [(v, t, w) if a == 0 else (t, v, w) if a == 1 else (v, w, t)] if x is not None]
+
+
+def hart(d, m=None):
     """Zet het hart van het model op x = 0."""
-    vlak = [c for v in d for c in (v['g'] if 'g' in v else [v])]
-    xs = [v for c in vlak if c[1] in (0, 2) for v in c[4][::2]]+[v for c in vlak if c[1] == 1 and len(c) == 5 for v in c[2:4]]; m = round((min(xs)+max(xs))/2)
-    for c in vlak:
-        if c[1] == 3:
+    if m is None:
+        def xs(v, f=lambda p: p[0]):
+            if isinstance(v, dict):
+                k = v.get('m'); g = f if not k else lambda p: f([k[i]*p[0]+k[i+1]*p[1]+k[i+2]*p[2]+k[i+3] for i in (0, 4, 8)])
+                return [x for u in v['g'] for x in xs(u, g)]
+            return [f(p) for p in plaats(v)]
+        a = [x for v in d for x in xs(v)]; m = round((min(a)+max(a))/2)
+    for v in d:
+        if isinstance(v, dict):
+            hart(v['g'], m)
+            if 'm' in v:
+                k = v['m']; k[3] = round(k[3]+k[0]*m-m, 2); k[7] = round(k[7]+k[4]*m, 2); k[11] = round(k[11]+k[8]*m, 2)
+            continue
+        c = v
+        if c[1] in (4, 5, 11):
+            c[2] = [round(v-m, 1) if i % 2 == 0 else v for i, v in enumerate(c[2])]
+        elif c[1] in (6, 7, 8, 9, 10, 12):
+            c[2] = round(c[2]-m, 1)
+        elif c[1] == 3:
             c[2][0] = round(c[2][0]-m, 1); c[3][0] = round(c[3][0]-m, 1)
         elif c[1] == 1:
             c[2] -= m; c[3] -= m

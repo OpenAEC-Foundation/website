@@ -40,6 +40,8 @@ void main(){
   else if(m==14){ basis=vec3(.96,.95,.91); maat=vec2(9.,9.); dik=0.; }
   else if(m==15){ basis=vec3(.80,.64,.45); maat=vec2(9.,9.); dik=0.; }
   else if(m==16){ basis=vec3(.86,.79,.66); maat=vec2(9.,9.); dik=0.; }
+  else if(m==17){ basis=vec3(.87,.72,.45); maat=vec2(9.,9.); dik=0.; }
+  else if(m==18){ basis=vec3(.27,.24,.25); maat=vec2(9.,9.); dik=0.; }
   else { basis=vec3(.72,.84,.88); maat=vec2(9.,9.); dik=0.; }
   // De achterkant is alleen te zien waar het lichaam is doorgesneden: teken daar het snijvlak.
   if(!gl_FrontFacing){
@@ -60,7 +62,7 @@ void main(){
     float s=clamp(1.02-licht,0.,.6), g=m==0||m==2?lijn(t.y/.065,.05+s*.55):lijn((p.x+p.y*.6+p.z)*fijn*2.,.02+s*.4);
     uit=vec4(mix(vec3(.975,.96,.92),vec3(.13,.12,.11),max(max(g*.9,voeg*.35),om)),1.); uit.rgb=mix(uit.rgb,vec3(.15,.45,.92),aan*.5); return;
   }
-  float v=m==7?t.x-.5:ruis(vec2(rij,floor(x)))-.5, ver=m==7?1.2:clamp(1.-fwidth(t.y/maat.y)*1.5,0.,1.);
+  bool los1=m==7||m>16; float v=los1?t.x-.5:ruis(vec2(rij,floor(x)))-.5, ver=los1?1.2:clamp(1.-fwidth(t.y/maat.y)*1.5,0.,1.);
   if(m==5){
     // Langshout: lange vlammen in de nerf; elk stuk heeft een eigen tint.
     float tint=ruis(vec2(floor(t.y/100.),3.)), y=mod(t.y,100.)/korrel, x1=t.x/korrel;
@@ -68,7 +70,7 @@ void main(){
   } else if(m==15){
     float d=length(t/korrel+vec2(7.3,4.1)+wolk(t/korrel*.3)*.8); v=(lijn(d*.7,.12)-.4)*-1.5; ver=1.;
   } else if(m==3||m==4||m==13||m==8||m==16){ v=vlok(t/korrel*1.3+p.xy/korrel)*1.6+vlok((t+p.xy)/korrel*4.)*1.2; ver=1.; }
-  vec3 k=basis*(1.+v*(m==0||m==7?.24:m==13?.16:.07)*ver); k=mix(k,m==0?vec3(.86,.80,.71):basis*.72,voeg*.85);
+  vec3 k=basis*(1.+v*(m==0||los1?.24:m==13?.16:.07)*ver); k=mix(k,m==0?vec3(.86,.80,.71):basis*.72,voeg*.85);
   if(m==9||m==10||m==14||m==6){ vec3 H=normalize(L+V); k+=vec3(m==9?.28:.22)*pow(max(0.,dot(N,H)),m==9?26.:40.)/max(licht,.5); }
   k=mix(k,vec3(.10,.42,.95),aan*.72);
   uit=vec4(min(vec3(1.),k*licht)*(1.-.6*om),1.);
@@ -166,10 +168,10 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     return { st, laad, teken, nu, begin, wijs, verberg, maat, get model() { return model; } };
   }
 
-  const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen'];
+  const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen', 'Gele baksteen', 'Donkere baksteen'];
   // Profielnaam zoals in de bibliotheek, met de oude schrijfwijze van de boeken erbij: INP 120 (NP 12).
   const profiel = n => n && n.replace(/^([IU])NP (\d+)$/, (t, s, h) => t + ' (' + (s === 'U' ? 'U ' : '') + 'NP ' + h / 10 + ')');
-  const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber'];
+  const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber', 'Natural stone', 'Yellow brick', 'Dark brick'];
   // Venster. opties: {boek, file, titel, en, scan: Promise<url>, naam, stap(d), link: [tekst, adres]}
   let doos, kijk;
   const uitleg = en => en ? 'Click a part to select it. Drag to turn, scroll to zoom, right-drag to move' : 'Klik op een onderdeel om het te kiezen. Slepen draait, scrollen zoomt, rechts slepen verschuift';

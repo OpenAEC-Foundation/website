@@ -42,6 +42,17 @@ function strut({ outline, axis, side, at, ends }) {
   return { points: placed, faces: (axis === 'z') === (side > 0) ? faces : faces.map(([a, b, c]) => [a, c, b]) };
 }
 
+/** A section round a corner: from the end of the leg along x, by the mitre, to the end of the leg along y. */
+function cornered({ outline, length }) {
+  const loop = outline.map(([u, v]) => [u, v]);
+  const n = loop.length;
+  const points = [...loop.map(([u, v]) => [length, u, v]), ...loop.map(([u, v]) => [u, u, v]), ...loop.map(([u, v]) => [u, length, v])];
+  const caps = triangulate(loop);
+  const faces = [...caps, ...caps.map(([a, b, c]) => [2 * n + a, 2 * n + c, 2 * n + b])];
+  for (const start of [0, n]) for (let i = 0; i < n; i += 1) { const j = (i + 1) % n; faces.push([start + i, start + n + j, start + j], [start + i, start + n + i, start + n + j]); }
+  return { points, faces };
+}
+
 /** Ear clipping for a simple counter-clockwise polygon. */
 export function triangulate(points) {
   const left = points.map((_, i) => i);
@@ -630,6 +641,7 @@ function shapeOf(solid, fine, close) {
     return ay || az ? { ...mesh, points: mesh.points.map(([x, y, z]) => [x, y + ay, z + az]) } : mesh;
   }
   if (solid.kind === 'strut') return strut(solid);
+  if (solid.kind === 'corner') return cornered(solid);
   if (solid.kind === 'rods') return rodded(solid);
   if (solid.kind === 'tee') return teed(solid, TURNS * fine);
   if (solid.kind === 'sweep') return swept(solid, TURNS * fine);

@@ -323,6 +323,18 @@ export const NODE_TYPES = {
       }) };
     },
   },
+  // A section that goes round a corner of 90 degrees with a mitre, such as a corner element of
+  // a retaining wall. The outline has the distance to the outer face, inwards, and the height;
+  // the outer faces meet in the origin and each leg is `length` long, measured there.
+  'corner@1': {
+    inputs: { profile: 'port', length: 'number', material: 'text' },
+    replaces: 'profile',
+    run: ({ profile: [outline, ...holes], length, material }, id) => {
+      if (holes.length) throw new Error(`Node "${id}": a corner takes one outline`);
+      if (outline.some(([u]) => u >= length)) throw new Error(`Node "${id}": the legs are too short for this section`);
+      return { solids: [{ kind: 'corner', id, material, length, outline, views: true }] };
+    },
+  },
   // A straight part that stands up from z0, as an element that is seen and not cut.
   // `demolished` names the phase in which it goes, such as a pile head above the
   // cut-off level; a part to be demolished may have no length, and is then not there.

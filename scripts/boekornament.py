@@ -76,6 +76,7 @@ MOTIEF = {'meander': _meander, 'vlecht': _vlecht, 'ranken': _ranken, 'blad': _bl
           'hond': lambda w: [unary_union([lijn([(0, .93), (w, .93)], .14), LineString([(0, .9), (w*.22, .82), (w*.34, .55)]).buffer(.07, quad_segs=3), lijn(spiraal(w*.62, .42, min(w*.34, .34), 1.3, math.pi, 1), .13)])],
           'kraal': lambda w: [ellips(w*.36, .5, w*.33, .46), ellips(w*.79, .5, w*.07, .46), ellips(w*.94, .5, w*.06, .46)],
           'punt': lambda w: [Polygon([(w*.05, 0), (w*.95, 0), (w/2, 1)])],
+          'schubben': lambda w: [],
           'pijl': lambda w: [Polygon([(w*.05, 0), (w*.4, 0), (w*.95, .5), (w*.4, 1), (w*.05, 1), (w*.6, .5)])],
           'kelk': lambda w: [unary_union([lijn([(w*.10+k*w*.8, .16), (w*.16+k*w*.68, .30), (w*.24+k*w*.52, .62), (w*.36+k*w*.28, .86), (w*.5, .92)], .05) for k in (0, 1)]+[lijn(spiraal(w*(.10+k*.8)+(.12 if not k else -.12), .16, .13, 1.4, math.pi if not k else 0, 1 if not k else -1), .045) for k in (0, 1)]),
                              druppel(w*.5, .8, .62, .22, -math.pi/2), *[druppel(w*.5+k*.05, .8, .5, .17, -math.pi/2+k*.7) for k in (1, -1)]]}
@@ -91,3 +92,31 @@ def motief(soort, vak, n=1):
             q = affinity.translate(affinity.scale(q, h, h, origin=(0, 0)), x0+i*w*h, y0).intersection(box(x0, y0, x1, y1)).buffer(0)
             uit += [g for g in getattr(q, 'geoms', [q]) if g.geom_type == 'Polygon' and g.area > 1.5]
     return uit
+
+
+# Wat bol hoort te zijn: per motief de bolle stukken (x, y, halve breedte, halve hoogte op, neer, draaiing, bolling) in een vak van
+# breedte w en hoogte 1 (met een achtste getal: spits), en welke vlakken van MOTIEF daarvoor vervallen.
+def _bolblad(w):
+    r = [(w/2+k*w*.24*(1-.4*t), .86-.62*t, w*.13, w*.2*(1-.35*t), w*.26*(1-.35*t), k*(58-22*t), w*.12, .6) for t in (0, .33, .66, 1) for k in (1, -1)]
+    return r+[(w/2, .5, w*.07, .44, .46, 0, w*.17, .5), (w/2, .12, w*.2, .1, .13, 0, w*.2, 0)]
+
+
+def _bollelie(w):
+    s = min(w, 1); m = w/2; return [(m, .4, s*.1, .36, .3, 0, s*.11, 1)]+[(m+k*s*.2, .44, s*.07, .24, .22, k*34, s*.08, .7) for k in (1, -1)]+[(m, .74, s*.2, .05, .05, 0, s*.07, 0), (m, .88, s*.055, .1, .1, 0, s*.07, .8)]+[(m+k*s*.13, .87, s*.05, .09, .09, k*-60, s*.06, .8) for k in (1, -1)]
+
+
+BOL = {'schubben': (lambda w: [(w*(.5 if r % 2 else 0), .02+.33*r, w*.5, .1, .36, 0, .2-.03*r) for r in (2, 1, 0)], lambda i: True), 'blad': (_bolblad, lambda i: True), 'lelie': (_bollelie, lambda i: True), 'kraal': (lambda w: [(w*.36, .5, w*.33, .46, .46, 0, min(w*.33, .46)), (w*.79, .5, w*.07, .46, .46, 0, .34), (w*.94, .5, w*.06, .46, .46, 0, .34)], lambda i: True),
+       'eieren': (lambda w: [(w/2, .5, w*.25, .5, .38, 0, w*.24)], lambda i: i == 0),
+       'rozet': (lambda w: [(w/2+min(w, 1)*.23*math.cos(a), .5+min(w, 1)*.23*math.sin(a), min(w, 1)*.085, min(w, 1)*.13, min(w, 1)*.13, 90-math.degrees(a), min(w, 1)*.075) for a in (2*math.pi*i/8 for i in range(8))]+[(w/2, .5, min(w, 1)*.085, min(w, 1)*.085, min(w, 1)*.085, 0, min(w, 1)*.09)], lambda i: i > 0),
+       'vlecht': (lambda w: [(w/2, .5, .12, .12, .12, 0, .12), (0, .5, .12, .12, .12, 0, .12)], lambda i: i > 0)}
+
+
+def bolmotief(soort, vak, n=1):
+    """Het motief als (platte vlakken, bolle stukken) in de maten van het vak."""
+    if soort not in BOL: return motief(soort, vak, n), []
+    x0, y0, x1, y1 = vak; h = y1-y0; w = (x1-x0)/n/h; f, weg = BOL[soort]; plat = []
+    for i in range(n):
+        for j, q in enumerate(MOTIEF[soort](w)):
+            if not weg(j):
+                q = affinity.translate(affinity.scale(q, h, h, origin=(0, 0)), x0+i*w*h, y0).intersection(box(x0, y0, x1, y1)).buffer(0); plat += [g for g in getattr(q, 'geoms', [q]) if g.geom_type == 'Polygon' and g.area > 1.5]
+    return plat, [(x0+(i*w+x)*h, y0+y*h, a*h, o*h, u*h, -d if len(r) else d, b*h, *r) for i in range(n) for x, y, a, o, u, d, b, *r in f(w)]

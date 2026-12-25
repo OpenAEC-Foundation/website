@@ -113,7 +113,22 @@ De plattegronden van het metselwerk in deel 1 (per laag) komen uit de tekeningen
 
 De gevels, bogen, strekken en muurafdekkingen van deel 1 worden niet overgetrokken maar opgebouwd: `python scripts/build-boekgevels.py [figuur …]` legt per figuur het metselwerk in verband (kop 110, strek 220, laag 65 mm, met voeg) om de bogen, natuursteen en kozijnen heen, met de maten van de tekening. Draai het na `build-boekstenen.py`. De bouwstenen staan in `scripts/boekgevels.py`; de vormen in de gegevens (`s: "opbouw"`) tekent `opbouw` in `kern.js`.
 
-De platen van Gugel gebruiken dezelfde vormen: `python scripts/build-gugel3d.py [blad …]` schrijft `data/leesboeken/3d/gugel-platen-stenen.json`. Elke figuur staat in het model op haar plaats op het blad. Een profiel is een tekst met rechte lijnen, cirkelbogen om het getekende middelpunt en vloeiende krommen, in beeldpunten van de plaat. `scripts/boekprofielen.py` volgt de getekende lijn: `x,y` is een recht stuk (het punt schuift naar de inkt), `~x,y` volgt de lijn en wordt door rechte stukken en cirkelbogen vervangen, `!x,y` neemt het punt letterlijk en `^h:x,y` is een boog met pijl h (positief is bol). Een lijst gaat met `hoek` in verstek de hoek om, `lagen` en `metsel` leggen baksteen of natuursteen in verband en `scripts/boekornament.py` tekent het beeldhouwwerk als vaste motieven (blad, eieren, meander, ranken). Met `GUGEL_KIJK=<map>` komt per blad een beeld van de plaat met de gebruikte lijnen in rood; kijk dat na voordat je een blad vastlegt.
+De platen van Gugel gebruiken dezelfde vormen: `python scripts/build-gugel3d.py [blad …]` schrijft per plaat `data/leesboeken/3d/gugel-platen/<blad>.json`; de browser haalt alleen de plaat op die opengaat. Elke figuur staat in het model op haar plaats op het blad: één beeldpunt van de plaat is 1 mm. Zonder bladen bouwt het script alles opnieuw, in enkele seconden.
+
+| In `scripts/gugel3d/` | Inhoud |
+|---|---|
+| `i_01_lijsten.py`, `i_02_kroonlijsten.py`, … | de platen zelf, per deel van het boek: `@blad('<sleutel>', '<titel>', (draai, hoogte), <hoogte van de plaat>)` met per figuur de maten uit de tekening |
+| `basis.py` | profielen als tekst (`pad`, `volg`), lijsten in verstek de hoek om, metselwerk in verband |
+| `gevel.py` | gevelonderdelen: `Gevel` met kroonlijst, omlijsting, fronton, boog, zuil, pilaster, balusters, raam en deur |
+| `snede.py` | doorsneden: afgesneden steen, baksteenlagen, muizentand, klossen, diamantblokken |
+| `loof.py` | beeldhouwwerk uit bolle bladen, stelen en krullen: palmet, acanthus, slinger, krans, rankwerk, wijnblad |
+| `beeld.py` | koppen, profielkoppen, torso, vleugels en vazen |
+| `scan.py` | `beeldwerk` maakt van een getekend figuurreliëf een hoogteveld; gebruik het alleen voor beelden en taferelen die niet uit vormen op te bouwen zijn |
+| `inpak.py` | slaat herhaling één keer op en legt de helften van een vlak met een gat als één onderdeel vast |
+
+Een profiel is een tekst met de punten van de plaat. `x,y` is een recht stuk, `Hx,y` en `Vx,y` zijn een kwartrond dat horizontaal of verticaal begint, `Sx,y` en `Rx,y` een ojief, `Th:x,y` een kraal, `^h:x,y` een boog met pijl h, `Acx,cy,x,y,±` een boog om een middelpunt en `Bx1,y1,x2,y2,x,y` een vloeiende kromme. Platen tot en met I.14 volgen de inkt met `~x,y` en `!x,y` (`scripts/boekprofielen.py`). De leden van een lijst in aanzicht zijn letters met `hoogte±sprong`, van onder naar boven: `r` band, `p` schuin, `k` kwartrond, `h` hol, `o` en `z` ojief, `t` kraal, `s` groef. De vormen in de gegevens staan beschreven bij `opbouw` in `kern.js`.
+
+Meet de plaat na, bouw de vorm met de bouwstenen en leg het beeld naast de scan; trek geen inkt over. Met `GUGEL_KIJK=<map>` komt per blad een beeld van de plaat met de gebruikte lijnen in rood; kijk dat na voordat je een blad vastlegt.
 
 Een nieuw model is een regel `zet('<figuur>', '<naam>', m => {…}, [draai, hoogte], as, snede)` in het bestand van het boek. De snede is het deel van de diepte dat bij openen weg is; laat haar weg als er niets doorgesneden hoeft. `staal.js` tekent bij `I`, `U`, `L` en `T` het echte profiel dat bij de maten past, met hellende flenzen en afrondingen; `NP(12)` en `UNP(24)` kiezen het profiel dat in het boek genoemd staat. Een model in een andere maat dan meters krijgt `mm` (millimeters per eenheid). Steenverbanden van Wattjes I komen uit `data/leesboeken/3d/wattjes-1-stenen.json`. Draai daarna:
 

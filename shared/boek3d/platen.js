@@ -20,7 +20,7 @@
   async function open(k) {
     const { file, model } = k.open, id = nu; k.classList.add('m3-bezig');
     try {
-      await boek3dLaden.boek(id, v);
+      await boek3dLaden.boek(id, v, file);
       boek3dViewer.open({ boek: id, file, titel: model, en, scan: boek3dLaden.scan(id, file, v), naam: id + '-' + file.replace(/\.\w+$/, ''), link: [en ? 'Open in the book' : 'Bekijk in het boek', k.querySelector('a').href],
         stap: d => { const z = kaarten.filter(q => !q.hidden && q.model); open(z[(z.indexOf(k) + d + z.length) % z.length]); } });
     } catch (e) { tel.textContent = en ? 'The model did not load. Try again.' : 'Het model is niet geladen. Probeer het opnieuw.'; }
