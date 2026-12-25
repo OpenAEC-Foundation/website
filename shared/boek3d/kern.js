@@ -55,12 +55,12 @@
       this.lichamen++;
     }
     // Hout vanaf punt `begin` met de nerf in richting d. De tint van het stuk zit in de honderdtallen van de tweede maat.
-    nerf(begin, d) {
+    nerf(begin, d, kops = .75) {
       const { pos: p, nor: n, tex: t, mat } = this, l = hypot(...d) || 1, tint = 100 * (1 + Math.floor(this.gok() * 60)), a = d.map(v => v / l), b = abs(a[2]) < .9 ? [a[1], -a[0], 0] : [0, a[2], -a[1]], lb = hypot(...b), c = b.map(v => v / lb), e = [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]];
       const o = p.slice(begin, begin + 3), punt = (i, q) => (p[i] - o[0]) * q[0] + (p[i + 1] - o[1]) * q[1] + (p[i + 2] - o[2]) * q[2];
       for (let i = begin; i < p.length; i += 3) {
         const j = i / 3, k = n[i] * a[0] + n[i + 1] * a[1] + n[i + 2] * a[2], y = punt(i, c), z = punt(i, e);
-        if (abs(k) > .75) { mat[j] = KOPS; t[2 * j] = y; t[2 * j + 1] = z; } else { const s = abs(n[i] * c[0] + n[i + 1] * c[1] + n[i + 2] * c[2]) > .7; t[2 * j] = punt(i, a); t[2 * j + 1] = tint + 50 + (s ? z : y); }
+        if (abs(k) > kops) { mat[j] = KOPS; t[2 * j] = y; t[2 * j + 1] = z; } else { const s = abs(n[i] * c[0] + n[i + 1] * c[1] + n[i + 2] * c[2]) > .7; t[2 * j] = punt(i, a); t[2 * j + 1] = tint + 50 + (s ? z : y); }
       }
     }
     // Knikken en sprongen in P misleiden de afgeleide hierboven: is de inhoud toch negatief, draai dan alle driehoeken om.
@@ -166,6 +166,12 @@
       this.lijn(...[...punten, punten[0]].map(p => [...p, -muren])); if (ribben) for (const p of punten) this.lijn([...p, -muren], [...c, -muren]);
     }
     poot([x, y], b, h, mat = MUUR) { this.blok(x - b / 2, x + b / 2, y - b / 2, y + b / 2, -h, 0, mat); }
+    // Een paal die in de grond doorloopt: onderaan geen punt maar een afbreeklijn in 3D. De rand vormt een S; aan een kant kijk je in het breukvlak.
+    paal(r, z0, z1, mat = HOUT, onder = r) {
+      const begin = this.pos.length, h = PI * .16, breuk = (x, y) => { const a = x * cos(h) - y * sin(h), b = -x * sin(h) - y * cos(h); return z0 + 1.15 * onder * a * b; };
+      this.lichaam((u, v, w) => { const x = v * cos(2 * PI * u), y = v * sin(2 * PI * u), q = lerp(onder, r, w); return [q * x, q * y, lerp(breuk(x, y), z1, w)]; }, 28, 6, mat, 'v1');
+      if (mat === HOUT) this.nerf(begin, [0, 0, 1], .45);
+    }
     cilinder(r, h, mat = RIB, z = 0) { this.lichaam((u, v, w) => [r * w * cos(2 * PI * u), r * w * sin(2 * PI * u), z + v * h], 32, 1, mat, 'v0 v1'); }
     // Ringmuur; `vorm(hoek)` vermenigvuldigt de straal.
     ring(...a) { this.groep(() => this._ring(...a)); }
