@@ -341,13 +341,13 @@
     // Een groep {g: [...]} is een onderdeel; met `m` (3 rijen van 4) is hij verplaatst, gedraaid of om een hoek gespiegeld.
     // {l: [...], h: [dx, dz, ...]} zijn losse onderdelen die zich herhalen, {l: [...], e: [...]} staan ook nog eens met matrix e.
     // As 9 is een bol stuk (kraal, ei, bloemblad): [materiaal, 9, x, z, [halve breedte, op, neer, y, hoogte, draaiing, punt], helling];
-    // as 10 een hoogteveld [materiaal, 10, x, z, [vakje, aantal breed, y, hoogte, effen], letters, drager]: `effen` haalt zo vaak de trapjes van de letters eruit en met `drager` (uitsprong per rij) volgt het een gebogen voorkant; as 11 een ronde steel [materiaal, 11, pad, y, [r begin, r eind, hoogte]].
+    // as 10 een hoogteveld [materiaal, 10, x, z, [vakje, aantal breed, y, hoogte, effen], letters, drager]: `effen` haalt zo vaak de trapjes van de letters eruit en met `drager` (uitsprong per rij) volgt het een gebogen voorkant; as 11 een ronde steel [materiaal, 11, pad, y, [r begin, r eind, hoogte], dikte per punt].
     // As 8 is een klassiek onderdeel uit klassiek.js: [materiaal, 8, x, y, maten, 'soort:orde'].
     opbouw(d) {
       const zet = ([mat, as, a, b, q, ka = 0, kb = 0, k = 1]) => {
         if (as === 4) return this.veeg(langs(paren(a), b), b === 1, paren(q), (x, z, y) => [x, y, z], mat);
         if (as === 10) return this.veld(a / 1000, b / 1000, q.map((v, i) => i === 1 || i === 4 ? v : v / 1000), ka, mat, kb);
-        if (as === 11) return this.buis(paren(a), b / 1000, q.map((v, i) => i < 2 ? v / 1000 : v), mat);
+        if (as === 11) return this.buis(paren(a), b / 1000, q.map((v, i) => i < 2 ? v / 1000 : v), mat, ka && ka.map(v => v / 1000));
         if (as === 9) return this.bult(a / 1000, b / 1000, q.map((v, i) => i < 5 ? v / 1000 : v), ka, mat);
         if (as === 8) return this.element(ka, a / 1000, b / 1000, q.map(v => v / 1000), mat);
         if (as === 5) return this.veeg(langs(paren(a), b), b === 1, paren(q), (x, y, z) => [x, y, z], mat);
@@ -400,10 +400,10 @@
       this.lichamen++;
     }
     // Een ronde steel of krul op het gevelvlak: pad (x, z), diepte y, [dikte aan het begin, aan het eind, hoogte t.o.v. de halve dikte].
-    buis(p, y, [r0, r1, f = 1], mat) {
+    buis(p, y, [r0, r1, f = 1], mat, dikte) {
       this.deel(); const n = p.length, m = r0 > .004 || r1 > .004 ? 6 : 4, O = this.tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(q => this.tf(q).map((v, k) => v - O[k]));
       const L = [0]; for (let i = 1; i < n; i++) L.push(L[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-      const T = p.map((_, i) => { const a = p[max(0, i - 1)], b = p[min(n - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }), r = i => lerp(r0, r1, L[i] / (L[n - 1] || 1)), q = p.map((c, i) => [c, T[i], r(i)]), eind = (i, k) => [[1, 0], [.65, .76]].map(([d, h]) => [[p[i][0] + k * T[i][0] * r(i) * d, p[i][1] + k * T[i][1] * r(i) * d], T[i], r(i) * h]);
+      const T = p.map((_, i) => { const a = p[max(0, i - 1)], b = p[min(n - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }), r = i => dikte ? dikte[i] : lerp(r0, r1, L[i] / (L[n - 1] || 1)), q = p.map((c, i) => [c, T[i], r(i)]), eind = (i, k) => [[1, 0], [.65, .76]].map(([d, h]) => [[p[i][0] + k * T[i][0] * r(i) * d, p[i][1] + k * T[i][1] * r(i) * d], T[i], r(i) * h]);
       const w = [...eind(0, -1), ...q, ...eind(n - 1, 1).reverse()], R = w.map(([c, t, d]) => Array.from({ length: m + 1 }, (_, j) => { const a = PI * j / m, u = cos(a), v = sin(a), N = [-t[1] * u, -v / f, t[0] * u], l = [0, 1, 2].map(k => A[0][k] * N[0] + A[1][k] * N[1] + A[2][k] * N[2]), h = hypot(...l) || 1; return [this.tf([c[0] - t[1] * u * d, y - f * v * d, c[1] + t[0] * u * d]), l.map(e => e / h), [c[0], c[1]]]; }));
       const D = A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]), drie = (a, b, c) => { for (const [e, h, t] of D < 0 ? [a, c, b] : [a, b, c]) { this.pos.push(...e); this.nor.push(...h); this.tex.push(...t); this.mat.push(mat); } };
       for (let i = 1; i < w.length; i++) { for (let j = 0; j < m; j++) { drie(R[i - 1][j], R[i][j + 1], R[i][j]); drie(R[i - 1][j], R[i - 1][j + 1], R[i][j + 1]); } for (const j of [0, m]) this.lines.push(...R[i - 1][j][0], ...R[i][j][0]); }

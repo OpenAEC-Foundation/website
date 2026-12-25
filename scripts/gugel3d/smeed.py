@@ -148,3 +148,83 @@ def lijnwerk(blad_, naam, veld, niveau=.5, klein=.6, dik=0., steun=.06, sluit=.4
         vol = unary_union([d.buffer(dik) for d in (vol.geoms if hasattr(vol, 'geoms') else [vol]) if d.area > klein]).buffer(sluit).buffer(-sluit).simplify(steun); D = [d for d in (vol.geoms if hasattr(vol, 'geoms') else [vol]) if d.area > klein*2]
         alle[naam] = {'eis': sleutel, 'v': [[[round(v, 2) for xy in list(e.coords)[:-1] for v in xy] for e in (d.exterior, *(i for i in d.interiors if Polygon(i).area > .25))] for d in D]}; MAP.mkdir(exist_ok=True); (MAP/f'{blad_}.json').write_text(json.dumps(alle, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
     p = lambda v: list(zip(v[::2], v[1::2])); return [Polygon(p(d[0]), [p(i) for i in d[1:]]).buffer(0) for d in alle[naam]['v']]
+
+
+def dun_(P, tol):
+    """Laat punten van een lijn (x, y, dikte) weg die minder dan `tol` van hun plaats liggen."""
+    if len(P) < 3: return list(range(len(P)))
+    a, b = P[0], P[-1]; u = b-a; t = np.clip(((P-a)@u)/max(1e-9, float(u@u)), 0, 1); e = np.linalg.norm(P-a-t[:, None]*u, axis=1); i = int(e.argmax())
+    if e[i] < tol: return [0, len(P)-1]
+    return dun_(P[:i+1], tol)[:-1]+[i+j for j in dun_(P[i:], tol)]
+
+
+def hartlijnen(blad_, naam, vorm, glad_=.7, recht_=50, spoor=1.2, F=5):
+    """De hartlijnen van smeedwerk, met op elk punt de halve dikte: elke staaf of krul loopt bij een kruising rechtdoor. `vorm` is het dichte vlak, bijvoorbeeld uit `lijnwerk`."""
+    alle = bestand(blad_); D = [d for d in (vorm.geoms if hasattr(vorm, 'geoms') else [vorm]) if d.area > .5]; sleutel = json.dumps(['hart', len(D), round(sum(d.area for d in D), 1), [round(v, 1) for v in vorm.bounds], glad_, recht_, spoor])
+    if alle.get(naam, {}).get('eis') != sleutel:
+        from PIL import ImageDraw
+        from skimage.morphology import skeletonize
+        x0, y0, x1, y1 = vorm.bounds; x0, y0 = x0-1, y0-1; im = Image.new('L', (int((x1-x0+1)*F), int((y1-y0+1)*F))); T = ImageDraw.Draw(im); q = lambda r: [((x-x0)*F-.5, (y-y0)*F-.5) for x, y in r.coords]
+        for d in sorted(D, key=lambda d: -d.area):
+            T.polygon(q(d.exterior), fill=1); [T.polygon(q(i), fill=0) for i in d.interiors]
+            for e in D: e is not d and e.area < d.area and any(Polygon(i).contains(e.representative_point()) for i in d.interiors) and T.polygon(q(e.exterior), fill=1)
+        m = np.asarray(im) > 0; afst = nd.distance_transform_edt(m)/F; s = skeletonize(m); buur = nd.convolve(s.astype(int), np.ones((3, 3), int), mode='constant')-1; P8 = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
+        lab, n = nd.label(s & (buur != 2), np.ones((3, 3))); gezien = np.zeros(s.shape, bool); E = []; mid = {i+1: c for i, c in enumerate(nd.center_of_mass(s, lab, range(1, n+1)))}
+
+        def loop(i, j, van):
+            w = [(i, j)]; gezien[i, j] = 1; vor = van
+            while True:
+                nb = [(w[-1][0]+a, w[-1][1]+b) for a, b in P8]; nb = [c for c in nb if 0 <= c[0] < s.shape[0] and 0 <= c[1] < s.shape[1] and s[c]]; k = [c for c in nb if lab[c] and (len(w) > 1 or c != vor and lab[c] != lab[vor] or len(w) > 6)]
+                if k: return w, int(lab[k[0]])
+                k = [c for c in nb if not lab[c] and not gezien[c]]
+                if not k: k = [c for c in nb if lab[c]]; return w, int(lab[k[0]]) if k else 0
+                w.append(min(k, key=lambda c: abs(c[0]-w[-1][0])+abs(c[1]-w[-1][1]))); gezien[w[-1]] = 1
+        for i, j in zip(*np.nonzero(lab)):
+            for a, b in P8:
+                c = (i+a, j+b)
+                if 0 <= c[0] < s.shape[0] and 0 <= c[1] < s.shape[1] and s[c] and not lab[c] and not gezien[c]: w, e = loop(*c, (i, j)); E.append([int(lab[i, j]), e or int(lab[i, j]), [mid[lab[i, j]], *w, *([mid[e]] if e else [])]])
+        for i, j in zip(*np.nonzero(s & (lab == 0) & ~gezien)):                       # een gesloten ring zonder knoop
+            if not gezien[i, j]: n += 1; w, _ = loop(i, j, (i, j)); w = [*w, w[0]]; mid[n] = w[0]; E.append([n, n, w])
+        E = [[a, b, np.array(w, float)] for a, b, w in E]; dik = lambda c: float(nd.map_coordinates(afst, [[c[0]], [c[1]]], order=1)[0]); lang = lambda w: float(np.hypot(*np.diff(w, axis=0).T).sum())/F
+        while True:                                                     # korte uitlopers horen bij de omtrek, niet bij een staaf
+            tel = {}; [tel.__setitem__(k, tel.get(k, 0)+1) for e in E for k in e[:2]]; weg = [e for e in E if e[0] != e[1] and (tel[e[0]] == 1) != (tel[e[1]] == 1) and lang(e[2]) < spoor*dik(mid[e[1] if tel[e[0]] == 1 else e[0]])+.5]
+            if not weg: break
+            e = min(weg, key=lambda e: lang(e[2])); E = [f for f in E if f is not e]; k = e[1] if tel[e[0]] == 1 else e[0]; bij = [f for f in E if k in f[:2]]
+            if len(bij) == 2 and all(f[0] != f[1] for f in bij):
+                a, b = bij; A = a[2] if a[1] == k else a[2][::-1]; B = b[2] if b[0] == k else b[2][::-1]; E = [f for f in E if f is not a and f is not b]+[[a[0] if a[1] == k else a[1], b[1] if b[0] == k else b[0], np.vstack([A[:-1], B[1:]])]]
+        baas = {k: k for k in mid}
+
+        def top(k):
+            while baas[k] != k: k = baas[k]
+            return k
+        tel = {}; [tel.__setitem__(k, tel.get(k, 0)+1) for e in E for k in e[:2]]; brug_ = [e for e in E if e[0] != e[1] and min(tel[e[0]], tel[e[1]]) > 2 and lang(e[2]) < 1.5*max(dik(mid[e[0]]), dik(mid[e[1]]))]
+        for e in brug_: baas[top(e[0])] = top(e[1])
+        E = [e for e in E if not any(e is f for f in brug_)]; einden = {}
+        for i, e in enumerate(E): einden.setdefault(top(e[0]), []).append((i, 0)); einden.setdefault(top(e[1]), []).append((i, 1))
+        paar = {}
+
+        def richting_(i, k):
+            w = E[i][2] if k == 0 else E[i][2][::-1]; t = np.r_[0, np.cumsum(np.hypot(*np.diff(w, axis=0).T))]/F; r = dik(w[0]); a, b = min(r, t[-1]*.3), min(r+3, t[-1]); at = lambda q: np.array([np.interp(q, t, w[:, 0]), np.interp(q, t, w[:, 1])]); u = at(b)-at(a); return u/max(1e-6, np.hypot(*u))
+        for k, q in einden.items():
+            if len(q) < 2: continue
+            R = {c: richting_(*c) for c in q}; K = sorted((float(np.degrees(np.arccos(np.clip(-R[a]@R[b], -1, 1)))), a, b) for x, a in enumerate(q) for b in q[x+1:])
+            for h, a, b in K:
+                if h < (recht_ if len(q) > 2 else 181) and a not in paar and b not in paar: paar[a] = b; paar[b] = a
+        uit, klaar = [], set()
+
+        def kort(i, k):
+            """De punten van een stuk vanaf einde k, zonder het deel binnen de knoop als de staaf daar doorloopt."""
+            w = E[i][2] if k == 0 else E[i][2][::-1]; r = np.array([dik(c) for c in w]); t = np.r_[0, np.cumsum(np.hypot(*np.diff(w, axis=0).T))]/F; a = r[0]*.9 if (i, k) in paar and len(einden[top(E[i][0 if k == 0 else 1])]) > 2 else 0; b = r[-1]*.9 if (i, 1-k) in paar and len(einden[top(E[i][1 if k == 0 else 0])]) > 2 else 0; h = (t >= a) & (t <= t[-1]-b); h = h if h.sum() > 2 else (t >= t[-1]*.35) & (t <= t[-1]*.65); los_ = (t >= min(a or r[0], t[-1]*.4)) & (t <= max(t[-1]-(b or r[-1]), t[-1]*.6)); r = np.minimum(r, np.interp(t, t[los_], r[los_])) if los_.any() and len(einden[top(E[i][0])])+len(einden[top(E[i][1])]) > 2 else r; return np.c_[w[:, 1]/F+x0, w[:, 0]/F+y0, r][h]
+        for begin in [(i, k) for i in range(len(E)) for k in (0, 1) if (i, k) not in paar]+[(i, 0) for i in range(len(E))]:
+            if begin[0] in klaar: continue
+            i, k = begin; W = []; rond_ = False
+            while True:
+                klaar.add(i); W.append(kort(i, k)); v = paar.get((i, 1-k))
+                if v is None or v[0] in klaar: rond_ = v is not None and v == begin; break
+                i, k = v
+            W = np.vstack(W); W = np.vstack([W, W[:1]]) if rond_ else W; l = np.r_[0, np.cumsum(np.hypot(*np.diff(W[:, :2], axis=0).T)+1e-9)]
+            if l[-1] < .8: continue
+            m_ = max(5, int(l[-1]/.3)); t = np.linspace(0, l[-1], m_); W = np.c_[[np.interp(t, l, W[:, c]) for c in range(3)]].T; h = min(m_-1, int(4*glad_/.3)+1)
+            V = np.vstack([W[-h-1:-1], W, W[1:h+1]]) if rond_ else np.vstack([2*W[0]-W[h:0:-1], W, 2*W[-1]-W[-2:-h-2:-1]]); V[:, 2] = np.clip(V[:, 2], .3, None); W = nd.gaussian_filter1d(V, glad_/.3, axis=0)[h:h+m_]; rond_ and W.__setitem__(-1, W[0]); uit.append([round(float(v), 2) for i in dun_(W, .07) for v in W[i]])
+        alle[naam] = {'eis': sleutel, 'v': uit}; MAP.mkdir(exist_ok=True); (MAP/f'{blad_}.json').write_text(json.dumps(alle, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
+    return [[tuple(v[i:i+3]) for i in range(0, len(v), 3)] for v in alle[naam]['v']]

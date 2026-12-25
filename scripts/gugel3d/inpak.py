@@ -26,7 +26,7 @@ def stand(c):
         zet(c[2], 1); zet(c[3], 0 if a == 6 else 2); paar(c[4], 0, 2 if a == 6 else 0); return (c[0], a, len(c[4]), *c[5:]), g, r
     if a == 9: zet(c[2], 1); zet(c[3], 2); [zet(v, 0) for v in c[4]]; return (c[0], a, len(c[4]), *c[5:]), g, r
     if a == 10: return (c[0], a, *c[4], c[5], *map(str, c[6:])), [c[2], c[3]], [1, 2]
-    if a == 11: paar(c[2], 1, 2); return (c[0], a, len(c[2]), c[3], *c[4]), g, r
+    if a == 11: paar(c[2], 1, 2); return (c[0], a, len(c[2]), c[3], *c[4], *(c[5] if len(c) > 5 else ())), g, r
     return (json.dumps(c),), [], []
 
 
