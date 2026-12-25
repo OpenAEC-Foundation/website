@@ -6,7 +6,7 @@
 **License:** LGPL-3.0-or-later
 **Platforms:** Windows, macOS, Linux, Web
 **Category:** BIM Viewer
-**Current version:** v2026.49.1 (2026-11-30)
+**Current version:** v2026.52.1 (2026-12-24)
 **Tool ID:** `open-3d-viewer`
 **GitHub repo:** `OpenAEC-Foundation/open-3d-viewer`
 
@@ -16,9 +16,9 @@
 - Commits: **0**
 - Forks: **0**
 - Open issues: **0**
-- Releases: **29**
-- Total downloads: **5,386**
-- Downloads by platform: Windows (3351), Linux (AppImage) (551), macOS (454), Archive (394), Linux (deb) (249), Other (219), Linux (rpm) (165), Linux (snap) (3)
+- Releases: **30**
+- Total downloads: **5,590**
+- Downloads by platform: Windows (3452), Linux (AppImage) (575), macOS (475), Archive (429), Linux (deb) (257), Other (230), Linux (rpm) (169), Linux (snap) (3)
 
 ## Key features
 
@@ -56,7 +56,7 @@ Opening a model you were sent (SketchUp, Tekla, Revit, IFC) without the program 
 - Product page: https://open-aec.com/open-3d-viewer/
 - Live demo: https://open-3d-viewer.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-3d-viewer
-- Latest release: https://github.com/OpenAEC-Foundation/open-bim-suite/releases/tag/v2026.49.1
+- Latest release: https://github.com/OpenAEC-Foundation/open-bim-suite/releases/tag/v2026.52.1
 
 ## Direct downloads (most popular)
 

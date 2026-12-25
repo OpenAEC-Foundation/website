@@ -6,19 +6,19 @@
 **License:** CC-BY-SA-4.0
 **Platforms:** Windows, macOS, Linux
 **Category:** Installer & Launcher
-**Current version:** v2026.51.1 (2026-12-14)
+**Current version:** v2026.52.1 (2026-12-24)
 **Tool ID:** `openaec-installer`
 **GitHub repo:** `OpenAEC-Foundation/openaec-installer`
 
 ## Live stats
 
-- Stars: **5**
-- Commits: **112**
+- Stars: **6**
+- Commits: **132**
 - Forks: **4**
-- Open issues: **23**
-- Releases: **26**
-- Total downloads: **7,395**
-- Downloads by platform: Windows (5142), Linux (AppImage) (1405), macOS (442), Linux (deb) (263), Windows (MSI) (99), Linux (snap) (43), Other (1)
+- Open issues: **22**
+- Releases: **27**
+- Total downloads: **7,515**
+- Downloads by platform: Windows (5225), Linux (AppImage) (1427), macOS (449), Linux (deb) (265), Windows (MSI) (103), Linux (snap) (45), Other (1)
 
 ## Key features
 
@@ -47,7 +47,7 @@ Installing and keeping all OpenAEC tools up to date on one workstation without v
 - Product page: https://open-aec.com/openaec-installer/
 - Live demo: https://openaec-installer.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/openaec-installer
-- Latest release: https://github.com/OpenAEC-Foundation/openaec-installer/releases/tag/v2026.51.1
+- Latest release: https://github.com/OpenAEC-Foundation/openaec-installer/releases/tag/v2026.52.1
 - Nightly builds: https://github.com/OpenAEC-Foundation/openaec-installer/releases/tag/nightly
 
 ## Direct downloads (most popular)
