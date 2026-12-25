@@ -333,7 +333,7 @@ def plaats(c):
         return [(c[2][i], 0, c[2][i+1]) if a != 5 else (c[2][i], c[2][i+1], 0) for i in range(0, len(c[2]), 2)]
     if a == 10:
         return [(c[2], 0, c[3]), (c[2]+c[4][0]*(c[4][1]-1), 0, c[3]-c[4][0]*(len(c[5])//c[4][1]-1))]
-    if a in (6, 7, 8, 9):
+    if a in (6, 7, 8, 9, 12):
         return [(c[2], c[3], 0) if a not in (7, 9) else (c[2], 0, c[3])]
     if a == 3:
         return [(c[2][0], c[2][1], 0), (c[3][0], c[3][1], 0)]
@@ -359,7 +359,7 @@ def hart(d, m=None):
         c = v
         if c[1] in (4, 5, 11):
             c[2] = [round(v-m, 1) if i % 2 == 0 else v for i, v in enumerate(c[2])]
-        elif c[1] in (6, 7, 8, 9, 10):
+        elif c[1] in (6, 7, 8, 9, 10, 12):
             c[2] = round(c[2]-m, 1)
         elif c[1] == 3:
             c[2][0] = round(c[2][0]-m, 1); c[3][0] = round(c[3][0]-m, 1)

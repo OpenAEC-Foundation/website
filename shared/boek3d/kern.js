@@ -335,21 +335,24 @@
     // `dicht` is 1 voor een gesloten pad en 2 voor een open pad met loodrecht afgesneden einden (de helling van een fronton),
     // 3 voor waterpas afgesneden einden (een schuine lijst die doodloopt op een kroonlijst), 4 en 5 voor alleen het begin of alleen het einde waterpas (het andere loodrecht), 6 en 7 voor alleen het begin of alleen het einde loodrecht;
     // as 5 hetzelfde in plattegrond: pad (x, y), doorsnede (links van het pad, z). As 6 en 7 zijn draaiwerk om een
-    // staande as (x, y) of een as naar voren (x, z), met de doorsnede (straal, hoogte of y) en zo nodig groeven [aantal, diepte].
+    // staande as (x, y) of een as naar voren (x, z), met de doorsnede (straal, hoogte of y) en zo nodig groeven [aantal, diepte];
+    // een derde getal erachter snijdt het op de as door: -1 laat de linkerhelft staan, 2 de rechterhelft.
+    // As 12 is een zuilschacht: [materiaal, 12, x, y, doorsnede van onder naar boven, [aantal groeven, diepte, steeg, van, tot, half]].
     // Een groep {g: [...]} is een onderdeel; met `m` (3 rijen van 4) is hij verplaatst, gedraaid of om een hoek gespiegeld.
     // {l: [...], h: [dx, dz, ...]} zijn losse onderdelen die zich herhalen, {l: [...], e: [...]} staan ook nog eens met matrix e.
     // As 9 is een bol stuk (kraal, ei, bloemblad): [materiaal, 9, x, z, [halve breedte, op, neer, y, hoogte, draaiing, punt], helling];
-    // as 10 een hoogteveld [materiaal, 10, x, z, [vakje, aantal breed, y, hoogte], letters]; as 11 een ronde steel [materiaal, 11, pad, y, [r begin, r eind, hoogte]].
+    // as 10 een hoogteveld [materiaal, 10, x, z, [vakje, aantal breed, y, hoogte, effen], letters, drager]: `effen` haalt zo vaak de trapjes van de letters eruit en met `drager` (uitsprong per rij) volgt het een gebogen voorkant; as 11 een ronde steel [materiaal, 11, pad, y, [r begin, r eind, hoogte]].
     // As 8 is een klassiek onderdeel uit klassiek.js: [materiaal, 8, x, y, maten, 'soort:orde'].
     opbouw(d) {
       const zet = ([mat, as, a, b, q, ka = 0, kb = 0, k = 1]) => {
         if (as === 4) return this.veeg(langs(paren(a), b), b === 1, paren(q), (x, z, y) => [x, y, z], mat);
-        if (as === 10) return this.veld(a / 1000, b / 1000, q.map((v, i) => i === 1 ? v : v / 1000), ka, mat);
+        if (as === 10) return this.veld(a / 1000, b / 1000, q.map((v, i) => i === 1 || i === 4 ? v : v / 1000), ka, mat, kb);
         if (as === 11) return this.buis(paren(a), b / 1000, q.map((v, i) => i < 2 ? v / 1000 : v), mat);
         if (as === 9) return this.bult(a / 1000, b / 1000, q.map((v, i) => i < 5 ? v / 1000 : v), ka, mat);
         if (as === 8) return this.element(ka, a / 1000, b / 1000, q.map(v => v / 1000), mat);
         if (as === 5) return this.veeg(langs(paren(a), b), b === 1, paren(q), (x, y, z) => [x, y, z], mat);
-        if (as === 6 || as === 7) return this.veeg(omtrek(a / 1000, b / 1000, paren(q), ka, kb), true, paren(q), as === 6 ? (x, y, z) => [x, y, z] : (x, z, y) => [x, y, z], mat);
+        if (as === 6 || as === 7) { const p = paren(q), half = k === 1 ? 0 : k; return this.veeg(omtrek(a / 1000, b / 1000, p, ka, kb, half), !half, p, as === 6 ? (x, y, z) => [x, y, z] : (x, z, y) => [x, y, z], mat); }
+        if (as === 12) return this.schacht(a / 1000, b / 1000, paren(q), ka, mat);
         const o = paren(q.length === 4 ? [q[0], q[1], q[2], q[1], q[2], q[3], q[0], q[3]] : q), l = (p, w) => lerp(a / 1000 + ka * p[k], b / 1000 + kb * p[k], w); o.glad = !steentje(mat) && mat !== MORTEL && q.length > 16;
         this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, steentje(mat) || mat === MORTEL || mat === BLOK ? this.gok() : null);
       };
@@ -371,6 +374,31 @@
       for (let i = van; i < this.pos.length; i += 3) { const [w, k] = d(this.pos[i + 2]), n = [this.nor[i], this.nor[i + 1], this.nor[i + 2] - k * this.nor[i + 1]], l = hypot(...n) || 1; this.pos[i + 1] += w; for (let j = 0; j < 3; j++) this.nor[i + j] = n[j] / l; }
       for (let i = lijn; i < this.lines.length; i += 3) this.lines[i + 1] += d(this.lines[i + 2])[0];
     }
+    // Een zuilschacht met halfronde groeven. `diep` is een deel van de straal en `steeg` het deel van de steek dat vlak blijft; vanaf `van` en tot `tot` (hoogten) lopen de groeven rond uit. `half` boven 2 is een snede te lood, zoveel mm links van de as; alleen het linkerdeel blijft over.
+    schacht(cx, cy, prof, [n, diep, steeg = 0, van = null, tot = null, half = 0], mat) {
+      this.deel(); const snede = half > 2 ? -half / 1000 : null; if (snede !== null) half = 0; const M = 6, W = PI / n * (1 - steeg), kant = half === 2 ? -1 : 1, R = z => { let i = 1; while (i < prof.length - 1 && prof[i][1] < z) i++; const [r0, z0] = prof[i - 1], [r1, z1] = prof[i]; return lerp(r0, r1, (z - z0) / (z1 - z0 || 1)); };
+      const [v, t] = [van, tot].map(e => e === null ? null : e / 1000), einde = z => R(z) * sin(W), open = z => { let s = 1; for (const [e, k] of [[v, 1], [t, -1]]) if (e !== null) { const u = (z - e) * k / einde(e); s = min(s, u <= 0 ? 0 : u >= 1 ? 1 : sqrt(1 - (1 - u) ** 2)); } return s; };
+      const Z = prof.map(p => p[1]); for (const [e, k] of [[v, 1], [t, -1]]) if (e !== null) for (let i = 0; i < 6; i++) Z.push(e + k * einde(e) * (1 - cos(PI * i / 10)));
+      const zs = Z.sort((a, b) => a - b).filter((z, i, l) => !i || z - l[i - 1] > 2e-5), J = zs.length - 1, rs = zs.map(R), ss = zs.map(open);
+      const O = this.tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(p => this.tf(p).map((w, k) => w - O[k])), wijs = w => { const u = [0, 1, 2].map(k => A[0][k] * w[0] + A[1][k] * w[1] + A[2][k] * w[2]), l = hypot(...u) || 1; return u.map(e => e / l); };
+      const kol = []; for (let k = 0; k <= (half ? n / 2 : n - 1); k++) for (let m = half && !k ? M / 2 : 0; m <= (half && k === n / 2 ? M / 2 : M); m++) kol.push([k, m]);
+      const plek = (k, m, j) => { const a = -PI / 2 - kant * (2 * PI * k / n - cos(PI * m / M) * W * ss[j]), r = rs[j] * (1 - diep * sin(PI * m / M) * ss[j]); return [r * cos(a), r * sin(a), a]; };
+      // Wat voorbij de snede ligt, valt samen met het punt waar de omtrek de snede kruist: voor of achter.
+      const ring = zs.map((_, j) => { const q = kol.map(([k, m]) => plek(k, m, j)); if (snede === null) return q; const rand = [], van = []; q.forEach((p, i) => { const e = q[(i + 1) % q.length], u = p[0] > snede, v = kol[i][0] < n / 4; if (u !== e[0] > snede && u === v && (v || !rand[1])) { const t = (snede - p[0]) / (e[0] - p[0]); rand[v ? 0 : 1] = [snede, lerp(p[1], e[1], t), lerp(p[2], e[2], t), 1]; van[v ? 0 : 1] = i; } }); return q.map((p, i) => i <= van[0] || kol[i][0] >= n * .75 ? rand[0] : i > van[1] ? rand[1] : p); });
+      const P = kol.map((_, i) => zs.map((z, j) => { const [x, y, a] = ring[j][i]; return [this.tf([cx + x, cy + y, z]), [a * rs[j], z]]; }));
+      const hel = j => { const a = max(0, j - 1), b = min(J, j + 1); return (rs[b] - rs[a]) / (zs[b] - zs[a]); }, bol = kol.map(([k, m]) => zs.map((z, j) => { const a = plek(k, m, j)[2]; return wijs([cos(a), sin(a), -hel(j)]); }));
+      const hol = kol.map(([k, m]) => zs.map((z, j) => { const a = plek(k, max(0, m - 1), j), b = plek(k, min(M, m + 1), j), c = plek(k, m, max(0, j - 1)), d = plek(k, m, min(J, j + 1)), u = [b[0] - a[0], b[1] - a[1], 0], w = [d[0] - c[0], d[1] - c[1], zs[min(J, j + 1)] - zs[max(0, j - 1)]], N = [u[1] * w[2], -u[0] * w[2], u[0] * w[1] - u[1] * w[0]], h = plek(k, m, j)[2], g = N[0] * cos(h) + N[1] * sin(h); return ss[j] < .05 || !g ? wijs([cos(h), sin(h), -hel(j)]) : wijs(N.map(e => g < 0 ? -e : e)); }));
+      const zin = snede === null ? 0 : A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]); let wand = false; // bij een snede volgt de draairichting uit de volgorde langs de omtrek
+      const drie = (...q) => { const x = [0, 1, 2].map(k => q[1][0][k] - q[0][0][k]), y = [0, 1, 2].map(k => q[2][0][k] - q[0][0][k]), N = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; if (hypot(...N) < (wand ? 1e-15 : 1e-12)) return; if (wand ? zin > 0 : N.reduce((s, e, k) => s + e * (q[0][1][k] + q[1][1][k] + q[2][1][k]), 0) < 0) q = [q[0], q[2], q[1]]; for (const [p, h, s] of q) { this.pos.push(...p); this.nor.push(...h); this.tex.push(...s); this.mat.push(mat); } };
+      const L = kol.length, lijn = (a, b) => this.lines.push(...a, ...b);
+      for (let i = 0; i < (half ? L - 1 : L); i++) { const e = (i + 1) % L, vlak = kol[i][1] === M, N = vlak ? bol : hol, g = (c, j) => [P[c][j][0], N[c][j], P[c][j][1]];
+        for (let j = 0; j < J; j++) { const s = snede !== null && [[i, j], [e, j], [i, j + 1], [e, j + 1]].every(([c, h]) => ring[h][c][3]) ? wijs([1, 0, 0]) : null, f = (c, h) => s ? [P[c][h][0], s, P[c][h][1]] : g(c, h); wand = snede !== null; drie(f(i, j), f(e, j), f(e, j + 1)); drie(f(i, j), f(e, j + 1), f(i, j + 1)); wand = false; }
+        for (const [j, z] of [[0, -1], [J, 1]]) { const h = wijs([0, 0, z]); if (snede === null) drie([this.tf([cx, cy, zs[j]]), h, [0, 0]], [P[i][j][0], h, P[i][j][1]], [P[e][j][0], h, P[e][j][1]]); lijn(P[i][j][0], P[e][j][0]); } }
+      kol.forEach(([, m], i) => { if (m === 0 || m === M || half && (!i || i === L - 1)) for (let j = 0; j < J; j++) if (ss[j] || ss[j + 1] || half && (!i || i === L - 1)) lijn(P[i][j][0], P[i][j + 1][0]); });
+      if (snede !== null) for (const [j, z] of [[0, -1], [J, 1]]) { const h = wijs([0, 0, z]), q = ring[j].filter((p, i, l) => { const e = l[(i + 1) % l.length]; return hypot(p[0] - e[0], p[1] - e[1]) > 1e-6; }).map(p => [p[0], p[1]]).reverse(); for (const f of driehoeken(q)) drie(...f.map(e => [this.tf([cx + q[e][0], cy + q[e][1], zs[j]]), h, q[e]])); }
+      if (half) { const r = c => zs.map((z, j) => [plek(...kol[c], j)[1], z]), q = [...r(L - 1), ...r(0).reverse()], h = wijs([half === 2 ? -1 : 1, 0, 0]); for (const f of driehoeken(q)) drie(...f.map(e => [this.tf([cx, cy + q[e][0], q[e][1]]), h, q[e]])); }
+      this.lichamen++;
+    }
     // Een ronde steel of krul op het gevelvlak: pad (x, z), diepte y, [dikte aan het begin, aan het eind, hoogte t.o.v. de halve dikte].
     buis(p, y, [r0, r1, f = 1], mat) {
       this.deel(); const n = p.length, m = r0 > .004 || r1 > .004 ? 6 : 4, O = this.tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(q => this.tf(q).map((v, k) => v - O[k]));
@@ -383,11 +411,13 @@
       this.lichamen++;
     }
     // Beeldhouwwerk als hoogteveld: linksboven (x, z), maat van een vakje, aantal vakjes breed, hoogten als letters (A is het vlak).
-    veld(x, z, [cel, nx, y, hoog], tekst, mat) {
-      this.deel(); const ny = tekst.length / nx, W = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', H = Array.from(tekst, (c, k) => k < nx || k >= nx * (ny - 1) || !(k % nx) || k % nx === nx - 1 ? 0 : W.indexOf(c) / 63), h = (i, j) => H[max(0, min(ny - 1, j)) * nx + max(0, min(nx - 1, i))], O = this.tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(q => this.tf(q).map((v, k) => v - O[k]));
-      const V = Array.from(H, (v, k) => { const i = k % nx, j = k / nx | 0, N = [(h(i + 1, j) - h(i - 1, j)) * -hoog / 2 / cel, -1, (h(i, j + 1) - h(i, j - 1)) * hoog / 2 / cel], l = [0, 1, 2].map(e => A[0][e] * N[0] + A[1][e] * N[1] + A[2][e] * N[2]), g = hypot(...l); return [this.tf([x + i * cel, y - hoog * v + (v ? 0 : .0004), z - j * cel]), l.map(e => e / g), [i * cel, j * cel]]; });
+    veld(x, z, [cel, nx, y, hoog, effen = 0], tekst, mat, drager) {
+      this.deel(); const ny = tekst.length / nx, W = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', H = Array.from(tekst, (c, k) => k < nx || k >= nx * (ny - 1) || !(k % nx) || k % nx === nx - 1 ? 0 : W.indexOf(c) / 63); for (; effen > 0; effen--) { const o = H.slice(); o.forEach((v, k) => { if (!v) return; let t = 0, g = 0; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const w = o[k + a * nx + b], q = (2 - abs(a)) * (2 - abs(b)); if (w) { t += w * q; g += q; } } H[k] = t / g; }); }
+      const h = (i, j) => H[max(0, min(ny - 1, j)) * nx + max(0, min(nx - 1, i))], O = this.tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(q => this.tf(q).map((v, k) => v - O[k]));
+      const U = j => drager ? drager[max(0, min(ny - 1, j))] / 1000 : 0, S = j => (U(j + 1) - U(j - 1)) / 2 / cel, P = (i, j, d) => { const s = S(j), l = hypot(1, s); return [x + i * cel, y - U(j) - d / l, z - j * cel + d * s / l]; };
+      const V = Array.from(H, (v, k) => { const i = k % nx, j = k / nx | 0, hol = drager && [[1, 0], [0, 1]].map(([a, b]) => { const p = P(i - a, j - b, hoog * h(i - a, j - b)), q = P(i + a, j + b, hoog * h(i + a, j + b)); return q.map((c, e) => c - p[e]); }), N = hol ? [hol[1][1] * hol[0][2] - hol[1][2] * hol[0][1], hol[1][2] * hol[0][0] - hol[1][0] * hol[0][2], hol[1][0] * hol[0][1] - hol[1][1] * hol[0][0]] : [(h(i + 1, j) - h(i - 1, j)) * -hoog / 2 / cel, -1, (h(i, j + 1) - h(i, j - 1)) * hoog / 2 / cel], l = [0, 1, 2].map(e => A[0][e] * N[0] + A[1][e] * N[1] + A[2][e] * N[2]), g = hypot(...l); return [this.tf(P(i, j, v ? hoog * v : -.0004)), l.map(e => e / g), [i * cel, j * cel]]; });
       const D = A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]), drie = (a, b, c) => { for (const [e, n, t] of D < 0 ? [a, c, b] : [a, b, c]) { this.pos.push(...e); this.nor.push(...n); this.tex.push(...t); this.mat.push(mat); } };
-      const N = rug(A), g = (i, j) => [this.tf([x + i * cel, y + .0004, z - j * cel]), N, [i * cel, j * cel]];
+      const N = rug(A), g = (i, j) => [this.tf(P(i, j, -.0004)), N, [i * cel, j * cel]];
       for (let j = 0; j < ny - 1; j++) {
         let van = -1; const sluit = i => { if (van >= 0) { drie(g(van, j), g(i, j + 1), g(van, j + 1)); drie(g(van, j), g(i, j), g(i, j + 1)); } van = -1; };
         for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (!(H[a] || H[b] || H[c] || H[d])) { sluit(i); continue; } if (van < 0) van = i; drie(V[a], V[c], V[d]); drie(V[a], V[d], V[b]); }
@@ -413,9 +443,10 @@
     const dicht = soort === 1, n = p.length, r = p.map((a, i) => { const b = p[(i + 1) % n], x = b[0] - a[0], y = b[1] - a[1], l = hypot(x, y) || 1; return [-y / l, x / l]; });
     return p.map((c, i) => { if (soort > 1 && (!i || i === n - 1) && soort !== (i ? 6 : 7)) { const q = i ? r[n - 2] : r[0]; return [c, soort === 2 || soort > 5 || soort === (i ? 4 : 5) ? [0, 1 / q[1]] : [1 / q[0], 0], true]; } const v = i || dicht ? r[(i + n - 1) % n] : r[0], w = i < n - 1 || dicht ? r[i] : r[n - 2], k = 1 + v[0] * w[0] + v[1] * w[1]; return [c, [(v[0] + w[0]) / k, (v[1] + w[1]) / k], k < 1.9]; });
   }
-  function omtrek(cx, cy, prof, groef = 0, diep = 0) {
+  // Met half = -1 blijft alleen de linkerhelft staan en met 2 alleen de rechterhelft: doorgesneden op de as.
+  function omtrek(cx, cy, prof, groef = 0, diep = 0, half = 0) {
     const R = max(...prof.map(q => q[0])), n = groef ? groef * 5 : max(12, min(48, 4 * Math.round(sqrt(R * 1000) * 2.2)));
-    return Array.from({ length: n }, (_, i) => { const diepte = j => groef ? 1 - diep * sin(PI * (j % 5) / 5) ** .7 : 1, a = -2 * PI * i / n, b = -2 * PI * (i + 1) / n, g = diepte(i), k = diepte(i + 1), h = -2 * PI * (i + .5) / n, x = cos(b) * k - cos(a) * g, y = sin(b) * k - sin(a) * g, l = hypot(x, y); return [[cx, cy], [cos(a) * g, sin(a) * g], !!groef && i % 5 === 0, groef ? [-y / l, x / l] : [cos(h), sin(h)]]; });
+    return Array.from({ length: half ? n / 2 + 1 : n }, (_, e) => { const i = half ? e + (half < 0 ? n : -n) / 4 : e, diepte = j => groef ? 1 - diep * sin(PI * ((j % 5 + 5) % 5) / 5) ** .7 : 1, a = -2 * PI * i / n, b = -2 * PI * (i + 1) / n, g = diepte(i), k = diepte(i + 1), h = -2 * PI * (i + .5) / n, x = cos(b) * k - cos(a) * g, y = sin(b) * k - sin(a) * g, l = hypot(x, y); return [[cx, cy], [cos(a) * g, sin(a) * g], !!groef && i % 5 === 0, groef ? [-y / l, x / l] : [cos(h), sin(h)]]; });
   }
   const paren = q => { const u = []; for (let i = 0; i < q.length; i += 2) u.push([q[i] / 1000, q[i + 1] / 1000]); return u; };
   // Verdeel een veelhoek (linksom, zonder gaten) in driehoeken.
