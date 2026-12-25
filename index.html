@@ -4526,6 +4526,12 @@
     // Detect the best language: stored preference > browser language > English.
     function detectLang() {
       if (STATIC_LANG) return STATIC_LANG;
+      // Een link met ?lang=nl (bijvoorbeeld vanaf een Nederlandse partnersite) houdt de bezoeker in die taal.
+      const asked = new URLSearchParams(window.location.search).get('lang');
+      if (Object.prototype.hasOwnProperty.call(translations, asked)) {
+        localStorage.setItem('openaec-lang', asked);
+        return asked;
+      }
       const stored = localStorage.getItem('openaec-lang');
       if (stored) return stored;
       return 'en';
@@ -4585,6 +4591,12 @@
         if (titleTranslation) document.title = titleTranslation;
         document.querySelectorAll('.lang-btn').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+        // OpenAEC Studio heeft een Nederlandse en een Engelse site; de link volgt de taal van deze pagina.
+        document.querySelectorAll('a[href^="https://open-aec-studio.com"]').forEach(link => {
+          const url = new URL(link.href);
+          const path = url.pathname.replace(/^\/en(?=\/|$)/, '').replace(/^\/$/, '');
+          link.href = url.origin + (lang === 'nl' ? '' : '/en') + path + url.search + url.hash;
         });
       },
       bindEvents() {

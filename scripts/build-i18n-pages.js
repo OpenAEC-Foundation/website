@@ -218,6 +218,8 @@ function absolutise(html, pageUrl) {
 /** Interne links binnen dezelfde taal houden; assets en externe links niet. */
 function rewriteLinks(html, lang) {
   if (lang === 'nl') return html;
+  // OpenAEC Studio heeft naast de Nederlandse alleen een Engelse site.
+  html = html.replace(/href="https:\/\/open-aec-studio\.com(?!\/(?:en|fr)\b)(\/[^"]*)?"/g, (whole, pad = '') => `href="https://open-aec-studio.com/en${pad}"`);
   return html.replace(/href="(\/[^"]*)"/g, (whole, href) => {
     const [pathPart, tail = ''] = [href.split(/[#?]/)[0], href.slice(href.split(/[#?]/)[0].length)];
     if (!TRANSLATABLE.has(pathPart)) return whole;
