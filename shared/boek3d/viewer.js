@@ -42,6 +42,7 @@ void main(){
   else if(m==16){ basis=vec3(.86,.79,.66); maat=vec2(9.,9.); dik=0.; }
   else if(m==17){ basis=vec3(.87,.72,.45); maat=vec2(9.,9.); dik=0.; }
   else if(m==18){ basis=vec3(.27,.24,.25); maat=vec2(9.,9.); dik=0.; }
+  else if(m>22){ basis=m==23?vec3(.80,.62,.28):vec3(.52,.38,.24); maat=vec2(9.,9.); dik=0.; }
   else if(m>18){ basis=m==19?vec3(.70,.24,.21):m==20?vec3(.38,.60,.45):m==21?vec3(.27,.43,.66):vec3(.93,.74,.36); maat=vec2(9.,9.); dik=0.; }
   else { basis=vec3(.72,.84,.88); maat=vec2(9.,9.); dik=0.; }
   // De achterkant is alleen te zien waar het lichaam is doorgesneden: teken daar het snijvlak.
@@ -72,7 +73,7 @@ void main(){
     float d=length(t/korrel+vec2(7.3,4.1)+wolk(t/korrel*.3)*.8); v=(lijn(d*.7,.12)-.4)*-1.5; ver=1.;
   } else if(m==3||m==4||m==13||m==8||m==16){ v=vlok(t/korrel*1.3+p.xy/korrel)*1.6+vlok((t+p.xy)/korrel*4.)*1.2; ver=1.; }
   vec3 k=basis*(1.+v*(m==0||los1?.24:m==13?.16:.07)*ver); k=mix(k,m==0?vec3(.86,.80,.71):basis*.72,voeg*.85);
-  if(m==9||m==10||m==14||m==6||m>18){ vec3 H=normalize(L+V); k+=vec3(m==9?.28:.22)*pow(max(0.,dot(N,H)),m==9?26.:40.)/max(licht,.5); }
+  if(m==9||m==10||m==14||m==6||m>18){ vec3 H=normalize(L+V); k+=(m==23?vec3(.42,.36,.22):m==24?vec3(.30,.24,.17):vec3(m==9?.28:.22))*pow(max(0.,dot(N,H)),m==9||m>22?26.:40.)/max(licht,.5); }
   k=mix(k,vec3(.10,.42,.95),aan*.72);
   uit=vec4(min(vec3(1.),k*licht)*(1.-.6*om),1.);
 }`;
@@ -169,10 +170,10 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     return { st, laad, teken, nu, begin, wijs, verberg, maat, get model() { return model; } };
   }
 
-  const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen', 'Gele baksteen', 'Donkere baksteen', 'Rood glas', 'Groen glas', 'Blauw glas', 'Geel glas'];
+  const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen', 'Gele baksteen', 'Donkere baksteen', 'Rood glas', 'Groen glas', 'Blauw glas', 'Geel glas', 'Geel koper', 'Brons'];
   // Profielnaam zoals in de bibliotheek, met de oude schrijfwijze van de boeken erbij: INP 120 (NP 12).
   const profiel = n => n && n.replace(/^([IU])NP (\d+)$/, (t, s, h) => t + ' (' + (s === 'U' ? 'U ' : '') + 'NP ' + h / 10 + ')');
-  const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber', 'Natural stone', 'Yellow brick', 'Dark brick', 'Red glass', 'Green glass', 'Blue glass', 'Yellow glass'];
+  const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber', 'Natural stone', 'Yellow brick', 'Dark brick', 'Red glass', 'Green glass', 'Blue glass', 'Yellow glass', 'Brass', 'Bronze'];
   // Venster. opties: {boek, file, titel, en, scan: Promise<url>, naam, stap(d), link: [tekst, adres]}
   let doos, kijk;
   const uitleg = en => en ? 'Click a part to select it. Drag to turn, scroll to zoom, right-drag to move' : 'Klik op een onderdeel om het te kiezen. Slepen draait, scrollen zoomt, rechts slepen verschuift';

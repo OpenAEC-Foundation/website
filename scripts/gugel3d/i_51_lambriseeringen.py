@@ -5,9 +5,9 @@ from shapely.affinity import affine_transform
 B_51 = '084L'
 
 
-def vlakwerk_51(g, naam, vak, U, hoog=1.2, binnen=None, niveau=.62, dik=.1, helt=0., donker=0, klein=.5, bol_=0.):
+def vlakwerk_51(g, naam, vak, U, hoog=1.2, binnen=None, niveau=.62, dik=.1, helt=0., donker=0, klein=.5, bol_=0., bron=B_51):
     """Vlak bandwerk naar de plaat zelf: de lichte vormen liggen hoog, de donkere grond blijft diep. `helt` haalt de scheefstand van de afdruk eruit, met `bol_` krijgt het vlak nog een ronde rug."""
-    q = unary_union(lijnwerk(B_51, naam, vak, niveau, .4, 0., .08, .1)); q = q if donker else box(*vak).buffer(-.05).difference(q); q = q.buffer(dik) if dik else q
+    q = unary_union(lijnwerk(bron, naam, vak, niveau, .4, 0., .08, .1)); q = q if donker else box(*vak).buffer(-.05).difference(q); q = q.buffer(dik) if dik else q
     if helt: q = affine_transform(q, [1, 0, helt, 1, 0, -helt*(vak[0]+vak[2])/2])
     if binnen is not None: q = q.intersection(binnen)
     q = unary_union([d for d in delen(q.buffer(-.18).buffer(.18)) if d.area > klein])
@@ -240,9 +240,9 @@ def fig_4b(g):
     v([(615.8, 781), (619.6, 781), (619.6, 824), (616, 822), (613, 825), (610.4, 826), (610.4, 800), [(612, 796), (613.6, 790), (615, 785)]], 10, 10, HOUT)
 
 
-def arabesk_51(g, c, U, b, y0, y1, M, cel=.36, top=2.6, hx=None):
+def arabesk_51(g, c, U, b, y0, y1, M, cel=.36, top=2.6, hx=None, lx=None):
     """Een staand kandelaberornament: M = [(soort, y, hoogte, breedte), ...] van motieven op een steel, links en rechts gelijk."""
-    k = Klei((c-b, y0, c+b, y1), cel); k.beperk(box(c-b, y0, c+b if hx is None else hx, y1)); k.streng([(c, y0+2), (c, y1-2)], .9, 1.4, .3)
+    k = Klei((c-b, y0, c+b, y1), cel); k.beperk(box(c-b if lx is None else lx, y0, c+b if hx is None else hx, y1)); k.streng([(c, y0+2), (c, y1-2)], .9, 1.4, .3)
     for m, y, h, w in M:
         for s in (1, -1):
             f = lambda *q: vloei([(c+s*w*x, y-h*t) for x, t in q], 6)

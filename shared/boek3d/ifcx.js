@@ -3,7 +3,7 @@
 (function (g) {
   'use strict';
   // Kleur per materiaalnummer uit kern.js.
-  const VERF = [[.72, .39, .27], [.86, .79, .66], [.80, .74, .64], [.70, .71, .71], [.86, .78, .60], [.70, .52, .33], [.7, .85, .9], [.74, .41, .28], [.80, .77, .70], [.42, .46, .50], [.62, .66, .69], [.78, .40, .24], [.36, .40, .46], [.62, .53, .40], [.96, .95, .91], [.76, .60, .42], [.86, .79, .66], [.87, .72, .45], [.27, .24, .25], [.70, .24, .21], [.38, .60, .45], [.27, .43, .66], [.93, .74, .36]];
+  const VERF = [[.72, .39, .27], [.86, .79, .66], [.80, .74, .64], [.70, .71, .71], [.86, .78, .60], [.70, .52, .33], [.7, .85, .9], [.74, .41, .28], [.80, .77, .70], [.42, .46, .50], [.62, .66, .69], [.78, .40, .24], [.36, .40, .46], [.62, .53, .40], [.96, .95, .91], [.76, .60, .42], [.86, .79, .66], [.87, .72, .45], [.27, .24, .25], [.70, .24, .21], [.38, .60, .45], [.27, .43, .66], [.93, .74, .36], [.80, .62, .28], [.52, .38, .24]];
   const GLAS = 6, KOPS = 15, HOUT = 5, IFC = 'bsi::ifc::', PROP = IFC + 'prop::';
   const klasse = code => ({ code, uri: 'https://identifier.buildingsmart.org/uri/buildingsmart/ifc/5/class/' + code });
   // Driehoeken als net: hoekpunten die op 0,1 mm samenvallen staan er één keer in.
@@ -16,7 +16,7 @@
   // o: {id, titel, bron, en, naam(nr, materiaal), stof(materiaal)}
   function schrijf(m, o) {
     const per = new Map(); for (let i = 0; i < m.mat.length; i += 3) { let k = Math.round(m.mat[i]); if (k === KOPS) k = HOUT; const id = m.nr[i]; if (!per.has(id)) per.set(id, new Map()); const d = per.get(id); if (!d.has(k)) d.set(k, []); d.get(k).push(i, i + 1, i + 2); }
-    const teller = {}, delen = {}, data = [], stof = k => ({ [IFC + 'material']: { code: o.stof(k) }, [IFC + 'presentation::diffuseColor']: VERF[k], ...((k === GLAS || k > 18) && { [IFC + 'presentation::opacity']: .4 }) });
+    const teller = {}, delen = {}, data = [], stof = k => ({ [IFC + 'material']: { code: o.stof(k) }, [IFC + 'presentation::diffuseColor']: VERF[k], ...((k === GLAS || k > 18 && k < 23) && { [IFC + 'presentation::opacity']: .4 }) });
     for (const [id, soorten] of per) {
       const vormen = [...soorten].map(([k, ids]) => [k, net(m, ids)]).filter(v => v[1].faceVertexIndices.length); if (!vormen.length) continue;
       const n = o.naam(id, vormen[0][0]), naam = n + ' ' + (teller[n] = (teller[n] || 0) + 1), path = '/onderdeel/' + id, attributes = { [IFC + 'class']: klasse('IfcBuildingElementPart'), [PROP + 'Name']: naam };
