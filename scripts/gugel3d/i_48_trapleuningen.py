@@ -12,12 +12,12 @@ B_48 = '081L'
 
 
 # ---- Hulpstukken ----
-def inkt_48(k, sluit=2.):
+def inkt_48(k, sluit=2., bron=B_48):
     """Hoe donker de plaat op elk vakje van het kleiveld is (0 tot 1), en wat binnen de omtrek van het getekende ligt. Eenmalig uit de foto gelezen."""
-    f = VELD/f'{B_48}.json'; alle = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}; s = f'inkt,{k.x0:g},{k.y0:g},{k.nx},{k.ny},{k.cel:g},{sluit:g}'
+    f = VELD/f'{bron}.json'; alle = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}; s = f'inkt,{k.x0:g},{k.y0:g},{k.nx},{k.ny},{k.cel:g},{sluit:g}'
     if s not in alle:
-        foto = Path(os.environ.get('GUGEL_KIJK', '-'))/f'foto/{B_48}.webp'
-        if not foto.exists(): raise SystemExit(f'{B_48}: {s} staat niet in {f.name}; bouw met GUGEL_KIJK en de foto van de plaat')
+        foto = Path(os.environ.get('GUGEL_KIJK', '-'))/f'foto/{bron}.webp'
+        if not foto.exists(): raise SystemExit(f'{bron}: {s} staat niet in {f.name}; bouw met GUGEL_KIJK en de foto van de plaat')
         x0, y0 = int(k.x0*2)-12, int(k.y0*2)-12; a = np.asarray(Image.open(foto).convert('L')).astype(np.float32)[y0:int((k.y0+k.ny*k.cel)*2)+12, x0:int((k.x0+k.nx*k.cel)*2)+12]; d = np.clip(1-(nd.gaussian_filter(a, .8)-60)/150, 0, 1); r = int(sluit*2)
         w = nd.binary_closing(np.pad(d > .5, r+1), nd.iterate_structure(nd.generate_binary_structure(2, 1), r)); w = nd.binary_opening(nd.binary_fill_holes(w)[r+1:-r-1, r+1:-r-1], iterations=2); plek = [k.Y*2-y0-.5, k.X*2-x0-.5]
         d, w = (nd.map_coordinates(v.astype(np.float32), plek, order=1, mode='constant') for v in (d, w)); alle[s] = [k.nx, ''.join(LETTERS[int(round(min(1, max(0, v))*63))] for v in d.ravel()), ''.join('1' if v > .5 else '0' for v in w.ravel())]
@@ -25,9 +25,9 @@ def inkt_48(k, sluit=2.):
     n, d, w = alle[s]; return np.array([LETTERS.index(c) for c in d]).reshape(-1, n)/63, np.array([c == '1' for c in w]).reshape(-1, n)
 
 
-def beeld_48(g, vak, vorm_, cel=1., u=C, diep=1.6, mat=STAAL, sluit=2., glad_=.5, vrij=0, dubbel=1, knip=None):
+def beeld_48(g, vak, vorm_, cel=1., u=C, diep=1.6, mat=STAAL, sluit=2., glad_=.5, vrij=0, dubbel=1, knip=None, bron=B_48):
     """Beeldhouwwerk: `vorm_(k)` zet de ronde massa's neer, de omtrek en de getekende lijnen komen uit de plaat. Met `dubbel` is de achterkant gelijk; `vrij` laat de omtrek aan de massa's over."""
-    k = Klei(vak, cel); vorm_(k); d, w = inkt_48(k, sluit); k.h = np.where((k.h > 0) & (w | bool(vrij)), np.maximum(k.h-diep*d, .8), 0)
+    k = Klei(vak, cel); vorm_(k); d, w = inkt_48(k, sluit, bron); k.h = np.where((k.h > 0) & (w | bool(vrij)), np.maximum(k.h-diep*d, .8), 0)
     if knip is not None: k.h = np.where(k.masker(knip) > 0, 0, k.h)
     n, m = nd.label(k.h > 0); k.h = np.where(np.isin(n, [i+1 for i, v in enumerate(nd.sum(k.h > 0, n, range(1, m+1))) if v < 14]), 0, k.h)
     doe = lambda: k.klaar(g, u, mat, glad_, None, 1, 3, 3); tweezijdig(g, u, doe) if dubbel else doe()
