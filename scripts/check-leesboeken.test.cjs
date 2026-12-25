@@ -195,6 +195,7 @@ test('De 3D-modellen bij de boeken zijn gesloten vormen bij bestaande tekeningen
   if(lijst.stenen)B.stenen(boek,require('../data/leesboeken/3d/'+boek+'-stenen.json'));
   for(const deel of lijst.delen||[])require('../shared/boek3d/'+deel+'.js');
   if(lijst.vormen)require('../shared/boek3d/'+boek+'.js');
+  for(const k of lijst.los||[])B.stenen(boek,{[k]:JSON.parse(fs.readFileSync(path.join(map,boek,k+'.json'),'utf8'))});
   assert.deepEqual(Object.keys(lijst.figuren).map(f=>f.replace(/\.\w+$/,'')).sort(),B.lijst(boek).sort(),boek+': draai scripts/build-boek3d.cjs');
   for(const [naam,name] of Object.entries(lijst.figuren)){
     const id=naam.replace(/\.\w+$/,''), m=B.bouw(boek,id), file=boek+' '+naam;
@@ -330,15 +331,17 @@ test('gevels van Wattjes I zijn opgebouwd uit rechte lagen, natuursteen en een k
   for (const v of heel) assert.equal((v[4][1] - 5) % 65, 0, 'steen ligt niet in een laag: ' + v[4]);
 });
 
-test('profielbladen van Gugel (deel I, blad 1 tot 14) staan met alle figuren en echte bogen in 3D', () => {
-  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/leesboeken/3d/gugel-platen-stenen.json'), 'utf8'));
-  const minstens = { '003L': 12, '004L': 12, '005L': 34, '006L': 34, '007L': 200, '008L': 200, '009L': 20, '010L': 60, '011L': 100, '012L': 100, '013L': 100, '014L': 800, '015L': 34, '016L': 500, '017L': 300 };
+test('platen van Gugel (deel I, blad 1 tot 30) staan met alle figuren en echte rondingen in 3D', () => {
+  const map = path.join(__dirname, '../data/leesboeken/3d/gugel-platen'), d = Object.fromEntries(fs.readdirSync(map).map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(map, f), 'utf8'))]));
+  // Het aantal losse onderdelen na het uitpakken van de herhalingen (scripts/gugel3d/inpak.py).
+  const tel = l => l.reduce((n, v) => n + (v.l ? tel(v.l) * (v.h || [0, 0]).length / 2 * (v.e ? 2 : 1) : 1), 0), vormen = l => l.flatMap(v => v.l ? vormen(v.l) : v.g ? vormen(v.g) : [v]);
+  const minstens = { '003L': 16, '004L': 12, '005L': 47, '006L': 47, '007L': 540, '008L': 350, '009L': 110, '010L': 150, '011L': 150, '012L': 160, '013L': 190, '014L': 1270, '015L': 34, '016L': 1170, '017L': 1140, '018L': 3500, '019L': 540, '020L': 390, '021L': 230, '022L': 220, '023L': 1030, '024L': 1350, '025L': 1400, '026L': 450, '027L': 1060, '028L': 300, '029L': 220, '030L': 1110, '031L': 360, '032L': 260 };
   for (const [k, n] of Object.entries(minstens)) {
     assert.ok(d[k] && d[k].s === 'opbouw', 'blad ' + k + ' ontbreekt');
-    assert.ok(d[k].d.length >= n, 'blad ' + k + ' mist figuren: ' + d[k].d.length);
-    const vorm = d[k].d.flatMap(v => v.g || [v]);
-    assert.ok(vorm.some(v => v[4].length > 24), 'blad ' + k + ' heeft geen afgeronde profielen');
-    for (const v of vorm) assert.ok([v[2], v[3], v[4]].flat().every(Number.isFinite), 'ongeldige maat op blad ' + k);
+    assert.ok(tel(d[k].d) >= n, 'blad ' + k + ' mist onderdelen: ' + tel(d[k].d));
+    const vorm = vormen(d[k].d);
+    assert.ok(vorm.some(v => v[1] > 3 || v[4].length > 24), 'blad ' + k + ' heeft geen afgeronde profielen');
+    for (const v of vorm) assert.ok(v[1] <= 11 && v.flat().every(w => typeof w === 'string' || Number.isFinite(w)), 'ongeldige maat op blad ' + k);
   }
 });
 

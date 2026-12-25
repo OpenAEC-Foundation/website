@@ -170,5 +170,7 @@
   function console_(m, x, b, y, z, h, uit) {
     m.met(([p, q, r]) => [x + q, y - p, r], () => { const P = []; for (let i = 0; i <= 24; i++) { const t = i / 24; P.push([uit * (.3 + .7 * t ** 1.6 + .16 * sin(2 * PI * t)), z + h * t]); } m.profiel([[0, z], ...P, [0, z + h]], -b / 2, b / 2, RIB); voluut(m, uit * .72, z + h - uit * .42, uit * .42, -b / 2 - .03, b / 2 + .03, 1); voluut(m, uit * .3, z + uit * .15, uit * .24, -b / 2 - .03, b / 2 + .03, -1); });
   }
+  // Kapiteel uit de opgebouwde platen: onderkant, straal bij de hals, hoogte en straal in de diepte.
+  B.elementen.kapiteel = (m, orde, x, y, [z, r, h, ry]) => { const R = LEEST[orde].top / 2, H = { toscaans: .43, dorisch: .45, ionisch: .39, romeins: 1.17, korinthisch: 1.17 }[orde]; m.met(([a, b, c]) => [x + a * r / R, y + b * ry / R, z + c * h / H], () => kapiteel(m, orde, 0)); };
   B.klassiek = { prof, lijst, rond, voet, schacht, voluut, blad, kapiteel, zuil, voetstuk, hoofdgestel, fronton, boogmuur, omlijsting, deur, console: console_, LEEST, VOETSTUK };
 })(typeof module === 'object' ? require('./kern.js') : window.boek3d);

@@ -14,7 +14,7 @@
   async function open(kaart, stil, extra) {
     const id = kaart.closest('.m3-boek').dataset.boek, file = kaart.dataset.file; kaart.classList.add('m3-bezig');
     try {
-      await boek3dLaden.boek(id, v);
+      await boek3dLaden.boek(id, v, file);
       boek3dViewer.open({ boek: id, file, titel: kaart.querySelector('strong').textContent, en, scan: boek3dLaden.scan(id, file, v), naam: id + '-' + file.replace(/\.\w+$/, ''), link: [en ? 'Open in the book' : 'Bekijk in het boek', kaart.href], ...extra,
         stap: d => { const zicht = kaarten.filter(k => !k.hidden), i = zicht.indexOf(kaart); open(zicht[(i + d + zicht.length) % zicht.length]); } });
       if (!stil) history.replaceState(null, '', '?boek=' + id + '&model=' + file.replace(/\.\w+$/, ''));
