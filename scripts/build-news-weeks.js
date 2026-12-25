@@ -21,6 +21,12 @@ for (const [a] of html.matchAll(/<article class="tool-card[\s\S]*?<\/article>/g)
   const naam = g(/\.title">([^<]+)</) || (html.match(new RegExp(`\\b${key}: \\{[^}]*?title: "([^"]+)"`)) || [])[1];
   if (repo && !tools[repo]) tools[repo] = { naam: (naam || repo).trim(), icoon: g(/tool-icon" src="([^"]*)"/), beeld: g(/tool-thumb" src="([^"]*)"/), pagina: g(/href="(\/[^"]*)" class="tool-link"/) };
 }
+// Repo's zonder eigen kaart op de homepage.
+const S = '/shared/assets/screenshots/';
+tools['openaec-installer'] = { naam: 'OpenAEC Installer', icoon: '', beeld: S + 'openaec-installer-status.jpg', pagina: '/openaec-installer/' };
+tools['ifcx-schema'] = { naam: 'IFCX', icoon: '/shared/assets/app-icons/ifcx.svg', beeld: S + 'ifcx-explorer.png', pagina: '/ifcx/' };
+// Dezelfde tool onder twee namen: de oude reponaam telt.
+const ALIAS = { 'open-bim-suite': 'open-3d-viewer' };
 function week(d) { // ISO-week, met de maandag
   const t = new Date(d + 'T00:00:00Z'), ma = new Date(t); ma.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7);
   const don = new Date(ma); don.setUTCDate(ma.getUTCDate() + 3);
@@ -31,6 +37,7 @@ const weken = new Map();
 const pak = d => { const w = week(d); if (!weken.has(w.id)) weken.set(w.id, { ...w, berichten: [], releases: {}, nieuw: [] }); return weken.get(w.id); };
 for (const m of lees('data/manual-news.json')) pak(m.date).berichten.push(m);
 for (const n of lees('data/news.json')) {
+  n.repo = ALIAS[n.repo.toLowerCase()] || n.repo;
   if (/nightly/i.test(n.title)) continue;
   const w = pak(n.date), t = tools[n.repo.toLowerCase()];
   if (n.type === 'new_repo') { w.nieuw.push({ naam: n.repo, url: n.url }); continue; }
@@ -77,7 +84,7 @@ const uit = [...weken.values()].sort((a, b) => b.id.localeCompare(a.id)).slice(0
   for (const [soort, dagen] of Object.entries(logboek)) for (const [dag, groepen] of Object.entries(dagen)) if (dag >= w.van && dag <= w.tot)
     for (const [g, ids] of Object.entries(groepen)) { const c = collectie[soort] = collectie[soort] || { aantal: 0, groepen: {} }; c.aantal += ids.length; if (g) c.groepen[g] = (c.groepen[g] || 0) + ids.length; }
   const verbeteringen = releases.reduce((n, r) => n + (r.verbeteringen || 0), 0);
-  return { id: w.id, nr: w.nr, van: w.van, tot: w.tot, totaal: verbeteringen + Object.values(collectie).reduce((n, c) => n + c.aantal, 0), verbeteringen, wijzigingen: commits[w.van] || 0, collectie, beeld, berichten, releases: releases.map(({ beeld: _, ...r }) => r), nieuw: w.nieuw };
+  return { id: w.id, nr: w.nr, van: w.van, tot: w.tot, totaal: verbeteringen + Object.values(collectie).reduce((n, c) => n + c.aantal, 0), verbeteringen, wijzigingen: commits[w.van] || 0, collectie, beeld, berichten, releases, nieuw: w.nieuw };
 });
 // Teksten per week en per taal
 const MAP = path.join(ROOT, 'data', 'week-notes'), vertaald = {};
