@@ -614,7 +614,7 @@ const LABELS = {
   // The codes of the Academy lesson on structural drawings; `codesOf` explains them on the sheet.
   nl: {
     schroef: (id) => `${id.startsWith('beton') ? 'betonschroef' : id.startsWith('bout') ? 'bout' : id.startsWith('lijmanker') ? 'lijmanker' : 'schroef'} ${SIZED(id).replace('m', 'M')}`, hoekanker: (id) => `hoekanker ${id}`, oplegnok: () => 'oplegnok', oplegblok: (id, size) => `oplegblok h=${size}`,
-    wandvlak: (id) => ({ poriso: 'PORISO', beton: 'BW', metselwerk: 'MW' }[id] ?? 'KZST'), trede: (id, size) => `trede ${size} mm`,
+    wandvlak: (id) => ({ hardsteen: 'hardsteen', poriso: 'PORISO', beton: 'BW', metselwerk: 'MW' }[id] ?? 'KZST'), trede: (id, size) => `trede ${size} mm`,
     steenlaag: (id, d) => (/^(kimblok|rollaag)/.test(id) ? '' : `${/^(baksteen|waalformaat)/.test(id) ? 'MW' : id.startsWith('poriso') ? 'PORISO' : 'KZST'} ${d}`),
     funderingsbalk: (id) => `BB ${id}`, funderingsrib: (id) => `rib ${id}`, betonlaag: (id, d) => (id.startsWith('strook') ? `betonstrook ${d}` : `${id.startsWith('kanaalplaat-app') ? 'APV' : id.startsWith('kanaalplaat-leiding') ? 'LPV' : id.startsWith('kanaalplaat') ? 'KPV' : id.startsWith('wand') ? 'BW' : id.startsWith('breedplaat') ? 'BPV, schil' : id.startsWith('druklaag') ? 'druklaag' : 'TPG'} ${d}`),
     grondvloer: (id) => (id.startsWith('rib') ? 'RCV 350' : 'PS-combinatievloer, ligger'), grondvloerdruklaag: () => 'druklaag 50',
@@ -933,7 +933,7 @@ export const FLOOR_NAMES = {
 /** The name of a building system, or of the existing floor in a renovation. */
 export const systemNameOf = (system, language) => SYSTEM_NAMES[language][system] ?? FLOOR_NAMES[language][system] ?? HALL_NAMES[language][system];
 /** What the frame of a hall is made of. */
-export const HALL_NAMES = { nl: { staal: 'staal', hout: 'hout', beton: 'prefab beton' }, en: { staal: 'steel', hout: 'timber', beton: 'precast concrete' } };
+export const HALL_NAMES = { nl: { staal: 'staal', hout: 'hout', beton: 'prefab beton', monument: 'monument' }, en: { staal: 'steel', hout: 'timber', beton: 'precast concrete', monument: 'historic building' } };
 /** The roof and the facade a detail of a hall is drawn for; without one it holds for both. */
 export const HALL_PARTS = {
   nl: { hellend: 'hellend dak', plat: 'plat dak', sandwich: 'sandwichpaneel', binnendoos: 'binnendoos' },

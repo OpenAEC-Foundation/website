@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261224zg';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261225a';
 import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
@@ -79,6 +79,7 @@ const FAMILIES = {
   rijwoningen: { systems: [...Object.keys(SYSTEM_NAMES.nl), 'staalframe'], label: t('Bouwsysteem', 'Building system') },
   villa: { systems: [...Object.keys(SYSTEM_NAMES.nl), 'staalframe'], label: t('Bouwsysteem', 'Building system') },
   verbouw: { systems: Object.keys(FLOOR_NAMES.nl), label: t('Bestaande vloer', 'Existing floor') },
+  restauratie: { systems: ['monument'], label: t('Gebouw', 'Building') },
   hal: { systems: ['staal', 'hout', 'beton'], label: t('Draagconstructie', 'Main structure') },
 };
 /** De systemen die nog geen eigen details in de bibliotheek hebben. */
@@ -341,8 +342,10 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
     // Een paneel uit lamellen krijgt één dikke omtrek; de lijnen tussen de lamellen zijn dun.
     if (full && group === 'structure' && part.profiles.length > 1 && part.profiles.every((p) => p.loops.length === 1 && p.loops[0].length === 4 && p.loops[0].every(([x, y], i, l) => { const [u, v] = l[(i + 1) % 4]; return Math.abs(x - u) < 0.01 || Math.abs(y - v) < 0.01; }))) {
       g.classList.add('dt-lamellae');
+      // Losse stenen in metselwerk hebben geen omtrek samen.
+      const bricks = /\/(metselwerkvlak|buitenschil)\//.test(part.component.type);
       const { x0: a, y0: b, x1: c, y1: e } = boxOf(part.profiles.flatMap((p) => p.loops));
-      g.append(svg('rect', { class: 'dt-outline', x: a, y: -e, width: c - a, height: e - b }));
+      if (!bricks) g.append(svg('rect', { class: 'dt-outline', x: a, y: -e, width: c - a, height: e - b }));
     }
     if (pick) g.addEventListener('click', () => pick(id));
     area.append(g);
@@ -476,7 +479,12 @@ function joistsOf(d) {
     const { x0, y0, x1, y1 } = boxOf([b.loop]);
     return [-145, 131].map((at, i) => ({ kind: 'extrusion', id: `${b.component.id}-flens-${i + 1}`, part: b.component.id, material: b.material, x0: DEPTH - 285 + at, length: 14, outline: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], holes: [] }));
   });
-  return [...flanges, ...d.behind.filter((b) => b.component.type.includes('/houten-deel/') && b.component.along === 'x' && !b.component.rotation).flatMap((b) => {
+  // De zijkant van een balkkas: het metselwerk aan weerszijden van de balk.
+  const pockets = d.behind.filter((b) => b.component.type.endsWith('/wandvlak/types/metselwerk')).flatMap((b) => {
+    const { x0, y0, x1, y1 } = boxOf([b.loop]);
+    return [[0, DEPTH - 405], [DEPTH - 165, DEPTH]].map(([from, to], i) => ({ kind: 'extrusion', id: `${b.component.id}-kas-${i + 1}`, part: b.component.id, material: b.material, x0: from, length: to - from, outline: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], holes: [] }));
+  });
+  return [...flanges, ...pockets, ...d.behind.filter((b) => b.component.type.includes('/houten-deel/') && b.component.along === 'x' && !b.component.rotation).flatMap((b) => {
     const wide = Number(b.component.type.split('/').at(-1).split('x')[0]);
     const [xs, ys] = [0, 1].map((k) => b.loop.map((q) => q[k]));
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -504,7 +512,7 @@ function model(d, view, { materials, properties }, { chosen, opened }) {
     if (!full) colour = [0.86, 0.85, 0.82];
     if (solid.part === chosen) colour = [0.85, 0.47, 0.02];
     // Aan de naam herkent de tekenaar het materiaal en geeft het de volle kleur; wat er al staat blijft daarom naamloos.
-    const key = component.state === 'existing' ? `${solid.part}/bestaand-${old[solid.material] ??= Object.keys(old).length}` : `${solid.part}/${solid.material}`;
+    const key = component.state === 'existing' ? `bestaand/${old[`${solid.part}/${solid.material}`] ??= Object.keys(old).length}` : `${solid.part}/${solid.material}`;
     looks.set(key, { colour, opacity: group === 'glass' ? 0.5 : full || view.paint === 'temperature' ? 1 : 0.35 });
     return [{ ...solid, material: key }];
   });
@@ -547,7 +555,7 @@ async function overview(current) {
       el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`),
       el('strong', {}, item.names[lang]),
       el('span', {}, item.descriptions[lang])))));
-    const where = housing() ? (settings.building === 'verbouw' ? t(` bij een ${systemNameOf(system(), 'nl')}`, ` for ${systemNameOf(system(), 'en')}`) : ` in ${nameOfSystem(system())}`) : '';
+    const where = housing() ? (settings.building === 'verbouw' ? t(` bij een ${systemNameOf(system(), 'nl')}`, ` for ${systemNameOf(system(), 'en')}`) : settings.building === 'restauratie' ? t(' voor oude gebouwen', ' for old buildings') : ` in ${nameOfSystem(system())}`) : '';
     if (!list.length) { count.replaceChildren(t('Voor deze hal zijn nog geen details getekend. De nummers wijzen aan welke er komen.', 'No details have been drawn for this hall yet. The numbers show which ones are to come.')); return; }
     count.replaceChildren(t(`${list.length} details${where}. Elk detail is opgebouwd uit onderdelen van de `, `${list.length} details${where}. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.');
     // Een tekening die niet laadt laat alleen haar eigen vak leeg.
@@ -564,19 +572,23 @@ async function overview(current) {
     const hall = key === 'windverband' && system() === 'beton' ? null : HALL_PLACES[key];
     return hall ? { number: hall[0], name: t(hall[1], hall[2]) } : null;
   };
-  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['villa', t('Villabouw', 'Detached houses')], ['verbouw', t('Verbouw', 'Renovation')], ['appartementen', t('Appartementen', 'Apartments')], ['hal', t('Hallenbouw', 'Halls')]];
+  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['villa', t('Villabouw', 'Detached houses')], ['verbouw', t('Verbouw', 'Renovation')], ['restauratie', t('Restauratie', 'Restoration')], ['appartementen', t('Appartementen', 'Apartments')], ['hal', t('Hallenbouw', 'Halls')]];
   let made = null;
   const todo = el('details', { class: 'dt-todo' });
   const choose = () => {
     for (const b of kinds.children) b.setAttribute('aria-pressed', String(b.dataset.kind === settings.building));
     const name = KINDS.find(([id]) => id === settings.building)[1];
     made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), find, system(), { gable: settings.gable, ...settings.hall });
-    systems.replaceChildren(...(housing() ? [picker()] : []), ...parts());
+    systems.replaceChildren(...(housing() && FAMILIES[settings.building].systems.length > 1 ? [picker()] : []), ...parts());
+    more.hidden = settings.building !== 'restauratie';
     gabled.hidden = !['rijwoningen', 'villa', 'hal'].includes(settings.building);
     fill();
     list();
     if (!made) stage.replaceChildren(el('p', {}, t('Deze browser kan het 3D-model niet tonen. Kies een detail in de lijst.', 'This browser cannot show the 3D model. Choose a detail in the list.')));
   };
+  /** Waar de restauratiedetails op steunen, met de artikelen erover. */
+  const wiki = lang === 'en' ? '/en/wiki' : '/wiki';
+  const more = el('p', { class: 'dt-small' }, t('Licht is het oude werk, kleur is wat is hersteld. De oplossingen volgen de uitvoeringsrichtlijnen van ', 'Light is the old work, colour is what has been repaired. The solutions follow the guidelines of '), el('a', { href: 'https://stichtingerm.nl/kennis-richtlijnen' }, 'Stichting ERM'), t('; de tekeningen zijn van onszelf. Lees ook ', '; the drawings are our own. See also '), el('a', { href: `${wiki}/restauratie/` }, t('Restauratie', 'Restoration')), t(' en ', ' and '), el('a', { href: `${wiki}/dordtse-gevels/` }, t('Dordtse gevels', 'Dordrecht facades')), t(' in de wiki.', ' in the wiki.'));
   /** Welke nummers nog getekend moeten worden. */
   const list = () => {
     const places = placesIn(settings.building).map(find).filter(Boolean);
@@ -612,7 +624,7 @@ async function overview(current) {
     el('section', { class: 'dt-building' }, el('h2', {}, t('Waar zit welk detail?', 'Where does each detail belong?')),
       kinds, systems,
       el('div', { class: 'dt-bar' }, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view')), marked, gabled),
-      stage, todo, el('p', { class: 'dt-small' }, t('Sleep om te draaien, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The building is a diagram; its sizes are not real.')),
+      stage, todo, more, el('p', { class: 'dt-small' }, t('Sleep om te draaien, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The building is a diagram; its sizes are not real.')),
       el('p', {}, el('a', { href: '/library/generator/' }, t('Kies een baksteen met een verband, of een dakpan, en zie de maten en de speling', 'Choose a brick and a bond, or a roof tile, and see the sizes and the play')))),
     el('div', { class: 'dt-bar' }, tick('colour', t('Kleur', 'Colour'), picture)),
     count,
@@ -855,7 +867,7 @@ const DRAFT = () => el('span', { class: 'dt-draft' }, t('Concept, nog in bewerki
 const sketches = {};
 
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', hal: 'staal' }, hall: { roof: 'hellend', facade: 'sandwich' } };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', hal: 'staal' }, hall: { roof: 'hellend', facade: 'sandwich' } };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
@@ -879,7 +891,9 @@ async function page(item, viewId, wanted, current) {
   const { materials, properties } = base;
   // Het HSB-aanzicht hoort alleen bij details met hout in de constructie.
   const wooden = buildingOf(item) !== 'hal' && library.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
-  const views = base.views.filter((v) => v.id !== 'hsb' || wooden);
+  // Bij restauratie staat het constructieve aanzicht er alleen als er een nieuw dragend deel in zit.
+  const bears = (v) => forView(library.detail, library.parts, v).parts.some((p) => p.component.state !== 'existing' && ['structure', 'timber'].includes(p.component.group));
+  const views = base.views.filter((v) => (v.id !== 'hsb' || wooden) && (v.style !== 'structural' || buildingOf(item) !== 'restauratie' || bears(v)));
   const view = views.find((v) => v.id === viewId) ?? views[0];
   // Het constructieve aanzicht heeft een eigen schaal en laat alleen zien wat draagt of belast.
   const scaled = (now) => { const drawn = forView(now.detail, now.parts, view); return { ...now, drawn, ...(view.style === 'structural' ? { behind: behindOf(drawn.detail, library.families, drawn.parts) } : {}), detail: { ...now.detail, scale: drawn.detail.scale } }; };
@@ -1052,7 +1066,7 @@ async function page(item, viewId, wanted, current) {
   const hallAt = (key, next) => base.list.details.find((o) => o.place === item.place && drawnFor(o, system) && o[key] === next && suits(o, { ...settings.hall, [key]: next }));
   app.replaceChildren(
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
-    housing ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : null,
+    housing && FAMILIES[settings.building].systems.length > 1 ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : null,
     ...(settings.building !== 'hal' ? [] : [el('div', { class: 'dt-choices' }, hallPickers((key, next) => { settings.focus = next; window.location.hash = linkTo(hallAt(key, next), system, view.id); }, hallAt))]),
     el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('div', { class: 'dt-state' }, feedback.button), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
     el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: housing ? linkTo(item, system, v.id) : `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
@@ -1061,7 +1075,7 @@ async function page(item, viewId, wanted, current) {
       el('ul', {},
         el('li', {}, el('a', { href: `${API}${item.files['2d'].url}`, download: `${item.id}-2d.ifcx` }, t('Tekening met kader en teksten (IFCCAD)', 'Drawing with frame and notes, in Dutch (IFCCAD)'))),
         el('li', {}, el('a', { href: `${API}${item.files.detail.url}`, download: `${item.id}.ifcx` }, t('Detail met verwijzingen naar de bibliotheek (IFCX)', 'Detail with its references to the library (IFCX)')))),
-      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, concept, nog in bewerking: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${settings.building === 'verbouw' ? 'renovation' : 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, draft, still in progress: always check a detail for your own project.`))),
+      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, concept, nog in bewerking: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${{ verbouw: 'renovation', restauratie: 'restoration', hal: 'halls' }[settings.building] ?? 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, draft, still in progress: always check a detail for your own project.`))),
   );
   document.title = `${housing ? `${item.number} ` : ''}${item.names[lang]}${housing ? `, ${systemNameOf(system, lang)}` : ''} | OpenAEC Academy`;
   draw();

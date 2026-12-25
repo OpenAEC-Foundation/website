@@ -120,7 +120,8 @@ export function jointsOf(part, detail) {
   return part.profiles.flatMap(({ loops: [loop] }) => {
     const [xs, ys] = [0, 1].map((k) => loop.map((p) => p[k]));
     const box = [[Math.min(...xs), Math.max(...xs)], [Math.min(...ys), Math.max(...ys)]];
-    const k = box[1][1] - box[1][0] > box[0][1] - box[0][0] ? 1 : 0;
+    // A wall that stands has its courses above each other, also where only a low piece of it is drawn.
+    const k = part.component.rotation === 90 || box[1][1] - box[1][0] > box[0][1] - box[0][0] ? 1 : 0;
     const [from, to] = box[k];
     const edge = detail.frame[k];
     const down = part.component.group === 'structure' || (k === 1 && from < edge && detail.frame[3] > to);
@@ -572,11 +573,16 @@ const EMPTY = /\/(kruipruimte\/|stootvoeg\/|kanaal\/types\/kop-)/;
 /** How wide steel is that a section shows lengthwise: its web and its flanges, or a plate. The middle lies where the bolts are. */
 const WIDE = {
   spantligger: { lijf: 9.4, flens: 190 }, dakligger: { lijf: 9.4, flens: 190 }, spantkolom: { lijf: 8.5, flens: 300, kopplaat: 300 }, vute: { lijf: 9.4, flens: 190 }, trekstang: 24, 'schetsplaat-gaffel': 12, 'schetsplaat-gaffel/gaffel-m24': 40, 'deurloopwerk/looprail': 30, 'deurloopwerk/looprol': 16, 'deurloopwerk/torsieveer': 900,
+  // Old timber: a beam, a rafter or a jamb is as wide as it is, not as deep as the model.
+  'balkhout/eiken-250': 220, 'balkhout/eiken-20': 210, 'balkhout/eiken-70': 120, epoxymortel: 220, 'houtlas/balk-250-bestaand': 220, 'houtlas/balk-250-nieuw': 220, 'houtlas/stijl-90-bestaand': 114, 'houtlas/stijl-90-nieuw': 114, 'spoorvoet/spoor-100-40': 100, 'spoorvoet/nok-100-40': 100, 'spoorvoet/klos-105x120': 100, 'houtengoot/klos-345x62': 90, toognagel: 124, lasbout: 50, glasvezelstaaf: 20,
   'staalligger/hea200-lijf': 6.5, 'staalligger/hea300-lijf': 8.5, 'staalligger/hea300-lijfdikte': 262, 'staalligger/flens-10': 200, 'staalligger/flens-14': 300, 'staalligger/plaat-20': 300, 'staalligger/schot-8': 95, 'staalligger/schot-12': 290, 'staalligger/koker-100': 100,
 };
 const MIDDLE = DEPTH - 285;
+/** Brickwork in elevation: the wall, with what is set into it just proud of its face. */
+const FACES = { 'staand-1840x1000': [250, 20], inboeting: [130, 14], 'trap-1000': [250, 17], 'rvs-6': [30, 10], 'schieter-560': [175, 135] };
 function widthOf({ component }, profile) {
   const [folder, id] = component.type.split('/types/').map((s) => s.split('/').pop());
+  if (FACES[id]) return FACES[id].map((v) => DEPTH - v);
   const wide = WIDE[`${folder}/${id}`] ?? WIDE[folder];
   if (!wide) return null;
   const own = typeof wide === 'number' ? wide : profile.id.endsWith('lijf') || profile.material === 'staal-aanzicht' ? wide.lijf : profile.id.endsWith('kopplaat') ? wide.kopplaat : wide.flens;

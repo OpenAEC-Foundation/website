@@ -40,7 +40,7 @@ const FLOORS = ['balklaag', 'breedplaat', 'kanaalplaat', 'gestort'];
 const placed = index.details.filter((d) => d.place);
 const housing = placed.filter((d) => SYSTEMS.includes(d.systems[0].system));
 const halls = placed.filter((d) => d.number.startsWith('H-'));
-const renovation = placed.filter((d) => !housing.includes(d) && !halls.includes(d));
+const renovation = placed.filter((d) => !housing.includes(d) && !halls.includes(d) && !d.number.startsWith('R-'));
 const others = index.details.filter((d) => !d.place);
 
 test('elk detail heeft precies één plek in de 3D-gebouwen', () => {
@@ -91,6 +91,17 @@ test('elke plek bij verbouw heeft voor elke bestaande vloer één detail', () =>
   const places = new Set(renovation.map((d) => d.place));
   assert.equal(places.size, 11);
   for (const place of places) assert.deepEqual(renovation.filter((d) => d.place === place).flatMap((d) => d.systems.map((s) => s.system)).sort(), [...FLOORS].sort(), place);
+});
+
+test('elke plek in het restauratiegebouw heeft een detail, met de bron erbij', () => {
+  const source = read('academy/details/gebouw.js');
+  const from = source.indexOf('function restoration()');
+  const block = source.slice(from, source.indexOf('Een vrijstaande villa', from));
+  const marks = [...block.matchAll(/\bat\('([a-z-]+)'/g)].map((m) => `restauratie-${m[1]}`);
+  const own = index.details.filter((d) => d.number.startsWith('R-'));
+  assert.equal(own.length, 13);
+  assert.deepEqual([...marks].sort(), own.map((d) => d.place).sort());
+  for (const item of own) assert.match(read(`library/api/v1/${item.files.detail.url}`), /Stichting ERM/, item.id);
 });
 
 test('een verdiepingsdetail staat niet op peil = 0, en elke peilmaat is in te vullen', () => {
