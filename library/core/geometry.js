@@ -97,24 +97,48 @@ const opensTo = (a, b, c, p) => (cross(a, b, c) > 0 ? cross(a, b, p) > 0 && cros
 /**
  * One polygon of an outline and its holes: each hole is joined to the outline
  * by a cut that crosses nothing. Returns indices into the given points; a cut
- * is walked twice, so an index can occur twice.
+ * is walked twice, so an index can occur twice. A hole that only sees other
+ * holes waits until one of those is part of the outline.
  */
 function joined(loops, points) {
   let ring = loops[0];
-  for (const hole of loops.slice(1)) {
-    const edges = [ring, ...loops.slice(1)].flatMap((loop) => loop.map((p, i) => [p, loop[(i + 1) % loop.length]]));
+  const waiting = loops.slice(1);
+  for (let skipped = 0; waiting.length;) {
+    const hole = waiting.shift();
+    const edges = [ring, ...loops.slice(1)].flatMap((loop) => loop.map((p, i) => {
+      const [c, d] = [points[p], points[loop[(i + 1) % loop.length]]];
+      return { p, q: loop[(i + 1) % loop.length], c, d, left: Math.min(c[0], d[0]) - 1e-6, right: Math.max(c[0], d[0]) + 1e-6, low: Math.min(c[1], d[1]) - 1e-6, high: Math.max(c[1], d[1]) + 1e-6 };
+    }));
+    // Whether an edge stands in the way of the cut a-b; most edges are nowhere near it.
+    const blocked = (from, to, a, b) => {
+      const [left, right] = a[0] < b[0] ? [a[0], b[0]] : [b[0], a[0]];
+      const [low, high] = a[1] < b[1] ? [a[1], b[1]] : [b[1], a[1]];
+      for (const e of edges) {
+        if (e.left > right || e.right < left || e.low > high || e.high < low) continue;
+        if (e.p === from || e.q === from || e.p === to || e.q === to) continue;
+        if (crosses(a, b, e.c, e.d) || touches(a, b, e.c)) return true;
+      }
+      return false;
+    };
     let best = null;
     for (let h = 0; h < hole.length; h += 1) {
       for (let r = 0; r < ring.length; r += 1) {
         const [a, b] = [points[hole[h]], points[ring[r]]];
+        if (best && Math.abs(a[0] - b[0]) >= best.far) continue;
         const far = Math.hypot(a[0] - b[0], a[1] - b[1]);
         if (best && far >= best.far) continue;
         if (!opensTo(points[ring[(r + ring.length - 1) % ring.length]], b, points[ring[(r + 1) % ring.length]], a)) continue;
-        if (edges.some(([c, d]) => ![c, d].includes(hole[h]) && ![c, d].includes(ring[r]) && (crosses(a, b, points[c], points[d]) || touches(a, b, points[c])))) continue;
+        if (blocked(hole[h], ring[r], a, b)) continue;
         best = { h, r, far };
       }
     }
-    if (!best) throw new Error('A hole cannot be joined to its outline');
+    if (!best) {
+      skipped += 1;
+      waiting.push(hole);
+      if (skipped >= waiting.length) throw new Error('A hole cannot be joined to its outline');
+      continue;
+    }
+    skipped = 0;
     ring = [...ring.slice(0, best.r + 1), ...hole.slice(best.h), ...hole.slice(0, best.h + 1), ...ring.slice(best.r)];
   }
   return ring;

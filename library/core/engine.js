@@ -197,6 +197,20 @@ export const NODE_TYPES = {
       };
     },
   },
+  // The plates that a type carries, as a folded or punched article has them: each a thickness over an
+  // outline with holes, lying (axis z, outline in x and y), upright (axis y, outline in -x and z) or
+  // sideways (no axis, outline in y and z), and turned and moved where it slopes.
+  'typeParts@1': {
+    inputs: { material: 'text' },
+    run: ({ material }, id, type) => {
+      if (!type.shape?.parts?.length) throw new Error(`Node "${id}": this type has no parts`);
+      return { solids: type.shape.parts.map(({ id: name, axis, from, length, loops, aim, move, material: own }) => {
+        if (!(length > 0) || ![undefined, 'y', 'z'].includes(axis)) throw new Error(`Node "${id}": part "${name}" has no size`);
+        const [outline, ...holes] = loops.map((loop) => loop.map(([x, y, bulge = 0]) => [x, y, bulge]));
+        return { kind: 'extrusion', id: `${id}-${name}`, material: own ?? material, x0: from, length, outline, ...(holes.length ? { holes } : {}), views: true, ...(axis === 'z' ? { axis } : axis ? { quarter: true } : {}), ...(aim ? { aim } : {}), ...(move ? { move } : {}) };
+      }) };
+    },
+  },
   // Glued laminated timber: `count` lamellas on top of each other, along x.
   'lamellas@1': {
     inputs: { b: 'number', h: 'number', count: 'number', length: 'number', material: 'text' },
