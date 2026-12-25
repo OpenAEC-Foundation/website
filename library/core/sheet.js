@@ -14,7 +14,8 @@ const MARGINS = [20, 10, 10, 10];
 /** Heights of capitals on paper, from the text styles of the drawing standard. */
 export const TEXT = { note: 2.5, small: 1.8, field: 2.5, title: 5 };
 const LINE = 4.2;
-const BLOCK = { width: 180, rows: [14, 12, 9, 9] };
+/** The title block on paper: the name of the office on the left, the sheet number in the upper right corner. */
+const BLOCK = { width: 180, name: 48, number: 33, rows: [17, 9, 9, 9] };
 const BLOCK_HEIGHT = BLOCK.rows.reduce((a, b) => a + b);
 /** Break lines: a thin freehand line just inside the cut edge, running on past the detail. `wave` is how far it swings. */
 const BREAK = { inset: 2, over: 4, wave: 0.55, step: 1.2 };
@@ -879,43 +880,59 @@ export function textsOf(detail, parts, { behind = [], shown = () => true, marked
   return { lists, notes: notes.map(({ component, components, type, behind: far, lines, side, at, leader, high, box, row, legs }) => ({ component, components, type, behind: far, lines, side, at, leader: row ? [...leader, [row[side === 'left' ? 1 : 0], leader[2][1]]] : leader, box, height: TEXT.note * s, line: LINE * s, high, ...(legs ? { legs } : {}) })), legend };
 }
 
-/** The frame and title block, as lines and texts. `words` gives captions and values. */
+/**
+ * The frame and title block. `words` gives captions and values. `fills` are the coloured fields, `lines` the outline,
+ * `rules` the thin lines between the cells, `logo` the place of the logo and `bar` a scale bar.
+ * The sheet number stands in the corner, where the eye looks for it when leafing through.
+ */
 export function frameOf(detail, parts, words) {
   const s = detail.scale;
   const { name, width, height, paper, frame, block } = paperOf(detail, parts);
-  const [x0, , x1, y1] = block;
-  const lines = [[[x0, block[1]], [x0, y1]], [[x0, y1], [x1, y1]]];
-  const texts = [];
-  const rows = [
-    [[1, null]],
-    [[4, words.title, TEXT.title], [1, words.number, TEXT.title]],
-    [[2, words.view], [1, words.discipline], [1, words.phase], [1, words.licence]],
-    [[1, words.scale], [1, [words.format, name]], [1, words.date], [1, words.version], [1, words.status]],
-  ];
-  let top = y1;
-  let logo = null;
-  rows.forEach((cells, r) => {
-    const tall = BLOCK.rows[r] * s;
-    if (r) lines.push([[x0, top], [x1, top]]);
-    const total = cells.reduce((sum, [share]) => sum + share, 0);
-    let left = x0;
-    cells.forEach(([share, value, size = TEXT.field], i) => {
-      const w = ((x1 - x0) * share) / total;
-      if (i) lines.push([[left, top], [left, top - tall]]);
-      if (!value) {
-        logo = [left + 2 * s, top - tall + 1.5 * s, left + 11.6 * s, top - 1.5 * s];
-        texts.push({ text: words.office, at: [left + 14 * s, top - tall / 2 - 1.7 * s], height: 3.5 * s, bold: true });
-        texts.push({ text: words.site, at: [x1 - 2 * s, top - tall / 2 - 1.2 * s], height: TEXT.field * s, align: 'end' });
-      } else {
-        const fit = Math.min(size, (w / s - 4) / (value[1].length * 0.76));
-        texts.push({ text: value[0], at: [left + 2 * s, top - 3.1 * s], height: TEXT.small * s, muted: true });
-        texts.push({ text: value[1], at: [left + 2 * s, top - tall + 1.9 * s], height: fit * s, bold: size === TEXT.title });
-      }
+  const [x0, y0, x1, y1] = block;
+  // Millimetres on paper, from the lower left corner of the block.
+  const at = (x, y) => [x0 + x * s, y0 + y * s];
+  const field = (tone, a, b, c, d, round = 0) => ({ tone, box: [...at(a, b), ...at(c, d)], round: round * s });
+  const { width: wide, name: side, number, rows } = BLOCK;
+  const [top, ...rest] = rows;
+  const fills = [field('dark', 0, 0, side, BLOCK_HEIGHT), field('accent', wide - number, BLOCK_HEIGHT - top, wide, BLOCK_HEIGHT)];
+  const lines = [[at(0, 0), at(0, BLOCK_HEIGHT)], [at(0, BLOCK_HEIGHT), at(wide, BLOCK_HEIGHT)]];
+  const rules = [];
+  const texts = [{ text: words.site, at: at(side / 2, 6.2), height: TEXT.field * s, align: 'middle', tone: 'light' }];
+
+  // The title takes two lines when it is long, and only then a smaller letter.
+  const room = wide - side - number - 6;
+  // The heading letter is narrower than that of the notes.
+  const narrow = room / 0.9;
+  const fits = [6, 5.2, 4.4, 3.9, 3.6, 3.3, 3].map((size) => ({ size, lines: wrap(words.title[1], size, narrow) })).find((f) => f.size === 3 || (f.lines.length <= (f.size > 4 ? 1 : 2) && f.lines.every((l) => textWidth(l, f.size) <= narrow)));
+  const first = BLOCK_HEIGHT - 2.8 - TEXT.small;
+  texts.push({ text: words.title[0], at: at(side + 3, first), height: TEXT.small * s, muted: true });
+  const middle = BLOCK_HEIGHT - top + (top - 4.6) / 2;
+  fits.lines.forEach((line, i) => texts.push({ text: line, at: at(side + 3, middle + ((fits.lines.length - 1) / 2 - i) * fits.size * 1.4 - fits.size / 2), height: fits.size * s, bold: true, heading: true }));
+  texts.push({ text: words.number[0], at: at(wide - number + 3, first), height: TEXT.small * s, tone: 'accent' });
+  const big = Math.min(7.5, (number - 6) / (words.number[1].length * 0.78));
+  texts.push({ text: words.number[1], at: at(wide - number + 3, middle - big / 2 - 0.4), height: big * s, bold: true, heading: true, tone: 'accent' });
+
+  let bar = null;
+  let y = BLOCK_HEIGHT - top;
+  [[[3, words.view], [1, words.discipline]], [[2, words.scale], [1, [words.format, name]], [1, words.date]], [[1, words.phase], [1, words.version], [1, words.licence], [1, words.status, true]]].forEach((cells, r) => {
+    const tall = rest[r];
+    rules.push([at(side, y), at(wide, y)]);
+    let left = side;
+    for (const [share, [caption, value], pill] of cells) {
+      const w = ((wide - side) * share) / 4;
+      if (left > side) rules.push([at(left, y), at(left, y - tall)]);
+      const size = Math.min(TEXT.field, (w - 5) / (value.length * 0.7));
+      const base = y - tall + (pill ? 1.8 : 2);
+      texts.push({ text: caption, at: at(left + 3, y - 3.4), height: TEXT.small * s, muted: true });
+      if (pill) fills.push(field('sand', left + 3, base - 0.8, left + 7 + textWidth(value, size) * 0.9, base + size + 0.8, size / 2 + 0.8));
+      texts.push({ text: value, at: at(left + 3, base), height: size * s, ...(pill ? { at: at(left + 5 + textWidth(value, size) * 0.45, base), align: 'middle', bold: true, tone: 'draft' } : {}) });
+      // Twenty millimetres on paper, in five parts: it stays right when the sheet is printed at another size.
+      if (value === words.scale[1]) bar = { box: [...at(left + 16, base + 0.2), ...at(left + 36, base + 1.6)], parts: 5, text: { text: `${20 * s} mm`, at: at(left + 38, base), height: TEXT.small * s, muted: true } };
       left += w;
-    });
-    top -= tall;
+    }
+    y -= tall;
   });
-  return { name, width, height, paper, frame, block, lines, texts, logo };
+  return { name, width, height, paper, frame, block, fills, lines, rules, texts, logo: { name: words.office, box: [...at(6, 15), ...at(side - 6, 36)] }, bar };
 }
 
 const WORDS = {

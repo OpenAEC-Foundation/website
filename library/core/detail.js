@@ -574,15 +574,17 @@ const EMPTY = /\/(kruipruimte\/|stootvoeg\/|kanaal\/types\/kop-)/;
 const WIDE = {
   spantligger: { lijf: 9.4, flens: 190 }, dakligger: { lijf: 9.4, flens: 190 }, spantkolom: { lijf: 8.5, flens: 300, kopplaat: 300 }, vute: { lijf: 9.4, flens: 190 }, trekstang: 24, 'schetsplaat-gaffel': 12, 'schetsplaat-gaffel/gaffel-m24': 40, 'deurloopwerk/looprail': 30, 'deurloopwerk/looprol': 16, 'deurloopwerk/torsieveer': 900,
   // Old timber: a beam, a rafter or a jamb is as wide as it is, not as deep as the model.
-  'balkhout/eiken-250': 220, 'balkhout/eiken-20': 210, 'balkhout/eiken-70': 120, epoxymortel: 220, 'houtlas/balk-250-bestaand': 220, 'houtlas/balk-250-nieuw': 220, 'houtlas/stijl-90-bestaand': 114, 'houtlas/stijl-90-nieuw': 114, 'spoorvoet/spoor-100-40': 100, 'spoorvoet/nok-100-40': 100, 'spoorvoet/klos-105x120': 100, 'houtengoot/klos-345x62': 90, toognagel: 124, lasbout: 50, glasvezelstaaf: 20,
+  'balkhout/eiken-250': 220, 'balkhout/eiken-20': 210, 'balkhout/eiken-70': 120, epoxymortel: 220, 'houtlas/balk-250-bestaand': 220, 'houtlas/balk-250-nieuw': 220, 'houtlas/stijl-90-bestaand': 114, 'houtlas/stijl-90-nieuw': 114, 'spoorvoet/spoor-100-40': 100, 'spoorvoet/nok-100-40': 100, 'spoorvoet/klos-105x120': 100, 'houtengoot/klos-345x62': 90, toognagel: 124, lasbout: 50, 'leinagel/rvs-3x32': 10, 'leilood/trotseerlood-30': 30, glasvezelstaaf: 20,
   'staalligger/hea200-lijf': 6.5, 'staalligger/hea300-lijf': 8.5, 'staalligger/hea300-lijfdikte': 262, 'staalligger/flens-10': 200, 'staalligger/flens-14': 300, 'staalligger/plaat-20': 300, 'staalligger/schot-8': 95, 'staalligger/schot-12': 290, 'staalligger/koker-100': 100,
 };
 const MIDDLE = DEPTH - 285;
 /** Brickwork in elevation: the wall, with what is set into it just proud of its face. */
-const FACES = { 'staand-1840x1000': [250, 20], inboeting: [130, 14], 'trap-1000': [250, 17], 'rvs-6': [30, 10], 'schieter-560': [175, 135] };
+const FACES = { 'staand-1840x1000': [250, 20], inboeting: [130, 14], 'trap-1000': [250, 17], 'rvs-6': [30, 10], 'schieter-560': [175, 135], 'spoor-100': [250, 150], 'deel-180': [150, 122], 'koper-kop-10': [122, 110], 'aanzicht-95': [122, 112] };
 function widthOf({ component }, profile) {
   const [folder, id] = component.type.split('/types/').map((s) => s.split('/').pop());
   if (FACES[id]) return FACES[id].map((v) => DEPTH - v);
+  // Copper nails lie below the slates, which step back in the opened model.
+  if (id === 'koper-3x32') return [DEPTH - 460, DEPTH - 450];
   const wide = WIDE[`${folder}/${id}`] ?? WIDE[folder];
   if (!wide) return null;
   const own = typeof wide === 'number' ? wide : profile.id.endsWith('lijf') || profile.material === 'staal-aanzicht' ? wide.lijf : profile.id.endsWith('kopplaat') ? wide.kopplaat : wide.flens;
@@ -649,6 +651,81 @@ function roofed(part, profile, loops, from, to, [left, right]) {
     });
   });
 }
+/** Slates in double cover: rows this far apart, this long and wide; they lean by `rise` per row. */
+const SLATES = { row: 105, length: 300, width: 200, thick: 6 };
+/** What is left of a flat outline where `at(point)` is above zero. */
+const kept = (loop, at) => loop.flatMap((p, i) => {
+  const q = loop[(i + 1) % loop.length];
+  const [a, b] = [at(p), at(q)];
+  return [...(a >= 0 ? [p] : []), ...((a < 0) !== (b < 0) ? [p.map((v, k) => v + ((q[k] - v) * a) / (a - b))] : [])];
+});
+const [along, plus, minus, times] = [(a, b) => a.reduce((sum, v, k) => sum + v * b[k], 0), (a, b) => a.map((v, k) => v + b[k]), (a, b) => a.map((v, k) => v - b[k]), (a, f) => a.map((v) => v * f)];
+/** A flat plate in space: its corners at the lower face, `thick` along the normal n. */
+function plateOf(base, corners, n) {
+  const [lean, swing] = [Math.asin(n[2]), Math.atan2(n[1], n[0])];
+  const [ey, ez] = [[-Math.sin(swing), Math.cos(swing), 0], [-Math.sin(lean) * Math.cos(swing), -Math.sin(lean) * Math.sin(swing), Math.cos(lean)]];
+  const loop = corners.map((p) => [ey, ez].map((e) => along(minus(p, corners[0]), e)));
+  return { ...base, x0: 0, length: SLATES.thick, outline: areaOf(loop) > 0 ? loop : loop.reverse(), aim: [lean, swing].map((a) => (a * 180) / Math.PI), move: corners[0] };
+}
+/**
+ * Slates in space, in half bond. A section shows one per row, or three layers of them; behind it lie the others,
+ * between `from` and `to` along the depth. `beds` are the heights of the layers in a section along the ridge.
+ */
+function slated(part, profile, [outline], from, to, beds, first) {
+  const { component } = part;
+  const [, id] = component.type.match(/\/lei\/types\/([^/]+)$/) ?? [];
+  if (!id) return null;
+  const base = { kind: 'extrusion', part: component.id, material: profile.material, holes: [] };
+  const { row, length, width, thick } = SLATES;
+  if (id.startsWith('aanzicht')) {
+    // The roof is seen square on: the head lies on the boarding and the tail on the row below.
+    const [px, py] = component.position;
+    return [{ ...base, id: profile.id, x0: 0, length: thick, outline: outline.map(([y, z]) => [y - px, z - py]), aim: [(Math.asin(thick / row) * 180) / Math.PI, 0], move: [DEPTH - 122, px, py] }];
+  }
+  const odd = Number(component.id.split('-').at(-1)) % 2;
+  if (id.startsWith('lengte')) {
+    // Along the slope they lie side by side, with a joint of two millimetres.
+    return Array.from({ length: Math.ceil((to - from) / width) + 1 }, (_, k) => to - k * width + odd * (width / 2)).flatMap((x, k) => {
+      const [a, b] = [Math.max(from, x - width + 1), Math.min(to, x - 1)];
+      return b - a < 5 ? [] : [{ ...base, id: `${profile.id}-${k + 1}`, x0: a, length: b - a, outline }];
+    });
+  }
+  if (id.startsWith('dwars')) {
+    // Across the slope every second row has the same joints. The section goes through the heads of the first.
+    const layer = beds.indexOf(component.position[1]);
+    const lean = Math.asin((beds[1] - beds[0]) / row);
+    const flat = outline.map(([y, z]) => [y, z - component.position[1]]);
+    return Array.from({ length: layer ? Math.ceil((to - from + length) / row / 2) : 1 }, (_, k) => layer + 2 * k).flatMap((r) => {
+      const head = to - 40 - r * row;
+      const [a, b] = [Math.max(0, from - head), Math.min(length, to - head)];
+      return b - a < 5 ? [] : [{ ...base, id: `${profile.id}-${r + 1}`, x0: a, length: b - a, outline: flat, aim: [(lean * 180) / Math.PI, 0], move: [head, 0, beds[0]] }];
+    });
+  }
+  if (!id.startsWith('schuin')) return [];
+  // Beside a valley the rows run down to it at an angle. The nine slates that the section cuts on a slope share all the others.
+  const share = (Number(component.id.split('-').at(-1)) - 1) % 9;
+  const side = component.mirror ? -1 : 1;
+  const pitch = ((component.mirror ? 360 - component.rotation : component.rotation) * Math.PI) / 180 + Math.atan(thick / 172);
+  const up = [0, side * Math.cos(pitch), Math.sin(pitch)];
+  const normal = [0, -side * Math.sin(pitch), Math.cos(pitch)];
+  // In the slope: the way up, and square to it; the valley runs up towards the back.
+  const [g, h] = [plus(times(up, 0.609), [-0.793, 0, 0]), plus(times(up, -0.793), [-0.609, 0, 0])];
+  const lean = thick / row;
+  const tilted = plus(normal, times(g, lean));
+  const n = times(tilted, 1 / Math.hypot(...tilted));
+  // The lower corner of the first slate, 250 below its head along the section.
+  const foot = [to, ...first];
+  const o = minus(foot, times(normal, (250 * thick) / 172));
+  return Array.from({ length: 16 }, (_, k) => k - 4).flatMap((k) => Array.from({ length: 12 }, (_, j) => j - 7).flatMap((j) => {
+    const [head, t] = [0.609 * 250 + k * row, (j + (Math.abs(k) % 2) / 2) * width];
+    const corners = [[head - length, t + 1], [head, t + 1], [head, t + width - 1], [head - length, t + width - 1]];
+    const across = ([s, q]) => 0.609 * s - 0.793 * q;
+    const depth = ([s, q]) => to - 0.793 * s - 0.609 * q;
+    const cut = [across, (p) => 590 - across(p), (p) => to - depth(p), (p) => depth(p) - from].reduce((loop, at) => (loop.length ? kept(loop, at) : loop), corners);
+    if (cut.length < 3 || Math.abs(areaOf(cut)) < 400) return [];
+    return [{ ...plateOf(base, cut.map(([s, q]) => plus(plus(plus(o, times(g, s)), times(h, q)), times(normal, lean * (head - s)))), n), id: `${profile.id}-${k}-${j}` }];
+  })).filter((_, i) => i % 9 === share);
+}
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
   // A core that the break line cuts in two would stick out beside the end of its slab.
@@ -658,6 +735,9 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
   // Where the drawing breaks off, the tiles of a roof end with the batten below them.
   const battens = parts.filter((p) => p.component.type.includes('/lat/types/panlat-')).map((p) => span(p.profiles.flatMap((q) => q.loops)));
   const ends = [['left', -Infinity, (b) => Math.min(...b.map((s) => s[0]))], ['right', Infinity, (b) => Math.max(...b.map((s) => s[1]))]].map(([side, none, end]) => (battens.length && detail.breaks?.includes(side) ? end(battens) : none));
+  const beds = [...new Set(parts.filter((p) => p.component.type.includes('/lei/types/dwars-')).map((p) => p.component.position[1]))].sort((a, b) => a - b);
+  // Where the slates beside a valley start, on either slope.
+  const corners = new Map(parts.filter((p) => p.component.type.includes('/lei/types/schuin-')).reverse().map((p) => [p.component.mirror ?? false, p.component.position]));
   return parts.filter((p) => !EMPTY.test(p.component.type)).flatMap((part) => part.profiles.filter((p) => !p.open && !beside(part, p)).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';
@@ -683,7 +763,7 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
       const circle = Array.from({ length: 32 }, (_, i) => [DEPTH - 20 - r + r * Math.cos((i * Math.PI) / 16), cy + r * Math.sin((i * Math.PI) / 16)]);
       return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: Math.min(...ys), length: Math.max(...ys) - Math.min(...ys), outline: circle, holes: [], axis: 'z' }];
     }
-    const roof = standing ? null : roofed(part, p, [turned(big, 1)], from, to, ends);
+    const roof = standing ? null : slated(part, p, [turned(big, 1)], from, to, beds, corners.get(part.component.mirror ?? false)) ?? roofed(part, p, [turned(big, 1)], from, to, ends);
     if (roof) return roof;
     return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: from, length: to - from, outline: turned(big, 1), holes: loops.filter((l) => l !== big).map((l) => turned(l, -1)), ...(standing ? { axis: 'z' } : {}) }];
   }));
