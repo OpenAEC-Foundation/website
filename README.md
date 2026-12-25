@@ -1,135 +1,65 @@
-# Open AEC Foundation Website
+# OpenAEC Foundation website
 
-Official website for the Open AEC Foundation - an organization dedicated to developing, supporting and promoting open source software for the entire construction chain.
+The website of the OpenAEC Foundation: https://open-aec.com. The foundation
+develops and promotes open source software for the whole construction chain.
 
-Analytics setup and maintenance: [Google Analytics](docs/analytics.md).
+## What is in this repository
 
-## Repository Overview
+- The homepage with the catalogue of tools, and a product page per tool.
+- The Academy: courses, the wiki, the library, building details and AI skills.
+- News per week, the roadmap, statistics and the pages about the foundation.
+- Machine-readable copies for AI assistants: `/llms.txt`, `/api/tools.json` and
+  the Markdown mirrors under `/md/`.
 
-The OpenAEC Foundation maintains **16 open source repositories** for the AEC (Architecture, Engineering, Construction) industry. Below is a complete overview organized by category.
+The site is available in six languages: Dutch, English, French, Turkish,
+Spanish and German. The Dutch pages are the source; the other languages are
+generated into `/en/`, `/fr/`, `/tr/`, `/es/` and `/de/`. Visitors get English
+unless they choose another language.
 
-### BIM & Building Modeling
+## How it is built
 
-| Repository | Description | Language | License |
-|------------|-------------|----------|---------|
-| [building.py](https://github.com/OpenAEC-Foundation/building.py) | Python library for creating buildings, building systems and objects. Export to Blender, Revit, IFC, Struct4U, DXF & Speckle. | Python | GPL-2.0 |
-| [INB-Template](https://github.com/OpenAEC-Foundation/INB-Template) | IFC-template for the Dutch construction sector with NEN47-compliant materials, steel profiles and building element types. | CSS | MIT |
+Static HTML, CSS and JavaScript. There is no build step, no framework and no
+`package.json`. Node is only used for the generator scripts in `scripts/`,
+which refresh the figures, release notes, downloads, language pages and the
+sitemap. Everything they generate is committed.
 
-### Viewers & Visualization
-
-| Repository | Description | Language | License |
-|------------|-------------|----------|---------|
-| [monty-IFC-viewer](https://github.com/OpenAEC-Foundation/monty-IFC-viewer) | Lightweight IFC model viewer. | HTML | - |
-| [CPT-viewer](https://github.com/OpenAEC-Foundation/CPT-viewer) | Viewer for CPT (Cone Penetration Test) files in GEF and BRO-xml format. | - | - |
-| [Open-2D-Studio](https://github.com/OpenAEC-Foundation/Open-2D-Studio) | Cross-platform PDF viewer built with .NET and Avalonia UI. | C# | MIT |
-
-### Data & Integration
-
-| Repository | Description | Language | License |
-|------------|-------------|----------|---------|
-| [Project-Ocondat](https://github.com/OpenAEC-Foundation/Project-Ocondat) | Open building data using WikiData and other data sources. Includes steel profiles, Eurocode standards and more. | Python | MIT |
-| [GIS2BIM-OpenAnalysis](https://github.com/OpenAEC-Foundation/GIS2BIM-OpenAnalysis) | GIS to BIM analysis and integration tools. | Python | - |
-| [IfcGit4NextCloud](https://github.com/OpenAEC-Foundation/IfcGit4NextCloud) | NextCloud add-on for IfcGit integration. | - | - |
-
-### Office & Productivity Tools
-
-| Repository | Description | Language | License |
-|------------|-------------|----------|---------|
-| [Open-PDF-Creator](https://github.com/OpenAEC-Foundation/Open-PDF-Creator) | Open source PDF printer/creator. | Python | MIT |
-| [Open-Report-Builder-Studio](https://github.com/OpenAEC-Foundation/Open-Report-Builder-Studio) | Tool/API to create complete engineering reports. Combines documents, drawings and PDFs. Integrated with AI and ERPNext. | - | - |
-| [Open-Calc](https://github.com/OpenAEC-Foundation/Open-Calc) | Open source cost estimation tool. | - | - |
-
-### Scripts & Libraries
-
-| Repository | Description | Language | License |
-|------------|-------------|----------|---------|
-| [AEC-Scripts](https://github.com/OpenAEC-Foundation/AEC-Scripts) | Python scripts library for the AEC industry. | Python | MIT |
-
-### Knowledge & Documentation
-
-| Repository | Description | Language | License |
-|------------|-------------|----------|---------|
-| [OpenBooks](https://github.com/OpenAEC-Foundation/OpenBooks) | Scanning and digitizing old architectural and construction books. | HTML | - |
-
-### Infrastructure & Automation
-
-| Repository | Description | Language | License |
-|------------|-------------|----------|---------|
-| [nextcloud-talk-erp-next-bot](https://github.com/OpenAEC-Foundation/nextcloud-talk-erp-next-bot) | NextCloud Talk bot with ERPNext integration. | Python | - |
-| [NextCloud-Claude-Bot](https://github.com/OpenAEC-Foundation/NextCloud-Claude-Bot) | AI-powered Claude bot for NextCloud. | - | - |
-
-### Website
-
-| Repository | Description | Language | License |
-|------------|-------------|----------|---------|
-| [website](https://github.com/OpenAEC-Foundation/website) | Official website of the OpenAEC Foundation. | HTML | MIT |
-
----
-
-## Live Website
-
-https://openaec-foundation.github.io/website/
-
-## Features
-
-- **Bilingual support**: Dutch (default) and English
-- **Responsive design**: Works on desktop, tablet and mobile
-- **Single-page layout**: Smooth scrolling navigation
-- **Language persistence**: Remembers user's language preference
-
-## Sections
-
-- **Hero**: Introduction and call-to-action
-- **About**: Why Open AEC Foundation (6 key benefits)
-- **Mission**: Core mission and activities
-- **Board**: Information about joining the board
-- **Contact**: Contact form and details
-
-## Technology
-
-- Pure HTML, CSS and JavaScript
-- No build tools or frameworks required
-- Hosted on GitHub Pages
-
-## Development
-
-To run locally, simply open `index.html` in a browser or use a local server:
+Run the site locally:
 
 ```bash
-# Using Python
-python -m http.server 8000
-
-# Using Node.js
 npx serve
 ```
 
-## Language System
+Refresh the data that comes from GitHub (needs `GITHUB_TOKEN`):
 
-The website uses a custom i18n system with:
-- `data-i18n` attributes for text content
-- `data-i18n-attr` for translating element attributes (e.g., placeholders)
-- Translations stored in a JavaScript object
-- Language preference saved in localStorage
+```bash
+node scripts/update-website.js --no-commit
+```
 
-## License
+The checks are plain Node scripts, for example:
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+```bash
+node scripts/check-open-pile-plan-studio.js
+node --test scripts/check-seo-basics.test.js
+```
+
+`CLAUDE.md` describes the structure, the generators and the checks in detail.
+Analytics setup and maintenance: [docs/analytics.md](docs/analytics.md).
+
+## Publishing
+
+A push to `main` publishes the site: a workflow copies the files to the server
+with rsync. A second workflow refreshes the generated data every day.
+
+## Feedback
+
+Feedback links point to https://open-feedback-studio.open-aec.com/. Its source
+lives in `OpenAEC-Foundation/open-feedback-studio`. The old address `/feedback/`
+redirects there; the server rule is in `deploy/feedback-redirect.conf`.
+
+## Licence
+
+See [LICENSE.md](LICENSE.md).
 
 ## Contact
 
-- **Initiator**: Maarten Vroegindeweij
-- **Location**: Dordrecht, The Netherlands
-- **Status**: established (stichting)
-
-## Public feedback page
-
-Feedback links point to https://open-feedback-studio.open-aec.com/. Its source
-and server deployment now live in `OpenAEC-Foundation/open-feedback-studio`,
-under `public-site/`. The old `feedback/index.html` only redirects visitors,
-preserving query parameters and fragments on static hosts such as GitHub Pages.
-
-On the OpenAEC server, `/etc/nginx/snippets/open-aec-feedback-redirect.conf`
-contains `deploy/feedback-redirect.conf`, included by the HTTPS virtual host for
-`open-aec.com` and `www.open-aec.com`. Nginx sends a permanent redirect for
-`/feedback`, `/feedback/`, and `/feedback/index.html`, preserving query parameters.
-The existing website deployment leaves this Nginx configuration in place.
+info@open-aec.com
