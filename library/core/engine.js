@@ -1,5 +1,6 @@
 // Resolves a library family: type values, then formulas, then constraints,
 // then nodes. Pure and dependency-free, so the build and the web page share it.
+import { sheetOutline, turningLeft } from './sheet-metal.js';
 import { evaluate } from './formula.js';
 import { centreline } from './geometry.js';
 import { shelfAngle } from './facade.js';
@@ -232,6 +233,29 @@ export const NODE_TYPES = {
     inputs: { profile: 'port', dx: 'number', dy: 'number' },
     replaces: 'profile',
     run: ({ profile, dx, dy }) => ({ profile: profile.map((loop) => loop.map(([x, y, bulge]) => [x + dx, y + dy, bulge])) }),
+  },
+  // The section of a profiled sheet: the middle line that the type carries, with thickness t around it.
+  'sheet@1': {
+    inputs: { t: 'number' },
+    run: ({ t }, id, type) => {
+      if (!type.shape?.sheet) throw new Error(`Node "${id}": this type has no sheet`);
+      if (!(t > 0)) throw new Error(`Node "${id}": t must be larger than 0`);
+      return { profile: [sheetOutline(type.shape.sheet, t).map(([y, z]) => [y, z, 0])] };
+    },
+  },
+  // The section of a sandwich panel of thickness d: an outer and an inner sheet and the core between
+  // them. The type holds the outer sheet from the top face, the inner sheet from the bottom face, and
+  // for each corner of the core the face it goes with (1 is outer), so that the thickness is free.
+  'panel@1': {
+    inputs: { d: 'number', outer: 'number', inner: 'number' },
+    run: ({ d, outer, inner }, id, type) => {
+      const shape = type.shape?.panel;
+      if (!shape) throw new Error(`Node "${id}": this type has no panel`);
+      const [low, high] = [Math.min(...shape.outer.map((p) => p[1])), Math.max(...shape.inner.map((p) => p[1]))];
+      if (!(outer > 0 && inner > 0) || d + low <= high) throw new Error(`Node "${id}": the panel is too thin for its sheets`);
+      const skin = (line, t, z0) => [sheetOutline(line, t).map(([y, z]) => [y, z + z0, 0])];
+      return { outer: skin(shape.outer, outer, d - outer / 2), inner: skin(shape.inner, inner, inner / 2), core: [turningLeft(shape.core.map(([y, z, top]) => [y, top ? d + z - outer : z + inner, 0]))] };
+    },
   },
   // A free section: loops of corners, each corner an x and a y formula. Its middle comes at 0;
   // with `keep` it stays at its own place, so that parts fit each other.

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>News flash: two weeks of OpenAEC | OpenAEC Foundation</title>
@@ -21,6 +22,7 @@
   <link rel="alternate" hreflang="de" href="https://open-aec.com/de/nieuws/week-51-52/">
   <link rel="alternate" hreflang="x-default" href="https://open-aec.com/en/nieuws/week-51-52/">
   <!-- hreflang:end -->
+
 
   <meta property="og:title" content="News flash: two weeks of OpenAEC | OpenAEC Foundation">
   <meta property="og:description" content="5,366 improvements in 42 projects and 93 releases from 11 to 24 December: Open CAD Studio, Origin, Academy, Library, IFCX, SuperCloud, Open BIM Suite and Open BIM Studio.">
@@ -107,8 +109,11 @@
     .wk-project ul { margin: 0; padding-left: 1.15em; color: var(--text-on-light); line-height: 1.55; font-size: .95rem; }
     .wk-project li + li { margin-top: 3px; }
     .wk-sub { margin: var(--sp-10) 0 var(--sp-3); color: var(--deep-forge); font-size: 1.3rem; }
-    .wk-more { list-style: none; padding: 0; margin: 0; }
-    .wk-more li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-4); padding: 12px 0; border-bottom: 1px solid rgba(28,25,23,.1); color: var(--text-on-light); line-height: 1.5; }
+    .wk-more { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
+    .wk-more li { display: flex; flex-direction: column; gap: 6px; padding: var(--sp-4); border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line-warm); box-shadow: var(--shadow-sm); color: var(--text-on-light); line-height: 1.5; font-size: .95rem; }
+    .wk-more-img img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; border-radius: var(--radius-md); }
+    .wk-more-img { margin-bottom: 4px; }
+    .wk-more li > b { font-family: var(--font-heading); font-size: 1.1rem; }
     section .container > h2.wk-sub { margin: var(--sp-12) 0 var(--sp-4); }
     .wk-more a { color: inherit; }
     .wk-stats b { font-variant-numeric: tabular-nums; }
@@ -116,11 +121,11 @@
     .wk-launch { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-10); padding: var(--sp-6); border-radius: var(--radius-lg); background: var(--deep-forge); color: #fff; }
     .wk-launch h3 { margin: var(--sp-2) 0 0; color: #fff; font-size: 1.4rem; }
     .wk-note { margin-top: var(--sp-8); font-size: .84rem; line-height: 1.6; color: var(--text-on-light); }
-    @media (max-width: 960px) { .wk-news { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wk-thumbs { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+    @media (max-width: 960px) { .wk-news, .wk-more { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wk-thumbs { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
     @media (max-width: 768px) {
       .wk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .wk-news, .wk-project { grid-template-columns: minmax(0, 1fr); }
-        .wk-more li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      .wk-more { grid-template-columns: minmax(0, 1fr); }
       }
     @media (prefers-reduced-motion: reduce) { .wk-slide.is-on, .wk-flash.go { animation: none; } .wk-news a { transition: none; } }
   </style>
@@ -277,9 +282,9 @@
 </div>
 </article>
 <article class="wk-project">
-<a class="wk-project-img" href="/en/wiki/regelgeving/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/bouwbesluit.webp" width="1280" height="800"></a>
+<a class="wk-project-img" href="/wiki/regelgeving/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/bouwbesluit.webp" width="1280" height="800"></a>
 <div class="wk-project-body">
-<h3><a href="/en/wiki/regelgeving/" data-i18n="article.bblT">Dutch building regulations</a></h3>
+<h3><a href="/wiki/regelgeving/" data-i18n="article.bblT">Dutch building regulations</a></h3>
 <ul><li data-i18n="article.bbl1">New: the full text of the current Bbl and of the Dutch Building Decrees of 1992, 2003 and 2012</li><li data-i18n="article.bbl2">1,988 articles, searchable by word, type of use and new or existing buildings</li><li data-i18n="article.bbl3">With a practical handbook, with photos and drawings (in Dutch)</li></ul>
 </div>
 </article>
@@ -325,23 +330,23 @@
 </div>
 <h2 class="wk-sub" data-i18n="article.rest">And per tool</h2>
 <ul class="wk-more">
-<li><b><a href="/en/open-infra-studio/">Open Infra Studio</a></b><span data-i18n="article.m1">784 improvements. Seven releases and more than 240 checked open map and data sources added, from Austria to the Nordics.</span></li>
-<li><b><a href="/en/open-planner-studio/">Open Planner Studio</a></b><span data-i18n="article.m2">563 improvements. Keep tasks with a project in ERPNext, and let an AI assistant run the commands itself.</span></li>
-<li><b><a href="/en/open-calc-studio/">Open Calc Studio</a></b><span data-i18n="article.m3">387 improvements. Variation orders, comparing options, measuring from a DXF drawing and exercises in the app.</span></li>
-<li><b><a href="/en/open-pdf-studio/">Open PDF Studio</a></b><span data-i18n="article.m4">207 improvements. Ten releases and 154 issues solved: sign many documents at once, crop pages and read EPUB.</span></li>
-<li><b><a href="/en/open-frame-studio/">Open Frame Studio</a></b><span data-i18n="article.m5">164 improvements. 42 releases: vertical sliding windows, curved mullions, carvings and a PDF per frame.</span></li>
-<li><b><a href="/en/open-office-studio/">Open Office Studio</a></b><span data-i18n="article.m6">56 improvements. Three releases, and documents can now also be saved in IFCX.</span></li>
-<li><b><a href="/en/open-calcsheet-studio/">Open CalcSheet Studio</a></b><span data-i18n="article.m7">17 improvements. The hull of a floating home fully reinforced in 3D, and calculation sheets in your own website.</span></li>
-<li><b><a href="/en/open-stair-studio/">Open Stair Studio</a></b><span data-i18n="article.m8">11 improvements. Open and edit stair projects as IFCX.</span></li>
-<li><b><a href="https://github.com/OpenAEC-Foundation/dynlex" target="_blank" rel="noopener">DynLex</a></b><span data-i18n="article.m9">124 improvements in the language, the editor and the website. A debugger with graphs and smarter suggestions while you type.</span></li>
-<li><b><a href="/en/ifccad/">IFCCAD</a></b><span data-i18n="article.m10">32 improvements. Read and write drawings as JSON or CBOR, with a fixed identifier for every part.</span></li>
-<li><b><a href="/en/openaec-installer/">OpenAEC Installer</a></b><span data-i18n="article.m11">27 improvements. Install and update all apps from one window, and connect them to an AI assistant in one go.</span></li>
-<li><b><a href="/en/open-geotechniek-studio/">Open Geotechniek Studio</a></b><span data-i18n="article.m12">11 improvements. A limit on the pile length per pile type, and saving in the shared schema.</span></li>
-<li><b><a href="/en/open-paint-studio/">Open Paint Studio</a></b><span data-i18n="article.m13">11 improvements. Paint now also runs in the SuperCloud workplace.</span></li>
-<li><b><a href="/en/open-pile-plan-studio/">Open Pile Plan Studio</a></b><span data-i18n="article.m14">6 improvements. Deviations after driving shown in red on the drawing, and saving as IFCX.</span></li>
-<li><b><a href="/en/open-heatloss-studio/">Open Heatloss Studio</a></b><span data-i18n="article.m15">6 improvements. Rc calculations are saved with the project and your own file opens directly.</span></li>
-<li><b>Open FEM Studio</b><span data-i18n="article.m16">37 improvements. Prestressed beams, steel halls with haunches and wind per zone, dragging reinforcement in the elevation and checks to American standards. Available soon.</span></li>
-<li><b data-i18n="article.webT">New website</b><span data-i18n="article.m17">204 improvements. A new front page with a house in 3D, and OpenAEC Studio has a new website too.</span></li>
+<li><a class="wk-more-img" href="/en/open-infra-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/infra.webp" width="960" height="600"></a><b><a href="/en/open-infra-studio/">Open Infra Studio</a></b><span data-i18n="article.m1">784 improvements. Seven releases and more than 240 checked open map and data sources added, from Austria to the Nordics.</span></li>
+<li><a class="wk-more-img" href="/en/open-planner-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/planner.webp" width="960" height="600"></a><b><a href="/en/open-planner-studio/">Open Planner Studio</a></b><span data-i18n="article.m2">563 improvements. Keep tasks with a project in ERPNext, and let an AI assistant run the commands itself.</span></li>
+<li><a class="wk-more-img" href="/en/open-calc-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/calc.webp" width="960" height="600"></a><b><a href="/en/open-calc-studio/">Open Calc Studio</a></b><span data-i18n="article.m3">387 improvements. Variation orders, comparing options, measuring from a DXF drawing and exercises in the app.</span></li>
+<li><a class="wk-more-img" href="/en/open-pdf-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/pdf.webp" width="960" height="600"></a><b><a href="/en/open-pdf-studio/">Open PDF Studio</a></b><span data-i18n="article.m4">207 improvements. Ten releases and 154 issues solved: sign many documents at once, crop pages and read EPUB.</span></li>
+<li><a class="wk-more-img" href="/en/open-frame-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/frame.webp" width="960" height="600"></a><b><a href="/en/open-frame-studio/">Open Frame Studio</a></b><span data-i18n="article.m5">164 improvements. 42 releases: vertical sliding windows, curved mullions, carvings and a PDF per frame.</span></li>
+<li><a class="wk-more-img" href="/en/open-office-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/office.webp" width="960" height="600"></a><b><a href="/en/open-office-studio/">Open Office Studio</a></b><span data-i18n="article.m6">56 improvements. Three releases, and documents can now also be saved in IFCX.</span></li>
+<li><a class="wk-more-img" href="/en/open-calcsheet-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/calcsheet.webp" width="960" height="600"></a><b><a href="/en/open-calcsheet-studio/">Open CalcSheet Studio</a></b><span data-i18n="article.m7">17 improvements. The hull of a floating home fully reinforced in 3D, and calculation sheets in your own website.</span></li>
+<li><a class="wk-more-img" href="/en/open-stair-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/stair.webp" width="960" height="600"></a><b><a href="/en/open-stair-studio/">Open Stair Studio</a></b><span data-i18n="article.m8">11 improvements. Open and edit stair projects as IFCX.</span></li>
+<li><a class="wk-more-img" href="https://github.com/OpenAEC-Foundation/dynlex" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/dynlex.webp" width="960" height="600"></a><b><a href="https://github.com/OpenAEC-Foundation/dynlex" target="_blank" rel="noopener">DynLex</a></b><span data-i18n="article.m9">124 improvements in the language, the editor and the website. A debugger with graphs and smarter suggestions while you type.</span></li>
+<li><a class="wk-more-img" href="/en/ifccad/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/ifccad.webp" width="960" height="600"></a><b><a href="/en/ifccad/">IFCCAD</a></b><span data-i18n="article.m10">32 improvements. Read and write drawings as JSON or CBOR, with a fixed identifier for every part.</span></li>
+<li><a class="wk-more-img" href="/en/openaec-installer/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/installer.webp" width="960" height="600"></a><b><a href="/en/openaec-installer/">OpenAEC Installer</a></b><span data-i18n="article.m11">27 improvements. Install and update all apps from one window, and connect them to an AI assistant in one go.</span></li>
+<li><a class="wk-more-img" href="/en/open-geotechniek-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/geotechniek.webp" width="960" height="600"></a><b><a href="/en/open-geotechniek-studio/">Open Geotechniek Studio</a></b><span data-i18n="article.m12">11 improvements. A limit on the pile length per pile type, and saving in the shared schema.</span></li>
+<li><a class="wk-more-img" href="/en/open-paint-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/paint.webp" width="960" height="600"></a><b><a href="/en/open-paint-studio/">Open Paint Studio</a></b><span data-i18n="article.m13">11 improvements. Paint now also runs in the SuperCloud workplace.</span></li>
+<li><a class="wk-more-img" href="/en/open-pile-plan-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/pile-plan.webp" width="960" height="600"></a><b><a href="/en/open-pile-plan-studio/">Open Pile Plan Studio</a></b><span data-i18n="article.m14">6 improvements. Deviations after driving shown in red on the drawing, and saving as IFCX.</span></li>
+<li><a class="wk-more-img" href="/en/open-heatloss-studio/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/heatloss.webp" width="960" height="600"></a><b><a href="/en/open-heatloss-studio/">Open Heatloss Studio</a></b><span data-i18n="article.m15">6 improvements. Rc calculations are saved with the project and your own file opens directly.</span></li>
+<li><span class="wk-more-img"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/fem.webp" width="960" height="600"></span><b>Open FEM Studio</b><span data-i18n="article.m16">37 improvements. Prestressed beams, steel halls with haunches and wind per zone, dragging reinforcement in the elevation and checks to American standards. Available soon.</span></li>
+<li><a class="wk-more-img" href="/en/" tabindex="-1" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src="/shared/assets/news/week-51-52/website.webp" width="960" height="600"></a><b data-i18n="article.webT">New website</b><span data-i18n="article.m17">204 improvements. A new front page with a house in 3D, and OpenAEC Studio has a new website too.</span></li>
 </ul>
 <p class="wk-note" data-i18n="article.note"><b>How we counted:</b> public repositories of the OpenAEC Foundation, plus Open CAD Studio and OpenAEC Origin; commits on the main branch from 11 to 24 December 2026. Merges, bots and automatic data updates are left out, and so is work that has not been merged yet. Some screenshots are from earlier recordings. Open FEM Studio is not public yet and is not included in the total.</p>
 <p><a class="article-back" href="/en/nieuws/" data-i18n="article.back">Back to news</a></p>
