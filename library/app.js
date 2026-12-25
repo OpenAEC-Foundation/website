@@ -771,9 +771,9 @@ async function supplierPage(list, id) {
     if (photo) inTurn(photo, () => photo(thumb, shortBody(family, previewOf(family)), materials));
     return el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` }, el('div', { class: 'thumb model' }, thumb),
       el('div', { class: 'tile-text' }, el('h3', {}, named(item.names)), el('p', {}, named(item.descriptions))),
-      el('p', { class: 'facts' }, el('span', {}, `${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`), el('span', {}, CATEGORIES[item.category] ?? item.category))));
+      el('p', { class: 'facts' }, el('span', {}, ((n) => `${n} ${n === 1 ? 'maat' : 'maten'}`)(sizesOf(item, supplier.name))), el('span', {}, CATEGORIES[item.category] ?? item.category))));
   }));
-  const sizes = own.reduce((n, f) => n + f.types.length, 0);
+  const sizes = own.reduce((n, f) => n + sizesOf(f, supplier.name), 0);
   app.replaceChildren(
     el('a', { class: 'back', href: '#/leverancier' }, 'Alle fabrikanten / leveranciers'),
     el('div', { class: 'logo large' }, supplier.logo ? el('img', { src: supplier.logo, alt: `Logo ${supplier.name}` }) : el('strong', {}, supplier.name)),
@@ -790,6 +790,8 @@ async function supplierPage(list, id) {
 const siteOf = ({ url }) => link(url, new URL(url).hostname.replace(/^www\./, ''));
 const LOGOS = 'Logo’s en merknamen zijn van de fabrikanten zelf en vallen niet onder CC BY 4.0.';
 
+/** How many sizes of a component come from this supplier. */
+const sizesOf = (item, name) => item.types.filter((t) => !t.supplier || t.supplier === name).length;
 /** The suppliers with something in the ticked fields. */
 const makersOf = (list) => (list.suppliers ?? []).filter((s) => !sectors.size || list.families.some((f) => f.suppliers?.includes(s.name) && inSector(f)));
 
@@ -799,7 +801,7 @@ function suppliersPage(list) {
     const own = list.families.filter((f) => f.suppliers?.includes(s.name) && inSector(f));
     return el('li', {}, el('div', { class: 'tile way maker' }, el('div', { class: 'logo' }, s.logo ? el('img', { src: s.logo, alt: '' }) : el('strong', {}, s.name)),
       el('div', { class: 'tile-text' }, el('h3', {}, el('a', { href: `#/leverancier/${s.id}` }, s.name)), el('p', {}, named(s.descriptions)), el('p', { class: 'site' }, siteOf(s))),
-      el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'component' : 'componenten'}`), el('span', {}, `${own.reduce((n, f) => n + f.types.length, 0)} maten`))));
+      el('p', { class: 'facts' }, el('span', {}, `${own.length} ${own.length === 1 ? 'component' : 'componenten'}`), el('span', {}, `${own.reduce((n, f) => n + sizesOf(f, s.name), 0)} maten`))));
   }));
   fill();
   app.replaceChildren(
