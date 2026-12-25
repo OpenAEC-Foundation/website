@@ -62,7 +62,7 @@ void main(){
     float s=clamp(1.02-licht,0.,.6), g=m==0||m==2?lijn(t.y/.065,.05+s*.55):lijn((p.x+p.y*.6+p.z)*fijn*2.,.02+s*.4);
     uit=vec4(mix(vec3(.975,.96,.92),vec3(.13,.12,.11),max(max(g*.9,voeg*.35),om)),1.); uit.rgb=mix(uit.rgb,vec3(.15,.45,.92),aan*.5); return;
   }
-  bool los1=m==7||m>16; float v=los1?t.x-.5:ruis(vec2(rij,floor(x)))-.5, ver=los1?1.2:clamp(1.-fwidth(t.y/maat.y)*1.5,0.,1.);
+  bool los1=m==7||m>16; float v=los1?t.x-.5:dik>0.?ruis(vec2(rij,floor(x)))-.5:0., ver=los1?1.2:clamp(1.-fwidth(t.y/maat.y)*1.5,0.,1.);
   if(m==5){
     // Langshout: lange vlammen in de nerf; elk stuk heeft een eigen tint.
     float tint=ruis(vec2(floor(t.y/100.),3.)), y=mod(t.y,100.)/korrel, x1=t.x/korrel;
