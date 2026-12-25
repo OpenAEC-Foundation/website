@@ -327,7 +327,7 @@
         for (const h of driehoeken(p.map(j => prof[j]))) { const [a, b, c] = h.map(j => p[j]); drie(Q(i, a), Q(i, b), Q(i, c), r, r, r, prof[a], prof[b], prof[c]); }
         for (let j = 0; j < m; j++) this.lines.push(...Q(i, j), ...Q(i, j + 1));
       }
-      if (mat === HOUT && !dicht) this.nerf(begin, Q(1, 0).map((v, k) => v - Q(0, 0)[k])); this.lichamen++;
+      if (mat === HOUT && !dicht) { const w = Q(1, 0).map((v, k) => v - Q(0, 0)[k]); this.nerf(begin, hypot(...w) > 1e-9 ? w : Z.map((v, k) => v - O[k])); } this.lichamen++;
     }
     // Opgebouwde gevel (scripts/boekgevels.py): vormen [materiaal, as, van, tot, omtrek, scheefte], maten in mm.
     // Een omtrek van vier getallen is een rechthoek; de scheefte laat begin of eind meelopen met de omtrek.

@@ -233,7 +233,7 @@ def fig_8_deur(g):
 
 def snijwerk(g, naam, vak, U, **k):
     """Snijwerk van plaat V.5, wit op een donkere grond."""
-    q = unary_union(lijnwerk(B_40, naam, vak, k.pop('niveau', .74), .4, 0., .06, .1)); q = q if k.pop('donker', 0) else box(*vak).buffer(-.05).difference(q); q = q.buffer(k.pop('dik', .34)); b = k.pop('binnen', None); q = q if b is None else q.intersection(b)
+    q = unary_union(lijnwerk(k.pop('van', B_40), naam, vak, k.pop('niveau', .74), .4, 0., .06, .1)); q = q if k.pop('donker', 0) else box(*vak).buffer(-.05).difference(q); q = q.buffer(k.pop('dik', .34)); b = k.pop('binnen', None); q = q if b is None else q.intersection(b)
     m = k.pop('spiegel', None); s = k.pop('kant', -1)
     if m is not None: q = q.intersection(box(0, 0, m, 9e3) if s < 0 else box(m, 0, 9e3, 9e3)); q = unary_union([q, schaal(q, -1, 1, origin=(m, 0))]).buffer(.03)
     for om in k.pop('om', (None,)):
