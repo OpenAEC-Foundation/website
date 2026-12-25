@@ -9,8 +9,8 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   // Materialen: steen met voegen, natuursteen, muur, beton, vulling, hout, glas, losse baksteen, mortel,
   // staal, lood of zink, dakpan, lei, grond, wit porselein of email. KOPS is kopshout: dat kiest de kern zelf. BLOK is natuursteen uit één stuk, zonder getekende voegen.
-  // GEEL en ZWART zijn losse gele en donkere baksteen, GLASROOD, GLASGROEN, GLASBLAUW en GLASGEEL zijn stukken gekleurd glas in lood, KOPER is geel koper en BRONS is brons. Een nieuw materiaal krijgt ook een kleur in viewer.js en ifcx.js, een naam in viewer.js en aanzicht.js en een arcering in aanzicht.js.
-  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16, GEEL = 17, ZWART = 18, GLASROOD = 19, GLASGROEN = 20, GLASBLAUW = 21, GLASGEEL = 22, KOPER = 23, BRONS = 24, steentje = m => m === BAK || m === GEEL || m === ZWART;
+  // GEEL en ZWART zijn losse gele en donkere baksteen, GLASROOD, GLASGROEN, GLASBLAUW en GLASGEEL zijn stukken gekleurd glas in lood, KOPER is geel koper en BRONS is brons. MARMER (wit) tot en met GRIJSMARMER zijn gepolijste marmersoorten; NOTEN en AHORN zijn donker en licht hout voor inlegwerk. Een nieuw materiaal krijgt ook een kleur in viewer.js en ifcx.js, een naam in viewer.js en aanzicht.js en een arcering in aanzicht.js.
+  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16, GEEL = 17, ZWART = 18, GLASROOD = 19, GLASGROEN = 20, GLASBLAUW = 21, GLASGEEL = 22, KOPER = 23, BRONS = 24, MARMER = 25, ZWARTMARMER = 26, ROODMARMER = 27, GROENMARMER = 28, GEELMARMER = 29, GRIJSMARMER = 30, NOTEN = 31, AHORN = 32, hout = m => m === HOUT || m > GRIJSMARMER, steentje = m => m === BAK || m === GEEL || m === ZWART;
 
   // ---- Bogen ----
   const ellips = (h, f) => (s, d = 0) => [(h + d) * cos(PI / 2 * s), (f + d) * sin(PI / 2 * s)];
@@ -45,7 +45,7 @@
       this.vlak((a, b) => Q(1, a, b), nv, 1, mat, om, true); this.vlak((a, b) => Q(0, a, b), nv, 1, mat, !om, true);
       this.vlak((a, b) => Q(b, 1, a), 1, nu, mat, om, true); this.vlak((a, b) => Q(b, 0, a), 1, nu, mat, !om, true);
       this.keerOm(begin);
-      if (mat === HOUT) {
+      if (hout(mat)) {
         // De nerf loopt langs de langste kant; bij rondhout langs de as, bij gebogen hout met de bocht mee.
         const R = [[Q(0, .5, .5), Q(1, .5, .5)], [Q(.5, 0, .5), Q(.5, 1, .5)], [Q(.5, .5, 0), Q(.5, .5, 1)]].map(([a, b]) => b.map((c, k) => c - a[k])), l = R.map(q => hypot(...q));
         if (nu === 1 && nv === 1) this.nerf(begin, R[l.indexOf(max(...l))]); else if (nv === 1 && nu > 6 && l[0] < 1e-4) this.nerf(begin, R[1]);
@@ -60,7 +60,7 @@
       const o = p.slice(begin, begin + 3), punt = (i, q) => (p[i] - o[0]) * q[0] + (p[i + 1] - o[1]) * q[1] + (p[i + 2] - o[2]) * q[2];
       for (let i = begin; i < p.length; i += 3) {
         const j = i / 3, k = n[i] * a[0] + n[i + 1] * a[1] + n[i + 2] * a[2], y = punt(i, c), z = punt(i, e);
-        if (abs(k) > kops) { mat[j] = KOPS; t[2 * j] = y; t[2 * j + 1] = z; } else { const s = abs(n[i] * c[0] + n[i + 1] * c[1] + n[i + 2] * c[2]) > .7; t[2 * j] = punt(i, a); t[2 * j + 1] = tint + 50 + (s ? z : y); }
+        if (abs(k) > kops && mat[j] === HOUT) { mat[j] = KOPS; t[2 * j] = y; t[2 * j + 1] = z; } else { const s = abs(n[i] * c[0] + n[i + 1] * c[1] + n[i + 2] * c[2]) > .7; t[2 * j] = punt(i, a); t[2 * j + 1] = tint + 50 + (s ? z : y); }
       }
     }
     // Knikken en sprongen in P misleiden de afgeleide hierboven: is de inhoud toch negatief, draai dan alle driehoeken om.
@@ -220,7 +220,7 @@
           if (abs(x1 * y2 - y1 * x2) > .22 * hypot(x1, y1) * hypot(x2, y2)) this.lines.push(...A, ...E);
         }
       }
-      if (mat === HOUT) {
+      if (hout(mat)) {
         const w = D[2], d = [0, 0, 0]; let l = hypot(...w); w.forEach((v, k) => { d[k] = v; });
         p.forEach((a, i) => { const b = p[(i + 1) % n], q = [b[0] - a[0], b[1] - a[1]], v = D[0].map((x, k) => x * q[0] + D[1][k] * q[1]), h = hypot(...v); if (h > l) { l = h; v.forEach((x, k) => { d[k] = x; }); } });
         this.nerf(begin, d);
@@ -335,7 +335,7 @@
         for (const h of driehoeken(p.map(j => prof[j]))) { const [a, b, c] = h.map(j => p[j]); drie(Q(i, a), Q(i, b), Q(i, c), r, r, r, prof[a], prof[b], prof[c]); }
         for (let j = 0; j < m; j++) this.lines.push(...Q(i, j), ...Q(i, j + 1));
       }
-      if (mat === HOUT && !dicht) { const w = Q(1, 0).map((v, k) => v - Q(0, 0)[k]); this.nerf(begin, hypot(...w) > 1e-9 ? w : Z.map((v, k) => v - O[k])); } this.lichamen++;
+      if (hout(mat) && !dicht) { const w = Q(1, 0).map((v, k) => v - Q(0, 0)[k]); this.nerf(begin, hypot(...w) > 1e-9 ? w : Z.map((v, k) => v - O[k])); } this.lichamen++;
     }
     // Opgebouwde gevel (scripts/boekgevels.py): vormen [materiaal, as, van, tot, omtrek, scheefte], maten in mm.
     // Een omtrek van vier getallen is een rechthoek; de scheefte laat begin of eind meelopen met de omtrek.
@@ -368,11 +368,12 @@
       const doe = ({ g, m, w, n }) => { if (n) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m, w }); if (!w) this.eenDraad(van, g, m); return this.naadloos(lijn); } if (w && w[2]) return this.buig(w, () => doe({ g, m })); if (w) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m }); return this.welf(van, lijn, w); } if (!m) return groep({ g }); this.met(p => [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3] / 1000), () => groep({ g })); };
       const alles = l => { for (const v of l) if (v.l) reeks(v); else v.g ? doe(v) : zet(v); };
       const reeks = ({ l, h = [0, 0], e = [], z }) => { if (!z) for (let i = 0; i < h.length; i += 2) this.met(p => [p[0] + h[i] / 1000, p[1], p[2] + h[i + 1] / 1000], () => alles(l)); for (let k = 0; k < e.length; k += 12) this.met(p => [k, k + 4, k + 8].map(i => e[i] * p[0] + e[i + 1] * p[1] + e[i + 2] * p[2] + e[i + 3] / 1000), () => alles(l)); };
-      alles(d.d);
+      // De tekening van een vloer is van boven gezien en die van een zoldering van onderen: `l` legt hem plat (1) of hangt hem op (-1).
+      if (d.l) this.met(p => [p[0], p[2] * d.l, -p[1] * d.l], () => alles(d.d)); else alles(d.d);
     }
     // Een houten vlak dat uit stukken bestaat is één plank: de nerf loopt overal langs de langste kant van het geheel.
     eenDraad(van, g, m) {
-      const plat = e => Array.isArray(e) ? e[0] === HOUT && e[1] === 0 ? [e[4]] : [null] : e.l ? e.l.flatMap(plat) : [null], v = g.flatMap(plat); if (v.length < 2 || v.includes(null)) return;
+      const plat = e => Array.isArray(e) ? hout(e[0]) && e[1] === 0 ? [e[4]] : [null] : e.l ? e.l.flatMap(plat) : [null], v = g.flatMap(plat); if (v.length < 2 || v.includes(null)) return;
       const maat = d => { const w = v.flatMap(q => q.filter((_, i) => i % 2 === d)); return w.reduce((a, b) => max(a, b)) - w.reduce((a, b) => min(a, b)); }, P = p => this.tf(m ? [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2]) : p), o = P([0, 0, 0]);
       for (let i = van / 3; i < this.mat.length; i++) if (this.mat[i] === KOPS) this.mat[i] = HOUT;
       this.nerf(van, P(maat(0) >= maat(1) ? [1, 0, 0] : [0, 0, 1]).map((c, k) => c - o[k]));
@@ -524,6 +525,6 @@
   const elementen = {};
   Model.prototype.element = function (soort, x, y, maten, mat) { const [k, o] = soort.split(':'), van = this.mat.length; elementen[k](this, o, x, y, maten); for (let i = van; i < this.mat.length; i++) if (this.mat[i] === RIB) this.mat[i] = mat; };
   const api = { elementen, boek, stenen, bouw, lijst: id => Object.keys(boeken[id] || {}), naam: (id, n) => boeken[id]?.[n]?.[0], heeft: (id, n) => !!boeken[id]?.[n], Model,
-    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK, GEEL, ZWART, GLASROOD, GLASGROEN, GLASBLAUW, GLASGEEL, KOPER, BRONS } };
+    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK, GEEL, ZWART, GLASROOD, GLASGROEN, GLASBLAUW, GLASGEEL, KOPER, BRONS, MARMER, ZWARTMARMER, ROODMARMER, GROENMARMER, GEELMARMER, GRIJSMARMER, NOTEN, AHORN } };
   if (typeof module === 'object') module.exports = api; else root.boek3d = api;
 })(typeof window === 'undefined' ? globalThis : window);

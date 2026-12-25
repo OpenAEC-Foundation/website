@@ -35,7 +35,7 @@ def bouw(s):
             basis.hart(stukken, m); van = len(d); d += pak(l); wie.append([nr, van, len(d)])
             if stukken: los[nr] = pak(stukken)
         d += pak(heel); extra = {'f': wie, **({'k': los} if los else {})}
-    t = json.dumps({'n': naam, 's': 'opbouw', 'z': zicht, **extra, 'd': d}, ensure_ascii=False, separators=(',', ':'))+'\n'
+    t = json.dumps({'n': naam, 's': 'opbouw', 'z': zicht, **({'l': basis.LIGT[s]} if basis.LIGT[s] else {}), **extra, 'd': d}, ensure_ascii=False, separators=(',', ':'))+'\n'
     (DOEL/f'{s}.json').write_text(t, encoding='utf-8', newline='\n'); basis.toon(s); return s, uitpakken(d), len(t)
 
 

@@ -5,15 +5,15 @@
   const { sin, cos, PI, min, max, hypot } = Math;
   const VLAK = `#version 300 es
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in vec2 tex; layout(location=3) in float mat; layout(location=4) in vec4 deel;
-uniform mat4 kijk, zon; uniform vec3 los; uniform vec2 kies; out vec3 n, p; out vec4 s; out vec2 t; flat out int m; flat out float aan;
-void main(){ n=nor; p=pos+deel.xyz*los; t=tex; m=int(mat+.5); aan=kies.x>.5&&abs(deel.w-kies.x)<.5?1.:kies.y>.5&&abs(deel.w-kies.y)<.5?.4:0.; s=zon*vec4(p,1.); gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):kijk*vec4(p,1.); }`;
+uniform mat4 kijk, zon; uniform vec3 los; uniform vec2 kies; out vec3 n, p; out vec4 s; out vec2 t; flat out int m; flat out float aan, stuk;
+void main(){ n=nor; stuk=abs(deel.w); p=pos+deel.xyz*los; t=tex; m=int(mat+.5); aan=kies.x>.5&&abs(deel.w-kies.x)<.5?1.:kies.y>.5&&abs(deel.w-kies.y)<.5?.4:0.; s=zon*vec4(p,1.); gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):kijk*vec4(p,1.); }`;
   // Schaduw: het model gezien vanaf de zon.
   const DIEP = `#version 300 es
 layout(location=0) in vec3 pos; layout(location=4) in vec4 deel; uniform mat4 zon; uniform vec3 los; out vec3 p; void main(){ p=pos+deel.xyz*los; gl_Position=deel.w<0.?vec4(2.,2.,2.,1.):zon*vec4(p,1.); }`;
   const ZWART = `#version 300 es
 precision highp float; in vec3 p; uniform vec4 snij; void main(){ if(dot(p,snij.xyz)>snij.w) discard; }`;
   const KLEUR = `#version 300 es
-precision highp float; precision highp sampler2DShadow; in vec3 n, p; in vec4 s; in vec2 t; flat in int m; flat in float aan; out vec4 uit;
+precision highp float; precision highp sampler2DShadow; in vec3 n, p; in vec4 s; in vec2 t; flat in int m; flat in float aan, stuk; out vec4 uit;
 uniform vec4 snij; uniform vec3 oog; uniform float gravure, fijn, korrel; uniform sampler2DShadow schaduw;
 float lijn(float x, float dik){ float w=fwidth(x), d=abs(fract(x-.5)-.5); return (1.-smoothstep(dik, dik+w*1.2, d))*clamp(1.4-w*2.2,0.,1.); }
 float ruis(vec2 v){ return fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453); }
@@ -42,6 +42,8 @@ void main(){
   else if(m==16){ basis=vec3(.86,.79,.66); maat=vec2(9.,9.); dik=0.; }
   else if(m==17){ basis=vec3(.87,.72,.45); maat=vec2(9.,9.); dik=0.; }
   else if(m==18){ basis=vec3(.27,.24,.25); maat=vec2(9.,9.); dik=0.; }
+  else if(m>30){ basis=m==31?vec3(.47,.31,.20):vec3(.88,.75,.54); maat=vec2(9.,9.); dik=0.; }
+  else if(m>24){ basis=m==25?vec3(.93,.91,.87):m==26?vec3(.19,.19,.21):m==27?vec3(.60,.29,.23):m==28?vec3(.27,.41,.34):m==29?vec3(.86,.70,.44):vec3(.63,.65,.67); maat=vec2(9.,9.); dik=0.; }
   else if(m>22){ basis=m==23?vec3(.80,.62,.28):vec3(.52,.38,.24); maat=vec2(9.,9.); dik=0.; }
   else if(m>18){ basis=m==19?vec3(.70,.24,.21):m==20?vec3(.38,.60,.45):m==21?vec3(.27,.43,.66):vec3(.93,.74,.36); maat=vec2(9.,9.); dik=0.; }
   else { basis=vec3(.72,.84,.88); maat=vec2(9.,9.); dik=0.; }
@@ -65,15 +67,21 @@ void main(){
     uit=vec4(mix(vec3(.975,.96,.92),vec3(.13,.12,.11),max(max(g*.9,voeg*.35),om)),1.); uit.rgb=mix(uit.rgb,vec3(.15,.45,.92),aan*.5); return;
   }
   bool los1=m==7||m==17||m==18; float v=los1?t.x-.5:dik>0.?ruis(vec2(rij,floor(x)))-.5:0., ver=los1?1.2:clamp(1.-fwidth(t.y/maat.y)*1.5,0.,1.);
-  if(m==5){
+  if(m==5||m>30){
     // Langshout: lange vlammen in de nerf; elk stuk heeft een eigen tint.
     float tint=ruis(vec2(floor(t.y/100.),3.)), y=mod(t.y,100.)/korrel, x1=t.x/korrel;
     v=(tint-.5)*2.4+vlok(vec2(x1*.025,y*.9)+tint*40.)*2.2+vlok(vec2(x1*.05,y*3.1)+tint*90.)*2.4+vlok(vec2(x1*.3,y*9.)+tint*20.)*1.4; ver=1.;
   } else if(m==15){
     float d=length(t/korrel+vec2(7.3,4.1)+wolk(t/korrel*.3)*.8); v=(lijn(d*.7,.12)-.4)*-1.5; ver=1.;
   } else if(m==3||m==4||m==13||m==8||m==16){ v=vlok(t/korrel*1.3+p.xy/korrel)*1.6+vlok((t+p.xy)/korrel*4.)*1.2; ver=1.; }
+  else if(m>24){ v=(ruis(vec2(stuk,2.))-.5)*1.4+vlok(vec2(p.x+p.y*.6,p.z+p.y*.8)/korrel*.2+stuk*7.3)*1.6; ver=1.; }
   vec3 k=basis*(1.+v*(m==0||los1?.24:m==13?.16:.07)*ver); k=mix(k,m==0?vec3(.86,.80,.71):basis*.72,voeg*.85);
-  if(m==9||m==10||m==14||m==6||m>18){ vec3 H=normalize(L+V); k+=(m==23?vec3(.42,.36,.22):m==24?vec3(.30,.24,.17):vec3(m==9?.28:.22))*pow(max(0.,dot(N,H)),m==9||m>22?26.:40.)/max(licht,.5); }
+  if(m>24&&m<31){
+    // Aders van gepolijst marmer; elke plaat heeft zijn eigen tekening.
+    vec2 q=vec2(p.x+p.y*.6,p.z+p.y*.8)/korrel*.09+stuk*vec2(3.7,5.1), w=fwidth(q); float a=wolk(q)+.5*wolk(q*2.3+7.)+.25*wolk(q*5.1+3.), ader=(1.-smoothstep(.0,.075,abs(a-.875)))*clamp(1.3-3.*max(w.x,w.y),0.,1.);
+    k=mix(k,m==25?vec3(.70,.69,.68):m==26?vec3(.62,.61,.58):m==27?vec3(.84,.66,.58):m==28?vec3(.62,.74,.65):m==29?vec3(.66,.46,.26):vec3(.86,.87,.87),ader*(m==25||m==29?.42:.34));
+  }
+  if(m==9||m==10||m==14||m==6||m>18&&m<31){ vec3 H=normalize(L+V); k+=(m==23?vec3(.42,.36,.22):m==24?vec3(.30,.24,.17):vec3(m==9?.28:.22))*pow(max(0.,dot(N,H)),m==9||m==23||m==24?26.:40.)/max(licht,.5); }
   k=mix(k,vec3(.10,.42,.95),aan*.72);
   uit=vec4(min(vec3(1.),k*licht)*(1.-.6*om),1.);
 }`;
@@ -170,10 +178,10 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     return { st, laad, teken, nu, begin, wijs, verberg, maat, get model() { return model; } };
   }
 
-  const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen', 'Gele baksteen', 'Donkere baksteen', 'Rood glas', 'Groen glas', 'Blauw glas', 'Geel glas', 'Geel koper', 'Brons'];
+  const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen', 'Gele baksteen', 'Donkere baksteen', 'Rood glas', 'Groen glas', 'Blauw glas', 'Geel glas', 'Geel koper', 'Brons', 'Wit marmer', 'Zwart marmer', 'Rood marmer', 'Groen marmer', 'Geel marmer', 'Grijs marmer', 'Notenhout', 'Ahornhout'];
   // Profielnaam zoals in de bibliotheek, met de oude schrijfwijze van de boeken erbij: INP 120 (NP 12).
   const profiel = n => n && n.replace(/^([IU])NP (\d+)$/, (t, s, h) => t + ' (' + (s === 'U' ? 'U ' : '') + 'NP ' + h / 10 + ')');
-  const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber', 'Natural stone', 'Yellow brick', 'Dark brick', 'Red glass', 'Green glass', 'Blue glass', 'Yellow glass', 'Brass', 'Bronze'];
+  const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber', 'Natural stone', 'Yellow brick', 'Dark brick', 'Red glass', 'Green glass', 'Blue glass', 'Yellow glass', 'Brass', 'Bronze', 'White marble', 'Black marble', 'Red marble', 'Green marble', 'Yellow marble', 'Grey marble', 'Walnut', 'Maple'];
   // Venster. opties: {boek, file, titel, en, scan: Promise<url>, naam, stap(d), link: [tekst, adres]}
   let doos, kijk;
   const uitleg = en => en ? 'Click a part to select it. Drag to turn, scroll to zoom, right-drag to move' : 'Klik op een onderdeel om het te kiezen. Slepen draait, scrollen zoomt, rechts slepen verschuift';
