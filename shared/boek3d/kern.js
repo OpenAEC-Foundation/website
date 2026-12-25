@@ -365,7 +365,7 @@
         this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, steentje(mat) || mat === MORTEL || mat === BLOK ? this.gok() : null);
       };
       const groep = v => this.groep(() => v.g.forEach(u => u.g ? doe(u) : zet(u)));
-      const doe = ({ g, m, w, n }) => { if (n) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m, w }); if (!w) this.eenDraad(van, g, m); return this.naadloos(lijn); } if (w) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m }); return this.welf(van, lijn, w); } if (!m) return groep({ g }); this.met(p => [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3] / 1000), () => groep({ g })); };
+      const doe = ({ g, m, w, n }) => { if (n) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m, w }); if (!w) this.eenDraad(van, g, m); return this.naadloos(lijn); } if (w && w[2]) return this.buig(w, () => doe({ g, m })); if (w) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m }); return this.welf(van, lijn, w); } if (!m) return groep({ g }); this.met(p => [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3] / 1000), () => groep({ g })); };
       const alles = l => { for (const v of l) if (v.l) reeks(v); else v.g ? doe(v) : zet(v); };
       const reeks = ({ l, h = [0, 0], e = [], z }) => { if (!z) for (let i = 0; i < h.length; i += 2) this.met(p => [p[0] + h[i] / 1000, p[1], p[2] + h[i + 1] / 1000], () => alles(l)); for (let k = 0; k < e.length; k += 12) this.met(p => [k, k + 4, k + 8].map(i => e[i] * p[0] + e[i + 1] * p[1] + e[i + 2] * p[2] + e[i + 3] / 1000), () => alles(l)); };
       alles(d.d);
@@ -388,6 +388,15 @@
       const d = z => { const u = z - z0 / 1000; return [u * u / R * 500, u / R * 1000]; };
       for (let i = van; i < this.pos.length; i += 3) { const [w, k] = d(this.pos[i + 2]), n = [this.nor[i], this.nor[i + 1], this.nor[i + 2] - k * this.nor[i + 1]], l = hypot(...n) || 1; this.pos[i + 1] += w; for (let j = 0; j < 3; j++) this.nor[i + j] = n[j] / l; }
       for (let i = lijn; i < this.lines.length; i += 3) this.lines[i + 1] += d(this.lines[i + 2])[0];
+    }
+    // Een plaat die naar voren of naar achteren omkrult: `bouw` tekent hem vlak op zijn eigen plaats, daarna buigt hij vanaf `p0` met straal R langs x (as 1) of langs de hoogte (as 2).
+    buig([p0, R, as], bouw) {
+      const tf = this.tf, van = this.pos.length, lijn = this.lines.length, k = as === 1 ? 0 : 2, O = tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(p => tf(p).map((v, i) => v - O[i]));
+      this.tf = p => p; bouw(); this.tf = tf;
+      const x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], C = [x(A[1], A[2]), x(A[2], A[0]), x(A[0], A[1])], s = A[0][0] * C[0][0] + A[0][1] * C[0][1] + A[0][2] * C[0][2] < 0 ? -1 : 1, plek = (l, i) => { const p = [l[i], l[i + 1], l[i + 2]], u = p[k] - p0 / 1000; p[1] += u * u / R * 500; tf(p).forEach((v, j) => { l[i + j] = v; }); return u / R * 1000; };
+      for (let i = van; i < this.pos.length; i += 3) { const h = plek(this.pos, i), n = [this.nor[i], this.nor[i + 1], this.nor[i + 2]]; n[k] -= h * n[1]; const N = [0, 1, 2].map(j => s * (n[0] * C[0][j] + n[1] * C[1][j] + n[2] * C[2][j])), l = hypot(...N) || 1; for (let j = 0; j < 3; j++) this.nor[i + j] = N[j] / l; }
+      for (let i = lijn; i < this.lines.length; i += 3) plek(this.lines, i);
+      if (s < 0) for (let i = van / 3; i < this.pos.length / 3; i += 3) for (const [l, n] of [[this.pos, 3], [this.nor, 3], [this.tex, 2], [this.mat, 1]]) for (let j = 0; j < n; j++) [l[(i + 1) * n + j], l[(i + 2) * n + j]] = [l[(i + 2) * n + j], l[(i + 1) * n + j]];
     }
     // Een zuilschacht met halfronde groeven. `diep` is een deel van de straal en `steeg` het deel van de steek dat vlak blijft; vanaf `van` en tot `tot` (hoogten) lopen de groeven rond uit. `half` boven 2 is een snede te lood, zoveel mm links van de as; alleen het linkerdeel blijft over.
     schacht(cx, cy, prof, [n, diep, steeg = 0, van = null, tot = null, half = 0], mat) {
