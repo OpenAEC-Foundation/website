@@ -4,9 +4,18 @@ from snede import diamantblok
 
 
 # ---- Randen, koorden en ronde ramen ----
+def nokkop(g, v, p, q, uit, hoog, mat=N):
+    """Een diamantkop met een nok op een naar onderen smaller vlak; v = linksboven, rechtsboven, rechtsonder, linksonder en p-q is de nok."""
+    a, b, c, d = v; vlakken = []
+    for (x0, y0), (x1, y1), top in ((d, c, [q]), (c, b, [p, q]), (b, a, [p]), (a, d, [q, p])):
+        l = math.hypot(x1-x0, y1-y0); ux, uz = (x1-x0)/l, (y0-y1)/l; op = [((x-x0)*ux+(y0-y)*uz, -(x-x0)*uz+(y0-y)*ux) for x, y in top]; h = sum(z for _, z in op)/len(op)
+        vlakken.append({'g': [[mat, 0, round(-uit, 2), round(1-uit, 2), [0, 0, round(l, 2), 0, *[round(w, 2) for k in op for w in k]], round(-hoog/h, 4), 0, 1]], 'm': [round(ux, 5), 0, round(-uz, 5), round(x0, 2), 0, 1, 0, 0, round(uz, 5), 0, round(ux, 5), round(g.H-y0, 2)]})
+    g.b.d.append({'g': vlakken})
+
+
 def rand_(g, v, leden_, uit=0, binnen=1, mat=N, zak=2):
     """Een gesloten lijst om een vak; de leden gaan naar binnen, of met binnen=0 naar buiten."""
-    q = g.vorm(v).exterior; p = list(q.coords)[:-1]; g.lijst(p if q.is_ccw == bool(binnen) else p[::-1], leden_, uit, 1, mat, zak)
+    q = g.vorm(v).exterior; p = list(q.coords)[:-1]; g.lijst(p[::-1] if q.is_ccw == bool(binnen) else p, leden_, uit, 1, mat, zak)
 
 
 def oren(c, w, y0, y1, dx, dy, bx, by, by1=None, dy1=None):
@@ -221,7 +230,7 @@ def fig_7_10(g):
     sl = Polygon([(433, 385), (465, 385), (458.6, 443.4), (439.4, 443.4)]); g.vlak((357, 385.4, 541, 406), 1, 26, N, [sl]); kopstuk = Polygon([(372.6, 406), (408, 406), (408, 410), (490, 410), (490, 406), (525.4, 406), (525.4, 443.2), (372.6, 443.2)]); g.vlak(kopstuk, 5, 26, N, [sl]); w = [(386.4, 443), (386.4, 436.4), (378.6, 436.4), (378.6, 412), (403, 412), (403, 419.4)]
     for q in (w+[(437.4, 419.4)], [(2*c-x, y) for x, y in (w+[(437.4, 419.4)])][::-1]): g.lijst(q[::-1], 'r1.2+2 r1.6+1.6 h2.4-2.4 r1', 5, 0)
     beide(g, c, lambda: (g.vlak((385, 419.4, 395.4, 430), 6, 1), diamantblok(g, 385, 395.4, 419.4, 430, 6, 3), g.lijst([(438, 437), (403, 437), (403, 443)], 'r1.4+1.6 r2-1', 5, 0)))
-    wigsteen(g, (434, 464), (439.8, 458.2), [(11, 385), (11, 421), (10, 426), (4, 443.6)], 26); g.vlak((408, 405.6, 490, 411), 0, 26, N, [sl]); rand_(g, [(436.6, 388), (461.4, 388), (457.4, 419), (440.6, 419)], 'r1.4+1.4 r1-1', 11); piramide(g, [(439, 390.4), (459, 390.4), (455.4, 416.8), (442.6, 416.8)], 11, 8)
+    wigsteen(g, (434, 464), (439.8, 458.2), [(11, 385), (11, 421), (10, 426), (4, 443.6)], 26); g.vlak((408, 405.6, 490, 411), 0, 26, N, [sl]); rand_(g, [(436.6, 388), (461.4, 388), (457.4, 419), (440.6, 419)], 'r1.4+1.4 r1-1', 11); nokkop(g, [(439, 390.4), (459, 390.4), (455.4, 416.8), (442.6, 416.8)], (449, 398.6), (449, 410.4), 11, 7)
     def stijlen_():
         for y in B_: plan(g, [(377, -12), (388, -12), (411.4, -3), (411.4, 26), (377, 26)], y+20.6, y)
         S_ = [(381.6, -8), (386, -8), (387.4, -5.4), (389.4, -4.6), (391, -2.6), (404, -2.6), (405.4, -.6), (409, -.6), (409, 26), (381.6, 26)]; [plan(g, S_, b, a) for a, b in zip([y+20.6 for y in B_], [*B_[1:], 723])]; plan(g, [(377, -12), (388, -12), (412.4, -2), (412.4, 26), (377, 26)], 729.6, 723); g.vlak((408.6, 443, 414.4, 723), -24, 40, HOUT)

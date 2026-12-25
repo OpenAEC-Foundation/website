@@ -414,7 +414,7 @@
     return p.map((c, i) => { if (soort > 1 && (!i || i === n - 1) && soort !== (i ? 6 : 7)) { const q = i ? r[n - 2] : r[0]; return [c, soort === 2 || soort > 5 || soort === (i ? 4 : 5) ? [0, 1 / q[1]] : [1 / q[0], 0], true]; } const v = i || dicht ? r[(i + n - 1) % n] : r[0], w = i < n - 1 || dicht ? r[i] : r[n - 2], k = 1 + v[0] * w[0] + v[1] * w[1]; return [c, [(v[0] + w[0]) / k, (v[1] + w[1]) / k], k < 1.9]; });
   }
   function omtrek(cx, cy, prof, groef = 0, diep = 0) {
-    const R = max(...prof.map(q => q[0])), n = groef ? groef * 5 : max(12, min(48, 4 * Math.round(sqrt(R * 1000) * 1.1)));
+    const R = max(...prof.map(q => q[0])), n = groef ? groef * 5 : max(12, min(48, 4 * Math.round(sqrt(R * 1000) * 2.2)));
     return Array.from({ length: n }, (_, i) => { const diepte = j => groef ? 1 - diep * sin(PI * (j % 5) / 5) ** .7 : 1, a = -2 * PI * i / n, b = -2 * PI * (i + 1) / n, g = diepte(i), k = diepte(i + 1), h = -2 * PI * (i + .5) / n, x = cos(b) * k - cos(a) * g, y = sin(b) * k - sin(a) * g, l = hypot(x, y); return [[cx, cy], [cos(a) * g, sin(a) * g], !!groef && i % 5 === 0, groef ? [-y / l, x / l] : [cos(h), sin(h)]]; });
   }
   const paren = q => { const u = []; for (let i = 0; i < q.length; i += 2) u.push([q[i] / 1000, q[i + 1] / 1000]); return u; };
