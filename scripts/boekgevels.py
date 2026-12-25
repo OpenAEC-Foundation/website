@@ -342,7 +342,7 @@ def plaats(c):
 
 
 def hart(d, m=None):
-    """Zet het hart van het model op x = 0."""
+    """Zet het hart van het model op x = 0 en geef de verschuiving."""
     if m is None:
         def xs(v, f=lambda p: p[0]):
             if isinstance(v, dict):
@@ -369,3 +369,4 @@ def hart(d, m=None):
             if len(c) == 8 and c[1] == 0 and c[7] == 0:                             # scheef vlak dat met x meeloopt
                 c[2] += round(c[5]*m); c[3] += round(c[6]*m)
             c[4] = [round(v-m, 1) if i % 2 == 0 else v for i, v in enumerate(c[4])]
+    return m
