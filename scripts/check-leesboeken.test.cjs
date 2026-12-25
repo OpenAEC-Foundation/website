@@ -187,7 +187,9 @@ test('Elk opgemaakt boek geeft een EPUB met kloppende links en unieke ankers',()
   }
 });
 
-test('De 3D-modellen bij de boeken zijn gesloten vormen bij bestaande tekeningen',()=>{
+// In vier delen, zodat ze naast elkaar kunnen draaien: node --test --test-name-pattern="deel 1 van 4" …
+for(const deel4 of [0,1,2,3])test('De 3D-modellen bij de boeken zijn gesloten vormen bij bestaande tekeningen, deel '+(deel4+1)+' van 4',()=>{
+  let teller=0;
   const B=require('../shared/boek3d/kern.js'), map=path.join(__dirname,'../data/leesboeken/3d');
   for(const f of fs.readdirSync(map).filter(f=>f.endsWith('.json')&&!f.includes('-stenen'))){
   const boek=f.replace('.json',''), lijst=JSON.parse(fs.readFileSync(path.join(map,f),'utf8'));
@@ -198,6 +200,7 @@ test('De 3D-modellen bij de boeken zijn gesloten vormen bij bestaande tekeningen
   for(const k of lijst.los||[])B.stenen(boek,{[k]:JSON.parse(fs.readFileSync(path.join(map,boek,k+'.json'),'utf8'))});
   assert.deepEqual(Object.keys(lijst.figuren).map(f=>f.replace(/\.\w+$/,'')).sort(),B.lijst(boek).sort(),boek+': draai scripts/build-boek3d.cjs');
   for(const [naam,name] of Object.entries(lijst.figuren)){
+    if(teller++%4!==deel4)continue;
     const id=naam.replace(/\.\w+$/,''), m=B.bouw(boek,id), file=boek+' '+naam;
     assert.ok(figures[naam],file);
     assert.ok(fs.existsSync(path.join(map,'beeld',boek,id+'.webp')),file+': draai scripts/build-boek3d-beelden.cjs');
@@ -304,6 +307,15 @@ test('Elk 3D-model heeft een conceptlabel en een feedbackpaneel met een link ter
   for(const p of ['','en/'])assert.ok(lees(p+'academy/bibliotheek/modellen/index.html').includes('m3-nota'),p+'modellen: conceptmelding ontbreekt');
 });
 
+test('Elk 3D-materiaal heeft een kleur, een Nederlandse en Engelse naam en een arcering',()=>{
+  const lees=f=>fs.readFileSync(path.join(__dirname,'../shared/boek3d',f+'.js'),'utf8'), rij=(t,van,tot)=>{const i=t.indexOf(van);assert.ok(i>=0,van);return eval(t.slice(i+van.length,t.indexOf(tot,i)+(tot===', VUL'?0:tot===']];'?2:1)));};
+  const kern=lees('kern'),aantal=1+Math.max(...[...kern.match(/const STEEN = 0,.*/)[0].matchAll(/[A-Z]+ = (\d+)/g)].map(m=>+m[1]));
+  assert.equal(aantal,19);
+  for(const [naam,l] of Object.entries({verf:rij(lees('ifcx'),'const VERF = ',']]'+';'),NAMEN:rij(lees('viewer'),'const NAMEN = ',']'),NAMES:rij(lees('viewer'),'const NAMES = ',']'),nl:rij(lees('aanzicht'),'nl: ',']'),en:rij(lees('aanzicht'),'en: ',']')}))assert.equal(l.length,aantal,naam);
+  assert.equal(rij(lees('aanzicht'),'const ARCEER = ',', VUL').length,aantal,'arcering');
+  for(const k of [17,18])assert.ok(lees('viewer').includes('m=='+k+')'),'kleur in de viewer');
+});
+
 test('Een 3D-model wordt geldige IFCX met elk onderdeel als eigen object',()=>{
   const boek3d=require('../shared/boek3d/kern.js');for(const d of ['klassiek','timmer','profielen','staal','wattjes-6'])require(`../shared/boek3d/${d}.js`);
   const X=require('../shared/boek3d/ifcx.js'), mag=new Set(['bsi::ifc::class','bsi::ifc::prop::Name','bsi::ifc::prop::Description','bsi::ifc::material','bsi::ifc::presentation::diffuseColor','bsi::ifc::presentation::opacity','usd::usdgeom::mesh']);
@@ -331,11 +343,11 @@ test('gevels van Wattjes I zijn opgebouwd uit rechte lagen, natuursteen en een k
   for (const v of heel) assert.equal((v[4][1] - 5) % 65, 0, 'steen ligt niet in een laag: ' + v[4]);
 });
 
-test('platen van Gugel (deel I, blad 1 tot 36) staan met alle figuren en echte rondingen in 3D', () => {
+test('platen van Gugel (deel I, blad 1 tot 38) staan met alle figuren en echte rondingen in 3D', () => {
   const map = path.join(__dirname, '../data/leesboeken/3d/gugel-platen'), d = Object.fromEntries(fs.readdirSync(map).map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(map, f), 'utf8'))]));
   // Het aantal losse onderdelen na het uitpakken van de herhalingen (scripts/gugel3d/inpak.py).
   const tel = l => l.reduce((n, v) => n + (v.l ? tel(v.l) * (v.h || [0, 0]).length / 2 * (v.e ? 2 : 1) : 1), 0), vormen = l => l.flatMap(v => v.l ? vormen(v.l) : v.g ? vormen(v.g) : [v]);
-  const minstens = { '003L': 16, '004L': 12, '005L': 47, '006L': 47, '007L': 540, '008L': 350, '009L': 110, '010L': 150, '011L': 150, '012L': 160, '013L': 190, '014L': 1270, '015L': 34, '016L': 1170, '017L': 1140, '018L': 3500, '019L': 540, '020L': 390, '021L': 230, '022L': 220, '023L': 1030, '024L': 1350, '025L': 1400, '026L': 450, '027L': 1060, '028L': 300, '029L': 220, '030L': 1110, '031L': 360, '032L': 260, '033L': 520, '034L': 590, '035L': 1310, '036L': 905, '037L': 1580, '038L': 7100 };
+  const minstens = { '003L': 16, '004L': 12, '005L': 47, '006L': 47, '007L': 540, '008L': 350, '009L': 110, '010L': 150, '011L': 150, '012L': 160, '013L': 190, '014L': 1270, '015L': 34, '016L': 1170, '017L': 1140, '018L': 3500, '019L': 540, '020L': 390, '021L': 230, '022L': 220, '023L': 1030, '024L': 1350, '025L': 1400, '026L': 450, '027L': 1060, '028L': 300, '029L': 220, '030L': 1110, '031L': 360, '032L': 260, '033L': 520, '034L': 590, '035L': 1310, '036L': 905, '037L': 1580, '038L': 7100, '039L': 13800, '040L': 1790 };
   for (const [k, n] of Object.entries(minstens)) {
     assert.ok(d[k] && d[k].s === 'opbouw', 'blad ' + k + ' ontbreekt');
     assert.ok(tel(d[k].d) >= n, 'blad ' + k + ' mist onderdelen: ' + tel(d[k].d));

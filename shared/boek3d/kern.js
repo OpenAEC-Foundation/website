@@ -9,7 +9,8 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   // Materialen: steen met voegen, natuursteen, muur, beton, vulling, hout, glas, losse baksteen, mortel,
   // staal, lood of zink, dakpan, lei, grond, wit porselein of email. KOPS is kopshout: dat kiest de kern zelf. BLOK is natuursteen uit één stuk, zonder getekende voegen.
-  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16;
+  // GEEL en ZWART zijn losse gele en donkere baksteen. Een nieuw materiaal krijgt ook een kleur in viewer.js en ifcx.js, een naam in viewer.js en aanzicht.js en een arcering in aanzicht.js.
+  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16, GEEL = 17, ZWART = 18, steentje = m => m === BAK || m === GEEL || m === ZWART;
 
   // ---- Bogen ----
   const ellips = (h, f) => (s, d = 0) => [(h + d) * cos(PI / 2 * s), (f + d) * sin(PI / 2 * s)];
@@ -200,13 +201,13 @@
         const x = b.map((v, k) => v - a[k]), y = d.map((v, k) => v - a[k]), N = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], l = hypot(...N); if (l < 1e-12) return;
         this.pos.push(...a, ...b, ...d); if (om) [kb, kd] = [kd, kb]; for (const h of [ka, kb, kd]) { this.nor.push(...h || N.map(v => v / l)); this.mat.push(mat); } this.tex.push(...ta, ...tb, ...td);
       };
-      const plek = mat === BAK || mat === MORTEL ? () => [t0, 0] : q => [q[0], q[1]];
+      const plek = steentje(mat) || mat === MORTEL ? () => [t0, 0] : q => [q[0], q[1]];
       for (const [i, j, k] of driehoeken(p)) { const a = p[i], b = p[j], d = p[k]; drie(Q(a, 1), Q(b, 1), Q(d, 1), plek(a), plek(b), plek(d)); drie(Q(a, 0), Q(d, 0), Q(b, 0), plek(a), plek(d), plek(b)); }
       // Ronde leden (omtrek.glad): op een flauwe knik krijgen beide zijvlakken dezelfde richting.
       const rand = glad && p.map((a, i) => { const b = p[(i + 1) % n], x = b[0] - a[0], y = b[1] - a[1], l = hypot(x, y) || 1; return [y / l, -x / l]; }), kant = (i, j) => { const a = rand[i], b = rand[j], v = a[0] * b[0] + a[1] * b[1] > .95 ? [a[0] + b[0], a[1] + b[1]] : a, s = om ? -1 : 1, u = [0, 1, 2].map(k => D[1][k] * v[0] - D[0][k] * v[1]), [x, y, z] = D[2], w = [u[1] * z - u[2] * y, u[2] * x - u[0] * z, u[0] * y - u[1] * x], l = hypot(...w) * s; return w.map(q => q / l); };
       let s = 0; for (let i = 0; i < n; i++) {
         const a = p[i], b = p[(i + 1) % n], l = hypot(b[0] - a[0], b[1] - a[1]), A = Q(a, 0), B = Q(b, 0), C = Q(b, 1), E = Q(a, 1), h = hypot(...E.map((v, k) => v - A[k]));
-        const t = mat === BAK || mat === MORTEL ? [[t0, 0], [t0, 0], [t0, 0], [t0, 0]] : [[s, 0], [s + l, 0], [s + l, h], [s, h]]; s += l;
+        const t = steentje(mat) || mat === MORTEL ? [[t0, 0], [t0, 0], [t0, 0], [t0, 0]] : [[s, 0], [s + l, 0], [s + l, h], [s, h]]; s += l;
         const g = glad && kant(i, (i + n - 1) % n), g1 = glad && kant(i, (i + 1) % n); drie(A, B, C, t[0], t[1], t[2], g, g1, g1); drie(A, C, E, t[0], t[2], t[3], g, g1, g);
         if (mat !== MORTEL) {
           this.lines.push(...A, ...B, ...E, ...C); const v = p[(i + n - 1) % n], x1 = a[0] - v[0], y1 = a[1] - v[1], x2 = b[0] - a[0], y2 = b[1] - a[1];
@@ -349,8 +350,8 @@
         if (as === 8) return this.element(ka, a / 1000, b / 1000, q.map(v => v / 1000), mat);
         if (as === 5) return this.veeg(langs(paren(a), b), b === 1, paren(q), (x, y, z) => [x, y, z], mat);
         if (as === 6 || as === 7) return this.veeg(omtrek(a / 1000, b / 1000, paren(q), ka, kb), true, paren(q), as === 6 ? (x, y, z) => [x, y, z] : (x, z, y) => [x, y, z], mat);
-        const o = paren(q.length === 4 ? [q[0], q[1], q[2], q[1], q[2], q[3], q[0], q[3]] : q), l = (p, w) => lerp(a / 1000 + ka * p[k], b / 1000 + kb * p[k], w); o.glad = mat !== BAK && mat !== MORTEL && q.length > 16;
-        this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, mat === BAK || mat === MORTEL || mat === BLOK ? this.gok() : null);
+        const o = paren(q.length === 4 ? [q[0], q[1], q[2], q[1], q[2], q[3], q[0], q[3]] : q), l = (p, w) => lerp(a / 1000 + ka * p[k], b / 1000 + kb * p[k], w); o.glad = !steentje(mat) && mat !== MORTEL && q.length > 16;
+        this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, steentje(mat) || mat === MORTEL || mat === BLOK ? this.gok() : null);
       };
       const groep = v => this.groep(() => v.g.forEach(u => u.g ? doe(u) : zet(u)));
       const doe = ({ g, m, w, n }) => { if (n) { const lijn = this.lines.length; doe({ g, m, w }); return this.naadloos(lijn); } if (w) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m }); return this.welf(van, lijn, w); } if (!m) return groep({ g }); this.met(p => [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3] / 1000), () => groep({ g })); };
@@ -461,6 +462,6 @@
   const elementen = {};
   Model.prototype.element = function (soort, x, y, maten, mat) { const [k, o] = soort.split(':'), van = this.mat.length; elementen[k](this, o, x, y, maten); for (let i = van; i < this.mat.length; i++) if (this.mat[i] === RIB) this.mat[i] = mat; };
   const api = { elementen, boek, stenen, bouw, lijst: id => Object.keys(boeken[id] || {}), naam: (id, n) => boeken[id]?.[n]?.[0], heeft: (id, n) => !!boeken[id]?.[n], Model,
-    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK } };
+    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK, GEEL, ZWART } };
   if (typeof module === 'object') module.exports = api; else root.boek3d = api;
 })(typeof window === 'undefined' ? globalThis : window);

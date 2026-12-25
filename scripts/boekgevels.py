@@ -10,7 +10,7 @@ from shapely import affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
-NATUUR, BETON, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN = 16, 3, 5, 6, 7, 8, 9, 10, 11
+NATUUR, BETON, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, GEEL, ZWART = 16, 3, 5, 6, 7, 8, 9, 10, 11, 17, 18
 K, S, L = 110, 220, 65                                                # kop, strek en laag, met voeg
 R = box
 
