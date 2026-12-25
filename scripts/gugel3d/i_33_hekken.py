@@ -1,6 +1,6 @@
 """Plaat I.62, IJzeren hekken: achtendertig hekken, vullingen en stijlen van smeed- en gietijzer, met zeven traliepatronen (a tot en met g)."""
 from i_32_pilasters import *
-from smeed import passen, lijn, openingen
+from smeed import passen, lijn, openingen, vloei_
 
 BLAD_ = '065L'
 # Per hek: het deel van de plaat, het eerste vak, de krullen, de herhalingen, spiegelbeeld om de staande en liggende as, en de staven ervoor.
@@ -65,9 +65,9 @@ def strip(g, w, b, d=2., u=C, knip=None, eind=0):
     plaatje(g, v, d, u, knip=knip)
 
 
-def krullen(g, naam, b, d=2., u=C, cellen=None, knip=None, alleen=None, eind=.72, kant=(0, 1)):
+def krullen(g, naam, b, d=2., u=C, cellen=None, knip=None, alleen=None, eind=.72, kant=(0, 1), bron=None):
     """Alle krullen van een hek: de gemeten vormen van een vak, met de spiegelbeelden en de herhalingen."""
-    vak, cel, vormen, reeks, om, op, bars = KRULLEN[naam]; F_ = [(v[0], v[1:]) for v in vormen] if bars is None else passen(BLAD_, naam, vak, cel, vormen, reeks, om, op, bars); mx, my = (cel[0]+cel[2])/2, (cel[1]+cel[3])/2; k = None if knip is None else box(*knip) if isinstance(knip, tuple) else knip
+    blad_, D_ = bron or (BLAD_, KRULLEN); vak, cel, vormen, reeks, om, op, bars = D_[naam]; F_ = [(v[0], v[1:]) for v in vormen] if bars is None else passen(blad_, naam, vak, cel, vormen, reeks, om, op, bars); mx, my = (cel[0]+cel[2])/2, (cel[1]+cel[3])/2; k = None if knip is None else box(*knip) if isinstance(knip, tuple) else knip
     for c in (cellen or reeks):
         for m in (kant if om else (int(len(c) > 2 and bool(c[2])),)):
             for n in ((0, 1) if op else (int(len(c) > 3 and bool(c[3])),)):
@@ -102,7 +102,7 @@ def pin(g, x, P, u=C): gedraaid(g, x, u, P, None, 0, STAAL)
 
 
 def pinnen(g, X, P, dy=0, u=C):
-    for x in X: pin(g, x, [(r, y+dy) for r, y in P], u)
+    for x in X: pin(g, x, [[(r, y+dy) for r, y in p] if isinstance(p, list) else (*p[:-2], p[-2], p[-1]+dy) if p[0] != 't' else (p[0], p[1]+dy, p[2]+dy, p[3]) for p in P], u)
 
 
 def knoop(g, x, y, r, w=3, h=3.6, u=C): pin(g, x, [(w*.62, y-h/2), (w*.74, y-h*.2), (r, y-h*.14), (r, y+h*.14), (w*.74, y+h*.2), (w*.62, y+h/2)], u)

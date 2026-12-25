@@ -46,7 +46,7 @@ def mantel(g, c, u, P, y0, y1, maak, n=4, cel=.7, dy=0, mat=N, draai=0):
     """Bladwerk dat om een gedraaid lichaam ligt: maak(k) boetseert het op de uitgeslagen voorkant (x langs de omtrek), daarna staat het n keer rondom."""
     q = omtreklijn(P); ys, rs = [b+i*1e-4 for i, (_, b) in enumerate(q)], [a for a, _ in q]; R = max((a for a, b in q if y0 <= b <= y1), default=float(max(np.interp([y0, y1], ys, rs)))); w = min(R*math.sin(math.pi/n), R)+cel*1.5
     k = Klei((c-w, y0, c+w, y1), cel); r = np.interp(k.Y, ys, rs); X = k.X-c; a = np.arcsin(np.clip(X/r, -.98, .98)); k.X = c+a*r; maak(k); h = np.where(k.h > .05, k.h, -1.6)
-    k.h = np.where(np.abs(a) <= math.pi/n+cel*1.5/r, np.sqrt(np.maximum((r+h)**2-X**2, .01)), 0); i = len(g.b.d); k.klaar(g, u, mat, .45); s = g.b.d[i:]; del g.b.d[i:]
+    k.h = np.where(np.abs(a) <= math.pi/n+cel*1.5/r, np.sqrt(np.maximum((r+h)**2-X**2, .01)), 0); i = len(g.b.d); k.klaar(g, u, mat, .45, steil=90); s = g.b.d[i:]; del g.b.d[i:]
     for e in s: e[3] = round(e[3]-dy, 2)
     for j in range(n):
         t = 2*math.pi*j/n+math.radians(draai); p, z = math.cos(t), math.sin(t); g.b.d.append({'g': json.loads(json.dumps(s)), 'm': [round(v, 5) for v in (p, -z, 0, c-p*c-z*u, z, p, 0, -u-z*c+p*u, 0, 0, 1, 0)]})
