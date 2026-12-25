@@ -110,7 +110,7 @@ def treden_(g, p, stappen, mat=N, onder=None):
     d = 0
     for e, u in stappen:
         r = p.buffer(-d, join_style=2, mitre_limit=8).difference(p.buffer(-e, join_style=2, mitre_limit=8)); d = e
-        for q in delen(r): q.area > .5 and g.vlak(q.simplify(.03), u, 1 if onder is None else u-onder)
+        for q in delen(r): q.area > .5 and g.vlak(q.simplify(.03), u, 1 if onder is None else u-onder, mat)
 
 
 def fig_1_3(g):

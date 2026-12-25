@@ -49,8 +49,17 @@ def knip_rand(g, v, leden_, uit=0, knip=None, mat=N, zak=2, binnen=1):
     for s in (r.geoms if hasattr(r, 'geoms') else [r]):
         if s.geom_type != 'LineString' or s.length < .5: continue
         c = list(s.coords)
-        if LineString(p).project(Point(c[0])) > LineString(p).project(Point(c[-1])) and LineString(p).project(Point(c[1])) < LineString(p).project(Point(c[0])): c = c[::-1]
-        a, e = (abs(c[i][0]-c[j][0]) < .05 for i, j in ((0, 1), (-1, -2))); g.lijst(c, leden_, uit, {(0, 0): 2, (0, 1): 6, (1, 0): 7, (1, 1): 0}[(int(a), int(e))], mat, zak)
+        k = s.interpolate(min(.1, s.length/4)); m = LineString(p).project(k)-LineString(p).project(Point(c[0]))
+        if -LineString(p).length/2 < m < 0 or m > LineString(p).length/2: c = c[::-1]                                       # met de rand mee, ook als het beginpunt van de rand op dit stuk ligt
+        a, e = (abs(c[i][0]-c[j][0]) < .05 for i, j in ((0, 1), (-1, -2))); vlak_ = [abs(c[i][1]-c[j][1]) > .05 and min(abs(c[i][1]-w) for w in (knip.bounds[1], knip.bounds[3])) < .02 for i, j in ((0, 1), (-1, -2))]
+        if (vlak_[0] and not a) or (vlak_[1] and not e): schuin_einde(g, c, leden_, uit, [0 if a else 3 if vlak_[0] else 2, 0 if e else 3 if vlak_[1] else 2], mat, zak); continue
+        g.lijst(c, leden_, uit, {(0, 0): 2, (0, 1): 6, (1, 0): 7, (1, 1): 0}[(int(a), int(e))], mat, zak)
+
+
+def schuin_einde(g, c, leden_, uit, soort, mat, zak):
+    """Een schuin pad dat door een waterpas snijlijn wordt afgesneden: per einde 0 haaks, 2 loodrecht of 3 waterpas. Het pad wordt halverwege een schuin stuk gedeeld."""
+    i = max((j for j in range(len(c)-1) if abs(c[j+1][0]-c[j][0]) > .3), key=lambda j: math.dist(c[j], c[j+1])); m = tuple((u+v)/2 for u, v in zip(c[i], c[i+1]))
+    g.lijst([*c[:i+1], m], leden_, uit, {0: 7, 2: 2, 3: 4}[soort[0]], mat, zak); g.lijst([m, *c[i+1:]], leden_, uit, {0: 6, 2: 2, 3: 5}[soort[1]], mat, zak)
 
 
 def krimp_(v, b): return v.buffer(-b, join_style=2, mitre_limit=12)
