@@ -2,6 +2,54 @@
  "rest": [],
  "tools": [
   {
+   "n": "command_list",
+   "o": "Find commands. Without parameters: only the names of all commands. With search (words, not all have to fit) or ids: those commands with their parameters, the best first.",
+   "velden": [
+    {
+     "n": "search",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "ids",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "max",
+     "t": "integer",
+     "v": false,
+     "o": "At most this many found (default 20)"
+    }
+   ]
+  },
+  {
+   "n": "command_run",
+   "o": "Run commands one after another until the first that fails. Put as much as you can in one call. Modelling commands (model.) that follow one another are one change and one step to take back.",
+   "velden": [
+    {
+     "n": "commands",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "agent",
+     "t": "string",
+     "v": false,
+     "o": "The name the user sees at this work in the window; several agents at once each take their own"
+    },
+    {
+     "n": "dry",
+     "t": "boolean",
+     "v": false,
+     "o": "Only try: answers what the modelling commands would make, or which one would be refused, and changes nothing. Only with model. commands"
+    }
+   ]
+  },
+  {
    "n": "save_file",
    "o": "Use a .project.ifcx path to save a linked federation, keeping source files separate. Other .ifcx paths merge the open models. Save the open model as IFCX (IFC5, the viewer's project file with the model, its levels and drawings) or, with a .ifc path, as IFC 4 (IFC 4x3 with schema IFC4X3, as File > Export IFC 4x3 does), as File > Save as does, and wait until it is written. Without a path it goes next to the open file, with the same name and .ifcx; an open .ifcx is not replaced but saved beside it as <name>-viewer.ifcx, as the viewer's file is a re-export (triangles and the properties it shows). A file that exists is only replaced with overwrite: true. Returns the path written.",
    "velden": [
@@ -56,6 +104,30 @@
    ]
   },
   {
+   "n": "preview",
+   "o": "A PNG image of the project itself, with nothing of the window round it: the drawing or sheet that is open (open_drawing), else the model in 3D as the camera sees it (view.set, view.fit). Works without a window too.",
+   "velden": [
+    {
+     "n": "max_size",
+     "t": "integer",
+     "v": false,
+     "o": "Longest side in pixels (default 1600)"
+    },
+    {
+     "n": "save_to",
+     "t": "string",
+     "v": false,
+     "o": "Also write the PNG to this .png path (absolute, or relative to the work folder)"
+    },
+    {
+     "n": "overwrite",
+     "t": "boolean",
+     "v": false,
+     "o": "Replace the save_to file when it exists (default false)"
+    }
+   ]
+  },
+  {
    "n": "get_state",
    "o": "What the viewer shows now: the open model (file, counts, bounds), camera, render mode, section box and plane, selection, active saved view, viewport size and measurements.",
    "velden": []
@@ -83,6 +155,11 @@
      "o": "Add beside the models open (as Add does), instead of opening in their place"
     }
    ]
+  },
+  {
+   "n": "folders",
+   "o": "The folders an AI agent may open files from and write in, as the user chose them (empty: every folder), and the work folder a path that is not absolute is taken from.",
+   "velden": []
   },
   {
    "n": "list_layers",
@@ -742,7 +819,7 @@
   },
   {
    "n": "drawings",
-   "o": "The 2D views and the sheets of the window, and the tools that mark a 2D view. action list (default) gives the levels, the floor plans, the sections, the sheets with the views on them, what is shown (3d, plan, section or sheet) and the tool that is on. new_plan (level: its name or path) makes a floor plan of a level and shows it; new_section (from, to: [x, y] in metres of the model) a section between two points; new_sheet (name) a sheet; format changes the open plan or section (scale denominator including placed copies, cut_mm, beyond_mm, text_mm for new notes, hatched, grids). place (sheet, view; optional screen [x,y,width,height] in logical pixels of the open sheet canvas; arrange: false keeps the places) puts a view on a sheet; arrange (sheet) lays its views out; open (name) shows a view or a sheet; show_3d goes back to the 3D view; remove (name) takes a view or a sheet away. tool (tool: none, dimension, text, tag, tag_all, coordinate or level; text: the wording of a text; tag_type) switches a tool on for the clicks in the view: dimensions and texts on a 2D view or a sheet, tags and coordinates on a floor plan, level marks on a section. No tool goes on while the 3D view shows. tag (at: [x, y] in metres of the model; all: every element of that class on the storey; tag_type) puts a tag by the element at that point of the floor plan that shows, an element of a model that was read too, and says how many it made (tagged) and what they say (says). export gives the views, the sheets and what marks them as the nodes an IFCX file keeps them in (nodes); import (nodes) takes them over again, except the views the window has already: a floor plan finds its level by name, so the models come first. write (format: pdf, svg, dxf, dwg, png or ifccad; name: a view or a sheet to show first) gives the sheet or the view that shows as a file: its name and its bytes in base64 (file).",
+   "o": "The 2D views and the sheets of the window, and the tools that mark a 2D view. action list (default) gives the levels, the floor plans, the sections, the sheets with the views on them, what is shown (3d, plan, section or sheet) and the tool that is on. new_plan (level: its name or path) makes a floor plan of a level and shows it; new_section (from, to: [x, y] in metres of the model) a section between two points; new_sheet (name) a sheet; format changes the open plan or section (scale denominator including placed copies, cut_mm, beyond_mm, text_mm for new notes, hatched, grids). place (sheet, view; optional screen [x,y,width,height] in logical pixels of the open sheet canvas; arrange: false keeps the places) puts a view on a sheet; arrange (sheet) lays its views out; dimensions (view) gives a floor plan or a section its usual dimensions: over all, and between its grid lines or levels; dimension (view, points: [[x, y], ...] in metres of the view, or a list of those) puts dimension lines through those points; text (view, at, text) puts a text; open (name) shows a view or a sheet; show_3d goes back to the 3D view; remove (name) takes a view or a sheet away. tool (tool: none, dimension, text, tag, tag_all, coordinate or level; text: the wording of a text; tag_type) switches a tool on for the clicks in the view: dimensions and texts on a 2D view or a sheet, tags and coordinates on a floor plan, level marks on a section. No tool goes on while the 3D view shows. tag (at: [x, y] in metres of the model; all: every element of that class on the storey; tag_type) puts a tag by the element at that point of the floor plan that shows, an element of a model that was read too, and says how many it made (tagged) and what they say (says). export gives the views, the sheets and what marks them as the nodes an IFCX file keeps them in (nodes); import (nodes) takes them over again, except the views the window has already: a floor plan finds its level by name, so the models come first. write (format: pdf, svg, dxf, dwg, png or ifccad; name: a view or a sheet to show first) gives the sheet or the view that shows as a file: its name and its bytes in base64 (file).",
    "velden": [
     {
      "n": "action",
@@ -794,6 +871,18 @@
     },
     {
      "n": "view",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "points",
+     "t": "array van array",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "agent",
      "t": "string",
      "v": false,
      "o": ""
@@ -964,7 +1053,7 @@
   },
   {
    "n": "numbering",
-   "o": "Number elements by a rule, in the order they stand in the building. action: list (without one: the numberings the modelled project keeps); preview (what each element has and would get, and the marks that would occur twice; works for any file); apply (write the marks into the elements of the modelled project, one undo step); keep (with a name) and remove (name). The rule is given as rule, else the one kept under name, else the usual one (Door-1). rule: { classes: [\"IfcDoor\"] (none: every class), order: [{ axis: 0, 1 or 2, down, tolerance in metres: what differs less is on one row }], place: middle, low or high, parts: [{ kind: text, text } | { kind: value, field: class, type, level, name, material or group, keep: first characters } | { kind: counter, start, step, width, digits: number, capitals or letters, per: [fields it starts again for] }], target: mark or name, clear_others }. elements: ids to number (none: all); shown: only what is in sight.",
+   "o": "Number elements by a rule, in the order they stand in the building. action: list (without one: the numberings the modelled project keeps); preview (what each element has and would get, and the marks that would occur twice; works for any file); apply (write the marks into the elements of the modelled project, one undo step); keep (with a name) and remove (name). The rule is given as rule, else the one kept under name, else the usual one (Door-1). rule: { classes: [\"IfcDoor\"] (none: every class), order: [{ axis: 0, 1 or 2, down, tolerance in metres: what differs less is on one row }], place: middle, low or high, parts: [{ kind: text, text } | { kind: value, field: class, type, level, name, material or group, keep: first characters } | { kind: counter, start, step, width, digits: number, capitals or letters, per: [fields it starts again for] }], target: mark or name, clear_others, equal: equal elements of the modelled project share one mark }. elements: ids to number (none: all); shown: only what is in sight.",
    "velden": [
     {
      "n": "action",
@@ -1000,7 +1089,7 @@
   },
   {
    "n": "openings",
-   "o": "The Modeller: openings (sparingen) in walls as elements of their own, each with a width, a height, a sill, a length (the thickness of its wall) and a draft: how much further out each side lies at its wide face than at its narrow one, so that its mould comes out. action: list (without one); place (wall: the id of a wall, along: from its start to the middle of the opening, width, height, sill: above the wall's base); around (elements: ids of doors and windows: an opening for each, which follows it when it is moved or changed; clearance: the space round it); set (elements: ids of openings; width, height, draft, wide, clearance, around: the id of a door or window to follow, or null to let go of it; around a frame its width, height and place come from that frame). wide: outside (the wall's right side) or inside, the face it is widest at. All sizes in mm. Each action is one undo step. Returns the openings, with the walls each is cut in. Openings in slabs are not made this way.",
+   "o": "The Modeller: openings (sparingen) in walls and level floors as elements of their own, each with a width, a height (in a floor: its length in plan), a sill, a length (the thickness of its wall or floor) and a draft: how much further out each side lies at its wide face than at its narrow one, so that its mould comes out. action: list (without one); place (wall: the id of a wall, along: from its start to the middle of the opening, width, height, sill: above the wall's base; or floor: the id of a level slab, x and y: the middle of the opening in metres, width, height; round: true makes a round one, its width is its diameter); around (elements: ids of doors and windows: an opening for each, which follows it when it is moved or changed; clearance: the space round it); set (elements: ids of openings; width, height, round, draft, wide, clearance, around: the id of a door or window to follow, or null to let go of it; around a frame its width, height and place come from that frame). wide: outside (the wall's right side) or inside, in a floor top or underside: the face it is widest at. All sizes in mm. Each action is one undo step. Returns the openings, with the walls or floors each is cut in.",
    "velden": [
     {
      "n": "action",
@@ -1011,6 +1100,30 @@
     {
      "n": "wall",
      "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "floor",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "x",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "y",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "round",
+     "t": "boolean",
      "v": false,
      "o": ""
     },
@@ -1046,7 +1159,7 @@
     },
     {
      "n": "wide",
-     "t": "outside | inside",
+     "t": "outside | inside | top | underside",
      "v": false,
      "o": ""
     },
@@ -1421,6 +1534,114 @@
    ]
   },
   {
+   "n": "new_project",
+   "o": "Start an empty project with one level at 0. Refused when the open project has changes that are not saved, unless discard is true.",
+   "velden": [
+    {
+     "n": "level",
+     "t": "string",
+     "v": false,
+     "o": "The name of its first level"
+    },
+    {
+     "n": "discard",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "show",
+   "o": "How the work of agents is shown to the user. What a command makes is there at once for you; the window plays it: agents with a name and a colour put the elements, the dimensions and the views on the sheets in place. on: false shows everything at once; agents: how many (1 to 24, usually 10); names: their names; seconds: how long the work of one command takes on the screen, or the whole of play (0: as long as fits the work); orbit: degrees a second the camera goes round the model meanwhile. play: true builds the whole open project once more, whatever file it came from: the model from the ground up, then the views with dimensions, then the sheets. film: the path of an .mp4 (absolute, or in the work folder) records that, with fps (30) and area: viewport (usual) or window; overwrite: true replaces a file; it needs ffmpeg on this computer. The answer comes at once: call again without parameters to see whether it still plays (seconds_left) and whether the film is ready. stop: true ends it.",
+   "velden": [
+    {
+     "n": "on",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "agents",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "names",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "seconds",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "orbit",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "play",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "film",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fps",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "area",
+     "t": "viewport | window",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "overwrite",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "stop",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "model_run",
+   "o": "The Modeller: carry out modelling commands (model.level, model.grid, model.add, model.copy, model.move, model.change, model.delete, model.list, model.types; command_list says what they take) in one step to take back: all of them, or none when one is refused. command_run does this with those among its commands.",
+   "velden": [
+    {
+     "n": "commands",
+     "t": "array van object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "dry",
+     "t": "boolean",
+     "v": false,
+     "o": "Only answer what they would make; nothing is changed"
+    }
+   ]
+  },
+  {
    "n": "place_model_point",
    "o": "Click the active Modeller tool on its work plane at x and y in metres. The point must be visible in the viewport. Uses the same snaps, placement settings and undo as the window. Returns the snapped point, snap kind and newly created element IDs. A point no snap moved is taken exactly as given. While a floor's sketch is open the point goes to the sketch tool that is on (Line, Rectangle, Circle, Arc), not rounded; finish the sketch with the control 'Finish sketch'. With the Door or Window tool, give rotation: the door or window stands with the middle of its foot at the point, its width running that way, and cuts the walls it stands in. A door is hinged at the start of its width and opens to the left of the way it runs; mirrored: true hinges it at the end. With the Cast-in tool on (keys IV; choose its kind with tool_option), the point is a point of the plan: the item goes in the face of the wall under it that the point is nearer to (at the height of the tool's strip above the level worked on), or in the top of the slab under it, its axis square to the face and into that element, its outer end flush with the face; a sleeve goes through the whole thickness and cuts its hole. The item keeps the element it is cast into as its host, and goes with it when the host is moved or deleted. With the Grid tool on, the first point starts a grid line and the second ends it (a grid line is drawn in the plan, too).",
    "velden": [
@@ -1554,7 +1775,7 @@
   },
   {
    "n": "tool_type",
-   "o": "The Modeller: the Type list of the tool that is on (Wall, Slab, Column, Beam, Curtain wall, and the building systems: Timber frame, Mass timber, Steel frame, Masonry and the others). Without a type it lists the types with their ids and names and tells which is picked; with one (an id or a name, exact, else the first that contains it) it picks that type, as choosing it in the list does. Use ui_select for the list in the GUI.",
+   "o": "The Modeller: the Type list of the tool that is on (Wall, Slab, Column, Beam, Curtain wall, and the building systems: Timber frame, Mass timber, Steel frame, Masonry and the others; a roof's types are the Roof tool's, its roof systems among them). Without a type it lists the types with their ids and names and tells which is picked; with one (an id or a name, exact, else the first that contains it) it picks that type, as choosing it in the list does. Use ui_select for the list in the GUI.",
    "velden": [
     {
      "n": "type",
@@ -1608,13 +1829,25 @@
   },
   {
    "n": "element_drawings",
-   "o": "The Modeller: write the element drawings of the framed systems (timber frames, steel frames, metal stud walls) into a folder, as the Element drawings button of the properties panel does: for every prefab unit the drawing of its frame with its dimensions and the list of its members, then one of every layer with boards or battens. Of every framed system, or of the selected ones with selection: true. Returns the files written.",
+   "o": "The Modeller: write the element drawings of the framed systems (timber frames, steel frames, metal stud walls) into a folder, as the Element drawings button of the properties panel does: for every prefab unit the drawing of its frame with its dimensions and the list of its members, then one of every layer with boards or battens. Of every framed system, or of the selected ones with selection: true. Returns the files written. With sheets: true they are put on sheets of the project instead, one per prefab unit, and follow the model; with set: true as well the whole drawing set of the building is made: the list of drawings, elevations, façade fragments and a section, the building in space with its timber list, details, floor plans and the units.",
    "velden": [
     {
      "n": "folder",
      "t": "string",
      "v": false,
-     "o": "The folder to write into (absolute); made when it is not there"
+     "o": "The folder to write into (absolute); made when it is not there. Needed unless sheets is true"
+    },
+    {
+     "n": "sheets",
+     "t": "boolean",
+     "v": false,
+     "o": "Put the drawings on sheets of the project instead of writing files"
+    },
+    {
+     "n": "set",
+     "t": "boolean",
+     "v": false,
+     "o": "With sheets: the whole drawing set of the building, not the units alone"
     },
     {
      "n": "format",
@@ -1650,7 +1883,7 @@
   },
   {
    "n": "place_view",
-   "o": "The Modeller: put a floor plan, a section or an elevation of the project on one of its sheets, in the middle of the paper, as dragging it there from the list of views does. Both by name (exact, else the first that contains it); open_drawing lists them.",
+   "o": "The Modeller: put a floor plan, a section or an elevation of the project on one of its sheets, in the middle of the paper, as dragging it there from the list of views does. Both by name (exact, else the first that contains it); open_drawing lists them. With at (the middle of what shows of the view, in mm from the lower left corner of the paper) or scale a view already on the sheet is moved or drawn at that scale instead.",
    "velden": [
     {
      "n": "sheet",
@@ -1663,6 +1896,18 @@
      "t": "string",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": "The middle of the view, in millimetres from the lower left corner of the paper"
+    },
+    {
+     "n": "scale",
+     "t": "number",
+     "v": false,
+     "o": "The 100 of 1 : 100"
     }
    ]
   },
@@ -1943,6 +2188,42 @@
    ]
   },
   {
+   "n": "ui_button",
+   "o": "Press a button of the ribbon, a menu or a shortcut by its fixed name (view.wireframe, grid.lock), whatever page of the ribbon is open. Without id: the names of all buttons, or with search those that fit, with their label, shortcut, and whether they are enabled and on. One that asks for a file takes file_path.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "The name of the button to press"
+    },
+    {
+     "n": "search",
+     "t": "string",
+     "v": false,
+     "o": "Instead of id: words to find buttons by"
+    },
+    {
+     "n": "max",
+     "t": "integer",
+     "v": false,
+     "o": "At most this many found (default 20)"
+    },
+    {
+     "n": "file_path",
+     "t": "string",
+     "v": false,
+     "o": "The file for a button that asks for one"
+    },
+    {
+     "n": "overwrite",
+     "t": "boolean",
+     "v": false,
+     "o": "Replace an existing output file (default false)"
+    }
+   ]
+  },
+  {
    "n": "ui_type",
    "o": "Click a text field of the window and type into it, as a person types: its old text goes first unless replace is false.",
    "velden": [
@@ -2066,6 +2347,18 @@
      "o": "list: only this status; new/update: Open, In Progress, Resolved or Closed"
     },
     {
+     "n": "sort",
+     "t": "none | title | status | priority | assigned_to | due_date | changed",
+     "v": false,
+     "o": "list: the order, as in the panel"
+    },
+    {
+     "n": "group",
+     "t": "none | status | priority | type | assigned_to | label",
+     "v": false,
+     "o": "list: the issues of a value after each other, each with its group"
+    },
+    {
      "n": "title",
      "t": "string",
      "v": false,
@@ -2123,8 +2416,14 @@
   },
   {
    "n": "collab_bcf",
-   "o": "BCF files to and from the other parties. open takes in a .bcfzip / .bcf (BCF 2.0, 2.1 or 3.0): with no issues yet it is the project's issues, else its issues are merged in (new ones added; of one both have the later change stands, with the comments of both) and the answer says how many were new and updated. save writes all issues as BCF 2.1 (or 3.0 with version). send writes the issues for a party (open ones only unless open_only is false) and notes it in the list of exchanges.",
+   "o": "BCF files to and from the other parties. open takes in a .bcfzip / .bcf (BCF 2.0, 2.1 or 3.0): with no issues yet it is the project's issues, else its issues are merged in (new ones added; of one both have the later change stands, with the comments of both) and the answer says how many were new and updated. save writes all issues as BCF 2.1 (or 3.0 with version). send writes the issues for a party (open ones only unless open_only is false) and notes it in the list of exchanges. With guids, save and send write those issues alone, with their viewpoints.",
    "velden": [
+    {
+     "n": "guids",
+     "t": "array van string",
+     "v": false,
+     "o": "save, send: only these issues"
+    },
     {
      "n": "action",
      "t": "open | save | send",
@@ -2159,7 +2458,7 @@
   },
   {
    "n": "collab_rules",
-   "o": "Rule sets: list them (checks and clash tests, each with all its fields: kind hard, clearance, sight, frame, above, measure or must; measure with bound_min and bound_max; except; a side taking what an earlier test found with a.found_by), select one (NL BIM Basis ILS, RVB BIM-norm 1.1, basic check, coordination of structure and services, or one opened), open or save a rule set file (.rules.json), load an IDS into it, or set the built-in model checks, the BIM basis ILS profile and who you are.",
+   "o": "Rule sets: list them (checks and clash tests, each with all its fields: kind hard, clearance, sight, frame, above, measure, must or free (room to work at the first side, clearance_mm deep, on one side or with both_sides on both); measure (volume, area, height, count, orientation) with bound_min and bound_max; except; a side taking what an earlier test found with a.found_by), select one (NL BIM Basis ILS, RVB BIM-norm 1.1, basic check, coordination of structure and services, or one opened), open or save a rule set file (.rules.json), load an IDS into it, or set the built-in model checks, the BIM basis ILS profile and who you are.",
    "velden": [
     {
      "n": "action",
@@ -2190,6 +2489,12 @@
      "t": "boolean",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "clash_limit",
+     "t": "integer",
+     "v": false,
+     "o": "set: the most clashes a run keeps (1 to 200000, 5000 at first)"
     },
     {
      "n": "user",
@@ -2261,8 +2566,15 @@
   },
   {
    "n": "collab_check",
-   "o": "Check the open IFC models on the rule set in use (IDS, model checks, BIM basis ILS, rooms/doors/escape routes/fire when on) and wait for the outcome: per model and per rule passed, failed or not checkable, with counts.",
-   "velden": []
+   "o": "Check the open IFC models on the rule set in use (IDS, model checks, BIM basis ILS, rooms/doors/escape routes/fire when on) and wait for the outcome: per model and per rule passed, failed or not checkable, with counts. class (codes or names of the rule set's classifications: 21, 5) holds the findings to its elements: in_class says how many of a rule are; an empty text takes the filter off.",
+   "velden": [
+    {
+     "n": "class",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
   },
   {
    "n": "collab_server",
@@ -2296,7 +2608,7 @@
   },
   {
    "n": "collab_house",
-   "o": "The house the PDF reports are in the style of: the firm's name beside the logo, the colour of the bars and lines (#RRGGBB), and a logo file (SVG, PNG or JPEG; null for the suite's own). Kept between sessions. Returns what is set.",
+   "o": "The house the PDF reports are in the style of: the firm's name beside the logo, the colour of the bars and lines (#RRGGBB), and a logo file (SVG, PNG or JPEG; null for none). What is left empty follows the project's house style. Kept between sessions. Returns what is set.",
    "velden": [
     {
      "n": "company",
@@ -2428,7 +2740,7 @@
   },
   {
    "n": "collab_classification",
-   "o": "The project's classifications by rules, kept in the rule set: each class (code, name, colour) takes the elements of its rules (take: {classes: [\"IfcWall\"], models, layers}, conditions: [{property, value}] all holding; values with ? and | between choices, any case); the first class that takes an element wins. An element's class is the property @classification:<name>, for collab_colours, collab_takeoff, collab_sets and collab_views. list (also how many classifications and pairs the project file keeps: all of the rule set in use, written with the project and put back when it opens), example (adds NL-SfB), save one (with index: in its place), remove, colour the model by one, report (elements per class per model, and the first that no class takes). The matrix of classes: matrix lists its pairs, pair saves one ({classification, a: \"5\", b: \"2\", tolerance_mm, severity: critical|moderate|low, accept, on}; with index: in its place), pair_remove; its pairs run as clash tests with collab_clashes.",
+   "o": "The project's classifications by rules, kept in the rule set: each class (code, name, colour) takes the elements of its rules (take: {classes: [\"IfcWall\"], models, layers}, conditions: [{property, value}] all holding; values with ? and | between choices, any case, or a regular expression between slashes: /^W-\\d{3}/; the property @classes-in-file is what the IFC file itself gives the element); the first class that takes an element wins, with all: true on the classification every class that does counts. An element's class is the property @classification:<name>, for collab_colours, collab_takeoff, collab_sets and collab_views. list (also how many classifications and pairs the project file keeps: all of the rule set in use, written with the project and put back when it opens), example (adds NL-SfB), save one (with index: in its place), remove, colour the model by one, report (elements per class per model, and the first that no class takes). The matrix of classes: matrix lists its pairs, pair saves one ({classification, a: \"5\", b: \"2\", tolerance_mm, severity: critical|moderate|low, accept, on}; with index: in its place), pair_remove; its pairs run as clash tests with collab_clashes.",
    "velden": [
     {
      "n": "action",
@@ -2458,7 +2770,7 @@
   },
   {
    "n": "collab_takeoff",
-   "o": "Information takeoff: the elements (by class, e.g. [\"IfcWall\"], and/or a property value) grouped by up to two properties (model, layer, class, type or a property key), with count, length, area and volume from the geometry. make shows it as a table under the 3D view (Excel from there) and returns its rows; keep stores it in the rule set; list gives those kept.",
+   "o": "Information takeoff: the elements (by class, e.g. [\"IfcWall\"], and/or a property value) grouped by up to two properties (model, layer, class, type or a property key), with count, length, area and volume from the geometry; or with across (a property) a column per value of it, and under them the sum of what shows says. make shows it as a table under the 3D view (Excel from there) and returns its rows; keep stores it in the rule set; list gives those kept.",
    "velden": [
     {
      "n": "action",
@@ -2495,13 +2807,31 @@
      "t": "array van string",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "across",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "shows",
+     "t": "count | length | area | volume",
+     "v": false,
+     "o": ""
     }
    ]
   },
   {
    "n": "collab_clashes",
-   "o": "Clash tests: run those of the rule set (its list and its discipline matrix) on the open models and wait for them, list the clashes found (a clearance clash with its two nearest points, nearest: [[x,y,z],[x,y,z]], and its distance_mm), group them (by the element they share, by place or by a property of the first element), open a group, pick one (select both elements and frame where they clash), cut a section box around one (section), decide on one (accepted, rejected, open), make an issue of one or of all (one per group), each with a picture of its clashes.",
+   "o": "Clash tests: run those of the rule set (its list and its discipline matrix) on the open models and wait for them, list the clashes found (a clearance clash with its two nearest points, nearest: [[x,y,z],[x,y,z]], and its distance_mm), group them (by the element they share, by place or by a property of the first element), open a group, pick one (select both elements and frame where they clash), cut a section box around one (section), decide on one (accepted, rejected, open), make an issue of one or of all (one per group), each with a picture of its clashes. list with class (21, 5) gives only those with an element of such a class of the rule set's classifications, until class is an empty text.",
    "velden": [
+    {
+     "n": "class",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
     {
      "n": "action",
      "t": "run | list | group | open_group | pick | section | decide | issue | issues",

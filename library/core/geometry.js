@@ -177,12 +177,12 @@ const PITCH = { 6: 1, 8: 1.25, 10: 1.5, 12: 1.75, 14: 2, 16: 2, 18: 2.5, 20: 2.5
 const rootOf = (thread) => thread / 2 - 0.6134 * (PITCH[thread] ?? thread / 9);
 
 /** A half section as it looks up close: sharp corners taken off, and the thread cut as rings. */
-function detailed(loop, thread) {
+function detailed(loop, thread, bevel = true) {
   const small = Math.min(1.2, Math.max(...loop.map((p) => p[1])) * 0.08);
   const beveled = loop.flatMap((p, i) => {
     const [a, b] = [loop.at(i - 1), loop[(i + 1) % loop.length]];
     const [before, after] = [Math.hypot(p[0] - a[0], p[1] - a[1]), Math.hypot(b[0] - p[0], b[1] - p[1])];
-    if (p[1] < 1e-9 || cross(a, p, b) / (before * after) < 0.8 || Math.min(before, after) < 3 * small) return [p];
+    if (!bevel || p[1] < 1e-9 || cross(a, p, b) / (before * after) < 0.8 || Math.min(before, after) < 3 * small) return [p];
     const toward = (q, l) => [p[0] + ((q[0] - p[0]) * small) / l, p[1] + ((q[1] - p[1]) * small) / l];
     return [toward(a, before), toward(b, after)];
   });
@@ -222,15 +222,23 @@ function hexagonOf(sw) {
   return { flat, radius, drop: (t) => (radius(t) - flat) * Math.tan(Math.PI / 6) };
 }
 
-function turned({ section, thread }, turns, close) {
+function turned({ section, thread, across }, turns, close) {
   const around = ring(turns);
+  // The six flats of a nut cut off what sticks out of them.
+  const reach = around.map((_, k) => (across ? sixSided(across / 2)((2 * Math.PI * k) / turns) : Infinity));
   const whole = signedArea(section) > 0 ? section : [...section].reverse();
-  const loop = close ? detailed(whole, thread) : whole;
+  const loop = close ? detailed(whole, thread, !across) : whole;
   const points = [];
-  const rings = loop.map(([x, r]) => {
+  const rings = loop.map(([x, r], i) => {
     const first = points.length;
     if (r < 1e-9) { points.push([x, 0, 0]); return () => first; }
-    points.push(...around.map(([c, s]) => [x, r * c, r * s]));
+    // Where a flat cuts the chamfer, the corner comes at the place along the chamfer where they meet.
+    const low = across ? [loop.at(i - 1), loop[(i + 1) % loop.length]].sort((a, b) => a[1] - b[1])[0] : null;
+    points.push(...around.map(([c, s], k) => {
+      if (r <= reach[k]) return [x, r * c, r * s];
+      const at = low[1] < reach[k] ? low[0] + ((x - low[0]) * (reach[k] - low[1])) / (r - low[1]) : x;
+      return [at, reach[k] * c, reach[k] * s];
+    }));
     return (k) => first + (k % turns);
   });
   const faces = [];
@@ -498,6 +506,7 @@ export function solidVolume(solid) {
     return (cone(d, dEnd) - cone(di, diEnd)) * length;
   }
   if (solid.screw) return volumeOf(screwed(solid.screw, 96, true));
+  if (solid.across) return volumeOf(turned(solid, 96, false));
   if (solid.kind === 'turn' || solid.kind === 'sweep') {
     // Guldin: the area of the half section times the way of its centre of gravity.
     // A swept section names its radius first.
@@ -613,7 +622,7 @@ function shapeOf(solid, fine, close) {
   if (solid.kind === 'blocks') return blocks(solid.boxes);
   if (solid.kind === 'loft') return lofted(solid, 2 * TURNS * fine);
   if (solid.kind === 'turn') {
-    const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, solid.sides ?? TURNS * fine, close);
+    const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, solid.sides ?? (solid.across ? 2 : 1) * TURNS * fine, close);
     // Standing up, its axis is the z axis.
     if (solid.axis === 'z') return { ...mesh, points: mesh.points.map(([x, y, z]) => [y, z, x]) };
     // `at` is the place of its axis across the floor or wall it is part of.
@@ -731,7 +740,8 @@ function embedded(solids) {
       const hollow = s.section.every(([, r]) => r > 1e-9);
       reach.push(outer[0][0], outer.at(-1)[0]);
       const mirrored = (line) => [...line.map(([x, r]) => [x, r, 0]), ...[...line].reverse().map(([x, r]) => [x, -r, 0])];
-      const shoulders = (line) => [...new Set(line.slice(1, -1).map((p) => p[0]))].filter((x) => x > line[0][0] + 1e-6 && x < line.at(-1)[0] - 1e-6);
+      // The chamfer of a nut shows as its rim, not as a line across.
+      const shoulders = (line) => (s.across && line === outer ? [] : [...new Set(line.slice(1, -1).map((p) => p[0]))].filter((x) => x > line[0][0] + 1e-6 && x < line.at(-1)[0] - 1e-6));
       const widest = (line, x) => Math.max(...line.filter((p) => Math.abs(p[0] - x) < 1e-6).map((p) => p[1]));
       const bore = hollow ? inner[0][1] : 0;
       if (hollow) {
@@ -746,6 +756,10 @@ function embedded(solids) {
         region(seen, 'elevation', `side-${s.id}`, mirrored(line));
         for (const x of shoulders(line)) edge(seen, [x, -widest(line, x), 0], [x, widest(line, x), 0]);
       }
+      if (s.across) {
+        const full = outer.filter(([, r]) => r > s.across / 2).map((p) => p[0]);
+        for (const side of [-1, 1]) edge(seen, [Math.min(...full), (side * s.across) / Math.sqrt(3) / 2, 0], [Math.max(...full), (side * s.across) / Math.sqrt(3) / 2, 0]);
+      }
       // A thread shows as two thin lines at its root.
       if (s.thread) {
         const threaded = (hollow ? inner : outer).filter(([, r]) => Math.abs(r - s.thread / 2) < 1e-6).map((p) => p[0]);
@@ -753,7 +767,9 @@ function embedded(solids) {
         if (threaded.length > 1) for (const z of [-root, root]) edge(hollow ? cut : seen, [Math.min(...threaded), z, 0], [Math.max(...threaded), z, 0]);
       }
       let shown = bore;
-      for (const [x, r] of outer) if (r > shown + 1e-6) { face(x, hollow ? [circle(0, 0, r), circle(0, 0, bore)] : [circle(0, 0, r)]); shown = r; }
+      const six = s.across ? [0, 1, 2, 3, 4, 5].map((i) => (i * Math.PI) / 3).map((a) => [(Math.cos(a) * s.across) / Math.sqrt(3), (Math.sin(a) * s.across) / Math.sqrt(3), 0]) : null;
+      if (six) face(outer[0][0], [six, circle(0, 0, 0.475 * s.across)]);
+      for (const [x, r] of outer) if (r > shown + 1e-6 && !(six && r > 0.48 * s.across)) { face(x, hollow ? [circle(0, 0, r), circle(0, 0, bore)] : [circle(0, 0, r)]); shown = r; }
       across.add(0);
       levels.add(0);
     } else if (s.kind === 'bar') {
@@ -861,19 +877,19 @@ export function lineworkOf(solids, profiles = []) {
     return [...lines, ...boxes.map((s) => ({ layer: 'section', outline: rectangle(s.y0, s.z0, s.y1, s.z1), ...s.cut }))];
   }
   for (const s of boxes) {
-    lines.push({ layer: s.material === 'glass' ? 'glass' : 'elevation', outline: rectangle(s.x0, s.z0, s.x1, s.z1) });
+    lines.push({ layer: s.material === 'glas' ? 'glass' : 'elevation', outline: rectangle(s.x0, s.z0, s.x1, s.z1) });
   }
   const bottom = Math.min(...boxes.map((s) => s.z0));
   const top = Math.max(...boxes.map((s) => s.z1));
   const back = Math.max(...boxes.map((s) => s.y1));
-  const pane = boxes.find((s) => s.material === 'glass');
+  const pane = boxes.find((s) => s.material === 'glas');
   const cut = pane ? (pane.z0 + pane.z1) / 2 : (bottom + top) / 2;
   const shift = bottom - back - 250;
   for (const s of boxes.filter((box) => box.z0 < cut && box.z1 > cut)) {
     lines.push({
-      layer: s.material === 'glass' ? 'glass' : 'section',
+      layer: s.material === 'glas' ? 'glass' : 'section',
       outline: rectangle(s.x0, s.y0 + shift, s.x1, s.y1 + shift),
-      ...(s.material === 'glass' ? {} : s.cut),
+      ...(s.material === 'glas' ? {} : s.cut),
     });
   }
   return lines;

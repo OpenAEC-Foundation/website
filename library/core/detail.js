@@ -588,7 +588,7 @@ const [STUDS, LATH] = [600, 50];
  * Roof tiles and battens in space. The section shows one tile; behind it lie the others of the roof,
  * between `from` and `to` along the depth. Null for any other part.
  */
-function roofed(part, profile, loops, from, to) {
+function roofed(part, profile, loops, from, to, [left, right]) {
   const { component, family } = part;
   const [, folder, id] = component.type.match(/\/([^/]+)\/types\/([^/]+)$/) ?? [];
   if (!['dakpan', 'lat'].includes(folder)) return null;
@@ -614,9 +614,12 @@ function roofed(part, profile, loops, from, to) {
     // Across the slope the rows run away from the section, which goes through a batten.
     return rows(lath).flatMap((x, k) => {
       const foot = x - LATH + reach;
-      return partsOf(tile, lath, { verge: id.startsWith('gevelpan') }).flatMap(([name, loop, a, b]) => {
+      return partsOf(tile, lath, { verge: id.startsWith('gevelpan') }).flatMap(([name, whole, a, b]) => {
         const [start, end] = [Math.max(a, foot - to), Math.min(b, foot - from)];
-        return end - start < 1 ? [] : [{ ...drawn(`${k + 1}${name}`, start, end, mirrored(loop)), seamless: name !== '', aim: [-lean, 180], move: [foot, px, py + rise * reach] }];
+        const xs = whole.map((p) => p[0] + px);
+        if (Math.min(...xs) > right - 1 || Math.max(...xs) < left + 1) return [];
+        const loop = Math.min(...xs) >= left && Math.max(...xs) <= right ? whole : cutAt(whole, left - px, right - px);
+        return end - start < 1 || loop.length < 3 ? [] : [{ ...drawn(`${k + 1}${name}`, start, end, mirrored(loop)), seamless: name !== '', aim: [-lean, 180], move: [foot, px, py + rise * reach] }];
       });
     });
   }
@@ -646,6 +649,9 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
   const span = (loops) => { const xs = loops.flat().map(([x]) => x); return [Math.min(...xs), Math.max(...xs)]; };
   const slabs = parts.filter((p) => p.component.type.includes('/betonlaag/types/kanaalplaat-')).map((p) => span(p.profiles.flatMap((q) => q.loops)));
   const beside = (part, profile) => { if (!part.component.type.includes('/kanaal/')) return false; const [a, b] = span(profile.loops); return !slabs.some(([from, to]) => a > from - 0.1 && b < to + 0.1); };
+  // Where the drawing breaks off, the tiles of a roof end with the batten below them.
+  const battens = parts.filter((p) => p.component.type.includes('/lat/types/panlat-')).map((p) => span(p.profiles.flatMap((q) => q.loops)));
+  const ends = [['left', -Infinity, (b) => Math.min(...b.map((s) => s[0]))], ['right', Infinity, (b) => Math.max(...b.map((s) => s[1]))]].map(([side, none, end]) => (battens.length && detail.breaks?.includes(side) ? end(battens) : none));
   return parts.filter((p) => !EMPTY.test(p.component.type)).flatMap((part) => part.profiles.filter((p) => !p.open && !beside(part, p)).flatMap((p) => {
     const { group } = part.component;
     const anchor = group === 'connector';
@@ -671,7 +677,7 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
       const circle = Array.from({ length: 32 }, (_, i) => [DEPTH - 20 - r + r * Math.cos((i * Math.PI) / 16), cy + r * Math.sin((i * Math.PI) / 16)]);
       return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: Math.min(...ys), length: Math.max(...ys) - Math.min(...ys), outline: circle, holes: [], axis: 'z' }];
     }
-    const roof = standing ? null : roofed(part, p, [turned(big, 1)], from, to);
+    const roof = standing ? null : roofed(part, p, [turned(big, 1)], from, to, ends);
     if (roof) return roof;
     return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: from, length: to - from, outline: turned(big, 1), holes: loops.filter((l) => l !== big).map((l) => turned(l, -1)), ...(standing ? { axis: 'z' } : {}) }];
   }));

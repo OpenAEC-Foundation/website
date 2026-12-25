@@ -6,19 +6,19 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux, Android
 **Category:** PDF / Document
-**Current version:** v2026.52.3 (2026-12-23)
+**Current version:** v2026.52.7 (2026-12-24)
 **Tool ID:** `open-pdf-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-pdf-studio`
 
 ## Live stats
 
-- Stars: **1594**
-- Commits: **2880**
-- Forks: **177**
-- Open issues: **145**
-- Releases: **110**
-- Total downloads: **82,308**
-- Downloads by platform: Windows (49028), Android (9577), Linux (deb) (5441), macOS (5215), Linux (AppImage) (5210), Archive (5199), Other (1948), Linux (snap) (559), Linux (rpm) (75), Windows (MSI) (56)
+- Stars: **1600**
+- Commits: **3015**
+- Forks: **179**
+- Open issues: **93**
+- Releases: **114**
+- Total downloads: **77,210**
+- Downloads by platform: Windows (43223), Android (9727), Linux (deb) (5539), Archive (5404), Linux (AppImage) (5296), macOS (5269), Other (2042), Linux (snap) (579), Linux (rpm) (75), Windows (MSI) (56)
 
 ## Key features
 
@@ -62,12 +62,11 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-pdf-studio/
 - Live demo: https://open-pdf-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-pdf-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/tag/v2026.52.3
+- Latest release: https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/tag/v2026.52.7
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)
 
-- [Windows · Open.PDF.Studio_1.84.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v1.84.0/Open.PDF.Studio_1.84.0_x64-setup.exe) (v1.84.0 — 19.7 MB)
 - [Windows · Open.PDF.Studio_2026.49.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.49.2/Open.PDF.Studio_2026.49.2_x64-setup.exe) (v2026.49.2 — 41.4 MB)
 - [Windows · Open.PDF.Studio_2026.39.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.39/Open.PDF.Studio_2026.39.0_x64-setup.exe) (v2026.39 — 31.6 MB)
 - [Android · open-pdf-studio-release.apk](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v1.84.0/open-pdf-studio-release.apk) (v1.84.0 — 40.4 MB)
@@ -75,6 +74,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.PDF.Studio_2026.45.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.45.0/Open.PDF.Studio_2026.45.0_x64-setup.exe) (v2026.45.0 — 41.1 MB)
 - [Windows · Open.PDF.Studio_2026.51.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.51.4/Open.PDF.Studio_2026.51.4_x64-setup.exe) (v2026.51.4 — 42.1 MB)
 - [Windows · Open.PDF.Studio_2026.48.30_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v2026.48.30/Open.PDF.Studio_2026.48.30_x64-setup.exe) (v2026.48.30 — 41.3 MB)
+- [Windows · Open.PDF.Studio_1.47.13_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/download/v1.47.13/Open.PDF.Studio_1.47.13_x64-setup.exe) (v1.47.13 — 13.7 MB)
 
 ---
 

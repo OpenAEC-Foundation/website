@@ -13,6 +13,7 @@ const LOOKS = [
   [/messing/, 'metal', [0.8, 0.68, 0.38], 0.8],
   [/aluminium|^metaal$/, 'metal', [0.8, 0.81, 0.83], 0.7],
   [/lood/, 'metal', [0.46, 0.48, 0.52], 0.3],
+  [/gelakt/, 'smooth', null, 0.45],
   [/staal|steel/, 'metal', [0.58, 0.605, 0.64], 0.6],
   [/prefab/, 'concrete', [0.7, 0.7, 0.68]],
   [/kalkzandsteen|cellenbeton/, 'concrete', [0.87, 0.86, 0.83]],
@@ -35,7 +36,10 @@ const LOOKS = [
   [/zand$/, 'ground', [0.82, 0.71, 0.52]],
   [/natuursteen/, 'concrete', null],
   [/epdm|bitumen/, 'smooth', [0.1, 0.1, 0.11]],
-  [/pvc|plastic|keramiek/, 'smooth', null],
+  [/textiel/, 'wool', null],
+  [/beplanting/, 'ground', null],
+  [/rubber/, 'smooth', null, 0.15],
+  [/pvc|kunststof|keramiek/, 'smooth', null],
 ];
 /** Whether brickwork is a loose brick: then no pattern of joints goes over it. */
 export function looseBrick(solid, points) {

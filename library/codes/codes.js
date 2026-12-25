@@ -1,4 +1,4 @@
-// The codes in the library: the objects of NLCS, and the classes of NL-SfB and IFC that the
+// The codes in the library: the objects of NLCS, and the classes of NL-SfB, STABU, ETIM and IFC that the
 // components use, each with those components. Text from the files only reaches the page as text.
 import { API, el, link } from '../texts.js';
 import { learn, locale, named } from '../i18n.js';
@@ -48,7 +48,9 @@ async function show() {
   const systems = [
     ...(nlcs ? [{ id: 'nlcs', name: 'NLCS', about: 'Objecten van de Nederlandse CAD Standaard, met kleur, lijndikte en lijntype voor nieuw werk.', groups: nlcs.codes.groups,
       rows: nlcs.codes.codes.map((c) => ({ ...c, system: nlcs.codes.system })) }] : []),
-    ...[['sfb', 'NL-SfB', 'NL-SfB 2005', 'De elementcodes die onderdelen in deze bibliotheek gebruiken.'], ['ifc', 'IFC', 'IFC 4.3', 'De IFC-klassen die onderdelen in deze bibliotheek gebruiken.']].map(([id, name, system, about]) => ({ id, name, about,
+    ...[['sfb', 'NL-SfB', 'NL-SfB 2005', 'De elementcodes die onderdelen in deze bibliotheek gebruiken.'], ['stabu', 'STABU', 'STABU-Element', 'De elementcodes van STABU, met waar het kan twee cijfers extra voor het materiaal of de soort.', ['Lijst bij Bonsai (IfcOpenShell)', 'https://github.com/IfcOpenShell/IfcOpenShell/tree/v0.9.0/src/bonsai/bonsai/bim/data/classifications']],
+      ['etim', 'ETIM', 'ETIM 10.1', 'De productklassen van ETIM voor installatiedelen en bevestigingsmiddelen.', ['Bron: ETIM International, ODC-By', 'https://www.etim-international.com/']],
+      ['ifc', 'IFC', 'IFC 4.3', 'De IFC-klassen die onderdelen in deze bibliotheek gebruiken.']].map(([id, name, system, about, source]) => ({ id, name, about, source,
       rows: [...uses.keys()].filter((k) => k.startsWith(`${system}|`)).map((k) => ({ system, code: k.slice(system.length + 1) })).sort((a, b) => a.code.localeCompare(b.code, 'nl', { numeric: true })) })),
   ];
 
@@ -75,7 +77,7 @@ async function show() {
   function choose(next) {
     system = next;
     for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.id === system.id));
-    about.replaceChildren(...[el('span', {}, system.about)], ...(system.id === 'nlcs' ? [' ', el('a', { href: API + nlcs.file.url, download: 'nlcs.ifcx' }, 'Download als IFCX'), ' ', el('a', { href: nlcs.codes.uri }, 'Bron: NLCS 5.02 van DigiGO, CC BY 4.0')] : []));
+    about.replaceChildren(...[el('span', {}, system.about)], ...(system.id === 'nlcs' ? [' ', el('a', { href: API + nlcs.file.url, download: 'nlcs.ifcx' }, 'Download als IFCX'), ' ', el('a', { href: nlcs.codes.uri }, 'Bron: NLCS 5.02 van DigiGO, CC BY 4.0')] : []), ...(system.source ? [' ', el('a', { href: system.source[1] }, system.source[0])] : []));
     picked.hidden = !system.groups;
     group.replaceChildren(el('option', { value: '' }, 'Alle'), ...(system.groups ?? []).filter((g) => system.rows.some((r) => r.group === g.code)).map((g) => el('option', { value: g.code }, `${g.code} ${g.name}`)));
     // Only what the library has, at first: the whole list is long.
