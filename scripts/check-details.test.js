@@ -99,9 +99,17 @@ test('elke plek in het restauratiegebouw heeft een detail, met de bron erbij', (
   const block = source.slice(from, source.indexOf('Een vrijstaande villa', from));
   const marks = [...block.matchAll(/\bat\('([a-z-]+)'/g)].map((m) => `restauratie-${m[1]}`);
   const own = index.details.filter((d) => d.number.startsWith('R-'));
-  assert.equal(own.length, 13);
+  assert.equal(own.length, 20);
   assert.deepEqual([...marks].sort(), own.map((d) => d.place).sort());
   for (const item of own) assert.match(read(`library/api/v1/${item.files.detail.url}`), /Stichting ERM/, item.id);
+});
+
+test('het titelblok toont het logo van de stichting in de kleuren van de huisstijl', () => {
+  const code = read('academy/details/details.js');
+  const [, logo] = code.match(/href: '(\/shared\/assets\/logo\/openaec-logo-liggend-donker\.svg)'/);
+  assert.equal(read(logo.slice(1)), read('docs/huisstijl/logo/openaec-logo-liggend-donker.svg'));
+  const style = read('academy/details/details.css');
+  for (const [name, colour] of [['dark', '#1C1917'], ['accent', '#F08C0A'], ['sand', '#FAF4EA']]) assert.match(style, new RegExp(`\\.dt-fill-${name} \\{ fill: ${colour}`));
 });
 
 test('een verdiepingsdetail staat niet op peil = 0, en elke peilmaat is in te vullen', () => {

@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261225a';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261225c';
 import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
@@ -309,7 +309,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       else if (concrete) fill = /prefab/.test(p.material) ? '#A6A6A6' : /kanaalplaat|appartementenvloer|leidingplaatvloer/.test(p.material) ? '#BABABA' : '#CFCFCF';
       else if (style.solid) fill = '#1C1917';
       // Een paal in aanzicht is alleen een omtrek.
-      else if (/_aanzicht$/.test(material?.pattern ?? '')) fill = '#FFFFFF';
+      else if (/_aanzicht$/.test(material?.pattern ?? '') && !(colour && material.category === 'stone')) fill = '#FFFFFF';
       // Wat er al staat is lichter dan wat nieuw is.
       if (old && full && ['hatch', 'plain'].includes(view.paint) && /^(rgb|#)/.test(fill)) fill = paler(fill);
       if (view.paint === 'temperature' && group === 'pile') fill = 'none';
@@ -375,7 +375,7 @@ function thumb(d, view, base) {
 const LINED = new Set(['foil', 'seal']);
 const points = (list) => list.map(([x, y]) => `${x.toFixed(1)},${(-y).toFixed(1)}`).join(' ');
 /** Tekst op papier: `height` is de hoogte van een hoofdletter. */
-const lettering = ({ text, at: [x, y], height, bold, align, muted, turned, kind }) => svg('text', { x, y: -y, ...(turned ? { transform: `rotate(-90 ${x} ${-y})` } : {}), 'font-size': height / 0.727, ...(bold ? { 'font-weight': 600 } : {}), ...(align ? { 'text-anchor': align } : {}), class: `${muted ? 'dt-caption' : 'dt-letter'}${kind ? ` dt-text-${kind}` : ''}` }, text);
+const lettering = ({ text, at: [x, y], height, bold, align, muted, turned, kind, tone, heading }) => svg('text', { x, y: -y, ...(turned ? { transform: `rotate(-90 ${x} ${-y})` } : {}), 'font-size': height / 0.727, ...(bold ? { 'font-weight': 600 } : {}), ...(align ? { 'text-anchor': align } : {}), class: `${muted ? 'dt-caption' : 'dt-letter'}${kind ? ` dt-text-${kind}` : ''}${tone ? ` dt-on-${tone}` : ''}${heading ? ' dt-heading' : ''}` }, text);
 
 /** Tweede regel van een tekst: wat in dit aanzicht telt. */
 function extraFor(part, view, properties) {
@@ -443,12 +443,23 @@ function sheetOf(d, view, base, { system, label, warm, pick, over, datum, level 
   for (const c of codes.filter((x) => x.sample)) notes.append(svg(c.sample === 'demolished' ? 'polyline' : 'rect', { class: `dt-sample dt-sample-${c.sample}`, ...(c.sample === 'demolished' ? { points: points([[c.at[0], c.at[1] + c.height / 2], [c.at[0] + 12 * s, c.at[1] + c.height / 2]]) } : { x: c.at[0], y: -c.at[1] - c.height, width: 12 * s, height: c.height }) }), lettering({ text: c.meaning, at: c.end, height: c.height }));
   for (const c of codes.filter((x) => !x.sample)) notes.append(lettering({ text: c.code, at: c.at, height: c.height, bold: true }), lettering({ text: c.meaning, at: c.end, height: c.height }));
   root.append(notes);
-  root.append(svg('rect', { class: 'dt-border', x: fx0, y: -fy1, width: fx1 - fx0, height: fy1 - fy0 }));
-  for (const line of paper.lines) root.append(svg('polyline', { class: 'dt-block', points: points(line) }));
-  const [lx0, ly0, lx1, ly1] = paper.logo;
-  root.append(svg('image', { href: '/shared/assets/logo/openaec-symbol-v2-transparent.svg', x: lx0, y: -ly1, width: lx1 - lx0, height: ly1 - ly0 }), ...paper.texts.map(lettering));
+  root.append(titleBlock(paper), svg('rect', { class: 'dt-border', x: fx0, y: -fy1, width: fx1 - fx0, height: fy1 - fy0 }));
   root.append(...legend(d, view, warm, [fx0 + 5 * s, fy0 + 6 * s], s));
   return root;
+}
+
+/** Het titelblok in de huisstijl: het logo op zwart, het bladnummer op oranje en een schaalbalk. */
+function titleBlock({ fills, lines, rules, texts, logo, bar }) {
+  const area = ([x0, y0, x1, y1]) => ({ x: x0, y: -y1, width: x1 - x0, height: y1 - y0 });
+  const [bx0, by0, bx1, by1] = bar.box;
+  const step = (bx1 - bx0) / bar.parts;
+  return svg('g', { class: 'dt-corner' },
+    ...fills.map((f) => svg('rect', { class: `dt-fill-${f.tone}`, ...area(f.box), ...(f.round ? { rx: f.round } : {}) })),
+    ...rules.map((line) => svg('polyline', { class: 'dt-rule', points: points(line) })),
+    ...lines.map((line) => svg('polyline', { class: 'dt-block', points: points(line) })),
+    svg('image', { href: '/shared/assets/logo/openaec-logo-liggend-donker.svg', 'aria-label': logo.name, ...area(logo.box) }),
+    ...Array.from({ length: bar.parts }, (_, i) => svg('rect', { class: `dt-bar-part${i % 2 ? '' : ' dt-filled'}`, ...area([bx0 + i * step, by0, bx0 + (i + 1) * step, by1]) })),
+    ...[...texts, bar.text].map(lettering));
 }
 
 /** Verklaring linksonder op het blad, voor warmte en brand. */
@@ -992,7 +1003,7 @@ async function page(item, viewId, wanted, current) {
     // Het blad wordt op ware grootte afgedrukt, op het papier uit het titelblok.
     const { paper: format } = flat.dataset;
     const [, , wide, high] = flat.getAttribute('viewBox').split(' ').map((v) => Number(v) / d.detail.scale);
-    const size = el('style', {}, `@media print { @page { size: ${format}; margin: 5mm; } .dt-paper { height: ${high + 1}mm; } .dt-sheet svg.dt-drawing { width: ${wide}mm; height: ${high}mm; } }`);
+    const size = el('style', {}, `@media print { @page { size: ${format}; margin: 5mm; } .dt-paper { height: ${high + 1}mm; } .dt-sheet svg.dt-drawing { width: ${wide}mm; height: ${high}mm; margin: 0 auto; } }`);
     sheet.replaceChildren(size, el('p', { class: 'dt-stamp' }, DRAFT()), paper);
     paper.style.setProperty('--zoom', choices.zoom);
     drag(paper);
@@ -1066,7 +1077,7 @@ async function page(item, viewId, wanted, current) {
   const hallAt = (key, next) => base.list.details.find((o) => o.place === item.place && drawnFor(o, system) && o[key] === next && suits(o, { ...settings.hall, [key]: next }));
   app.replaceChildren(
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
-    housing && FAMILIES[settings.building].systems.length > 1 ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : null,
+    housing && FAMILIES[settings.building].systems.length > 1 ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : '',
     ...(settings.building !== 'hal' ? [] : [el('div', { class: 'dt-choices' }, hallPickers((key, next) => { settings.focus = next; window.location.hash = linkTo(hallAt(key, next), system, view.id); }, hallAt))]),
     el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('div', { class: 'dt-state' }, feedback.button), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
     el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: housing ? linkTo(item, system, v.id) : `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
