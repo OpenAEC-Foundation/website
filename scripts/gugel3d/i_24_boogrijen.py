@@ -17,14 +17,14 @@ def om_as(c, u, h, z=0):
 def achtkant(g, c, u, lagen_, mat=N, kant=0, vloei_=0):
     """Een blok om een staande as dat van vierkant naar achtkant verloopt: lagen_ = [(y, halve breedte, halve breedte van het voorvlak), ...]
     van boven naar beneden; met kant=-1 alleen de linkerhelft, met vloei_=1 zonder ribben tussen de lagen."""
-    def stuk(h, ya, yb, da, db, wa, wb, twee=1, half=0):
+    def stuk(h, ya, yb, da, db, wa, wb, twee=1, half=0, binnen=0):
         H = yb-ya; s = (da-db)/H; p = [(-wb, 0), (0 if half else wb, 0), (0 if half else wa, H), (-wa, H)]; p = [q for i, q in enumerate(p) if math.dist(q, p[i-1]) > .02]
-        if max(wa, wb) > .05: g.b.d.append({'g': [[mat, 0, round(-db, 3), round(db, 3) if twee else 0, [round(v, 2) for q in p for v in q], round(-s, 5), round(s, 5) if twee else 0, 1]], 'm': om_as(c, u, h, round(g.H-yb, 2))})
+        if max(wa, wb) > .05: g.b.d.append({'g': [[mat, 0, round(-db, 3), round(db, 3) if twee else round(-binnen, 3), [round(v, 2) for q in p for v in q], round(-s, 5), round(s, 5) if twee else 0, 1]], 'm': om_as(c, u, h, round(g.H-yb, 2))})
 
     def maak():
         for (ya, wa, fa), (yb, wb, fb) in zip(lagen_, lagen_[1:]):
             d = [(v+f)/math.sqrt(2) for v, f in ((wa, fa), (wb, fb))]; e = [(v-f)/math.sqrt(2) for v, f in ((wa, fa), (wb, fb))]
-            if kant: stuk(0, ya, yb, wa, wb, fa, fb, 1, 1); stuk(-90, ya, yb, wa, wb, fa, fb, 0); [stuk(h, ya, yb, *d, *e, 0) for h in (-45, -135)]
+            if kant: stuk(0, ya, yb, wa, wb, fa, fb, 1, 1); stuk(-90, ya, yb, wa, wb, fa, fb, 0); [stuk(h, ya, yb, *d, *e, 0, 0, max(e)) for h in (-45, -135)]
             else: stuk(0, ya, yb, wa, wb, fa, fb); stuk(90, ya, yb, wa, wb, fa, fb); [stuk(h, ya, yb, *d, *e) for h in (45, -45)]
     glad(g, maak) if vloei_ else g.samen(maak)
 

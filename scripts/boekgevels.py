@@ -353,7 +353,7 @@ def hart(d, m=None):
     for v in d:
         if isinstance(v, dict):
             hart(v['g'], m)
-            if len(v.get('w', ())) == 3 and v['w'][2] == 1: v['w'][0] = round(v['w'][0]-m, 2)
+            if len(v.get('w', ())) > 2 and v['w'][2] != 2: v['w'][0] = round(v['w'][0]-m, 2)
             if 'm' in v:
                 k = v['m']; k[3] = round(k[3]+k[0]*m-m, 2); k[7] = round(k[7]+k[4]*m, 2); k[11] = round(k[11]+k[8]*m, 2)
             continue
