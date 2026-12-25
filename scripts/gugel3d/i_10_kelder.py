@@ -1,4 +1,4 @@
-"""Deel I, plaat 40: keldervensters met tralies en doorsneden."""
+"""Deel I, plaat 39: keldervensters met tralies en doorsneden."""
 from i_09_renaissance import *
 from loof import *
 from i_04_vensters import klos, scheef, afdak

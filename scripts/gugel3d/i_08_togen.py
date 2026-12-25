@@ -1,4 +1,4 @@
-"""Deel I, plaat 38 en 39: venstertogen in natuursteen en baksteen."""
+"""Deel I, plaat 37: venstertogen in natuursteen en baksteen."""
 import numpy as np
 from scipy import ndimage as nd
 from shapely.ops import polygonize

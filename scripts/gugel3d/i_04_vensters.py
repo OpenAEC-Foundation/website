@@ -1,4 +1,4 @@
-"""Deel I, plaat 25 tot 32: vensteromlijstingen, vensterborstweringen en vensterbekroningen."""
+"""Deel I, plaat 25 tot 29: vensteromlijstingen, vensterborstweringen en vensterbekroningen."""
 from basis import *
 from gevel import *
 from loof import *

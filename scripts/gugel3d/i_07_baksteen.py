@@ -1,4 +1,4 @@
-"""Deel I, plaat 37 en verder: vensters, deuren en togen in veelkleurige baksteen."""
+"""Deel I, plaat 36: vensters, deuren en togen in veelkleurige baksteen."""
 from i_06_bekleedingen import *
 
 

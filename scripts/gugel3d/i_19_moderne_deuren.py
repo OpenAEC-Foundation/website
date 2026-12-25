@@ -1,4 +1,4 @@
-"""Deel I, plaat 49: moderne deuren en poortdeuren, met bovenlichten van glas, snijwerk en smeedijzer."""
+"""Deel I, plaat 48: moderne deuren en poortdeuren, met bovenlichten van glas, snijwerk en smeedijzer."""
 from i_18_poortdeuren import *
 
 

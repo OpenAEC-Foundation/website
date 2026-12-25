@@ -1,4 +1,4 @@
-"""Deel I, plaat 43 en 44: deur- en venstergroepen, van een open loggia tot een portaal met stoep en lantaarns."""
+"""Deel I, plaat 43: deur- en venstergroepen, van een open loggia tot een portaal met stoep en lantaarns."""
 from i_13_tweelicht import *
 from shapely.geometry import LineString
 

@@ -1,4 +1,4 @@
-"""Deel I, plaat 41: kleine vensters, omlijstingen en ronde ramen, met een doorsnede en een plattegrond."""
+"""Deel I, plaat 40: kleine vensters, omlijstingen en ronde ramen, met een doorsnede en een plattegrond."""
 from i_10_kelder import *
 from snede import diamantblok
 

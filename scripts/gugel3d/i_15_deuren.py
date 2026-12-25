@@ -1,4 +1,4 @@
-"""Deel I, plaat 45: deuren en deuromlijstingen."""
+"""Deel I, plaat 44: deuren en deuromlijstingen."""
 from i_14_groepen import *
 
 

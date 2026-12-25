@@ -1,4 +1,4 @@
-"""Deel I, plaat 48: poortdeuren en poorten uit de moderne Franse renaissance."""
+"""Deel I, plaat 47: poortdeuren en poorten uit de moderne Franse renaissance."""
 from i_17_italie import *
 
 

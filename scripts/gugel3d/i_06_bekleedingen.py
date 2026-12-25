@@ -1,4 +1,4 @@
-"""Deel I, plaat 33 tot 36: vensterbekleedingen en vensters zonder omlijsting."""
+"""Deel I, plaat 32 tot 35: vensterbekleedingen en vensters zonder omlijsting."""
 from basis import *
 from gevel import *
 from snede import *

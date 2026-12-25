@@ -1,4 +1,4 @@
-"""Deel I, plaat 15 tot 24: hoofdgestellen, kroonlijsten, hoofdlijsten, Gothische lijsten, friezen en gevellijsten."""
+"""Deel I, plaat 15 tot 20: hoofdgestellen, kroonlijsten, hoofdlijsten, Gothische lijsten, friezen en gevellijsten."""
 from gevel import *
 from loof import *
 from scan import beeldwerk

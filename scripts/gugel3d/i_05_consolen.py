@@ -1,4 +1,4 @@
-"""Deel I, plaat 31 en 32: consoles en vensterbekroningen."""
+"""Deel I, plaat 30 en 31: consoles en vensterbekroningen."""
 from basis import *
 from gevel import *
 from loof import *

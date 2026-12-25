@@ -1,4 +1,4 @@
-"""Deel I, plaat 47: deuren uit de Italiaanse renaissance."""
+"""Deel I, plaat 46: deuren uit de Italiaanse renaissance."""
 from i_16_poortjes import *
 
 

@@ -1,4 +1,4 @@
-"""Deel I, plaat 46: poortjes uit de Hollandse renaissance."""
+"""Deel I, plaat 45: poortjes uit de Hollandse renaissance."""
 from i_15_deuren import *
 
 

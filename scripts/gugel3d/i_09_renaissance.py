@@ -1,4 +1,4 @@
-"""Deel I, plaat 39: venstertogen van de Hollandse renaissance, baksteen met blokken natuursteen."""
+"""Deel I, plaat 38: venstertogen van de Hollandse renaissance, baksteen met blokken natuursteen."""
 from i_08_togen import *
 
 
