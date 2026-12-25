@@ -484,9 +484,19 @@
   // Verdeel een veelhoek (linksom, zonder gaten) in driehoeken.
   function driehoeken(p) {
     const ix = p.map((_, i) => i), uit = [], kr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); let rond = 0;
+    // Ruimer oordeel over een oor: punten mogen de rand raken (tot op `e`, voor afrondingen), als er maar geen punt binnen ligt en geen lijn de nieuwe zijde kruist.
+    const ruim = (ix, i, e) => {
+      const n = ix.length, a = p[ix[(i + n - 1) % n]], b = p[ix[i]], c = p[ix[(i + 1) % n]]; if (kr(a, b, c) <= 1e-14) return false;
+      return !ix.some((h, j) => { const q = p[h], r = p[ix[(j + 1) % n]], u = kr(a, c, q), v = kr(a, c, r); return kr(a, b, q) > e && kr(b, c, q) > e && kr(c, a, q) > e || (u > e && v < -e || u < -e && v > e) && kr(q, r, a) * kr(q, r, c) < 0; });
+    };
+    // Haarlijnen eerst: dubbele punten en punten waar de lijn over zichzelf terugloopt (tot 0,05 mm naast elkaar).
+    for (let i = 0; i < ix.length && ix.length > 3;) {
+      const n = ix.length, [h, j, l] = [ix[(i + n - 1) % n], ix[i], ix[(i + 1) % n]], [a, b, c] = [p[h], p[j], p[l]], u = hypot(b[0] - a[0], b[1] - a[1]), v = hypot(c[0] - b[0], c[1] - b[1]), k = kr(a, b, c);
+      if (min(u, v) < 1e-7 || (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) < 0 && abs(k) < 5e-5 * max(u, v)) { if (abs(k) > 1e-14) uit.push([h, j, l]); ix.splice(i, 1); i = max(0, i - 2); } else i++;
+    }
     while (ix.length > 3) {
       // Geen oor meer te vinden (punten op één lijn of een lijn die zichzelf raakt): neem het platste punt.
-      if (rond >= ix.length) { const n = ix.length, k = ix.map((b, i) => kr(p[ix[(i + n - 1) % n]], p[b], p[ix[(i + 1) % n]])), i = k.reduce((u, v, j) => abs(v) < abs(k[u]) ? j : u, 0); if (abs(k[i]) > 1e-14) uit.push([ix[(i + n - 1) % n], ix[i], ix[(i + 1) % n]]); ix.splice(i, 1); rond = 0; continue; }
+      if (rond >= ix.length) { const n = ix.length, k = ix.map((b, i) => kr(p[ix[(i + n - 1) % n]], p[b], p[ix[(i + 1) % n]])); let i = k.reduce((u, v, j) => abs(v) < abs(k[u]) ? j : u, 0); if (abs(k[i]) > 1e-14) { for (const e of [1e-13, 1e-9, 1e-8, 1e-7]) { const r = k.findIndex((_, j) => ruim(ix, j, e)); if (r >= 0) { i = r; break; } } } if (abs(k[i]) > 1e-14) uit.push([ix[(i + n - 1) % n], ix[i], ix[(i + 1) % n]]); ix.splice(i, 1); rond = 0; continue; }
       const n = ix.length, i = rond % n, a = ix[(i + n - 1) % n], b = ix[i], c = ix[(i + 1) % n], k = kr(p[a], p[b], p[c]);
       if (k > 1e-14 && !ix.some(j => j !== a && j !== b && j !== c && kr(p[a], p[b], p[j]) >= 0 && kr(p[b], p[c], p[j]) >= 0 && kr(p[c], p[a], p[j]) >= 0 && hypot(p[j][0] - p[a][0], p[j][1] - p[a][1]) > 1e-9 && hypot(p[j][0] - p[c][0], p[j][1] - p[c][1]) > 1e-9)) { uit.push([a, b, c]); ix.splice(i, 1); rond = 0; } else rond++;
     }

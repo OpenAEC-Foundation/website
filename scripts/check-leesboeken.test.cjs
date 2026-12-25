@@ -316,6 +316,15 @@ test('Elk 3D-materiaal heeft een kleur, een Nederlandse en Engelse naam en een a
   for(const k of ['m==17)','m==18)','m>18)','m>22)','m==23?','m==19?','m==20?','m==21?','m>24&&m<31','m>30'])assert.ok(lees('viewer').includes(k),k+': kleur in de viewer');
 });
 
+test('Een vlak met een haarlijn wordt niet groter dan zijn omtrek',()=>{
+  // Een raam waarvan de onderkant een eindje over zichzelf terugloopt.
+  const boek3d=require('../shared/boek3d/kern.js'),P=[-92.3,401.6,-84.7,398.51,-81.4,406.66,-63.6,399.42,-66.9,391.27,-75.8,394.89,-59.3,388.18,-53.4,402.54,-86.4,415.96],n=P.length/2;
+  let vlak=0;for(let i=0;i<n;i++){const j=(i+1)%n;vlak+=(P[2*i]*P[2*j+1]-P[2*j]*P[2*i+1])/2}
+  boek3d.stenen('proef',{haarlijn:{n:'',s:'opbouw',d:[[16,0,0,10,P]]}});const {pos}=boek3d.bouw('proef','haarlijn');let som=0;
+  for(let i=0;i<pos.length;i+=9){const y=[pos[i+1],pos[i+4],pos[i+7]];if(Math.max(...y)-Math.min(...y)<1e-6)som+=Math.abs((pos[i+3]-pos[i])*(pos[i+8]-pos[i+2])-(pos[i+5]-pos[i+2])*(pos[i+6]-pos[i]))/2*1e6}
+  assert.ok(Math.abs(som/2-Math.abs(vlak))<1,`${som/2} in plaats van ${Math.abs(vlak)}`);
+});
+
 test('Een 3D-model wordt geldige IFCX met elk onderdeel als eigen object',()=>{
   const boek3d=require('../shared/boek3d/kern.js');for(const d of ['klassiek','timmer','profielen','staal','wattjes-6'])require(`../shared/boek3d/${d}.js`);
   const X=require('../shared/boek3d/ifcx.js'), mag=new Set(['bsi::ifc::class','bsi::ifc::prop::Name','bsi::ifc::prop::Description','bsi::ifc::material','bsi::ifc::presentation::diffuseColor','bsi::ifc::presentation::opacity','usd::usdgeom::mesh']);

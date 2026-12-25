@@ -11,7 +11,7 @@ DIK, VOEG = 2.4, .13                                                            
 # ---- Gereedschap: vloeren ----
 def leg(g, p, mat, t=0., d=DIK, voeg=VOEG):
     """Leg één steen met de bovenkant op hoogte t; rondom blijft een halve voeg vrij."""
-    p = p.buffer(-voeg, join_style=2, mitre_limit=3) if voeg else p
+    p = p.buffer(-voeg-.07, join_style=2, mitre_limit=5).buffer(.07, join_style=2, mitre_limit=5) if voeg else p      # heen en terug: haardunne reststrookjes vallen weg
     for q in delen(p):
         if q.area > .15 and not q.buffer(-.05).is_empty: plaatje(g, q.simplify(.008), d, t-d/2, mat)
 
