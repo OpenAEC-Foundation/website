@@ -136,13 +136,13 @@ def openingen(blad_, naam, vak, cel, reeks, veld, niveau=.5, klein=.8):
     return [Polygon(list(zip(v[::2], v[1::2]))) for v in alle[naam]['v']]
 
 
-def lijnwerk(blad_, naam, veld, niveau=.5, klein=.6, dik=0., steun=.06, sluit=.4):
-    """Eenmalig getekend smeedwerk: alle donkere lijnen in `veld` als vlakken met gaten, zonder losse spikkels kleiner dan `klein` mm2; `dik` maakt dunne lijnen aan beide kanten zoveel mm dikker, `sluit` dicht onderbrekingen tot tweemaal die maat."""
-    alle = bestand(blad_); sleutel = json.dumps(['lijn', list(veld), niveau, klein, dik, steun, sluit])
+def lijnwerk(blad_, naam, veld, niveau=.5, klein=.6, dik=0., steun=.06, sluit=.4, cellen=((0, 0),), om=False, op=False):
+    """Eenmalig getekend smeedwerk: alle donkere lijnen in `veld` als vlakken met gaten, zonder losse spikkels kleiner dan `klein` mm2; `dik` maakt dunne lijnen aan beide kanten zoveel mm dikker, `sluit` dicht onderbrekingen tot tweemaal die maat. Met `cellen`, `om` en `op` worden herhalingen en spiegelbeelden eerst gemiddeld, zoals bij `passen`."""
+    alle = bestand(blad_); C_ = [list(c) for c in cellen]; vast = C_ == [[0, 0]] and not om and not op; sleutel = json.dumps(['lijn', list(veld), niveau, klein, dik, steun, sluit]+([] if vast else [C_, om, op]))
     if alle.get(naam, {}).get('eis') != sleutel:
         from skimage.measure import find_contours
         from shapely.ops import unary_union
-        h = Hek(blad_, (veld[0]-4, veld[1]-4, veld[2]+4, veld[3]+4)); a = h.gemiddeld([(0, 0, 0)], veld); n, m = int(round((veld[2]-veld[0])*F)), int(round((veld[3]-veld[1])*F)); r = int(2*F); q = np.pad(nd.gaussian_filter(a, .5)[r:r+m, r:r+n], 1, constant_values=0.); vol = Polygon()
+        X, Y = [c[0] for c in C_], [c[1] for c in C_]; h = Hek(blad_, (veld[0]-4+min(X), veld[1]-4+min(Y), veld[2]+4+max(X), veld[3]+4+max(Y))); a = h.gemiddeld([(0, 0, 0)] if vast else C_, veld, om, op); n, m = int(round((veld[2]-veld[0])*F)), int(round((veld[3]-veld[1])*F)); r = int(2*F); q = np.pad(nd.gaussian_filter(a, .5)[r:r+m, r:r+n], 1, constant_values=0.); vol = Polygon()
         for c in sorted((c for c in find_contours(q, niveau) if len(c) > 5), key=len, reverse=True):
             d = Polygon([(veld[0]+(x-.5)/F, veld[1]+(y-.5)/F) for y, x in c]).buffer(0); vol = vol.symmetric_difference(d)
         vol = unary_union([d.buffer(dik) for d in (vol.geoms if hasattr(vol, 'geoms') else [vol]) if d.area > klein]).buffer(sluit).buffer(-sluit).simplify(steun); D = [d for d in (vol.geoms if hasattr(vol, 'geoms') else [vol]) if d.area > klein*2]

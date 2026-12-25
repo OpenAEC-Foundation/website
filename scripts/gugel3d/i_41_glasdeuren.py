@@ -18,13 +18,27 @@ def rooster_(x0, x1, y0, y1, X=(), Y=()): return [LineString([(x, y0), (x, y1)])
 
 
 def stukken_(p, n=36):
-    """Verdeel een net van lood in kleine stukken zonder gaten: halveren door het midden, tot elk stuk eenvoudig is."""
+    """Verdeel een net van lood in kleine stukken zonder gaten. Elke naad heeft aan beide kanten dezelfde punten, zodat hij in de viewer wegvalt."""
+    uit = halveer(p, n); P = np.unique(np.round([c for e in uit for c in e.exterior.coords], 2), axis=0) if len(uit) > 1 else None; r = []
+    for e in uit:
+        if P is None: return uit
+        q = [(round(x, 2), round(y, 2)) for x, y in e.exterior.coords]; w = []
+        for a, b in zip(q, q[1:]):
+            w.append(a)
+            for k in (0, 1):
+                if a[k] == b[k] and a != b: lo, hi = sorted((a[1-k], b[1-k])); m = sorted(P[(P[:, k] == a[k]) & (P[:, 1-k] > lo) & (P[:, 1-k] < hi)][:, 1-k].tolist(), reverse=a[1-k] > b[1-k]); w += [(a[0], y) if k == 0 else (y, a[1]) for y in m]
+        r.append(Polygon(w))
+    return [e if e.is_valid else o for e, o in zip(r, uit)]
+
+
+def halveer(p, n):
+    """Halveren door het midden, tot elk stuk eenvoudig is."""
     uit = []
     for e in delen(p):
         if not e.interiors and len(e.exterior.coords) <= n: uit.append(e); continue
         x0, y0, x1, y1 = e.bounds; q = [r.centroid for r in map(Polygon, e.interiors)] or [e.centroid]; k = int(y1-y0 > x1-x0); w = sorted((r.x, r.y)[k] for r in q)[len(q)//2]; w = round(min(max(w+.17, (x0, y0)[k]+.1*(x1-x0, y1-y0)[k]), (x1, y1)[k]-.1*(x1-x0, y1-y0)[k]), 2)
         if max(x1-x0, y1-y0) < 1.2: uit += [Polygon(e.exterior)] if not e.interiors else zonder_gaten(e); continue
-        for h in ((box(x0-1, y0-1, w, y1+1), box(w, y0-1, x1+1, y1+1)) if not k else (box(x0-1, y0-1, x1+1, w), box(x0-1, w, x1+1, y1+1))): uit += stukken_(e.intersection(h), n)
+        for h in ((box(x0-1, y0-1, w, y1+1), box(w, y0-1, x1+1, y1+1)) if not k else (box(x0-1, y0-1, x1+1, w), box(x0-1, w, x1+1, y1+1))): uit += halveer(e.intersection(h), n)
     return uit
 
 
