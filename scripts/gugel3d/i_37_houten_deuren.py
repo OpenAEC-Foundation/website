@@ -14,9 +14,9 @@ def recht(dy=0, mat=N):
     return om_
 
 
-def trek(g, naam, vak, M, d, u, mat=STAAL, spiegel=None, schuif=0, vul=0, **k):
+def trek(g, naam, vak, M, d, u, mat=STAAL, spiegel=None, schuif=0, vul=0, van=P_, **k):
     """Smeedwerk nagetrokken uit de plaat, afgesneden op het vlak M. Met `spiegel` komt de linkerhelft ook rechts van die as, met `vul` zijn smalle banden tussen twee lijnen dicht."""
-    dy = getattr(g, 'dy', 0); veld_ = (vak[0], vak[1]+dy, vak[2], vak[3]+dy); q = unary_union(lijnwerk(P_, naam, veld_, **{'niveau': .3, 'dik': 0., 'klein': 1.2, **k}))
+    dy = getattr(g, 'dy', 0); veld_ = (vak[0], vak[1]+dy, vak[2], vak[3]+dy); q = unary_union(lijnwerk(van, naam, veld_, **{'niveau': .3, 'dik': 0., 'klein': 1.2, **k}))
     if vul: q = unary_union([q, *[p.buffer(.05) for p in delen(box(*veld_).difference(q)) if p.area > 9 and p.buffer(-vul).buffer(vul*1.02).area < p.area*.25]])
     q = translate(q, schuif, -dy)
     if spiegel is not None: q = q.intersection(box(0, 0, spiegel, 9e3)); q = unary_union([q, schaal(q, -1, 1, origin=(spiegel, 0))]).buffer(.02)
