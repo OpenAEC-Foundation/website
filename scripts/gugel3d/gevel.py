@@ -152,8 +152,9 @@ class Gevel:
     def zuil(s, cx, onder, top, r, orde='toscaans', uit=0, groef=0, kap=None, voet=None, rt=None, mat=N, blok=None):
         """Hele zuil: plint, voet, schacht en kapiteel. `kap` en `voet` zijn hoogten."""
         rt = rt or r*.85; voet = r*1.05 if voet is None else voet; kap = kap or r*(1 if orde in ('toscaans', 'dorisch') else 1.1 if orde == 'ionisch' else 2.3); pl = voet*.36; b = blok or r*1.36
-        s.kroon(cx-b, cx+b, onder, f'r{pl}', uit=uit+b, diep=b-uit) if False else s.zet(mat, 0, round(-uit-b, 1), round(b-uit, 1), [round(cx-b, 1), round(s.H-onder, 1), round(cx+b, 1), round(s.H-onder+pl, 1)])
-        v = voet-pl; s.draai(cx, onder-pl, r*1.16, f't{v*.4}+{r*.17} r{v*.07}-{r*.03} s{v*.22}+{r*.07} r{v*.06}-{r*.03} t{v*.25}+{r*.09}' if orde != 'toscaans' else f't{v*.7}+{r*.17} r{v*.3}-{r*.03}', uit, mat=mat)
+        if voet: s.zet(mat, 0, round(-uit-b, 1), round(b-uit, 1), [round(cx-b, 1), round(s.H-onder, 1), round(cx+b, 1), round(s.H-onder+pl, 1)])
+        v = voet-pl
+        if voet: s.draai(cx, onder-pl, r*1.16, f't{v*.4}+{r*.17} r{v*.07}-{r*.03} s{v*.22}+{r*.07} r{v*.06}-{r*.03} t{v*.25}+{r*.09}' if orde != 'toscaans' else f't{v*.7}+{r*.17} r{v*.3}-{r*.03}', uit, mat=mat)
         s.schacht(cx, onder-voet, top+kap, r, rt, uit, groef, mat); s.kapiteel(orde, cx, top+kap, top, rt, uit, mat)
 
     def pilaster(s, x0, x1, onder, top, uit=6, voet='', kap='', groef=0, diep=30, mat=N, orde=None):
@@ -250,15 +251,15 @@ class Gevel:
                 x = x+kop if x+kop < x1-.2*kop else x1
         s.vlak(vol.buffer(-.8, join_style=2), uit-1.5, diep-1, MORTEL, [weg.buffer(.8, join_style=2)] if gaten else ())
 
-    def baksteen(s, vak, lagen_, strek, gaten=(), uit=0, voeg=1.2, mat=BAK, diep=30, buiten=None, banden=None):
-        """Muur in halfsteensverband met losse stenen; `banden` geeft per laag (vanaf boven) een ander materiaal."""
+    def baksteen(s, vak, lagen_, strek, gaten=(), uit=0, voeg=1.2, mat=BAK, diep=30, buiten=None, banden=None, rest=.08):
+        """Muur in halfsteensverband met losse stenen; `banden` geeft per laag (vanaf boven) een ander materiaal, kleinere stukken dan `rest` steen vervallen."""
         x0, y0, x1, y1 = vak; h = (y1-y0)/lagen_; weg = unary_union([s.vorm(g) for g in gaten]) if gaten else Polygon(); vol = s.vorm(buiten) if buiten is not None else s.vorm(vak)
         for i in range(lagen_):
             x = x0-(strek/2 if i % 2 else 0); m = (banden or {}).get(i, mat)
             while x < x1-.3:
                 e = x1 if x+strek > x1-.3*strek else x+strek
                 for d in delen(box(x+voeg/2 if x > x0 else x0, y0+i*h+voeg/2, e-(voeg/2 if e < x1 else 0), y0+(i+1)*h-voeg/2).intersection(vol).difference(weg)):
-                    if d.area > .08*strek*h: s.vlak(d, uit, diep, m)
+                    if d.area > rest*strek*h: s.vlak(d, uit, diep, m, klein=min(3, rest*strek*h))
                 x = e
         s.vlak(vol.buffer(-.6, join_style=2), uit-1, diep-1, MORTEL, [weg.buffer(.6, join_style=2)] if gaten else ())
 

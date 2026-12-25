@@ -122,6 +122,7 @@ De platen van Gugel gebruiken dezelfde vormen: `python scripts/build-gugel3d.py 
 | `gevel.py` | gevelonderdelen: `Gevel` met kroonlijst, omlijsting, fronton, boog, zuil, pilaster, balusters, raam en deur |
 | `snede.py` | doorsneden: afgesneden steen, baksteenlagen, muizentand, klossen, diamantblokken |
 | `loof.py` | beeldhouwwerk uit bolle bladen, stelen en krullen: palmet, acanthus, slinger, krans, rankwerk, wijnblad |
+| `beeld.py` | koppen, profielkoppen, torso, vleugels en vazen |
 | `scan.py` | `beeldwerk` maakt van een getekend figuurreliëf een hoogteveld; gebruik het alleen voor beelden en taferelen die niet uit vormen op te bouwen zijn |
 | `inpak.py` | slaat herhaling één keer op en legt de helften van een vlak met een gat als één onderdeel vast |
 

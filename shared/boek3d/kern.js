@@ -203,7 +203,7 @@
       const plek = mat === BAK || mat === MORTEL ? () => [t0, 0] : q => [q[0], q[1]];
       for (const [i, j, k] of driehoeken(p)) { const a = p[i], b = p[j], d = p[k]; drie(Q(a, 1), Q(b, 1), Q(d, 1), plek(a), plek(b), plek(d)); drie(Q(a, 0), Q(d, 0), Q(b, 0), plek(a), plek(d), plek(b)); }
       // Ronde leden (omtrek.glad): op een flauwe knik krijgen beide zijvlakken dezelfde richting.
-      const rand = glad && p.map((a, i) => { const b = p[(i + 1) % n], x = b[0] - a[0], y = b[1] - a[1], l = hypot(x, y) || 1; return [y / l, -x / l]; }), kant = (i, j) => { const a = rand[i], b = rand[j], v = a[0] * b[0] + a[1] * b[1] > .95 ? [a[0] + b[0], a[1] + b[1]] : a, w = [0, 1, 2].map(k => D[0][k] * v[0] + D[1][k] * v[1]), l = hypot(...w); return w.map(q => q / l); };
+      const rand = glad && p.map((a, i) => { const b = p[(i + 1) % n], x = b[0] - a[0], y = b[1] - a[1], l = hypot(x, y) || 1; return [y / l, -x / l]; }), kant = (i, j) => { const a = rand[i], b = rand[j], v = a[0] * b[0] + a[1] * b[1] > .95 ? [a[0] + b[0], a[1] + b[1]] : a, s = om ? -1 : 1, u = [0, 1, 2].map(k => D[1][k] * v[0] - D[0][k] * v[1]), [x, y, z] = D[2], w = [u[1] * z - u[2] * y, u[2] * x - u[0] * z, u[0] * y - u[1] * x], l = hypot(...w) * s; return w.map(q => q / l); };
       let s = 0; for (let i = 0; i < n; i++) {
         const a = p[i], b = p[(i + 1) % n], l = hypot(b[0] - a[0], b[1] - a[1]), A = Q(a, 0), B = Q(b, 0), C = Q(b, 1), E = Q(a, 1), h = hypot(...E.map((v, k) => v - A[k]));
         const t = mat === BAK || mat === MORTEL ? [[t0, 0], [t0, 0], [t0, 0], [t0, 0]] : [[s, 0], [s + l, 0], [s + l, h], [s, h]]; s += l;

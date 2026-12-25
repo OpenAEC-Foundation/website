@@ -20,8 +20,9 @@ def steel(g, weg, r0, r1=None, uit=0, hoog=1., mat=N):
     p = g.weg(weg); q = list(LineString(p).simplify(.06).coords); g.zet(mat, 11, [round(v, 1) for x, y in q for v in (x, g.H-y)], round(-uit, 1), [round(r0, 2), round(r0 if r1 is None else r1, 2)]+([hoog] if hoog != 1 else []))
 
 
-def voluut(x, y, r, kant=1, begin=90, slag=1.5, n=30, kern=.16):
+def voluut(x, y, r, kant=1, begin=90, slag=1.5, n=None, kern=.16):
     """Punten van een krul naar binnen; `begin` is de hoek van het beginpunt (0 rechts, 90 boven), kant 1 draait met de klok mee."""
+    n = n or max(30, round(22*slag))
     return [(x+r*(1-(1-kern)*(i/n)**.8)*math.cos(math.radians(begin)-kant*2*math.pi*slag*i/n), y-r*(1-(1-kern)*(i/n)**.8)*math.sin(math.radians(begin)-kant*2*math.pi*slag*i/n)) for i in range(n+1)]
 
 

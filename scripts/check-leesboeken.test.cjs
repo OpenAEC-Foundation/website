@@ -331,11 +331,11 @@ test('gevels van Wattjes I zijn opgebouwd uit rechte lagen, natuursteen en een k
   for (const v of heel) assert.equal((v[4][1] - 5) % 65, 0, 'steen ligt niet in een laag: ' + v[4]);
 });
 
-test('platen van Gugel (deel I, blad 1 tot 30) staan met alle figuren en echte rondingen in 3D', () => {
+test('platen van Gugel (deel I, blad 1 tot 36) staan met alle figuren en echte rondingen in 3D', () => {
   const map = path.join(__dirname, '../data/leesboeken/3d/gugel-platen'), d = Object.fromEntries(fs.readdirSync(map).map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(map, f), 'utf8'))]));
   // Het aantal losse onderdelen na het uitpakken van de herhalingen (scripts/gugel3d/inpak.py).
   const tel = l => l.reduce((n, v) => n + (v.l ? tel(v.l) * (v.h || [0, 0]).length / 2 * (v.e ? 2 : 1) : 1), 0), vormen = l => l.flatMap(v => v.l ? vormen(v.l) : v.g ? vormen(v.g) : [v]);
-  const minstens = { '003L': 16, '004L': 12, '005L': 47, '006L': 47, '007L': 540, '008L': 350, '009L': 110, '010L': 150, '011L': 150, '012L': 160, '013L': 190, '014L': 1270, '015L': 34, '016L': 1170, '017L': 1140, '018L': 3500, '019L': 540, '020L': 390, '021L': 230, '022L': 220, '023L': 1030, '024L': 1350, '025L': 1400, '026L': 450, '027L': 1060, '028L': 300, '029L': 220, '030L': 1110, '031L': 360, '032L': 260 };
+  const minstens = { '003L': 16, '004L': 12, '005L': 47, '006L': 47, '007L': 540, '008L': 350, '009L': 110, '010L': 150, '011L': 150, '012L': 160, '013L': 190, '014L': 1270, '015L': 34, '016L': 1170, '017L': 1140, '018L': 3500, '019L': 540, '020L': 390, '021L': 230, '022L': 220, '023L': 1030, '024L': 1350, '025L': 1400, '026L': 450, '027L': 1060, '028L': 300, '029L': 220, '030L': 1110, '031L': 360, '032L': 260, '033L': 520, '034L': 590, '035L': 1310, '036L': 905, '037L': 1580, '038L': 7100 };
   for (const [k, n] of Object.entries(minstens)) {
     assert.ok(d[k] && d[k].s === 'opbouw', 'blad ' + k + ' ontbreekt');
     assert.ok(tel(d[k].d) >= n, 'blad ' + k + ' mist onderdelen: ' + tel(d[k].d));
