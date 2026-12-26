@@ -488,6 +488,44 @@
 
   // Opeenvolgende patch-releases herhalen vaak letterlijk dezelfde changelogregels.
   // Die stapelden op in de groepstelling; hier houden we de eerste van elke regel.
+  // Vertalingen van losse release-regels: /data/release-notes-i18n/repo/<repo>.<taal>.json,
+  // geschreven door scripts/build-release-notes-i18n.js. De sleutel is een korte
+  // hash van de regel zelf; houd lineKey gelijk aan die in scripts/lib/release-notes-i18n.js.
+  const TR = {};        // taal -> { sleutel: vertaling }, van alle blokken op de pagina samen
+  const TR_LOADS = {};  // "repo.taal" -> Promise
+  function lineKey(line) {
+    const str = String(line).trim();
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36) + '-' + str.length.toString(36);
+  }
+  function loadTranslations(repo) {
+    const lang = getLang();
+    if (lang === 'nl') return Promise.resolve();
+    const id = repo + '.' + lang;
+    if (!TR_LOADS[id]) {
+      // index.json zegt welke bestanden er zijn; zo vraagt de pagina nooit een ontbrekend bestand op.
+      if (!TR_LOADS.index) {
+        TR_LOADS.index = fetch('/data/release-notes-i18n/repo/index.json')
+          .then(res => (res.ok ? res.json() : []))
+          .catch(() => []);
+      }
+      TR_LOADS[id] = TR_LOADS.index
+        .then(list => (list.indexOf(id) === -1 ? {} : fetch('/data/release-notes-i18n/repo/' + id + '.json').then(res => (res.ok ? res.json() : {}))))
+        .then(map => { TR[lang] = Object.assign(TR[lang] || {}, map); })
+        .catch(() => {});
+    }
+    return TR_LOADS[id];
+  }
+  function loc(c) {
+    const map = TR[getLang()];
+    return (map && map[lineKey(c)]) || c;
+  }
+  function hasTranslation(release) {
+    const map = TR[getLang()];
+    return !!map && (release.changes || []).some(c => map[lineKey(c)]);
+  }
+
   function dedupe(list) {
     if (!Array.isArray(list)) return [];
     const seen = new Set();
@@ -496,7 +534,7 @@
       if (!k || seen.has(k)) return false;
       seen.add(k);
       return true;
-    });
+    }).map(loc);
   }
 
   // Inline markdown binnen één regel: eerst alles escapen, daarna alleen code,
@@ -563,15 +601,18 @@
       return;
     }
     const lang = getLang();
-    const changes = (lang === 'en' && Array.isArray(release.changesEn) && release.changesEn.length)
+    const changes = ((lang === 'en' && Array.isArray(release.changesEn) && release.changesEn.length)
       ? release.changesEn
-      : release.changes;
+      : (release.changes || [])).map(loc);
+    // De changelog staat in de taal van de ontwikkelaar; met vertaalde regels
+    // krijgt een anderstalige bezoeker die lijst.
+    const changelog = hasTranslation(release) ? '' : data.latestChangelog;
 
     container.innerHTML = `
       <div class="rn-header-block">
         <h2 class="rn-title" data-rn-title>${t('title')}</h2>
         <p class="rn-desc" data-rn-desc>
-          <strong>${escapeHtml(release.tag)}</strong> · ${release.date}${data.latestChangelog
+          <strong>${escapeHtml(release.tag)}</strong> · ${release.date}${changelog
             ? ''
             : ` · ${changes.length} ${changes.length === 1 ? t('change') : t('changes')}`}
         </p>
@@ -579,8 +620,8 @@
       <div class="rn-groups">
         <div class="rn-group latest expanded">
           <div class="rn-group-body">
-            ${data.latestChangelog
-              ? `<div class="rn-changelog">${renderMarkdown(data.latestChangelog)}</div>`
+            ${changelog
+              ? `<div class="rn-changelog">${renderMarkdown(changelog)}</div>`
               : changes.length
                 ? `<ol class="rn-changes-list">${changes.map(c => `<li>${inline(c)}</li>`).join('')}</ol>`
                 : `<p class="rn-loading">${t('noReleases')}</p>`}
@@ -663,7 +704,7 @@
   function releaseNotesBody(data, release) {
     const lang = getLang();
     const isLatest = data.latestStable && data.latestStable.tag === release.tag;
-    if (isLatest && data.latestChangelog) {
+    if (isLatest && data.latestChangelog && !hasTranslation(release)) {
       return `<div class="rn-changelog">${renderMarkdown(data.latestChangelog)}</div>`;
     }
     const changes = dedupe((lang === 'en' && Array.isArray(release.changesEn) && release.changesEn.length)
@@ -996,6 +1037,7 @@
         if (timeline) {
           try { highlights = await fetchHighlights(repo); } catch (e) { highlights = null; }
         }
+        await loadTranslations(repo);
         renderAll(container, data, latestOnly, timeline, highlights);
         placeholder._rnData = data;
         placeholder._rnHighlights = highlights;
@@ -1012,13 +1054,13 @@
           document.querySelectorAll('[data-release-notes]').forEach(p => {
             const container = p.querySelector('.rn-container');
             if (p._rnData && container) {
-              renderAll(
+              loadTranslations(p.getAttribute('data-release-notes')).then(() => renderAll(
                 container,
                 p._rnData,
                 p.hasAttribute('data-release-notes-latest'),
                 p.hasAttribute('data-release-notes-timeline'),
                 p._rnHighlights
-              );
+              ));
             }
           });
         }, 50);

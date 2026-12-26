@@ -38,6 +38,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/generate-release-notes.js
 
+      # Vertalingen van release-regels per repo en taal, voor de widget in de browser.
+      - name: Release note translations per repo
+        run: node scripts/build-release-notes-i18n.js
+
       # Redactionele koppen per release, opgehaald bij het product zelf.
       # Voedt de releasetijdlijn op de productpagina. Faalt nooit hard: is de
       # bron onbereikbaar, dan blijft de vorige data staan.
