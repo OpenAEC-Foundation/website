@@ -1,3 +1,5 @@
+import { boulderMesh, leafMesh, limbMesh } from './plants.js';
+
 // Outlines are counter-clockwise lists of [x, y, bulge] in millimetres. A bulge
 // is tan(angle / 4) of the arc to the next point, as in CAD polylines.
 const ARC_STEPS = 6;
@@ -50,6 +52,17 @@ function cornered({ outline, length }) {
   const caps = triangulate(loop);
   const faces = [...caps, ...caps.map(([a, b, c]) => [2 * n + a, 2 * n + c, 2 * n + b])];
   for (const start of [0, n]) for (let i = 0; i < n; i += 1) { const j = (i + 1) % n; faces.push([start + i, start + n + j, start + j], [start + i, start + n + i, start + n + j]); }
+  return { points, faces };
+}
+
+/** A section of distances from the z-axis and heights, swept round that axis from the x-axis over an angle in degrees. */
+function sweptRound({ section, angle }, fine) {
+  const loop = signedArea(section) > 0 ? section : [...section].reverse();
+  const [n, steps] = [loop.length, Math.max(2, Math.ceil((angle / 6) * fine))];
+  const points = Array.from({ length: steps + 1 }, (_, k) => (k * angle * Math.PI) / (180 * steps)).flatMap((a) => loop.map(([r, z]) => [r * Math.cos(a), r * Math.sin(a), z]));
+  const faces = [];
+  for (let k = 0; k < steps; k += 1) for (let i = 0; i < n; i += 1) { const [a, b] = [k * n + i, k * n + ((i + 1) % n)]; faces.push([a, b + n, b], [a, a + n, b + n]); }
+  for (const [a, b, c] of triangulate(loop)) faces.push([a, b, c], [steps * n + a, steps * n + c, steps * n + b]);
   return { points, faces };
 }
 
@@ -656,6 +669,10 @@ function blocks(boxes) {
 function shapeOf(solid, fine, close) {
   if (solid.kind === 'blocks') return blocks(solid.boxes);
   if (solid.kind === 'loft') return lofted(solid, 2 * TURNS * fine);
+  if (solid.kind === 'bend') return sweptRound(solid, fine);
+  if (solid.kind === 'boulder') return boulderMesh(solid);
+  if (solid.kind === 'limbs') return limbMesh(solid.limbs, fine);
+  if (solid.kind === 'leaves') return leafMesh(solid.leaves, solid.wide);
   if (solid.kind === 'turn') {
     const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, solid.sides ?? (solid.across ? 2 : 1) * TURNS * fine, close);
     // Standing up, its axis is the z axis.
@@ -688,7 +705,7 @@ function shapeOf(solid, fine, close) {
 /** The meshes as a picture shows them: a screw is turned round, so that its head and the recess in it face the viewer. */
 export function shownMeshes(all, fine) {
   // Loose bricks come in seven tints, spread over the wall.
-  const solids = all.flatMap((s) => (s.single && s.boxes ? Array.from({ length: 7 }, (_, k) => ({ ...s, tint: (k + 1) / 7, boxes: s.boxes.filter((_b, i) => (i * i + 3 * i + (i >> 3)) % 7 === k) })).filter((p) => p.boxes.length) : [s]));
+  const solids = all.flatMap((s) => (s.single && s.boxes ? Array.from({ length: 7 }, (_, k) => ({ ...s, tint: (k + 1) / 7, boxes: s.boxes.filter((_b, i) => (i * i + 3 * i + (i >> 3)) % 7 === k) })).filter((p) => p.boxes.length) : s.kind === 'leaves' && s.leaves.length > 60 ? Array.from({ length: 4 }, (_, k) => ({ ...s, tone: 0.84 + 0.1 * k, leaves: s.leaves.filter((_l, i) => (i * i + i) % 7 % 4 === k) })).filter((p) => p.leaves.length) : [s]));
   const meshes = solids.map((solid) => ({ solid, mesh: meshOf(solid, fine) }));
   if (!solids.some((s) => s.screw)) return meshes;
   return meshes.map(({ solid, mesh }) => ({ solid, mesh: { ...mesh, points: mesh.points.map(([x, y, z]) => [-x, -y, z]) } }));

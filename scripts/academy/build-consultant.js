@@ -660,7 +660,7 @@ ${items}
     route: 'De route',
     telling: `0 van de ${live} examens gehaald.`,
     worden: 'OpenAEC Consultant worden',
-    wordenP: `      <p>Implementatiepartners van OpenAEC zijn erkend in drie lagen. Hoe meer gecertificeerde consultants een partner heeft, hoe hoger de laag. Met deze opleiding telt je certificaat mee voor de erkenning van je werkgever. Wil je partner worden, kijk dan op <a href="/partner/">Word OpenAEC-partner</a>.</p>
+    wordenP: `      <p>Implementatiepartners van OpenAEC zijn erkend in drie lagen. Hoe meer gecertificeerde consultants een partner heeft, hoe hoger de laag. Met deze opleiding telt je certificaat mee voor de erkenning van je werkgever. Wil je met je bedrijf implementatiepartner worden, mail dan naar <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>
       <p>Al ervaring met de SuperCloud? Het korte profiel <a href="/academy/implementatie-supercloud/">Implementatie SuperCloud</a> staat ook open.</p>`
   } : {
     pill: 'Academy · training',
@@ -683,7 +683,7 @@ ${items}
     route: 'The route',
     telling: `0 of the ${live} exams passed.`,
     worden: 'Becoming an OpenAEC Consultant',
-    wordenP: `      <p>OpenAEC implementation partners are recognised in three tiers. The more certified consultants a partner has, the higher the tier. With this training your certificate counts towards your employer's recognition. Want to become a partner? See <a href="/en/partner/">Become an OpenAEC partner</a>.</p>`
+    wordenP: `      <p>OpenAEC implementation partners are recognised in three tiers. The more certified consultants a partner has, the higher the tier. With this training your certificate counts towards your employer's recognition. Want your company to become an implementation partner? Email <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>`
   };
   const html = `<!DOCTYPE html>
 <html lang="${lang}">

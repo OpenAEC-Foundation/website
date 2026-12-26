@@ -47,14 +47,15 @@ function cards(t, lang, list) {
   return list.map((e) => {
     const host = hosts.find((h) => h.id === e.host);
     const name = lang === 'nl' && e.nameNl ? e.nameNl : e.name;
-    const text = lang === 'nl' ? e.nl : e.en;
+    const text = lang === 'nl' ? e.nl : (e[lang] || e.en);
+    const own = lang === 'nl' || lang === 'en' || !!e[lang];
     const page = e.url && e.url.startsWith('/') && lang !== 'nl' ? `/${lang}${e.url}` : e.url;
     const ext = e.url && !e.url.startsWith('/') ? ' target="_blank" rel="noopener"' : '';
     const badge = e.soon ? `<em class="ext-badge is-soon">${t.soon}</em>` : e.experimental ? `<em class="ext-badge">${t.experimental}</em>` : e.builtin ? `<em class="ext-badge">${t.builtin}</em>` : '';
     return `        <article class="ext-card" data-host="${e.host}">
           <p class="ext-host"><img src="${icon(host.icon)}" alt="" width="20" height="20" loading="lazy">${t.for} ${host.name}${badge}</p>
           <h3>${esc(name)}</h3>
-          <p class="ext-text"${lang === 'nl' || lang === 'en' ? '' : ' lang="en"'}>${esc(text)}</p>${how(t, lang, host, e)}
+          <p class="ext-text"${own ? '' : ' lang="en"'}>${esc(text)}</p>${how(t, lang, host, e)}
           <p class="ext-foot"><span>${t.by} ${esc(e.by)}</span>${page ? `<a href="${page}"${ext} aria-label="${t.view}: ${esc(name)}">${t.view} &rarr;</a>` : ''}</p>
         </article>`;
   }).join('\n');

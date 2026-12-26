@@ -18,6 +18,8 @@ const ROOT = path.join(__dirname, '..');
 const STEPS = [
   { name: 'Generate statistics (stars, commits, contributors, releases)', cmd: 'node scripts/generate-stats.js' },
   { name: 'Generate release notes',                                       cmd: 'node scripts/generate-release-notes.js' },
+  // Vertalingen van release-regels per repo en taal, voor de widget in de browser.
+  { name: 'Release note translations per repo',                           cmd: 'node scripts/build-release-notes-i18n.js' },
   // Redactionele hoogtepunten per release, opgehaald bij het product zelf
   // (release-highlights.json). Voedt de releasetijdlijn op de productpagina.
   // Faalt nooit hard: bij netwerkproblemen blijft de vorige file staan.

@@ -6,6 +6,7 @@ import { centreline } from './geometry.js';
 import { shelfAngle } from './facade.js';
 import { buildUp } from './layers.js';
 import { roadOf } from './paving.js';
+import { CROWNS, foliageOf, treeOf, tuftOf } from './plants.js';
 import { sheetWall } from './retaining.js';
 import { acrossRoof, looseRidge, looseTile, tiledRoof } from './tiles.js';
 import {
@@ -347,6 +348,62 @@ export const NODE_TYPES = {
       if (rings.length < 2 || rings.some((r) => r.length !== 4 || !(r[2][0] > 0) || r[1][0] === r[1][1] || r[3].some((n) => !(n >= 1)))) throw new Error(`Node "${id}": needs two rings or more, each with a size`);
       if (ends !== undefined && ends !== 'ring') throw new Error(`Node "${id}": unknown ends "${ends}"`);
       return { solids: [{ kind: 'loft', id, material, rings, ...(ends ? { closed: true } : {}), views: true }] };
+    },
+  },
+  // A tree from its height, the width of its crown, its trunk and the clear height under the crown.
+  // `form` is the shape of the crown, `seed` another tree of the same sizes, `stems` more than one
+  // trunk, `whorled` a conifer with whorls of branches and `droop` hanging twigs. Without leaves it is a winter tree.
+  'tree@1': {
+    inputs: { ...numbers('h', 'd', 'trunk', 'clear'), form: 'text', material: 'text', foliage: 'text' },
+    optional: { ...numbers('depth', 'tips', 'density', 'leaf', 'seed', 'stems'), leaves: 'flag', whorled: 'flag', droop: 'flag', dense: 'flag' },
+    run: ({ h, d, trunk, clear, form, material, foliage, depth, tips, density, leaf, seed, stems, leaves = true, whorled, droop, dense }, id) => {
+      if (!(d > 0 && trunk > 0 && clear >= 0 && h > clear)) throw new Error(`Node "${id}": the crown needs room above the trunk`);
+      if (!Object.hasOwn(CROWNS, form)) throw new Error(`Node "${id}": unknown form "${form}"`);
+      const made = treeOf({ h, d, trunk, clear, form, depth, tips, leaves: density, leaf, seed, stems, whorled, droop });
+      return { solids: [{ kind: 'limbs', id: `${id}-hout`, material, limbs: made.limbs, views: true }, ...(leaves ? [{ kind: 'leaves', id: `${id}-blad`, material: foliage, leaves: made.leaves, ...(dense || whorled ? { dense: true } : {}), ...(form === 'block' ? { square: true } : {}), views: true }] : [])] };
+    },
+  },
+  // A section of corners (distance from the z-axis, height) swept round that axis over an angle, as a kerb in a corner.
+  'bend@1': {
+    inputs: { section: 'loops', angle: 'number', material: 'text' },
+    run: ({ section, angle, material }, id) => {
+      if (section.length !== 1 || section[0].some(([r]) => !(r >= 0)) || !(angle > 0 && angle <= 350)) throw new Error(`Node "${id}": needs one section beside the axis and an angle up to 350`);
+      return { solids: [{ kind: 'bend', id, material, section: section[0].map(([r, z]) => [r, z]), angle, views: true }] };
+    },
+  },
+  // A natural stone of b by l by h with uneven sides; another `seed` is another stone.
+  'boulder@1': {
+    inputs: { ...numbers('b', 'l', 'h', 'seed'), material: 'text' },
+    run: ({ material, ...rest }, id) => {
+      if (![rest.b, rest.l, rest.h].every((v) => v > 0)) throw new Error(`Node "${id}": needs sizes`);
+      return { solids: [{ kind: 'boulder', id, material, ...rest, views: true }] };
+    },
+  },
+  // Leaves over the outside of a box, a ball or a mound, b by l by h, that stands on z.
+  'foliage@1': {
+    inputs: { ...numbers('b', 'l', 'h', 'leaf', 'count'), form: 'text', material: 'text' },
+    optional: numbers('z', 'seed', 'wide'),
+    run: ({ material, wide, ...rest }, id) => {
+      if (![rest.b, rest.l, rest.h, rest.leaf].every((v) => v > 0) || !(rest.count >= 8 && rest.count <= 6000)) throw new Error(`Node "${id}": needs sizes and 8 to 6000 leaves`);
+      if (!['box', 'ball', 'mound'].includes(rest.form)) throw new Error(`Node "${id}": unknown form "${rest.form}"`);
+      return { solids: [{ kind: 'leaves', id, material, leaves: foliageOf(rest), ...(wide ? { wide } : {}), dense: true, ...(rest.form === 'box' ? { square: true } : {}), views: true }] };
+    },
+  },
+  // A tuft of `count` blades or stems that bend outwards, with `flowers` stems that carry a flower:
+  // a spike, a ball, a disc of petals or a plume.
+  'tuft@1': {
+    inputs: { ...numbers('h', 'd', 'count', 'blade'), material: 'text' },
+    optional: { ...numbers('foot', 'bend', 'flowers', 'flower', 'seed', 'z', 'leafy'), kind: 'text', bloom: 'text' },
+    run: ({ material, kind = 'ball', bloom = material, ...rest }, id) => {
+      if (!(rest.h > 0 && rest.d > 0 && rest.blade > 0) || !Number.isInteger(rest.count) || rest.count < 0) throw new Error(`Node "${id}": needs sizes and a whole number of blades`);
+      const { limbs, heads, leaves } = tuftOf(rest);
+      const petals = heads.flatMap(([x, y, z, a, f]) => {
+        if (kind === 'spike' || kind === 'plume') return Array.from({ length: kind === 'plume' ? 7 : 9 }, (_, k) => [x, y, Math.round(z + (k * f) / 9), a + 137 * k, kind === 'plume' ? 62 : 38, Math.round((kind === 'plume' ? 0.55 : 0.3) * f)]);
+        if (kind === 'disc') return Array.from({ length: 7 }, (_, k) => [Math.round(x + 0.28 * f * Math.cos((k * 2 * Math.PI) / 7)), Math.round(y + 0.28 * f * Math.sin((k * 2 * Math.PI) / 7)), z, Math.round((k * 360) / 7), 8, Math.round(0.55 * f)]);
+        if (kind !== 'ball') throw new Error(`Node "${id}": unknown flower "${kind}"`);
+        return Array.from({ length: 14 }, (_, k) => { const up = (2 * (k + 0.5)) / 14 - 1; const r = 0.38 * f * Math.sqrt(1 - up * up); const t = k * 2.39996; return [Math.round(x + r * Math.cos(t)), Math.round(y + r * Math.sin(t)), Math.round(z + 0.38 * f * up), Math.round((t * 180) / Math.PI) % 360, Math.round(70 * up), Math.round(0.42 * f)]; });
+      });
+      return { solids: [{ kind: 'limbs', id, material, limbs, blades: rest.count, views: true }, ...(leaves.length ? [{ kind: 'leaves', id: `${id}-blad`, material, leaves, wide: 0.3, views: true }] : []), ...(petals.length ? [{ kind: 'leaves', id: `${id}-bloem`, material: bloom, leaves: petals, loose: petals.length / heads.length, views: true }] : [])] };
     },
   },
   // Upright bars of one section, `count` in a row along x, `step` apart.
