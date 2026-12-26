@@ -19,7 +19,7 @@ import { icon } from './icons.js';
 const API = 'api/v1/';
 const COUNTRY = 'NL';
 // Kinds in the order of the overview.
-const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen, liggers en kolommen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', castin: 'Instortvoorzieningen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', site: 'Bouwplaats & materieel', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
+const CATEGORIES = { systems: 'Systemen', profiles: 'Profielen, liggers en kolommen', reinforcement: 'Wapening', walls: 'Wanden', floors: 'Vloeren', roofs: 'Daken', windows: 'Kozijnen & vliesgevels', parts: 'Detailonderdelen', timber: 'Hout', precast: 'Prefab beton', foundations: 'Fundering', sheetpiles: 'Damwanden', masonry: 'Metselwerk', stairs: 'Trappen & balustrades', fasteners: 'Bevestigingsmiddelen', castin: 'Instortvoorzieningen', services: 'Installaties & liften', ventilation: 'Klimaat & ventilatie', plumbing: 'Water & sanitair', electrical: 'Elektra & verlichting', furniture: 'Inrichting', site: 'Bouwplaats & materieel', connections: 'Prefab-verbindingen', track: 'Spoor', paving: 'Verharding', sewer: 'Riolering & putten', landscape: 'Landschap & groen', traffic: 'Verkeer & verlichting', street: 'Straatmeubilair', worldprofiles: 'Staalprofielen buitenland', hatches: 'Arceringen' };
 // Kinds within a kind; the IFC class of a component says where it belongs.
 const DIVISIONS = { windows: [['Deuren', 'IfcDoor'], ['Kozijnen', 'IfcWindow'], ['Vliesgevels', 'IfcCurtainWall'], ['Profielen', 'IfcMember'], ['Hang- en sluitwerk', 'IfcDiscreteAccessory']] };
 // The first class is that of the whole; the others are of its parts.
@@ -139,7 +139,7 @@ function shortBody(family, type) {
   // On sanitary ware, stairs, hardware and services a bar is a rail, a leg or a hose: that keeps its length.
   // A build-up opened in steps, so that all its layers show.
   if (result.solids.some((s) => s.rank !== undefined)) return opened(result.solids);
-  if (!drawnOut && !member) return ['plumbing', 'electrical', 'ventilation', 'furniture', 'site', 'stairs', 'windows'].includes(family.identity.category) ? result.solids : shortBars(result.solids);
+  if (!drawnOut && !member) return ['plumbing', 'electrical', 'ventilation', 'furniture', 'site', 'stairs', 'windows', 'landscape', 'sewer', 'paving', 'traffic', 'street'].includes(family.identity.category) ? result.solids : shortBars(result.solids);
   const loops = [...result.profiles.flatMap((p) => p.loops), ...result.solids.flatMap((s) => (s.outline ? [s.outline] : []))];
   if (!loops.length) return shortBars(bodyOf(result, family));
   const across = (i) => { const all = loops.flatMap((loop) => loop.map((c) => c[i])); return Math.max(...all) - Math.min(...all); };
@@ -194,7 +194,11 @@ async function home(list) {
       kind('foundations', 'Fundering', 'Heipalen, poeren, keerwanden en prefab kelders.'),
       kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
       kind('track', 'Spoor', 'Spoorstaven van S7 tot 60E1, groefrails, een betonnen dwarsligger en ballastspoor.'),
-      kind('paving', 'Verharding', 'Asfalt, klinkers, tegels en grasbeton met hun opbouw, banden en wegprofielen, met NLCS-code.'),
+      kind('paving', 'Verharding', 'Asfalt, klinkers, tegels en grasbeton met hun opbouw, losse tegels, banden en wegprofielen, met NLCS-code.'),
+      kind('sewer', 'Riolering & putten', 'Inspectieputten, kolken, putranden, buizen van beton en PVC, duikers, drainage en infiltratie.'),
+      kind('landscape', 'Landschap & groen', 'Bomen op soort van jong tot volwassen, hagen, struiken, siergrassen, vaste planten en onderdelen voor tuin en park.'),
+      kind('traffic', 'Verkeer & verlichting', 'Verkeerslichten, verkeersborden, bebakening, geleiderails, geluidsschermen, lichtmasten, laadpalen en stations.'),
+      kind('street', 'Straatmeubilair', 'Banken, afvalbakken, fietsparkeren, abri’s, haltepalen, containers en speeltoestellen.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
       kind('roofs', 'Daken', 'Stalen dakplaten met hun echte doorsnede en massa per m².'),
       kind('walls', 'Wanden', 'Wanden van één laag, metalstudwanden met stijlen en platen, en een betonnen sandwichwand.'),
