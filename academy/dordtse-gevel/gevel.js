@@ -11,9 +11,9 @@
   const rustig = matchMedia('(prefers-reduced-motion: reduce)');
   const getal = n => n.toLocaleString(en ? 'en-GB' : 'nl-NL');
   const MATNAAM = en
-    ? ['Yellow Dordrecht brick', 'Red brick', 'Natural stone', 'Painted wood', 'Red painted wood', 'Glass', 'Wrought iron', 'Putty', 'Lime mortar']
-    : ['Gele Dordtse baksteen', 'Rode baksteen', 'Natuursteen', 'Geschilderd hout', 'Rood geschilderd hout', 'Glas', 'Smeedijzer', 'Stopverf', 'Kalkmortel'];
-  const VOEG = 8, FOV = 30 * PI / 180, BREED = 512;
+    ? ['Yellow Dordrecht brick', 'Red brick', 'Natural stone', 'Painted wood', 'Red painted wood', 'Glass', 'Wrought iron', 'Putty', 'Lime mortar', 'Dark brick, blue-grey', 'Galvanised steel']
+    : ['Gele Dordtse baksteen', 'Rode baksteen', 'Natuursteen', 'Geschilderd hout', 'Rood geschilderd hout', 'Glas', 'Smeedijzer', 'Stopverf', 'Kalkmortel', 'Donkere baksteen, blauwgrijs', 'Verzinkt staal'];
+  const VOEG = 8, DONKER = 9, FOV = 30 * PI / 180, BREED = 512;
 
   const PLAATS = `#version 300 es
 precision highp float; precision highp sampler2D;
@@ -49,12 +49,12 @@ void main(){
   if(prik){ int i=int(vI)+1; kleur=vec4(float(i&255),float((i>>8)&255),float((i>>16)&255),255.)/255.; return; }
   vec3 N=normalize(vN), V=normalize(oog-vP); if(dot(N,V)<0.&&!gl_FrontFacing) N=-N;
   float s=vB.w; vec3 k;
-  if(m==0) k=mix(vec3(.42,.335,.235),vec3(.67,.555,.395),s); else if(m==1) k=mix(vec3(.40,.15,.10),vec3(.60,.25,.16),s);
-  else if(m==2) k=mix(vec3(.71,.62,.46),vec3(.82,.73,.57),s); else if(m==3) k=vec3(.87,.82,.71); else if(m==4) k=vec3(.47,.07,.05);
-  else if(m==5) k=vec3(.10,.13,.15); else if(m==6) k=vec3(.12,.12,.13); else if(m==7) k=vec3(.90,.87,.78); else k=vec3(.56,.50,.41);
+  if(m==0) k=s<.13?mix(vec3(.25,.205,.17),vec3(.33,.27,.22),s/.13):mix(vec3(.42,.345,.26),vec3(.65,.55,.415),(s-.13)/.87); else if(m==1) k=mix(vec3(.43,.195,.135),vec3(.63,.335,.24),s);
+  else if(m==2) k=mix(vec3(.66,.60,.49),vec3(.83,.71,.49),s); else if(m==3) k=vec3(.87,.82,.71); else if(m==4) k=vec3(.47,.07,.05);
+  else if(m==5) k=vec3(.10,.13,.15); else if(m==6) k=vec3(.12,.12,.13); else if(m==7) k=vec3(.90,.87,.78); else if(m==${DONKER}) k=mix(vec3(.24,.225,.22),vec3(.385,.35,.33),s); else if(m==10) k=vec3(.58,.59,.59); else k=vec3(.62,.56,.465);
   k=lin(k);
   float ver=length(fwidth(vL)); 
-  if(m<3||m==${VOEG}){ vec3 q=vL+vI*3.7; float g=(ruis(q*.35)-.5)*clamp(1.2-ver*.35,0.,1.)*.30+(ruis(q*.07)-.5)*clamp(1.2-ver*.07,0.,1.)*.34; k*=1.+g*(m==2?.45:1.); }
+  if(m<3||m==${VOEG}||m==${DONKER}){ vec3 q=vL+vI*3.7; float g=(ruis(q*.35)-.5)*clamp(1.2-ver*.35,0.,1.)*.30+(ruis(q*.07)-.5)*clamp(1.2-ver*.07,0.,1.)*.34; k*=1.+g*(m==2?.45:1.); }
   float zn=max(dot(N,zonDir),0.), sch=zn>0.?zonlicht(vZ):0.;
   vec3 hemel=mix(vec3(.30,.27,.24),vec3(.50,.55,.62),N.z*.5+.5), licht=hemel*(.72+.28*max(dot(N,V),0.))+vec3(1.32,1.20,1.02)*zn*sch;
   vec3 c=k*licht;
@@ -128,12 +128,12 @@ void main(){ float r=length((vP.xy-vec2(1793.,0.))/vec2(8600.,7600.)), a=1.-smoo
       return { s, z, mat: m.soort[s][3], c: [(min(...X) + max(...X)) / 2, y + (lo[1] + hi[1]) / 2, (min(...Z) + max(...Z)) / 2], onder: min(...Z) };
     });
     // Houtdelen gaan uit elkaar rond het midden van hun eigen kozijn.
-    const groep = new Map(); for (const d of deel) if (d.mat >= 3 && d.mat !== VOEG) { const g = groep.get(d.z) || groep.set(d.z, [[9e9, 9e9, 9e9], [-9e9, -9e9, -9e9]]).get(d.z); d.c.forEach((v, i) => { g[0][i] = min(g[0][i], v); g[1][i] = max(g[1][i], v); }); }
+    const groep = new Map(); for (const d of deel) if (d.mat >= 3 && d.mat < VOEG) { const g = groep.get(d.z) || groep.set(d.z, [[9e9, 9e9, 9e9], [-9e9, -9e9, -9e9]]).get(d.z); d.c.forEach((v, i) => { g[0][i] = min(g[0][i], v); g[1][i] = max(g[1][i], v); }); }
     const rij = Math.ceil(n / BREED), tex = new Float32Array(BREED * 4 * rij * 4);
     deel.forEach((d, i) => {
       let mid = d.c, bij = [0, 0, 0];
       if (groep.has(d.z)) { const g = groep.get(d.z); mid = g[0].map((v, k) => (v + g[1][k]) / 2); bij = d.c.map((v, k) => (v - mid[k]) * [.35, 5, .22][k]); }
-      const laag = d.mat === 2 ? -3300 : d.mat === 1 ? -1700 : d.mat >= 3 ? 1900 : / \((achter|achterwerk)\)$/.test(m.zone[d.z][0]) ? 4200 : 0;
+      const laag = d.mat === 2 ? -3300 : d.mat === 1 || d.mat === DONKER ? -1700 : d.mat === 6 || d.mat === 10 ? -2300 : d.mat >= 3 ? 1900 : / \((achter|achterwerk)\)$/.test(m.zone[d.z][0]) ? 4200 : 0;
       const a = (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
       tex.set([...m.plaats.subarray(4 * i, 4 * i + 4), (mid[0] - 1793) * .5 + bij[0], laag + bij[1], mid[2] * .22 + bij[2], a, d.mat, d.s, d.onder, 0, ...d.c.map((v, k) => (v - SPREID[k][0]) * SPREID[k][1]), 0], i * 16);
     });

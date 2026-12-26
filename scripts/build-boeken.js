@@ -60,7 +60,7 @@ const PAGE_3D = { nazari: 'academy/dordtse-gevel/' };
 // Eigen document en modelbestanden bij een boek: [pad, naam NL, naam EN, naam DE, grootte in MB].
 const EIGEN_BESTANDEN = {
   nazari: [
-    ['academy/dordtse-gevel/Dordtse-gevel-Hofstraat-10.pdf', 'Document met alle tekeningen (pdf)', 'Document with all drawings (PDF, in Dutch)', 'Dokument mit allen Zeichnungen (PDF, niederländisch)', 22],
+    ['academy/dordtse-gevel/Dordtse-gevel-Hofstraat-10.pdf', 'Document met alle tekeningen (pdf)', 'Document with all drawings (PDF, in Dutch)', 'Dokument mit allen Zeichnungen (PDF, niederländisch)', 26],
     ['academy/dordtse-gevel/Dordtse-gevel-Hofstraat-10.ifcx', 'Model van de gevel (IFCX)', 'Facade model (IFCX)', 'Modell der Fassade (IFCX)', 10],
     ['academy/dordtse-gevel/Dordtse-gevel-Hofstraat-10.ifc', 'Model van de gevel (IFC4)', 'Facade model (IFC4)', 'Modell der Fassade (IFC4)', 10],
   ],
