@@ -17,16 +17,17 @@ DOEL = HIER.parent/'data/leesboeken/3d/gugel-platen'
 DUBBEL = {'006L'}                                                       # plaat I.3 is twee keer gefotografeerd
 
 
-def platen():
+def platen(s=None):
+    """Laad de modules met de platen; met een blad alleen de modules waarin dat blad voorkomt."""
     import basis
     for f in sorted((HIER/'gugel3d').glob('*_*.py')):
-        importlib.import_module(f.stem)
+        if not s or f"'{s}'" in f.read_text(encoding='utf-8'): importlib.import_module(f.stem)
     return basis
 
 
 def bouw(s):
     """Een plaat met in `d` alle onderdelen, in `f` per figuur [nummer, van, tot] in die lijst, en in `k` per figuur de stukken van muren die over meer figuren doorlopen."""
-    basis = platen(); naam, zicht, H, f = basis.BLAD[s]; pak = lambda d: inpakken(naadloos(d))
+    basis = platen(s); naam, zicht, H, f = basis.BLAD[s]; pak = lambda d: inpakken(naadloos(d))
     if s in DUBBEL:
         b = basis.Bouw(); f(b, H); d = b.uitvoer(); basis.hart(d); d = pak(d); extra = {}
     else:
