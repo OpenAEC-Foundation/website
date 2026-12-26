@@ -40,14 +40,25 @@ const FLOORS = ['balklaag', 'breedplaat', 'kanaalplaat', 'gestort'];
 const placed = index.details.filter((d) => d.place);
 const housing = placed.filter((d) => SYSTEMS.includes(d.systems[0].system));
 const halls = placed.filter((d) => d.number.startsWith('H-'));
-const renovation = placed.filter((d) => !housing.includes(d) && !halls.includes(d) && !d.number.startsWith('R-'));
+const flats = placed.filter((d) => ['stapelbouw', 'houtbouw'].includes(d.systems[0].system));
+const renovation = placed.filter((d) => ![housing, halls, flats].some((list) => list.includes(d)) && !d.number.startsWith('R-'));
 const others = index.details.filter((d) => !d.place);
 
 test('elk detail heeft precies één plek in de 3D-gebouwen', () => {
-  const marks = [...read('academy/details/gebouw.js').matchAll(/\['([a-z0-9-]+)', (?:\[(?!')|line\()/g)].map((m) => m[1]);
-  assert.deepEqual([...marks].sort(), [...new Set([...housing, ...renovation].map((d) => d.place)), ...others.map((d) => d.id)].sort());
-  const numbers = [...new Set([...housing, ...renovation].map((d) => d.number)), ...others.map((d) => d.number)];
-  assert.equal(new Set(numbers).size, marks.length, 'een nummer is dubbel');
+  // Een appartementengebouw leent plekken van de seriematige woningbouw; binnen één gebouw staat elke plek er één keer.
+  const perBuilding = read('academy/details/gebouw.js').split(/\r?\n(?=(?:export )?function )/).map((part) => [...part.matchAll(/\['([a-z0-9-]+)', (?:\[(?!')|line\()/g)].map((m) => m[1]));
+  for (const own of perBuilding) assert.equal(new Set(own).size, own.length, `een plek staat dubbel: ${own.filter((m, i) => own.indexOf(m) !== i)}`);
+  const marks = [...new Set(perBuilding.flat())];
+  assert.deepEqual([...marks].sort(), [...new Set([...housing, ...renovation, ...flats].map((d) => d.place)), ...others.map((d) => d.id)].sort());
+  // Een nummer hoort bij één plek; dezelfde plek heeft in een ander gebouw een eigen nummer.
+  const byNumber = new Map();
+  for (const d of [...housing, ...renovation, ...flats, ...others]) byNumber.set(d.number, new Set([...(byNumber.get(d.number) ?? []), d.place ?? d.id]));
+  for (const [number, places] of byNumber) assert.equal(places.size, 1, `nummer ${number} staat bij ${[...places].join(' en ')}`);
+});
+
+test('wat het appartementengebouw van de woningbouw leent, bestaat daar', () => {
+  const [, system, places] = read('academy/details/details.js').match(/const LENT = \{ stapelbouw: \{ system: '([a-z-]+)', places: \[([^\]]+)\]/);
+  for (const [, place] of places.matchAll(/'([a-z-]+)'/g)) assert.equal(housing.filter((d) => d.place === place && d.systems.some((s) => s.system === system)).length, 1, place);
 });
 
 test('elke plek in de woning heeft in elk bouwsysteem één detail, met hetzelfde nummer en dezelfde naam', () => {
