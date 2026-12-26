@@ -1,6 +1,6 @@
 """Gugel, plaat IV.40: afsluithekken, poorten en barrieres. Parkpoorten met schoren en draaiwerk, een draaihek, twee hekken van staande latten en twee kleine poorten."""
 from i_156_veranda import *
-from i_167_open_verandas import latten, liggers, metselblok, sier_rechts, spiegel_167, ster, voor_achter
+from i_167_open_verandas import latten, liggers, metselblok, spiegel_167, ster, voor_achter
 from i_177_schuttingen import blok_177, paalkop, ruit
 
 B_178 = '212L'

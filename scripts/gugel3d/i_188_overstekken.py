@@ -88,6 +88,9 @@ def in_stukken(d, n=10):
     x0, y0, x1, y1 = d.bounds; c, e = (x0+x1)/2, (y0+y1)/2; W = (box(x0-1, y0-1, c, y1+1), box(c, y0-1, x1+1, y1+1)) if x1-x0 > y1-y0 else (box(x0-1, y0-1, x1+1, e), box(x0-1, e, x1+1, y1+1)); return [q for w in W for p in delen(d.intersection(w)) for q in in_stukken(p, n)]
 
 
+def op_tiende(p): return Polygon([(round(x, 1), round(y, 1)) for x, y in p.exterior.coords], [[(round(x, 1), round(y, 1)) for x, y in i.coords] for i in p.interiors if Polygon(i).area > .2]).buffer(0) if p.geom_type == 'Polygon' and not p.is_empty else p
+
+
 def snij(g, vak, u, h=1.6, blad_=B_188, mat=HOUT, binnen=None, om=None, trap=1, **k):
     """Snijwerk van de plaat als relief op het vlak u, met `trap` in twee hoogten; `om` rekent een punt van de plaat om naar het tekenvlak."""
     def maak():
@@ -96,7 +99,7 @@ def snij(g, vak, u, h=1.6, blad_=B_188, mat=HOUT, binnen=None, om=None, trap=1, 
             for v, z in ((d, h*.55), (d.buffer(-.34, join_style=2), h)) if trap else ((d, h),):
                 for q in delen(v):
                     if q.area > .8:
-                        for w in in_stukken(q): w = Polygon([om(e) for e in w.exterior.coords], [[om(e) for e in i.coords] for i in w.interiors]).buffer(0) if om else w; [g.vlak(e, u+z, 1-u, mat, klein=.3) for e in delen(w)]
+                        for w in in_stukken(q): w = Polygon([om(e) for e in w.exterior.coords], [[om(e) for e in i.coords] for i in w.interiors]).buffer(0) if om else w; [g.vlak(e, u+z, 1-u, mat, klein=.3) for e in delen(op_tiende(w))]
     maak()
 
 

@@ -69,7 +69,7 @@ def loodnet_(g, q, u, soort, dik=.6):
     dikte = lambda l: l.buffer(dik/2, cap_style=2, join_style=2, quad_segs=1).intersection(q)
     if soort == 's': [g.vlak(d, u, 2.4-u-1.6, STAAL, klein=.2) for l in schijfjes(q, 4.2) for d in delen(dikte(l))]; return
     b, L = {'r': (5.6, ruitwerk(q, 5.6)), 'z': (9.4, honing(q, 9.4, 13.4)), 'k': (7.4, honing(q, 7.4, 10.4))}[soort]; w = unary_union([dikte(l) for l in L]); x0, _, x1, _ = q.bounds; X = [x0-1, *[x0+b*(i/2+.25) for i in range(int((x1-x0)/b*2)+1)], x1+1]
-    for a, e in zip(X, X[1:]): [g.vlak(Polygon(d.exterior, [h for h in d.interiors if Polygon(h).area > .5]), u, .8-u, STAAL, klein=.15) for d in delen(w.intersection(box(a, 0, e, 9e3)))]
+    for a, e in zip(X, X[1:]): [g.vlak(Polygon(d.exterior, [h for h in d.interiors if Polygon(h).area > .5]), u, .8-u, STAAL, klein=.15) for p in delen(w.intersection(box(a, 0, e, 9e3))) for d in ([p] if Polygon([(round(x, 1), round(y, 1)) for x, y in p.exterior.coords]).is_valid else delen(p.buffer(-.1, join_style=2)))]
 
 
 def loodruit(g, v, u, soort, rand=1.4, dik=.6):

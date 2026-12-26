@@ -53,18 +53,6 @@ def ruimte_(g, m, doe):
     w = Bouw(); w.X = 9e3; doe(Gevel(w, g.H)); g.b.d += [{'g': [e], 'm': [round(v, 5) for v in m]} for e in w.d]
 
 
-def kwartslag(g, x0, X, U, doe, kant=1, ky=1., dy=0.):
-    """Een stuk dat van opzij getekend is haaks op het vlak: de plaatmaat x0 komt op diepte U en loopt naar achteren, het voorvlak wijst naar links (kant -1) of rechts (1) en ligt op x = X."""
-    ruimte_(g, (0, -kant, 0, X, 1, 0, 0, -U-x0, 0, 0, ky, dy), doe)
-
-
-def groefwerk(g, v, u, naam, vak, d=1.2, diep=4., rand=.6, binnen=None, extra=(), **k):
-    """Een plank met ingesneden lijnen die uit de plaat zijn overgetrokken: de bovenste d mm zijn bij de lijnen weggesneden, `extra` zijn openingen door en door."""
-    v = g.vorm(v); L = unary_union(lijnwerk(g.k, naam, vak, **{'klein': .8, 'sluit': .15, **k})).intersection(v.buffer(-rand)); L = L if binnen is None else L.intersection(g.vorm(binnen))
-    for e in extra: v = v.difference(g.vorm(e))
-    hout_(g, v, u-d, u-diep); hout_(g, v.difference(L), u, u-d)
-
-
 def silh(P, c):
     """Een symmetrische omtrek uit de linkerhelft (van boven naar beneden) om de as c."""
     p = pad(P) if isinstance(P, str) else P; return Polygon(p+[(2*c-x, y) for x, y in p[::-1]]).buffer(0)
