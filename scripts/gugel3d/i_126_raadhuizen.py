@@ -1,7 +1,7 @@
 """Gugel, plaat III.30: raadhuizen. Vijf raadhuizen van boven gezien, op borsthoogte doorgesneden."""
 from i_59_verschillende_vloeren import *
 from plan import *
-from i_123_concertzalen import boog3, gebouw, kamer, lijntjes, rondom, schuin_, sp, stoep3, zuiltjes
+from i_123_concertzalen import boog3, gebouw, lijntjes, rondom, schuin_, sp, stoep3, zuiltjes
 
 B_126 = '160L'
 RAAD = dict(dun=2.4, h=16, wijd=24, lijn=12, vul=7)
@@ -71,7 +71,7 @@ def fig_2a(g):
 
 
 def fig_3(g):
-    m = 697; s = lambda *v: [*v, *(sp(q, m) for q in v)]
+    m = 697
     T = [t for a, b, c in ((1182, 1194.5, 1206), (1353.5, 1366, 1377.5)) for t in ((0, .5, [recht(130, b, 160, b+8.5, 12, '<'), bordes(120.5, a-1, 130, c+9)]), (.5, 1, recht(130, a, 160, a+8.7, 12, '>')), (.5, 1, recht(130, c, 160, c+8.7, 12, '>')))]; U = [recht(259.5, 1158, 265, 1168, 4, 'v'), wentel(266.7, 1168, 1.8, (259, 1168, 274.5, 1175), 180, 0, 7), recht(269, 1158, 274.3, 1168, 4, '^')]
     gebouw(g, '3', (100, 1080, 596, 1486), **RAAD, uitgang=[], omtrek=[(114, 1123, 582, 1447), (106, 1114, 177, 1177), (519, 1114, 590, 1177), (106, 1389, 177, 1455), (519, 1389, 590, 1455), (276, 1089, 421, 1177), (275, 1389, 421, 1477)], plaats=[(218, 1220, 294, 1345), (402, 1220, 480, 1345)], huis=[(114, 1112, 584, 1454), (282, 1092, 416, 1474)],
         wis=[(552, 1220, 566, 1236), (545, 1328, 562, 1345), (570, 1420, 584, 1438), (108, 1396, 126, 1410), (340, 1452, 360, 1478), (150, 1222, 160, 1234), (283, 1100, 309, 1112), (283, 1132, 309, 1142), (290.5, 1100, 309, 1142), (135, 1330, 150, 1346), (175, 1155, 193, 1174)],

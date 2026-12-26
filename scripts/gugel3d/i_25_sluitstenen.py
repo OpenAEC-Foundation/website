@@ -408,7 +408,7 @@ def fig_10_zij(g):
 
 
 # ---- 12: adelaar op een sluitsteen ----
-def fig_12(g):
+def fig_17(g):
     c, Y = 551.5, 1394; V = (455, 1030, 662, 1125); boogvak(g, c, Y, [(285, 0), (298, 0), (298, 2), (303, 2), (303, 1), (320, 1), (320, 4), (322, 4), *[(325-3*math.cos(a), 4+2.4*math.sin(a)) for a in (i*math.pi/6 for i in range(1, 6))], (328, 4), (331, 4.6), (334, 7), (338, 10), (342, 11.6), (342, 13), (350, 13)], 106, 72.4); g.vlak(Polygon([(476, 1041), (632, 1041), (632, 1075), (476, 1075)]).difference(Point(c, Y).buffer(349, quad_segs=50)), 0, 40)
     eierboog(g, c, Y, 331, 11, (-12.3, -7.2, 7.2, 12.5), 15.4, 5.4, 11.6); f = [rotate(poort(c-3, c+3, Y-304.6, Y-315), a, origin=(c, Y)) for a in (e*(8.6+i*1.52) for i in range(6) for e in (-1, 1))]
     for a0, a1 in ((106, 90), (90, 72.4)): b = Polygon([*cirkelboog(c, Y, 319.4, a0, a1, stap=2), *cirkelboog(c, Y, 303.4, a1, a0, stap=2)]).buffer(0).difference(unary_union(f)); [g.vlak(d, 3.6, 0) for d in delen(b)]
@@ -450,4 +450,4 @@ def fig_16_zij(g):
 
 
 @blad('057L', 'Sluitstenen: consoles, koppen, dieren en acanthusblad in de top van de boog, van voren, van opzij en schuin gezien', (18, 5), 1575)
-def _(b, H): g = Gevel(b, H); [f(g) for f in (fig_1, fig_2, fig_3, fig_4, fig_5, fig_6, fig_7, fig_8_zij, fig_8, fig_9, fig_10, fig_10_zij, fig_11, fig_12, fig_13, fig_13_zij, fig_14, fig_14_zij, fig_15, fig_16, fig_16_zij)]
+def _(b, H): g = Gevel(b, H); [f(g) for f in (fig_1, fig_2, fig_3, fig_4, fig_5, fig_6, fig_7, fig_8_zij, fig_8, fig_9, fig_10, fig_10_zij, fig_11, fig_17, fig_13, fig_13_zij, fig_14, fig_14_zij, fig_15, fig_16, fig_16_zij)]

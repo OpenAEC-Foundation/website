@@ -1,9 +1,9 @@
 """Gugel, plaat II.18: plafondverdelingen. Tweeentwintig plafonds van onderen gezien, van stucplafonds met perklijsten tot houten vakzolderingen, met bij 22 een zoldering die als een tentdak naar het midden oploopt.
-Kleuren volgens Gugel: 11 heeft rode binten met een gouden meander, gele lijsten en donkerblauwe vakken, 16 verguld snijwerk op blauw. Wat als stuc te lezen is staat in wit, de overige in hout; de diepten zijn afgeleid."""
+Kleuren volgens Gugel: 11 heeft rode binten met een gouden meander, gele lijsten en donkerblauwe vakken, 16 verguld snijwerk op blauw. Fig. 3 komt volgens Gugel in stijl en uitvoering volkomen met 11 overeen en heeft daarom dezelfde kleuren, zonder het schilderwerk dat de plaat daar niet tekent. Wat als stuc te lezen is staat in wit, de overige in hout; de diepten zijn afgeleid."""
 import copy
 from i_59_verschillende_vloeren import *
 from i_67_stuczolderingen import schilder, krimp, schijf, ronding, kom, bladen, sleutelrand, in_vlak
-from i_71_vakzolderingen_renaissance import om_as, bocht, zolder, vakken, bodem, knopje, stippels, snijwerk, ster, bloem, raamlijst, daal, schuif
+from i_71_vakzolderingen_renaissance import om_as, bocht, zolder, vakken, bodem, knopje, stippels, snijwerk, ster, bloem, raamlijst, daal, schuif, rustig
 
 B_73 = '107L'
 FIJN, STERK = 'r.4-1 k1.2-1.3', 'r.5-1.4 k1.6-1.7 o2.6-3 r.4-.5'                      # 1.6 breed en 2.3 diep; 5.1 breed en 6.6 diep
@@ -28,6 +28,15 @@ def ring(g, x, y, r, U, b=2.2, h=1.8, hart=0, mat=WIT):
 def rozet_73(g, x, y, r, U, n=8, h=2.6, mat=WIT):
     """Een rozet met twee kransen bladeren binnen een ring."""
     ster(g, x, y, r, lambda q, a: np.maximum.reduce([kom(q, [(0, h), (r*.16, h*.94), (r*.22, .6), (r*.82, .5), (r*.86, h*.6), (r*.94, h*.7), (r, .4)]), bladen(q, a, n, r*.2, r*.82, h*.8, .84, 0, .5), bladen(q, a, n, r*.16, r*.5, h*1.05, .8, math.pi/n, .5)]), U, .42 if r < 14 else .5, mat)
+
+
+def beschilderd(g, veld, ribben, b, U, L, eigen):
+    """Een vakzoldering uit de hartlijnen van haar ribben, met rode binten, gele lijsten en donkerblauwe bodems. Geeft de bodems: [(vlak, hoogte, vak)]."""
+    G = unary_union([w.buffer(b/2, join_style=2, cap_style=2, mitre_limit=4) for w in ribben]).buffer(.03, join_style=2).buffer(-.03, join_style=2); v = g.vorm(veld)
+    cel = [rustig(Polygon(p.exterior), 3.).simplify(.03) for p in delen(v.difference(G)) if p.area > 20]; glad(g, lambda: g.vlak(v.difference(unary_union(cel)), U, 5, RO)); B = []
+    for c in cel:
+        for q, u in daal(g, c, eigen(c) or L, U, None, GE): bodem(g, q, u, None, BLAUW); B.append((q, u, c))
+    return B
 
 
 def om4(L, cx, cy): return om_as([Polygon(p) if isinstance(p, list) else box(*p) if isinstance(p, tuple) else p for p in L], cx, cy)
@@ -76,14 +85,15 @@ def fig_2(g):
 
 
 def fig_3(g):
+    """In de kleuren van fig. 11: rode binten, gele lijsten, donkerblauwe vakken en een gouden bladerkrans."""
     X, Y, U = 856, 268.2, 6.; O = lambda x, y, a=20.: veelhoek(x, y, a).exterior; P = lambda *v: box(X+v[0], Y+v[1], X+v[2], Y+v[3]).exterior; S = [((0, -121), (0, -103.6)), ((0, -63.6), (0, -48)), ((-84, -121), (-84, -103.6)), ((-64, -83.6), (-47, -83.6)), ((-84, -63.6), (-84, -47)), ((-121, -83.6), (-104, -83.6)), ((-121, 0), (-104, 0)), ((-64, 0), (-48, 0))]
     R = om_as([O(X-84, Y-83.6)]+[[(X+x, Y+y) for x, y in s] for s in S], X, Y)+om_as([P(-47, -103.6, 47, -63.6)], None, Y)+om_as([P(-104, -47, -64, 47)], X)+[P(-121, -121, 121, 121), Point(X, Y).buffer(48, 30).exterior]
-    V = box(X-122.6, Y-122.6, X+122.6, Y+122.6); B = zolder(g, V, R, 3.2, U, 'r.4-1.4 k1.4-1.6 o2.4-3', eigen=lambda c: 'r.4-1.4 k1.4-1.6' if abs(c.centroid.x-X) > 97 and abs(c.centroid.y-Y) > 97 else None); raamlijst(g, V, 'r.4+1.4 k2.4+2 r.6+1 r2 r.4+1.2 o4+3.6 r.6+.8 k2+1.6 r3 r.6-.8', U, None, HOUT)
+    V = box(X-122.6, Y-122.6, X+122.6, Y+122.6); B = beschilderd(g, V, R, 3.2, U, 'r.4-1.4 k1.4-1.6 o2.4-3', lambda c: 'r.4-1.4 k1.4-1.6' if abs(c.centroid.x-X) > 97 and abs(c.centroid.y-Y) > 97 else None); raamlijst(g, V, 'r.4+1.4 k2.4+2 r.6+1 r2 r.4+1.2 o4+3.6 r.6+.8 k2+1.6 r3 r.6-.8', U, None, HOUT)
     for q, u, c in B:
         w, h = c.bounds[2]-c.bounds[0], c.bounds[3]-c.bounds[1]
-        if abs(w-h) < 1 and w < 40 and abs(abs(c.centroid.x-X)-84) < 4: kader(g, veelhoek(c.centroid.x, c.centroid.y, 9.6), u, mat=HOUT)
-        elif c.area > 2900 and c.area < 3600: kader(g, krimp(c, 9), u, mat=HOUT)
-        elif abs(w-h) < 1 and w > 80 and c.distance(Point(X, Y)) < 1 and c.area < 8e3: f = lambda r, a: np.maximum.reduce([kom(r, [(0, .5), (14.6, .5), (15, 3), (16.4, 3.6), (17.6, 3), (18, 1.4), (20.4, 1.2), (20.6, 0)]), bladen(r, a, 20, 15.6, 25.4, 2.6, .92, 0, .55)]); ster(g, X, Y, 26, f, u, .5, HOUT)
+        if abs(w-h) < 1 and w < 40 and abs(abs(c.centroid.x-X)-84) < 4: kader(g, veelhoek(c.centroid.x, c.centroid.y, 9.6), u-.4, 'k.9+1.8 r.8-1.8', mat=GE)
+        elif c.area > 2900 and c.area < 3600: kader(g, krimp(c, 9), u-.4, 'k.9+1.8 r.8-1.8', mat=GE)
+        elif abs(w-h) < 1 and w > 80 and c.distance(Point(X, Y)) < 1 and c.area < 8e3: f = lambda r, a: np.maximum.reduce([kom(r, [(0, .5), (14.6, .5), (15, 3), (16.4, 3.6), (17.6, 3), (18, 1.4), (20.4, 1.2), (20.6, 0)]), bladen(r, a, 20, 15.6, 25.4, 2.6, .92, 0, .55)]); ster(g, X, Y, 26, f, u, .5, KOPER)
 
 
 # ---- 4 tot en met 10: kleine plafonds ----

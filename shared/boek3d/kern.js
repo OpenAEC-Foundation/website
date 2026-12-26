@@ -63,6 +63,12 @@
         if (abs(k) > kops && mat[j] === HOUT) { mat[j] = KOPS; t[2 * j] = y; t[2 * j + 1] = z; } else { const s = abs(n[i] * c[0] + n[i + 1] * c[1] + n[i + 2] * c[2]) > .7; t[2 * j] = punt(i, a); t[2 * j + 1] = tint + 50 + (s ? z : y); }
       }
     }
+    // Draaiwerk in hout: de nerf loopt langs de as, en bij een platte schijf of rozet in het vlak, zoals het uit een plank komt.
+    draainerf(van, p, as, mat) {
+      if (!hout(mat) || this.pos.length === van) return;
+      const lang = Math.abs(p.at(-1)[1] - p[0][1]), breed = 2 * max(...p.map(q => q[0])), k = lang >= breed * .6 ? as : 3 - as, O = this.tf([0, 0, 0]);
+      this.nerf(van, this.tf([0, 1, 2].map(i => i === k ? 1 : 0)).map((v, i) => v - O[i]));
+    }
     // Knikken en sprongen in P misleiden de afgeleide hierboven: is de inhoud toch negatief, draai dan alle driehoeken om.
     keerOm(begin) {
       const { pos: p, nor: n, tex: t } = this, o = p.slice(begin, begin + 3); let inhoud = 0;
@@ -359,8 +365,8 @@
         if (as === 9) return this.bult(a / 1000, b / 1000, q.map((v, i) => i < 5 ? v / 1000 : v), ka, mat);
         if (as === 8) return this.element(ka, a / 1000, b / 1000, q.map(v => v / 1000), mat);
         if (as === 5) return this.veeg(langs(paren(a), b), b === 1, paren(q), (x, y, z) => [x, y, z], mat);
-        if (as === 6 || as === 7) { const p = paren(q), half = k === 1 ? 0 : k; return this.veeg(omtrek(a / 1000, b / 1000, p, ka, kb, half), !half, p, as === 6 ? (x, y, z) => [x, y, z] : (x, z, y) => [x, y, z], mat); }
-        if (as === 12) return this.schacht(a / 1000, b / 1000, paren(q), ka, mat);
+        if (as === 6 || as === 7) { const p = paren(q), half = k === 1 ? 0 : k; const van = this.pos.length; this.veeg(omtrek(a / 1000, b / 1000, p, ka, kb, half), !half, p, as === 6 ? (x, y, z) => [x, y, z] : (x, z, y) => [x, y, z], mat); return this.draainerf(van, p, as === 6 ? 2 : 1, mat); }
+        if (as === 12) { const van = this.pos.length, p = paren(q); this.schacht(a / 1000, b / 1000, p, ka, mat); return this.draainerf(van, p, 2, mat); }
         const o = paren(q.length === 4 ? [q[0], q[1], q[2], q[1], q[2], q[3], q[0], q[3]] : q), l = (p, w) => lerp(a / 1000 + ka * p[k], b / 1000 + kb * p[k], w); o.glad = !steentje(mat) && mat !== MORTEL && q.length > 16;
         this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, steentje(mat) || mat === MORTEL || mat === BLOK ? this.gok() : null);
       };
