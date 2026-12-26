@@ -77,10 +77,10 @@ class Klei:
         r = np.maximum(b/2*f*(1-tand*(.5+.5*np.cos(2*math.pi*n*u))), .05); q = 1-(D/r)**2; h = basis+(top-basis)*(.35+.65*f)*np.clip(q, 0, 1)**.5-nerf*np.clip(1-(D/(b*.09))**2, 0, 1)
         return s.op(np.where(q > 0, np.maximum(h, basis), 0))
 
-    def klaar(s, g, uit=0, mat=N, glad=.6, drager=None, effen=1):
-        """Zet het veld op het vlak `uit` voor de muur, of op een gebogen voorkant: `drager` = [(uit, y), ...] van boven naar beneden. De rand loopt altijd schuin af, `effen` haalt de trapjes eruit."""
-        a = s.h > 0; s.h = np.minimum(s.h, 1+4*(nd.distance_transform_edt(np.pad(a, 1))[1:-1, 1:-1]-.5)*s.cel); h = np.where(a, np.maximum(nd.gaussian_filter(s.h, glad), .35), 0) if glad else s.h; top = float(h.max())
+    def klaar(s, g, uit=0, mat=N, glad=.6, drager=None, effen=1, steil=4, vloeiend=0):
+        """Zet het veld op het vlak `uit` voor de muur, of op een gebogen voorkant: `drager` = [(uit, y), ...] van boven naar beneden. De rand loopt altijd schuin af, `steil` keer zo hoog als breed; `effen` haalt de trapjes eruit, `vloeiend` maakt de omtrek rond."""
+        a = s.h > 0; s.h = np.minimum(s.h, 1+steil*(nd.distance_transform_edt(np.pad(a, 1))[1:-1, 1:-1]-.5)*s.cel); h = np.where(a, np.maximum(nd.gaussian_filter(s.h, glad), .35), 0) if glad else s.h; top = float(h.max())
         if top <= 0: return
         rij, kol = np.any(a, 1).nonzero()[0], np.any(a, 0).nonzero()[0]; y0, y1, x0, x1 = max(rij[0]-1, 0), min(rij[-1]+2, s.ny), max(kol[0]-1, 0), min(kol[-1]+2, s.nx); h = h[y0:y1, x0:x1]
         t = ''.join(LETTERS[int(v)] for v in np.where(h > 0, np.clip(np.round(h/top*63), 1, 63), 0).ravel())
-        g.b.d.append([mat, 10, round(float(s.x0+x0*s.cel), 2), round(float(g.H-s.y0-y0*s.cel), 2), [s.cel, int(h.shape[1]), round(-uit, 2), round(top, 2), effen], t, *([] if drager is None else [[round(float(v), 1) for v in np.interp(s.y0+(y0+np.arange(h.shape[0]))*s.cel, [y for _, y in drager], [u for u, _ in drager])]])])
+        g.b.d.append([mat, 10, round(float(s.x0+x0*s.cel), 2), round(float(g.H-s.y0-y0*s.cel), 2), [s.cel, int(h.shape[1]), round(-uit, 2), round(top, 2), effen, *([vloeiend] if vloeiend else [])], t, *([] if drager is None else [[round(float(v), 1) for v in np.interp(s.y0+(y0+np.arange(h.shape[0]))*s.cel, [y for _, y in drager], [u for u, _ in drager])]])])

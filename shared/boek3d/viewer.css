@@ -1,61 +1,128 @@
-/* Venster met een 3D-model uit een boek (shared/boek3d/viewer.js). */
-#g3{width:96vw;max-width:none;height:95dvh;max-height:none;margin:auto;padding:0;border:0;border-radius:10px;background:#f6f1e4;color:#26241f;font:15px/1.4 var(--font-body,system-ui),sans-serif;overflow:hidden}
+/* Venster met een 3D-model uit een boek (shared/boek3d/viewer.js): slanke kop, twee beelden en een zwevende werkbalk. */
+#g3{--g3-inkt:var(--ink,#1c1917);--g3-tekst:var(--text-muted,#5c534b);--g3-lijn:#e7e4df;--g3-vlak:#f1f0ee;--g3-tint:#f5f4f2;box-sizing:border-box;width:calc(100vw - 28px);height:calc(100dvh - 28px);max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:var(--g3-inkt);font:14px/1.45 var(--font-body,system-ui),sans-serif;overflow:hidden}
 #g3[open]{display:flex;flex-direction:column}
-#g3::backdrop{background:#14141ab0}
-#g3 header{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid #d9cfb8}
-#g3 h2{flex:1;margin:0 8px;font:600 19px/1.3 var(--font-heading,system-ui),sans-serif;color:inherit}
-#g3 .g3-link{padding:8px 12px;color:#92400e;font-weight:600;white-space:nowrap}
-#g3 .g3-link[hidden]{display:none}
-@media(max-width:600px){.g3-uitleg{display:none}#g3 h2{font-size:16px}#g3 .g3-link{padding:8px 4px;font-size:13px;white-space:normal}}
-#g3 button{min-height:40px;min-width:40px;padding:6px 12px;border:1px solid #cbbfa4;border-radius:6px;background:#fffdf6;color:inherit;font:inherit;cursor:pointer}
-#g3 button:hover{border-color:#d97706}
-#g3 button:focus-visible,#g3 canvas:focus-visible{outline:2px solid #d97706;outline-offset:-2px}
-#g3 [aria-pressed=true]{background:#212228;color:#faf8f1}
-#g3 header button{font-size:20px;line-height:1}
+#g3::backdrop{background:rgba(20,18,16,.72);backdrop-filter:blur(3px)}
+#g3 *{box-sizing:border-box}
+#g3 [hidden]{display:none!important}
+.g3-ic{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#g3 button,#g3 .g3-link{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;min-width:36px;padding:0 13px;border:0;border-radius:999px;background:none;color:inherit;font:500 14px/1 var(--font-body,system-ui),sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
+#g3 button:hover,#g3 .g3-link:hover{background:var(--g3-tint)}
+#g3 button:focus-visible,#g3 .g3-link:focus-visible,#g3 canvas:focus-visible,#g3 input:focus-visible{outline:2px solid var(--amber,#d97706);outline-offset:2px}
+#g3 canvas:focus-visible{outline-offset:-3px}
+#g3:not(.g3-toets) canvas{outline:none}
+#g3 button:disabled{opacity:.5;cursor:progress}
+/* Naam van een knop met alleen een icoon */
+@media(hover:hover){#g3 [data-tip]::after{content:attr(data-tip);position:absolute;z-index:5;top:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:6px 10px;border-radius:8px;background:var(--g3-inkt);color:#fff;font:500 12.5px/1.2 var(--font-body,system-ui),sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s .25s}#g3 [data-tip]:hover::after,#g3 [data-tip]:focus-visible::after{opacity:1}#g3 .g3-balk [data-tip]::after{top:auto;bottom:calc(100% + 12px)}#g3 .g3-stap [data-tip]::after{left:0;transform:none}#g3 .g3-sluit::after{left:auto;right:0;transform:none}}
+#g3 header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--g3-lijn)}
+.g3-stap{display:flex}
+#g3 .g3-rond{width:36px;padding:0}
+.g3-titel{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+#g3 h2{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 17px/1.25 var(--font-heading,system-ui),sans-serif;letter-spacing:-.01em;color:inherit}
+.g3-concept{flex:none;padding:5px 11px;border-radius:999px;background:var(--sand,#faf4ea);color:var(--orange-text,#b45309);font-size:12.5px;font-weight:500;line-height:1.1;white-space:nowrap}
+/* Schakelaar: een grijze pil met het gekozen deel als wit blokje erin */
+.g3-zicht,.g3-kop,.g3-as{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#eceae7}
+#g3 :is(.g3-zicht,.g3-kop,.g3-as) button{height:32px;min-width:40px;color:var(--g3-tekst)}
+#g3 :is(.g3-zicht,.g3-kop,.g3-as) button:hover{background:none;color:var(--g3-inkt)}
+#g3 :is(.g3-zicht,.g3-kop,.g3-as) [aria-pressed=true]{background:#fff;color:var(--g3-inkt);box-shadow:0 1px 2px rgba(28,25,23,.14)}
+#g3 .g3-link{color:inherit}
+.g3-laad{position:relative}
+.g3-menu{position:absolute;z-index:6;right:0;top:calc(100% + 8px);display:grid;min-width:230px;padding:6px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--g3-lijn),0 14px 34px rgba(28,25,23,.16)}
+#g3 .g3-menu button{justify-content:space-between;height:42px;border-radius:11px}
+.g3-menu small{color:var(--g3-tekst);font-size:12.5px;font-weight:400}
+.g3-menu p{margin:0;padding:6px 13px;color:#b91c1c;font-size:13px}
+.g3-menu p:empty{display:none}
+#g3 .g3-meld,#g3 .g3-stuur [type=submit]{background:var(--orange,#f08c0a);color:var(--ink,#1c1917);font-weight:600}
+#g3 .g3-meld:hover,#g3 .g3-stuur [type=submit]:hover{background:#e07f00}
 /* Tekening en model naast elkaar, even groot; onder 768px onder elkaar. */
 .g3-werk{flex:1;min-height:0;display:flex}
-.g3-2d,.g3-beeld{flex:1 1 0;min-width:0}
-.g3-2d{display:flex;flex-direction:column;position:relative;min-height:0;background:#fff;border-right:1px solid #d9cfb8}
-.g3-kop{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid #e9e1cd}
-.g3-kop .g3-uit2{margin-left:auto;display:flex;gap:6px}
-.g3-zicht{display:flex}
-#g3 .g3-zicht button{border-radius:0;margin-left:-1px}
-#g3 .g3-zicht button:first-child{border-radius:6px 0 0 6px;margin-left:0}
-#g3 .g3-zicht button:last-child{border-radius:0 6px 6px 0}
-#g3 .g3-zicht{margin-right:8px}
-.g3-beeld{position:relative;min-height:0}
+.g3-2d,.g3-beeld{position:relative;flex:1 1 0;min-width:0;min-height:0}
+.g3-2d{display:flex;flex-direction:column;background:#fff}
+.g3-beeld{container-type:inline-size;background:var(--g3-vlak)}
+.g3-kop{align-self:flex-start;margin:12px 14px}
 .g3-beeld canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .g3-beeld canvas:active{cursor:grabbing}
-.g3-blad{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);justify-items:center;place-items:center;background:#fff;touch-action:none;cursor:grab;overflow:hidden}
+.g3-blad{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:0 14px 14px;color:var(--g3-tekst);touch-action:none;cursor:grab;overflow:hidden}
 .g3-blad:active{cursor:grabbing}
 .g3-blad svg{width:100%;height:100%;user-select:none}
-#g3 .g3-2d[hidden],#g3 .g3-beeld[hidden],#g3 .g3-uit2[hidden],#g3 .g3-uit3[hidden]{display:none}
-.g3-uit3{display:contents}
-.g3-uitleg{max-width:none;position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:13px;color:#6b6455;pointer-events:none}
-.g3-balk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-top:1px solid #d9cfb8}
-.g3-balk label{display:flex;align-items:center;gap:8px;margin-right:6px}
-.g3-balk input{width:140px;accent-color:#d97706}
-@media(max-width:768px){.g3-werk{flex-direction:column}.g3-2d{border-right:0;border-bottom:1px solid #d9cfb8}.g3-kop{padding:6px 8px;gap:4px}#g3 .g3-kop button{padding:6px 8px;font-size:13px}.g3-kop .g3-uit2{gap:4px}#g3 h2{font-size:16px}.g3-balk{gap:6px;padding:8px}.g3-balk button{padding:6px 9px;font-size:14px}.g3-balk label{width:100%;margin:0}.g3-balk input{flex:1}}
+.g3-blad.g3-lees{display:block;overflow:auto;padding:0;cursor:auto;touch-action:auto}
+.g3-lees+.g3-uitleg{display:none}
+.g3-toel{padding:6px clamp(16px,2.4vw,34px) 40px;font:16px/1.6 var(--font-body,Arial),sans-serif;color:var(--text-on-light,#4a423b)}
+.g3-toel>*{max-width:68ch;margin:0 0 .7em}
+.g3-toel h3{font:600 17px/1.4 var(--font-heading,system-ui),sans-serif;margin-top:1.5em;color:var(--g3-inkt)}
+.g3-toel h3:first-child{margin-top:0}
+.g3-toel blockquote{margin-left:0;padding-left:16px;border-left:3px solid var(--orange,#f08c0a);font:17px/1.62 Georgia,"Liberation Serif",serif;color:var(--g3-inkt)}
+.g3-bron{color:var(--g3-tekst);font-size:13px;margin-top:2em}
+/* Uitleg die vervaagt zodra iemand het beeld gebruikt */
+.g3-uitleg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);margin:0;padding:7px 14px;border-radius:999px;background:rgba(28,25,23,.82);color:#fff;font-size:13px;line-height:1.3;text-align:center;pointer-events:none;transition:opacity .4s}
+.g3-beeld .g3-uitleg{bottom:80px}
+.g3-bekend .g3-uitleg{opacity:0}
+.g3-uitleg.g3-vast{opacity:1}
+/* Zwevende werkbalk in het 3D-beeld; de schuiven verschijnen erboven zodra ze nodig zijn */
+.g3-balk{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:grid;width:max-content;max-width:calc(100% - 20px);padding:5px;border-radius:26px;background:#fff;box-shadow:0 0 0 1px rgba(28,25,23,.07),0 10px 28px rgba(28,25,23,.13)}
+.g3-knoppen{display:flex;justify-content:center;gap:2px}
+.g3-knoppen i{width:1px;margin:8px 5px;background:var(--g3-lijn)}
+#g3 .g3-knoppen button{height:42px;min-width:42px}
+#g3 .g3-knoppen [aria-pressed=true]{background:var(--g3-inkt);color:#fff}
+.g3-schuif{display:flex;align-items:center;gap:14px;padding:6px 14px 8px 8px}
+.g3-schuif>span:not(.g3-as){flex:none;padding-left:8px;font-weight:500}
+#g3 .g3-as button{height:28px;padding:0 11px;font-size:13px}
+#g3 input[type=range]{--vol:0%;flex:1;min-width:110px;height:28px;margin:0;background:none;border-radius:999px;appearance:none;cursor:pointer}
+#g3 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(var(--amber,#d97706) 0 0) 0/var(--vol) 100% no-repeat #dedbd6}
+#g3 input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(28,25,23,.14),0 2px 6px rgba(28,25,23,.25)}
+#g3 input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:#dedbd6}
+#g3 input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--amber,#d97706)}
+#g3 input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(28,25,23,.14),0 2px 6px rgba(28,25,23,.25)}
+@container(max-width:520px){#g3 .g3-knoppen button{padding:0}.g3-knoppen span{display:none}.g3-knoppen i{margin:8px 3px}}
+/* Kaartje van het gekozen onderdeel */
+.g3-deel{position:absolute;left:14px;top:14px;display:grid;gap:2px;max-width:calc(100% - 28px);padding:13px 15px 9px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(28,25,23,.07),0 10px 28px rgba(28,25,23,.13);font-weight:600}
+.g3-deel small{font-size:13px;font-weight:400;color:var(--g3-tekst)}
+.g3-deel div{display:flex;flex-wrap:wrap;gap:2px;margin:6px -8px 0}
+#g3 .g3-deel button{height:34px;padding:0 10px;font-size:13px}
+#g3 .g3-deel .g3-ic{width:17px;height:17px}
+#g3 .g3-alles{position:absolute;right:14px;top:14px;background:#fff;box-shadow:0 0 0 1px rgba(28,25,23,.07),0 10px 28px rgba(28,25,23,.13)}
+/* Feedback naast het model; op een telefoon als blad onderin, zodat het model zichtbaar blijft. */
+.g3-form{flex:0 0 340px;display:flex;flex-direction:column;gap:14px;padding:20px;overflow:auto;border-left:1px solid var(--g3-lijn);background:#fff}
+.g3-form h3{margin:0;font:600 20px/1.2 var(--font-heading,system-ui),sans-serif;letter-spacing:-.02em;color:inherit}
+.g3-form p{margin:0;max-width:none;color:var(--text-on-light,#4a423b)}
+.g3-form .g3-over{padding:10px 13px;border-radius:12px;background:var(--sand,#faf4ea)}
+.g3-form .g3-over:empty,.g3-form .g3-fout:empty{display:none}
+.g3-form .g3-klein{font-size:13px;color:var(--g3-tekst)}
+.g3-form label{display:grid;gap:6px;font-weight:600}
+.g3-form textarea,.g3-form [type=email]{width:100%;padding:10px 13px;border:1px solid #cfcac3;border-radius:12px;background:#fff;color:inherit;font:400 16px/1.45 var(--font-body,system-ui),sans-serif;resize:vertical}
+.g3-form .g3-val{position:absolute;left:-9999px;width:1px}
+.g3-form .g3-fout{color:#b91c1c;font-weight:600}
+.g3-form.g3-klaar .g3-fout{color:#15803d}
+.g3-form .g3-fout a{color:inherit;text-decoration:underline}
+.g3-soort{display:flex;flex-wrap:wrap;gap:6px}
+#g3 .g3-soort button{height:34px;padding:0 12px;box-shadow:inset 0 0 0 1px #cfcac3;font-size:13px}
+#g3 .g3-soort [aria-pressed=true]{background:var(--g3-inkt);color:#fff;box-shadow:none}
+.g3-stuur{display:flex;gap:6px}
+@media(max-width:1180px){.g3-link span,.g3-laad>button span{display:none}#g3 .g3-link,#g3 .g3-laad>button{width:36px;padding:0}}
+@media(max-width:900px){.g3-concept{display:none}}
+@media(max-width:768px){#g3{width:100vw;height:100dvh;border-radius:0}#g3 header{flex-wrap:wrap;gap:6px 3px;padding:8px}#g3 h2{font-size:15px}.g3-titel{order:-2;flex:1 0 calc(100% - 48px);width:calc(100% - 48px);flex-direction:column;align-items:flex-start;gap:5px;padding-left:6px}#g3 .g3-sluit{order:-1;align-self:flex-start}.g3-concept{display:inline-block;font-size:11.5px;padding:4px 9px}.g3-zicht{margin:0 auto}.g3-meld span{display:none}#g3 .g3-meld{padding:0}.g3-werk{flex-direction:column}.g3-2d{border-bottom:1px solid var(--g3-lijn)}.g3-kop{margin:8px}#g3 .g3-kop button{padding:0 10px;font-size:13px}.g3-beeld .g3-uitleg{bottom:70px}.g3-balk{bottom:10px}
+.g3-form{flex:0 0 58%;gap:9px;padding:14px;border-left:0;border-top:1px solid var(--g3-lijn)}.g3-form h3,.g3-form h3+p{display:none}.g3-form textarea{height:76px}.g3-werk:has(.g3-form:not([hidden])) .g3-2d{display:none}#g3 .g3-werk:has(.g3-form:not([hidden])) .g3-beeld[hidden]{display:block!important}#g3:has(.g3-form:not([hidden])) .g3-balk{display:none}.g3-deel{left:8px;top:8px}}
+@media(pointer:coarse){#g3 button,#g3 .g3-link{height:42px;min-width:42px}#g3 :is(.g3-zicht,.g3-kop,.g3-as) button{height:38px}}
+@media(prefers-reduced-motion:reduce){#g3 *,#g3 ::after{transition:none!important}}
 /* Pagina met alle modellen */
 .m3-filter select{font:inherit;max-width:100%;padding:9px 14px;border:1px solid rgba(28,25,23,.2);border-radius:999px;background:#fff;color:var(--deep-forge)}
 .m3-filter[hidden],.m3-boek[hidden],.m3-kaart[hidden]{display:none}
 .m3-boek{scroll-margin-top:110px}
 .m3-rij{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
-.bk-wrap a.m3-kaart{display:flex;flex-direction:column;gap:8px;padding:10px;border: 1px solid var(--line-warm);border-radius:8px;background:#fff;color:var(--deep-forge);text-decoration:none;font-weight:400;content-visibility:auto;contain-intrinsic-height:auto 220px}
+.bk-wrap a.m3-kaart{display:flex;flex-direction:column;gap:10px;padding:10px 10px 14px;border: 1px solid var(--line-warm);border-radius:20px;background:#fff;color:var(--deep-forge);text-decoration:none;font-weight:400;content-visibility:auto;contain-intrinsic-height:auto 220px}
 .m3-kaart:hover{border-color:var(--amber)}
 .m3-kaart:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.m3-kaart img{display:block;width:100%;height:auto;aspect-ratio:300/230;object-fit:contain;border-radius:5px;background:#f6f1e4}
-.m3-kaart strong{font-size:.9rem;line-height:1.35;font-weight:500}
+.m3-kaart img{display:block;width:100%;height:auto;aspect-ratio:300/230;object-fit:contain;border-radius:12px;background:#f1f0ee}
+.m3-kaart strong{padding:0 5px;font-size:.9rem;line-height:1.35;font-weight:500}
 .m3-bezig{opacity:.55;cursor:progress}
 @media(max-width:480px){.m3-rij{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pl-kaart[hidden],#pl [hidden]{display:none}
-.pl-kaart{position:relative;padding:10px;border: 1px solid var(--line-warm);border-radius:8px;background:#fff;content-visibility:auto;contain-intrinsic-size:220px 260px}
+.pl-kaart{position:relative;padding:10px 10px 14px;border: 1px solid var(--line-warm);border-radius:20px;background:#fff;content-visibility:auto;contain-intrinsic-size:220px 260px}
 .bk-wrap .pl-kaart a{display:flex;flex-direction:column;gap:8px;color:var(--deep-forge);text-decoration:none;font-weight:400}
 .pl-kaart a:focus-visible,.pl-kaart button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .pl-kaart strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pl-kaart button{position:absolute;top:16px;right:16px;min-width:44px;min-height:34px;border:0;border-radius:6px;background:var(--deep-forge);color:#fff;font:600 .85rem var(--font-body);cursor:pointer}
 .pl-kaart button:hover{background:#B45309}
-.pl-kaart .pl-cad{position:static;align-self:flex-start;margin-top:8px;padding:0 10px;background:none;border:1px solid rgba(28,25,23,.3);color:var(--deep-forge);font-weight:500}
+.pl-kaart .pl-cad{position:static;align-self:flex-start;margin-top:8px;padding:0 14px;background:none;border:1px solid rgba(28,25,23,.25);border-radius:999px;color:var(--deep-forge);font-weight:500}
 .pl-kaart .pl-cad:hover{background:none;border-color:#B45309;color:#B45309}
 .pl-extra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .pl-extra label{display:flex;gap:8px;align-items:center;min-height:44px}
@@ -63,43 +130,22 @@
 .pl-boeken a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(28,25,23,.14)}
 .pl-boeken span{color:#5b5b66;white-space:nowrap;font-weight:400}
 .pl-extra label input{flex:none;width:20px;height:20px}
-.g3-deel{position:absolute;left:14px;top:14px;display:grid;gap:4px;max-width:calc(100% - 28px);padding:10px 12px 12px;border:1px solid #cbbfa4;border-left:4px solid #2563eb;border-radius:8px;background:#fffdf6;font-weight:600}
-.g3-deel small{font-weight:400;color:#5d5747}
-.g3-deel div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-#g3 .g3-alles{position:absolute;right:14px;top:14px}
-#g3 .g3-alles[hidden],#g3 .g3-form[hidden]{display:none}
-.g3-concept{padding:4px 10px;border-radius:5px;background:#fde68a;color:#5f3205;font-size:14px;font-weight:600;white-space:nowrap}
-#g3 header .g3-meld,#g3 .g3-stuur [type=submit]{border-color:#92400e;background:#92400e;color:#fff;font-size:15px;font-weight:600}
-#g3 header .g3-meld:hover,#g3 .g3-stuur [type=submit]:hover{background:#78350f}
-/* Feedback naast het model; op een telefoon als blad onderin, zodat het model zichtbaar blijft. */
-.g3-form{flex:0 0 330px;display:flex;flex-direction:column;gap:12px;padding:16px;overflow:auto;border-left:1px solid #d9cfb8;background:#fffdf6}
-.g3-form h3{margin:0;font:600 18px/1.3 var(--font-heading,system-ui),sans-serif;color:inherit}
-.g3-form p{margin:0;max-width:none;color:inherit}
-.g3-form .g3-over{padding-left:10px;border-left:4px solid #2563eb}
-.g3-form .g3-over:empty,.g3-form .g3-fout:empty{display:none}
-.g3-form .g3-klein{font-size:13px;color:#5d5747}
-.g3-form label{display:grid;gap:5px;font-weight:600}
-.g3-form textarea,.g3-form [type=email]{box-sizing:border-box;width:100%;padding:9px 11px;border:1px solid #a99d82;border-radius:6px;background:#fff;color:inherit;font:inherit;font-size:16px;font-weight:400;resize:vertical}
-.g3-form textarea:focus-visible,.g3-form input:focus-visible{outline:2px solid #d97706;outline-offset:-1px}
-.g3-form .g3-val{position:absolute;left:-9999px;width:1px}
-.g3-form .g3-fout{color:#9a3412;font-weight:600}
-.g3-form.g3-klaar .g3-fout{color:#166534}
-.g3-form .g3-fout a{color:inherit;text-decoration:underline}
-.g3-soort,.g3-stuur{display:flex;flex-wrap:wrap;gap:6px}
-@media(max-width:768px){#g3 header{flex-wrap:wrap;gap:5px;padding:8px 10px}#g3 header button{padding:6px 9px}#g3 header h2{order:9;flex:1 1 60%;margin:0}#g3 .g3-link{order:10}.g3-concept{flex:1 1 60px;min-width:0;white-space:normal;text-align:center;font-size:12px;line-height:1.2;padding:4px 5px}.g3-form{flex:0 0 58%;box-sizing:border-box;gap:8px;padding:12px;border-left:0;border-top:2px solid #92400e}.g3-form h3,.g3-form h3+p{display:none}.g3-form textarea{height:76px}.g3-werk:has(.g3-form:not([hidden])) .g3-2d{display:none}#g3 .g3-werk:has(.g3-form:not([hidden])) .g3-beeld[hidden]{display:block}#g3:has(.g3-form:not([hidden])) .g3-balk{display:none}.g3-deel{left:8px;top:8px}}
 /* Alle modellen zijn een eerste versie. */
 .bk-wrap .m3-nota{padding:12px 16px;border-left:4px solid var(--amber);background:#fff7e6;color:var(--deep-forge)}
 .bk-wrap a.m3-kaart{position:relative}
-a.m3-kaart::after{content:'Concept';position:absolute;left:16px;top:16px;padding:2px 8px;border-radius:5px;background:#fde68a;color:#5f3205;font:600 .75rem var(--font-body)}
-#g3 .g3-deel[hidden],#g3 .g3-los[hidden]{display:none}
+a.m3-kaart::after{content:'Concept';position:absolute;left:18px;top:18px;padding:3px 10px;border-radius:999px;background:#fff;color:var(--orange-text,#b45309);font:500 .75rem var(--font-body)}
+a.m3-kaart:lang(en)::after{content:'Draft'}
+a.m3-kaart:lang(de)::after{content:'Entwurf'}
 /* Tegel met een model: tekening links, model rechts. */
 #pl-rij{grid-auto-flow:dense}
 .pl-paar{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;contain-intrinsic-size:440px 260px}
 .pl-paar strong,.pl-paar .pl-cad{grid-column:1/-1}
 .bk-wrap .pl-paar a,.pl-paar .pl-zij{position:relative;display:block}
-.pl-paar .pl-zij{inset:auto;padding:0;background:none;border-radius:5px;text-align:inherit}
+.pl-paar .pl-zij{inset:auto;padding:0;background:none;border-radius:12px;text-align:inherit}
 .pl-paar .pl-zij:hover{background:none}
-.pl-paar a::after,.pl-paar .pl-zij::after{content:'2D';position:absolute;left:6px;top:6px;padding:3px 9px;border-radius:5px;background:var(--deep-forge);color:#fff;font:600 .8rem var(--font-body)}
+.pl-paar a::after,.pl-paar .pl-zij::after{content:'2D';position:absolute;left:8px;top:8px;padding:3px 10px;border-radius:999px;background:var(--deep-forge);color:#fff;font:600 .78rem var(--font-body)}
 .pl-paar .pl-zij::after{content:'3D, concept'}
+.pl-paar .pl-zij:lang(en)::after{content:'3D, draft'}
+.pl-paar .pl-zij:lang(de)::after{content:'3D, Entwurf'}
 .pl-paar .pl-zij:hover::after,.bk-wrap .pl-paar a:hover::after{background:#B45309}
 .pl-paar .pl-cad{margin-top:0;justify-self:start}

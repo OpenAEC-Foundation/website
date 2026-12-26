@@ -49,8 +49,17 @@ def knip_rand(g, v, leden_, uit=0, knip=None, mat=N, zak=2, binnen=1):
     for s in (r.geoms if hasattr(r, 'geoms') else [r]):
         if s.geom_type != 'LineString' or s.length < .5: continue
         c = list(s.coords)
-        if LineString(p).project(Point(c[0])) > LineString(p).project(Point(c[-1])) and LineString(p).project(Point(c[1])) < LineString(p).project(Point(c[0])): c = c[::-1]
-        a, e = (abs(c[i][0]-c[j][0]) < .05 for i, j in ((0, 1), (-1, -2))); g.lijst(c, leden_, uit, {(0, 0): 2, (0, 1): 6, (1, 0): 7, (1, 1): 0}[(int(a), int(e))], mat, zak)
+        k = s.interpolate(min(.1, s.length/4)); m = LineString(p).project(k)-LineString(p).project(Point(c[0]))
+        if -LineString(p).length/2 < m < 0 or m > LineString(p).length/2: c = c[::-1]                                       # met de rand mee, ook als het beginpunt van de rand op dit stuk ligt
+        a, e = (abs(c[i][0]-c[j][0]) < .05 for i, j in ((0, 1), (-1, -2))); vlak_ = [abs(c[i][1]-c[j][1]) > .05 and min(abs(c[i][1]-w) for w in (knip.bounds[1], knip.bounds[3])) < .02 for i, j in ((0, 1), (-1, -2))]
+        if (vlak_[0] and not a) or (vlak_[1] and not e): schuin_einde(g, c, leden_, uit, [0 if a else 3 if vlak_[0] else 2, 0 if e else 3 if vlak_[1] else 2], mat, zak); continue
+        g.lijst(c, leden_, uit, {(0, 0): 2, (0, 1): 6, (1, 0): 7, (1, 1): 0}[(int(a), int(e))], mat, zak)
+
+
+def schuin_einde(g, c, leden_, uit, soort, mat, zak):
+    """Een schuin pad dat door een waterpas snijlijn wordt afgesneden: per einde 0 haaks, 2 loodrecht of 3 waterpas. Het pad wordt halverwege een schuin stuk gedeeld."""
+    i = max((j for j in range(len(c)-1) if abs(c[j+1][0]-c[j][0]) > .3), key=lambda j: math.dist(c[j], c[j+1])); m = tuple((u+v)/2 for u, v in zip(c[i], c[i+1]))
+    g.lijst([*c[:i+1], m], leden_, uit, {0: 7, 2: 2, 3: 4}[soort[0]], mat, zak); g.lijst([m, *c[i+1:]], leden_, uit, {0: 6, 2: 2, 3: 5}[soort[1]], mat, zak)
 
 
 def krimp_(v, b): return v.buffer(-b, join_style=2, mitre_limit=12)
@@ -196,7 +205,7 @@ def fig_5(g):
     K = box(171, 420, 412, 580); W = [(100, 471, 194, 543.6), (211.6, 471, 319.4, 543.6), (420, 471, 520, 543.6)]
     [balk(g, a, b, KAP_5, N, 2.4) for a, b in ((171, 368.8), (369.4, 412))]; [balk(g, a, b, VOET_5, N, 2.4) for a, b in ((171, 367.4), (368, 412))]
     for x0, x1 in ((171, 338), (401, 412)): g.vlak((x0, 451, x1, 561.6), -13.6, 43, N, W[:2])
-    for v in W[:2]: knip_rand(g, v, 'p2-1 h4-6.6', -13.6, K, N, 8.6); g.vlak(box(*v).intersection(K), -21.2, 42)
+    for v in W[:2]: knip_rand(g, v, 'r1.4+2 p2-3 h4-10', -13.6, K, N, 13); g.vlak(box(*v).intersection(K), -24.6, 42)
     g.vlak((345.8, 451, 393.2, 561.6), 0, 52.5); a = [i*math.pi/16 for i in range(9)]; P = [(0, 451), *[(-8*math.sin(t), 473+5.4*(1-math.cos(t))) for t in a], *[(-8*math.sin(t), 545-5.4*(1-math.cos(t))) for t in a[::-1]], (0, 561.6), (-52.5, 561.6), (-52.5, 451)]
     for x0, x1 in ((337.8, 345.8), (393.2, 401.2)): balk(g, x0, x1, P)
     X = 141.5; snede_(g, KAP_5, X, 1); snede_(g, VOET_5, X, 1); snede_(g, [(-13.6, 449), (-13.6, 467.6), (-15, 469), (-20, 471), (-21.2, 474), (-21.2, 535), (-20, 537.6), (-13.6, 541.4), (-13.6, 559), (-43, 559), (-43, 538), (-38.4, 534), (-38.4, 470), (-43, 466), (-43, 449)], X, 1, diep=10)
@@ -303,10 +312,10 @@ def fig_12(g):
     g.vlak(K, 0, 20, N, [q for x in (419.4, 536.4, 594.9, 653.4) for y in (1024.1, 1083) for q in spaken(x, y, 23.2, 0, 5)])
     for x in X:
         for y in Y:
-            k = box(0, 988.6, 454.2, 1117.4) if x < 460 else box(502, 988.6, 652, 1117.4); s = Point(x, y); g.vlak(s.buffer(12.4, 24).intersection(k), 1.2, 4); g.vlak(s.buffer(10.4, 24).intersection(k), 2.4, 4)
-            g.vlak(s.buffer(4.2, 16).difference(s.buffer(3, 16)), 3, 3); bol(g, x, y, 3, 3, hoog=1.8, uit=2.4)
+            k = box(0, 988.6, 454.2, 1117.4) if x < 460 else box(502, 988.6, 652, 1117.4); s = Point(x, y); g.vlak(s.buffer(12.4, 24).intersection(k), 4.6, 4); g.vlak(s.buffer(10.4, 24).intersection(k), 7, 4)
+            g.vlak(s.buffer(6, 16).difference(s.buffer(4, 16)), 8.6, 3); bol(g, x, y, 4, 4, hoog=4, uit=7)
     for x in (419.4, 536.4, 594.9, 652.4):
-        for y in (1024.1, 1083): k = box(418, 0, 652, 2000); g.vlak(Point(x, y).buffer(5.6, 20).intersection(k), 1.2, 4); g.vlak(Point(x, y).buffer(3, 16).intersection(k), 2.2, 4); 420 < x < 650 and bol(g, x, y, 1.5, 1.5, hoog=1.2, uit=2.2)
+        for y in (1024.1, 1083): k = box(418, 0, 652, 2000); g.vlak(Point(x, y).buffer(5.6, 20).intersection(k), 3, 4); g.vlak(Point(x, y).buffer(3.4, 16).intersection(k), 5, 4); 420 < x < 650 and bol(g, x, y, 1.9, 1.9, hoog=2, uit=5)
     bolkap(g, 478.4, a, 953.6); stijl(g, 454.2, 502, 953.4, 1118, 14, 34, (459.4, 969, 496.8, 1110.6), 'r3.4-1.6 t2+.8 p1.8-1.6', -3.2); doos(g, 448, 505.6, -19, 39, 1174, 'r45 r0-1 h2.4-1.4 r8.6 r0-1 r1.4')
     # Doorsnede, met de paal erachter
     X = 366; r = lambda y0, y1, w: g.vlak((X-w, y0, X+w, y1), 0, 14); g.vlak([(X+s*w, y) for s, l in ((1, 1), (-1, -1)) for w, y in ((17.4, 967), (17.4, 970.4), (15, 973), (14, 980.6), (11, 985.4), (10, 986), (10, 998))[::l]], 0, 14); [r(*q, 10) for q in ((1014, 1028), (1044.6, 1057.6), (1073.6, 1086.6), (1103, 1116))]; r(1115.6, 1171.6, 13)
@@ -385,7 +394,7 @@ KROON_16 = [(46, 1250), (46, 1252.4), (43, 1255), (41, 1258.4), (37.6, 1259.4), 
 def ringwerk(g, c, y, K, vol=1):
     """Een ring van vier krullen om vier gebogen vakken, met een vierkante opening in het hart."""
     s = Point(c, y); sectoren = [s.buffer(28.4, 48).difference(s.buffer(17.4, 40)).intersection(box(min(c+a*2.8, c+a*60), min(y+b*2.8, y+b*60), max(c+a*2.8, c+a*60), max(y+b*2.8, y+b*60))) for a in (1, -1) for b in (1, -1)]; hart = box(c-9.8, y-9.8, c+9.8, y+9.8)
-    doorbraak(g, s.buffer(28.6, 48).intersection(K), sectoren, 2.2, 1.8, -1.2, 5, None, N, 4.4); [knip_rand(g, hart, [(0, 0), (2.8, -2)], -1.2, K, N, 2.6)]
+    doorbraak(g, s.buffer(28.6, 48).intersection(K), sectoren, 2.2, 2.6, -1.2, 9.4, None, N, 8.4); [knip_rand(g, hart, [(0, 0), (2.8, -2)], -1.2, K, N, 2.6)]
     band = s.buffer(37, 60).difference(s.buffer(33.6, 60)); knoop = [s.buffer(37.2, 60).difference(box(c-6.4, 0, c+6.4, 3000)).difference(box(0, y-6.4, 3000, y+6.4))]
     g.vlak(band.intersection(knoop[0]).intersection(K), -.4, 5); g.vlak(s.buffer(36, 60).difference(s.buffer(34.6, 60)).intersection(knoop[0]).intersection(K), .8, 2)
     for a in (0, 90, 180, 270):
@@ -404,7 +413,7 @@ def fig_16(g):
     g.vlak(K, 0, 28, N, [V]); knip_rand(g, V, [(0, 0), (.8, .8), (1.8, .8), (2.6, 0), (2.6, -4)], 0, K, N, 5); hart = [box(c-7, Y-7, c+7, Y+7) for c in C]; drie = []
     for m in (875.2, 957.8):
         for t in (1, -1): drie.append(box(m-24, min(Y+t*8, Y+t*38), m+24, max(Y+t*8, Y+t*38)).difference(unary_union([Point(m+s*41.3, Y).buffer(42.1, 60) for s in (1, -1)])))
-    vlak_ = W.intersection(K).difference(unary_union([Point(c, Y).buffer(28.4, 48) for c in C])); doorbraak(g, vlak_, drie, 2.4, 1.8, -4, 9, None, N, 8.4); g.vlak(W.intersection(K), -8, 20, N, hart); ringwerk(g, C[1], Y, W.intersection(K)); ringwerk(g, C[0], Y, W.intersection(K), 0)
+    vlak_ = W.intersection(K).difference(unary_union([Point(c, Y).buffer(28.4, 48) for c in C])); doorbraak(g, vlak_, drie, 2.4, 2.6, -4, 13, None, N, 12.4); g.vlak(W.intersection(K), -12, 20, N, hart); ringwerk(g, C[1], Y, W.intersection(K)); ringwerk(g, C[0], Y, W.intersection(K), 0)
     x0, x1 = 779.4, 823.6; g.kroon(x0, x1, 1306, 'h7.4+5.4 r0+1.4 r4 r0+3 z12+9.6 r0+1.8 r3.8', 8.6, links=2, rechts=2, diep=28); g.vlak((x0, 1306, x1, 1413), 8.6, 28); g.kroon(768.6, 832.6, 1461.4, 'r40 r0-1 h9-9.4', 18.6, links=2, rechts=2, diep=28); balk(g, 832, 951, [(0, 1411.6), (1, 1415), (4, 1420), (9.6, 1423), (9.6, 1464), (-28, 1464), (-28, 1411.6)])
     X = 977; snede_(g, [(-28, 1252.4), *[(u, y+2) for u, y in KROON_16], (0, 1310), (0, 1318), (-1.6, 1319.4), (-4, 1319.6), (-4, 1325.4), (-1, 1327.6), (.6, 1330), (.6, 1334.6), (-1, 1338), (-4, 1340), (-4.6, 1345), (-6, 1347), (-6, 1352), (-4, 1354), (-4, 1356.6), (-20, 1356.6), (-20, 1310.6), (-28, 1310.6)], X)
     snede_(g, [(-20, 1370.6), (-4, 1370.6), (-6, 1373), (-6, 1379), (-4, 1382), (-4, 1390), (.6, 1391), (.6, 1397.6), (-1, 1400), (-4, 1401), (-4, 1408), (0, 1410), (0, 1415.6), (1, 1419), (4, 1422.6), (9.6, 1425), (9.6, 1466.6), (-28, 1466.6), (-28, 1417), (-20, 1417)], X)

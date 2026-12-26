@@ -83,6 +83,19 @@ export function shaded({ points, faces }, middle) {
   return { triangles, edges };
 }
 
+/** The light on a crown falls as on one round mass: every leaf leans towards the outside of the crown. */
+function softened(triangles, points, middle) {
+  const ends = [0, 1, 2].map((k) => points.reduce(([lo, hi], p) => [Math.min(lo, p[k]), Math.max(hi, p[k])], [Infinity, -Infinity]));
+  const [mid, half] = [ends.map(([lo, hi], k) => (lo + hi) / 2 - middle[k]), ends.map(([lo, hi]) => (hi - lo) / 2 || 1)];
+  for (let i = 0; i < triangles.length; i += 6) {
+    const out = [0, 1, 2].map((k) => (triangles[i + k] - mid[k]) / half[k]);
+    const size = Math.hypot(...out) || 1;
+    const mixed = out.map((v, k) => 0.72 * (v / size) + 0.4 * triangles[i + 3 + k] + (k === 2 ? 0.18 : 0));
+    const length = Math.hypot(...mixed) || 1;
+    for (let k = 0; k < 3; k += 1) triangles[i + 3 + k] = mixed[k] / length;
+  }
+}
+
 const start = { turn: [-0.65, -0.38] };
 
 /** `size` is for a canvas that is not on the page, such as the one that makes the pictures. */
@@ -308,12 +321,14 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       const { kind, colour: own, shine, opacity } = surfaceOf(solid.material, materials.get(solid.material), solid.finish);
       const plain = solid.phase?.demolished ? DEMOLISHED : own;
       // Every other board is a little darker, so that boards side by side show.
-      const colour = plain.map((v) => (solid.shade ? v * 0.93 : v));
+      const colour = plain.map((v) => Math.min(1, v * (solid.shade ? 0.93 : 1) * (solid.tone ?? 1)));
       const { triangles, edges } = shaded(mesh, middle);
+      const plant = solid.kind === 'leaves' || solid.kind === 'limbs';
+      if (solid.kind === 'leaves') softened(triangles, mesh.points, middle);
       const first = data.length / 6;
       for (const value of triangles) data.push(value);
-      if (!solid.seamless) for (const value of edges) data.push(value);
-      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0} ${solid.phase?.demolished ?? ''} ${solid.finish?.colour ?? ''}`, colour: [...colour, opacity], look: [KINDS[kind === 'brick' && looseBrick(solid, mesh.points) ? 'clay' : kind], shine, grainOf(solid, mesh.points), solid.tint ?? (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless ? 0 : edges.length / 6 });
+      if (!solid.seamless && !plant) for (const value of edges) data.push(value);
+      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0} ${solid.tone ?? ''} ${solid.phase?.demolished ?? ''} ${solid.finish?.colour ?? ''}`, colour: [...colour, opacity], look: [KINDS[kind === 'brick' && looseBrick(solid, mesh.points) ? 'clay' : kind], shine, grainOf(solid, mesh.points), solid.tint ?? (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless || plant ? 0 : edges.length / 6 });
     }
     model = new Float32Array(data);
     gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);

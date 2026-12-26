@@ -14,7 +14,7 @@ De neorenaissance grijpt terug op de bouwkunst van de [renaissance](/wiki/1525-1
 
 In de jaren 1850 brachten de architecten Cornelis Outshoorn en Lucas Hermanus Eberson de ‘moderne renaissance’ naar Nederland. Die leunde op de Italiaanse renaissance en op de Franse neorenaissance van hun eigen tijd.
 
-Rond 1875 kwam er een meer nationale richting op: de Hollandse neorenaissance. Die nam de Vlaamse en Noord-Nederlandse renaissance van ongeveer 1560 tot 1630 als voorbeeld, tot en met het begin van de Gouden Eeuw. Het doel was een ‘eigen stijl’ van het land te laten herleven. Isaac Gosschalk gaf een eerste aanzet met de Heinekenbrouwerij in Amsterdam (1866 – 1867), die niet meer bestaat. De Delftse hoogleraar Eugen Gugel volgde in de jaren 1870.
+Rond 1875 kwam er een meer nationale richting op: de Hollandse neorenaissance. Die nam de Vlaamse en Noord-Nederlandse renaissance van ongeveer 1560 tot 1630 als voorbeeld, tot en met het begin van de Gouden Eeuw. Het doel was een ‘eigen stijl’ van het land te laten herleven. Isaac Gosschalk gaf een eerste aanzet met de Heinekenbrouwerij in Amsterdam (1866 – 1867), die niet meer bestaat. Prof. E.H. Gugel uit Delft volgde in de jaren 1870.
 
 ## Nederland: verspreiding en kenmerken {#nederland}
 
@@ -84,7 +84,7 @@ Verwant, maar in een andere stijl:
 ## Architecten uit deze periode {#architecten}
 
 - Isaac Gosschalk
-- Eugen Gugel
+- Prof. E.H. Gugel
 - [Pierre Cuypers](https://nl.wikipedia.org/wiki/Pierre_Cuypers)
 - Christiaan Posthumus Meyjes sr.
 - A.C. Bleijs

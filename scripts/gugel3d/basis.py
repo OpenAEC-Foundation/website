@@ -16,11 +16,13 @@ from boekprofielen import lijn
 from boekornament import motief, bolmotief
 
 ROOT = Path(__file__).resolve().parents[2]
-BLAD = {}
+BLAD, LIGT = {}, {}
 
 
-def blad(sleutel, naam, zicht=(-30, 12), hoogte=1500):
+def blad(sleutel, naam, zicht=(-30, 12), hoogte=1500, ligt=0):
+    """ligt: 1 is een vloer die van boven is getekend, -1 een zoldering die van onderen is getekend."""
     def zet(f):
+        LIGT[sleutel] = ligt
         BLAD[sleutel] = (naam, list(zicht), hoogte, f); return f
     return zet
 

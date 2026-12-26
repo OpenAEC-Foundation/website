@@ -39,6 +39,20 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
+
+// Vertalingen van losse release-regels, per taal. Een regel zonder vertaling
+// blijft staan zoals hij op GitHub geschreven is.
+const I18N = require('./lib/release-notes-i18n.js');
+const STORES = Object.fromEntries(I18N.LANGS.map((l) => [l, I18N.loadStore(ROOT, l)]));
+function localize(data, lang) {
+  const store = STORES[lang];
+  if (!store) return (c) => c;
+  return (c) => store[I18N.storeId(data.repoFile, c)] || c;
+}
+const hasTranslation = (data, release, lang) => {
+  const store = STORES[lang];
+  return !!store && (release.changes || []).some((c) => store[I18N.storeId(data.repoFile, c)]);
+};
 const SKIP_DIRS = new Set(['old', 'presentation foundation', '.git', '.claude', 'node_modules', 'nijmegen', 'tutorial-apps', 'kennisbank', '3bm']);
 
 function htmlFiles(dir, out = []) {
@@ -152,7 +166,9 @@ function statsLine(stats, lang) {
 // changelog, anders de losse regels uit de GitHub-release-body.
 function notesBody(data, release, lang) {
   const isLatest = data.latestStable && data.latestStable.tag === release.tag;
-  if (isLatest && data.latestChangelog) {
+  // De changelog staat in de taal van de ontwikkelaar. Zijn de losse regels
+  // van deze release vertaald, dan krijgt een anderstalige pagina die lijst.
+  if (isLatest && data.latestChangelog && !hasTranslation(data, release, lang)) {
     return `<div class="rn-changelog">${renderMarkdown(data.latestChangelog)}</div>`;
   }
   const source = (lang === 'en' && Array.isArray(release.changesEn) && release.changesEn.length)
@@ -164,7 +180,7 @@ function notesBody(data, release, lang) {
     if (!k || seen.has(k)) return false;
     seen.add(k);
     return true;
-  });
+  }).map(localize(data, lang));
   if (!changes.length) return `<p class="rn-loading">${escapeHtml((T[lang] || T.nl).noNotes)}</p>`;
   const inline = (s) => escapeHtml(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -184,7 +200,7 @@ const inlineMd = (s) => escapeHtml(s)
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 
-function plainChanges(release, lang) {
+function plainChanges(release, lang, data) {
   const useEn = lang !== 'nl' && Array.isArray(release.changesEn) && release.changesEn.length;
   const source = useEn ? release.changesEn : (release.changes || []);
   const seen = new Set();
@@ -193,7 +209,7 @@ function plainChanges(release, lang) {
     if (!k || seen.has(k)) return false;
     seen.add(k);
     return true;
-  });
+  }).map(useEn || !data ? (c) => c : localize(data, lang));
 }
 
 // Afkappen op een heel woord; een oneven aantal "**" alsnog sluiten, anders
@@ -209,9 +225,9 @@ function truncateChange(s, max) {
   return cut + '\u2026';
 }
 
-function plainItem(rel, lang) {
+function plainItem(rel, lang, data) {
   const tr = T[lang] || T.nl;
-  const changes = plainChanges(rel, lang);
+  const changes = plainChanges(rel, lang, data);
   if (!changes.length) {
     return [
       '<li class="rn-tl-item">',
@@ -262,7 +278,7 @@ function timelineBlock(data, highlights, lang) {
   const items = releases.map((rel) => {
     const hl = byTag[rel.tag];
     const copy = hl && hl.highlights ? (hl.highlights[lang] || hl.highlights.en) : null;
-    if (!copy) return plainItem(rel, lang);
+    if (!copy) return plainItem(rel, lang, data);
     const isLatest = !latestSeen;
     latestSeen = true;
     const id = `rn-more-${slug(rel.tag)}`;
@@ -358,6 +374,7 @@ for (const file of htmlFiles(ROOT)) {
   const dataPath = path.join(ROOT, 'data', 'release-notes', `${repo}.json`);
   if (!fs.existsSync(dataPath)) { console.warn(`  ✗ geen data voor ${repo}`); continue; }
   const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+  data.repoFile = repo;
 
   let block = null;
   let what = '';

@@ -20,7 +20,7 @@
     return;
   }
 
-  var LANG = app.getAttribute('data-lang') === 'en' ? 'en' : 'nl';
+  var LANG = app.getAttribute('data-lang');
   var BOOKS_URL = app.getAttribute('data-books');
   var T = {
     nl: {
@@ -53,7 +53,9 @@
       downloadFail: 'The download failed; the scan was opened in a new tab.',
       doubles: 'These scans already show two pages side by side',
     },
-  }[LANG];
+  }[LANG === 'nl' ? 'nl' : 'en'];
+  // Op de Duitse pagina staat shared/boek3d/duits.js klaar: Engelse tekst → Duits.
+  if (window.boekDuits) Object.keys(T).forEach(function (k) { T[k] = window.boekDuits[T[k]] || T[k]; });
 
   function tpl(s, v) { return s.replace(/\{(\w+)\}/g, function (_, k) { return v[k] != null ? v[k] : ''; }); }
   function $(id) { return document.getElementById(id); }
@@ -353,7 +355,7 @@
     ui.grid.appendChild(frag);
     state.gridBuilt = true;
     var mb = state.book.bytes / state.book.pages / 1048576;
-    ui.thumbsLabel.textContent = state.heavy ? tpl(T.thumbsHeavy, { mb: mb.toFixed(1).replace('.', LANG === 'nl' ? ',' : '.') }) : T.thumbs;
+    ui.thumbsLabel.textContent = state.heavy ? tpl(T.thumbsHeavy, { mb: mb.toFixed(1).replace('.', LANG === 'en' ? '.' : ',') }) : T.thumbs;
     setThumbs(!state.heavy);
   }
 

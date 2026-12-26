@@ -18,6 +18,8 @@ const ROOT = path.join(__dirname, '..');
 const STEPS = [
   { name: 'Generate statistics (stars, commits, contributors, releases)', cmd: 'node scripts/generate-stats.js' },
   { name: 'Generate release notes',                                       cmd: 'node scripts/generate-release-notes.js' },
+  // Vertalingen van release-regels per repo en taal, voor de widget in de browser.
+  { name: 'Release note translations per repo',                           cmd: 'node scripts/build-release-notes-i18n.js' },
   // Redactionele hoogtepunten per release, opgehaald bij het product zelf
   // (release-highlights.json). Voedt de releasetijdlijn op de productpagina.
   // Faalt nooit hard: bij netwerkproblemen blijft de vorige file staan.
@@ -66,6 +68,8 @@ const STEPS = [
   { name: 'Weekly changelog of OpenAEC Origin',                         cmd: 'node scripts/build-origin-changelog.js' },
   { name: 'Extension cards on /extensions/',                            cmd: 'node scripts/build-extensions.js' },
   { name: 'Inject WebSite + BreadcrumbList + dateModified schema',        cmd: 'node scripts/build-schema.js' },
+  // Als laatste: pas nu staat de inhoud van elke pagina vast.
+  { name: 'Set lastmod in sitemap.xml',                                   cmd: 'node scripts/build-sitemap-lastmod.js' },
 ];
 
 const args = process.argv.slice(2);
@@ -103,7 +107,7 @@ if (noCommit) {
 // Stage & commit changes (if any)
 const today = new Date().toISOString().slice(0, 10);
 try {
-  execSync('git add data/ index.html api/ md/ 2>nul || git add data/ index.html api/ md/', { cwd: ROOT, stdio: 'inherit', shell: true });
+  execSync('git add data/ index.html api/ md/ sitemap.xml 2>nul || git add data/ index.html api/ md/ sitemap.xml', { cwd: ROOT, stdio: 'inherit', shell: true });
   const diff = execSync('git diff --staged --name-only', { cwd: ROOT, encoding: 'utf8' });
   if (!diff.trim()) {
     console.log('\nNo data changes — nothing to commit.');

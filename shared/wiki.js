@@ -16,6 +16,12 @@
       none: 'No articles found for', count: function (n) { return n === 1 ? '1 article found' : n + ' articles found'; },
       more: function (n) { return 'and ' + n + ' more — refine your search'; }, loading: 'Loading index…',
       error: 'The search index could not be loaded.', dutch: ' (Dutch)', heading: '§ ', law: function (q) { return 'Search “' + q + '” in the full legal text (Dutch)'; }
+    },
+    // De bibliotheek is er ook in het Duits; de zoekbalk daar zoekt in de Engelse artikelen.
+    de: {
+      none: 'Keine Artikel gefunden für', count: function (n) { return n === 1 ? '1 Artikel gefunden' : n + ' Artikel gefunden'; },
+      more: function (n) { return 'und ' + n + ' weitere: Suche verfeinern'; }, loading: 'Index wird geladen…',
+      error: 'Der Suchindex konnte nicht geladen werden.', dutch: ' (niederländisch)', heading: '§ ', law: function (q) { return '„' + q + '“ im vollständigen Gesetzestext suchen (niederländisch)'; }
     }
   };
 

@@ -4,8 +4,9 @@ window.leesBoek = async function (app) {
   const query = new URLSearchParams(location.search);
   const id = query.get('boek');
   if (!/^[a-z0-9-]+$/.test(id)) throw Error('boek');
-  const en = app.dataset.lang === 'en';
-  const t = (nl, english) => en ? english : nl;
+  const lang = app.dataset.lang, en = lang !== 'nl';
+  // Op de Duitse pagina staat shared/boek3d/duits.js klaar: Engelse tekst → Duits.
+  const t = (nl, english) => en ? window.boekDuits?.[english] || english : nl;
   const root = '/data/leesboeken/';
   const get = async url => {
     const response = await fetch(url);
@@ -19,14 +20,18 @@ window.leesBoek = async function (app) {
   ]);
   // Tekeningen met een 3D-model (scripts/build-boek3d.cjs).
   const shapes = setting ? await get(root+'3d/'+id+'.json?v='+app.dataset.edition).catch(()=>({})) : {};
-  const models = new Map(Object.entries(shapes.figuren||{}));
+  const english3d = en && window.boek3dLaden ? await boek3dLaden.titels(id,app.dataset.edition) : s=>s;
+  const models = new Map(Object.entries(shapes.figuren||{}).map(([file,title])=>[file,english3d(title)]));
   const book = catalog.books.find(b=>b.id===id);
   if (!book || edition.id!==id || !edition.pages.length) throw Error('uitgave');
-  const meta = book[en?'en':'nl'];
+  const meta = book[lang];
   const {pages,toc} = edition;
   // Bladzijnummers die bij het nabouwen op het blad zelf zijn gevonden.
   for(const p of pages)if(setting?.folio?.[p.id])p.folio=setting.folio[p.id];
   const wattjes = /^wattjes-/.test(id);
+  // Boeken met een vertaling naast het blad: data/leesboeken/vertaling/<boek>.en.json en .de.json, per bladzijde.
+  const hasEnglish = ['gugel-tekst'].includes(id);
+  let english = null;
   const library = app.dataset.books;
   const releases = 'https://github.com/OpenAEC-Foundation/open-books/releases/';
   const tag = 'boeken-2026-12';
@@ -91,7 +96,8 @@ window.leesBoek = async function (app) {
     split:'M3 4h18v16H3zM12 4v16M6 8h3m-3 4h3m-3 4h3',
     spread:'M12 5v15M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1z',
     print:'M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z',
-    edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4'
+    edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4',
+    language:'M3 6h11M8.5 3.5V6M12 6c-1 4-4 7-8 9M5 9c1 3 4 5 7 6m0 6 4.5-11L21 21m-7.6-3.5h6.2'
   };
   const icon = key => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
   const btn = (key,ic,label,show=true) => '<button type="button" id="lr-'+key+'" title="'+label+'" aria-label="'+label+'">'+icon(ic)+(show?'<span>'+label+'</span>':'')+'</button>';
@@ -108,6 +114,7 @@ window.leesBoek = async function (app) {
       ${btn('menu','list',contents)}
       <button id="lr-layout" aria-label="${style}"><b>Aa</b><span>${style}</span></button>
       ${setting?btn('spread','spread',t('Twee bladen','Two pages')):''}
+      ${hasEnglish?btn('translate','language',t('Engels','English')):''}
       ${btn('compare','split',compare)}
       <a id="lr-scan" aria-label="${original}">${icon('scan')}<span>${original}</span></a>
     </header>
@@ -141,6 +148,7 @@ window.leesBoek = async function (app) {
         <div id="lr-sheets"></div>
       </main>
       <section id="lr-original" hidden><a id="lr-open"><span></span><div id="lr-crop"><img id="lr-img" alt=""></div></a></section>
+      <section id="lr-english" lang="en" tabindex="0" aria-label="${t('Engelse vertaling','English translation')}" hidden></section>
     </div>
     <footer class="lr-bottom">
       ${btn('prev','left',previous,false)}
@@ -312,8 +320,9 @@ window.leesBoek = async function (app) {
     if(term){
       let hits=0;
       pages.forEach((p,i)=>{
-        const txt=textOf(p),at=txt.toLowerCase().indexOf(term);
-        if(at<0)return;
+        const txt=[textOf(p),english?.pages[p.id]||''].find(x=>x.toLowerCase().includes(term));
+        if(!txt)return;
+        const at=txt.toLowerCase().indexOf(term);
         item(i,(at>45?'…':'')+txt.slice(Math.max(at-45,0),at+term.length+74)+'…','lr-hit');
         hits++;
       });
@@ -322,7 +331,7 @@ window.leesBoek = async function (app) {
       $('result').textContent='';
       pages.forEach((p,i)=>{if(marked(i))item(i,'◆ '+pageName(p),'lr-flag')});
       item(first,(setting?t('Voorblad','Cover'):t('Eerste scan','First scan')),'lr-special');
-      for(const [i,title,level] of toc) item(i,title,level?'lr-sub':'lr-heading');
+      for(const [n,[i,title,level]] of toc.entries()) item(i,en&&english?.toc[n]||english3d(title),level?'lr-sub':'lr-heading');
       item(pages.length-1,t('Laatste scan','Last scan'),'lr-special');
     }
     markLink();
@@ -511,7 +520,7 @@ window.leesBoek = async function (app) {
   const drawingUrl=file=>root+'figuren/'+id+'/'+file;
   const pageOfDrawing=file=>pages.findIndex(p=>p.id===file.slice(0,4));
   const captions=new Map();
-  if(setting)for(const blocks of Object.values(setting.pages))for(const b of blocks)if(b[0]==='f')captions.set(b[1],b[2]);
+  if(setting)for(const blocks of Object.values(setting.pages))for(const b of blocks)if(b[0]==='f')captions.set(b[1],english3d(b[2]));
   const roman={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10};
   const volumeOf=s=>roman[s.replace(/l/g,'I')]||Number(s)||0;
   const wiki=en?'/en/wiki/':'/wiki/';
@@ -868,6 +877,7 @@ window.leesBoek = async function (app) {
       if(img.src!==src)img.src=src;
       crop(img,p);
     }
+    showEnglish();
     const position=read(positionKey);
     position[id]={p:p.scan,side:side(p),t:Date.now()};
     save(positionKey,position);
@@ -875,7 +885,7 @@ window.leesBoek = async function (app) {
     markLink();
   }
   const wide=matchMedia('(min-width: 1180px)');
-  const spreadOn=()=>setting&&prefs.spread!==false&&wide.matches&&$('original').hidden;
+  const spreadOn=()=>setting&&prefs.spread!==false&&wide.matches&&$('original').hidden&&$('english').hidden;
   function spread(){
     if(!setting)return;
     app.classList.toggle('lr-spread',spreadOn());
@@ -883,7 +893,7 @@ window.leesBoek = async function (app) {
     $('spread').hidden=!wide.matches;
   }
   if(setting){
-    $('spread').onclick=()=>{prefs.spread=!spreadOn();save(prefsKey,prefs);if(prefs.spread&&!$('original').hidden)setCompare(false);spread();go(current)};
+    $('spread').onclick=()=>{prefs.spread=!spreadOn();save(prefsKey,prefs);if(prefs.spread){if(!$('original').hidden)setCompare(false);if(!$('english').hidden)setEnglish(false)}spread();go(current)};
     wide.addEventListener('change',()=>{spread();go(current)});
   }
   function go(i,match=false){
@@ -936,7 +946,41 @@ window.leesBoek = async function (app) {
     if(i<0){message(t('Dit blad ontbreekt.','Page unavailable.'));return}
     $('page').blur();go(i);
   };
+  // De vertaling van het blad dat in beeld is. Een regel in hoofdletters is een kop.
+  function showEnglish(){
+    const box=$('english');
+    if(box.hidden||!english||box.dataset.shows===pages[current].id+' '+term)return;
+    const p=pages[current], text=english.pages[p.id];
+    box.dataset.shows=p.id+' '+term;
+    const label=english.lang===lang||!en?t('Engelse vertaling','English translation'):t('Engelse vertaling, de Duitse volgt','English translation, German will follow');
+    box.lang=english.lang;
+    box.replaceChildren(node('p','lr-kind',label+' · '+pageName(p)));
+    for(const part of (text||'').split(/\n\s*\n/).filter(Boolean)){
+      const head=part.length<120&&part===part.toUpperCase()&&/[A-Z]{3}/.test(part);
+      const el=node(head?'h3':'p');highlight(el,part);box.append(el);
+    }
+    if(!text)box.append(node('p','lr-kind',t('Op dit blad staat geen tekst.','There is no text on this page.')));
+    box.append(node('p','lr-kind',t('Vertaald uit het Nederlands met hulp van AI. Zie je een fout? Meld hem via Feedback.','Translated from the Dutch with the help of AI. Found a mistake? Tell us through Feedback.')));
+    box.scrollTop=0;
+  }
+  async function setEnglish(on,keep=true){
+    if(on&&!english){
+      const load=name=>get(root+'vertaling/'+id+'.'+name+'.json?v='+app.dataset.edition);
+      try{english=lang==='de'&&await load('de').catch(()=>null)||await load('en')}
+      catch{return message(t('Vertaling niet geladen. Controleer je verbinding.','Unable to load the translation. Check your connection.'))}
+      contentsList();
+    }
+    if(on&&!$('original').hidden)setCompare(false);
+    $('english').hidden=!on;
+    $('translate').setAttribute('aria-pressed',String(on));
+    app.classList.toggle('lr-comparing',on);
+    if(keep){prefs.english=on;save(prefsKey,prefs)}
+    if(setting&&app.classList.contains('lr-spread')!==!!spreadOn()){spread();go(current)}
+    update();
+  }
+  if(hasEnglish)$('translate').onclick=()=>setEnglish($('english').hidden);
   function setCompare(on){
+    if(on&&!$('english').hidden)setEnglish(false,false);
     $('original').hidden=!on;
     $('compare').setAttribute('aria-pressed',String(on));
     app.classList.toggle('lr-comparing',on);
@@ -1056,6 +1100,8 @@ window.leesBoek = async function (app) {
   });
   contentsList();
   go(current);
+  // In de Engelse en de Duitse lezer staat de vertaling vanzelf aan, op een telefoon na een tik op de knop.
+  if(hasEnglish&&(prefs.english??(en&&wide.matches)))setEnglish(true,false);
   const wanted=query.get('fig');
   if(wanted&&setting){
     const file=findDrawing(wanted)||findDrawing(wanted.toLowerCase());

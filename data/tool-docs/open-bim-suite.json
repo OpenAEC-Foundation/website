@@ -648,6 +648,18 @@
      "t": "boolean",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "grid_extension",
+     "t": "number",
+     "v": false,
+     "o": "How far the grid lines run past their ends to their bubbles (metres)"
+    },
+    {
+     "n": "theme",
+     "t": "light | dark | blueprint | high-contrast-dark | high-contrast-light",
+     "v": false,
+     "o": ""
     }
    ]
   },
@@ -762,6 +774,12 @@
      "o": ""
     },
     {
+     "n": "envelope",
+     "t": "none | all | uls | sls",
+     "v": false,
+     "o": "The least and the most over the combinations, in place of one set"
+    },
+    {
      "n": "scale",
      "t": "number",
      "v": false,
@@ -808,6 +826,24 @@
      "t": "array van number",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "height",
+     "t": "number",
+     "v": false,
+     "o": "Above its level (metres)"
+    },
+    {
+     "n": "rotation",
+     "t": "number",
+     "v": false,
+     "o": "Degrees about the upright axis"
+    },
+    {
+     "n": "turned",
+     "t": "array van number",
+     "v": false,
+     "o": "Degrees about x, y and z"
     },
     {
      "n": "shown",
@@ -1366,6 +1402,12 @@
      "t": "number",
      "v": false,
      "o": "1 solid, down to 0.05"
+    },
+    {
+     "n": "layer",
+     "t": "string",
+     "v": false,
+     "o": "Part of a layer name: only those layers"
     }
    ]
   },
@@ -1375,9 +1417,21 @@
    "velden": [
     {
      "n": "action",
-     "t": "list | set | base | align | replace | remove",
+     "t": "list | set | base | align | replace | remove | next",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "placed",
+     "t": "array",
+     "v": false,
+     "o": "next: where the models added after this stand, { moved, turned } or null each"
+    },
+    {
+     "n": "hidden",
+     "t": "array van boolean",
+     "v": false,
+     "o": "next: which of those start switched off"
     },
     {
      "n": "base",
@@ -1643,7 +1697,7 @@
   },
   {
    "n": "place_model_point",
-   "o": "Click the active Modeller tool on its work plane at x and y in metres. The point must be visible in the viewport. Uses the same snaps, placement settings and undo as the window. Returns the snapped point, snap kind and newly created element IDs. A point no snap moved is taken exactly as given. While a floor's sketch is open the point goes to the sketch tool that is on (Line, Rectangle, Circle, Arc), not rounded; finish the sketch with the control 'Finish sketch'. With the Door or Window tool, give rotation: the door or window stands with the middle of its foot at the point, its width running that way, and cuts the walls it stands in. A door is hinged at the start of its width and opens to the left of the way it runs; mirrored: true hinges it at the end. With the Cast-in tool on (keys IV; choose its kind with tool_option), the point is a point of the plan: the item goes in the face of the wall under it that the point is nearer to (at the height of the tool's strip above the level worked on), or in the top of the slab under it, its axis square to the face and into that element, its outer end flush with the face; a sleeve goes through the whole thickness and cuts its hole. The item keeps the element it is cast into as its host, and goes with it when the host is moved or deleted. With the Grid tool on, the first point starts a grid line and the second ends it (a grid line is drawn in the plan, too).",
+   "o": "Click the active Modeller tool on its work plane at x and y in metres. The point must be visible in the viewport. Uses the same snaps, placement settings and undo as the window. Returns the snapped point, snap kind and newly created element IDs. A point no snap moved is taken exactly as given. While a sketch is open the point goes to the sketch tool that is on (Line, Rectangle, Circle, Arc), not rounded; Trim cuts the line at the point, and with no sketch tool that line is selected; finish the sketch with the control 'Finish sketch'. In the sketch of a wall x runs along the wall from its start and y up from its foot. With the Door or Window tool, give rotation: the door or window stands with the middle of its foot at the point, its width running that way, and cuts the walls it stands in. A door is hinged at the start of its width and opens to the left of the way it runs; mirrored: true hinges it at the end. With the Cast-in tool on (keys IV; choose its kind with tool_option), the point is a point of the plan: the item goes in the face of the wall under it that the point is nearer to (at the height of the tool's strip above the level worked on), or in the top of the slab under it, its axis square to the face and into that element, its outer end flush with the face; a sleeve goes through the whole thickness and cuts its hole. The item keeps the element it is cast into as its host, and goes with it when the host is moved or deleted. With a reinforcement tool on (Bars, Hairpins, Stirrups), the first point selects the element under it and starts the line, and the second ends it. With the Grid tool on, the first point starts a grid line and the second ends it (a grid line is drawn in the plan, too).",
    "velden": [
     {
      "n": "x",
@@ -2058,6 +2112,12 @@
      "t": "boolean",
      "v": false,
      "o": "Also areas and labels, not only controls"
+    },
+    {
+     "n": "texts",
+     "t": "boolean",
+     "v": false,
+     "o": "Also the texts the window shows, each with its bounds; ui_press takes such a text as a name"
     }
    ]
   },
@@ -2105,7 +2165,7 @@
   },
   {
    "n": "ui_wheel",
-   "o": "Scroll the widget under a window point without clicking it. Positive steps zoom in over the 3D viewport. Coordinates use the logical pixels of ui_controls.",
+   "o": "Turn the wheel over a window point without clicking it: a view zooms (positive steps zoom in), a list or panel scrolls (negative steps go down). ui_controls and ui_press lay a panel out from its top, and find what lies below its end by name: a point ('at') in a scrolled panel is not what the window shows there. Coordinates use the logical pixels of ui_controls.",
    "velden": [
     {
      "n": "at",
@@ -2153,13 +2213,19 @@
      "n": "name",
      "t": "string",
      "v": false,
-     "o": "The control's accessible name, as ui_controls lists it (exact, else contains; any case)"
+     "o": "The control's accessible name, as ui_controls lists it (exact, else contains; any case). Where no control has it, the text of that wording the window shows is clicked"
     },
     {
      "n": "at",
      "t": "array van number",
      "v": false,
      "o": "In place of a control: a point of the window to click, [x, y] in the pixels ui_controls gives bounds in (its size). For what a panel shows that ui_controls does not list. ui_type and ui_key take it too."
+    },
+    {
+     "n": "to",
+     "t": "array van number",
+     "v": false,
+     "o": "With at: a drag with the left button from at to here, as for a grip of a drawing's crop, a view on a sheet or a dimension"
     },
     {
      "n": "role",
@@ -2489,6 +2555,12 @@
      "t": "boolean",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "rooms",
+     "t": "boolean",
+     "v": false,
+     "o": "set: the checks of the rooms"
     },
     {
      "n": "clash_limit",

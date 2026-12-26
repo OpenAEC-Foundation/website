@@ -9,7 +9,7 @@ Neo-Renaissance looks back to the architecture of the [Renaissance](/en/wiki/152
 
 In the 1850s the architects Cornelis Outshoorn and Lucas Hermanus Eberson brought the "modern Renaissance" to the Netherlands. It leaned on the Italian Renaissance and on the French Neo-Renaissance of their own time.
 
-Around 1875 a more national movement arose: the Dutch Neo-Renaissance. Its model was the Flemish and Northern Dutch Renaissance of about 1560 to 1630, up to and including the start of the Golden Age. The aim was to revive a style of the country's own. Isaac Gosschalk gave the first impulse with the Heineken brewery in Amsterdam (1866 – 1867), which no longer exists. The Delft professor Eugen Gugel followed in the 1870s.
+Around 1875 a more national movement arose: the Dutch Neo-Renaissance. Its model was the Flemish and Northern Dutch Renaissance of about 1560 to 1630, up to and including the start of the Golden Age. The aim was to revive a style of the country's own. Isaac Gosschalk gave the first impulse with the Heineken brewery in Amsterdam (1866 – 1867), which no longer exists. Prof. E.H. Gugel from Delft followed in the 1870s.
 
 ## The Netherlands: spread and characteristics {#nederland}
 
@@ -79,7 +79,7 @@ Related, but in a different style:
 ## Architects from this period {#architecten}
 
 - Isaac Gosschalk
-- Eugen Gugel
+- Prof. E.H. Gugel
 - [Pierre Cuypers](https://nl.wikipedia.org/wiki/Pierre_Cuypers)
 - Christiaan Posthumus Meyjes sr.
 - A.C. Bleijs

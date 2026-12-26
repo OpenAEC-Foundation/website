@@ -2,6 +2,7 @@
 // side, with the lines that lie behind something left out. The model is the
 // base; a component that only has a cross-section gets a body from it first.
 import { aimed, flatten, lineworkOf, meshOf } from './geometry.js';
+import { plantLines } from './plants.js';
 
 /** The views; right and up are the directions on the sheet, and what has the larger depth lies in front. */
 export const VIEWS = {
@@ -181,10 +182,20 @@ function wiresOf(solid) {
   return made;
 }
 
+const isPlant = (s) => s.kind === 'limbs' || s.kind === 'leaves';
+
 /** The lines and the visible faces of the solids in one view. */
 export function viewOf(solids, name) {
   const { right, up, depth } = VIEWS[name];
   const flat = (p) => [right(p), up(p), depth(p)];
+  // Plants get lines of their own: the edges of every leaf would only be noise.
+  const plants = solids.filter(isPlant);
+  if (plants.length) {
+    // The dark core that fills a shrub is not a line in a drawing.
+    const rest = solids.filter((s) => !isPlant(s) && s.material !== 'beplanting');
+    const [green, other] = [plantLines(plants, flat, name === 'top'), rest.length ? viewOf(rest, name) : { faces: [], lines: [] }];
+    return { faces: [...other.faces, ...green.faces], lines: [...other.lines, ...green.lines] };
+  }
   const covers = [];
   const edges = [];
   const faces = [];
@@ -274,10 +285,10 @@ export function drawingOf(solids, profiles = []) {
   if (solids.some((s) => s.model)) return lineworkOf([], profiles);
   if (solids.some((s) => s.views)) {
     const points = solids.flatMap((s) => meshOf(s).points);
-    const [zs, ys] = [points.map((p) => p[2]), points.map((p) => p[1])];
+    const [low, high, back] = points.reduce(([lo, hi, y], p) => [Math.min(lo, p[2]), Math.max(hi, p[2]), Math.max(y, p[1])], [Infinity, -Infinity, -Infinity]);
     const [front, top] = ['front', 'top'].map((name) => viewOf(solids, name).lines);
     // The gap goes with the size of the part, so that a small one does not lie far from its plan.
-    const shift = Math.min(...zs) - Math.max(...ys) - Math.min(250, Math.max(20, 0.25 * (Math.max(...zs) - Math.min(...zs))));
+    const shift = low - back - Math.min(250, Math.max(20, 0.25 * (high - low)));
     // What a later phase takes away is an area of its own under the lines.
     const gone = solids.filter((s) => s.phase?.demolished).flatMap((s) => {
       const xs = flatten(s.outline).map((p) => p[0]);

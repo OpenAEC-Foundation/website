@@ -130,8 +130,8 @@ for(let volume=1;volume<=10;volume++)test('Wattjes '+volume+' • nagebouwde bla
   }
 });
 
-for(const lang of ['nl','en'])test(lang+' • catalogus, boekinformatie, lezer en productpagina',()=>{
-  const prefix=lang==='en'?'/en':'';
+for(const lang of ['nl','en','de'])test(lang+' • catalogus, boekinformatie, lezer en productpagina',()=>{
+  const prefix=lang==='nl'?'':'/'+lang;
   const lib=prefix+'/academy/bibliotheek/';
   const index=html(lib);
   const sitemap=fs.readFileSync(path.join(base,'sitemap.xml'),'utf8');
@@ -304,16 +304,33 @@ test('Elk 3D-model heeft een conceptlabel en een feedbackpaneel met een link ter
   assert.match(viewer,/q\.set\('stand'/);assert.match(lees('shared/boek3d/modellen.js'),/stand: url\.get\('stand'\)/);
   // De schuifregelaars mogen de velden van het formulier niet meenemen.
   assert.doesNotMatch(viewer,/querySelectorAll\('input'\)/);
-  for(const p of ['','en/'])assert.ok(lees(p+'academy/bibliotheek/modellen/index.html').includes('m3-nota'),p+'modellen: conceptmelding ontbreekt');
+  for(const p of ['','en/','de/'])assert.ok(lees(p+'academy/bibliotheek/modellen/index.html').includes('m3-nota'),p+'modellen: conceptmelding ontbreekt');
 });
 
 test('Elk 3D-materiaal heeft een kleur, een Nederlandse en Engelse naam en een arcering',()=>{
   const lees=f=>fs.readFileSync(path.join(__dirname,'../shared/boek3d',f+'.js'),'utf8'), rij=(t,van,tot)=>{const i=t.indexOf(van);assert.ok(i>=0,van);return eval(t.slice(i+van.length,t.indexOf(tot,i)+(tot===', VUL'?0:tot===']];'?2:1)));};
   const kern=lees('kern'),aantal=1+Math.max(...[...kern.match(/const STEEN = 0,.*/)[0].matchAll(/[A-Z]+ = (\d+)/g)].map(m=>+m[1]));
-  assert.equal(aantal,19);
+  assert.equal(aantal,40);
   for(const [naam,l] of Object.entries({verf:rij(lees('ifcx'),'const VERF = ',']]'+';'),NAMEN:rij(lees('viewer'),'const NAMEN = ',']'),NAMES:rij(lees('viewer'),'const NAMES = ',']'),nl:rij(lees('aanzicht'),'nl: ',']'),en:rij(lees('aanzicht'),'en: ',']')}))assert.equal(l.length,aantal,naam);
   assert.equal(rij(lees('aanzicht'),'const ARCEER = ',', VUL').length,aantal,'arcering');
-  for(const k of [17,18])assert.ok(lees('viewer').includes('m=='+k+')'),'kleur in de viewer');
+  for(const k of ['m==17)','m==18)','m>18)','m>22)','m==23?','m==19?','m==20?','m==21?','m>24&&m<31','m>30','m>32'])assert.ok(lees('viewer').includes(k),k+': kleur in de viewer');
+});
+
+test('Een vlak met een haarlijn wordt niet groter dan zijn omtrek',()=>{
+  // Een raam waarvan de onderkant een eindje over zichzelf terugloopt.
+  const boek3d=require('../shared/boek3d/kern.js'),P=[-92.3,401.6,-84.7,398.51,-81.4,406.66,-63.6,399.42,-66.9,391.27,-75.8,394.89,-59.3,388.18,-53.4,402.54,-86.4,415.96],n=P.length/2;
+  let vlak=0;for(let i=0;i<n;i++){const j=(i+1)%n;vlak+=(P[2*i]*P[2*j+1]-P[2*j]*P[2*i+1])/2}
+  boek3d.stenen('proef',{haarlijn:{n:'',s:'opbouw',d:[[16,0,0,10,P]]}});const {pos}=boek3d.bouw('proef','haarlijn');let som=0;
+  for(let i=0;i<pos.length;i+=9){const y=[pos[i+1],pos[i+4],pos[i+7]];if(Math.max(...y)-Math.min(...y)<1e-6)som+=Math.abs((pos[i+3]-pos[i])*(pos[i+8]-pos[i+2])-(pos[i+5]-pos[i+2])*(pos[i+6]-pos[i]))/2*1e6}
+  assert.ok(Math.abs(som/2-Math.abs(vlak))<1,`${som/2} in plaats van ${Math.abs(vlak)}`);
+});
+
+test('In een vlak zonder naden blijft de grens tussen twee kleuren staan',()=>{
+  // Twee vierkanten naast elkaar: van één materiaal zijn ze samen één vlak, van twee kleuren niet.
+  const boek3d=require('../shared/boek3d/kern.js'),vak=(m,x)=>[m,0,0,10,[x,0,x+50,0,x+50,50,x,50]];
+  const midden=m=>{boek3d.stenen('proef',{grens:{n:'',s:'opbouw',d:[{g:[vak(33,0),vak(m,50)],n:1}]}});const {lines}=boek3d.bouw('proef','grens');let n=0;
+    for(let i=0;i<lines.length;i+=6)n+=Math.abs(lines[i]-.05)<1e-6&&Math.abs(lines[i+3]-.05)<1e-6&&Math.abs(lines[i+1]-lines[i+4])<1e-6;return n};
+  assert.equal(midden(33),0,'de naad binnen één kleur valt weg');assert.equal(midden(34),2,'de kleurgrens staat er voor en achter één keer');
 });
 
 test('Een 3D-model wordt geldige IFCX met elk onderdeel als eigen object',()=>{
@@ -321,12 +338,13 @@ test('Een 3D-model wordt geldige IFCX met elk onderdeel als eigen object',()=>{
   const X=require('../shared/boek3d/ifcx.js'), mag=new Set(['bsi::ifc::class','bsi::ifc::prop::Name','bsi::ifc::prop::Description','bsi::ifc::material','bsi::ifc::presentation::diffuseColor','bsi::ifc::presentation::opacity','usd::usdgeom::mesh']);
   for(const id of boek3d.lijst('wattjes-6')){
     const m=boek3d.bouw('wattjes-6',id),d=JSON.parse(X.schrijf(m,{id:'urn:test',titel:id,bron:'x',en:false,naam:(nr,k)=>m.heet?.[nr]||'stof '+k,stof:k=>'stof '+k}));
-    assert.equal(d.header.ifcxVersion,'ifcx_alpha');assert.deepEqual(d.imports.map(i=>i.uri),['ifc','prop','usd']);
+    assert.equal(d.header.ifcxVersion,'ifcx_alpha');assert.ok(d.imports.length===3&&d.imports.every(i=>/^https:\/\/ifcx\.dev\/@.+\.ifcx$/.test(i.uri)),'volledig adres van elk schema');
     const paden=new Map(d.data.map(x=>[x.path,x]));assert.equal(paden.size,d.data.length,id+': dubbel pad');
     assert.equal(Object.keys(paden.get('/model').children).length,new Set(m.nr).size,id+': onderdeel ontbreekt');
     for(const x of d.data){
       for(const k of Object.values(x.children||{}))assert.ok(paden.has(k),id+' '+k);
       for(const k of Object.keys(x.attributes))assert.ok(mag.has(k),id+': '+k);
+      for(const k of ['class','material']){const w=x.attributes['bsi::ifc::'+k];if(w)assert.ok(w.code&&w.uri,id+': '+k+' zonder code of uri')}
       const g=x.attributes['usd::usdgeom::mesh'];if(g){assert.ok(g.points.flat().every(Number.isFinite),id);assert.ok(g.faceVertexIndices.every(i=>i>=0&&i<g.points.length),id)}
     }
   }
@@ -343,11 +361,11 @@ test('gevels van Wattjes I zijn opgebouwd uit rechte lagen, natuursteen en een k
   for (const v of heel) assert.equal((v[4][1] - 5) % 65, 0, 'steen ligt niet in een laag: ' + v[4]);
 });
 
-test('platen van Gugel (deel I, plaat 1 tot 60) staan met alle figuren en echte rondingen in 3D', () => {
+test('platen van Gugel (deel I, plaat 1 tot 64, en deel V) staan met alle figuren en echte rondingen in 3D', () => {
   const map = path.join(__dirname, '../data/leesboeken/3d/gugel-platen'), d = Object.fromEntries(fs.readdirSync(map).map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(map, f), 'utf8'))]));
   // Het aantal losse onderdelen na het uitpakken van de herhalingen (scripts/gugel3d/inpak.py).
-  const tel = l => l.reduce((n, v) => n + (v.l ? tel(v.l) * (v.h || [0, 0]).length / 2 * (v.e ? 2 : 1) : 1), 0), vormen = l => l.flatMap(v => v.l ? vormen(v.l) : v.g ? vormen(v.g) : [v]);
-  const minstens = { '003L': 16, '004L': 12, '005L': 47, '006L': 47, '007L': 540, '008L': 350, '009L': 110, '010L': 150, '011L': 150, '012L': 160, '013L': 190, '014L': 1270, '015L': 34, '016L': 1170, '017L': 1140, '018L': 3500, '019L': 540, '020L': 390, '021L': 230, '022L': 220, '023L': 1030, '024L': 1350, '025L': 1400, '026L': 450, '027L': 1060, '028L': 300, '029L': 220, '030L': 1110, '031L': 360, '032L': 260, '033L': 520, '034L': 590, '035L': 1310, '036L': 905, '037L': 1580, '038L': 7100, '039L': 13800, '040L': 1790, '041L': 6230, '042L': 990, '043L': 3630, '044L': 2710, '045L': 2190, '046L': 2570, '047L': 1815, '048L': 3150, '049L': 1500, '050L': 1635, '051L': 1725, '052L': 2570, '053L': 2200, '054L': 1200, '055L': 855, '056L': 4100, '057L': 323, '058L': 550, '059L': 12035, '060L': 670, '061L': 6585, '062L': 615, '063L': 415 };
+  const tel = l => l.reduce((n, v) => n + (v.l ? tel(v.l) * ((v.z ? 0 : (v.h || [0, 0]).length / 2) + (v.e || []).length / 12) : 1), 0), vormen = l => l.flatMap(v => v.l ? vormen(v.l) : v.g ? vormen(v.g) : [v]);
+  const minstens = { '003L': 16, '004L': 12, '005L': 45, '006L': 47, '007L': 220, '008L': 350, '009L': 115, '010L': 95, '011L': 125, '012L': 110, '013L': 135, '014L': 1305, '015L': 40, '016L': 215, '017L': 100, '018L': 0, '019L': 90, '020L': 180, '021L': 250, '022L': 195, '023L': 615, '024L': 915, '025L': 1035, '026L': 450, '027L': 1055, '028L': 310, '029L': 235, '030L': 1140, '031L': 350, '032L': 270, '033L': 505, '034L': 520, '035L': 1330, '036L': 945, '037L': 1470, '038L': 7235, '039L': 13875, '040L': 1790, '041L': 6230, '042L': 1135, '043L': 3615, '044L': 2630, '045L': 2110, '046L': 2600, '047L': 1825, '048L': 3160, '049L': 1535, '050L': 1645, '051L': 2765, '052L': 3140, '053L': 2205, '054L': 1220, '055L': 865, '056L': 4225, '057L': 345, '058L': 550, '059L': 10775, '060L': 1305, '061L': 6585, '062L': 615, '063L': 410, '064L': 3065, '065L': 3425, '066L': 1465, '067L': 300, '069L': 3380, '070L': 2500, '071L': 1745, '072L': 1400, '073L': 1540, '074L': 4405, '075L': 3410, '076L': 4165, '077L': 4040, '078L': 960, '079L': 6745, '080L': 17145, '081L': 980, '082L': 1300, '083L': 2165, '084L': 3295, '085L': 1345, '086L': 1270, '087L': 2565, '088L': 1260, '090L': 10120, '091L': 4165, '092L': 3345, '093L': 5390, '097L': 770, '098L': 965, '101L': 900, '102L': 600, '112L': 9040, '113L': 7085, '114L': 3660, '115L': 4060, '119L': 4590, '120L': 2575, '130L': 2190, '131L': 3150, '132L': 2720, '173L': 335, '174L': 175, '178L': 445, '179L': 1685, '184L': 555, '185L': 930, '099L': 1800, '109L': 595, '180L': 115, '232L': 7940, '233L': 5610, '094L': 1465, '095L': 600, '100L': 1495, '103L': 1695, '105L': 3160, '116L': 3565, '117L': 1035, '121L': 4210, '133L': 1695, '134L': 1630, '136L': 2915, '141L': 3255, '152L': 3000, '175L': 685, '193L': 2640, '197L': 4770, '198L': 330, '107L': 1660, '110L': 500, '111L': 1305, '118L': 1195, '124L': 2490, '127L': 2350, '137L': 3750, '138L': 3825, '146L': 2070, '147L': 3775, '148L': 3440, '154L': 4265, '176L': 815, '177L': 610, '186L': 245, '190L': 3555, '191L': 255, '192L': 1895, '195L': 14205, '196L': 5595, '199L': 10930, '201L': 4420, '203L': 20570, '204L': 4260, '221L': 6135, '096L': 795, '129L': 3880, '181L': 25, '200L': 6505, '202L': 2775, '205L': 21195, '208L': 1550, '209L': 5445, '211L': 625, '212L': 1045, '222L': 1610, '104L': 1350, '108L': 35, '122L': 2195, '139L': 2720, '149L': 6060, '150L': 3435, '151L': 3570, '158L': 4030, '159L': 3755, '160L': 4980, '161L': 3980, '163L': 2615, '169L': 19330, '187L': 325, '188L': 345, '189L': 1045, '194L': 3430, '206L': 7975, '210L': 1385, '217L': 4205, '218L': 5530, '220L': 4215, '223L': 6395, '227L': 2165, '228L': 2015, '229L': 4245, '236L': 5840, '237L': 6830, '238L': 10075, '241L': 5200, '123L': 435, '128L': 10015, '140L': 2300, '142L': 2520, '182L': 15, '207L': 13145, '213L': 3330, '215L': 3945, '216L': 2300, '219L': 1320, '224L': 4800, '226L': 7045, '230L': 6325, '231L': 6480, '234L': 4525, '239L': 300, '240L': 5160, '243L': 17485, '106L': 1125, '135L': 6515, '143L': 4135, '144L': 2785, '145L': 4945, '153L': 4130, '155L': 7105, '156L': 5445, '157L': 5685, '162L': 2105, '164L': 3495, '165L': 3580, '167L': 4515, '168L': 2645, '170L': 32790, '183L': 415, '214L': 16615, '225L': 5695, '235L': 5520, '242L': 11535, '166L': 4715 };
   for (const [k, n] of Object.entries(minstens)) {
     assert.ok(d[k] && d[k].s === 'opbouw', 'blad ' + k + ' ontbreekt');
     assert.ok(tel(d[k].d) >= n, 'blad ' + k + ' mist onderdelen: ' + tel(d[k].d));
@@ -368,4 +386,84 @@ test('elk boek met 3D-modellen laadt in de browser met alleen de onderdelen die 
     const c = { console }; c.window = c; vm.createContext(c);
     assert.doesNotThrow(() => { for (const n of ['kern', ...(l.delen || []), id]) vm.runInContext(js(n), c, { filename: n + '.js' }); }, `${id}: een gedeeld onderdeel ontbreekt in "delen"`);
   }
+});
+
+// Duits: de pagina's onder /de/academy/bibliotheek/ en het woordenboek shared/boek3d/duits.js.
+const duits = require('../shared/boek3d/duits.js');
+const TEKST = "'((?:\\\\.|[^'\\\\])*)'";
+// Elke Engelse tekst die de scripts tonen: het tweede woord van t(nl,en) en zeg(nl,en), de knoppen, de materialen en de lijsten.
+function engelseTeksten(){
+  const uit=new Map(),lees=f=>fs.readFileSync(path.join(base,'shared',f),'utf8').replace(/\r\n/g,'\n');
+  const voeg=(s,f)=>{s=eval("'"+s+"'");if(!uit.has(s))uit.set(s,f)};
+  const zoek=(s,re,n,f)=>{let i=0;for(const m of s.matchAll(new RegExp(re,'g'))){voeg(m[n],f);i++}assert.ok(i,f+': geen teksten gevonden met '+re)};
+  for(const f of ['boek3d/viewer.js','boek3d/ifcx.js','boek3d/modellen.js','boek3d/platen.js','boeken-tekst.js']){
+    const s=lees(f);
+    zoek(s,'\\b(?:t|zeg)\\(\\s*'+TEKST+'\\s*,\\s*'+TEKST+'\\s*\\)',2,f);
+    // Een tekst die buiten t() of zeg() om gekozen wordt, blijft op een Duitse pagina Engels.
+    assert.doesNotMatch(s,/\ben\s*\?\s*['`][A-Z]/,f+': tekst buiten t() om');
+  }
+  const v=lees('boek3d/viewer.js'),a=lees('boek3d/aanzicht.js');
+  zoek(v,'\\b(?:kop|gereed|bestand)\\(\\s*'+[TEKST,TEKST,TEKST].join('\\s*,\\s*'),3,'viewer.js');
+  zoek(v.match(/const SOORT = (.*);/)[1],'\\['+[TEKST,TEKST,TEKST,TEKST].join(', ')+'\\]',4,'viewer.js');
+  zoek(v,"\\['[xyz]', "+TEKST+', '+TEKST+'\\]',2,'viewer.js');
+  zoek(v.match(/const NAMES = \[(.*)\];/)[1],TEKST,1,'viewer.js');
+  zoek(a.match(/\n    en: \[(.*)\]/)[1],TEKST,1,'aanzicht.js');
+  zoek(a.match(/, en: \{(.*)\} \};/)[1],': '+TEKST,1,'aanzicht.js');
+  for(const s of Object.values(eval('('+lees('boeken-lezer.js').match(/\n    en: (\{[\s\S]*?\n    \})/)[1]+')')))uit.set(s,'boeken-lezer.js');
+  return uit;
+}
+test('Duits • elke Engelse tekst uit de scripts staat in het woordenboek, en niets staat er voor niets',()=>{
+  const teksten=engelseTeksten(),gaten=s=>(s.match(/\{\w+\}/g)||[]).sort().join();
+  assert.ok(teksten.size>250,'te weinig teksten gevonden: '+teksten.size);
+  assert.deepEqual([...teksten.keys()].filter(s=>!duits[s]),[],'zonder Duits');
+  assert.deepEqual(Object.keys(duits).filter(s=>!teksten.has(s)),[],'niet meer gebruikt');
+  for(const [en,de] of Object.entries(duits)){
+    assert.equal(gaten(de),gaten(en),en+': andere invulplekken');
+    assert.equal(/^\s|\s$/.test(de),/^\s|\s$/.test(en),en+': spatie aan het begin of eind');
+    assert.doesNotMatch(de,/\b(du|dein|deine|the|and|with|het|een|voor|niet)\b/i,en);
+  }
+});
+test('Duits • de vertaalde titels en teksten hebben dezelfde ingangen als de Engelse',()=>{
+  const lees=(f,taal)=>JSON.parse(fs.readFileSync(path.join(base,'data/leesboeken',f+'.'+taal+'.json'),'utf8'));
+  for(const f of ['vertaling/titels','vertaling/gugel-platen','gugel-toelichting'])assert.deepEqual(Object.keys(lees(f,'de')).sort(),Object.keys(lees(f,'en')).sort(),f);
+  const en=lees('vertaling/gugel-tekst','en'),de=lees('vertaling/gugel-tekst','de');
+  assert.equal(de.lang,'de');assert.equal(de.toc.length,en.toc.length);
+  assert.deepEqual(Object.keys(de.pages).sort(),Object.keys(en.pages).sort());
+  for(const id of Object.keys(en.pages))assert.equal(!!de.pages[id].trim(),!!en.pages[id].trim(),'gugel-tekst '+id);
+});
+test('Duits • elke pagina is Duits, staat in de drie talen vermeld en verwijst naar wat bestaat',()=>{
+  const map='academy/bibliotheek/',soorten=['',...['lezen','modellen','tekeningen',...catalog.books.map(b=>b.id)].map(x=>x+'/')];
+  const bestaat=u=>fs.existsSync(path.join(base,decodeURIComponent(u)+(u.endsWith('/')?'index.html':'')));
+  const titels=catalog.books.flatMap(b=>[b.de.title,b.de.author]).filter(Boolean).concat('van Gendt').sort((a,b)=>b.length-a.length);
+  for(const soort of soorten){
+    const url=l=>'https://open-aec.com/'+(l==='nl'?'':l+'/')+map+soort;
+    for(const l of ['nl','en','de']){
+      const s=html((l==='nl'?'':l+'/')+map+soort),wat=l+' '+soort;
+      assert.ok(s.includes(`<html lang="${l}"`),wat);assert.ok(s.includes(`<link rel="canonical" href="${url(l)}">`),wat+': canonical');
+      for(const [h,doel] of [['nl','nl'],['en','en'],['de','de'],['x-default','en']])assert.equal(s.split(`<link rel="alternate" hreflang="${h}" href="${url(doel)}">`).length,2,wat+': hreflang '+h);
+      if(soort!=='lezen/')for(const k of ['nl','en','de'])assert.match(s,new RegExp(`<a class="lang-btn${k===l?' active':''}" data-lang="${k}" href="${url(k).slice(20)}"`),wat+': taalknop '+k);
+      assert.equal(s.includes('/shared/boek3d/duits.js'),l==='de'&&['lezen/','modellen/','tekeningen/'].includes(soort),wat+': duits.js');
+    }
+    const s=html('de/'+map+soort);
+    if(s.includes('duits.js'))for(const n of ['laden','modellen','platen'].map(n=>`/shared/boek3d/${n}.js`).concat('/shared/boeken-tekst.js','/shared/boeken-lezer.js'))if(s.includes(n))assert.ok(s.indexOf('duits.js')<s.indexOf(n),soort+': duits.js moet voor '+n);
+    for(const m of s.matchAll(/(?:href|src)="(\/[^"?#]*)/g))if(m[1]!=='/forum/')assert.ok(bestaat(m[1]),soort+': '+m[1]);
+    // Eigen teksten: geen Nederlandse of Engelse resten. Oorspronkelijke titels en wat met lang="nl" gemerkt is, mogen.
+    let t=s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<(\w+)[^>]* lang="nl"[^>]*>[\s\S]*?<\/\1>|<link[^>]*>|<meta[^>]*="(?:i18n-static|og:url|og:image|viewport)"[^>]*>/g,' ').replace(/ data-(?:i18n|search|nl|map)[\w-]*="[^"]*"/g,'').replace(/Het Gildeboek|Eere-doctoraten der Technische Hoogeschool|St\. Bernulphusgilde/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'");
+    for(const x of titels)t=t.split(x).join('');
+    const eigen=[...t.matchAll(/>([^<]+)</g),...t.matchAll(/ (?:aria-label|placeholder|alt|title|content|data-tpl|data-busy|data-fail|data-tekst|data-zie)="([^"]*)"/g)].map(m=>m[1].trim());
+    assert.deepEqual(eigen.filter(z=>/\b(the|and|of|with|this|read|book|books|drawings?|from|het|een|van|met|voor|niet|boek|boeken|lezen|tekening(?:en)?|zie|bekijk)\b/i.test(z)&&!/\bNiete?\b|St\. |Van de /.test(z)),[],'de/'+map+soort);
+  }
+});
+test('Duits • 2D-tekening en IFCX van een model krijgen Duitse namen',()=>{
+  const boek3d=require('../shared/boek3d/kern.js');for(const d of ['klassiek','timmer','profielen','staal','wattjes-6','zwiers'])require(`../shared/boek3d/${d}.js`);
+  const aanzicht=require('../shared/boek3d/aanzicht.js'),X=require('../shared/boek3d/ifcx.js');
+  const m=boek3d.bouw('zwiers','027R-90a');
+  globalThis.boekDuits=duits;
+  try{
+    const b=aanzicht.blad(m,true),t=keurIfccad(aanzicht.ifccad(b,'urn:test'),'zwiers');
+    assert.match(aanzicht.svg(b),/Stahlprofile: 4 × INP 120/);
+    for(const v of ['Vorderansicht','Draufsicht','Schnitt','Isometrie'])assert.ok(t.blokken.includes(v),v);
+    const ifcx=X.schrijf(m,{id:'urn:test',titel:'x',bron:'y',en:true,naam:(nr,k)=>'n'+k,stof:k=>'n'+k});
+    assert.match(ifcx,/Entwurf, erste Fassung\. Nach der Zeichnung im Buch nachgebaut; Maße annähernd\. Quelle: /);assert.doesNotMatch(ifcx,/Draft|Source/);
+  }finally{delete globalThis.boekDuits}
 });
