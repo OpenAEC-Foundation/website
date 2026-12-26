@@ -248,6 +248,8 @@ def uurwerk(h, x, y, r, u):
 # ---- 4: een Amerikaans woonhuis tussen twee buren ----
 def fig_4(g):
     c, D = 542.6, 150.; x0, x1 = 484., 601.4; Ub = 16.; Uk, Um = 17., 19.
+    # de gemene muren in metselwerk, met een dekzerk
+    rond(g, [(478.4, 1), (606.8, 1), (606.8, -D), (478.4, -D)], lambda h, l, i: stenen_h(h, [(0, 736.4, l, 1136)], 5, 14.6, .9, 1.6, BAK, .6, 1136), (1, 3)); [stenen_h(g, [(a, 736.4, e, 1136)], 5, 11.2, 1.8, 1.4, BAK, .6, 1136) for a, e in ((478.4, x0), (x1, 606.8))]
     [lig(g, a, e, 1, -D, 736, 1136, BAK) for a, e in ((478.4, x0), (x1, 606.8))]; [lig(g, a, e, 1.8, -D-.8, y, y+5, N) for a, e in ((477.6, x0+.6), (x1-.6, 607.6)) for y in (732,)]
 
     def smal(h, m, w, y0, y1, u, ny=2): q = box(m-w, y0, m+w, y1); venster_h(h, q, 1 if w < 8 else 2, ny, u-1.4, 2, 1.1, .7, HOUT); bk(h, box(m-w-2, y0-2.4, m+w+2, y1).difference(q), u+.8, u-1, N); return q
@@ -350,7 +352,7 @@ def fig_6(g):
     c, D, Uh, Ut, Um = 543.6, 150., 12., 20., 8.; z = lambda s, v: v if s < 0 else 2*c-v; bodem = 1474.
     def baksteen(h, v, u, d, gaten=(), laag=3.): stenen_h(h, h.vorm(v).difference(unary_union([h.vorm(q) for q in gaten])) if gaten else h.vorm(v), laag, 9.4, u, 2.4, BAK, voeg=.4, y0=1300); bk(h, v, u-2, u-d, BAK, gaten)
     def venstervak(h, m, w, onder, geb, u): return drielicht(h, m, w, onder, geb, u, (geb+(onder-geb)*.42,), N, HOUT)
-    def vlakke_muur(h, a, e, u, d, y0, y1, gaten): bk(h, (a, y0, e, y1), u, u-d, BAK, gaten)
+    def vlakke_muur(h, a, e, u, d, y0, y1, gaten): baksteen(h, (a, y0, e, y1), u, d, gaten, 4.2)
     def banden(h, a, e, u, ys, gaten=()): [bk(h, (a, y, e, y+2.2), u+.8, u-1, N, gaten) for y in ys]
     def hoek(h, x, k, y0, y1, u): n = round((y1-y0)/7); [bk(h, (min(x, x+k*w), y0+i*(y1-y0)/n, max(x, x+k*w), y0+(i+.94)*(y1-y0)/n), u+1.2, u-1, N) for i in range(n) for w in ((9 if i % 2 else 6),)]
 

@@ -42,8 +42,8 @@ def halveer(p, n):
     return uit
 
 
-def loodraam(g, vak, L, U=0, b=1.1, ronds=(), tint=(), rand=1.5, dik=2.2, extra=None, open_=()):
-    """Glas in lood. `L` zijn de loodlijnen, `ronds` schijven (x, y, r, soort) met een eigen loodrand; soort 'b' is een gegoten rondel, 'k' een knop en 'v' vlak glas. Elk vlak tussen het lood is een los stuk glas; `tint` = [(x, y, glas), ...] kleurt het vlak waar dat punt in ligt."""
+def loodraam(g, vak, L, U=0, b=1.1, ronds=(), tint=(), rand=1.5, dik=2.2, extra=None, open_=(), kleur=None, schijfglas=GLAS):
+    """Glas in lood. `L` zijn de loodlijnen, `ronds` schijven (x, y, r, soort) met een eigen loodrand; soort 'b' is een gegoten rondel, 'k' een knop en 'v' vlak glas. Elk vlak tussen het lood is een los stuk glas; `tint` = [(x, y, glas), ...] kleurt het vlak waar dat punt in ligt; `kleur(x, y, opp, e)` geeft het glas van elk ander vlak en `schijfglas` dat van de rondellen en knoppen."""
     V = vak if hasattr(vak, 'bounds') else box(*vak); L = [LineString(l) if isinstance(l, (list, tuple)) else l for l in L]
     net = unary_union([l.buffer(b/2, cap_style=2, join_style=2, quad_segs=4) if l.geom_type != 'Polygon' else l for l in L]); s = [Point(x, y).buffer(r+b/2, quad_segs=12) for x, y, r, _ in ronds]
     for q in s: net = net.difference(q)
@@ -53,14 +53,19 @@ def loodraam(g, vak, L, U=0, b=1.1, ronds=(), tint=(), rand=1.5, dik=2.2, extra=
     if vol is not None: rest = rest.difference(vol)
     weg = unary_union([*open_]) if open_ else None; P = [(Point(x, y), m) for x, y, m in tint]
     for e in delen(rest if weg is None else rest.difference(weg)):
-        if e.area > .7: k = next((m for p, m in P if e.contains(p)), GLAS); glad(g, lambda e=e, k=k: plaatje(g, e.simplify(.04), .9, U-dik/2, k))
+        if e.area > .7: k = next((m for p, m in P if e.contains(p)), None) or (kleur(e.centroid.x, e.centroid.y, e.area, e) if kleur else GLAS); glad(g, lambda e=e, k=k: plaatje(g, e.simplify(.04), .9, U-dik/2, k))
     for x, y, r, k in ronds:
         r = r-b/2+.05
-        if k == 'b': schijf(g, x, y, [(r, 0), (r, .5), (r*.86, 1.1), (r*.72, .7), (r*.6, .5), (r*.5, 1.2), (r*.38, 1.4), (r*.26, .9), (r*.16, 1.9), (0, 2.2)], U-1.6, GLAS, .6)
-        elif k == 'k': schijf(g, x, y, [(r, 0), *[(r*math.cos(a), .4+r*.62*math.sin(a)) for a in (math.pi*i/14 for i in range(1, 7))], (0, .4+r*.62)], U-1.6, GLAS, .6)
+        if k == 'b': schijf(g, x, y, [(r, 0), (r, .5), (r*.86, 1.1), (r*.72, .7), (r*.6, .5), (r*.5, 1.2), (r*.38, 1.4), (r*.26, .9), (r*.16, 1.9), (0, 2.2)], U-1.6, schijfglas, .6)
+        elif k == 'k': schijf(g, x, y, [(r, 0), *[(r*math.cos(a), .4+r*.62*math.sin(a)) for a in (math.pi*i/14 for i in range(1, 7))], (0, .4+r*.62)], U-1.6, schijfglas, .6)
 
 
 def boogstuk_(x, y, r, a0, a1, n=8): return [(x+r*math.cos(math.radians(a0+(a1-a0)*i/n)), y-r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+
+
+def dambord(x, y, x0, y0, s, q=None, k=(GROEN, GLAS)):
+    """De kleur van een ruit in een schuin net (steek s bij q): om en om, als op een dambord."""
+    p, r = (x-x0)/s, (y-y0)/(q or s); return k[(math.floor(p+r)+math.floor(p-r)) % 2]
 
 
 def paneel_a(g):
@@ -74,7 +79,7 @@ def paneel_a(g):
     hoeken = [Point(p).buffer(r+d, quad_segs=16).difference(Point(p).buffer(r-d, quad_segs=16)).intersection(box(c-62.4, y0+2.8, c+62.4, y1-2.8)) for p in h for r, d in ((16.8, .7),)]+[Point(p).buffer(9.2, quad_segs=12).difference(Point(p).buffer(8.2, quad_segs=12)).difference(H) for p in half]
     L = [l.difference(schoon) if hasattr(l, 'difference') else l for l in L]; L = [l.difference(unary_union([Point(p).buffer(8.6) for p in half])) for l in L]
     L = [l.difference(H.intersection(box(c-62, y0+3.4, c+62, y1-3.4))) for l in L]
-    loodraam(g, V, [q for l in L for q in ([l] if l.geom_type == 'LineString' else l.geoms) if q.length > .3], 0, 1.1, [*rest, *[(x, y, 4-.5, 'k') for x, y in k if abs(x-c) < 40 and 110 < y < 422], *[(x, y, 12.2, 'b') for x, y in h]], [(c, m, GEEL)], 1.2, extra=unary_union(ringen+klein+hoeken))
+    loodraam(g, V, [q for l in L for q in ([l] if l.geom_type == 'LineString' else l.geoms) if q.length > .3], 0, 1.1, [*rest, *[(x, y, 4-.5, 'k') for x, y in k if abs(x-c) < 40 and 110 < y < 422], *[(x, y, 12.2, 'b') for x, y in h]], [(c, m, GEEL)], 1.2, extra=unary_union(ringen+klein+hoeken), schijfglas=GROEN, kleur=lambda x, y, o, e: BLAUW if abs(x-c) > 59 or not 106 < y < 425.6 or 1050 < o < 1120 else GEEL if o < 12 and abs(x-c) < 59 else GLAS)
 
 
 def paneel_b(g):
@@ -82,7 +87,7 @@ def paneel_b(g):
     P = [(c+s*(i+(.5 if j % 2 else 0)), y) for j, y in enumerate(Y, 1) for i in range(-2, 3)]; R = unary_union([Polygon([(x, y-h), (x+h, y), (x, y+h), (x-h, y)]) for x, y in P])
     L = [l.difference(R).intersection(I) for l in rooster_(x0, x1, y0, y1, [c+s/2*i for i in range(-3, 4)], Y)]+[Polygon([(x, y-h), (x+h, y), (x, y+h), (x-h, y)]).exterior.intersection(I) for x, y in P]
     L += [lijn_41((c+t*58.2, y0), (c+t*58.2, y1-4.2)) for t in (-1, 1)]+[lijn_41((c+t*62.6, y), (c+t*58.2, y)) for t in (-1, 1) for y in (453.2, 476, 491.4, 515.4, 530.8)]+[lijn_41((c-62, 544.6), (c+62, 544.6))]
-    loodraam(g, (x0, y0, x1, y1), los_(L), 0, 1.2, rand=.8, extra=box(x0, y0, x1, y1).difference(box(x0+2.8, y0, x1-2.8, y1-1.8)))
+    loodraam(g, (x0, y0, x1, y1), los_(L), 0, 1.2, rand=.8, extra=box(x0, y0, x1, y1).difference(box(x0+2.8, y0, x1-2.8, y1-1.8)), kleur=lambda x, y, o, e: BLAUW if abs(x-c) > 58.4 or y > 544.6 else GEEL if R.buffer(.1).contains(e) else GROEN)
 
 
 def los_(L): return [q for l in L for q in ([l] if l.geom_type == 'LineString' else [e for e in getattr(l, 'geoms', []) if e.geom_type == 'LineString']) if q.length > .3]
@@ -146,7 +151,7 @@ def paneel_c(g):
         for j in range(8):
             ya = 590.75+30.25*j; x = c+(i+(.5 if j % 2 else 0))*p; L += [e.intersection(I) for e in (lijn_41((x, ya), (x, ya+20.6)), lijn_41((x, ya+20.6), (x-p/2, ya+30.25)), lijn_41((x, ya+20.6), (x+p/2, ya+30.25)))]
     spiegel_ = Point(190.8, 720).buffer(56, quad_segs=24); L = [l.difference(spiegel_) for l in los_(L)]
-    loodraam(g, V, los_(L), 0, 1.1, R, rand=1.1)
+    loodraam(g, V, los_(L), 0, 1.1, R, rand=1.1, schijfglas=GROEN, kleur=lambda x, y, o, e: BLAUW if o < 15000 and spiegel_.buffer(4).contains(e) else GLAS if o > 15000 else ROOD if max(abs(x-c)/112.6, abs(y-m)/139.8) > .972 else (BLAUW if 85 < abs(x-c) or abs(y-m) > 111.6 else ROOD if abs(x-c) > 82.8 or abs(y-m) > 109.8 else GEEL))
     cartouche_41(g)
 
 
@@ -174,7 +179,7 @@ def paneel_d(g):
         R.append((c+t*66.8, 1035, 8.8, 'b')); L += [lijn_41((c+t*83.6, 1051.8), (c+t*75.4, 1043.6)), lijn_41((c+t*59.8, 1027.6), (c+t*55.8, 1023.6)), lijn_41((c+t*x, 1023.6), (c+t*x, 1051.8)), Polygon([(c+t*x, 1031), (c+t*x+4.4, 1035.4), (c+t*x, 1039.8), (c+t*x-4.4, 1035.4)]).exterior]
     L += [lijn_41((c-a, y), (c+a, y)) for a, y in ((79.4, 1047.8), (75.4, 1043.6), (66, 1035.4), (59.8, 1027.6), (55.8, 1023.6))]; R.append((c, 1035.4, 7.8, 'b'))
     ruit_ = unary_union([Polygon([(X, Y-3.8), (X+3.8, Y), (X, Y+3.8), (X-3.8, Y)]) for t in (-1, 1) for X, Y in ((c+t*67.7, 881.4), (c+t*67.7, 938.3), (c+t*67.7, 995.3), (c+t*x, 1035.4))]); L = [l if l.geom_type == 'LinearRing' else l.difference(ruit_.buffer(-.4)) for l in L]
-    loodraam(g, V, los_(L)+[LineString(l.coords) for l in L if l.geom_type == 'LinearRing'], 0, 1.2, R, rand=1.2, extra=ringen)
+    loodraam(g, V, los_(L)+[LineString(l.coords) for l in L if l.geom_type == 'LinearRing'], 0, 1.2, R, rand=1.2, extra=ringen, schijfglas=GROEN, kleur=lambda x, y, o, e: (ROOD if ruit_.buffer(.1).contains(e) else BLAUW if max(abs(x-c), y-(1051.8-83.6)) > 75.4 or max(abs(x-c), y-967.8) < 59.8 else GLAS) if abs(x-c) > 55.8 or y > 1023.6 else GEEL if o < 134 else GROEN if 300 < o < 440 else GLAS)
 
 
 def paneel_e(g):
@@ -187,7 +192,7 @@ def paneel_e(g):
                 L.append(lijn_41((X+t*s/2, y-a-.4), (X+t*s/2, y+a+.4)))
                 for v in ((-1, 1) if not j else (-1,)): Q = (X+t*(s/2-k), y+v*(h/2-k)); L += [lijn_41((X+t*a, y+v*a), Q), lijn_41(Q, (X+t*s/2, y+v*(a+.4))), lijn_41(Q, (X+t*a, y+v*h/2)), lijn_41(Q, (Q[0], y+v*h/2)), lijn_41(Q, (X+t*s/2, Q[1]))]
                 if j: L += [lijn_41((X+t*s/2, y+a), (X+t*a, y2)), lijn_41((X+t*a, y+a), (X+t*18.3, y2-6.1)), lijn_41((X+t*a, y2), (X+t*s/2, y2+12)), lijn_41((X+t*18.3, y2+6), (X+t*a, y2+12))]
-    loodraam(g, V, [LineString(l.coords).intersection(V) if l.geom_type == 'LinearRing' else l.intersection(V) for l in L], 0, 1.1, rand=1.1)
+    loodraam(g, V, [LineString(l.coords).intersection(V) if l.geom_type == 'LinearRing' else l.intersection(V) for l in L], 0, 1.1, rand=1.1, kleur=lambda x, y, o, e: (ROOD if o < 53 else GEEL) if 1090 < y < 1120 and o < 76 and min(abs(x-c-u*s) for u in (-1, 0, 1)) < 13 else BLAUW if o < 130 else GROEN if 300 < o < 340 else GLAS)
 
 
 def paneel_f(g):
@@ -199,7 +204,7 @@ def paneel_f(g):
             L += [A([(0, 0), (29.7, 0)]), A([(0, -q), (14.8, -q), *[(14.8+7.4*math.sin(t), -q*math.cos(t)) for t in (math.pi/2*k/7 for k in range(1, 8))]]), A([(29.7, q), (14.2, q), *[(14.2-7*math.sin(t), q*math.cos(t)) for t in (math.pi/2*k/7 for k in range(1, 8))]]),
                   A([(-q, -14.9), (-q, 14.9)]), A([(0, -14.9), (0, 0), *[(-q+q*math.cos(t), q*math.sin(t)) for t in (math.pi/2*k/7 for k in range(1, 8))]]), A([(-2*q, 14.9), (-2*q, 0), *[(-q-q*math.cos(t), -q*math.sin(t)) for t in (math.pi/2*k/7 for k in range(1, 8))]])]
     dik = box(x0, y0, x1, y1).difference(box(83.2, 1217, 220.4, 1329.6)); goot = unary_union([box(x0+1, y0+1, 82, y1), box(221.6, y0+1, x1-1, y1), box(x0+1, y0+1, x1-1, 1215.6)])
-    loodraam(g, (x0, y0, x1, y1), los_([l.intersection(I) for l in L]), 0, 1.1, rand=1, extra=dik.difference(goot))
+    loodraam(g, (x0, y0, x1, y1), los_([l.intersection(I) for l in L]), 0, 1.1, rand=1, extra=dik.difference(goot), kleur=lambda x, y, o, e: ROOD if goot.buffer(1).contains(e) else GLAS if 280 < o < 320 or o < 38 else BLAUW if e.bounds[2]-e.bounds[0] > e.bounds[3]-e.bounds[1] else GROEN)
 
 
 def paneel_g(g):
@@ -211,7 +216,7 @@ def paneel_g(g):
                 if t == 0: L.append(LineString(box(X-4.8, Y-4.8, X+4.8, Y+4.8).exterior.coords))
                 L += [lijn_41((X, Y-18.2), (X, Y+18.2)), lijn_41((X-18.2, Y), (X+18.2, Y))]
     w = unary_union(gaten); L = [l.intersection(V).difference(w.buffer(-.2)) if len(l.coords) == 2 else l.intersection(V) for l in L]
-    loodraam(g, V, los_(L), 0, 1., rand=1.1)
+    loodraam(g, V, los_(L), 0, 1., rand=1.1, kleur=lambda x, y, o, e: ROOD if 80 < o < 90 else GEEL if o < 50 else BLAUW if ((x-96.7) % s < s/2) == ((y-1366.2) % 36.4 < 18.2) else GROEN)
 
 
 def paneel_h(g):
@@ -222,7 +227,7 @@ def paneel_h(g):
     for x, y in M:
         extra += [Point(x, y).buffer(r+d, quad_segs=20).difference(Point(x, y).buffer(r-d, quad_segs=20)) for r, d in ((30.6, .9), (21.4, 1.1))]; ring = Point(x, y).buffer(30.6).difference(Point(x, y).buffer(21.4)); L += [lijn_41((x-40, y-39.8), (x+40, y+39.8)).intersection(ring), lijn_41((x-40, y+39.8), (x+40, y-39.8)).intersection(ring), lijn_41((x-40, y), (x+40, y)).intersection(ring), lijn_41((x, y-40), (x, y+40)).intersection(ring)]
         L.append(LineString(vloei([(x-4, y-20.6), (x-9.6, y-3), (x-13.6, y+9.4), (x-13.4, y+15), (x-8, y+20.4), (x-1.4, y+19.6), (x+5, y+13.4), (x+9.4, y+4), (x+16.4, y-13)], 4)+[(x-4, y-20.6)]))
-    loodraam(g, V, los_(L), 0, 1.7, tint=[(x+a, y+b, k) for x, y in M for a, b, k in ((-2, 2, ROOD), (12, 10, GEEL), (-13, -8, GEEL))], rand=1.6, extra=unary_union(extra))
+    loodraam(g, V, los_(L), 0, 1.7, tint=[(x+a, y+b, k) for x, y in M for a, b, k in ((-2, 2, ROOD), (12, 10, GEEL), (-13, -8, GEEL))], rand=1.6, extra=unary_union(extra), kleur=lambda x, y, o, e: next((GLAS if math.dist((x, y), m) < 24 else GEEL for m in M if math.dist((x, y), m) < 31), None) or ((ROOD if (round((y-y0)/q-.5)+(round((x-c)/s-.5) if abs(x-c) < 45 else 0)) % 2 else BLAUW) if abs(x-c) > 45 or not Y[1] < y < Y[11] else dambord(x, y, c-45, Y[1], s, q)))
 
 
 def paneel_i(g):
@@ -230,7 +235,7 @@ def paneel_i(g):
     for h in H: L += [lijn_41((h, 396.4), (h, Y)), lijn_41((h, Y), (h-r, Y+r)), lijn_41((h, Y), (h+r, Y+r)), lijn_41((h, Y+2*r), (h-r, Y+r)), lijn_41((h, Y+2*r), (h+r, Y+r)), lijn_41((h, Y+2*r), (h-r, Y+3*r)), lijn_41((h, Y+2*r), (h+r, Y+3*r)), lijn_41((h, 519), (h, 531.2)), lijn_41((h, 519), (h-r, 508)), lijn_41((h, 519), (h+r, 508))]
     for x in X: L += [lijn_41((x, Y+3*r), (x, 452.4)), lijn_41((x, 497.6), (x, 508))]
     L += [lijn_41((c-45, y), (c+45, y)) for y in (452.4, 497.6)]+[lijn_41((c+t*s, 452.4), (c+t*s, 497.6)) for t in (-1, 1)]+[lijn_41((c+t*45, 475), (c+t*19, 475)) for t in (-1, 1)]+[lijn_41((c, a), (c, b)) for a, b in ((452.4, 456), (494, 497.6))]
-    loodraam(g, V, los_([l.intersection(V) for l in L]), 0, 1.4, [(c, 475, 18.8, 'v')], rand=1.6)
+    loodraam(g, V, los_([l.intersection(V) for l in L]), 0, 1.4, [(c, 475, 18.8, 'v')], [(c, 475, BLAUW)], rand=1.6, kleur=lambda x, y, o, e: GLAS if o < 90 or abs(y-475) < 22 and abs(x-c) < 22 else GEEL if y < 418 or abs(x-c) > 22 and 452 < y < 498 and y < 475 else (ROOD if round((y-Y)/r) % 2 else GROEN) if o > 100 else GEEL)
     g.lijst([(c-45, 396.4), (c-45, 531.2), (c+45, 531.2), (c+45, 396.4)][::-1], [(0, 0), (0, .4), (3, 2.6), (4.2, 2.6), (4.6, 3.6), (9.6, 3.6), (9.6, 0)], 0, 0, HOUT, 4)
 
 
@@ -240,14 +245,14 @@ def paneel_k(g):
         for y in Y: L += [lijn_41((x-r, y-r), (x+r, y+r)), lijn_41((x-r, y+r), (x+r, y-r))]
     for i in range(4):
         for j in range(-1, 3): x, y = X[i]+r, Y[0]+43.9*j+r; L.append(LineString(box(x, y, x+29.2, y+29.5).exterior.coords))
-    loodraam(g, V, los_([l.intersection(V) for l in L]), 0, 1.2, rand=1.2)
+    loodraam(g, V, los_([l.intersection(V) for l in L]), 0, 1.2, rand=1.2, kleur=lambda x, y, o, e: GLAS if o > 700 else GROEN if 190 < o < 230 else BLAUW if x < 792.8 else GEEL)
 
 
 def paneel_l(g):
     c, s = 981, 12.2; V = box(c-31, 568.4, c+31, 691.6); y0 = 569.2; Y = [y0+s*i for i in range(11)]; I = box(c-18.3, Y[1], c+18.3, Y[9]); m = 629.9; L = [LineString(I.exterior.coords)]
     L += [l.difference(I) for l in draden(V.bounds, s, c-18.3, Y[1])]+[lijn_41((c+t*6.1, Y[1]), (c+t*6.1, Y[9])) for t in (-1, 1)]+[lijn_41((c-18.3, y), (c+18.3, y)) for y in (Y[2], Y[3], Y[4], Y[6], Y[7], Y[8])]; D = Point(c, m).buffer(17.4, quad_segs=16); L = [l.intersection(V).difference(D) for l in L]; ring = D.difference(Point(c, m).buffer(12.6))
     L += [lijn_41((c+17.4*math.cos(a), m+17.4*math.sin(a)), (c+12*math.cos(a), m+12*math.sin(a))) for a in (math.radians(w) for w in (35, 90, 145, 215, 270, 325))]+[lijn_41((c+t*13.4, m+u*11), (c+t*18.3, m+u*12.2)) for t in (-1, 1) for u in (-1, 1)]
-    loodraam(g, V, los_(L), 0, 1.4, tint=[(c, m, ROOD)], rand=1.6, extra=unary_union([Point(c, m).buffer(r+.8, quad_segs=16).difference(Point(c, m).buffer(r-.8, quad_segs=16)) for r in (17.2, 12.6)]))
+    loodraam(g, V, los_(L), 0, 1.4, tint=[(c, m, ROOD)], rand=1.6, kleur=lambda x, y, o, e: (BLAUW if o > 25 else GLAS) if math.hypot(x-c, y-m) < 17.4 else GEEL if I.buffer(.1).contains(e) and abs(x-c) < 6.1 else dambord(x, y, c-18.3, Y[1], s, None, (GROEN, GLAS)), extra=unary_union([Point(c, m).buffer(r+.8, quad_segs=16).difference(Point(c, m).buffer(r-.8, quad_segs=16)) for r in (17.2, 12.6)]))
 
 
 def paneel_m(g):
@@ -261,13 +266,13 @@ def paneel_m(g):
     D = [Polygon([(x, y-4.8), (x+4.8, y), (x, y+4.8), (x-4.8, y)]) for x, y, _ in ruiten]; L = [l.difference(unary_union(D)) for l in L]; L += [LineString(d.exterior.coords) for d in D]; L += [lijn_41((x, y-8), (x, y-4.8)) if w else lijn_41((x-8, y), (x-4.8, y)) for x, y, w in ruiten]+[lijn_41((x, y+8), (x, y+4.8)) if w else lijn_41((x+8, y), (x+4.8, y)) for x, y, w in ruiten]
     ov = lambda p, q: Polygon([(c+p*math.cos(w), m+q*math.sin(w)) for w in (2*math.pi*i/96 for i in range(96))]); O = ov(54.4, 64.4); L = [l.difference(O) if l.bounds[2]-l.bounds[0] < 99.5 and l.length > 300 else l for l in L]; R += [(c+t*39, m+u*49, 8.4, 'b') for t in (-1, 1) for u in (-1, 1)]
     P = [(c+t*a, m+u*b, BLAUW) for a, b in ((46.4, 56), (46.4, 38), (24, 56.6)) for t in (-1, 1) for u in (-1, 1)]
-    loodraam(g, V, los_(L), 0, 1.2, R, [(c, m, GEEL), *P, *[(x, y, ROOD) for x, y, _ in ruiten]], 1.4, extra=unary_union([ov(54.4, 64.4).difference(ov(53.2, 63.2)), ov(47.6, 57.4).difference(ov(46.2, 56))]))
+    loodraam(g, V, los_(L), 0, 1.2, R, [(c, m, GEEL), *P, *[(x, y, ROOD) for x, y, _ in ruiten]], 1.4, schijfglas=GROEN, kleur=lambda x, y, o, e: ROOD if o > 1000 else BLAUW if max(abs(x-c)/a, abs(y-m)/b) > .915 else GEEL if max(abs(x-c)/54.6, abs(y-m)/64.6) < 1 and max(abs(x-c)/49.4, abs(y-m)/59) > 1 and o > 120 else GLAS, extra=unary_union([ov(54.4, 64.4).difference(ov(53.2, 63.2)), ov(47.6, 57.4).difference(ov(46.2, 56))]))
 
 
 def paneel_n(g):
     c, s, m = 980.6, 12.2, 799.2; V = box(c-31.2, 738, c+31.2, 861); L = [lijn_41((c-31, m+t*48.2), (c+31, m+t*48.2)) for t in (-1, 1)]+[lijn_41((c+t*18.2, 738), (c+t*18.2, 861)) for t in (-1, 1)]+[lijn_41((c+t*6.1, m+u*62), (c+t*6.1, m+u*48.2)) for t in (-1, 1) for u in (-1, 1)]+[lijn_41((c+t*31, m+12.05*i), (c+t*18.2, m+12.05*i)) for t in (-1, 1) for i in range(-3, 4)]
     I = box(c-18.2, m-48.2, c+18.2, m+48.2); D = Point(c, m).buffer(17.6, quad_segs=16); L += [l.intersection(I).difference(D) for l in draden(I.bounds, s, c-6.1, m-48.2)]; L += [lijn_41((c+17.6*math.cos(a), m+17.6*math.sin(a)), (c+12*math.cos(a), m+12*math.sin(a))) for a in (math.radians(w) for w in (0, 45, 90, 135, 180, 225, 270, 315))]
-    loodraam(g, V, los_(L), 0, 1.4, [(c+t*18.2, m+u*48.2, 6, 'k') for t in (-1, 1) for u in (-1, 1)], [(c, m, BLAUW)], 1.7, extra=unary_union([Point(c, m).buffer(r+.8, quad_segs=16).difference(Point(c, m).buffer(r-.8, quad_segs=16)) for r in (17.2, 12.6)]))
+    loodraam(g, V, los_(L), 0, 1.4, [(c+t*18.2, m+u*48.2, 6, 'k') for t in (-1, 1) for u in (-1, 1)], [(c, m, BLAUW)], 1.7, schijfglas=GROEN, kleur=lambda x, y, o, e: GEEL if math.hypot(x-c, y-m) < 17.4 else dambord(x, y, c-6.1, m-48.2, s, None, (ROOD, GLAS)) if I.contains(e.representative_point()) else GROEN, extra=unary_union([Point(c, m).buffer(r+.8, quad_segs=16).difference(Point(c, m).buffer(r-.8, quad_segs=16)) for r in (17.2, 12.6)]))
 
 
 def paneel_o(g):
@@ -290,7 +295,7 @@ def paneel_o(g):
     for i in range(-2, 3):
         x = c+30.7*i; a, b = x-12.9, x+12.9; L += [lijn_41((a, 1028.8), (a, 1043)), lijn_41((b, 1028.8), (b, 1043)), lijn_41((a, 1028.8), (b, 1043)), lijn_41((a, 1043), (b, 1028.8))]; T += [(x, 1031), (x, 1041)]
         if i < 2: L += [lijn_41((x+15.35, p), (x+15.35, q)) for p, q in ((1023.4, 1028.8), (1043, 1048.6))]
-    loodraam(g, V, los_(L), 0, 1.2, tint=[(x, y, BLAUW) for x, y in T], rand=1.3)
+    loodraam(g, V, los_(L), 0, 1.2, tint=[(x, y, BLAUW) for x, y in T], rand=1.3, kleur=lambda x, y, o, e: (GEEL if 79.4 > abs(x-c) or abs(x-c) < 94.8 and y < 1043 or y < 1043 and abs(x-c) < 74.8 else ROOD) if abs(x-c) > 74.8 or y > 1023.4 else GROEN if o < 110 else GLAS)
 
 
 def paneel_p(g):
@@ -314,8 +319,9 @@ def paneel_p(g):
     L += [lijn_41((c-61.4, 1254.4), (c+61.4, 1254.4)), lijn_41((c-72, 1261.4), (c+72, 1261.4))]; X = (c-30.6, c, c+30.6)
     for x in X: L += [LineString(box(x-3.2, 1254.4, x+3.2, 1261.4).exterior.coords), lijn_41((x, 1250.4), (x, 1254.4)), lijn_41((x, 1261.4), (x, 1265.6))]
     for a, b in zip((c-57, *[x+3.2 for x in X]), (*[x-3.2 for x in X], c+57)): L += [lijn_41((a, 1257.9+d), (b, 1257.9+d)) for d in (-1.7, 0, 1.7)]
+    banden = unary_union([*staand_.values(), *liggend_.values()])
     ringen = [Point(c-.4, y).buffer(r+d, quad_segs=24).difference(Point(c-.4, y).buffer(r-d, quad_segs=24)) for y in (1103.6, 1192.2) for r, d in ((25.8, .5), (22.4, .6), (19, .6))]
-    loodraam(g, V, L, 0, .8, tint=[(c+20.4, y, k) for y, k in ((1103.6, ROOD), (1192.2, ROOD))], rand=1, extra=unary_union([q, *ringen]))
+    loodraam(g, V, L, 0, .8, tint=[(c+20.4, y, k) for y, k in ((1103.6, ROOD), (1192.2, ROOD))], rand=1, kleur=lambda x, y, o, e: (GEEL if o < 1500 else GROEN) if o > 1000 else ROOD if min(math.dist((x, y), (c, q)) for q in (1103.6, 1192.2)) < 24 else (GROEN if o < 34 else BLAUW) if not I.buffer(.5).contains(e) else GEEL if banden.contains(e.representative_point()) else BLAUW if o < 130 else GROEN, extra=unary_union([q, *ringen]))
 
 
 def paneel_q(g):
@@ -329,7 +335,7 @@ def paneel_q(g):
         for y in Y[1:]: L.append(lijn_41((c+t*72.6, y), (c+t*51.5, y))) if y < 1450 else None; R.append((c+t*66.2, y, 3.6, 'k'))
         L += [lijn_41((c+t*72.6, 1464.6), (c+t*60, 1464.6))]
     L += [lijn_41((c-55.8, 1461), (c+55.8, 1461)), lijn_41((c-60.6, 1464.6), (c+60.6, 1464.6)), lijn_41((c-60.6, 1470.4), (c+60.6, 1470.4))]+[lijn_41((x, Y[6]), (x, 1476.2)) for x in X]; R += [(x+(.6 if i > 2 else 0), 1470.4, 3.6, 'k') for i, x in enumerate(X)]
-    loodraam(g, V, L, 0, 1.1, R, rand=1.1)
+    loodraam(g, V, L, 0, 1.1, R, rand=1.1, schijfglas=GROEN, kleur=lambda x, y, o, e: BLAUW if abs(x-c) > 60 or y > 1464.6 else ROOD if o < 53 and abs(x-c) < 50 else GEEL if abs(x-c) > 51.5 or y > 1450 else GLAS if (abs((y-Y[0])/h % 1-.5) > abs((x-X[0])/s % 1-.5)) else GROEN)
 
 
 # ---- Deuren en puien ----
@@ -386,7 +392,7 @@ def fig_1(g):
             for i in range(8):
                 r = math.pi*i/4; f = lambda a, b: (m+a*math.cos(r)-b*math.sin(r), y+a*math.sin(r)+b*math.cos(r)); E += [Polygon([f(11.4, 1.6), f(11.4, -1.6), f(7.6, 0)]), Polygon([f(13, 2.6), f(13, -2.6), f(14.6, -.9), f(17, 0), f(14.6, .9)])]
                 hx, hy = (xb-xa)/2, 20.6; q = (m+(hx if math.cos(r) > .1 else -hx if math.cos(r) < -.1 else 0), y+(hy if math.sin(r) > .1 else -hy if math.sin(r) < -.1 else 0)); L.append(lijn_41(f(16, 0), q))
-        ruit_41(g, O, L, -1.4, SMAL, extra=unary_union(E))
+        ruit_41(g, O, L, -1.4, SMAL, extra=unary_union(E), tint=[(m, y, ROOD) for y in (344.8, 392.9, 441.3)])
         g.lijst([(d[0]+.4, 488.4), (d[2]-.4, 488.4)], [(0, 0), (0, 1), (.8, 1.8), (1.8, 1.4), (2.6, .4), (2.8, 0)], -1.4, 0, N, 6); rand_(g, K, [(0, 0), (0, .5), (.6, .8), (1.2, -.2), (1.4, -1.6), (5.4, -1.6), (5.5, .6), (6.4, 1.6), (7.4, .8), (7.8, -.6), (10.8, -.6), (11, .2), (11.6, .4), (12, .4)], -1.4, 1, N, 7); g.vlak(g.vorm(K).buffer(-11.8, join_style=2), -1, 5)
         strook_41(g, d[0], d[2], 519.4, 523.4, AFZAAT, -1); p0, p1 = sorted((X(227), X(314.6))); g.vlak((p0, 523.4, p1, 542.6), 1.2, 8); q0, q1 = sorted((X(226.2), X(228.4))); g.vlak((q0, 300, q1, 523.4), .4, 10)
     strook_41(g, 226, 2*c-226, 276.4, 285.8, [(0, 0), (0, 2), (.12, 2.8), (.3, 2.6), (.4, 1.4), (.62, 1.8), (.68, 3), (.8, 2.8), (.86, 1), (1, .7), (1, 0)]); g.vlak((226, 285, 2*c-226, 300), .5, 12); strook_41(g, 226, 2*c-226, 295.8, 300.6, KIM, .4)
@@ -438,14 +444,14 @@ def fig_3(g):
     def ster(m, y, h, w, q):
         R_ = Polygon([(m, y-h), (m+w*h/(h+q), y), (m, y+h), (m-w*h/(h+q), y)]); return [l for s in (1, -1) for l in (lijn_41((m, y-h), (m+s*w, y+q)), lijn_41((m, y+h), (m+s*w, y-q)))]+[lijn_41((m-w, y+t*q), (m+w, y+t*q)).difference(R_) for t in (1, -1)]
     for m in (722.5, 756.7, 2*c-756.7, 2*c-722.5): L += ster(m, 229, 15.5, 12.9, 7.5)
-    ruit_41(g, O, L, 0, [(0, 0), (0, .8), (.8, 1.4), (2, 1), (3, -.8), (3.4, -1.2), (4.2, -1.4), (4.4, -4.6)])
+    ruit_41(g, O, L, 0, [(0, 0), (0, .8), (.8, 1.4), (2, 1), (3, -.8), (3.4, -1.2), (4.2, -1.4), (4.4, -4.6)], tint=[(m, 229, BLAUW) for m in (722.5, 756.7, 2*c-756.7, 2*c-722.5)])
     strook_41(g, 685, 2*c-685, 272.6, 285, [(0, 0), (0, .8), (.1, 1.4), (.26, 1.4), (.3, 2.6), (.42, 3.4), (.56, 3), (.68, 1.8), (.76, 1.8), (.8, 1), (1, .8), (1, 0)]); rand_(g, (684.8, 284.6, 2*c-684.8, 291.8), [(0, 0), (0, .5), (.7, .7), (1, -.6), (1.2, -1)], 0, 1, N, 4)
     strook_41(g, 685, 2*c-685, 291.6, 298.4, [(0, 0), (0, 1.2), (.2, 2.2), (.4, 2.2), (.5, 1.2), (.76, 1), (1, .4), (1, 0)])
     for s in (1, -1):
         bx = lambda a, y0, b, y1: (a, y0, b, y1) if s < 0 else (2*c-b, y0, 2*c-a, y1); V = [bx(684.8, 298.4, 758.4, 469.6), bx(684.8, 469.6, 758.4, 484), bx(684.8, 484, 758.4, 520.6)]; O = bx(698.2, 309.6, 746.2, 459.4); g.vlak(bx(684.8, 298.4, 758.4, 520.6), -1.4, 8, N, [O]); [rand_(g, q, KRAAL, -1.4, 1, N, 3) for q in V]
         m = (O[0]+O[2])/2; L = [lijn_41((m+t*12, 300), (m+t*12, 465)) for t in (1, -1)]+[lijn_41((O[0], y), (O[2], y)) for y in (322.6, 359, 367.3, 403.2, 411.5, 447)]
         for y in (340.6, 385.2, 429.4): L += ster(m, y, 12.8, 12, 6.2)
-        ruit_41(g, O, L, -1.4, [(0, 0), (0, 1), (1, 1.8), (2.2, 1.4), (3, -.4), (3.4, -1.2), (4.2, -1.4), (4.4, -4.6)])
+        ruit_41(g, O, L, -1.4, [(0, 0), (0, 1), (1, 1.8), (2.2, 1.4), (3, -.4), (3.4, -1.2), (4.2, -1.4), (4.4, -4.6)], tint=[(m, y, BLAUW) for y in (340.6, 385.2, 429.4)])
         rand_(g, bx(694, 491, 749, 512.6), [(0, 0), (0, .8), (.8, 1.2), (1.8, .8), (2.9, -1.2), (6.2, -1.2), (6.3, .2), (7, .8), (7.8, .4)], -1.4, 1, N, 7); g.vlak(g.vorm(bx(694, 491, 749, 512.6)).buffer(-7.6, join_style=2), -1.2, 5)
         g.vlak(bx(758.4, 298.4, 760.4, 523), .3, 9); g.vlak(bx(684.8, 520.6, 758.4, 523), -.4, 8)
     # de middenstijl met een ketting van ringen
@@ -538,6 +544,11 @@ def knoopruit(X, Y, V, r=3.6):
     return [l.intersection(V).difference(open__) for l in L], unary_union([ruit__(x, y, r) for x, y in K]).difference(open__)
 
 
+def blok_41(g, v, uit, diep):
+    """Een houten blok dat dieper is dan breed: twee lagen als een stuk, zodat de draad in het voorvlak ligt."""
+    glad(g, lambda: [g.vlak(v, uit, 0), g.vlak(v, 0, diep)])
+
+
 @recht(0, HOUT)
 def fig_7(g):
     c = 546.; M = lambda x: 2*c-x; sp = lambda q: (M(q[2]), q[1], M(q[0]), q[3]); om_ = lambda q: [q, sp(q)]; x0, x1 = 265, M(265); mz, my, mr = 366.5, 1208.5, 1204
@@ -588,13 +599,13 @@ def fig_7(g):
         for y0, y1 in ((1223.8, 1234.2), (1238.8, 1391), (1404.8, 1454.6)): H_ = [v for v in diep_ if v[0] > a-1 and v[2] < b+1 and y0 < v[1] < y1]; g.vlak((a, y0, b, y1), .8, 1.4, N, H_)
         # boven: een stijl met een halfronde staaf, een ring en een gebroken kroonlijst
         g.vlak((k-6.9, 1088, k+6.9, 1218), 3.4, 6); gedraaid(g, k, 3.2, [(4, 1088.2), (4, 1108.6), [(4.6, 1109), (5.4, 1110), (5.6, 1111), (5.4, 1112), (4.6, 1113)], (4, 1113.4), (4, 1215), (5.2, 1216), (5.2, 1217.8)]); g.vlak((k-7.5, 1109.6, k+7.5, 1112.4), 4.2, 6)
-        kap_(g, k-6.9, k+6.9, 1088.4, KL, 7.2); doos(g, k-7, k+7, -12, 6, 1223.6, 'r1.8+.6 h1+1 r2.4+.6 r.8+.2', N)
+        kap_(g, k-6.9, k+6.9, 1088.4, KL, 7.2, 2); doos(g, k-7, k+7, -12, 6, 1223.6, 'r1.8+.6 h1+1 r2.4+.6 r.8+.2', N)
         # onder: kapiteel, schacht, gedraaide voet en postament
         gedraaid(g, k, 5, [(8.4, 1223.4), (8.6, 1224.2), (7.4, 1225), [(6.4, 1226.4), (5.4, 1229), (4.9, 1231)], (4.8, 1231.6), [(5.6, 1232), (5.9, 1232.8), (5.6, 1233.6)], (4.9, 1234), [(5.1, 1270), (5.6, 1305), (6.4, 1339)], (6.5, 1352), [(7.4, 1352.8), (8.4, 1354.4), (8.8, 1356), (8.4, 1357.4)], (6.9, 1358.2), [(6.4, 1359.4), (6.9, 1360.8)], [(7.3, 1362), (6.7, 1363.6)], [(6.4, 1364.6), (7.2, 1366.2), (6.6, 1368.2)], (5.6, 1369.6), [(6.3, 1372), (7.1, 1376), (7.6, 1380), (8.2, 1384)], [(8.8, 1385), (8.8, 1386.6), (7.6, 1387.8)], [(8, 1388.6), (9.4, 1390.2), (10.2, 1391.6), (9.6, 1393.2), (8, 1395.4)], (7, 1396.4)])
         for i in range(-2, 3): r = 36*i; rr = math.radians(r); q = math.cos(rr); bloemblad(g, k+6.3*math.sin(rr), 1232.2, 8, 3.4*q+.8, 9*math.sin(rr), 2.2, 4.6+5.2*q, .8, N); bloemblad(g, k+6.6*math.sin(rr), 1352.4, 13, 3.2*q+.7, 3*math.sin(rr), 1.2, 4.6+6.2*q, 1.6, N); bloemblad(g, k+7*math.sin(rr), 1383.6, 12, 3.4*q+.7, -5*math.sin(rr), 1.4, 4.4+6.6*q, 1.6, N)
         [bol(g, k+s*7.2, 1226.2, 1.9, 1.9, 1.9, 0, 1.8, 7.4, 0, N) for s in (1, -1)]; bol(g, k, 1225.8, 1.7, 1.7, 1.7, 0, 1.4, 11.6, 0, N)
-        doos(g, k-7, k+7, -12, 0, 1408.4, 'r12.4+.1', N); g.vlak((k-7, 1396, k+7, 1408.4), 12.2, 10); kopvlakken(g, (k-4.4, 1398.4, k+4.4, 1405.6), (k-1, 1402), (k+1, 1402), 12.2, 1.4); g.vlak((k-6.6, 1408.2, k+6.6, 1450.4), 11.4, 12, N, [(k-3.6, 1411.4, k+3.6, 1447.4)]); rand_(g, (k-3.6, 1411.4, k+3.6, 1447.4), [(0, 0), (0, .4), (.6, .7), (1.2, -.8), (1.4, -.8)], 11.4, 1, N, 4); g.vlak((k-2.6, 1412.4, k+2.6, 1446.4), 10.6, 4)
-        doos(g, k-6.6, k+6.6, -11.4, 4, 1456.4, 'r2+3.4 p3.2-2.8 r.8+0', N); g.vlak((k-9.4, 1456, k+9.4, 1474.6), 13.6, 14)
+        doos(g, k-7, k+7, -12, 0, 1408.4, 'r12.4+.1', N); blok_41(g, (k-7, 1396, k+7, 1408.4), 12.2, 10); kopvlakken(g, (k-4.4, 1398.4, k+4.4, 1405.6), (k-1, 1402), (k+1, 1402), 12.2, 1.4); g.vlak((k-6.6, 1408.2, k+6.6, 1450.4), 11.4, 12, N, [(k-3.6, 1411.4, k+3.6, 1447.4)]); rand_(g, (k-3.6, 1411.4, k+3.6, 1447.4), [(0, 0), (0, .4), (.6, .7), (1.2, -.8), (1.4, -.8)], 11.4, 1, N, 4); g.vlak((k-2.6, 1412.4, k+2.6, 1446.4), 10.6, 4)
+        doos(g, k-6.6, k+6.6, -11.4, 4, 1456.4, 'r2+3.4 p3.2-2.8 r.8+0', N); blok_41(g, (k-9.4, 1456, k+9.4, 1474.6), 13.6, 14)
 
 
 @blad(B_41, 'Glasdeuren en binnenpuien', (18, 5), 1562)

@@ -71,6 +71,15 @@ def eindgevel(h, l, nok, goot, wand, u=0., raam=1, rij=0):
     return f, m
 
 
+def kilgoten(g, c, nok, k, b, hoofd, mat=LOOD, breed=5.):
+    """De twee kilgoten waar een dwarskap het hoofddak ontmoet: langs elke kil een strook lood op beide dakvlakken. Maten als bij de dwarskap zelf."""
+    y = nok+k*b
+    for s in (-1, 1):
+        A, B = (c, hoofd(nok), nok), (c+s*b, hoofd(y), y)
+        for d, buiten in (((s*breed, 0, 0), (0, 1)), ((0, breed, 0), (s*.7, .05))):
+            P = [A, B, *(tuple(a+e for a, e in zip(p, d)) for p in (B, A))]; opvlak(g, P, lambda q, f: q.vlak(Polygon([f(p) for p in P]).buffer(0), 3.4, .4, mat), buiten)
+
+
 def kopspant(h, l, nok, voet, u, naald_):
     """Het open spant op de kop van een dak: windveren met schulprand, een nokstijl met naald en een korte trekbalk."""
     m = l/2; f = lambda x, p=0.: nok+abs(x-m)*K1+p*math.hypot(1, K1); s = (voet-nok)/K1; P = [(m-s, f(m-s, 3)), (m, f(m, 3)), (m+s, f(m-s, 3))]
@@ -125,7 +134,7 @@ def chalet(g):
     # ---- de dwarskap met het schulpwerk ----
     f = lambda x, p=0.: 385+abs(x-C1)*1.11+p*1.494
     for k in (-1, 1): dakschild(g, [(C1, 56, 385), (C1+k*127, 56, f(C1+127)), (C1+k*127, ug(f(C1+127)), f(C1+127)), (C1, ug(385), 385)], 21.5, 11.4, LEI, 'ruit', 4, buiten=(k*.5, .1))
-    bk(g, [(C1-8, 390), (C1-2, 379.6), (C1+2, 379.6), (C1+8, 390), (C1, 382.4)], 56.4, ug(385)+2, LOOD)
+    bk(g, [(C1-8, 390), (C1-2, 379.6), (C1+2, 379.6), (C1+8, 390), (C1, 382.4)], 56.4, ug(385)+2, LOOD); kilgoten(g, C1, 385, 1.11, 126, ug, breed=6)
     P = [(C1-126, f(C1-126, 3)), (C1, f(C1, 3)), (C1+126, f(C1+126, 3))]; V = schulprand(P, 4, 6.5, 17.4, 11, 15.5)
     for q in (box(0, 0, C1-.1, 999), box(C1+.1, 0, 999, 999)): bk(g, V.intersection(q), 52, 48)
     veer_h(g, P, 5, 55, 51.9)

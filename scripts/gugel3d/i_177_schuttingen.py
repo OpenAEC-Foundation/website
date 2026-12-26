@@ -74,7 +74,7 @@ def kroon_3(c, h):
 
 def fig_3(g):
     x0, x1, s, c = 172., 475., 30.2, 249.; X = box(x0, 0, x1, 1100); H1 = [202+s*k for k in range(10)]; F = [202, 292.6, 353, 413.4, 473.8]
-    G = [q for f in F for q in (ruit(f, 756, 12).difference(unary_union([ruit(f+a, 756+b, 4) for a in (-6.4, 6.4) for b in (-6.4, 6.4)])), ruit(f, 726, 4), ruit(f, 786.4, 4))]+[ruit(f, 757, 4.4) for f in (171.8, 322.8, 383.2, 443.6)]; planken(g, box(x0, 660, x1, 860).difference(unary_union(G)), H1)
+    G = [q for f in F for q in (unary_union([ruit(f, 756, 5), *(ruit(f+a, 756+b, 5.8) for a, b in ((-6.4, 0), (6.4, 0), (0, -6.4), (0, 6.4)))]), ruit(f, 726, 4), ruit(f, 786.4, 4))]+[ruit(f, 757, 4.4) for f in (171.8, 322.8, 383.2, 443.6)]; planken(g, box(x0, 660, x1, 860).difference(unary_union(G)), H1)
     L = [187.6+29.9*k for k in range(10)]; P = L[1::2]; pijl = lambda x: unary_union([ruit(x, 917.6, 4.4), box(x-1.4, 917, x+1.4, 934), Polygon(spie([(x, 931), (x-3, 933.4), (x-7.4, 933), (x-7, 937.6), (x-3, 939), (x, 944)], x))]); planken(g, box(x0, 860.2, x1, 981).difference(unary_union([pijl(p) for p in P]+[rondje(p, 928, 3.2) for p in L[::2]])), L)
     hout_150(g, box(x0, 642, x1, 662).difference(box(221, 0, 276, 999)), A_-6, V_+8); stang(g, 276.05, x1, [(V_+8.05, 649.6), (V_+9.6, 651), (V_+9.6, 653.4), (V_+8.05, 654.6)]); stang(g, x0, 220.95, [(V_+8.05, 649.6), (V_+9.6, 651), (V_+9.6, 653.4), (V_+8.05, 654.6)])
     z = [(276, 687.4), (293, 687.4)]+[(304.6+19.6*k+d, y) for k in range(9) for d, y in ((0, 678), (9.8, 688))]; rechts = Polygon([(276, 664.6), *z, (x1+30, 664.6)]).buffer(0).intersection(X); links = Polygon([(x0, 664.6), (221, 664.6), (221, 687.4), (201, 687.4), (192, 678), (182.6, 688), (173, 678), (x0, 679)])

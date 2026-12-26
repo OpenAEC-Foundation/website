@@ -551,7 +551,7 @@ def lees(blad_, naam, vak, dun=3., wis=(), bij=(), weg=(), rond_=1, schuin=1, wi
 
 
 # ---- Het gebouw ----
-LEI_, WIT_, VLOER_ = 12, 14, 32                                          # snijvlak, muren en planken vloer
+LEI_, WIT_, VLOER_, HOF_ = 12, 14, 32, 3                                          # snijvlak, muren, planken vloer en het effen grijze plaveisel van een binnenplaats
 
 
 def zet_(g, q, z0, z1, mat, klein=.4):
@@ -602,7 +602,7 @@ def plan(g, naam, vak, h=26, vloer=3, wand=WIT_, snede=LEI_, grond=VLOER_, trap=
     kamers = binnen.difference(unary_union([q.buffer(.02) for q, _, _ in O]+[Polygon()]).buffer(0)); weg = unary_union([q for t in T for q in t]+[Polygon()])
     for k in delen(kamers):
         if k.area < 1: continue
-        m = next((m for m, l in vloeren if any(k.contains(Point(*c)) for c in l)), grond); laag = any(k.contains(Point(*c)) for c in hof); zet_(g, k, 0, .8 if laag else z, 30 if laag else m)
+        m = next((m for m, l in vloeren if any(k.contains(Point(*c)) for c in l)), grond); laag = any(k.contains(Point(*c)) for c in hof); zet_(g, k, 0, .8 if laag else z, HOF_ if laag else m)
         for x, y, s, m2 in tegel:                                         # een vloer van losse tegels, gelijk verdeeld over de kamer
             if k.contains(Point(x, y)):
                 a, b, c, e = k.bounds; nx, ny = max(1, round((c-a)/s)), max(1, round((e-b)/s)); ks = k.buffer(-.2)

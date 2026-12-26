@@ -127,7 +127,7 @@ def torenvlak(h, X, front=1):
     bk(h, (x0, 684, x1, 707.4), -1, -7, NOTEN, [(545, 640, 597, 727)] if front else ()); bk(h, (x0, 738, x1, 752), -1, -7, NOTEN)
     for i, x in enumerate(X):
         b = 11 if i in (0, n) else 9; dub = front and i in (2, 3)
-        if dub: bk(h, (x-6, 763, x-.6, 933), 3, -8); bk(h, (x+.6, 763, x+6, 933), 3, -8); bk(h, (x-6, 684, x+6, 763), 2, -8)
+        if dub: bk(h, (x-6, 763, x-.6, 933), 3, -8); bk(h, (x+.6, 763, x+6, 933), 3, -8); bk(h, (x-.7, 763.2, x+.7, 932.8), .5, -7.6, NOTEN); bk(h, (x-6, 684, x+6, 763), 2, -8)
         else: paal(h, (x, 684), (x, 933), b, 3, -8, 1.2)
         klosje(h, x, 6.4, 681, 19, 23, nul=3); bk(h, (x-4.6, 707, x+4.6, 712), 5.4, 2); bk(h, (x-4, 713.4, x+4, 726), 4.6, 2); bk(h, (x-3, 715.4, x+3, 724), 5.6, 4); hals(h, x, 5, [(.4, 748.6), (2.6, 745), (3.4, 741.6), (2, 739)], HOUT, 2)
         for y in (766, 806, 893, 915): h.knop(x-(3.3 if dub else 0), y, 1.7, 'k1.4+1.1', 3, HOUT); dub and h.knop(x+3.3, y, 1.7, 'k1.4+1.1', 3, HOUT)
@@ -152,7 +152,10 @@ def torenvlak(h, X, front=1):
                 for y in (805.4, 895.4): h.knop(x0+5+(x1-x0-10)*j/17, y, 1., 'k.9+.8', .6, HOUT)
             for j in range(27):
                 for x in (x0+3.4, x1-3.4): h.knop(x, 808+j*3.26, 1., 'k.9+.8', .6, HOUT)
-            h.knop(570, 853, 11.6, [(0, 0), (0, .8), (1.2, 1.2), (1.6, .3), (3, .3)], -1.6, WIT); kop(h, 570, 853.6, 11, -1.2, mat=GEEL); delen_h(h, (x0, 911, x1, 932), 30, 0, 5)
+            # een rond geschilderd ruitje in een loden ring: drie bladen met kleine ranken op een donker veld
+            rond_ = Point(570, 854.4).buffer(12, quad_segs=12); bk(h, rond_, .2, -1.8, STAAL); bk(h, rond_.buffer(.6).difference(rond_.buffer(-.9)), 1.2, -1.8, LOOD)
+            rank = [Point(570, 848.6).buffer(2.7), Point(565.4, 858.6).buffer(3.5), Point(575, 858.6).buffer(3.5), box(569.2, 848, 570.8, 863), LineString([(565.4, 858.6), (570, 853.4), (575, 858.6)]).buffer(.8)]+[Point(570+s*x, y).buffer(r) for s in (-1, 1) for x, y, r in ((5, 846.6, 1.3), (7.8, 850.4, 1.5), (4.6, 852.4, 1), (9, 855, .9))]
+            [bk(h, d, .9, .1, GEEL if d.area < 9 else WIT) for d in delen(unary_union(rank).intersection(rond_.buffer(-1.3)))]; delen_h(h, (x0, 911, x1, 932), 30, 0, 5)
 
 
 def dakvenster(g):

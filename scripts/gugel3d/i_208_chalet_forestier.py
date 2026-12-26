@@ -344,8 +344,8 @@ def fig_2(g):
 
 # --- Fig. 4: de plattegrond --------------------------------------------------------------------------
 def fig_4(g):
-    c, m = 1152, 815; V, W = 9., 24.; muur = lambda v, z=W: [(pl(g, d, z-.8, z), pl(g, d, z, .8, NOTEN)) for d in delen(v)]; X = lambda s, a, y0, e, y1: box(min(c+s*a, c+s*e), y0, max(c+s*a, c+s*e), y1)
-    planken(g, box(857, 722, 1446, 908), 9, V, V, AHORN, .4, liggend=1); M = [X(-1, 48, 752, 263, 757), X(1, 0, 751, 263, 757), X(-1, 17, 752, 51, 757), X(-1, 18, 873, 263, 878), X(1, 20, 873, 263, 878)]
+    c, m = 1152, 815; V, W = 9., 24.; muur = lambda v, z=W: [(pl(g, d, z-.8, z), pl(g, d, z, .8, KOPS)) for d in delen(v)]; X = lambda s, a, y0, e, y1: box(min(c+s*a, c+s*e), y0, max(c+s*a, c+s*e), y1)
+    planken(g, box(857, 722, 1446, 908), 9, V, V, NOTEN, .4, liggend=1); M = [X(-1, 48, 752, 263, 757), X(1, 0, 751, 263, 757), X(-1, 17, 752, 51, 757), X(-1, 18, 873, 263, 878), X(1, 20, 873, 263, 878)]
     for s in (-1, 1): M += [X(s, 258, 752, 263.6, 878), X(s, 47.6, 757, 51.4, 776), X(s, 47.6, 853, 51.4, 873), box(c+s*49.5-3, 772, c+s*49.5+3, 778), box(c+s*49.5-3, 850, c+s*49.5+3, 856)]+[box(c+s*t-3.6, y-3.6, c+s*t+3.6, y+3.6) for t in (51, 121, 190, 260) for y in (754.5, 875.5)]+[box(c+s*261-3.6, y-3.6, c+s*261+3.6, y+3.6) for y in (778, 850)]
     # het portaal: vier penanten en open zijkanten met een borstwering
     M += [box(c+s*t-4.6, 904.6, c+s*t+4.6, 911.4) for s in (-1, 1) for t in (46, 23.6)]; gat = unary_union([X(-1, t-13, 750, t+13, 759) for t in (86, 155, 224)]+[X(-1, t-13, 871, t+13, 880) for t in (86, 155, 224)]+[box(1134.6, 745, 1151, 760), box(887, 802, 895, 828)]); muur(unary_union(M).difference(gat))

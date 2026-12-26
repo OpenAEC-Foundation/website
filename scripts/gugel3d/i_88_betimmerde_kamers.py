@@ -138,6 +138,12 @@ def mantel_88(g, m):
     beide(g, m, kant)
 
 
+def vlam_88(g, x, y, h, b, z, u, mat):
+    """Een platte vlamtong van `h` hoog en `b` breed: onderaan bol, met een punt die `z` opzij slingert."""
+    T = [i/22 for i in range(23)]; hart = lambda t: x+z*t*math.sin(5.2*t); half = lambda t: b/2*math.sin(math.pi*(.1+.9*t)**.6)
+    V_80(g, [(hart(t)-half(t), y-h*t) for t in T]+[(hart(t)+half(t), y-h*t) for t in T[-2::-1]], u, 2, mat)
+
+
 def haard_88(g, m):
     """De nis van zwart marmer met kussens en rozetten van grijs marmer, met een smeedijzeren hek en een houtvuur."""
     U, D, F = 20, 44, 804; V_80(g, (406, 482, 788, F), U, 0, ZWARTMARMER, [(441, 518, 753, F)])
@@ -165,7 +171,7 @@ def haard_88(g, m):
     beide(g, m, kant); V_80(g, (593.6, 487, 600.4, 804), H+4, -H+6, S); [V_80(g, (591, y, 603, y+5), H+5, -H+7, S) for y in (531, 575)]; [bloemblad(g, m, 489, 13, 5, a, 2.4, H+1, .9, S) for a in (-52, -26, 0, 26, 52)]
     # het vuur achter het hek
     for x0, x1, u, y, r in ((520, 690, -14, 780, 11), (506, 668, -30, 779, 12), (540, 704, -25, 760, 9)): blok_hout(g, x0, x1, u, y, r)
-    for P, w, u, k in (([(545, 758), (532, 730), (538, 700), (552, 672), (560, 642)], 9, -18, RO), ([(566, 756), (572, 720), (566, 690), (580, 650), (592, 616), (586, 600)], 11, -22, GE), ([(590, 756), (582, 726), (592, 690), (604, 660)], 8, -14, RO), ([(612, 756), (622, 722), (612, 690), (624, 650), (640, 612)], 11, -20, GE), ([(636, 756), (648, 726), (640, 690), (654, 656), (660, 634)], 10, -16, RO), ([(662, 756), (680, 728), (676, 696), (690, 662), (684, 640)], 9, -21, GE), ([(530, 756), (516, 734), (514, 706), (522, 686)], 7, -24, GE)): steel(g, vloei(P, 5), w, .4, u, .7, k)
+    for x, h, b, z, u, k in ((536, 92, 30, 7, -27, RO), (570, 138, 42, -9, -26, RO), (614, 158, 46, 10, -27, RO), (656, 118, 38, -8, -26, RO), (684, 74, 24, 6, -27, RO), (552, 78, 24, -6, -23, BAK), (590, 118, 32, 8, -22, BAK), (632, 104, 30, -7, -23, BAK), (668, 70, 22, 6, -22, BAK), (566, 56, 18, 4, -20, GE), (601, 82, 22, -5, -19, GE), (640, 62, 19, 5, -20, GE)): vlam_88(g, x, 760, h, b, z, u, k)
 
 
 def lambris_88(g):

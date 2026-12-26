@@ -178,12 +178,28 @@ def dak_2(g, half=0):
         p = p.difference(Point(x, 391.6+dy).buffer(1.9)); G = translate(lelie, x-571.6, dy); groef_in(g, p.intersection(vak), G, 4.8, 1.2, 12.4, ((0, 0), (0, 1)))
 
 
+def steen_145(g, P, u, a, L=26, h=7.4, sprong=0, v=.8):
+    """Een stuk muur P in losse stenen: voorkant op `u`, achterkant `a` achter het muurvlak, om en om verspringend, met de voegen iets terug. Diepe muren zijn meer stenen dik."""
+    P = P.buffer(0); x0, y0, x1, y1 = P.bounds; n = max(1, round((u+a)/(L/2))); d = (u+a)/n; g.vlak(P.buffer(-.6, join_style=2), u-.6, a-.6, MORTEL)
+    for j in range(math.ceil((y1-y0)/h)):
+        k = 0
+        while k < n:                                                   # in de diepte om en om een kop en een strek
+            w = 2 if n > 1 and (j+k) % 2 == 0 and k+2 <= n else 1; b = L/2 if w == 2 else L
+            for i in range(-2, math.ceil((x1-x0)/b)+1):
+                x = x0+sprong+(i+(.5 if j % 2 else 0))*b; a0, a1 = x+v/2, x+b-v/2
+                if a0 > x1-3: continue                                 # geen voeg vlak langs de rand: de laatste steen loopt door
+                if a1 > x1-3.8: a1 = x1+1
+                for q in delen(box(a0, y1-(j+1)*h+v/2, a1, y1-j*h-v/2).intersection(P)):
+                    if q.area > 2: g.vlak(q, u-k*d-(v/2 if k else 0), a-(n-k-w)*d-(v/2 if k+w < n else 0), BAK)
+            k += w
+
+
 @van(HOUT)
 def fig_2a(g): dak_2(g)
 
 
 def fig_2b(g):
-    w = Bouw(); w.X = 9e3; h = Gevel(w, g.H); dak_2(h, 1); verf(w.d, HOUT); h.zet(BAK, 1, 430, 572, [round(v, 1) for d, y in ((160.6, 372.6), (175.2, 372.6), (175.2, 306), (184.6, 306), (184.6, 672), (160.6, 672)) for v in (d, g.H-y)])
+    w = Bouw(); w.X = 9e3; h = Gevel(w, g.H); dak_2(h, 1); verf(w.d, HOUT); steen_145(h, box(430, 372.6, 572, 672), -160.6, 174.4, 23.8, 6.8); steen_145(h, box(430, 306, 572, 672), -175.2, 184.6, 23.8, 6.8, 11.9)
     g.b.d += [{'g': [e], 'm': [0, 1, 0, 891.7, -1, 0, 0, C2G, 0, 0, 1, 0]} for e in w.d]
 
 
@@ -311,7 +327,7 @@ def fig_13(g):
     # het raam: kozijn onder en boven, een staande stijl en de betimmering van de dag
     for a, b in ((1302.2, 1320), (1383.6, 1401.6)): h.zet(N, 0, 0, 68, [720, round(H-b, 1), 733, round(H-a, 1)])
     hout_(h, (720.4, 1320.2, 732.6, 1383.4), -56, -67.6, ri=((0, 0), (0, 1))); hout_(h, (737, 1307, 741.4, 1401.8), -52, -68, ri=((0, 0), (0, 1))); hout_(h, (741.6, 1302, 745.6, 1406.6), -48, -68, ri=((0, 0), (0, 1)))
-    verf(w.d, HOUT); g.b.d += w.d; muur = lambda v, a, b: g.vlak(Polygon(v), -a, b, BAK); muur([(706.7, y(706.7, 37.6)), (746, y(746, 38.4)), (746, 1301.8), (706.7, 1301.8)], 0, T); muur([(706.7, 1402), (736.4, 1402), (736.4, 1407), (746, 1407), (746, 1420), (712, 1420), (706.7, 1414)], 0, T); muur([(706.7, 1301.8), (746, 1301.8), (746, 1407), (706.7, 1407)], 68.2, T)
+    verf(w.d, HOUT); g.b.d += w.d; muur = lambda v, a, b: steen_145(g, Polygon(v), -a, b); muur([(706.7, y(706.7, 37.6)), (746, y(746, 38.4)), (746, 1301.8), (706.7, 1301.8)], 0, T); muur([(706.7, 1402), (736.4, 1402), (736.4, 1407), (746, 1407), (746, 1420), (712, 1420), (706.7, 1414)], 0, T); muur([(706.7, 1301.8), (746, 1301.8), (746, 1407), (706.7, 1407)], 68.2, T)
     g.vlak((725.4, 1319, 727.4, 1384.6), -1, 57, GLAS)
     for i in range(12):
         for j in range(5): a, b = i*25.2, min(i*25.2+38, 316); d0 = j*20+(10 if i % 2 else 0)-10; p0, p1 = max(0, d0), min(T, d0+19.6); p1-p0 > 1 and g.zet(LEI, 0, p0, p1, rond(Polygon([(x, H-z_) for x, z_ in (L(a, 2.8), L(b, .2), L(b, 2.4), L(a, 5))])))
@@ -329,7 +345,7 @@ def fig_14(g):
 
     def balkkop(x0, x1, y0, y1, u=-3):                                             # de kop van een gording: een glad blok, daaronder een lijstwerk dat terugloopt naar de muur
         m = y0+(y1-y0)*.36; hout_(g, (x0, y0, x1, m), u, -46, ri=((0, 0), (1, 0))); kop_(g, x0, x1, m+.1, 'r2.4-2 r1.4-1.4 h4.4-7 r2.4-2 r1.4-1.4 h4.4-8 r2.4-2.4 k2.6-3', u, 46)
-    balkkop(372.4, 393.8, 1458, 1492); muur = lambda P, u: g.vlak(Polygon(P), u, 60, BAK); lijst_ = lambda P: g.b.d.append([BAK, 4, [round(w, 1) for x, z in P[::-1] for w in (x, g.H-z)], 2, [round(w, 1) for e in [*((a, 46-b) for a, b in leden(FR, 6.6)), (11.8, 50), (0, 50)] for w in e]])
+    balkkop(372.4, 393.8, 1458, 1492); muur = lambda P, u: steen_145(g, Polygon(P), u, 60); lijst_ = lambda P: g.b.d.append([BAK, 4, [round(w, 1) for x, z in P[::-1] for w in (x, g.H-z)], 2, [round(w, 1) for e in [*((a, 46-b) for a, b in leden(FR, 6.6)), (11.8, 50), (0, 50)] for w in e]])
     p = [(346, 1508.6), (410.6, 1508.6), (410.6, 1478.4), (442.4, 1467.5)]; lijst_(p); muur([(346, 1470), (442.4, 1437), *p[::-1]], -39.4); muur([(351, 1510), (412, 1510), (412, 1480), (442.4, 1469.6), (442.4, 1577), (351, 1577)], -46)
     # het topstuk
     c = 562.1; v = zaag_(B_145, 'fig14b', (462, 1285, 665, 1415), lijn=[[(467, 1383), (467, 1398)], [(659.6, 1386), (659.6, 1400)]]); D = (467.4, 1396.4), (c, 1364.3); v = v.intersection(box(467.4, 0, c, 9e3)).intersection(halfvlak(*D, 1)); v = v.union(scale(v, -1, 1, origin=(c, 0))).union(box(c-.3, 1300, c+.3, 1364))
@@ -353,7 +369,7 @@ def fig_16(g):
     for u in (-6, -60): hout_(h, S_, u, u-14, ri=((0, 0), (100, 34.5)))
     for i in range(7): p = 178/7; h.zet(N, 0, 0, T, rond(Polygon([(a, H-b) for a, b in (L(i*p, 4), L((i+1)*p-.3, 4), L((i+1)*p-.3, 8.2), L(i*p, 8.2))])))
     hout_(h, Polygon(pad('889.8,1480.4 902.8,1484 902,1486.6 A899,1490,895.6,1489,+ 894.6,1493.4 A891,1495.4,888.4,1493,+')), 0, -T); verf(w.d, HOUT); g.b.d += w.d
-    g.vlak(Polygon(pad('735,1430.4 776,1445 776,1508.6 A775.4,1513.4,772,1515.4,- 770.6,1520.6 769,1521.6 769,1578.4 745,1578.4 742,1560 745,1540 741,1500 740,1465 733.6,1436')).buffer(0), 0, T, BAK)
+    steen_145(g, Polygon(pad('735,1430.4 776,1445 776,1508.6 A775.4,1513.4,772,1515.4,- 770.6,1520.6 769,1521.6 769,1578.4 745,1578.4 742,1560 745,1540 741,1500 740,1465 733.6,1436')).buffer(0), 0, T)
     for i in range(7):
         for j in range(5): a, b = i*25, min(i*25+37, 180); d0 = j*20+(10 if i % 2 else 0)-10; p0, p1 = max(0, d0), min(T, d0+19.6); p1-p0 > 1 and g.zet(LEI, 0, p0, p1, rond(Polygon([(x, H-z) for x, z in (L(a, 1.8), L(b, -.4), L(b, 1.6), L(a, 3.8))])))
     g.vlak(LineString([L(172, 2.2), L(180.4, 1.6), (908, 1487.4)]).buffer(.8, cap_style=2, join_style=2), .4, T, LOOD)

@@ -1,4 +1,5 @@
 """Gugel, plaat III.27: concertzalen. Zes concertgebouwen van boven gezien, op borsthoogte doorgesneden, met de treden van zaal en orkest."""
+from shapely.prepared import prep
 from i_59_verschillende_vloeren import *
 from plan import *
 
@@ -87,9 +88,28 @@ def inktlijnen(g, naam, vlak, wis=(), grens=.5):
     return unary_union([uit_pl(l) for l in alle[naam]['muur']])
 
 
-def gebouw(g, naam, vak, klim=(), h=20, vloer=3, wis=(), extra=(), uitgang=None, vul=0, omtrek=(), plaats=(), schacht=(), lijst=(), kaal=(), **kw):
+def binnen_(O, W, hoven, uitgang=(), grens=.1):
+    """Punten in de openingen die als buitenmuur tellen maar aan beide kanten een vertrek hebben: van geen van beide kanten zie je tussen de muren door naar buiten.
+    `O` zijn de openingen, `W` de muren, `hoven` vlakken van of punten in open plaatsen; een opening aan een hof blijft een venster. Door een opening uit `uitgang` kijk je heen."""
+    dicht_ = unary_union([W, *(q for q, _, _ in O if not any(q.buffer(1.5).contains(Point(*p)) for p in uitgang))]); x0, y0, x1, y1 = dicht_.bounds; R = math.hypot(x1-x0, y1-y0); uit = []; grof = prep(dicht_)
+    for q, s, b in O:
+        if not b: continue
+        r = list(q.minimum_rotated_rectangle.exterior.coords); c = q.centroid; open_kant = kanten = 0
+        for (ax, ay), (bx, by) in ((r[0], r[1]), (r[1], r[2])):
+            l = math.hypot(bx-ax, by-ay) or 1; u, v = (bx-ax)/l, (by-ay)/l; m = math.hypot(r[2][0]-r[1][0], r[2][1]-r[1][1])/2 if (ax, ay) == r[0] else math.hypot(r[1][0]-r[0][0], r[1][1]-r[0][1])/2
+            for k in (1, -1):
+                p = next((p for e in (1.2, 3, 5, 8) for p in [(c.x-k*v*(m+e), c.y+k*u*(m+e))] if not grof.intersects(Point(p))), None)
+                if not p: continue
+                kanten += 1
+                if any(h.buffer(5).contains(Point(p)) if h.area else not grof.intersects(LineString([p, h.coords[0]])) for h in hoven): open_kant = 1; continue
+                a = math.degrees(math.atan2(p[1]-c.y, p[0]-c.x)); vrij = sum(not grof.intersects(LineString([p, (p[0]+R*math.cos(math.radians(a+t)), p[1]+R*math.sin(math.radians(a+t)))])) for t in range(-80, 81, 8)); open_kant |= vrij/21 > grens
+        if kanten > 1 and not open_kant: p = q.representative_point(); uit.append((p.x, p.y))
+    return uit
+
+
+def gebouw(g, naam, vak, klim=(), h=20, vloer=3, wis=(), extra=(), uitgang=None, vul=0, omtrek=(), plaats=(), schacht=(), lijst=(), kaal=(), buiten=(), **kw):
     """Een plattegrond met `plan`, met de trappen in `klim`: een lijst delen, of (van, tot, delen) met de hoogte als deel van de verdieping. De inkt van de treden telt niet mee bij het lezen.
-    Met `uitgang` (punten in de buitendeuren) worden alle andere openingen in de buitenmuren vensters. Met `vul` krijgt alles binnen de muren een vloer, ook waar de omtrek
+    Met `uitgang` (punten in de buitendeuren) worden alle andere openingen in de buitenmuren vensters, behalve die tussen twee vertrekken; `buiten` zijn vlakken in de open lucht die geen `plaats` zijn. Met `vul` krijgt alles binnen de muren een vloer, ook waar de omtrek
     gaten tot tweemaal die maat heeft, en alles binnen de vlakken `omtrek`; `plaats` zijn punten in of vlakken van een open binnenplaats (grijze vloer), `schacht` vlakken zonder vloer.
     `lijst` zijn vertrekken (vlak of (vlak, [vakken met letters])) waarvan het lijnwerk als banden in de vloer komt; in `kaal` telt geen enkele lijn mee."""
     ruim = box(vak[0]-9, vak[1]-9, vak[2]+9, vak[3]+9); K = []
@@ -97,7 +117,7 @@ def gebouw(g, naam, vak, klim=(), h=20, vloer=3, wis=(), extra=(), uitgang=None,
     lijst = [v if isinstance(v, tuple) and isinstance(v[1], list) else (v, []) for v in lijst]; wis = [*wis, *(vlak_(v).buffer(-.3, join_style=2) for v in (*kaal, *(l for l, _ in lijst))), *(q.buffer(-.3) for *_, Q in K for q in Q if q.buffer(-.3).area > .2)]
     if uitgang is not None:
         los = {k: v for k, v in kw.items() if k not in ('hof', 'deur', 'raam', 'kruis', 'bed', 'pot', 'fornuis', 'streep', 'vloeren', 'strepen', 'tegel', 'spil', 'grond', 'gat', 'huis', 'top')}; gat = kw.get('gat', 4.); huis = kw.get('huis', ())
-        O = lees(g.k, naam, vak, trap=[], leeg=kw.get('tegel', ()), gat=min(gat, 3) if huis else gat, huis=huis, wis=wis, **los)['open']; kw['raam'] = [*kw.get('raam', ()), *((c.x, c.y) for q, s, b in O if b and s == 'deur' and not any(q.buffer(1.5).contains(Point(*p)) for p in uitgang) for c in [q.representative_point()])]; kw['deur'] = [*kw.get('deur', ()), *uitgang]
+        D_ = lees(g.k, naam, vak, trap=[], leeg=kw.get('tegel', ()), gat=min(gat, 3) if huis else gat, huis=huis, wis=wis, **los); O, W_ = D_['open'], D_['muur']; uitgang = [*uitgang, *binnen_(O, W_, [Point(*v) if isinstance(v, tuple) and len(v) == 2 else vlak_(v) for v in (*plaats, *schacht, *buiten)], uitgang)]; kw['raam'] = [*kw.get('raam', ()), *((c.x, c.y) for q, s, b in O if b and s == 'deur' and not any(q.buffer(1.5).contains(Point(*p)) for p in uitgang) for c in [q.representative_point()])]; kw['deur'] = [*kw.get('deur', ()), *uitgang]
     d = plan(g, naam, vak, h=h, vloer=vloer, wis=wis, extra=extra, **kw); W = d['muur']; H = h-1.5
     if vul:
         A = unary_union([W, *(q for q, _, _ in d['open'])]).buffer(.08); dicht_ = lambda r: W.buffer(r, join_style=2, mitre_limit=2).buffer(-r-.02, join_style=2, mitre_limit=2); vol = lambda q: unary_union([Polygon(k.exterior) for k in delen(q)])
@@ -107,7 +127,7 @@ def gebouw(g, naam, vak, klim=(), h=20, vloer=3, wis=(), extra=(), uitgang=None,
         hoven = [vlak_(v) for v in plaats if len(v) > 2]; punten = [Point(*v) for v in plaats if len(v) == 2]
         for k in delen(H_.difference(dicht_(5))) if punten else ():
             if any(k.contains(c) for c in punten): hoven.append(k.buffer(1.5, join_style=2))
-        for k in hoven: zet_(g, k.difference(W), 0, vloer+.35, 30)
+        for k in hoven: zet_(g, k.difference(W), 0, vloer+.35, HOF_)
     for i, (v, w) in enumerate(lijst): zet_(g, inktlijnen(g, f'{naam}-lijst{i+1}', v, w).difference(W), vloer, vloer+.35, 31)
     for a, b, Q in K:
         for i, q in enumerate(Q): zet_(g, q.difference(W), 0, vloer+H*(a+(b-a)*(i+1)/len(Q)), N)

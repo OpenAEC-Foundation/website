@@ -182,6 +182,15 @@ def acro_162(s=1, x=0., y=0., k=.8):
     P = [(-1, 0), (-2, -6), (-6, -12), (-10, -20), (-5, -18), (-2, -13), (0, -24), (3, -28), (4, -20), (5, -13), (8, -20), (12, -21), (10, -15), (9, -9), (14, -12), (17, -9), (13, -6), (16, -3), (19, 0)]; return Polygon([(x+s*a*k, y+b*k) for a, b in P]).buffer(.6).buffer(-.3)
 
 
+def metselmuur(g, V, uit, dik, laag=5.2, strek=12.6):
+    """Een gemetselde muur in halfsteensverband met de vorm V; de specie ligt aan alle kanten iets terug."""
+    a, b, c, e = V.bounds; g.vlak(V.buffer(-.5, join_style=2), uit-.5, dik-.5, MORTEL)
+    for i in range(math.ceil((e-b)/laag)):
+        for j in range(-1, math.ceil((c-a)/strek)):
+            x = a+j*strek+(strek/2 if i % 2 else 0)
+            for d in delen(V.intersection(box(x+.3, b+i*laag+.3, x+strek-.3, b+(i+1)*laag-.3))): g.vlak(d, uit, dik, BAK)
+
+
 def luifel(g, S=(-1, 1), D=230.):
     """De luifel met de muur erachter; S zegt welke helften er staan en D hoe ver de daken achter de muur doorlopen."""
     c = C_2; heel = len(S) == 2; K = lambda v: v if heel else v.intersection(box(c, -9e3, 9e3, 9e3) if S[0] > 0 else box(-9e3, -9e3, c, 9e3)); hel_ = lambda u: 230-(75-u)*.435; U = 137
@@ -194,9 +203,9 @@ def luifel(g, S=(-1, 1), D=230.):
         for a in (45, 98, 150): balk(g, min(X(a-3), X(a+3)), max(X(a-3), X(a+3)), [(0, 147+a*.236+10), (U-6, 147+a*.236+10), (U-6, 147+a*.236+17), (0, 147+a*.236+17)], HOUT)
         console_162(g, X(111.5), s); pl(g, acro_162(s, X(172), 187) if s < 0 else acro_162(1, X(172), 187).buffer(0), U+1, 4)
         # de betimmerde muur opzij, met een raamwerk om de planken
-        V = box(min(X(98), X(184)), 203, max(X(98), X(184)), 470); planken(g, V, 9.4, 2.4, 0, x=X(127)); pl(g, V.difference(box(min(X(133), X(178)), 290, max(X(133), X(178)), 446)), 4.4, 2)
+        V = box(min(X(98), X(184)), 203, max(X(98), X(184)), 470); planken(g, V, 9.4, 2.4, 4, x=X(127)); pl(g, V.difference(box(min(X(133), X(178)), 290, max(X(133), X(178)), 446)), 4.4, 2)
         for y in (446, 455): pl(g, box(min(X(127), X(184)), y, max(X(127), X(184)), y+2.4), 6, 2)
-    M = lambda v: K(v if hasattr(v, 'area') else box(*v)); ruim = M((c-184, 196, c+184, 480)); g.vlak(ruim, 0, 15, WIT); g.vlak(M((c-98, 200, c+98, 470)), 1.6, 0, HOUT)
+    M = lambda v: K(v if hasattr(v, 'area') else box(*v)); ruim = M((c-184, 196, c+184, 480)); metselmuur(g, ruim, -4, 17); g.vlak(M((c-98, 200, c+98, 470)), 1.6, 4, HOUT)
     # windveer met een uitgezaagde rand, een bekroning in de top
     pl(g, K(strook_dak(c, L_2, .4, 10.6)), U+3, 4); pl(g, K(strook_dak(c, L_2, -1.4, 2.4)), U+5, 3)
     rand = unary_union([golfrand(*sorted([(c, 158), (c+s*184, 158+184*.236)]), 3.6, 11.2, 2.6) for s in S]); pl(g, K(rand.difference(strook_dak(c, L_2, .4, 9)).buffer(0)), U-1.4, 2.4)

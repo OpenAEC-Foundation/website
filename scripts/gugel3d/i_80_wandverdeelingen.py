@@ -116,12 +116,12 @@ def prisma_80(g, c, uit, b, hoek_, P, mat=WIT):
     g.zet(mat, 5, [round(v, 2) for x, u in q for v in (x, -u)], 1, [round(v, 2) for u, y in [*p, (z, p[-1][1]), (z, p[0][1])] for v in (u, g.H-y)]); V_80(g, (c-1, p[-1][1], c+1, p[0][1]), uit+1, 1-uit, mat)
 
 
-def pilaster_80(g, x0, x1, y0, y1, U=2, kap=0, voet=0, vak=None, groef=0, mat=WIT, L=None, soort='blad', diep=1):
+def pilaster_80(g, x0, x1, y0, y1, U=2, kap=0, voet=0, vak=None, groef=0, mat=WIT, L=None, soort='blad', diep=1, veld=None):
     """Een pilaster met kapiteel (hoogte `kap`), voet en een schacht met een verdiept vak of met groeven."""
     a, b = y0+kap, y1-voet
     if kap: bladkap(g, x0, x1, a, y0, U, mat) if soort == 'blad' else lijst_80(g, x0, x1, y0, a, f'r{kap*.12:.2f}+.4 r{kap*.38:.2f}-.4 o{kap*.25:.2f}+.9 r{kap*.25:.2f}+.4', U, mat, 1)
     if groef: g.pilaster(x0, x1, b, a, U, groef=groef, diep=diep, mat=mat)
-    else: werk_80(g, (x0, a, x1, b), [vak] if vak else (), U, L or lp_80(1.2, .4, .8), mat, diep=diep+1)
+    else: werk_80(g, (x0, a, x1, b), [vak] if vak else (), U, L or lp_80(1.2, .4, .8), mat, diep=diep+1, veld=veld)
     if voet: lijst_80(g, x0, x1, b, y1, f'r{voet*.4:.2f}+1.1 t{voet*.3:.2f}+.5 h{voet*.3:.2f}-1.1', U, mat, 1)
 
 
@@ -179,7 +179,7 @@ def fig_1(g):
 def fig_2(g):
     A, B, F, c = 403.5, 697, 315.5, 550.3; W = 'h.9+.9 r.7 o1.5-1.8'; R = 218.8; boog = [(c+32.2*math.cos(t), R-32.2*math.sin(t)) for t in (math.radians(98.6+81.4*i/12) for i in range(13))]
     vakken = [(409, 159.5, 426.4, 272.6), (431.5, 159.5, 482, 210), [(487.6, 159.5), (545.5, 159.5), *boog, (518.1, 272.6), (487.6, 272.6)]]; spiegel_ = lambda p: affinity.scale(g.vorm(p), -1, 1, origin=(c, 0)); deur = (437.4, 230, 477, F); nis = boogweg_80(c, 20, R, 309)
-    werk_80(g, (A, 152, B, F), [*vakken, *map(spiegel_, vakken)], 0, W, WIT, [deur, spiegel_(deur), nis]); nis_80(g, c, 20, 309, R, .8); vloer_80(g, 396, 703, F)
+    werk_80(g, (A, 152, B, F), [*vakken, *map(spiegel_, vakken)], 0, W, WIT, [deur, spiegel_(deur), nis], GE); nis_80(g, c, 20, 309, R, .8); vloer_80(g, 396, 703, F)
     T = '0,152.6 0,146.6 S3,144.6 5.6,143 5.6,138 S8.4,134.6 9,134.6'; zolder_80(g, A, B, '0,156 1.3,155 1.3,152.6', velden=[(405, 546.8, T, 2), (553.8, 695.5, T, 2)]); g.boog(c, R, 20, 'r1.4+.8 o2.6+1.2 r1+.4 h1.4-1.2', 0, onder=309)
 
     def half():
@@ -193,7 +193,7 @@ def fig_2(g):
 
 def fig_3(g):
     A, B, F, c, Y = 719.4, 867.4, 313.6, 794.4, 226.6; opening = boogweg_80(c, 26, Y, F)
-    werk_80(g, (A, 170, B, F), [box(736.6, 189.6, 852.8, 270.4).difference(opening.buffer(3))], 0, 'p.7-.8', WIT, [opening, (A-1, 189.6, 731.4, 270.4), (858, 189.6, B+1, 270.4)]); [V_80(g, v, -.8, 9) for v in ((A, 189.6, 731.4, 270.4), (858, 189.6, B, 270.4))]
+    werk_80(g, (A, 170, B, F), [box(736.6, 189.6, 852.8, 270.4).difference(opening.buffer(3))], 0, 'p.7-.8', WIT, [opening, (A-1, 189.6, 731.4, 270.4), (858, 189.6, B+1, 270.4)], BL); [V_80(g, v, -.8, 9, BL) for v in ((A, 189.6, 731.4, 270.4), (858, 189.6, B, 270.4))]
     zolder_80(g, A, B, '0,179.4 1,178.6 1,177.6 S3.8,175.4 3.8,173 1.4,172.4 V10,163.4 12,163.4'); lijst_80(g, A, B, 184.4, 186, 'r.8+.8 r.8', 0); vloer_80(g, 716, 870, F)
     g.boog(c, Y, 26, 'r1.6+1 r1+.5 o2.4+1 r1.2', 0, onder=F, mat=HOUT)
     for a, b, n in ((A, 762.4, 8), (826.6, B, 8)):
@@ -210,7 +210,7 @@ def fig_3(g):
 def fig_4(g):
     A, B, F = 884.6, 1025.4, 312.4; O = (928, 196.6, 981, F); W = 'r1+1 o1.6-.6 r.8 o1-1.4'
     werk_80(g, (A, 176, B, F), (), 0, W, WIT, [O, (A-1, 189.4, 916.2, 270.4), (992, 189.4, B+1, 270.4)]); knip = box(A, 100, B, 400)
-    for v in ((A-20, 189.4, 916.2, 270.4), (992, 189.4, B+20, 270.4)): knip_rand(g, box(*v), W, 0, knip, WIT); V_80(g, box(*v).buffer(-3).intersection(knip), -1, 9)
+    for v in ((A-20, 189.4, 916.2, 270.4), (992, 189.4, B+20, 270.4)): knip_rand(g, box(*v), W, 0, knip, WIT); V_80(g, box(*v).buffer(-3).intersection(knip), -1, 9, GR)
     zolder_80(g, A, B, '0,180 1,179.4 1,178 S4,174.6 4,171.6 S6.4,169.4 9,169.4'); lijst_80(g, A, B, 183, 186, 'r1+.7 r1+.4 r1-.6', 0); vloer_80(g, 880, 1030, F)
     for a, b in ((A, 920.4), (988.4, B)): lambris_80(g, a, b, (273.4, 280, 305.6, F), (), 1.4); lijst_80(g, a, b, 283, 284.6, 'r1.6+.6', 1.4, HOUT)
     # het raamwerk met bovenlichten en twee glasdeuren
@@ -238,7 +238,7 @@ def fig_5(g):
 
 
 def fig_6(g):
-    A, B, F = 216.6, 346, 579; V_80(g, (A, 384, B, F)); vloer_80(g, 216.6, 353, F)
+    A, B, F = 216.6, 346, 579; V_80(g, (A, 384, B, F)); V_80(g, (A, 398, B, 526), .3, 1, BL); vloer_80(g, 216.6, 353, F)
     lijst_80(g, A, B, 385.2, 399.2, 'r1+.7 r1.2+.5 r6.4-.7 r1.2+.8 k1.4+.8 r1.6+.4'); V_80(g, (A, 381, B, 386), 2, 4); g.tanden(A+.6, B-.6, 381, 385.2, 34, 2, 1.8, .58, WIT)
     lijst_80(g, A, B, 371.4, 381, 'r.8+3 r1.6+2.6 r1.4+.4 o3.2+2 r2+.6', 2); kralen_80(g, A, B, 375.4, 1.6, 18, 9.4)
     P = [(a, 538, a+21.4, 568.6) for a in (218.4, 244.4, 270.4, 296.4, 322.2)]; werk_80(g, (A, 530, B, F), P, 2, 'r1.4+.7 o1.8-1.7 r.8+.5', HOUT, op=(.6, .5), diep=1.5)
@@ -255,7 +255,7 @@ def fig_7(g):
     A, B, F, c = 393, 706, 579.8, 549.6; O = (513.6, 451.6, 585.8, F); W = 'r1+1 o1.8-1.6 r.6'
     buiten_, binnen_ = [(400, 408.4, 498.6, 530), (601.4, 408.4, 699.4, 530)], [(407.4, 415.8, 491, 523.4), (609, 415.8, 691.6, 523.4)]
     werk_80(g, (A, 398, B, F), buiten_, 0, W, WIT, [O], diep=12)
-    for v in binnen_: rand_(g, box(*v), 'r.8+1 o1.6-.9 r.6', -.6, 1, WIT)
+    for v in binnen_: rand_(g, box(*v), 'r.8+1 o1.6-.9 r.6', -.6, 1, WIT); V_80(g, box(*v).buffer(-2.9, join_style=2), -.3, 1, GE)
     P = '0,404 1,403.4 1,401 S3.4,398 3.4,395.6 .3,393.4 .3,380'; T = '0,380 0,378.4 S3,375 5,375 5,372.6 S9,369 10,369'; M = '0,380 0,378 S3,375.6 7,375.4 7,369.4 13,369.2 13,366.6 S19,362 20,362'; zolder_80(g, A, B, P, 24, [(402, 473, T, 3), (480, 620, M, 3), (626, 697.6, T, 3)])
     [V_80(g, (x-2, 369.8, x+2, 375.2), 9.6, -5) for x in (495.4, 517.2, 539, 560.8, 582.6, 604.4)]; vloer_80(g, 384, 714, F)
     # het behang van in elkaar grijpende cirkels
@@ -288,7 +288,7 @@ def loof8_80(g, c, U=-2):
 
 
 def fig_8(g):
-    A, B, F = 795.8, 971.6, 578.6; C = (825.8, 884, 942.4); w = 58.4; V_80(g, (A, 380, B, F), -3, 12); vloer_80(g, 786, 979, F)
+    A, B, F = 795.8, 971.6, 578.6; C = (825.8, 884, 942.4); w = 58.4; V_80(g, (A, 380, B, F), -3, 12); V_80(g, (A+1, 432, B-1, 560), -2.7, 1, BL); vloer_80(g, 786, 979, F)
     # het raamwerk met behangen vakken en versierde hoeken
     X = [(798.6, 850.4), (857, 909), (915.8, 968.8)]; vakken = [(a, 435.2, b, 557.4) for a, b in X]; V_80(g, (A, 431, B, 561), 0, 2.6, HOUT, vakken)
     for a, y0, b, y1 in vakken:
@@ -317,18 +317,18 @@ def ring_80(g, c, y, r, L, U=0, mat=HOUT, vloer=None):
 def fig_9(g):
     A, B, F = 96.6, 331.6, 870; C = (107.8, 179.4, 250.9, 322.6); M = [(a+b)/2 for a, b in zip(C, C[1:])]; W = 'r.8+.9 o1.6-1.6 r.6'
     hoog, laag = [(a+7.4, 660, b-7, 690.4) for a, b in zip(C, C[1:])], [(m-23.2, 710, m+23, 820) for m in M]
-    V_80(g, (A, 648, B, 700)); [vak_80(g, v, 1, 'r1+.7 o1.8-2 r.4', WIT) for v in hoog]; V_80(g, (A, 656, B, 692), 1, 1, WIT, hoog); werk_80(g, (A, 700, B, F), laag, 0, W, WIT); vloer_80(g, 92, 336, F)
+    V_80(g, (A, 648, B, 700), 0, 12, WIT, [box(*v).buffer(-.6, join_style=2) for v in hoog]); [vak_80(g, v, 1, 'r1+.7 o1.8-2 r.4', WIT, GEELMARMER) for v in hoog]; V_80(g, (A, 656, B, 692), 1, 1, WIT, hoog); werk_80(g, (A, 700, B, F), laag, 0, W, WIT, veld=ROODMARMER); vloer_80(g, 92, 336, F)
     # de bovenste orde met klossen en kroonlijst
     V_80(g, (A, 641, B, 652), 2, 1); lijst_80(g, A, B, 633.8, 642.4, 'r1+4.6 r1.6+.6 k1.6+1 o3+1.8 r1.4+.5', 2); kralen_80(g, A, B, 637, 1.2, 32, 9); lijst_80(g, A, B, 647.6, 651.4, 'r1+.6 o1.8+1.2 r1', 1); [V_80(g, (x-2.7, 642.4, x+2.7, 647), 6, 1) for x in [98.6+10.56*i for i in range(23)] if x < B-2.4]
     vlak_ = lambda y0, y1, U: ([vak_80(g, (a+5.6, y0+.5, b-5.6, y1-.5), U, 'r.5+.3 r.5-.8', WIT, diep=1) for a, b in zip(C, C[1:])], V_80(g, (A, y0, B, y1), U, 1, WIT, [(a+5.6, y0+.5, b-5.6, y1-.5) for a, b in zip(C, C[1:])]), [vak_80(g, (c-2.7, y0+.5, c+2.7, y1-.5), U+1.2, 'r.5+.3 r.5-.8', WIT, diep=1) or V_80(g, (c-4.2, y0, c+4.2, y1), U+1.2, 1, WIT, [(c-2.7, y0+.5, c+2.7, y1-.5)]) for c in C])
     vlak_(650.8, 656.6, 1.2); vlak_(698, 704.6, 1.2)
-    for c in C: pilaster_80(g, c-5.6, c+5.6, 656.4, 692, 2.4, 4.6, 0, (c-3.4, 662, c+3.4, 688.8), soort='lijst'); lijst_80(g, c-5.6, c+5.6, 689.6, 692.6, 'r2+.9 o1-.7', 2.4, WIT, 1)
+    for c in C: pilaster_80(g, c-5.6, c+5.6, 656.4, 692, 2.4, 4.6, 0, (c-3.4, 662, c+3.4, 688.8), soort='lijst', veld=GROENMARMER); lijst_80(g, c-5.6, c+5.6, 689.6, 692.6, 'r2+.9 o1-.7', 2.4, WIT, 1)
     lijst_80(g, A, B, 691.6, 698.4, 'r1+1 o2+1.4 r1.4+.8 k1.2+.8 r1.4+.4', 1.2); lijst_80(g, A, B, 704, 708, 'r1.2+.6 r1.4+.6 o1.4+.8', 1)
     for c in C:
-        a, b = max(A, c-10), min(B, c+10); V_80(g, (a, 707, b, 826), 1.2, 1); pilaster_80(g, c-6, c+6, 707.4, 826, 3.2, 11, 6, (c-4.4, 720, c+4.4, 818.6))
+        a, b = max(A, c-10), min(B, c+10); V_80(g, (a, 707, b, 826), 1.2, 1); pilaster_80(g, c-6, c+6, 707.4, 826, 3.2, 11, 6, (c-4.4, 720, c+4.4, 818.6), veld=GROENMARMER)
     # de borstwering met ronde en rechte vakken
     lijst_80(g, A, B, 824.6, 834.8, 'r1.4+.6 r1+.4 k1.2+.8 r3.2 r1+.6 o1.6+1 r1', 1); knip = box(A, 800, B, F); rond_ = [Point(m, 847.6).buffer(11.4, quad_segs=16) for m in M]; Q = [d for m in (M[0]-71.6, *M, M[2]+71.6) for d in delen(box(m-34, 836.4, m+34, 859).difference(Point(m, 847.6).buffer(14.8, quad_segs=16)).difference(box(m-12.6, 800, m+12.6, F)))]; Q = [d for d in Q if d.intersects(knip)]
-    werk_80(g, (A, 834, B, 862), Q, 2.4, 'r.8+.7 o1.2-1.8 r.4', WIT, rond_, diep=1); [ring_80(g, m, 847.6, 11.4, 'r1+.7 r1.4+.6 o1.8-2.6 r.6', 2.4, WIT) for m in M]
+    werk_80(g, (A, 834, B, 862), Q, 2.4, 'r.8+.7 o1.2-1.8 r.4', WIT, rond_, GEELMARMER, diep=1); [ring_80(g, m, 847.6, 11.4, 'r1+.7 r1.4+.6 o1.8-2.6 r.6', 2.4, WIT) or V_80(g, Point(m, 847.6).buffer(6.8, quad_segs=16), 1.4, 0, ROODMARMER) for m in M]
     lijst_80(g, A, B, 860.8, F, 'r5.8+4.4 k1.2-1 r1-.6 o1-1', 1)
 
 
@@ -339,16 +339,16 @@ def fig_10(g):
     vakken = [(c-38, 652.6, c+38, 687.6) for c in C]; V_80(g, (A, 697, B, 717), -.6, 11); werk_80(g, (A, 638, B, 698), vakken, 0, 'r1.4+.8 r1.2-.6 o1.6-1.2 r1+.8 r.6-.6', WIT, diep=14)
     for c in C:
         z = box(c-34, 657.4, c+34, 682.6); r_ = Polygon([(c-10.6, 670), (c, 659), (c+10.6, 670), (c, 681)]); kr = unary_union([box(c-40, 669.7, c+40, 670.3), box(c-.3, 650, c+.3, 690)])
-        for d in delen(z.difference(r_).difference(kr)): V_80(g, d, -.2, 4, MARMER)
-        rand_(g, r_, 'r1+1.2 r1.6+.5 o1.6-1.8 r.6', -.4, 1, WIT); V_80(g, r_.buffer(-3, join_style=2), -.9, 4, GRIJSMARMER); g.knop(c, 670, 3, 'r.6+.6 k2+1.2', 0, MARMER)
+        for d in delen(z.difference(r_).difference(kr)): V_80(g, d, -.2, 4, GROENMARMER)
+        rand_(g, r_, 'r1+1.2 r1.6+.5 o1.6-1.8 r.6', -.4, 1, WIT); V_80(g, r_.buffer(-3, join_style=2), -.9, 4, ROODMARMER); g.knop(c, 670, 3, 'r.6+.6 k2+1.2', 0, GEELMARMER)
     lijst_80(g, A, B, 633.8, 644.2, 'r1+1.4 r1.2+.8 k1.4+.8 r2+3 r1+.6 o2.4+1.6 r1.4+.4'); kralen_80(g, A, B, 636.8, 1, 60, 7.2); lijst_80(g, A, B, 650, 653, 'r1+.6 r1+.6 r1', 0); lijst_80(g, A, B, 687.2, 690, 'r1+.6 r1+.6 r1', 0)
     for a, b in Q: V_80(g, (a, 650, b, 689), 1.8, 1); bladkap(g, a, b, 651, 643.8, 1.8, WIT) if b-a > 8 else lijst_80(g, a, b, 643.8, 651, 'r1+.4 r3-.4 o2+1.4 r1.2', 1.8); V_80(g, (a-1 if a > A else a, 688.4, b+1 if b < B else b, 697), 2.6, 1)
     # het hoofdgestel
     lijst_80(g, A, B, 696, 716.6, 'r5.8+1 r1+.8 k1.4+.8 r3.4+.4 r1+.4 r1.2+2.6 r2.2+.4 o2.6+1.4 r1.4+.4', 1.4); g.tanden(A+.4, B-.4, 703.8, 707.4, 64, 4.4, 1.6, .55, WIT); kralen_80(g, A, B, 700.4, 1.1, 60, 7.8); lijst_80(g, A, B, 715.8, 727.4, 'r3+1.8 r.8+.5 r2.8 r.8+.5 r2 o1.4+.9 r.8', 1); lijst_80(g, A, B, 735.8, 740, 'r1.2+.6 o1.6+.8 r1.2', 0)
     for a, b in P:
         kort = b-a < 12; bladkap(g, a, b, 738.4, 727.2, 2.8, WIT) if not kort else lijst_80(g, a, b, 727.2, 738.4, 'r1.4+.5 r4-.5 o3.4+2 r2+.4', 2.8)
-        m = (a+b)/2; s = box(a+2.6 if a > A else a-9, 741, b-2.6 if b < B else b+9, 834.6); y = 787; m = A-.2 if kort and a == A else B+.2 if kort else m; s = s if kort else s.difference(Point(m, y).buffer(7.4, quad_segs=10)).difference(box(m-9, y-6.6, m+9, y+6.6)); werk_80(g, (a, 738, b, 840), [d for d in delen(s)], 2.8, 'r.5+.4 r.6-1', WIT, [] if kort else [Point(m, y).buffer(5.6, quad_segs=10)], diep=1)
-        kort or ring_80(g, m, y, 5.6, 'r.8+.5 o1.2-1.2 r.4', 2.8, WIT); lijst_80(g, a, b, 834.8, 841.6, 'r2.4+1.4 t1.8+.5 h1.6-1.4 r1', 2.8, WIT, 0 if kort else 1)
+        m = (a+b)/2; s = box(a+2.6 if a > A else a-9, 741, b-2.6 if b < B else b+9, 834.6); y = 787; m = A-.2 if kort and a == A else B+.2 if kort else m; s = s if kort else s.difference(Point(m, y).buffer(7.4, quad_segs=10)).difference(box(m-9, y-6.6, m+9, y+6.6)); werk_80(g, (a, 738, b, 840), [d for d in delen(s)], 2.8, 'r.5+.4 r.6-1', WIT, [] if kort else [Point(m, y).buffer(5.6, quad_segs=10)], GEELMARMER, diep=1)
+        kort or ring_80(g, m, y, 5.6, 'r.8+.5 o1.2-1.2 r.4', 2.8, WIT) or V_80(g, Point(m, y).buffer(3.4, quad_segs=10), 2.6, 0, ROODMARMER); lijst_80(g, a, b, 834.8, 841.6, 'r2.4+1.4 t1.8+.5 h1.6-1.4 r1', 2.8, WIT, 0 if kort else 1)
     # de bogen; opzij een venster boven een borstwering, in het midden een glasdeur
     for c in C: g.boog(c, Y, 25.2, 'r1.4+.9 r2+.5 o2+.9 r1.6 r.8-1', 0, onder=842, mat=HOUT); [lijst_80(g, *sorted((c+s*33.2, c+s*36.6)), 773.6, 777.4, 'r1+.4 r1.4+.4 r1', 0) for s in (1, -1)]
     X = [A, 408.8, 459.2, 523.8, 574.2, 638.4, 688.8, B]
@@ -372,7 +372,7 @@ def fig_11(g):
     # bovenwand: architraaf, pilasters op consoles en drie vakken
     G = [(807, 834.6), (848, 914), (926.6, 955)]; werk_80(g, (A, 670, B, 682), [(a, 672.4, b, 680) for a, b in G], 1.4, 'r.5+.4 r.6-1', WIT, diep=1)
     for i, (a, b) in enumerate(G): snij_80(g, f'fries11{i}', (a+1.2, 672.8, b-1.2, 679.8), .8, 1.1, 1, WIT)
-    lijst_80(g, A, B, 680, 683, 'r1+.6 r1+.6 r1', 0); werk_80(g, (A, 682, B, 770), [(810.4, 684, 832.4, 765.4), (849.4, 684, 912.4, 765.4), (929.4, 684, 953, 765.4)], .4, 'r1+1 o1.6-1.8 r.6', WIT, diep=1)
+    lijst_80(g, A, B, 680, 683, 'r1+.6 r1+.6 r1', 0); werk_80(g, (A, 682, B, 770), [(810.4, 684, 832.4, 765.4), (849.4, 684, 912.4, 765.4), (929.4, 684, 953, 765.4)], .4, 'r1+1 o1.6-1.8 r.6', WIT, diep=1); [V_80(g, q, .2, 0, GR) for q in ((813, 686.6, 829.8, 762.8), (852, 686.6, 909.8, 762.8), (932, 686.6, 950.4, 762.8))]
     for c in C: V_80(g, (c-4.8, 670, c+4.8, 770), 2.6, 1); vak_80(g, (c-4, 674, c+4, 679.6), 2.7, 'r.4+.3 r.4-.3', WIT, diep=0); lijst_80(g, c-4.8, c+4.8, 768.6, 778, 'r1+2 r2-.4 o3+1.4 r3+.4', .6, WIT, 1); g.consool(c-4.6, c+4.6, 777.6, 785, 3.6, 1.4, 1, WIT); [V_80(g, (c+d-.6, 779, c+d+.6, 784.4), 4.6, 0) for d in (-3, 0, 3)]
     lijst_80(g, A, B, 769, 779.6, 'r1+.8 k1.4+.8 r2+.4 r1.4+.8 o2.4+1.2 r1.6+.4 r1.2', 0); lijst_80(g, A, B, 784, 791.6, 'r1.2+1 r1.4+.6 r2 o2+1.4 r1.2+.4', 0, HOUT)
     # de betimmering achter de bank
@@ -392,7 +392,7 @@ def bank_80(g, x0, x1, y0, y1, F, D, poten, r=4, mat=HOUT, leden_=None):
 
 def fig_12(g):
     A, B, F, c = 74.4, 353.4, 1136.4, 213.8; O = (183.4, 1048, 243.2, F); zolder_80(g, A, B, '0,972.4 1.4,971 1.4,969.8 S5,966 7.4,965.8 7.4,963.6 8.8,963.2 8.8,960.8 3,960.4 A6.4,955.4,11,952.6,+ 12,954 14,954 15.6,952 15.6,949.4 18,949.4', 24)
-    werk_80(g, (A, 970, B, F), [(79.4, 976.4, 172.4, 1033), (254.6, 976, 349, 1032)], 0, 'r1+1.2 o2-1 r.8', WIT, [O]); [rand_(g, box(*v), 'r.7+1 o1.6-.9 r.6', .2, 1, WIT) for v in ((84.2, 980.4, 167.6, 1028.6), (259.4, 979.8, 345, 1027.4))]; vloer_80(g, 72, 356, F, 26)
+    werk_80(g, (A, 970, B, F), [(79.4, 976.4, 172.4, 1033), (254.6, 976, 349, 1032)], 0, 'r1+1.2 o2-1 r.8', WIT, [O], GE); [rand_(g, box(*v), 'r.7+1 o1.6-.9 r.6', .2, 1, WIT) for v in ((84.2, 980.4, 167.6, 1028.6), (259.4, 979.8, 345, 1027.4))]; vloer_80(g, 72, 356, F, 26)
     g.tanden(A+8, B-8, 966, 968.6, 40, 5, 1.4, .72, WIT)
     # de betimmering met pilasters, consolelijst en vaste banken
     for a, b, P, bank in ((A, 175.4, [82.8, 99.2, 116, 133.6, 151, 168.6], (107.4, 142.4)), (252, B, [259.2, 276, 293.2, 310.4, 327.4, 344.4], (283.6, 317.6))):
@@ -431,7 +431,7 @@ def vaas_80(g, x, voet, h, r, U=0, mat=KOPER, vorm_=0):
 def fig_13(g):
     A, B, F, c = 432.8, 663.6, 1136.6, 548.4; T = '0,918.4 0,917.2 1.6,915.2 2.4,915.2'; vloer_80(g, 428, 668, F, 30)
     zolder_80(g, A, B, '0,947 1.4,946 1.4,943 2.4,940 2.4,937.4 .4,937 .4,927 5.4,926.6 5.4,924.4 7.4,923.6 7.4,921 9.4,920.4 9.4,918.4', 24, [(a, b, T, 10.4) for a, b in ((443, 450.6), (454, 500), (503.4, 546.6), (550.6, 595.6), (600.4, 643.6), (647.6, 654))])
-    V_80(g, (A, 936, B, F), 0); [vak_80(g, (a, 926.8, b, 935.6), .5, 'r.5+.5 r.7-.3', WIT, diep=0) for a, b in ((458.6, 492.6), (508.4, 542), (556, 590.4), (604.6, 639.4))]
+    V_80(g, (A, 936, B, F), 0); V_80(g, (A, 969.6, B, F), .3, 0, RO); [vak_80(g, (a, 926.8, b, 935.6), .5, 'r.5+.5 r.7-.3', WIT, diep=0) for a, b in ((458.6, 492.6), (508.4, 542), (556, 590.4), (604.6, 639.4))]
     for x in (450, 457, 495, 504.6, 545.6, 552.4, 594, 601.4, 643.4, 650.6): g.consool(x-1.8, x+1.8, 926.6, 936.6, 5, 1.6, .3, WIT)
     g.tanden(442, 654, 924.2, 926.6, 60, 5, 1, .55); lijst_80(g, A, B, 963.6, 970, 'r1+.8 o1.8+1.2 r1.4+.5 r1 r1-1', 0); fries = box(A, 946.6, B, 963.4); V_80(g, fries, .5, 0)
     snij_80(g, 'fries13', (A+.6, 947, 540, 963.6), .5, 1.6, 1, WIT, niveau=.62); W = 'r.7+1 o1.6-.8 r.7-1'; rand_(g, box(437.4, 973.6, 658.4, 1036), W, 0, 1, WIT)
@@ -476,11 +476,11 @@ def fig_13(g):
 def fig_14(g):
     A, B, F, c = 739.6, 1018.4, 1138.8, 878.8; a0, b0 = 728.8, 1030; Y = 949.4; C = (772.8, 825.8, 878.8, 931.8, 984.8); vloer_80(g, 736, 1022, F, 26, N); U = 7
     # de gaanderij: nissen tussen pilasters onder een gewelf met steekkappen
-    N0 = [boogweg_80(x, 15.2, Y, 999.6) for x in C if x != c]; mid = boogweg_80(c, 15.2, Y, 995.8); V_80(g, (a0, 916.4, b0, 1003), 0, 12, WIT, [*N0, mid]); rand_(g, mid, 'r.6+.4 r.6-1', 0, 1, WIT); V_80(g, mid.buffer(-.4), -.7, 10)
+    N0 = [boogweg_80(x, 15.2, Y, 999.6) for x in C if x != c]; mid = boogweg_80(c, 15.2, Y, 995.8); V_80(g, (a0, 916.4, b0, 1003), 0, 12, WIT, [*N0, mid]); rand_(g, mid, 'r.6+.4 r.6-1', 0, 1, WIT); V_80(g, mid.buffer(-.4), -.7, 10, BL)
     for x in C:
         g.boog(x, Y, 21.6, 'r1.4+1.6 r1.6+.8 r1.2-.8 r2.6+.8 r1+.8 r1-1.4', 0, mat=WIT); g.knop(x, 923.2, 3, 'r.6+1.4 k1.6+.8', 1.4, WIT)
         if x == c: continue
-        nis_80(g, x, 15.2, 999.6, Y, .7)
+        nis_80(g, x, 15.2, 999.6, Y, .7, BL)
         if x < c: schelp(g, x, Y, 15, 11, 1.8, -2.4, WIT)
     q = box(a0, 916.4, b0, Y).difference(unary_union([Point(x, Y).buffer(30.6, quad_segs=24) for x in C])); T_ = [(799.3, 925), (852.3, 925)]
     for i, (x, y) in enumerate(T_): snij_80(g, f'zwik14{i}', (x-9, 919, x+9, 936), 0, 1.4, 1, WIT, box(x-9, 919, x+9, 936).difference(unary_union([Point(z, Y).buffer(30.8) for z in C])), niveau=.6)
@@ -488,7 +488,7 @@ def fig_14(g):
     for x in (745.6, 799.3, 852.3, 905.3, 958.3, 1011.4):
         for s in (-1, 1):
             if A < x+s*7.4 < B and abs(x+s*7.4-c) > 20: V_80(g, (x+s*7.4-2.6, 956.6, x+s*7.4+2.6, 1000), 1, 1); vak_80(g, (x+s*7.4-2, 958.6, x+s*7.4+2, 998.6), 1.1, 'r.4+.4 r.5-1', WIT, diep=0)
-        pilaster_80(g, x-4.6, x+4.6, 956.6, 1000, 2.6, 0, 3.4, (x-3.2, 959, x+3.2, 995.4)); bladkap(g, x-4.6, x+4.6, 957, 950.4, 2.6, WIT); lijst_80(g, x-6.4, x+6.4, 948, 951, 'r1+.8 o1.4+.8 r.8+.4', 2.6, WIT, 1)
+        pilaster_80(g, x-4.6, x+4.6, 956.6, 1000, 2.6, 0, 3.4, (x-3.2, 959, x+3.2, 995.4), veld=ROODMARMER); bladkap(g, x-4.6, x+4.6, 957, 950.4, 2.6, WIT); lijst_80(g, x-6.4, x+6.4, 948, 951, 'r1+.8 o1.4+.8 r.8+.4', 2.6, WIT, 1)
     for a, b in ((a0, 757.4), (788.2, 810.6), (841.2, 863.4), (894.2, 916.4), (947.2, 969.4), (1000.2, b0)): lijst_80(g, a, b, 948, 951.4, 'r1+.6 o1.6+.8 r1', 0); lijst_80(g, a, b, 955, 958, 'r1+.6 o1.2+.6 r1', 0)
     lijst_80(g, a0, b0, 999.6, 1004.6, 'r1+.8 o2.4+1.4 r1.4+.5', 3); V_80(g, (a0, 1004, b0, 1016), 2.6, 12); lijst_80(g, a0, b0, 1014, 1018.4, 'r2.4+1.2 o1.4-.6', 2.6); V_80(g, (738, 1017.6, 1021, 1022), 5, 12)
     for x in (745.6, 799.3, 852.3, 905.3, 958.3, 1011.4):
@@ -500,13 +500,13 @@ def fig_14(g):
     V_80(g, (848, 1029.6, 908.6, 1042), U+3, 0); lijst_80(g, 848, 908.6, 1036, 1041.6, 'r1.4+.8 r1.2+.5 o1.6+.8 r1', U+3, WIT, 1); lijst_80(g, 846.6, 910, 1021, 1030.8, 'r1.2+1 r1.4+.6 k1.4+1.4 r1+2.6 r2+.6', U+3, WIT, 1); g.geveltop(843.4, 914.2, 1021.6, 1004, 'r1.6+1.6 r1.4+.6', 'o1.4+1 r.8+.4', U+4, U+2.4, mat=WIT)
     K = [(757.8, 787.4), (811, 840.4), (916.4, 944.6), (969.4, 997.8)]
     for a, b in K:
-        m = (a+b)/2; v = box(a, 1050, b, 1098); kr = unary_union([box(m-.3, 1040, m+.3, 1110), box(a-1, 1073.8, b+1, 1074.4)]); [V_80(g, d, U+.7, -U+.4, MARMER) for d in delen(v.difference(kr))]; rand_80(g, v.buffer(1), 1, U, 1.4, WIT)
+        m = (a+b)/2; v = box(a, 1050, b, 1098); kr = unary_union([box(m-.3, 1040, m+.3, 1110), box(a-1, 1073.8, b+1, 1074.4)]); [V_80(g, d, U+.7, -U+.4, GROENMARMER) for d in delen(v.difference(kr))]; rand_80(g, v.buffer(1), 1, U, 1.4, WIT)
         for y0, y1 in ((1042.2, 1049), (1099.6, 1105.8)): vak_80(g, (a+.6, y0, b-.6, y1), U+.1, 'r.6+.6 r.7-.4', WIT, diep=0)
         for p, q in ((a-6.2, a-1.6), (b+1.6, b+6.2)): vak_80(g, (p, 1050, q, 1097.6), U+.1, 'r.5+.5 r.6-.3', WIT, diep=0); vak_80(g, (p, 1099.6, q, 1105.8), U+.1, 'r.5+.5 r.6-.3', WIT, diep=0); vak_80(g, (p, 1042.2, q, 1049), U+.1, 'r.5+.5 r.6-.3', WIT, diep=0)
     P = [(741, 750), (795, 804), (848.6, 856.2), (900, 908.4), (952.4, 961.4), (1008, 1017.4)]
-    for a, b in P: pilaster_80(g, a, b, 1041, 1107, U+2.4, 8.4, 3.4, (a+2.2, 1052, b-2.2, 1102.4)); V_80(g, (a-1.4, 1114, b+1.4, F), U+3.6, 0); vak_80(g, (a+1, 1116.8, b-1, 1128), U+3.7, 'r.6+.6 r.8-1', WIT, diep=0); lijst_80(g, a-1.4, b+1.4, 1106.6, 1114.6, 'r1.2+.8 r3-.4 o2.2+1.6 r1.4+.4', U+3.6, WIT, 1); lijst_80(g, a-1.4, b+1.4, 1131, F, 'r5.6+1.2 o1.4-.8', U+3.6, WIT, 1)
+    for a, b in P: pilaster_80(g, a, b, 1041, 1107, U+2.4, 8.4, 3.4, (a+2.2, 1052, b-2.2, 1102.4), veld=ROODMARMER); V_80(g, (a-1.4, 1114, b+1.4, F), U+3.6, 0); vak_80(g, (a+1, 1116.8, b-1, 1128), U+3.7, 'r.6+.6 r.8-1', WIT, diep=0); lijst_80(g, a-1.4, b+1.4, 1106.6, 1114.6, 'r1.2+.8 r3-.4 o2.2+1.6 r1.4+.4', U+3.6, WIT, 1); lijst_80(g, a-1.4, b+1.4, 1131, F, 'r5.6+1.2 o1.4-.8', U+3.6, WIT, 1)
     for a, b in ((A, 860.6), (894.4, B)): lijst_80(g, a, b, 1106.6, 1114.6, 'r1.2+.8 r3-.4 o2.2+1.6 r1.4+.4', U+1); V_80(g, (a, 1113, b, F), U+1.4, -U); lijst_80(g, a, b, 1131, F, 'r5.6+1.4 o1.4-1', U+1.4)
-    [vak_80(g, (a, 1116.6, b, 1128.4), U+1.5, 'r.9+.8 o1.6-1.4 r.5', WIT, diep=0) for a, b in ((754, 790.6), (806.6, 843.6), (912.4, 949.4), (965, 1002))]
+    [vak_80(g, (a, 1116.6, b, 1128.4), U+1.5, 'r.9+.8 o1.6-1.4 r.5', WIT, diep=0) or V_80(g, (a+2.6, 1119.2, b-2.6, 1125.8), U+1.7, 0, GEELMARMER) for a, b in ((754, 790.6), (806.6, 843.6), (912.4, 949.4), (965, 1002))]
     g.boog(877.4, 1060, 16.2, 'r1.4+1 r1+.6 r2 k1.2+.8 r1', U, onder=1107, mat=WIT)
     doek = [(862.6, 1060), (864, 1053), (868, 1047), (874, 1045), (882, 1047), (889, 1054), (892.4, 1064), (893, 1072), (890.6, 1086), (885, 1098), (877, 1106), (871.6, 1109), (871, 1113), (870, 1118), (874, 1124), (878, 1130), (878.4, 1134), (882, 1138), (873, 1138), (862, 1138), (862.4, 1114), (861.6, 1108), (862, 1090)]; gordijn_80(g, (861, 1043.6, 894, 1138.8), doek, 0, 6)
 
@@ -523,7 +523,7 @@ def fig_15(g):
     # de wandlijsten met parels en blad
     L = 'r.8+.9 k2.2+.8 r1-.6 o2-1'
     for i, v in enumerate(((82.6, 1264.4, 153.4, 1434.6), (160.4, 1264.4, 264.4, 1434.6), (271.4, 1264, 341.8, 1433.8))):
-        x0, y0, x1, y1 = v; rand_(g, box(*v), L, 0, 1, WIT) if i == 1 else g.lijst([(x1, y1), (x1, y0), (x0, y0), (x0, y1)], L, 0, 0, WIT); g.samen(lambda: [bol(g, x, y0+4.6*(j+.5), .8, 1, hoog=.8, uit=1.4, mat=WIT) for x in (x0+2.4, x1-2.4) for j in range(int((y1-y0)/4.6))])
+        x0, y0, x1, y1 = v; V_80(g, (x0+5.6, y0+5.6, x1-5.6, y1-5.6 if i == 1 else y1), .3, 0, BL); rand_(g, box(*v), L, 0, 1, WIT) if i == 1 else g.lijst([(x1, y1), (x1, y0), (x0, y0), (x0, y1)], L, 0, 0, WIT); g.samen(lambda: [bol(g, x, y0+4.6*(j+.5), .8, 1, hoog=.8, uit=1.4, mat=WIT) for x in (x0+2.4, x1-2.4) for j in range(int((y1-y0)/4.6))])
         s = (x0+x1)/2; i != 1 and [bloemblad(g, s, 1267, 9-abs(a)/20, 3.4, a, 1.8, .8, .6, WIT) for a in (-100, -74, -44, 0, 44, 74, 100)]
     # de lambrisering
     for a, b, V in ((A, 89.6, [(78, 85)]), (146, 171, [(149.8, 155.4), (158.6, 172.6)]), (252, 276.6, [(251.4, 262.6), (266, 272.6)]), (333, B, [(336.6, 344)])):
@@ -573,7 +573,7 @@ def fig_16(g):
     zolder_80(g, A, B, '0,1230.6 2,1229.4 2,1227 S4,1222 4,1217 3.4,1213 1,1211.4 1,1195 S5,1191 8,1189.6 12,1186 24,1185.6 24,1182 27,1181 27,1179', 26, [(a, b, T, 17) for a, b in ((390.6, 430), (434.6, 476), (480.6, 521.4), (526, 567), (572.8, 612.6), (618, 658.6), (664, 704.4))], k=.6)
     open_ = box(526.4, 1441, 567.6, F); V_80(g, (A, 1228, B, F), 0, 12, WIT, [d1, d2, open_]); vloer_80(g, 353, 742, F, 26); snij_80(g, 'fries16', (A+1, 1196, 548, 1210.4), 1.4, 1.6, 1, WIT, niveau=.62); V_80(g, (A, 1196, B, 1210.6), 1, 1)
     # de geschilderde of geweven rand om het wandvlak
-    z = Polygon([(361, 1231.6), (733, 1231.6), (733, 1312), (361, 1312)]); b_ = Polygon([(371, 1240.4), (724.4, 1240.4), (724.4, 1312.4), (371, 1312.4)]); g.lijst([(724.4, 1310), (724.4, 1240.4), (371, 1240.4), (371, 1309)], 'r1+1 o2-.6 r1.6-.4', 0, 0, WIT)
+    z = Polygon([(361, 1231.6), (733, 1231.6), (733, 1312), (361, 1312)]); b_ = Polygon([(371, 1240.4), (724.4, 1240.4), (724.4, 1312.4), (371, 1312.4)]); g.lijst([(724.4, 1310), (724.4, 1240.4), (371, 1240.4), (371, 1309)], 'r1+1 o2-.6 r1.6-.4', 0, 0, WIT); [V_80(g, q, .3, 0, GR) for q in delen(box(375.4, 1244.8, 720, 1421).difference(unary_union([box(359, 1312, 455, 1500), box(638.6, 1312, 735, 1500), box(500, 1424, 594, 1500)])))]
     snij_80(g, 'rand16a', (361, 1231.4, 548, 1239.4), 0, 1, 1, BEHANG, niveau=.62); snij_80(g, 'rand16b', (360.6, 1240, 367.6, 1307), 0, 1, 1, BEHANG, niveau=.62)
     # de dubbele deuren met fries, voluten en een kroonlijst
     for i, (d, s) in enumerate(((d1, 0), (d2, 279.8))):
@@ -609,7 +609,7 @@ def fig_17(g):
     plaat_80(g, unary_union([box(807, 0, 816.6, 22), box(941.4, 0, 951.4, 22)]), 1236.6)
     for a, b, l, r_ in ((A, 807, 0, 1), (816.6, 941.4, 1, 1), (951.4, B, 1, 0)):
         p = pad(T); u, y = p[-1]; d = 1.4; schil_80(g, [*([(b, 22), (b, d)] if r_ else [(b, d)]), *([(a, d), (a, 22)] if l else [(a, d)])], p); plaat_80(g, box(a+(u-.6 if l else 0), d+u-.6, b-(u-.6 if r_ else 0), 22), y)
-    vakken = [(700, 1245, 799, 1390.6), (959, 1246, 1070, 1393)]; werk_80(g, (A, 1235, B, F), vakken, 0, 'r1.4+1 r1 o1.8-1.8 r.8', WIT, [O])
+    vakken = [(700, 1245, 799, 1390.6), (959, 1246, 1070, 1393)]; werk_80(g, (A, 1235, B, F), vakken, 0, 'r1.4+1 r1 o1.8-1.8 r.8', WIT, [O], GE)
     [vak_80(g, (a+.5, 1238.4, b-.5, 1243.4), .1, 'r.3+.4 r.4-.3', WIT, diep=0) for a, b in zip([817+6.5*i for i in range(19)], [817+6.5*i for i in range(1, 20)])]; [g.knop((817+6.5*(i+.5)), 1240.9, 1.7, 'r.4+.5 r.4-.3 k.6+.4', 0, WIT) for i in range(19)]
     g.omlijst((O.bounds[0], O.bounds[1], O.bounds[2], 1490), 'r1.6+1 r1+.6 r1.6-.4 o2.6+1.4 r1.4', 0, 0, HOUT); V_80(g, O, -4, 10, WIT)
     # tegels achter de kachel: om en om een bloem en een schijf

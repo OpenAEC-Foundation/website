@@ -370,6 +370,10 @@ for (const page of pages) {
     if (page.source.kind === 'inline') html = translateAlts(html, lang);
     // De wiki heeft een eigen Engelse voorkant; de andere talen gebruiken de Nederlandse.
     if (lang === 'en') html = html.replace(/href="\/wiki\/"/g, 'href="/en/wiki/"');
+    // De bibliotheek is er ook in het Duits (scripts/build-boeken.js); wat daar niet in het Duits is, zoals de formules, gaat naar het Engels.
+    if (lang === 'de') {
+      html = html.replace(/href="(\/academy\/bibliotheek\/[a-z0-9/-]*)/g, (m, u) => `href="/${fs.existsSync(path.join(ROOT, 'de', u, 'index.html')) ? 'de' : 'en'}${u}`);
+    }
     if (lang === 'en' && page.source.kind === 'inline') {
       html = html.replace(/href="(\/academy\/[a-z/-]*)"/g, (m, u) => (fs.existsSync(path.join(ROOT, 'en', u, 'index.html')) ? `href="/en${u}"` : m));
     }

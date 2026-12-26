@@ -200,9 +200,9 @@ def fig_2(g):
     # een flauw dak van zink met roeven, een dubbele daklijst met klosjes en een rand van uitgezaagde planken
     V, A = 16, -D-16; schuin = lambda s, a, b: Polygon([(c, 722.6+a), (c+s*215, 791.2+a), (c+s*215, 791.2+b), (c, 722.6+b)])
     for s in (-1, 1):
-        bk(g, schuin(s, 0, 5), V-1, A+1); bk(g, schuin(s, -1.8, -.1), V, A, STAAL)
-        for i in range(12): d = V-3-(V-A-6)*i/11; bk(g, schuin(s, -4, -1.7), d+1.4, d-1.4, STAAL)
-    bk(g, box(c-4, 717, c+4, 722), V+1, A-1, STAAL)
+        bk(g, schuin(s, 0, 5), V-1, A+1); bk(g, schuin(s, -1.8, -.1), V, A, LOOD)
+        for i in range(12): d = V-3-(V-A-6)*i/11; bk(g, schuin(s, -4, -1.7), d+1.4, d-1.4, LOOD)
+    bk(g, box(c-4, 717, c+4, 722), V+1, A-1, LOOD)
     def rand(h):
         [pl(h, strook_dak(0, L, a, b, 0), t, d) for a, b, t, d in ((1, 3.4, 3, 5), (13, 18, 2, 4), (25, 28, 2.6, 5), (3, 26, -1.4, 2))]
         for s in (-1, 1):

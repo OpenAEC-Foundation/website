@@ -347,11 +347,11 @@ def bank_6(g, half=0):
 
 @van(HOUT)
 def fig_6(g):
-    bank_6(g, 1); ruimte_(g, (0, 1, 0, 406, 1, 0, 0, -126.4, 0, 0, 1, 0), bank_6)
+    bank_6(g, 1); ruimte_(g, (0, 1, 0, 406, 1, 0, 0, -126.4, 0, 0, 1, 0), lambda h: bank_6(h, 1))      # ook de bank van opzij houdt halverwege op: zo blijven de twee uit elkaar
 
 
 # ---- 7: kerkbank ----
-L7 = 190.
+L7 = 112.
 
 
 def bank_7(g, snede_=1):
@@ -376,7 +376,7 @@ def bank_7(g, snede_=1):
     for p in ('663,1156 A667.4,1154.6,671.8,1153.6,+ 676,1156 704.6,1337 703,1350.4 696,1350.4 693.6,1345', '703.4,1336.4 827.6,1336.4 A827.4,1341.4,828,1346.2,+ 823,1348.4 820,1350.4 703.4,1350.4'):
         q = Polygon(pad(p)).buffer(0); [g.zet(N, 0, a, b, rond(Polygon([(x, g.H-y) for x, y in d.exterior.coords]))) for d in delen(q)]
     steun = Polygon(pad('694.6,1350.6 694.6,1362 B706,1366,709.4,1372,709.4,1384 709.4,1440 B709.4,1452,704,1459,694.6,1461 694.6,1511.4 814,1511.4 814,1482 B812,1462,806,1450,796,1446 796,1386 B796,1374,803,1366,816,1363.4 816,1350.6')).buffer(0)
-    for u in (62,) if snede_ else (62, 126): hout_(g, steun, -u, -u-13, ri=STA)
+    hout_(g, steun, -50, -63, ri=STA)
     g.zet(N, 0, a, b, [661.4, round(g.H-1511.4, 1), 693.8, round(g.H-1471.4, 1)]) if snede_ else None
 
 

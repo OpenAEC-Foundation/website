@@ -332,8 +332,8 @@ def lijst_5(g, V, lijf=None):
 def wang_5(g, uit=0, dik=9):
     """De tegelwand van een wang: tegels van 36,5 mm, onderaan twee smallere lagen."""
     X, Y = [619, 656, 693, 728.6, 765.4, 773], [1147.4, 1183, 1219.4, 1256, 1292.4, 1329, 1365.8, 1402, 1417, 1439.6, 1477.6]
-    for i, (a, b) in enumerate(zip(X, X[1:])): [g.vlak((a+.4, c+.4, b-.4, d-.4), uit, dik, WI if i < 4 else ROODBRUIN) for c, d in (zip(Y, Y[1:]) if i < 4 else [(Y[0], Y[-1])])]
-    g.vlak((619, 1147.4, 773, 1477.6), uit-.7, dik, MORTEL)
+    for i, (a, b) in enumerate(zip(X, X[1:])): [g.vlak((a+.8, c+.8, b-.8, d-.8), uit, dik, WI if i < 4 else ROODBRUIN) for c, d in (zip(Y, Y[1:]) if i < 4 else [(Y[0], Y[-1])])]
+    g.vlak((619, 1147.4, 773, 1477.6), uit-1.6, dik, MORTEL)
 
 
 def fig_5a(g):

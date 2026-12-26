@@ -1,7 +1,7 @@
 """Plaat V.4, Binnendeuren: vijf eenvoudige paneeldeuren met hun omlijsting en zeven rijke deuromlijstingen met gesneden en ijzeren sieraad."""
 from i_38_buitendeuren import *
 
-B_39 = '072L'
+B_39 = '072L'; NOTEN, AHORN = 31, 32
 
 
 # ---- gedeelde delen ----
@@ -274,13 +274,15 @@ def fig_8(g):
 
 @recht(0, HOUT)
 def fig_8_deur(g):
+    grond = lambda q, u: g.vlak(q, u+.2, 3, AHORN)                          # de panelen zijn beschilderd: donkere ranken op een lichte grond
     U, c = -7, 683.6; A = [(627.6, 622.8, 655, 677.3), (627.6, 690, 655.4, 744.4), (627.2, 794, 654.8, 846), (627, 856, 654.6, 908.6)]; B = [(626.8, 752, 666, 787)]; M = [(663.6, 622.8, 706.4, 744.6), (662, 794, 705, 908.8)]
     L = [(0, 0), (0, 1), (1, 1), (1.4, 0), (2, -.8), (3, -.8), (3.4, -2.4), (5, -3.2), (5.4, -4.2), (5.8, -4.2)]; Q = [(0, 0), (0, 1), (1.2, 1), (1.6, -.4), (3, -.8), (3.4, -2), (5.4, -2), (5.8, -.8), (7.4, -.8), (7.8, -3.4), (8.2, -3.4)]
     om = lambda v: (2*c-v[2], v[1], 2*c-v[0], v[3]); g.vlak((612.6, 609.8, 755.2, 928.7), U, 14, N, [*A, *map(om, A), *B, *map(om, B), *M])
     for i, v in enumerate((*A, *B)):
         verdiepveld(g, v, U, L, -4.2); verdiepveld(g, om(v), U, L, -4.2); m = (v[0]+v[2])/2; w = (v[0]+6.4, v[1]+6.4, v[2]-6.4, v[3]-6.4)
-        for o in (None, c): gesneden(g, f'deur 8 paneel {i+1}', w, U-4.2, 2.6, 0, m, -1, .9, .36, om=o, dik=-.06)
-    for i, v in enumerate(M): verdiepveld(g, v, U, Q, -3.4); m = (v[0]+v[2])/2; gesneden(g, f'deur 8 midden {i+1}', (v[0]+9, v[1]+9, v[2]-9, v[3]-8.6), U-3.4, 2.6, 0, m, -1, .9, .36, dik=.08)
+        for q in (v, om(v)): grond((q[0]+5.9, q[1]+5.9, q[2]-5.9, q[3]-5.9), U-4.2)
+        for o in (None, c): gesneden(g, f'deur 8 paneel {i+1}', w, U-4, 1, 0, m, -1, .6, .36, om=o, mat=NOTEN, dik=-.06)
+    for i, v in enumerate(M): verdiepveld(g, v, U, Q, -3.4); grond((v[0]+8.3, v[1]+8.3, v[2]-8.3, v[3]-8.3), U-3.4); m = (v[0]+v[2])/2; gesneden(g, f'deur 8 midden {i+1}', (v[0]+9, v[1]+9, v[2]-9, v[3]-8.6), U-3.2, 1, 0, m, -1, .6, .36, mat=NOTEN, dik=.08)
     x, y = c, 769.4; [bol(g, x+4.4*a, y+4.4*b, 3.4, 3.4, None, 0, 2.6, U, mat=N) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]; bloem(g, x, y, 4.4, 8, U+1.4, N, 1)
 
 

@@ -9,6 +9,8 @@
     en: ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber', 'Natural stone', 'Yellow brick', 'Dark brick', 'Red glass', 'Green glass', 'Blue glass', 'Yellow glass', 'Brass', 'Bronze', 'White marble', 'Black marble', 'Red marble', 'Green marble', 'Yellow marble', 'Grey marble', 'Walnut', 'Maple', 'White tile', 'Black tile', 'Red tile', 'Yellow tile', 'Brown tile', 'Blue tile', 'Green tile'],
   };
   const WOORD = { nl: { voor: 'Vooraanzicht', links: 'Linkerzijaanzicht', rechts: 'Rechterzijaanzicht', boven: 'Bovenaanzicht', snede: 'Doorsnede', iso: 'Isometrie', staal: 'Staalprofielen', deel: 'doorsnede', arc: 'arcering', titel: 'Titels', maat: 'Nagebouwd naar de tekening in het boek; maten bij benadering.' }, en: { voor: 'Front view', links: 'Left view', rechts: 'Right view', boven: 'Top view', snede: 'Section', iso: 'Isometric view', staal: 'Steel sections', deel: 'section', arc: 'hatch', titel: 'Titles', maat: 'Rebuilt from the drawing in the book; dimensions are approximate.' } };
+  // Op een Duitse pagina komen de woorden uit duits.js (Engels → Duits).
+  const du = s => g.boekDuits?.[s] || s, stoffen = en => en ? NAAM.en.map(du) : NAAM.nl, woorden = en => en ? Object.fromEntries(Object.entries(WOORD.en).map(([k, s]) => [k, du(s)])) : WOORD.nl;
   // Arcering per materiaal: hoeken in graden en afstand als deel van de tekening; null is een dicht vlak.
   const ARCEER = [[[45], 1], [[45, 135], 1.6], [[45], 1.4], [[45, 135], 1], [[135], 1.6], [[45], 1.8], null, [[45], 1], [[135], .7], null, null, [[45], .7], [[135], .6], [[45, 90], 1.8], [[45], .8], [[45], 1.8], [[45, 135], 1.6], [[45], 1], [[45], .6], null, null, null, null, null, null, null, null, null, null, null, null, [[45], 1.8], [[45], 1.8], null, null, null, null, null, null, null], VUL = { 33: '#efe8da', 34: '#36343a', 35: '#c08a78', 36: '#e5cc98', 37: '#8d7263', 38: '#b4c9d6', 39: '#94a998', 6: '#cfe3ea', 19: '#dba9a2', 20: '#b5cfbb', 21: '#aabdd8', 22: '#f0dcae', 23: '#c79a3e', 24: '#7d5a37', 25: '#efece6', 26: '#3a3a3e', 27: '#b98a80', 28: '#8aa294', 29: '#e2cfa2', 30: '#b9bdc1', 9: '#2f3338', 10: '#5c6670' };
   const PX = 1500;
@@ -111,7 +113,7 @@
   // ---- Het blad: aanzichten op hun plaats, zoals op een werktekening ----
   function blad(m, en = false) {
     m = schoon(m);
-    const t = WOORD[en ? 'en' : 'nl'], [az, el] = m.zicht, a = az * PI / 180, e = max(12, min(60, abs(el))) * PI / 180, iso = [sin(a) * cos(e), cos(a) * cos(e), -sin(e)];
+    const t = woorden(en), [az, el] = m.zicht, a = az * PI / 180, e = max(12, min(60, abs(el))) * PI / 180, iso = [sin(a) * cos(e), cos(a) * cos(e), -sin(e)];
     // De kant waar het model naar toe gekeerd is, is de voorkant.
     const kw = round(az / 90), H = k => { const h = k * PI / 2, v = [round(sin(h)), round(cos(h)), 0]; return [v, [v[1], -v[0], 0], [0, 0, 1]]; }, rest = az - kw * 90, kant = rest >= 0 ? 1 : -1;
     // Snijvlak door het midden (of waar het boek snijdt), dwars op de aangegeven as.
@@ -130,7 +132,7 @@
   }
   // Losse onderdelen krijgen een naam: het staalprofiel, of het materiaal met een volgnummer.
   function namen(b) {
-    const N = NAAM[b.en ? 'en' : 'nl'], tel = {}, uit = new Map(), prof = {};
+    const N = stoffen(b.en), tel = {}, uit = new Map(), prof = {};
     for (const v of b.V) for (const d of v.delen) if (!uit.has(d.nr)) { const p = b.heet[d.nr]; let n = b.heet[d.nr] || N[d.mat]; if (p) prof[p] = (prof[p] || 0) + 1; if (!b.veel) n += ' ' + (tel[n] = (tel[n] || 0) + 1); uit.set(d.nr, n); }
     return { uit, prof };
   }
@@ -140,7 +142,7 @@
   function svg(b) {
     const schaal = b.mm;
     const f = v => +(v * schaal).toFixed(schaal > 100 ? 1 : 2), K = b.kader, r = b.M * .06, W = f(K[2] - K[0] + 2 * r), Hh = f(K[3] - K[1] + 4 * r), X = x => f(x - K[0] + r), Y = y => f(K[3] - y + r), h = f(b.M * .034), defs = [], pat = new Map();
-    const N = NAAM[b.en ? 'en' : 'nl'], pad = (p, dx, dy, dicht) => 'M' + p.map(q => X(q[0] + dx) + ' ' + Y(q[1] + dy)).join('L') + (dicht ? 'Z' : '');
+    const N = stoffen(b.en), pad = (p, dx, dy, dicht) => 'M' + p.map(q => X(q[0] + dx) + ' ' + Y(q[1] + dy)).join('L') + (dicht ? 'Z' : '');
     ARCEER.forEach((q, i) => { if (!q) return; const s = f(b.M * .011 * q[1]); pat.set(i, `a${i}`); defs.push(`<pattern id="a${i}" width="${s}" height="${s}" patternUnits="userSpaceOnUse" patternTransform="rotate(${-q[0][0]})"><path d="M0 0H${s}${q[0][1] ? `M0 0V${s}` : ''}" style="stroke:#6b6455;stroke-width:.8"/></pattern>`); });
     const { uit } = namen(b), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const lijf = b.V.map(v => `<g id="${esc(v.naam)}">` + v.delen.filter(d => d.lijn.length || d.snede.length).map(d => `<g data-deel="${esc(uit.get(d.nr) || N[d.mat])}">` + (d.snede.length ? `<path class="s" fill-rule="evenodd" style="fill:${VUL[d.mat] || `url(#${pat.get(d.mat)})`}" d="${d.snede.map(p => pad(p, v.dx, v.dy, true)).join('')}"/>` : '') + (d.lijn.some(l => !l.rond) ? `<path d="${d.lijn.filter(l => !l.rond).map(l => pad(l.p, v.dx, v.dy, l.dicht)).join('')}"/>` : '') + d.lijn.filter(l => l.rond).map(l => `<circle cx="${X(l.rond.c[0] + v.dx)}" cy="${Y(l.rond.c[1] + v.dy)}" r="${f(l.rond.r)}"/>`).join('') + '</g>').join('') + `<text x="${X((v.b[0] + v.b[2]) / 2)}" y="${Y(v.b[1]) + h * 1.6}">${esc(v.naam)}</text></g>`).join('\n');
@@ -148,7 +150,7 @@
     return `<svg class="b2d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}"><title>${esc(b.titel)}</title><defs>${defs.join('')}</defs><style>.b2d path,.b2d circle{fill:none;stroke:#1c1a17;stroke-width:1;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.b2d .s{stroke-width:2}.b2d text{font:${h}px Inter,Arial,sans-serif;fill:#1c1a17;text-anchor:middle}</style>\n${lijf}\n${R.map((p, i) => `<text style="text-anchor:end" x="${W - f(r)}" y="${+(Hh - h * (.7 + 1.5 * (R.length - 1 - i))).toFixed(1)}">${esc(p)}</text>`).join('')}</svg>`;
   }
   function ifccad(b, id) {
-    const T = new g.boekIfccad.Tekening(id, b.titel, 'mm'), s = b.mm, N = NAAM[b.en ? 'en' : 'nl'], { uit } = namen(b), h = b.M * .034 * s, Q = v => p => [(p[0] + v.dx) * s, (p[1] + v.dy) * s];
+    const T = new g.boekIfccad.Tekening(id, b.titel, 'mm'), s = b.mm, N = stoffen(b.en), { uit } = namen(b), h = b.M * .034 * s, Q = v => p => [(p[0] + v.dx) * s, (p[1] + v.dy) * s];
     for (const v of b.V) T.blok(v.naam, () => {
       const groep = new Map(); for (const d of v.delen) { if (!d.lijn.length && !d.snede.length) continue; const n = uit.get(d.nr) || N[d.mat]; if (!groep.has(n)) groep.set(n, []); groep.get(n).push(d); }
       for (const [n, l] of groep) T.blok(`${v.naam} - ${n}`, () => { for (const d of l) {

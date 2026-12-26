@@ -288,6 +288,11 @@ def sterveld(g, v, U, d=.42):
 
 
 
+def bont_5(Y, k=5.):
+    """De kleur van het glas in fig. 5: gele zeskanten op de rijen Y tussen helder flessenglas."""
+    return lambda x, y, opp, e: GEEL if opp < 200 and any(abs(y-q) < k-.4 for q in Y) else GLAS
+
+
 def flessenglas(X, Y, vak, k=5.):
     """Glas in lood met achthoekige ruiten, platte zeskanten en een donkere ruit op elk kruispunt: X zijn de kolomgrenzen, Y het hart van de zeskanten."""
     x0, y0, x1, y1 = vak; b = box(*vak); L, T = [], []; a = [y0-20, *Y, y1+20]
@@ -328,14 +333,14 @@ def fig_5(g):
     zij = [aan(c, s, 125, y0, 199.4, y1) for s in (1, -1) for y0, y1 in ((800, 923), (978, 1254))]; onder_ = [aan(c, s, 128.4, 1308, 194.6, 1405) for s in (1, -1)]; mid = (220.6, 800, 377, 923); deur = (237.6, 985.6, 360, 1245.6); paneel = (222.4, 1309, 375.2, 1404.6)
     g.vlak((88, 788, 509, 1445), 0, 10, N, [*zij, *onder_, mid, deur, paneel]); LAT = [(0, 0), (0, 1.2), (.9, 2), (2.2, 1.8), (3.2, 1), (4, .4), (4.6, -4.6)]
     for q in zij:
-        i = (q[0]+4.4, q[1]+4.6, q[2]-4.4, q[3]-4.6); m = (q[0]+q[2])/2; L, T = flessenglas([m+13*(k-2) for k in range(5)], Y1 if q[1] < 900 else Y2, i); ruit_41(g, q, L, 0, LAT, 1.3, tint=T)
+        i = (q[0]+4.4, q[1]+4.6, q[2]-4.4, q[3]-4.6); m = (q[0]+q[2])/2; L, T = flessenglas([m+13*(k-2) for k in range(5)], Y1 if q[1] < 900 else Y2, i); ruit_41(g, q, L, 0, LAT, 1.3, tint=T, kleur=bont_5([*Y1, *Y2]))
     # het bovenlicht met de cartouche van rolwerk
-    i = (mid[0]+4.4, mid[1]+4.6, mid[2]-4.4, mid[3]-4.6); C = box(254, 833.6, 343.6, 889.6); L, T = flessenglas([c+13.2*(k-5) for k in range(11)], Y1, i); L = [d for d in los_([l.difference(C) for l in L]) if d.length > .3]+[LineString(C.exterior)]; ruit_41(g, mid, L, 0, LAT, 1.3, tint=[q for q in T if not C.buffer(3).contains(Point(q[0], q[1]))])
+    i = (mid[0]+4.4, mid[1]+4.6, mid[2]-4.4, mid[3]-4.6); C = box(254, 833.6, 343.6, 889.6); L, T = flessenglas([c+13.2*(k-5) for k in range(11)], Y1, i); L = [d for d in los_([l.difference(C) for l in L]) if d.length > .3]+[LineString(C.exterior)]; ruit_41(g, mid, L, 0, LAT, 1.3, tint=[q for q in T if not C.buffer(3).contains(Point(q[0], q[1]))], kleur=bont_5(Y1))
     O = box(269.4, 847.6, c+29.4, 873.6); B = Polygon([(260, 838), (c-8, 838), (c, 834.6), (c+8, 838), (337.6, 838), (341.6, 846), (339.6, 860.6), (341.6, 875), (337.6, 884.6), (c+9, 885.4), (c, 889.4), (c-9, 885.4), (260, 884.6), (256, 875), (258, 860.6), (256, 846)]); glad(g, lambda: g.vlak(B.difference(O), .4, 5)); rand_(g, O, [(0, 0), (0, .8), (.7, 1), (1.4, 0)], .4, 0, N, 2)
     snij_42(g, 'f5_cartouche', (253, 829, 298.8, 892), .4, spiegel=c, binnen=B.difference(O.buffer(1.6)), niveau=.6, top=2.6, cel=.4)
     kop(g, c, 881.4, 9, .6, 'krul', N, 0, 1); palmet(g, c, 846, 13, 10, 5, .4, N, 0)
     # de deur: een vlakke omlijsting van bandwerk met rolletjes op de hoeken
-    G = box(*deur); L, T = flessenglas([c+13.3*(k-4) for k in range(9)], Y2, (deur[0]+2, deur[1]+2, deur[2]-2, deur[3]-2)); ruit_41(g, deur, L, 1.8, [(0, 0), (0, .6), (.7, 1), (1.6, .4), (2, -6.4)], 1.3, tint=T); R = box(234.4, 981.2, 363.4, 1250); W = unary_union([box(256, 975, 341.6, 982), box(256, 1249, 341.6, 1257), box(228, 1006, 235, 1226), box(363, 1006, 369.8, 1226)]); glad(g, lambda: [g.vlak(e, 1.8, 4) for e in delen(R.difference(G))]); [g.vlak(e, .9, 4) for e in delen(W.difference(R))]; [rand_(g, e.bounds, [(0, 0), (0, .5), (.8, .5), (1, 0)], .9, 1, N, 2) for e in delen(W.difference(R))]
+    G = box(*deur); L, T = flessenglas([c+13.3*(k-4) for k in range(9)], Y2, (deur[0]+2, deur[1]+2, deur[2]-2, deur[3]-2)); ruit_41(g, deur, L, 1.8, [(0, 0), (0, .6), (.7, 1), (1.6, .4), (2, -6.4)], 1.3, tint=T, kleur=bont_5(Y2)); R = box(234.4, 981.2, 363.4, 1250); W = unary_union([box(256, 975, 341.6, 982), box(256, 1249, 341.6, 1257), box(228, 1006, 235, 1226), box(363, 1006, 369.8, 1226)]); glad(g, lambda: [g.vlak(e, 1.8, 4) for e in delen(R.difference(G))]); [g.vlak(e, .9, 4) for e in delen(W.difference(R))]; [rand_(g, e.bounds, [(0, 0), (0, .5), (.8, .5), (1, 0)], .9, 1, N, 2) for e in delen(W.difference(R))]
     for s in (1, -1):
         for y, e in ((981.2, -1), (1250, 1)):
             X = lambda a: c+s*a; steel(g, vloei([(X(42.8), y+e*6), (X(44.6), y+e*4.6), (X(45.4), y+e*1.6), (X(47.6), y+e*.6)], 4), .9, .7, .4, 1.6); steel(g, vloei([(X(52), y+e*.4), (X(54), y+e*2.4), (X(55.6), y+e*4.4), (X(58), y+e*3.6), (X(59), y+e*.4)], 4), .9, .7, .4, 1.6); bol(g, X(50), y+e*4.4, 1.9, 1.9, hoog=2.1, uit=.8); g.vlak(Polygon([(X(43), y), (X(59), y), (X(57), y+e*2.4), (X(47), y+e*1.6)]).buffer(0), .8, 3)
@@ -380,7 +385,7 @@ def fig_6(g):
     # bovenlicht: ronde schijfjes in een zeshoekig net van lood
     R = [(x, y) for i, y in enumerate((1043.8, 1058.2, 1072.7, 1087.2, 1101.7, 1116.2)) for x in ((570.5, 588, 605.5, 623, 640.5) if i % 2 == 0 else (561.8, 579.2, 596.8, 614.2, 631.8))]; V = box(I[0]+1.4, I[1]+1.4, I[2], I[3]-1.4); heel = [(x, y) for x, y in R if V.contains(Point(x, y).buffer(6.1))]; deel = [LineString(Point(x, y).buffer(5.6, quad_segs=10).exterior).intersection(V) for x, y in R if (x, y) not in heel]
     M = unary_union([Point(q).buffer(5.9) for q in R]); L = [LineString([a, b]).difference(M).intersection(V) for i, a in enumerate(R) for b in R[i+1:] if math.dist(a, b) < 18.4]
-    g.lijst([(x1, I[1]), (I[0], I[1]), (I[0], I[3]), (x1, I[3])], [(0, 0), (0, .8), (.6, 1.1), (1.2, .4), (1.6, -5)], 0, 0, N, 9); loodraam(g, V, los_([*L, *deel]), -4.4, 1.3, [(x, y, 5.6, 'b') for x, y in heel], rand=.7, dik=1.8); getoogd(g, *I, 9, 0, rechts=0)
+    g.lijst([(x1, I[1]), (I[0], I[1]), (I[0], I[3]), (x1, I[3])], [(0, 0), (0, .8), (.6, 1.1), (1.2, .4), (1.6, -5)], 0, 0, N, 9); loodraam(g, V, los_([*L, *deel]), -4.4, 1.3, [(x, y, 5.6, 'b') for x, y in heel], rand=.7, dik=1.8, schijfglas=GROEN); getoogd(g, *I, 9, 0, rechts=0)
     # het gaas van gekruiste latjes met een ruit erachter
     W = box(*II); g.lijst([(II[2], II[3]), (II[2], II[1]), (II[0], II[1]), (II[0], II[3])], [(0, 0), (0, .8), (.6, 1.1), (1.2, .4), (1.6, -7)], 0, 1, N, 9); glas_42(g, W.buffer(-1.2, join_style=2), -5.6)
     for h, u in ((45, -1.6), (-45, -2.9)): g.samen(lambda: [plaatje(g, e, 1.2, u, N) for l in draden(II, 5.94, 595, 1241, (h,)) for e in delen(l.buffer(.72, cap_style=2).intersection(W))])

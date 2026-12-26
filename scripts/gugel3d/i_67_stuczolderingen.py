@@ -208,9 +208,9 @@ def fig_3a(g):
     vakken = [v for v in vakken]; rond = [schijf(rk[0], cy, 31.8), schijf(2*cx-rk[0], cy, 31.8)]; mid = box(199.6, 738.2, 2*cx-199.6, 2*cy-738.2); veld = box(119.6, 658.4, 2*cx-119.6, 2*cy-658.4)
     F = ribbenveld(g, veld, [v[0] for v in vakken]+rond+[mid], L, U)
     for n, ((p, u), (_, E, R)) in enumerate(zip(F, vakken)):
-        glad(g, lambda: vloer(g, p, u, [E])); q, w = zoom(g, E, A, u); glad(g, lambda: vloer(g, q, w, [R])); q, w = zoom(g, R, D, w); vloer(g, q, w); n in range(8, 12) or verf(g, bandje(q, 1.6, 2.4), w, BR, .3)
-        if n in (1, 5, 9, 17): schilder(g, f'3v{n}', [round(v) for v in R.bounds], w, krimp(q, 2.6 if n != 9 else .8), RO if n != 5 else BL)
-    for p, u in F[len(vakken):-1]: vloer(g, p, u)
+        glad(g, lambda: vloer(g, p, u, [E])); q, w = zoom(g, E, A, u); glad(g, lambda: vloer(g, q, w, [R])); q, w = zoom(g, R, D, w); vloer(g, q, w); verf(g, krimp(q, 1.4), w, RO if n < 4 else BL, .3)
+        if n in (1, 5, 9, 15): schilder(g, f'3v{n}', [round(v) for v in R.bounds], w, krimp(q, 2.6 if n != 9 else 1.6), WIT, dik=.8, wit=1)
+    for p, u in F[len(vakken):-1]: vloer(g, p, u); verf(g, krimp(p, 1.4), u, BL, .3)
     # de lijst om de ribben, de hol met de palmetten en de kroonlijst
     rand_(g, veld, 'r.4+1.2 t3.4+.8 r1 o2.2+1.4 r1-1 h1.5-6 h11+8.4 r.4+1 k6+4.4 r2.2+1 h6+2.6 r.4+1 r4.2 r.2+1.4 k2.4+1.8', U, 0, WIT, 9)
     # het middenveld: een smalle lijst met uitgesneden hoeken, vier hoekstukken en twee plaatjes
@@ -330,13 +330,13 @@ def fig_4(g):
     for p, u in F:
         m = p.centroid; gat = []; w, h = p.bounds[2]-p.bounds[0], p.bounds[3]-p.bounds[1]; naam = f'4v{round(m.x)}'
         if m.distance(Point(cx, cy)) < 3:                              # het ronde middenvak met zijn eigen lijst en kom
-            q = schijf(cx, cy, 68.6); vloer(g, p, u, [q]); r, v = zoom(g, q, 'r.4+1.6 t2.6+1 r1-1.8 h3.4-2.4 r1 r.4-.8', u); vloer(g, r, v)
+            q = schijf(cx, cy, 68.6); vloer(g, p, u, [q]); r, v = zoom(g, q, 'r.4+1.6 t2.6+1 r1-1.8 h3.4-2.4 r1 r.4-.8', u); vloer(g, r, v); verf(g, krimp(r, 1.4).difference(schijf(cx, cy, 25)), v, BL, .3)
             f = lambda r, a: kom(r, [(0, 8.4), (3, 8), (4.4, 6), (4.8, 3), (8.6, 2.6), (9, 5.6), (10, 5.6), (10.4, 3), (17.6, 1.8), (18.2, 4), (19, 4), (19.2, 1.2), (22.6, 1.2), (23, 3.4), (25, 2.8)])+bladen(r, a, 20, 4.8, 8.8, 1.6, .74)+bladen(r, a, 32, 10.4, 17.8, 2.2, .74, 0, .2)+bladen(r, a, 34, 19.4, 22.6, 1.8, .7, 0, .5); straalveld(g, cx, cy, 25.4, f, v, .42)
         elif m.distance(unary_union([Point(q) for q in rond])) < 3: vloer(g, p, u); g.knop(m.x, m.y, 13, 'r.4+.8 r6.6 r.6+1.6 t2.4+.8 r.4-1 r.8 k1.8+2', u, WIT, 2)
         elif max(abs(m.x-cx), abs(m.y-cy)) > 118 or m.distance(Point(cx, cy)) > 140: vloer(g, p, u)
         else:
             q = max(delen(krimp(p, 3.6 if w*h > 900 else 2.6)), key=lambda e: e.area); vloer(g, p, u, [q] if q.area > 60 else ())
-            if q.area > 60: r, v = zoom(g, q, 'r.4-.7 k1-.7', u); vloer(g, r, v); verf(g, bandje(r, 1.4, 2.6), v, BR); m.y > 1410 and schilder(g, naam, [round(e) for e in q.bounds], v, krimp(r, 3.4), RO, niveau=.45)
+            if q.area > 60: r, v = zoom(g, q, 'r.4-.7 k1-.7', u); vloer(g, r, v); verf(g, krimp(r, 1.2), v, BL if w*h > 900 else RO, .3); m.y > 1410 and schilder(g, naam, [round(e) for e in q.bounds], v, krimp(r, 2.4), WIT, dik=.8, niveau=.45, wit=1)
         if m.y > 1445 and abs(m.x-cx) < 9: friezen_4(g, p, u, cx)
 
 
@@ -359,12 +359,12 @@ def fig_5(g):
     glad(g, lambda: g.vlak(boven, U, 1.1-U, WIT)); glad(g, lambda: g.vlak(band_.intersection(K), U-1, 9, WIT))
     bodem = []
     for v in [v for v in vakken if v.area < 200 and v.bounds[3] > 1150]: r = krimp(v, 1.8); vloer(g, r, 0, (), K); g.vlak(v.difference(r).intersection(K), U-1.2, 9, WIT); vakken.remove(v)
-    for v in vakken: p, u = zoom(g, v, 'k1-.8 r.5 r.3-1.8', U, K); vloer(g, p, u, (), K); bodem.append((p, u))
+    for v in vakken: p, u = zoom(g, v, 'k1-.8 r.5 r.3-1.8', U, K); vloer(g, p, u, (), K); verf(g, krimp(p, .8).intersection(K), u, BL, .3); bodem.append((p, u))
     # middenstukken in de vakken
     for y in (814, 1049): g.knop(C, y, 14.2, 'r.4+1 k2+1 r2 h1.6-1 r8', 0, WIT)
     q = ruit(C, 932, 13, 18); rand_(g, q, 'r.4+.8 k1.6+1 r1', 0, 1, WIT); g.vlak(krimp(q, 2.8), 1.8, 0, WIT)
     for y in (717.4, 1149): q = box(C-12.4, y-10.6, C+12.4, y+10.6); knip_rand(g, q, 'r.4+.8 k1.6+1 r1', 0, K, WIT); g.vlak(krimp(q, 2.8).intersection(K), 1.8, 0, WIT)
-    verf(g, box(C-9.4, 709.8, C+9.4, 725), 1.8, BL, .3); ster = lambda r, a: kom(r, [(0, 1.8), (2, 1.6), (2.2, .4), (9, .4)])+bladen(r, a, 8, 2, 7.4, 1.4, .8, 0, .6); straalveld(g, C, 717.4, 7.6, ster, 2.1, .36)
+    verf(g, box(C-9.4, 709.8, C+9.4, 725), 1.8, RO, .3); ster = lambda r, a: kom(r, [(0, 1.8), (2, 1.6), (2.2, .4), (9, .4)])+bladen(r, a, 8, 2, 7.4, 1.4, .8, 0, .6); straalveld(g, C, 717.4, 7.6, ster, 2.1, .36)
     for x, y in ((C, 671.6), (877.6, 717.4)): straalveld(g, x, y, 6.8, lambda r, a: kom(r, [(0, 2), (1.6, 1.8), (1.8, .5), (7, .6)])+bladen(r, a, 6, 1.6, 6.4, 1.3, .84, 0, .6), 0, .36)
     # de rand eromheen en de kroonlijst langs de muren
     A = box(844, 638, 2*C-844, 1400); vloer(g, A.difference(vol.buffer(-.4)), 0, (), K); knip_rand(g, A, 'r.5+1.2 r5.4 r.4+2 h4+8 r2.6+2 o5+9 r.4+2 k3+4 r.8', 0, K, WIT, 9, 0)
@@ -390,11 +390,11 @@ def fig_6(g):
     rand_(g, F1, 'r.4+.6 h3+2.8 r9 r.4+2.4 h3.6+4 r1+1.6 k3+5 r.6+1 o3+5 r1', 0, 0, WIT, 9); F = ribbenveld(g, F3, [*V, *T, W], L, U)
     for i, (p, u) in enumerate(F):
         if i < 8:
-            q = krimp(p, 8.4 if i < 4 else 4.2); m = q.centroid; glad(g, lambda: vloer(g, p, u, [krimp(q, .4)])); rand_(g, q, 'r.4+.8 o3+2.6 r.6+.8', u, 1, WIT); g.vlak(krimp(q, 3.8), u+4.2, 9, WIT)
+            q = krimp(p, 8.4 if i < 4 else 4.2); m = q.centroid; glad(g, lambda: vloer(g, p, u, [krimp(q, .4)])); verf(g, krimp(p, .8).difference(q), u, BL, .3); rand_(g, q, 'r.4+.8 o3+2.6 r.6+.8', u, 1, WIT); g.vlak(krimp(q, 3.8), u+4.2, 9, WIT)
             if i < 4: d = Polygon([(m.x, m.y-11.6), (m.x+11.6, m.y), (m.x, m.y+11.6), (m.x-11.6, m.y)]); rand_(g, d, 'r.3+.9 k1.4+.8', u+4.2, 1, WIT); g.vlak(krimp(d, 1.6), u+5.9, -u-4, WIT); g.knop(m.x, m.y, 7, 'r.3+.8 r1.6 r.3-.5 h2+1 k1.6+1.4 r1.2', u+5.9, WIT, -u-4)
             else: x, y = (626, 1261) if m.x < cx else (2*cx-626, 1261); g.knop(x, y if m.y < cy else 2*cy-y, 6, 'r.3+1 k1.8+1.2 r.6 h1.4-1 k1.4+1.2', u+4.2, WIT, -u-3)
         else:
-            vloer(g, p, u); g.knop(cx, cy, 41, 'r.4+.9 o2.4+1.6 r12.6 r.4+1 t2.4+.8 r.6-.8 r13.6 r.4+1.2 k2+1.6 h1.6-1 k3+2', u, WIT, 2)
+            vloer(g, p, u); verf(g, krimp(p, .8), u, BL, .3); g.knop(cx, cy, 41, 'r.4+.9 o2.4+1.6 r12.6 r.4+1 t2.4+.8 r.6-.8 r13.6 r.4+1.2 k2+1.6 h1.6-1 k3+2', u, WIT, 2)
             for a in range(4): g.knop(cx+[0, 48.6, 0, -48.6][a], cy+[-48.6, 0, 48.6, 0][a], 3.4, 'r.3+.8 k1.6+1.2', u, WIT, 2)
     # de doorsnede ernaast
     b = 'S979,1168.6 984,1171 985.4,1168 1005,1168 1005.4,1169.4 H1010,1172.6 1013,1173 1013.6,1175 H1018.6,1177.6 1019.6,1179 B1020,1181,1021,1181.6,1024,1181.8 1024.4,1190.6 S1027,1194 1028,1194.4 1028,1215 S1023,1218.4 1022.4,1219 1022.4,1232.4 S1027.6,1242.6 1028.2,1243.4 1028.2,1250 S1024.4,1254.4 1024,1255 1024,1298.4 S1027.6,1303 1028.2,1303.6 1028.2,1310.4 S1023,1318.6 1022.4,1319.4'

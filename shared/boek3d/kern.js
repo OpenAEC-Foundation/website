@@ -229,6 +229,13 @@
       if (hout(mat)) {
         const w = D[2], d = [0, 0, 0]; let l = hypot(...w); w.forEach((v, k) => { d[k] = v; });
         p.forEach((a, i) => { const b = p[(i + 1) % n], q = [b[0] - a[0], b[1] - a[1]], v = D[0].map((x, k) => x * q[0] + D[1][k] * q[1]), h = hypot(...v); if (h > l) { l = h; v.forEach((x, k) => { d[k] = x; }); } });
+        // Een boog of krul bestaat uit korte randen: is geen rand langer dan de diepte, dan telt de lengte van de hele omtrek.
+        if (l === hypot(...w)) {
+          const maat = [...Array(12).keys()].map(k => { const c = cos(k * PI / 12), s = sin(k * PI / 12); let lo = Infinity, hi = -Infinity; for (const q of p) { const m = q[0] * c + q[1] * s; if (m < lo) lo = m; if (m > hi) hi = m; } return hi - lo; });
+          let k = maat[0] > maat[6] ? 0 : 6; for (let i = 0; i < 12; i++) if (maat[i] / maat[(i + 6) % 12] > max(1.25, 1.05 * maat[k] / maat[(k + 6) % 12])) k = i;
+          const v = D[0].map((x, j) => x * cos(k * PI / 12) + D[1][j] * sin(k * PI / 12)), L = maat[k] * hypot(...v);
+          if (L > 1.05 * l && (maat[k] > 1.25 * maat[(k + 6) % 12] || L > 2.5 * l)) v.forEach((x, j) => { d[j] = x; });
+        }
         this.nerf(begin, d);
       }
       this.lichamen++;

@@ -419,17 +419,17 @@ def fig_2c(g):
 
 def fig_2a(g):
     """De platte grond van de tent: stijlen, gesloten wanden, de open voorkant en de toonbank."""
-    x0, x1, y0, y1 = 652.6, 869.6, 858.6, 998.; bk(g, (x0-2, y0-2, x1+2, y1+3), 1.6, 0, N); bk(g, (x0+3, y0+3, x1-3, y1-3), 3, 1.5, HOUT)
+    x0, x1, y0, y1 = 652.6, 869.6, 858.6, 998.; af = lambda v, h, o: (bk(g, v, h, o, HOUT), bk(g, g.vorm(v).buffer(-.12), h+.4, h-.2, KOPS)); bk(g, (x0-2, y0-2, x1+2, y1+3), 1.6, 0, N); bk(g, (x0+3, y0+3, x1-3, y1-3), 3, 1.5, NOTEN)
     X = [656.4, 709, 761, 813, 865.8]; Y = [862.4, 895, 930, 963, 994]
-    for x in X[1:-1]: bk(g, (x-3.6, y0, x+3.6, y0+7.6), 17, 1.5, HOUT)
+    for x in X[1:-1]: af((x-3.6, y0, x+3.6, y0+7.6), 17, 1.5)
     for x in (X[0], X[-1]):
-        for y in Y: k = 3.8 if y in (Y[0], Y[-1]) else 3.4; bk(g, (x-k, y-k, x+k, y+k), 17, 1.5, HOUT)
-    for a, e in zip(X, X[1:]): bk(g, (a+3.4, y0+3, e-3.4, y0+6.4), 13, 2.9, HOUT); bk(g, (a+3.4, y0+.8, e-3.4, y0+2.4), 9, 1.5, HOUT)
-    for a, e in zip(Y, Y[1:]): [bk(g, v, h, 1.5, HOUT) for v, h in (((x0+3, a+3.4, x0+6.4, e-3.4), 13), ((x0+.8, a+3.4, x0+2.4, e-3.4), 9), ((x1-6.4, a+3.4, x1-3, e-3.4), 13), ((x1-2.4, a+3.4, x1-.8, e-3.4), 9))]
+        for y in Y: k = 3.8 if y in (Y[0], Y[-1]) else 3.4; af((x-k, y-k, x+k, y+k), 17, 1.5)
+    for a, e in zip(X, X[1:]): af((a+3.4, y0+3, e-3.4, y0+6.4), 13, 2.9); bk(g, (a+3.4, y0+.8, e-3.4, y0+2.4), 9, 1.5, HOUT)
+    for a, e in zip(Y, Y[1:]): [af(v, h, 1.5) for v, h in (((x0+3, a+3.4, x0+6.4, e-3.4), 13), ((x0+.8, a+3.4, x0+2.4, e-3.4), 9), ((x1-6.4, a+3.4, x1-3, e-3.4), 13), ((x1-2.4, a+3.4, x1-.8, e-3.4), 9))]
     for a, e in ((660, 703), (819, 862)): bk(g, (a, 991, e, 994), 9.4, 2.9, HOUT); bk(g, (a, 989.6, e, 995.6), 10.8, 9.3, HOUT)
     T = Polygon([(703, 984), (703, 1006), (711, 1016), (811, 1016), (819, 1006), (819, 984), (774.6, 984), *[(761+13.6*math.cos(math.radians(a)), 984-13.6*math.sin(math.radians(a))) for a in range(0, 181, 12)], (747.4, 984)]); Z = [Point(x, y).buffer(r, quad_segs=5) for x in (711, 811) for y, r in ((1001, 4),)]+[box(x-6, 987, x+6, 998) for x in (711, 811)]
     bk(g, T.difference(unary_union(Z).buffer(.2)), 11.4, 9.6, HOUT); bk(g, (717, 990, 805, 995), 9.6, 2.9, HOUT)
-    for q in Z: bk(g, q, 17, 1.5, HOUT)
+    for q in Z: af(q, 17, 1.5)
 
 
 @blad(B_200, 'Muziektent en Trinkhalle', (-24, 14), 1599)

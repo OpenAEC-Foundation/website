@@ -181,15 +181,15 @@ def fig_1c(g): tent(g, (90, 150), (120, 180), [(120, 0), (180, -1)], (180, 150, 
 # --- Fig. 1a: de platte grond van de tent ----------------------------------------------------
 def fig_1a(g):
     c = (200., 378.); p = lambda r, a: (c[0]+r*math.sin(math.radians(a)), c[1]-r*math.cos(math.radians(a))); H = range(30, 390, 60); Z = Polygon([p(88, a) for a in H]); n = (-KOS, .5); k = p(87*KOS, 240)
-    t = lambda a, l: (k[0]+l*n[0]+a*n[1], k[1]+l*n[1]-a*n[0]); bk(g, Z.buffer(2.6, join_style=2), 3, 0, N); bk(g, Z.buffer(1.4, join_style=2), 4, 3, HOUT); poort_ = Polygon([t(-24, -9), t(24, -9), t(24, 9), t(-24, 9)])
+    t = lambda a, l: (k[0]+l*n[0]+a*n[1], k[1]+l*n[1]-a*n[0]); bk(g, Z.buffer(2.6, join_style=2), 3, 0, N); bk(g, Z.buffer(1.4, join_style=2), 4, 3, NOTEN); poort_ = Polygon([t(-24, -9), t(24, -9), t(24, 9), t(-24, 9)])
     for i in range(6):
-        A, B = p(87, 30+60*i), p(87, 90+60*i); w = LineString([A, B]); bk(g, w.buffer(1.1, cap_style=2).difference(poort_), 14, 4, HOUT); bk(g, w.buffer(1.9, cap_style=2).difference(poort_), 15.4, 14, HOUT)
-    for q in [p(87, a) for a in H]+[t(-24, 0), t(24, 0)]: bk(g, leg(box(-2.8, -2.8, 2.8, 2.8), *q, draai=30 if q in (t(-24, 0), t(24, 0)) else 0), 18, 0, HOUT); g.vlak(leg(box(-1.8, -1.8, 1.8, 1.8), *q), 19, 0, HOUT)
+        A, B = p(87, 30+60*i), p(87, 90+60*i); w = LineString([A, B]); bk(g, w.buffer(1.1, cap_style=2).difference(poort_), 14, 4, HOUT); bk(g, w.buffer(1.9, cap_style=2).difference(poort_), 15.4, 14, KOPS)
+    for q in [p(87, a) for a in H]+[t(-24, 0), t(24, 0)]: bk(g, leg(box(-2.8, -2.8, 2.8, 2.8), *q, draai=30 if q in (t(-24, 0), t(24, 0)) else 0), 18, 0, HOUT); g.vlak(leg(box(-1.8, -1.8, 1.8, 1.8), *q), 19, 0, KOPS)
     for a in H: bk(g, leg(box(-2.6, -2.6, 2.6, 2.6), *p(65.6, a), draai=a), 40, 4, HOUT); bk(g, leg(box(-2.6, -2.6, 2.6, 2.6), *p(65.6, a), draai=a), 40.6, 40, KOPS)
     # de verdeeling van sparren en raveelsparren als stippellijnen op den vloer
     for A, B in [((0, a), (98, a)) for a in H]+[((34*KOS, a), (96, a)) for a in range(0, 360, 60)]+[((34, a), (34, a+60)) for a in H]:
         A, B = p(*A), p(*B); L = math.dist(A, B); m = int(L/5.6)
-        for i in range(m): u, v = i/m, (i+.6)/m; f = lambda s: (A[0]+(B[0]-A[0])*s, A[1]+(B[1]-A[1])*s); s_ = LineString([f(u), f(v)]).buffer(.45, cap_style=2); s_.within(Z.buffer(-2.2)) and bk(g, s_, 4.4, 4, ZWART, klein=.2)
+        for i in range(m): u, v = i/m, (i+.6)/m; f = lambda s: (A[0]+(B[0]-A[0])*s, A[1]+(B[1]-A[1])*s); s_ = LineString([f(u), f(v)]).buffer(.45, cap_style=2); s_.within(Z.buffer(-2.2)) and bk(g, s_, 4.4, 4, KOPS, klein=.2)
     for i in range(6): bk(g, Polygon([t(-23, 2.4+7*i), t(23, 2.4+7*i), t(23, 9.4+7*i-.3), t(-23, 9.4+7*i-.3)]), 3.4-.52*i, 0, HOUT)
 
 

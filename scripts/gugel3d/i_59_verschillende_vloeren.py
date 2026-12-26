@@ -363,14 +363,14 @@ def fig_m(g):
 
 
 def tegel_59(g, v, m, R, t=0.):
-    """Effen tegel met een vlak reliëf: lijst van (vorm of vormen, hoogte)."""
+    """Effen tegel met een vlak reliëf: lijst van (vorm of vormen, hoogte). De hoogte is ruim drie keer aangezet, zodat de schaduw de tekening laat zien."""
     bed(g, box(*v)); vak = box(*v).buffer(-.6, join_style=2)
     def doe():
         leg(g, box(*v), m)
         for q, h in R:
             for w in (q if isinstance(q, (list, tuple)) else [q]):
                 for p in delen(w.intersection(vak)):
-                    if p.area > .25: plaatje(g, p.simplify(.01), h+.3, h-(h+.3)/2, m)
+                    if p.area > .25: plaatje(g, p.simplify(.01), 3.2*h+.3, 3.2*h-(3.2*h+.3)/2, m)
     glad(g, doe)
 
 
@@ -387,7 +387,7 @@ def fig_n(g):
     R += [([cirkel(X+a*9.6, Y+d*9.4, 9.1).difference(vol).difference(cirkel(*c, 5.3)).difference(box(X-.25, Y-30, X+.25, Y+30)).difference(box(X-30, Y-.25, X+30, Y+.25)) for a in (-1, 1) for d in (-1, 1)], .6), (cirkel(*c, 4.8), 1.2)]
     blad_ = Polygon(punten('945,1174 948,1175.6 951.4,1177 954,1175.4 957,1178 958.5,1183 960,1186 962,1181 965,1177 969,1178.2 973,1176 972,1180 973.8,1184 970,1188 964,1189.2 969,1191 967,1194 963,1194.4 967,1197 963,1199 960,1200 959.6,1194 957.2,1198 956.6,1203 954,1204.4 950,1202 946,1203.2 946.2,1199 944.6,1196 948,1192 955,1190.2 950,1187.4 945,1184 946.2,1180')); nerf = unary_union([LineString([p, (959.6, 1189.6)]).buffer(.3) for p in ((949.5, 1179), (969, 1180.5), (949, 1200))])
     spruit = helft('0,1164.4 3.2,1163.4 4,1161 16.5,1161.4 11.4,1164.4 9.6,1167 4.4,1165.6 3.4,1169 5.6,1172.6 3,1174 0,1181', X); R += [(kwart4(blad_.difference(nerf), c), .7), (kwart4(spruit, c), .6), (kwart4(cirkel(X, 1160.8, 2.6), c), .6)]
-    tegel_59(g, v, RO, R)
+    tegel_59(g, v, BAK, R)
 
 
 def kralen_59(c, r, n, d, a0=0.): return [Point(c[0]+r*math.sin(math.radians(a0+360*k/n)), c[1]-r*math.cos(math.radians(a0+360*k/n))).buffer(d, 4) for k in range(n)]
@@ -408,7 +408,7 @@ def fig_o(g):
     half = lambda P: [(x-X, y-Y) for x, y in P]; om = lambda P: glad_lijn([(X+x, Y+y) for x, y in P]+[(X+y, Y+x) for x, y in P[::-1]], 4)
     blad_ = om(half(punten('975.2,1321.6 967.6,1314 967,1310.6 970,1309.4 971.6,1312.6 974.2,1311 973,1307.8 977,1307.2 978.4,1303.4 984,1301 986.5,1298 985.5,1294.4 981,1296 970,1296.4 964,1300 961.4,1304 962,1308 956.6,1303'))); lijn_ = unary_union([LineString(P).buffer(.3) for p in (punten('968.4,1302.2 973,1301.8 978.8,1303'), punten('968.6,1305.6 971,1306 973.4,1308')) for P in (p, [(X+y-Y, Y+x-X) for x, y in p])]); schijf_ = cirkel(*c, 47.8).difference(cirkel(*c, 21.4))
     hoek_ = om(half(punten('947.6,1297.6 949.6,1293.6 946,1292 944.4,1289 949,1286.4 950.6,1284 949,1280.6 943,1283 940,1285.2 938,1281.6 931.2,1280.4'))).difference(cirkel(*c, 57.8)); R += [(kwart4(blad_.difference(lijn_).intersection(schijf_), c), .7), (kwart4(hoek_, c), .6)]
-    tegel_59(g, v, GE, R)
+    tegel_59(g, v, GEEL, R)
 
 
 def krul_59(p, q, r, s, b=1.25, n=1.35):
@@ -426,7 +426,7 @@ def fig_p(g):
     kr = krul_59(po(48.6, 7.9), po(46.4, 36.4), 5.2, -1); bl = [glad_lijn([po(*p) for p in P], 3) for P in (((54.4, 15.4), (51, 16.6), (49.4, 20), (52, 22), (53, 29), (54.5, 24), (54.8, 19)), ((40.6, 14), (42.6, 19.4), (43.2, 23), (45, 26.4), (42.4, 27.6), (40.8, 25), (40.5, 20)))]; spieg = lambda q: scale(q, -1, 1, origin=c)
     for q, h in ((kr, .8), *((w.difference(kr.buffer(.3)), .6) for w in bl)): R.append((kwart4(q, c)+kwart4(spieg(q), c), h))
     for a, d in ((v[0], v[1]), (v[2], v[1]), (v[2], v[3]), (v[0], v[3])): R += [(ring_56(a, d, 23.2, 25.3), .7), (ring_56(a, d, 13, 15), .7), (kralen_59((a, d), 19.2, 16, 1.6, 11.25), .8), (roos_59((a, d), 4.6, 12.4, 8), .7), (cirkel(a, d, 3.6), 1.)]
-    tegel_59(g, v, RO, R)
+    tegel_59(g, v, BAK, R)
 
 
 @blad(B_59, 'Verschillende vloeren', (12, 58), 1573, 1)

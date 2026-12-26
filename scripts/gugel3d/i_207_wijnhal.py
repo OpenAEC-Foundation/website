@@ -380,7 +380,7 @@ def Xpaal(X, xb): return [x for x in X if x < xb]
 
 def fig_1a(g):
     """De plattegrond als een laag opgetrokken bouwwerk: onderbouw, vloer, wanden, stijlen, de tafel, de banken en de trappen."""
-    c = 392.5; m = lambda a, b: [(a, b), (2*c-b, 2*c-a)]; F = 4.; T = unary_union([box(p, 334, q, 508) for p, q in m(132, 216)]+[box(200, 324, 585, 476), box(363, 311, 422, 330)]); bk(g, T, F, 0, N); bk(g, T.buffer(-2, join_style=2), F+.5, F-.5, HOUT)
+    c = 392.5; m = lambda a, b: [(a, b), (2*c-b, 2*c-a)]; F = 4.; T = unary_union([box(p, 334, q, 508) for p, q in m(132, 216)]+[box(200, 324, 585, 476), box(363, 311, 422, 330)]); bk(g, T, F, 0, N); bk(g, T.buffer(-2, join_style=2), F+.5, F-.5, NOTEN)
     w = lambda x0, y0, x1, y1, h=14: (bk(g, (x0, y0, x1, y1), h, F-1), bk(g, (x0+.2, y0+.2, x1-.2, y1-.2), h+.3, h-.3, KOPS)); st = lambda x, y, r, h=14: (bk(g, Point(x, y).buffer(r, quad_segs=5), h, F-1), bk(g, Point(x, y).buffer(r-.2, quad_segs=5), h+.3, h-.3, KOPS)); r_ = lambda x0, y0, x1, y1, h=8: bk(g, (x0, y0, x1, y1), h, F-1)
     for d in (0, 1):
         f = lambda x0, x1: (x0, x1) if not d else (2*c-x1, 2*c-x0)

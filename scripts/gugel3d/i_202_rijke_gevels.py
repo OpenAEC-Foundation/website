@@ -105,7 +105,7 @@ def fig_1(g):
     g.blokken((144, 1470, 264, 1512), 3, 40, (), 5, 1, N, 30); g.vlak((142, 1468.6, 266, 1472), 7, 28, N)
     for y0, y1, u in ((1470, 1479, -4), (1479, 1488.6, 6), (1488.6, 1498, 16), (1498, 1512, 26)): g.vlak((311 if u < 10 else 298 if u < 20 else 286, y0, 428 if u < 10 else 440, y1), u, 30, N)
     g.vlak((112, 1512, 548, 1518), 60, D, N)
-    g.vlak((124, 1466, 480, 1470), -25, D-1, N); g.vlak((124, 1258, 480, 1466), -96, 104, WIT); [g.vlak((a, 1300, a+46, 1466), -94.6, 100, HOUT) for a in (184, 348)]
+    g.vlak((124, 1466, 480, 1470), -25, D-1, N); g.vlak((134, 1258, 479, 1466), -96, 104, WIT); [g.vlak((a, 1300, a+46, 1466), -94.6, 100, HOUT) for a in (184, 348)]
     for i in range(0, 9, 2): ligt_(g, 126, 478, -34-i*7, -30-i*7, 1259, 1266)
     for a in (184, 348):
         for i in range(2): [g.vlak((a+4+i*20.4, y0, a+21.6+i*20.4, y1), -93, 95, HOUT) for y0, y1 in ((1306, 1350), (1356, 1400), (1406, 1460))]
@@ -122,13 +122,18 @@ def fig_1(g):
     u = UG; g.vlak((133, 857, 546, 869), u, 14-u, HOUT); [relief(g, (a, 857, a+82, 869), u, 1.5, marge=.5, trap=0) for a in (134, 216, 298, 380, 462)]; lagen_(g, 135, 536, u-10, 0, [(869, 872, 9), (872, 879, 7), (879, 882, 5), (882, 886, 3), (886, 892, 1.6)], 0); [bol(g, 138+i*5.2, 875.4, 2.2, 2.6, hoog=2.2, uit=u-3.2, mat=HOUT) for i in range(78)]; tandrij(g, [137+i*4.6 for i in range(87)], 2.6, 882, 886, u-7, 2.4, HOUT, 0)
     top_1(g)
     # de eindstijl van de bouwmuur links
-    g.vlak((129, 870, 138, 1245), U2+5, D-4, HOUT); lagen_(g, 127, 139, 6, 0, [(1245, 1248, 28), (1248, 1252, 4)], 0)
-    # zijgevels: rechts steken de verdiepingen ook over, op consoles; links een gladde bouwmuur
+    g.vlak((129, 870, 138, 1245), U2+5, 14, HOUT); lagen_(g, 127, 139, 6, 0, [(1245, 1248, 28), (1248, 1252, 4)], 0)
+    # zijgevels: rechts steken de verdiepingen ook over, op consoles; links loopt het vakwerk van onder tot boven door
     N_ = lambda h, a, y0, y1, r, k: vakwand(h, a, D, y0, y1, k, 9, r, 1, WIT, 0, 5)
     zij_(g, 480, 1, lambda h: (N_(h, 0, 1258, 1466, (1340,), 5), h.blokken((0, 1466, D, 1512), 2, 34, (), 4, 1, N, 8), [kopklos(h, x, 11, 0, 36, 1250, 1262, 1264, 1326, 0) for x in range(8, D-10, 62)]))
     zij_(g, 517, 1, lambda h: (N_(h, -U1, 1064, 1250, (1168,), 6), [kopklos(h, x, 10, 0, 18, 1050, 1062, 1064, 1108, 0) for x in range(-U1+8, D-10, 60)], [ruitjes(h, (x, 1080, x+30, 1150), 2.4, 3, 6) for x in (54, 154)]))
     zij_(g, 535, 1, lambda h: (N_(h, -U2, 866, 1050, (984,), 6), h.vlak((-U2, 1022, D, 1048), 1.6, 6, HOUT), [ruitjes(h, (x, 900, x+30, 970), 2.4, 3, 6) for x in (40, 144)]))
-    zij_(g, 129, -1, lambda h: h.vlak((-U2, 880, D, 1512), 0, 8, WIT))
+    def links(h):
+        for a, y0, y1, r, k in ((14, 866, 1050, 984, 5), (14, 1064, 1250, 1168, 5), (41, 1258, 1466, 1340, 5)): N_(h, a, y0, y1, (r,), k)
+        for y0, y1, a in ((1050, 1064, 14), (1250, 1258, 14)): h.vlak((a, y0, D, y1), 1.4, 5, HOUT); h.vlak((a, y1-3, D, y1), 2.6, 1.3, HOUT)
+        for x in (86, 192): ruitjes(h, (x, 896, x+30, 968), 2.4, 3, 6); ruitjes(h, (x, 1080, x+30, 1152), 2.4, 3, 6)
+        h.blokken((40, 1466, D, 1512), 2, 12, (), 4, 1, N, 8)
+    zij_(g, 133, -1, links)
     # het steile dak achter de top en de achterkant
     K = [(0, 398), (206, 862)]; zadel(g, AS, K, UG-10, -D-4, 3, LEI, (9, 13, 'recht')); g.vlak([(AS-5, 402), (AS, 392), (AS+5, 402)], UG-9, D+4, LOOD); g.vlak(unary_union([Polygon([(AS, 402), (AS+202, 862), (AS-202, 862)]), box(133, 861, 535, 1060), box(137, 1050, 517, 1256), box(129, 1250, 480, 1512)]), 4-D, D-.5, WIT); ligt_(g, 540, 549, -D-4, UG-11, 860, 866, LOOD); g.vlak((133, 860, 536, 866), UG-12, D-1, HOUT)
 
@@ -182,7 +187,7 @@ def fig_1b(g):
     for y0, y1, z in ((542, 560, 1.6), (561, 577, 3)): g.vlak((a, y0, e+z, y1), u2+z, 10, HOUT); relief(g, (480, y0+.6, 622, y1-.6), u2+z, 1.8, marge=.5); krul(g, a+5, (y0+y1)/2, 5, 1, 90, 1.4, .3, None, u2+z, HOUT)
     # onderkant van de overstek en de hoekconsole
     lagen_(g, a, 597, 0, 20, [(577, 581, 25), (581, 585, 21), (585, 592, 15), (592, 599, 4), (599, 606, 2)], 0); tandrij(g, [a+3+i*5 for i in range(24)], 3, 585.4, 591.6, 14.6, 4, HOUT, 0)
-    g.vlak((a, 606, 600, 707), -2, 20, HOUT); g.vlak((a, 607, 539, 707), -9, 26, HOUT); ruitjes(g, (a, 608, 539, 707), -4, 5, 7, 3, 1); g.vlak((539, 606, 592, 707), 0, 10, HOUT, [box(552, 621, 581, 707)]); g.vlak((551, 620, 582, 707), -5, 10, HOUT); [relief(g, v, 0, 2, marge=.5) for v in ((540, 609, 552, 650), (582, 609, 592, 660), (552, 609, 581, 620))]; relief(g, (553, 623, 580, 664), -5, 3, marge=.4); hang(g, 566.5, 664, 704, 10, -5); [bol(g, x, 655+i*8, 3, 3, hoog=2.4, uit=0, mat=HOUT) for x in (546, 586.6) for i in range(7)]; g.vlak((592, 681, 600, 707), 3, 0, HOUT)
+    g.vlak((a, 606, 592, 707), -9.6, 27, HOUT); g.vlak((592, 606, 600, 707), -2, 27, HOUT); g.vlak((a, 607, 539, 707), -9, 26, HOUT); ruitjes(g, (a, 608, 539, 707), -4, 5, 7, 3, 1); g.vlak((539, 606, 592, 707), 0, 10, HOUT, [box(552, 621, 581, 707)]); g.vlak((551, 620, 582, 707), -5, 10, HOUT); [relief(g, v, 0, 2, marge=.5) for v in ((540, 609, 552, 650), (582, 609, 592, 660), (552, 609, 581, 620))]; relief(g, (553, 623, 580, 664), -5, 3, marge=.4); hang(g, 566.5, 664, 704, 10, -5); [bol(g, x, 655+i*8, 3, 3, hoog=2.4, uit=0, mat=HOUT) for x in (546, 586.6) for i in range(7)]; g.vlak((592, 681, 600, 707), 3, 0, HOUT)
     zij_(g, 600, 1, lambda h: (h.vlak((-u1, 606, 26, 707), 0, 4, HOUT), kopfiguur(h, 6, 580, 681)))
     zij_(g, e, 1, lambda h: (h.vlak((-u2, 347, 26, 542), 0, 6, HOUT), [h.vlak(v, 1.4, 0, HOUT) for v in ((-u2+3, 352, 22, 474), (-u2+3, 498, 22, 538))])); zij_(g, 592, 1, lambda h: h.vlak((-1, 681, 9, 707), 8, 0, HOUT))
 

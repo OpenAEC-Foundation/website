@@ -22,7 +22,7 @@ def diep(g, naam, vak, laag=(), **k):
 
     def zet(g, q, z0, z1, mat, klein=.4):
         vloer = not z0 and (abs(z1-z) < .01 or abs(z1-z-.25) < .01) and mat in (grond, N); streep = abs(z0-z) < .01 and abs(z1-z-.35) < .01
-        if streep or q.area < 120: q = q.buffer(-.3, join_style=2).buffer(.3, join_style=2).simplify(.3)  # geen flinters langs de muur
+        if streep or (q.area < 120 and klein > .3): q = q.buffer(-.3, join_style=2).buffer(.3, join_style=2).simplify(.3)  # geen flinters langs de muur
         if (vloer or streep) and q.intersects(al):
             for v, h, m in laag: oud(g, q.intersection(vlak_(v)), 0 if vloer else h, h if vloer else h+.35, m if vloer else mat, klein)
             q = q.difference(al)
@@ -105,7 +105,7 @@ def fig_1(g):
 
 def fig_2(g):
     hof_2 = Polygon([(362, 377), (412, 337), (463, 386), (440, 462), (362, 462)]).difference(Point(449, 427).buffer(44))
-    diep(g, '2', (95, 185, 760, 588), dun=2.6, lijn=14, wis=[hof_2, (459, 192, 480, 212), (95, 185, 400, 235)], laag=[(hof_2.buffer(6), 1, 30)], raam=[(357.5, 430), (387, 468)], pot=[(365.5, 370)], trap=[wentel(449, 427, 17.3, 36.5, 160, 322, 16)], huis=[[(100, 575), (137, 545), (290, 392), (330, 384), (484, 232), (748, 515), (716, 575), (100, 575)]],
+    diep(g, '2', (95, 185, 760, 588), dun=2.6, lijn=14, wis=[hof_2, (459, 192, 480, 212), (95, 185, 400, 235)], laag=[(hof_2.buffer(6), 1, HOF_)], raam=[(357.5, 430), (387, 468)], pot=[(365.5, 370)], trap=[wentel(449, 427, 17.3, 36.5, 160, 322, 16)], huis=[[(100, 575), (137, 545), (290, 392), (330, 384), (484, 232), (748, 515), (716, 575), (100, 575)]],
         ramen=[(625, 567.5, 657, 580), [(433, 347), (463, 379), (459, 383), (429, 351)], [(685, 442.2), (706, 464.8), (697.6, 472.6), (676.6, 450)], [(741, 537.5), (732.5, 555.5), (724.5, 551.7), (733, 533.7)]], extra=[(Point(449, 427).buffer(17, 10).difference(Point(449, 427).buffer(15.6, 10)), 0, 29.5, HOUT)])
 
 
@@ -156,7 +156,7 @@ def fig_5(g):
                [*arm((646.2, 1303), (656, 1306.7), (651.8, 1286.7), (661.8, 1291), 6), bordes((655, 1272.2), (668, 1278), (662, 1291), (649, 1285.5)), *arm((655, 1272.2), (651.8, 1281), (622.9, 1257.8), (619.7, 1266.7), 11), bordes((607, 1254), (622.9, 1257.8), (614, 1281), (600, 1284)), *arm((615.5, 1273), (613, 1281), (646, 1285.5), (641.8, 1296.7), 11)],
                [*arm((374, 1382), (384.5, 1379.5), (370, 1360), (381, 1357.5), 9)], [*arm((384.5, 1357), (396, 1354.5), (388, 1378.5), (398, 1376), 9)], [recht(494, 1152, 498.7, 1173, 11, 'v')], [wentel(498, 1322, 1.5, 7.5, 60, 300, 12)], [wentel(525, 1223, 1.5, 6, 0, 330, 10)]]
     treden_5 = [Polygon(q[1]).buffer(-1.2) for t in trappen for q in t if q[0] == 'vlak']; kern = vlak_(HUIS_5)
-    d = diep(g, '5', (232, 1010, 840, 1472), dun=2.8, lijn=14, h=20, huis=[HUIS_5], laag=[(v, 1, 30) for v in hoven], top=[18.5, 18.5, 3, 18.5, 18.5, 18.5, 18.5, 18.5, 18.5, 18.5], trap=trappen,
+    d = diep(g, '5', (232, 1010, 840, 1472), dun=2.8, lijn=14, h=20, huis=[HUIS_5], laag=[(v, 1, HOF_) for v in hoven], top=[18.5, 18.5, 3, 18.5, 18.5, 18.5, 18.5, 18.5, 18.5, 18.5], trap=trappen,
         deuren=[(748.5, 1180, 757.5, 1195)], wis=[*(vlak_(v).buffer(-7) for v in BUREN), *(vlak_(v).buffer(4) for v in OPEN_5), *treden_5, [(722.9, 1144.4), (731.8, 1140), (741.8, 1144.4), (748.4, 1171), (749.5, 1197.8), (747.3, 1226.7), (734, 1237.8), (724, 1231), (727.3, 1197.8)], [(617.5, 1142), (633.5, 1141), (637, 1201), (620, 1203)], [(506, 1149), (523, 1147), (526, 1208), (510, 1210)]])
     romp = unary_union([Polygon(k.exterior) for k in delen(d['muur'].union(kern))]).buffer(.4)
     for v in BUREN: zet_(g, vlak_(v).difference(unary_union([romp, *(vlak_(o) for o in OPEN_5)])), 0, 7, BETON)       # de belendende gebouwen als lage blokken

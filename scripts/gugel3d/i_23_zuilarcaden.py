@@ -45,7 +45,7 @@ def fig_1(g):
     c, m, r, Y, T, u = 192, 305.5, 77, 299.5, 36, 11; X = (85.5, 304.4); A = (2*c-m, m); w = m-r-c; k = dict(links=0, rechts=0); I = lambda s, a, e=0: (A[(s+1)//2]-s*(r-e)*math.cos(math.radians(a)), Y-(r-e)*math.sin(math.radians(a)))
     O = [poort(a-r, a+r, 310, Y) for a in A]; g.vlak((X[0], 196, X[1], Y), -4.2, T, N, O); L = [[I(-1, a, 6), (c-d, y), (c+d, y), I(1, a, 6)] for a, d, y in ((16.5, 21, 270.5), (33, 30, 244.5), (49, 46, 221.5))]
     for s in (1, -1): L += [[I(s, 65.4, 6), (c+s*69.8, 194)], [I(s, 81.5, 6), (c+s*99.4, 194)], (c+s*30, 221.5, c+s*30, 244.5), (c+s*46, 194, c+s*46, 221.5)]
-    natuur(g, (X[0], 196.4, X[1], Y), L, unary_union(O), 0, .9, 4); penant(g, c, w, 299, 531, T); kap_(g, c-w, c+w, 325, 'r25.5+5.6', 0, T)
+    voegwerk(g, (X[0], 196.4, X[1], Y), L, unary_union(O)); penant(g, c, w, 299, 531, T); kap_(g, c-w, c+w, 325, 'r25.5+5.6', 0, T)
     g.vlak([(c-23.5, 505), (c-23.5, 420), (c-20.5, 225), (c+20.5, 225), (c+23.5, 420), (c+23.5, 505)], u, 2); kap_(g, c-23.5, c+23.5, 531, 'r11.6+8 k9.4-6 r5-.4', u, 6); kap_(g, c-20.5, c+20.5, 225.4, 't4.4+2 r8.4 r1.6+1 k12+6 r2.6+.6', u, 6)
     kap_(g, *X, 196.5, 'r20 r6+2 r27.4-1.6 k8.6+6.4 r1.6+.8 r11.6+6 r1.4+.8 z12.6+9 r2.8+.8', u, T, **k); grond(g, 82, 304.4, 531, 34, 48)
 
@@ -66,7 +66,7 @@ def fig_3(g):
     bogen(g, (X[0], 185, X[1], V), A, r, Y, V, T, K); [archi(g, a, Y, r, 'r8.4+1.2 r.6+.5 k4+2.4 r2+.8', V, X) for a in A]; penant(g, c, w, V-.4, 530, T, K); kap_(g, c-w, c+w, 328, 't3+1.4 r6.4 t3+1.6 r3.2 k7+4.4 r1+.6 r4.4+.8', 0, K[0]); kap_(g, c-w, c+w, 530, 'r20+4.4 k3.6-2.6 r2.4-.8', 0, K[0])
     g.vlak([(c-20.3, 506), (c-20.3, 430), (c-18.8, 213), (c+18.8, 213), (c+20.3, 430), (c+20.3, 506)], u, 2); kap_(g, c-18.8, c+18.8, 214, 't4+1.6 r8 r1+.8 r2.6+.6 k9+6 r3.4+.8', u, 6); kap_(g, c-20.3, c+20.3, 530, 'r14+8 r.2-4 t5+3 r1.6-1 h3.6-2.4 r1-.2', u, 6)
     kap_(g, *X, 186, 'r9 r6.8+1.4 r1.2+1.6 k4+2 r2.6+.8 r29-4.4 r1+.6 k3+2.2 r.8+.6 r3.6 h3.6+3 r.6+.6 r5.6+5 r1.6+.8 z8.2+6 r2.4+.8', u, T, **k); f = u+1.4
-    [patera(g, x, 147.4, 11.4, f) for x in (589, 637.6, 686, 734.5)]; [ossenkop(g, x, 149, f) for x in (613.3, 661.8, 710.3, 758.9)]; grond(g, 560, 783.6, 530, 28, 52)
+    dieper(g, 1.2, lambda: ([patera(g, x, 147.4, 11.4, f) for x in (589, 637.6, 686, 734.5)], [ossenkop(g, x, 149, f) for x in (613.3, 661.8, 710.3, 758.9)]), f); grond(g, 560, 783.6, 530, 28, 52)
 
 
 def fig_4(g):
@@ -77,7 +77,7 @@ def fig_4(g):
     P = u+6.6; g.vlak((c-22, 435.6, c+22, 527), P, 2); kap_(g, c-22, c+22, 449, 'r2.6+.6 r1+.6 h4.4+4.6 r5+1.4', P, 6); kap_(g, c-22, c+22, 527, 'r13+5 k5-3.6 r3.6-.4', P, 6)
     kap_(g, *X, 170, 'r11.6 r3.6+2 r24.8-1.2 r1+.8 k4+2.4 r1+.6 r4+1.4 r9.6+5 r1.2+.8 z6.4+5 r2.4+.8', u, T, **k); f = u+.8
     for x in (781, 821, 861, 902, 941.6, 981.6): a, e = max(x-9, X[0]), x+9; triglief(g, x-9, x+9, 130.6, 155, f, 1.8, X); g.vlak((a, 158.6, e, 160.2), u+1.8, 2); druppels(g, a, e, 160, 162.8, max(2, round((e-a)/3)), u+1, 1.2)
-    [patera(g, x, 143, 7.6, f) for x in (801, 841, 881, 921.4, 961.4)]; grond(g, 783.8, 1006, 527.4, 28, 52)
+    dieper(g, 1.4, lambda: [patera(g, x, 143, 7.6, f) for x in (801, 841, 881, 921.4, 961.4)], f); grond(g, 783.8, 1006, 527.4, 28, 52)
     grondplan(g, [[box(782, 438, 810, 457), box(806, 419, 818.6, 443)], [box(782, 400.5, 808.5, 439), box(800, 420, 815, 438.5), box(782, 438, 800, 448.5)]])
 
 
@@ -202,4 +202,4 @@ def fig_7(g):
 
 
 @blad('055L', 'Arcaden met een orde ervoor: pilasters en halfzuilen, hun plattegronden en een loggia met zwikfiguren, beelden in nissen en een balustrade', (18, 5), 1559)
-def _(b, H): g = Gevel(b, H); [f(g) for f in (fig_1, fig_2, fig_3, fig_4, fig_5, fig_6, fig_7)]
+def _(b, H): g = Gevel(b, H); [dieper(g, h, lambda: f(g)) for f, h in ((fig_1, 1.5), (fig_2, 1.5), (fig_3, 1.5), (fig_4, 1.5), (fig_5, 1.25), (fig_6, 1.25), (fig_7, 1.2))]

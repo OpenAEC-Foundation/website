@@ -280,6 +280,7 @@ def vloei_9(p): return lijn('V', [w for q in p for w in q])
 def fig_10(g):
     c, Y = 213.6, 1117.6; X = [110.8+25.7*i for i in range(9)]; top = lambda x, r=209.4: Y-math.sqrt(r*r-(x-c)**2); boog_ = lambda r, a: cirkelboog(c, Y, r, 90+a, 90-a, stap=2)
     g.vlak(Polygon([(90.8, 905.2)]+boog_(245.4, 29.6)[1:-1]+[(336.4, 905.2), (323.2, 930)]+boog_(216.6, 30.2)[::-1]+[(104, 930)]), 16, 8)
+    [g.vlak(box(x, 920, x+5.6, 1007).difference(Point(c, Y).buffer(600, quad_segs=60).difference(Point(c, Y).buffer(216.7, quad_segs=60))), 10.4, 8) for x in (104, 317.6)]      # de dagkanten
     w = [(104, 1007), (104, 930)]+boog_(216.6, 30)[1:-1]+[(323.2, 930), (323.2, 1007)]; g.lijst(w[::-1], 'p4.6-5', 15.4, 0, N, 6)
     strip(g, [(X[0], 1042.6), (X[0], 934.6)], 2.4, 3); strip(g, [(X[-1], 1042.6), (X[-1], 934.6)], 2.4, 3); plaatje(g, Polygon(boog_(210.6, 29.4)+boog_(208, 29.4)[::-1]), 3); plaatje(g, (X[0]-1.2, 1041.6, X[-1]+1.2, 1043.8), 3.4); regels(g, X[0], X[-1], ((1028.6, 3),), X, 2.8, 2)
     for x in X[1:-1]: spijl(g, x, top(x, 209)-.4, 1041.8, 2.8)

@@ -164,7 +164,7 @@ def fig_2(g):
     for s in (1, -1):
         lijn += [f(s, (170, 303), (58, 303), (42, 321)), f(s, (170, 345), (73, 345), (54, 355))]+[f(s, (170, y), (40, y)) for y in J[8:-1]]
         for i, y0 in enumerate(J[:-1]): lijn += [f(s, (x, y0), (x, J[i+1])) for x in W[i]]
-    natuur(g, vk, lijn, unary_union([R, box(c-42, 130, c+42, 279), box(c-14, 270, c+14, 324)]), 0, 1.1, diep=30); g.vlak(R.difference(O).union(box(c-14, 270, c+14, 324)), -.4, 30, N, [O])
+    voegwerk(g, vk, lijn, unary_union([R, box(c-42, 130, c+42, 279), box(c-14, 270, c+14, 324)]), 0, 2.4, 30, 2.6, .7); g.vlak(R.difference(O).union(box(c-14, 270, c+14, 324)), -.4, 30, N, [O])
     # de deurboog op imposten
     w = [(c-59, 394.6), (c-59, 380), *cirkelboog(c, 380, 59, 180, 0, stap=4)[1:-1], (c+59, 380), (c+59, 394.6)]; g.lijst(w, 'r4+2 r.8+1.4 r4.4 k1.6+1.4 r1+.6 r2.8+.4', 0, 0)
     for s in (1, -1): a, b = sorted((c+s*73.4, c+s*59)); kap_(g, a, b, 404.4, 'r1+1.4 h3+2.4 r1+.6 r2 r1+.8 r2+.6', 0, 30, links=0 if s < 0 else 2, rechts=0 if s > 0 else 2)
@@ -288,7 +288,7 @@ def fig_3(g):
     c = 306.6; M = {-1: ((767.4,), (781.6, 91), (800.4, 107), (821.6, 79.6), (838, 96.6), (864.6,), (885.4, 92), (917.4, 108), (940.4, 85), (968,), (987, 101.4), (1005.6, 82.6), (1032.8,), (1055,), (1073, 94.5), (1096.6, 79.5, 114.5), (1125, 93.6), (1153.8,), (1168.8,), (1199.8, 76.5, 97.5), (1229.2,), (1256, 88.6), (1276.6,)),
                     1: ((767.4,), (781, 520.6), (801, 534.4), (823, 512.6), (840.4, 528.6), (865, 523.4), (886, 528.4), (918, 537), (940, 513.6), (969, 530), (985.6, 535.6), (1007.4, 520.6), (1034, 532.4), (1056.2,), (1075.2, 515.5), (1101,), (1126, 525), (1143.4,), (1175.6, 525), (1191.8, 512.5), (1229.6, 525.5), (1258, 537.5), (1283.2,))}
     for s in (1, -1):
-        x0, x1 = sorted((c+s*120, c+s*243)); vk = (x0, 767.4, x1, 1304.6); r_ = [*M[s], (1304.6,)]; l = [(x0, y[0], x1, y[0]) for y in r_[1:-1]]+[(a, y[0], a, e[0]) for y, e in zip(r_, r_[1:]) for a in y[1:]]+([(512.5, 1212.4, x1, 1212.4), (537.5, 1212.4, 537.5, 1229.6)] if s > 0 else []); natuur(g, vk, l, None, 0, 1.1, diep=24)
+        x0, x1 = sorted((c+s*120, c+s*243)); vk = (x0, 767.4, x1, 1304.6); r_ = [*M[s], (1304.6,)]; l = [(x0, y[0], x1, y[0]) for y in r_[1:-1]]+[(a, y[0], a, e[0]) for y, e in zip(r_, r_[1:]) for a in y[1:]]+([(512.5, 1212.4, x1, 1212.4), (537.5, 1212.4, 537.5, 1229.6)] if s > 0 else []); voegwerk(g, vk, l, None, 0, 2.4, 24, 2.6, .7)
         g.vlak((x0, 1304, x1, 1349), 4, 24); kap_(g, x0, x1, 1316.4, 'r4+4.6 z6.4-4 r1.4-.6', 4, 24, links=0, rechts=0)
         a, b = sorted((c+s*107.4, c+s*119.6)); g.vlak((a, 886, b, 1313), -2, 26)
         zijde_3(g, c, s)
@@ -305,13 +305,13 @@ def fig_3(g):
         x = c+s*174.6; rand_(g, (x-5, 803.6, x+5, 844.6), 'r1+1 r.8-.6', 6, 0); [(bloem(g, x, y, 3.4, 6, 6), [bol(g, x+k*2.6, y+4.6, 1.2, 1.2, hoog=1.4, uit=6) for k in (1, -1)]) for y in (808, 818, 828, 838)]
     lunet_3(g, c); g.vlak((c-243, 1314, c+243, 1332.4), 72, 24); g.vlak((c-243, 1332, c+243, 1349.4), 92, 24)
     fig_6(g)
-    # de plattegrond op dezelfde schaal
-    m = 304
+    # de plattegrond op dezelfde schaal, naar voren gehaald uit de schaduw van de treden
+    m = 304; n_ = len(g.b.d)
     for s in (1, -1):
         P = lambda *l: Polygon([(m+s*a, y) for a, y in l]).buffer(0); x = m+s*151
         g.vlak(P((239, 1368), (117, 1368), (117, 1381), (104, 1381), (104, 1401.6), (116.6, 1411.6), (116.6, 1420), (188, 1420), (188, 1411.6), (239, 1411.6)), 14, 2); g.vlak(Point(x, 1434.6).buffer(17, quad_segs=14), 14, 2); g.vlak(P((239, 1411), (204, 1411), (204, 1437.6), (186, 1437.6), (186, 1469), (115.4, 1469), (115.4, 1411), (110, 1411), (110, 1421.4), (239, 1421.4)), 3, 2)
         g.vlak(P((195, 1412), (195, 1430), (178, 1430), (178, 1460), (124, 1460), (124, 1412)), 5, 2); kring(g, x, 1434.6, 18.4, 't4+2.4 r1-1 r3', 5)
-    g.vlak((m-239, 1411.4, m+239, 1496), 0, 2); g.vlak((m-239, 1411.4, m+239, 1486), 1.4, 2)
+    g.vlak((m-239, 1411.4, m+239, 1496), 0, 2); g.vlak((m-239, 1411.4, m+239, 1486), 1.4, 2); vooruit(g, n_, 64)
 
 
 def fig_6(g):
@@ -319,7 +319,8 @@ def fig_6(g):
     c = 306.6; w = -40; u = -34; O = poort(c-42, c+42, 1278.6, 1143); E_ = Polygon([(c+19.6*math.cos(math.radians(a)), 1023-24.2*math.sin(math.radians(a))) for a in range(0, 360, 10)])
     g.vlak((c-94, 933.6, c+94, 1278.4), w-1.6, 8, MORTEL, [O, E_]); y = 933.6; S = unary_union([box(c-54, 944, c+54, 1020), box(c-78, 1020, c+78, 1066), box(c-88, 1064, c+88, 1082), box(c-75, 1080, c+75, 1250), box(c-81, 1250, c+81, 1279)])
     while y < 1278:
-        for q in delen(box(c-94, y+.35, c+94, min(1278.4, y+3.75)).difference(S.buffer(-1))): g.vlak(q, w, 6, BAK, klein=1)
+        k_ = round((y-933.6)/4.05)%2/2
+        for q in delen(box(c-94, y+.35, c+94, min(1278.4, y+3.75)).difference(S.buffer(-1))): [g.vlak(d, w, 6, BAK, klein=1) for x in range(-1, 20) for d in delen(q.intersection(box(c-94+10.4*(x+k_)+.25, y, c-94+10.4*(x+1+k_)-.25, y+4)))]
         y += 4.05
     g.vlak(S.difference(O).difference(E_), u-2, 8)
     # boog en stijlen
@@ -429,17 +430,18 @@ def fries_4(g, c, u):
 
 
 def fig_4(g):
-    c = 789.5
+    # de hele poort staat naar voren: anders valt de kroon in de schaduw van de treden van fig. 2
+    c = 789.5; n_ = len(g.b.d)
     for s in (1, -1):
-        a, b = sorted((c+s*118.5, c+s*212)); g.vlak((a, 998, b, 1486), 0, 30); a, b = sorted((c+s*212, c+s*228)); g.vlak((a, 909, b, 1486), -6, 24)
+        a, b = sorted((c+s*118.5, c+s*212)); g.vlak((a, 998, b, 1486), 0, 30); a, b = sorted((c+s*212, c+s*228)); g.vlak((a, 998, b, 1486), -6, 24); a, b = sorted((c+s*177, c+s*228)); g.vlak((a, 909, b, 998.4), -6, 24)
         for y in (909.6, 962): voeglijn(g, (min(c+s*177.6, c+s*228), y), (max(c+s*177.6, c+s*228), y), -6, .8)
         herme(g, c+s*153.4, 14, s < 0)
     for a, b, u, d in ((-177.5, 177.5, 6, 30), (-177.5, -130.5, 36, 8), (130.5, 177.5, 36, 8)): g.vlak((c+a, 867.4, c+b, 998.6), u, d); kap_(g, c+a, c+b, 998.6, A4, u, d); kap_(g, c+a, c+b, 909.4, K4, u, d)
-    fries_4(g, c, 6)
+    dieper(g, 1.5, lambda: fries_4(g, c, 6), 6)
     for s in (1, -1):
         x = c+s*154; P = (x-18, 913.6, x+18, 957.6); rand_(g, P, 'r1.2+1 h1.4-.6 r.6-.4', 36, 1); kop(g, x, 934, 13, 36, 'krul', baard=.5); [krul(g, x+k*9.6, 931, 6, k, 180 if k > 0 else 0, 1.6, .24, [(x+k*2, 945), (x+k*5, 940)], 36) for k in (1, -1)]; [bloemblad(g, x+k*3, y, 13, 5, a, 2.4, 36, .7) for k in (1, -1) for y, a in ((926, k*38), (946, k*118), (948, k*158))]; [bol(g, x+k*11, 952, 2, 2, hoog=3, uit=36) for k in (1, -1)]
     cartouche_4(g, c); g.vlak((c-194.6, 1471, c+194.6, 1486.4), 62, 90); g.vlak((560, 1486, 1019, 1490), 74, 104)
-    fig_7(g)
+    fig_7(g); vooruit(g, n_, 55)
 
 
 def fig_7(g):
@@ -462,4 +464,6 @@ def fig_7(g):
 
 
 @blad('052L', 'Poorten en poortdeuren uit de renaissance: portalen met zuilen, beelden en hermen, met doorsneden en een plattegrond', (16, 6), 1508)
-def _(b, H): g = Gevel(b, H); fig_1(g); fig_2(g); sectie_2(g); fig_3(g); fig_4(g)
+def _(b, H):
+    g = Gevel(b, H)
+    for f, d in ((fig_1, 1.1), (fig_2, 1.2), (sectie_2, 1), (fig_3, 1.1), (fig_4, 1.1)): dieper(g, d, lambda: f(g))

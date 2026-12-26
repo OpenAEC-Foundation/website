@@ -116,7 +116,7 @@ def kapel(h, c):
     k = 1.69; g_ = lambda x, p=0.: 463+abs(x-c)*k+p*1.964; bk(h, (c-38, 547, c+38, 698), 0, -6, HOUT, [box(c-30, 564, c+30, 622), box(c-30, 628, c+30, 690)]); [venster_h(h, v, 1, 1, -1, 4, 2.4, 1.2, lood=6.4) for v in ((c-30, 564, c+30, 622), (c-30, 628, c+30, 690))]
     bk(h, (c-41, 690, c+41, 698.4), 4, -5); bk(h, Polygon([(c-46, 548), (c, g_(c, 4)), (c+46, 548)]), -1, -5); delen_h(h, Polygon([(c-46, 548), (c, g_(c, 4)), (c+46, 548)]), 9, .6, 1.8)
     for s in (-1, 1):
-        def wang(q): v = Polygon([(-5, 556), (hoofd(556)-1, 556), (-5, NOK+(X1-C-4)*K)]); bk(q, v, 1.6, -1.6, MORTEL); [stenen_h(q, v.buffer(-3, join_style=2), 5, 12, z, .9, BAK, voeg=.6) for z in (2.4, -1.5)]; [bk(q, d, 3, -3) for d in delen(unary_union([box(-12, 556, -5, 698), box(-80, 556, -5, 564), box(-80, 620, -5, 627)]).intersection(v))]
+        def wang(q): v = Polygon([(-5, 556), (hoofd(556)-1, 556), (-5, NOK+(X1-C-4)*K)]); bk(q, v, 1.6, -1.6, MORTEL); w = v.buffer(-3, join_style=2); [bk(q, d, 2.4, -2.4, BAK) for i in range(37) for j in range(20) for d in delen(box(-6-12*(j+1)-(6 if i % 2 else 0)+.3, 556+5*i+.3, -6-12*j-(6 if i % 2 else 0)-.3, 561+5*i-.3).intersection(w)) if d.area > 2]; [bk(q, d, 3, -3) for d in delen(unary_union([box(-12, 556, -5, 698), box(-80, 556, -5, 564), box(-80, 620, -5, 627)]).intersection(v))]
         dwars_h(h, c+s*35, wang)
         dwars_h(h, c+s*34, lambda q: bk(q, band_h([(1, 600), (3, 580), (10, 562), (20, 551)], 5), 2.6, -2.6)); lig(h, c+s*34-3, c+s*34+3, 24, -2, 543, 550)
     dwarskap(h, c, 463, k, 65, 25, hoofd, 14, 8, PAN, 'recht', 2.2, 1.8); V = Polygon([(c-46, 549), (c, g_(c, 7)), (c+46, 549)])

@@ -300,7 +300,7 @@ def fig_3(g):
     """De plattegrond: de wanden laag afgesneden, met de vensters en deuren open tot de borstwering."""
     schuin = [((207.4, 400), (225.4, 418.4)), ((277, 400), (259, 418.4))]; vol = Polygon([(200.4, 274), (284, 274), (284, 392), (277, 392), (277, 400), (259, 418.4), (225.4, 418.4), (207.4, 400), (207.4, 392), (200.4, 392)])
     wand = unary_union([vol.buffer(.6, join_style=2).difference(vol.buffer(-3.4, join_style=2)), box(202, 306.4, 283, 310), box(257.4, 275, 261, 308), box(203, 390, 282, 393.6)]); dicht = unary_union([box(256, 286, 262, 297), box(279, 286, 288, 297), box(215, 389, 270, 395), box(233, 412, 251.4, 424)])
-    ramen = unary_union([box(x-5, y-4, x+5, y+4) for x in (202, 282.4) for y in (322, 340, 351, 361.4, 380)]+[rondje(p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t, 4.2) for p, q in schuin for t in (.3, .72)]); bk(g, vol.buffer(3, join_style=2), 2, 0, N); bk(g, vol.buffer(-1, join_style=2), 3, 2.05, HOUT)
+    ramen = unary_union([box(x-5, y-4, x+5, y+4) for x in (202, 282.4) for y in (322, 340, 351, 361.4, 380)]+[rondje(p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t, 4.2) for p, q in schuin for t in (.3, .72)]); bk(g, vol.buffer(3, join_style=2), 2, 0, N); bk(g, vol.buffer(-1, join_style=2), 3, 2.05, NOTEN)
     for p in delen(wand.difference(ramen.union(dicht))): bk(g, p, 21.4, 3.05, HOUT); bk(g, p.buffer(-.02), 22, 21.45, KOPS)
     for p in delen(wand.intersection(ramen)): bk(g, p, 9, 3.05, HOUT); bk(g, p.buffer(-1.1, join_style=2), 20, 9.05, GLAS)
     for p in delen(wand.intersection(dicht)): bk(g, p, 4, 3.05, N)

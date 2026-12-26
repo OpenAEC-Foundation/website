@@ -1,7 +1,7 @@
 """Gugel, plaat IV.33: vakwerkhuizen. Een tuinhuis met een open hal en een overdekte buitentrap, en een groot buitenhuis met een torenspits; elk van twee kanten, met de platte gronden van begane grond en verdieping."""
 from copy import deepcopy
 from i_161_tuinhuis import *
-from i_158_woon_en_tuinhuis import delen_h
+from i_158_woon_en_tuinhuis import delen_h, kilgoten
 from i_170_vakwerkhuizen import muur, deur_h, voet_h, dwarskap, zijkap, dakkapel, schoorsteen, pionnen, balustrade, staaf_h, boog_h, spitsraam
 from plan import plan, recht
 
@@ -88,7 +88,7 @@ def linkerkant_a(h, l):
     bk(h, (142, 509, 573, 514), 3, -6); balkkoppen(h, [150+i*29 for i in range(15)], 509, 8); bk(h, (302, 564, 573, 568), 1.6, -1)
     bk(h, (233.5, 513, 296.5, 634), -4, -6, WIT); deur_h(h, (244, 546, 286, 632), 2, 1.4, 5, 3, .6); [bk(h, (a, 516, e, 630), 0, -5) for a, e in ((236, 241), (289, 294))]; bk(h, (241, 536, 289, 541), .4, -5)
     # de overbouwde overloop met zijn topgevel
-    dwarskap(h, 264, 425, 1.63, 47, 74, hoofd, 11, 7.4); f = lambda x, p=0.: 425+abs(x-264)*1.63+p*1.912; V = Polygon([(222, 503), (222, f(222, 2)), (264, f(264, 2)), (306, f(306, 2)), (306, 503)])
+    dwarskap(h, 264, 425, 1.63, 47, 74, hoofd, 11, 7.4); kilgoten(h, 264, 425, 1.63, 46.6, hoofd, breed=3); f = lambda x, p=0.: 425+abs(x-264)*1.63+p*1.912; V = Polygon([(222, 503), (222, f(222, 2)), (264, f(264, 2)), (306, f(306, 2)), (306, 503)])
     veer_h(h, [(218, f(218, .6)), (264, f(264, .6)), (310, f(310, .6))], 6, 72, 68); binnen = V.buffer(-6, join_style=2); bk(h, V, 63, 60)
     for i in range(9):                                                  # schuine delen in de top: een ruit tussen twee driehoeken
         for s in (-1, 1): q = band_h([(264+s*60, 470+i*7-60), (264, 470+i*7)], 6.2).intersection(box(264 if s > 0 else 200, 0, 330 if s > 0 else 264, 999)).intersection(binnen); [bk(h, d, 64.4, 63) for d in delen(q)]

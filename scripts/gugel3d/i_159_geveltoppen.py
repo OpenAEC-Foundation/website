@@ -53,7 +53,7 @@ def zijden(g, x0, x1, doe):
 
 def vakwand(h, x0, x1, y0, y1, n, b, regels=(), schoor=1, vul=WIT, u=0., d=5., terug_=1.2, mat=HOUT, boven=1, onder=1):
     """Eenvoudig vakwerk: onderligger, bovenligger, n+1 stijlen, regels op de hoogten `regels` en schoren in de eindvakken."""
-    X = [x0+b/2+(x1-x0-b)*i/n for i in range(n+1)]; H_ = [y for y, k in ((y0+b/2, boven), (y1-b/2, onder)) if k]; hout_ = unary_union([box(x-b/2, y0, x+b/2, y1) for x in X]); h.vlak((x0, y0, x1, y1), u-terug_, d-1, vul)
+    X = [x0+b/2+(x1-x0-b)*i/n for i in range(n+1)]; H_ = [y for y, k in ((y0+b/2, boven), (y1-b/2, onder)) if k]; hout_ = unary_union([box(x-b/2, y0, x+b/2, y1) for x in X]); h.vlak((x0+.4, y0, x1-.4, y1-.4), u-terug_, d-1, vul)
     for y in H_: h.vlak((x0, y-b/2, x1, y+b/2), u+.3, d, mat)
     a, e = y0+(b if boven else 0), y1-(b if onder else 0)
     for x in X: h.vlak((x-b/2, a, x+b/2, e), u, d, mat)
@@ -78,8 +78,19 @@ def kr(g, x0, x1, y, leden_, u, d, mat=HOUT):
 
 
 def sluit(g, c, L, x0, x1, y1, D, mat=WIT):
-    """De achterkant waar het huis is afgesneden: een gladde wand onder het dak."""
-    g.vlak(onder_dak(c, L, 3.4).intersection(box(x0, -9e3, x1, y1)), 3-D, D-.4, mat)
+    """De achterkant waar het huis is afgesneden: een wand onder het dak met een vakwerkspant erin."""
+    S = onder_dak(c, L, 3.4).intersection(box(x0, -9e3, x1, y1)); g.vlak(S, 3-D, D-.4, mat); b = 6; q = b/2; top = S.bounds[1]
+    yb = S.intersection(LineString([(x0+.5, -9e3), (x0+.5, 9e3)])).bounds[1]+3; ym = (top+yb)/2+4; yr = (yb+b+y1-b)/2; N = S.buffer(-b, join_style=2)
+    def h_(v, uit=1.2):
+        for d in delen(v): g.vlak(d, 2-D, D+uit, HOUT)
+    for a, e in ((-9e3, c), (c, 9e3)): h_(S.difference(N).intersection(box(a, -9e3, e, yb)))
+    h_(box(x0, yb, x1, yb+b), 1.5); h_(box(x0, y1-b, x1, y1), 1.5); h_(N.intersection(box(c-q, -9e3, c+q, yb))); X = [x0+q+(x1-x0-b)*i/4 for i in range(5)]
+    for a, e in ((-9e3, c-q), (c+q, 9e3)): h_(N.intersection(box(a, ym-q, e, ym+q)), .9)
+    for s in (-1, 1): x = c+s*(x1-x0)/4; h_(N.intersection(box(x-q, ym+q, x+q, yb)))
+    for x in X: h_(box(x-q, yb+b, x+q, y1-b))
+    for i, (a, e) in enumerate(zip(X, X[1:])):
+        h_(box(a+q, yr-q, e-q, yr+q), .9)
+        if i in (0, 3): A, B = ((a, y1-b), (e, yb+b)) if i == 0 else ((e, y1-b), (a, yb+b)); h_(lat(A, B, b*.85).intersection(box(a+q, yb+b, e-q, y1-b)), .6)
 
 
 def dwarsklos(g, x, b, P, mat=HOUT):
@@ -278,7 +289,7 @@ def fig_7(g):
         for i, y in enumerate((1200, 1188, 1176, 1164)): [bloemblad(g, c+s*20+q*13, y, 9, 4.6, -q*(150-i*4), 2, P-3, 1, HOUT) for q in (1, -1)]
         for x, y, l_, a in ((74, 1208, 11, -62), (57, 1176, 13, -4), (47, 1172, 9, 14), (46, 1206, 10, 40), (60, 1192, 9, -30)): bloemblad(g, c+s*x, y, l_, 5, s*a, 2, P-3, 1, HOUT)
     # achter het scherm: de bovenste nis en de wand
-    v = k(box(652, 1080, 942, 1440), 2.6); g.vlak(v.intersection(box(0, 1090, 999, 1224)), 0, 6, HOUT, [box(762, 1140, 791, 1206), box(801, 1140, 830, 1206)]); [g.raam((a, 1140, a+29, 1206), 2, 4, 2, -2, HOUT, 1.2) for a in (762, 801)]
+    v = k(box(652.4, 1080, 939.6, 1440), 2.6); g.vlak(v.intersection(box(0, 1090, 999, 1224)), 0, 6, HOUT, [box(762, 1140, 791, 1206), box(801, 1140, 830, 1206)]); [g.raam((a, 1140, a+29, 1206), 2, 4, 2, -2, HOUT, 1.2) for a in (762, 801)]
     vak = [(720, 756), (760, 795), (799, 834), (838, 874)]; g.vlak(v.intersection(box(0, 1224, 999, 1410)), -1, 6, WIT, [box(a, 1224, e, 1376) for a, e in vak]); X = (718, 758, 797, 836, 876)
     for x in X: g.vlak((x-2.6, 1222, x+2.6, 1378), 2, 5, HOUT)
     for y, h, u in ((1222, 5, 2.4), (1250, 6, 2.6), (1258.6, 5, 1.6), (1277, 6, 5), (1375, 6, 3)): g.vlak((712, y-h/2, 882, y+h/2), u, 5, HOUT)
@@ -296,7 +307,7 @@ def fig_7(g):
     for i in range(49): g.vlak(plank_1(c-144+i*6, 1381.4, 1404), P-1, 3-P, HOUT)
     ligt_(g, 644, 948, -4, P+3, 1408.6, 1413.4); g.vlak((650, 1413.4, 942, 1420), P-1, 8-P, HOUT); ligt_(g, 658, 934, -4, P-14, 1431, 1437)
     for x in (662, 681, 718, 758, 797, 836, 876, 911, 930): dwarsklos(g, x, 6, pad(f'-4,1413.4 {P-8},1413.4 {P-8},1420 B{P-10},1428,{P-18},1424,{P-20},1431 -4,1431'))
-    g.vlak((660, 1420, 932, 1452), 2, 6, WIT); g.vlak((658, 1437, 934, 1441), 4, 6, HOUT); g.vlak((660, 1448, 932, 1452), 3.4, 6, HOUT)
+    g.vlak((656.4, 1420, 935.6, 1451.4), 2, 6, WIT); g.vlak((651.6, 1437, 940.4, 1441), 4, -.6, HOUT); g.vlak((651.6, 1448, 940.4, 1452.4), 3.4, -.6, HOUT)
     for x in (664, 682, 757, 836, 912, 928): g.vlak((x-3.4, 1441, x+3.4, 1462), 3, 6, HOUT)
     zijden(g, 652, 940, lambda h: vakwand(h, 0, D, 1302, 1452, 3, 8, (1376,), 1, WIT, 0, 5)); sluit(g, c, L, 654, 938, 1452, D)
 

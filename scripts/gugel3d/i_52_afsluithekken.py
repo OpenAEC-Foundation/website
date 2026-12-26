@@ -96,12 +96,12 @@ def koper_1(g):
 def fig_1(g):
     koper_1(g); hout_1(g); om_52(g, [(X_1, 22), (323.6, 22)], [(3.4, 740.4), (3.4, 748.6), (2.6, 750), (0, 750), (0, 752)]); R = [751, 767, 788, 803.6, 831, 849.6, 876]
     for i, (a, b) in enumerate(zip(R, R[1:])):
-        X = [X_1, *((95.4, 145.4, 198, 250, 298.4) if i % 2 else (117.4, 168.6, 222.8, 277)), 323.6]; g.vlak((X_1, a, 323.2, b), 21.2, 21.2)
-        for p, q in zip(X, X[1:]): g.vlak((p+(.5 if p > X_1 else 0), a+.5, q-(.5 if q < 323 else 0), b-.5), 22, 22)
-    g.vlak((X_1, 876, 326.6, 927), 24.6, 24.6); [g.vlak((p+(.5 if p > X_1 else 0), 876.4, q-(.5 if q < 326 else 0), 927), 25.4, 25.4) for p, q in zip((X_1, 169, 276), (169, 276, 327))]
+        X = [X_1, *((95.4, 145.4, 198, 250, 298.4) if i % 2 else (117.4, 168.6, 222.8, 277)), 323.6]; g.vlak((X_1, a, 323.2, b), 19.4, 19.4)
+        for p, q in zip(X, X[1:]): g.vlak((p+(.7 if p > X_1 else 0), a+.7, q-(.7 if q < 323 else 0), b-.7), 22, 22)
+    g.vlak((X_1, 876, 326.6, 927), 22.8, 22.8); [g.vlak((p+(.7 if p > X_1 else 0), 876.4, q-(.7 if q < 326 else 0), 927), 25.4, 25.4) for p, q in zip((X_1, 169, 276), (169, 276, 327))]
     # de pijler waar het hek tegenaan staat
     V = [(313.5, 46), (313.5, 11), (318, 11), (318, 7), (323, 7), *[(323+8.6*math.sin(t), 7-8.6*(1-math.cos(t))*.9) for t in (math.pi/2*i/9 for i in range(1, 10))], *[(337.7-6.1*math.cos(t), -.7-6.1*math.sin(t)) for t in (math.pi*i/20 for i in range(21))], (343.8, 2.6), (360.4, 2.6), (360.4, 46)]
-    Y = [138, 228, 314, 380, 472.6, 561, 641, 720.6, 789, 876, 927]; plan(g, Polygon(V).buffer(-.7, join_style=2), 927, 138); [plan(g, V, b-(.5 if b < 927 else 0), a+(.5 if a > 138 else 0)) for a, b in zip(Y, Y[1:])]
+    Y = [138, 228, 314, 380, 472.6, 561, 641, 720.6, 789, 876, 927]; plan(g, Polygon(V).buffer(-2.2, join_style=2), 927, 138); [plan(g, V, b-(.7 if b < 927 else 0), a+(.7 if a > 138 else 0)) for a, b in zip(Y, Y[1:])]
 
 
 # --- Fig. 2: een hek in de hoofdkerk te Evreux -------------------------------------------

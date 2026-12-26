@@ -1,6 +1,7 @@
 """Gugel, plaat III.37: doorsneden van beursgebouwen en kuurhuizen: Weenen (1), Berlijn (2), de Cursalon te Weenen (3), Brückenau (4) en Ischl (5). De zalen zijn opengesneden: het snijvlak
 vooraan, de zijwanden lopen naar achteren en de versierde wand staat achteraan. De diepte van de zalen is kleiner genomen dan die van het gebouw, zodat de achterwand niet te ver weg ligt."""
 from i_124_concertzalen import *
+from scan import beeldwerk
 
 B_133 = '167L'
 
@@ -185,7 +186,7 @@ def fig_3(g):
     c, T = 436, 112
     def helft():
         # onderste verdieping van de lange wand: schilderij, bogen, nis
-        vakken(g, T, (238, 880, 287, 950), l='r2+1.6 o2+1 r1.4-.6', mat=NOTEN); landschap(g, (242, 884, 283, 946), T); vakken(g, T, (240, 961, 289, 976), (293, 961, 303, 976), (349, 961, 358, 975), (362, 961, 374, 975), (231, 961, 237, 976), l='r1.2+.8', mat=N)
+        vakken(g, T, (238, 880, 287, 950), l='r2+1.6 o2+1 r1.4-.6', mat=NOTEN); voorstelling(g, (242, 884, 283, 946), T); vakken(g, T, (240, 961, 289, 976), (293, 961, 303, 976), (349, 961, 358, 975), (362, 961, 374, 975), (231, 961, 237, 976), l='r1.2+.8', mat=N)
         q = poort(309, 346, 978, 908); boogrand(g, 327.5, 18.5, 908, 908, T, 'r1.6+1.2 o2+.8 r2+.6'); [gordijn(g, (310+i*12, 922, 322+i*12, 977), T+5, RO) for i in range(3)]; ruitglas(g, poort(310, 345, 920, 908), T+4, 9, .8, NOTEN, 1); plak(g, (308, 917, 347, 922), T-1, T+7, N)
         [g.zuil(x, 958, 875, r, o, -T+k, 10, mat=ROODMARMER) for x, r, k, o in ((298, 4.6, 3, 'korinthisch'), (356.6, 4.6, 5, 'korinthisch'), (369, 2.4, 1, 'dorisch'))]; [plak(g, (x-7, 958, x+7, 978), T-4, T, N) for x in (298, 356.6)]
         # bovenste verdieping: medaillon, bogen met draperie, dubbele pilasters
@@ -213,10 +214,9 @@ def fig_3(g):
     borstwering(g, 153, 211, 834, 856, F+3, 11, N, 1.4); snij(g, (150, 856, 213, 860), 8, N, d0=F-1); [vaas_167(g, x, F+3, 834, 22, 7) for x in (147, 202)]; plak(g, (143, 834, 153, 858), F-1, F+7, N)
 
 
-def landschap(g, vak, d):
-    """Een geschilderd landschap: lucht, heuvels, een boom en een pad, in dunne lagen verf."""
-    x0, y0, x1, y1 = vak; w, h = x1-x0, y1-y0; p = lambda *P: Polygon([(x0+a*w, y0+b*h) for a, b in P]); L = [(box(*vak), BLAUW), (p((0, .62), (.3, .5), (.62, .6), (1, .48), (1, 1), (0, 1)), GROEN), (p((0, .8), (.4, .7), (1, .78), (1, 1), (0, 1)), GEEL), (p((.3, .82), (.36, .4), (.42, .4), (.46, .82)), HOUT)]
-    [plak(g, q, d-.5-i*.4, d+.3, m) for i, (q, m) in enumerate(L)]; [plak(g, Point(x0+a*w, y0+b*h).buffer(r*w, 5), d-2.3-i*.32, d-.4, GROEN) for i, (a, b, r) in enumerate(((.3, .3, .2), (.52, .22, .22), (.42, .12, .16)))]
+def voorstelling(g, vak, d):
+    """De figurengroep in het vak naast de bogen, als laag reliëf op een lichte grond."""
+    plak(g, vak, d-.5, d+.3, WIT); beeldwerk(g.b, g.H, '167L', vak, -d+.4, 3.6, 1, mat=N)
 
 
 # ---- 4: Kuurhuis te Brückenau ----

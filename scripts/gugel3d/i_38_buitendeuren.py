@@ -51,7 +51,7 @@ def fig_1_deur(g):
     for s in (1, -1):
         a, b = X(s, 4.8, 74); V += [(a, 183, b, 213), (a, 442, b, 472)]; a, b = X(s, 45.6, 74); V += [(a, 222, b, 322), (a, 332, b, 432)]
     V += [(c-34.8, 222, c+34.8, 252), (c-34.8, 402, c+34.8, 432)]; K = (c-34.8, 261, c+34.8, 393); g.vlak((c-83.2, 172.6, c+83.2, 482), U, 14, N, [*V, K]); [groefpaneel(g, v, U) for v in V]
-    g.vlak((c-83.2, 482, c+83.2, 489), U+1.6, 14); [voeglijn(g, (c+s*74, a), (c+s*74, b), U, .6) for s in (1, -1) for a, b in ((173, 183), (213, 222), (322, 332), (432, 442), (472, 481.6))]
+    g.vlak((c-83.2, 482, c+83.2, 489), U+1.6, 14); [houtvoeg(g, (c+s*74, a), (c+s*74, b), U, .6) for s in (1, -1) for a, b in ((173, 183), (213, 222), (322, 332), (432, 442), (472, 481.6))]
     # het middenpaneel met een dubbele lijst
     rand_(g, K, [(0, 0), (0, 2), (1, 2.8), (3.4, 2.8), (4.2, 1.6), (6.6, .4), (7, -7), (9, -7)], U, 1, N, 14); q = g.vorm(K); g.vlak(q.buffer(-7, join_style=2), U-7, 10); rand_(g, q.buffer(-9.4, join_style=2), [(0, -7), (0, -1), (.8, -.2), (2.6, -.2), (3.2, -1.2), (5, -2), (5.4, -6), (7.4, -6)], U, 1, N, 12); g.vlak(q.buffer(-17.2, join_style=2), U-3, 6)
     for x, y in [(s*78.6, y) for s in (1, -1) for y in (178.6, 217, 327, 437, 475.4)]+[(0, y) for y in (179, 217.4, 436.6, 475)]+[(s*40, y) for s in (1, -1) for y in (217, 256.6, 327, 397.6, 436.8)]: nop(g, c+x, y, 2.4, U)
@@ -523,7 +523,7 @@ def aedicula_12(g, m, U):
     omtrek(g, m-50.6, m+50.6, -F, 14, [(0, 1441.4), (.8, 1442), (.8, 1444), [(1.6, 1444.8), (3.4, 1446.8), (5, 1448)], (5.8, 1448.4), (5.8, 1478.8)])
 
 
-# ---- 11: een poort met een korfboog, twee deuren en een medaillon; links rijk, rechts strak ----
+# ---- 11: een poort met een korfboog, twee deuren en een medaillon ----
 M11, T11 = 547.5, -14
 groot = lambda d, y=1470, stap=3: korfpad(M11, 1088, 169, 116, 102, d, y, stap)
 klein_ = lambda c, d, y=None: korfpad(c, 1088, 35, 20, 14, d, y, 5)
@@ -561,11 +561,12 @@ def fig_11(g):
     for a, b in ((X0, x0+.4), (x1-.4, X1)): g.vlak((a, 916, b, 1478), S, 30)
     # de kroonlijst
     K_ = [(8.4, 908.6), [(9.8, 910.6), (10.2, 913.2), (9.4, 915.4)], (8, 916.8), (5.6, 917.2), (5.6, 919.6), (2.4, 920), [(1.2, 921.8), (1, 923.6), (2, 925.2)], (2.6, 925.8), (2.6, 928.4)]; omtrek(g, x0, x1, 0, 20, K_); omtrek(g, X0, x0, -S, 20, K_, 0, 0); omtrek(g, x1, X1, -S, 20, K_, 0, 0); g.vlak((X0, 908.6, X1, 917), S, 30)
-    # de archivolt, links met tanden en blokjes
+    # de archivolt met tanden en blokjes
     A0, A1 = [(0, T-8), (0, -8.6)], [(13, -8.6), (13, -6.8), (15, -6.6), (15, -5.9), (20, -4.6), (20, -3.4), (22.3, -3.4), (22.3, -2.8), (24, -2.7), (26, -2), (27.6, -.8), (28.5, -.4)]; A2 = [(35.5, 1.6), (37.5, 1.6), (37.5, -4)]
-    for s, B, C_ in ((-1, [(1.2, -8.6), (1.2, -12), (11.8, -12), (11.8, -8.6)], [(28.5, -2.2), (35.5, -2.2)]), (1, [], [(28.5, -1.4), (35.5, -1.4)])):
+    B, C_ = [(1.2, -8.6), (1.2, -12), (11.8, -12), (11.8, -8.6)], [(28.5, -2.2), (35.5, -2.2)]
+    for s in (-1, 1):
         for e in stukken_11(halve_boog(0, s, 1470, .3), (430, 477, 524) if s < 0 else (569.6, 616)): g.lijst(e, [*A0, *B, *A1, *C_, *A2], 0, 0, N, 26); g.b.d[-1][2] = [round(v, 3) for x, y in e for v in (x, g.H-y)]
-    for d0, d1, steek, vul, y, a, b in ((1.4, 11.6, 10.6, 7, 1407, -8.8, 5), (29.3, 34.8, 13.8, 7.6, 1470, .2, 4)): pad_ = lambda d, y=y: halve_boog(d, -1, y); [plaatje(g, e, b, a-b/2, N) for e in langs_boog(pad_, d0, d1, steek, vul)]
+    for d0, d1, steek, vul, y, a, b in ((1.4, 11.6, 10.6, 7, 1407, -8.8, 5), (29.3, 34.8, 13.8, 7.6, 1470, .2, 4)): [plaatje(g, e, b, a-b/2, N) for s in (-1, 1) for e in langs_boog(lambda d: halve_boog(d, s, y), d0, d1, steek, vul)]
     # het boogveld met het medaillon en vier velden
     ring_ = Point(m, 1015.5).buffer(43.4, 40); k47 = [Polygon(klein_(c, 47, 1200)) for c in (L, R)]; vak = Polygon(groot(-7, 1200)).difference(unary_union([ring_, *k47])); V = [e for c in (box(300, 900, m-10, 1070), box(m+10, 900, 800, 1070)) for e in delen(vak.intersection(c)) if e.area > 900]; V = [max(delen(e.intersection(box(395, 975, 700, 1046.6))), key=lambda q: q.area) for e in V]
     wig_ = max(delen(box(520, 1052, 575, 1080.8).difference(unary_union([Point(m, 1015.5).buffer(43.4, 40), *k47]))), key=lambda e: e.area if e.contains(Point(m, 1070)) else 0); open_ = [Polygon(klein_(c, 27.4, 1480)) for c in (L, R)]; g.vlak(W, T, 26, N, [*open_, *V, wig_, Point(m, 1015.5).buffer(25.4, 30)])
@@ -573,7 +574,7 @@ def fig_11(g):
     schuin_vak(g, wig_, T, 2.2, 6); [voeglijn(g, p, q, T, .5) for p, q in (((427.6, 1033.6), (424, 1024.6)), ((492, 1033.6), (495.4, 1024.8)), ((604.6, 1034), (601.4, 1025.4)), ((663.6, 1034), (666.6, 1025.4)))]
     medaillon_11(g, m, 1015.5, T)
     # de deuropeningen
-    for c, rijk in ((L, 1), (R, 0)): deur_11(g, c, T, rijk)
+    for c in (L, R): deur_11(g, c, T)
     pijler_11(g, m, T); post_11(g, x0, x1, X0, X1, S)
     # de treden
     for y0, y1, u in ((1415, 1431, -10), (1431, 1446, 4), (1446, 1461.4, 18)): balk(g, x0+36.6, x1-37.2, [(-40, y0), (u+1, y0), *[(u+1+2.4*math.sin(math.pi*i/8), y0+5.2*i/8) for i in range(1, 8)], (u+1, y0+5.2), (u, y0+5.4), (u, y1), (-40, y1)])
@@ -602,36 +603,34 @@ def medaillon_11(g, x, y, T):
     k_.klaar(g, T-.6, N, .3)
 
 
-def deur_11(g, c, T, rijk):
-    """Een deur met een getoogd licht, een middenpaneel met een schubbenrooster en een onderpaneel; `rijk` geeft kralen, koorden en vierpassen."""
+def deur_11(g, c, T):
+    """Een deur met een getoogd licht, een middenpaneel met een schubbenrooster en een onderpaneel, met kralen, koorden en vierpassen."""
     D = T-7; X = lambda h: (c-h, c+h); h_ = lambda d, y=None: klein_(c, d, y); b = c+.3
     g.lijst(h_(27.2, 1415.4), [(0, -14), (0, 1.4), (4.6, 2.4), (4.8, 3.6), (7, 3.6), (7.2, 5), (9, 5.6), (11.3, 6.6), (11.3, -14)], D, 0, N, 14)
-    van(HOUT)(lambda k: deurhout(k, c, D, rijk, h_, b))(g)
+    van(HOUT)(lambda k: deurhout(k, c, D, h_, b))(g)
 
 
-def deurhout(g, c, D, rijk, h_, b):
-    k0, k1 = ((c-42.6, c+43.6) if rijk else (c-42.6, c+43)); w = [(k0, 1393.8), *h_(19, 1393.8), (k1, 1393.8)]
-    g.lijst(w, [(0, -8), (0, 1.2), (1.4, 1.2), (1.6, -1.6), (6.2, -1.6), (6.4, 1.6), (8.2, 1.6), (8.2, -8)] if rijk else [(0, -8), (0, 1.2), (1.6, 1.2), (1.8, -.4), (6, .2), (6.2, 1.8), (8.2, 1.8), (8.2, -8)], D, 0, N, 10); G, P = Polygon(h_(11.7, 1182.6)), (c-(45.4 if rijk else 47), 1187.4, c+(45.8 if rijk else 45.6), 1341.4)
-    if rijk:
-        q = LineString([(k0, 1397.8), *h_(22.9, 1397.8), (k1, 1397.8)]); n = round(q.length/6.2); [bol(g, *q.interpolate(q.length*(i+.5)/n).coords[0], 1.9, 1.9, None, 0, 2.4, D-1.6, mat=N) for i in range(n)]
+def deurhout(g, c, D, h_, b):
+    k0, k1 = c-42.6, c+43.6; w = [(k0, 1393.8), *h_(19, 1393.8), (k1, 1393.8)]
+    g.lijst(w, [(0, -8), (0, 1.2), (1.4, 1.2), (1.6, -1.6), (6.2, -1.6), (6.4, 1.6), (8.2, 1.6), (8.2, -8)], D, 0, N, 10); G, P = Polygon(h_(11.7, 1182.6)), (c-45.4, 1187.4, c+45.8, 1341.4)
+    q = LineString([(k0, 1397.8), *h_(22.9, 1397.8), (k1, 1397.8)]); n = round(q.length/6.2); [bol(g, *q.interpolate(q.length*(i+.5)/n).coords[0], 1.9, 1.9, None, 0, 2.4, D-1.6, mat=N) for i in range(n)]
     O = (c-37, 1357.8, c+37.4, 1398.6); goot = [(P[0], 1341, P[0]+4.6, 1384), (P[2]-4.6, 1341, P[2], 1384)]; blad_ = Polygon(h_(19.4, 1394.2)).union(box(c-62.4, 1401.8, c+62.4, 1415.4)).union(box(k0, 1393, k1, 1402)); g.vlak(blad_, D, 10, N, [G, P, O, *goot]); [g.vlak(e, D-3.4, 6) for e in goot]
     # het licht
-    rand_(g, G, [(0, 0), (0, -2.6), (4.8, -2.6), (4.8, -.4), (8, -1.4), (8.2, -4.4), (10.4, -4.6), (10.6, -3.6), (11.7, -4), (11.7, -9)] if rijk else [(0, 0), (0, 1), (1.4, 1), (2, -1.4), (4, -1.4), (4.2, -.2), (8, -1.4), (8.2, -4.4), (10.4, -4.6), (10.6, -3.6), (11.7, -4), (11.7, -9)], D, 1, N, 12); g.vlak(G.buffer(-11.4, join_style=2), D-8, 14, GLAS)
+    rand_(g, G, [(0, 0), (0, -2.6), (4.8, -2.6), (4.8, -.4), (8, -1.4), (8.2, -4.4), (10.4, -4.6), (10.6, -3.6), (11.7, -4), (11.7, -9)], D, 1, N, 12); g.vlak(G.buffer(-11.4, join_style=2), D-8, 14, GLAS)
     # het middenpaneel
-    rand_(g, P, [(0, 0), (0, -2.8), (5.2, -2.8), (5.2, -1), (8.4, -3.2), (9.2, -3.2), (9.4, -1.8), (11, -1.8), (11.4, -2.8), (13.4, -3.2), (13.6, -5.6), (15.8, -5.6), (16, -4.4), (19.4, -4.8), (19.4, -10)] if rijk else [(0, 0), (0, 1), (1.6, 1), (2, -1.6), (4, -1.6), (4.4, -.2), (8.6, -.6), (8.8, -3.2), (11, -3.2), (11.4, -1.8), (14, -2.4), (14.4, -5), (16.6, -5), (17, -3.8), (19.4, -4.2), (19.4, -10)], D, 1, N, 12); g.vlak((P[0]+19, P[1]+19, P[2]-19, P[3]-19), D-9, 14, GLAS); schubben_11(g, (P[0]+19.4, P[1]+19.4, P[2]-19.4, P[3]-19.4), D-6.4, rijk)
-    if rijk: koord_11(g, list(G.buffer(-2.4, join_style=2).exterior.coords), 1.9, 2.9, D-2.6, 38); koord_11(g, [(P[0]+2.4, 1383), (P[0]+2.4, P[1]+2.4), (P[2]-2.4, P[1]+2.4), (P[2]-2.4, 1383)], 1.9, 2.9, D-2.8, 38); koord_11(g, [(P[0]+5, P[3]-2.6), (P[2]-5, P[3]-2.6)], 1.9, 2.9, D-2.8, 38)
+    rand_(g, P, [(0, 0), (0, -2.8), (5.2, -2.8), (5.2, -1), (8.4, -3.2), (9.2, -3.2), (9.4, -1.8), (11, -1.8), (11.4, -2.8), (13.4, -3.2), (13.6, -5.6), (15.8, -5.6), (16, -4.4), (19.4, -4.8), (19.4, -10)], D, 1, N, 12); g.vlak((P[0]+19, P[1]+19, P[2]-19, P[3]-19), D-9, 14, GLAS); schubben_11(g, (P[0]+19.4, P[1]+19.4, P[2]-19.4, P[3]-19.4), D-6.4)
+    koord_11(g, list(G.buffer(-2.4, join_style=2).exterior.coords), 1.9, 2.9, D-2.6, 38); koord_11(g, [(P[0]+2.4, 1383), (P[0]+2.4, P[1]+2.4), (P[2]-2.4, P[1]+2.4), (P[2]-2.4, 1383)], 1.9, 2.9, D-2.8, 38); koord_11(g, [(P[0]+5, P[3]-2.6), (P[2]-5, P[3]-2.6)], 1.9, 2.9, D-2.8, 38)
     # de tussenregel en het onderpaneel
     balk(g, P[0]+4.7, P[2]-4.7, [(D-9, 1341), (D+1.6, 1341), (D+1.6, 1344.6), (D+.8, 1345), (D+.8, 1352.2), (D+2, 1352.8), (D+2, 1354.6), (D-9, 1354.6)]); verdiepveld(g, O, D, [(0, 0), (0, 1.2), (1.4, 1.2), (2.2, -.4), (3, -.4), (3.2, -1.6), (4.8, -1.8), (5, -4.4), (7.2, -4.4), (7.4, -2.2), (9.4, -2.4), (9.8, -3), (13, -3.4), (13.2, -6), (15.2, -6), (15.4, -4), (16, -4)], -4)
 
 
-def schubben_11(g, v, U, rijk):
-    """Een rooster van schubben, om en om verschoven; `rijk` vult elke schub met een vierpas."""
+def schubben_11(g, v, U):
+    """Een rooster van schubben, om en om verschoven, met in elke schub een vierpas."""
     x0, y0, x1, y1 = v; b, h, r = 16.35, 18.3, 8.2; m = (x0+x1)/2; vak = box(*v); C_ = [(m+(j+(.5 if i % 2 else 0))*b, y0+2+h/2*i+r) for i in range(14) for j in range(-3, 4)]; boven = lambda x, y, q: Polygon([(x-q, y+3.4), *cirkelboog(x, y, q, 180, 0, stap=9), (x+q, y+3.4)]); R_ = unary_union([boven(x, y, r+.55).difference(boven(x, y+.01, r-1.15)) for x, y in C_])
-    if rijk:
-        ster = lambda x, y: unary_union([Point(x+3*math.cos(e), y+3*math.sin(e)).buffer(2.1, 6) for e in (math.pi*i/2+math.pi/4 for i in range(4))]+[Polygon([(x+(6 if i % 2 == 0 else 2.4)*math.cos(math.pi*i/4), y+(6 if i % 2 == 0 else 2.4)*math.sin(math.pi*i/4)) for i in range(8)])]); S_ = unary_union([ster(x, y-.4) for x, y in C_]); glad(g, lambda: [plaatje(g, e, 1.4, U-1.4, STAAL) for e in delen(vak.difference(S_)) if e.area > .6])
-        for x, y in C_: q = Point(x, y+.8).buffer(1.1, 6).union(Polygon([(x-.7, y+.4), (x, y-3), (x+.7, y+.4)])).intersection(vak); q.area > 1 and [plaatje(g, e, 1.4, U-1.4, STAAL) for e in delen(q)]
+    ster = lambda x, y: unary_union([Point(x+3*math.cos(e), y+3*math.sin(e)).buffer(2.1, 6) for e in (math.pi*i/2+math.pi/4 for i in range(4))]+[Polygon([(x+(6 if i % 2 == 0 else 2.4)*math.cos(math.pi*i/4), y+(6 if i % 2 == 0 else 2.4)*math.sin(math.pi*i/4)) for i in range(8)])]); S_ = unary_union([ster(x, y-.4) for x, y in C_]); glad(g, lambda: [plaatje(g, e, 1.4, U-1.4, STAAL) for e in delen(vak.difference(S_)) if e.area > .6])
+    for x, y in C_: q = Point(x, y+.8).buffer(1.1, 6).union(Polygon([(x-.7, y+.4), (x, y-3), (x+.7, y+.4)])).intersection(vak); q.area > 1 and [plaatje(g, e, 1.4, U-1.4, STAAL) for e in delen(q)]
     glad(g, lambda: [plaatje(g, e, 2.2, U, STAAL) for e in delen(R_.intersection(vak)) if e.area > .6]); rand_(g, v, [(0, -3), (0, 1.4), (1.6, 1.4), (1.6, -3)], U, 1, STAAL, 4)
-    for x in ((x0+x1)/2-b/2, (x0+x1)/2+b/2): rijk and [plaatje(g, (x-.8, y, x+.8, y+3), 2, U+.6, STAAL) for y in (y0-.6, y1-2.4)]
+    for x in ((x0+x1)/2-b/2, (x0+x1)/2+b/2): [plaatje(g, (x-.8, y, x+.8, y+3), 2, U+.6, STAAL) for y in (y0-.6, y1-2.4)]
 
 
 def pijler_11(g, m, T):

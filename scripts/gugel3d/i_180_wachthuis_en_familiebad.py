@@ -8,7 +8,7 @@ from i_158_woon_en_tuinhuis import delen_h
 from i_169_kegelbaan import knip_x, leg_x, eigen, los_kopie
 from shapely.affinity import scale as rek_
 
-B_180, WATER, KOPER_ = '214L', 21, 23
+B_180, WATER, KOPER_ = '214L', 6, 23
 C1, HB, DP, NK, W2_ = 450.5, 202.5, 445., 236., 2**-.5                  # fig. 1: hart, halve breedte, diepte, de lijn waar de dakvlakken elkaar snijden
 
 
@@ -465,10 +465,10 @@ def fig_2a(g):
     for y in (740, 1024): wand((1007.5, y), (1058, y), uit=(12, 12)); wand((1145, y), (1436, y), [0, 95, 192, 291], uit=(12, 12))
     for y in (854.5, 907): wand((922, y), (964, y), [3, 28]); wand((1101, y), (1145, y), [21])
     wand((1145, 740), (1145, 1024), [94, 190], [(115, 167)], (11, 12)); wand((1436, 740), (1436, 1024), [94, 190], uit=(11, 12)); pos = unary_union(sty); bk(g, unary_union(dor), 3, 0)
-    for d in delen(unary_union(wnd).difference(pos.buffer(.1))): bk(g, d, 13, 3.1)
-    for d in delen(pos): bk(g, d, 15, 3.1)
-    vloer = unary_union([Polygon(O), box(1007.5, 740, 1058, 815), box(1007.5, 947, 1058, 986), box(904, 852, 967, 910)]).difference(unary_union(dor).buffer(.1)); bk(g, vloer.buffer(-.3), 1.2, -.4); bk(g, (931, 857.8, 933.4, 903.8), 2.8, 2.05)
-    for i in range(30): [bk(g, d, 2 if i % 2 else 1.8, 1.25) for d in delen(vloer.intersection(box(900+i*7+.3, 700, 907+i*7-.3, 1060))) if d.area > 1]
+    for d in delen(unary_union(wnd).difference(pos.buffer(.1))): bk(g, d, 13, 3.1); bk(g, d.buffer(-.1), 13.4, 12.9, KOPS)
+    for d in delen(pos): bk(g, d, 15, 3.1); bk(g, d.buffer(-.1), 15.4, 14.9, KOPS)
+    vloer = unary_union([Polygon(O), box(1007.5, 740, 1058, 815), box(1007.5, 947, 1058, 986), box(904, 852, 967, 910)]).difference(unary_union(dor).buffer(.1)); bk(g, vloer.buffer(-.3), 1.2, -.4, NOTEN); bk(g, (931, 857.8, 933.4, 903.8), 2.8, 2.05)
+    for i in range(30): [bk(g, d, 2 if i % 2 else 1.8, 1.25, NOTEN) for d in delen(vloer.intersection(box(900+i*7+.3, 700, 907+i*7-.3, 1060))) if d.area > 1]
     for y0, y1 in ((857.8, 875.6), (888.4, 903.8)): [bk(g, (1101.4+i*8.1, y0, 1109.2+i*8.1, y1), 2-i*.36, -.4) for i in range(5)]          # de treden naar de bassins
     for i in range(19): bk(g, (1101.4+i*7.2+.2, 876, 1101.4+(i+1)*7.2-.2, 888), 3.6, 0)                                            # de steiger
     bk(g, box(1148.2, 743.2, 1432.8, 1020.8).difference(box(1140, 876, 1238.4, 888)), .4, -.4, WATER); bk(g, (1238.6, 743.2, 1240.4, 1020.8), 2.4, .45); [bk(g, (1238, 750+i*22, 1241, 753+i*22), 4, .45) for i in range(13)]

@@ -239,7 +239,7 @@ def fig_6(g):
     c, y = 199.2, 923.5; R = lambda a, b: box(c-a, y-b, c+a, y+b); T = [Polygon([(c+a, y+b) for a, b in q]) for q in (((-69, -78.6), (69, -78.6), (0, -11.6)), ((-69, 78.6), (0, 11.6), (69, 78.6)), ((-78.4, -67), (-11.8, 0), (-78.4, 67)), ((78.4, -67), (78.4, 67), (11.8, 0)))]
     glad(g, lambda: g.vlak(R(106, 103.8), 0, 14, N, T)); rand_(g, R(106, 103.8), [(0, 0), (0, 5), (3.6, 5), (4, 4), (5.4, 4), (5.8, 2.6), *tor(6, 8, 2.2, .8), (8.6, 2.2), (9, .9), (15, .9), (15.4, 2.6), *tor(15.8, 18, 2.6, .9), (18.4, 1.6), (19.6, 1), (20.4, 0)], 0, 1, N, 14)
     for p in T: rand_(g, p, [(0, 0), (.4, 1.4), (1.6, 1.4), (2, .4), (3.4, .4), (3.8, -1), (5, -1.4), (5.6, -2.6), (6.6, -2.8), (15.6, -9.6), (16, -11.4)], 0, 1, N, 14); g.vlak(p.buffer(-12, join_style=2), -11.4, 18)
-    g.knop(c, y, 2.8, 'k1+1.4 r1', 0, KOPS); [voeglijn(g, p, q, .05, .7) for p, q in (((c-10.4, y-1.4), (c-1.4, y-10.4)), ((c+10.4, y+1.4), (c+1.4, y+10.4)))]
+    g.knop(c, y, 2.8, 'k1+1.4 r1', 0, KOPS); [houtvoeg(g, p, q, .05, .7) for p, q in (((c-10.4, y-1.4), (c-1.4, y-10.4)), ((c+10.4, y+1.4), (c+1.4, y+10.4)))]
     for t in (1, -1):
         f = lambda a, b, t=t: (c+a, y+t*b); v = [f(-27, 61), f(27, 32)]
         veld(g, (c-28, min(v[0][1], v[1][1]), c+28, max(v[0][1], v[1][1])), -11.4, lambda k: (k.masker(T[1 if t > 0 else 0].buffer(-15.6, join_style=2)), k.blad([f(0, 60), f(0, 38)], 9, 4.4, .6, 1.2, .5, .34, 3), [k.blad(vloei([f(s*2, 58), f(s*7, 50), f(s*8.6, 44)], 5), 5, 4, .6, 1, .5, .3, 3) for s in (1, -1)], [k.streng(vloei([f(s*3, 58), f(s*10, 58.6), f(s*15, 54), f(s*11.6, 50.4), f(s*9.6, 54)], 6), 2, 3.6, .6) for s in (1, -1)], [k.blad(vloei([f(s*14, 58), f(s*19, 56.4), f(s*24, 59.6)], 5), 4, 3.6, .6, 1, .5, .3, 2) for s in (1, -1)]), .5)
@@ -251,7 +251,7 @@ def fig_6(g):
 # ---- 8: een luik met kwartronde hoekstukken en nagels ----
 @recht(-4.6, HOUT)
 def fig_8(g):
-    c, y = 890.2, 924; X, Z = 96.4, 94.4; V = box(c-X, y-Z, c+X, y+Z); g.vlak(box(c-117.8, y-115, c+117.8, y+115).difference(V), 0, 14); [voeglijn(g, (c+s*X, y+t*Z), (c+s*X, y+t*115), .05, .8) for s in (1, -1) for t in (1, -1)]
+    c, y = 890.2, 924; X, Z = 96.4, 94.4; V = box(c-X, y-Z, c+X, y+Z); g.vlak(box(c-117.8, y-115, c+117.8, y+115).difference(V), 0, 14); [houtvoeg(g, (c+s*X, y+t*Z), (c+s*X, y+t*115), .05, .8) for s in (1, -1) for t in (1, -1)]
     K = box(c-36.6, y-35.8, c+36.6, y+35.8); kruis_ = unary_union([box(c-9.4, y-Z, c+9.4, y+Z), box(c-X, y-8.8, c+X, y+8.8), K]); g.vlak(kruis_.difference(box(c-19, y-18, c+19, y+18)), 0, 14)
     for s in (1, -1):
         for t in (1, -1):
@@ -318,7 +318,7 @@ def fig_3(g):
 
 def deur_3(g, c):
     """Het bovenlicht, het kalf en de twee vleugels met bandwerk om ruiten."""
-    Y, U = 361, -9; M = Polygon(cirkelboog(c, Y, 76.4, 180, 0, stap=3)).intersection(box(0, 0, 9e3, 360.4)); g.vlak(M, U-9, 24, GLAS); trek(g, 'lunet 3', (c-78.8, 284, c+16.2, 361.5), M, 2.4, U-4, spiegel=c, niveau=.6, sluit=.2)
+    Y, U = 361, -9; M = Polygon(cirkelboog(c, Y, 76.4, 180, 0, stap=3)).intersection(box(0, 0, 9e3, 360.4)); g.vlak(M, U-9, 24, GLAS); g.vlak(Polygon(cirkelboog(c, Y, 85, 180, 0, stap=3)).difference(M).intersection(box(0, 0, 9e3, 360.4)), -12, 26); trek(g, 'lunet 3', (c-78.8, 284, c+16.2, 361.5), M, 2.4, U-4, spiegel=c, niveau=.72, sluit=.1)
     balk(g, c-76.4, c+76.4, [(-22, 359.4), (U+1, 359.4), (U+1, 364.4), (U+3, 364.8), (U+3, 368.6), (U+1.6, 369), (U, 369.6), (U, 388), (U+2, 388.6), (U+2, 392), (U, 392.6), (-22, 392.6)]); g.tanden(c-75.6, c+75.6, 360.6, 364.2, 26, U+2.8, 2.4, .6)
     k = (c-73.4, 371, c+73.4, 385.4); g.vlak(k, U+1.6, 4, N, [box(c-63, 376, c+63, 380.6)]); rand_(g, k, [(0, 0), (0, 2.8), (1.2, 2.8), (1.8, 1.6)], U, 1, N, 3); rand_(g, (c-63, 376, c+63, 380.6), [(0, -2), (0, 2.8), (1.4, 2.8), (2, 1.6)], U, 0, N, 3); [piramide(g, (c+s*66.4-2, 376.3, c+s*66.4+2, 380.3), U+1.6, 2) for s in (1, -1)]
     g.vlak((c-3.6, 392, c+3.6, 574), U+1, 14); stijl_plan(g, c, 1, [(0, U+3), (1.2, U+2.4), (1.6, U+1)], 574, 392, 10); stijl_plan(g, c, -1, [(0, U+3), (1.2, U+2.4), (1.6, U+1)], 574, 392, 10)
@@ -380,7 +380,7 @@ def consoletje(g, c, y0, y1, a, b, uit, knip):
 @recht(0, HOUT)
 def fig_7_deur(g):
     c, U = C_7, -12; g.lijst(korf_7(0, 1015), [(0, -14), (0, -7), (.8, -6), (4, -6), *[(4.4+3*(1-math.cos(math.pi*i/8))/2, -6+1.6*math.sin(math.pi*i/8)) for i in range(9)], (7.8, -6), (11.6, -6)], 0, 0, N, 18)
-    M = Polygon(korf_7(.6, 1015)); O = schaal(Point(c, 948.8).buffer(1, quad_segs=16), 19.6, 27.4); g.vlak(M, -19, 22, GLAS); trek(g, 'lunet 7', (376, 882, c, 1014), M.difference(O), 2.6, -13, spiegel=c, vul=1.9, niveau=.3)
+    M = Polygon(korf_7(.6, 1015)); O = schaal(Point(c, 948.8).buffer(1, quad_segs=16), 19.6, 27.4); g.vlak(M, -19, 22, GLAS); trek(g, 'lunet 7', (376, 882, c, 1014), M.difference(O), 2.6, -13, spiegel=c, vul=1.3, niveau=.5)
     kring_ = O.buffer(1.4); glad(g, lambda: plaatje(g, kring_.difference(O.buffer(-1.6)), 4, -12.6)); g.vlak(O, -14, 15, WIT); g.samen(lambda: schrift(g, '15', c-14.4, c+14, 961.6, 23.6, -14, 1.6, ZWART))
     # het kalf met een fries van consoles
     balk(g, c-173, c+173, [(-26, 1013.6), (U+7, 1013.6), (U+7, 1016.6), (U+5, 1017.2), (U+5, 1019.4), (U+3, 1020), (U+3, 1031), (U+5, 1031.4), (U+1, 1032), (U+1, 1051.6), (U+4, 1052), (U+4, 1056.6), (U+2, 1057), (U+2, 1059.6), (-26, 1059.6)]); rand_(g, (c-166.6, 1020.6, c+166.6, 1030.6), [(0, 0), (0, 1.4), (1.6, 1.8), (2.2, .4), (2.6, 0)], U+3, 1, N, 2); g.vlak((c-172, 1036.8, c+172, 1038), U+1.8, 6)

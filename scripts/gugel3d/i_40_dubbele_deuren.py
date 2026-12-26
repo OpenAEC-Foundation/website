@@ -1,4 +1,4 @@
-"""Plaat V.5, Binnendeuren: dubbele deuren met hun omlijsting, van een eenvoudig paneelwerk tot deuren met pilasters, snijwerk en ijzeren roosters."""
+"""Plaat V.5, Binnendeuren: dubbele deuren met hun omlijsting, van een eenvoudig paneelwerk tot deuren met pilasters, snijwerk en houtmozaïek."""
 from i_39_binnendeuren import *
 
 B_40 = '073L'
@@ -58,14 +58,29 @@ def makelaar_5(g, c, U, top, y0, y1, ringen, kop_, r=2.6, groef=None):
 LIJST_5 = [(0, 0), (0, 3.2), (1, 4), (4.6, 4), (5, 3.4), (5.6, 2.4), (6.8, 1.6), (7.2, 1.2)]
 
 
-# ---- 1 en 2: een dubbele deur met links en rechts een andere paneelverdeling ----
+# ---- 1 en 2: twee halve deuren tegen elkaar, elk met een eigen paneelverdeling ----
+def helft_1(g, s):
+    """De halve omlijsting links (s = -1) of rechts (s = 1) van de naad."""
+    c, L = 186.6, [(0, 0), (0, 4.8), (1.6, 5.4), (2.8, 4.6), (4.4, 3.2), (5, 3.2), (5.4, 2.4), (10.4, 2.4), (10.8, 1.4), (11.4, 1.2)]; x, o = (94.2, 112.2) if s < 0 else (279, 261.8)
+    g.lijst([(c, 179.6), (x, 179.6), (x, 465.4)] if s < 0 else [(x, 465.4), (x, 179.6), (c, 179.6)], L, 0, 0, N, 12); a, b = sorted((x-s*11.3, c)); d, e = sorted((o, c+s*9)); g.vlak(box(a, 190.9, b, 465.4).difference(box(min(d, c), 197.4, max(e, c) if s < 0 else e, 9e3)), 1.2, 12)
+    a, b = sorted((x+s*.6, o-s*.6)); g.vlak((a, 465.4, b, 482.8), 6.6, 12); a, b = sorted((x+s*.6, x+s*13.6)); plint_5(g, a, b, 465.4, 482.8)
+
+
 @recht(0, WIT)
-def fig_1(g): omlijst_5(g, [(279, 465.4), (279, 179.6), (94.2, 179.6), (94.2, 465.4)], (112.2, 197.4, 261.8), [(0, 0), (0, 4.8), (1.6, 5.4), (2.8, 4.6), (4.4, 3.2), (5, 3.2), (5.4, 2.4), (10.4, 2.4), (10.8, 1.4), (11.4, 1.2)], 465.4, 482.8)
+def fig_1(g): helft_1(g, -1)
 
 
 @recht(0, HOUT)
-def fig_1_deur(g):
-    deurblad(g, (112.2, 197.4, 187, 482.6), [(122.6, 208, 176.4, 264.2), (123, 274, 176.8, 401.4), (124, 411.6, 177.4, 466)], -5, OPLIGGEND); deurblad(g, (187, 197.4, 261.8, 482.6), [(200.4, 212, 252, 361.2), (201, 370.6, 252.6, 392.4), (201.4, 402, 253, 465.6)], -5, OPLIGGEND)
+def fig_1_deur(g): deurblad(g, (112.2, 197.4, 186.6, 482.6), [(122.6, 208, 176.4, 264.2), (123, 274, 176.8, 401.4), (124, 411.6, 177.4, 466)], -5, OPLIGGEND)
+
+
+@recht(0, WIT)
+def fig_2(g): helft_1(g, 1)
+
+
+@recht(0, HOUT)
+def fig_2_deur(g):
+    deurblad(g, (186.6, 197.4, 261.8, 482.6), [(200.4, 212, 252, 361.2), (201, 370.6, 252.6, 392.4), (201.4, 402, 253, 465.6)], -5, OPLIGGEND)
     omtrek(g, 184.2, 189.8, 2, 14, [(-.8, 197.4), (0, 198.2), (0, 482.6)]); [g.vlak((184.4+a, 200, 184.8+a, 482), -1.4, 4) for a in (1.2, 3.4)]
 
 
@@ -101,11 +116,18 @@ def fig_4_deur(g):
 
 
 # ---- 5 en 6: twee halve deuren tegen elkaar ----
-@recht(0, WIT)
-def fig_5(g):
+def helft_5(g, x, y, o, yo, s):
+    """De halve omlijsting links (s = -1) of rechts (s = 1) van de naad."""
     c = 920.4; L = [(0, 0), (0, 3), (.8, 3.8), (5, 3.8), (5.6, 3), (6.6, 1.8), (7.4, 1.4), (8, 1.2)]
-    for x, y, o, yo, s in ((829.8, 183.8, 843, 197.6, -1), (1005.4, 180, 992.4, 194.6, 1)):
-        P = [(x, 465), (x, y), (c, y)]; g.lijst(P if s > 0 else P[::-1], L, 0, 0, N, 12); a, b = sorted((x-s*7.8, c)); g.vlak(box(a, y+7.8, b, 465).difference(box(min(o, c), yo, max(o, c), 9e3)), 1.2, 12); a, b = sorted((x+s*.6, o-s*.6)); g.vlak((a, 465, b, 482.6), 5, 12); a, b = sorted((x+s*.6, x+s*13)); plint_5(g, a, b, 465, 482.6)
+    P = [(x, 465), (x, y), (c, y)]; g.lijst(P if s > 0 else P[::-1], L, 0, 0, N, 12); a, b = sorted((x-s*7.8, c)); g.vlak(box(a, y+7.8, b, 465).difference(box(min(o, c), yo, max(o, c), 9e3)), 1.2, 12); a, b = sorted((x+s*.6, o-s*.6)); g.vlak((a, 465, b, 482.6), 5, 12); a, b = sorted((x+s*.6, x+s*13)); plint_5(g, a, b, 465, 482.6)
+
+
+@recht(0, WIT)
+def fig_5(g): helft_5(g, 829.8, 183.8, 843, 197.6, -1)
+
+
+@recht(0, WIT)
+def fig_6(g): helft_5(g, 1005.4, 180, 992.4, 194.6, 1)
 
 
 def veld_(g, V, U):
@@ -116,7 +138,11 @@ def veld_(g, V, U):
 @recht(0, HOUT)
 def fig_5_deur(g):
     c = 920.4; vakken_5(g, (843, 197.6, c, 482.4), [((855.4, 208.6, 911.2, 367.6), None), ((855.4, 377, 911, 394.2), None), ((855.4, 402, 910.6, 464.4), None)], -5); veld_(g, [spring(866.4, 219.4, 899.4, 355.6, 6.4, 7.2), spring(866.2, 412.6, 898.8, 452.8, 6.6, 7.4)], -9.6)
-    m = 957.2; vakken_5(g, (c, 194.6, 992.4, 482.4), [((933.4, 206.4, 981.4, 371), None), ((933, 382.4, 980.8, 401.4), None), ((933.2, 411, 980.6, 464), None)], -5); K = lambda r: Point(m, 290).buffer(r, quad_segs=24); veld_(g, [box(m-12.2, 218.4, m+12.2, 285).difference(K(20.2)), box(m-12.2, 295, m+12.2, 359.6).difference(K(20.2)), (944.8, 421.8, 969, 452)], -9.6)
+
+
+@recht(0, HOUT)
+def fig_6_deur(g):
+    c = 920.4; m = 957.2; vakken_5(g, (c, 194.6, 992.4, 482.4), [((933.4, 206.4, 981.4, 371), None), ((933, 382.4, 980.8, 401.4), None), ((933.2, 411, 980.6, 464), None)], -5); K = lambda r: Point(m, 290).buffer(r, quad_segs=24); veld_(g, [box(m-12.2, 218.4, m+12.2, 285).difference(K(20.2)), box(m-12.2, 295, m+12.2, 359.6).difference(K(20.2)), (944.8, 421.8, 969, 452)], -9.6)
     schijf(g, m, 290, [(12.4, -1), (12.4, 1.8), (11.8, 2.6), (10.8, 2.6), (10, 1), (9.8, .2), (8, .6), (0, 1.4)], -9.6, N, 2); omtrek(g, c-3, c+3, 2, 14, [(-.8, 197.6), (0, 198.4), (0, 482.4)]); [g.vlak((c+a-.2, 200, c+a+.2, 482), -1.4, 4) for a in (-1.2, 1.2)]
 
 
@@ -127,10 +153,10 @@ def spinblok(g, x0, x1, y0, y1, U, h=2.4):
 
 
 def ingelegd(g, v, U, rijen=2):
-    """Een veld in vier stukken fineer met wisselende draad."""
+    """Een veld van houtmozaïek: vier stukken fineer, om en om donker noten en licht ahorn."""
     x0, y0, x1, y1 = v; m, n = (x0+x1)/2, (y0+y1)/2
     for i, (a, b) in enumerate(((x0, m), (m, x1))):
-        for j, (d, e) in enumerate(((y0, n), (n, y1))): g.vlak((a+.12, d+.12, b-.12, e-.12), U, 3, KOPS if (i+j) % 2 else N)
+        for j, (d, e) in enumerate(((y0, n), (n, y1))): g.vlak((a+.12, d+.12, b-.12, e-.12), U, 3, AHORN if (i+j) % 2 else NOTEN)
     g.vlak(v, U-1, 5)
 
 
@@ -172,7 +198,7 @@ def lambris_7(g, x0, x1, velden):
         for m, (d, e) in enumerate(((i[0], (i[0]+i[2])/2), ((i[0]+i[2])/2, i[2]))):
             for n, (p, q) in enumerate(((i[1], 770.5), (770.5, i[3]))):
                 w = box(d+.12, p+.12, e-.12, q-.12).intersection(knip)
-                if w.area > 1: g.vlak(w, -4, 6, KOPS if (m+n) % 2 else N)
+                if w.area > 1: g.vlak(w, -4, 6, AHORN if (m+n) % 2 else NOTEN)
     g.lijst([(x0, 834.4), (x1, 834.4)], [(0, 0), (0, 2.4), (1, 3.8), (3.6, 4.4), (5.6, 4), (6.4, 2.4), (6.6, 0)], 0, 0, N, 8); g.vlak((x0, 834.2, x1, 860), 2, 12); g.lijst([(x0, 865.4), (x1, 865.4)], [(0, 0), (0, 4.4), (2, 4.4), (3.4, 3.4), (5.2, 2), (5.8, 0)], 0, 0, N, 8); g.vlak((x0, 865.2, x1, 881), 4.4, 12)
 
 
@@ -190,7 +216,7 @@ def fig_7(g):
     m = 552.8; W = lambda a, b, e, d: [(c+a, m-e), (c+b, m-e), (c+b, m+d), (c+a, m+d)]; g.vlak(W(-28.4, 28.4, 6, 6), 1, 4); rand_(g, W(-28.4, 28.4, 6, 6), [(0, 0), (0, 1), (1.6, 1), (2, .2)], 1, 1, N, 2); [stomp(g, (c-25, y-1.3, c+25, y+1.3), 1, 1.4, .8, N) for y in (m-1.9, m+1.9)]
     for s in (1, -1):
         X = lambda P: [(c+s*a, m+b) for a, b in P]; e = Polygon(X(vloei([(28, -5.4), (32, -3.4), (35, -6), (41.6, -6), (44.4, -2.6), (43, 0), (44.4, 2.6), (41.6, 6), (35, 6), (32, 3.4), (28, 5.4)], 5))).buffer(0); g.vlak(e, .8, 4); bloemknop(g, c+s*37.4, m, 3.4, 4, .8); kwart = Polygon(X(vloei([(47, 0), (49, -3), (52, -4.4), (55, -2.6), (58.6, 0), (55, 2.6), (52, 4.4), (49, 3), (47, 0)], 5))).buffer(0); g.vlak(kwart, .8, 4); bol(g, c+s*52, m, 2.2, 2.2, None, 0, 1.8, .8, mat=N); [bol(g, c+s*46, m+t*3.4, 1.4, 1.6, None, 0, 1.8, -1.4, mat=N) for t in (1, -1)]; a, b = sorted((c+s*58, c+s*83)); g.vlak((a, m-.5, b, m+.5), 0, 3)
-        a, b = sorted((c+s*61, c+s*82)); [g.vlak((a, y0, b, y1), -.6, 2, KOPS if y0 < m else N) for y0, y1 in ((547.4, 552.1), (553.5, 558.4))]
+        a, b = sorted((c+s*61, c+s*82)); [g.vlak((a, y0, b, y1), -.6, 2, NOTEN if y0 < m else AHORN) for y0, y1 in ((547.4, 552.1), (553.5, 558.4))]
     omtrek(g, c-107, c+107, -2, 12, [(0, 560.4), (5.6, 561), (5.6, 563), [(5, 564.4), (3, 566.2), (1, 567.8)], (.6, 568.4), (.6, 571), (0, 571.6), (0, 574)]); [g.vlak((min(p, q), 573, max(p, q), 881), 0, 12) for p, q in ((c-107, c-86), (c+107, c+86))]
     g.lijst([(c+86.2, 866), (c+86.2, 573.6), (c-86.2, 573.6), (c-86.2, 866)], [(0, 0), (0, 2), (2.2, 2), (2.6, 3.4), (4.4, 3), (4.8, .4)], 0, 0, N, 12); [g.vlak((min(p, q), 865.8, max(p, q), 881), 4, 12) for p, q in ((c-86.4, c-81.2), (c+86.4, c+81.2))]
     for s in (1, -1): pilaster_7(g, c+s*B)
@@ -352,7 +378,7 @@ def fig_10_deur(g):
     g.vlak((c-5, 1467.4, c+5, 1483.6), U+6.4, 6); stomp(g, (c-5, 1466, c+5, 1467.6), U, 6.4, 1.2, N)
 
 # ---- 11: dubbele deur met ingelegde panelen tussen hermenpilasters, met de lambrisering ernaast ----
-def inleg(g, q, U, b=2.6, mat=KOPS):
+def inleg(g, q, U, b=2.6, mat=NOTEN):
     """Een ingelegd veld: het fineer ligt vlak in een smalle verdiepte bies."""
     q = q if hasattr(q, 'bounds') else box(*q); r = q.buffer(-b, join_style=2); g.vlak(q, U-1.8, 4); rand_(g, r, [(0, 0), (0, .4), (.6, .4), (.8, 0)], U-1.8, 1, N, 2) if r.area > 1 else None; g.vlak(r.buffer(-.7, join_style=2), U-.2, 3, mat)
 
@@ -380,12 +406,12 @@ def lambris_11(g, x0, x1, velden, klossen):
     R(1241, [(0, 0), (0, 2.6), (1, 3.4), (3, 4), (3.4, 5), (6.4, 5), (6.4, 0)]); g.vlak((x0, 1240.6, x1, 1248), 2, 6); R(1254.4, [(0, 0), (0, 2.4), (1.6, 2.4), (2, 3.4), (4, 4.6), (4.6, 5.4), (6.6, 5.4), (6.6, 0)]); g.vlak((x0, 1254, x1, 1258), 1.4, 6); R(1260.6, [(0, 0), (0, 1.6), (.8, 2.2), (2.6, 2.2), (2.6, 0)]); R(1274.8, [(0, 0), (0, 1.4), (1, 2.4), (2.4, 2.4), (2.6, 0)]); R(1281.4, [(0, 0), (0, 1.2), (.6, 1.6), (1.6, 1.4), (1.8, 0)])
     rand_f = sorted([x0, x1, *[e for k in klossen for e in (k-5.6, k+5.6)]])
     for a, b in zip(rand_f[::2], rand_f[1::2]):
-        if b-a > 4: g.vlak((a+.8, 1262, b-.8, 1271.8), .5, 3, KOPS); rand_(g, (a+.8, 1262, b-.8, 1271.8), [(0, 0), (0, 1), (.7, 1), (1, .4)], 0, 1, N, 3)
+        if b-a > 4: g.vlak((a+.8, 1262, b-.8, 1271.8), .5, 3, NOTEN); rand_(g, (a+.8, 1262, b-.8, 1271.8), [(0, 0), (0, 1), (.7, 1), (1, .4)], 0, 1, N, 3)
     for k in klossen:
         omtrek(g, k-5, k+5, -3.6, 6, [(.4, 1253.8), (.4, 1258), (1, 1258.4), (1, 1260.4), (0, 1260.8), (0, 1273.2), (.6, 1273.6), (.6, 1274.8), [(0, 1275.4), (-1.4, 1277), (-2.6, 1278.6), (-3.2, 1280)]]); [steel(g, [(k+a, 1261.6), (k+a, 1272.4)], .95, .95, 3.6, 1.2, N) for a in (-2.6, 0, 2.6)]
     for a, b in velden:
         for y0, y1 in ((1291, 1317.4), (1327, 1410.4)):
-            knip = box(x0, 0, x1, 9e3); v = box(a, y0, b, y1); knip_rand(g, v, [(0, 0), (0, .8), (.8, .8), (2.2, -2.2), (3.8, -3), (4, -2), (4.8, -2), (5, -4)], 0, knip, N, 10); g.vlak(v.buffer(-4.8, join_style=2).intersection(knip), -4, 6, KOPS)
+            knip = box(x0, 0, x1, 9e3); v = box(a, y0, b, y1); knip_rand(g, v, [(0, 0), (0, .8), (.8, .8), (2.2, -2.2), (3.8, -3), (4, -2), (4.8, -2), (5, -4)], 0, knip, N, 10); g.vlak(v.buffer(-4.8, join_style=2).intersection(knip), -4, 6, NOTEN)
     R(1428.4, [(0, 0), (0, 1), (.4, 1.4), (8.6, 1.4), (9, 0)]); R(1470, [(0, 0), (0, 3.4), (2, 3.2), (5, 1.4), (7.4, 1), (7.6, 0)]); g.vlak((x0, 1469.6, x1, 1484), 3.4, 12)
 
 
@@ -406,11 +432,11 @@ def fig_11_deur(g):
     W = [box(c-33, 1207, c+33, 1238.4), box(c-15.2, 1293.6, c+15.2, 1376)]
     for s in (1, -1): X = lambda a, b, y0, y1: box(min(c+s*a, c+s*b), y0, max(c+s*a, c+s*b), y1); W += [X(3.6, 33.4, 1269.4, 1290).union(X(17.8, 33.4, 1269.4, 1319)), X(17.8, 33.4, 1324.4, 1344.6), X(3.6, 33.4, 1378.8, 1399).union(X(17.8, 33.4, 1350, 1399))]
     vloer = [box(*v).buffer(-6.2, join_style=2) for v in V]; [glad(g, lambda q=q: g.vlak(q, U-2.6, 3, N, [w for w in W if q.contains(w)])) for q in vloer]
-    for j, w in enumerate(W): inleg(g, w, U-2.6, 2.4, HOUT if j == 1 else KOPS)
+    for j, w in enumerate(W): inleg(g, w, U-2.6, 2.4, HOUT if j == 1 else NOTEN)
     g.lijst([(c-52.8, 1428.4), (c+52.8, 1428.4)], [(0, 0), (0, .8), (.4, 1.2), (8.6, 1.2), (9, 0)], U, 0, N, 8); g.lijst([(c-52.8, 1470), (c+52.8, 1470)], [(0, 0), (0, 3), (2, 2.8), (5, 1.4), (7.4, 1), (7.6, 0)], U, 0, N, 8); g.vlak((c-52.8, 1469.6, c+52.8, 1484), U+3, 12)
 
 
-# ---- 12: buitendeur in een stenen omlijsting met hermen en een opengewerkte bekroning ----
+# ---- 12: deur in een houten omlijsting met hermen en een opengewerkte bekroning, ingelegd met donker noten en licht ahorn ----
 def lofplaat(g, naam, vak, open_, U, dik=5, om=None):
     """Een opengewerkt sierstuk naar de plaat zelf: `open_` zijn punten in de vlakken waar je doorheen kijkt; de overige lichte vlakken komen bol naar voren."""
     q = unary_union(lijnwerk(B_40, naam, vak, .5, .4, 0., .06, .2)); licht = delen(box(*vak).difference(q)); weg = [e for e in licht if any(e.contains(Point(p)) for p in open_)]; vol = box(*vak).difference(unary_union(weg)).buffer(-.2).buffer(.2); vol = unary_union([e for e in delen(vol) if e.area > 30])
@@ -450,7 +476,7 @@ def fries_12(g, c, u):
     for a, b, r in ((-94.4, -74.4, 0), (-61, -7, 1), (7, 61, 1), (74.4, 94.4, 0)):
         m, w = c+(a+b)/2, (b-a)/2; rand_(g, (c+a, 1097.4, c+b, 1102.8), [(0, 0), (0, .9), (.8, .9), (1, 0)], u, 1, N, 2); [stomp(g, (min(m+s*3.4, m+s*(w-1.8)), 1098.9, max(m+s*3.4, m+s*(w-1.8)), 1101.3), u, 1.1, .5, N) for s in (1, -1)]; (nokkop if r else gedraai_12)(g, *(([(m-2.2, 1097.9), (m+2.2, 1097.9), (m+2.2, 1102.3), (m-2.2, 1102.3)], (m, 1100.1), (m, 1100.2), u, 2) if r else (m, 1100.1, 2.2, u)))
         if r:
-            o = None if a < 0 else c; snijwerk(g, 'cartouche 12', (794.4, 1107.6, 847.6, 1127.2), u, donker=1, niveau=.5, top=2.2, dik=.04, cel=.34, spiegel=821, binnen=box(794, 1107, 848, 1128).difference(box(803.6, 1114.6, 838.4, 1120.8)), om=(o,)); g.vlak((m-17.8, 1114.4, m+17.8, 1121), u+1.2, 4); g.vlak((m-16.8, 1115.2, m+16.8, 1120.2), u+1.5, 3, LEI)
+            o = None if a < 0 else c; snijwerk(g, 'cartouche 12', (794.4, 1107.6, 847.6, 1127.2), u, donker=1, niveau=.5, top=2.2, dik=.04, cel=.34, spiegel=821, binnen=box(794, 1107, 848, 1128).difference(box(803.6, 1114.6, 838.4, 1120.8)), om=(o,)); g.vlak((m-17.8, 1114.4, m+17.8, 1121), u+1.2, 4); g.vlak((m-16.8, 1115.2, m+16.8, 1120.2), u+1.5, 3, NOTEN)
         else:
             q = Polygon([(m-7, 1125.6), (m-7, 1114), (m-5.6, 1114), *cirkelboog(m, 1114, 5.6, 180, 0, stap=9)[1:-1], (m+5.6, 1114), (m+7, 1114), (m+7, 1125.6)]).buffer(0); rand_(g, q, [(0, 0), (0, 1.2), (1.4, 1.2), (1.8, 0)], u, 1, N, 2); bol(g, m, 1119.8, 2.1, 2.1, None, 0, 1.7, u, mat=N); bloemblad(g, m, 1117.4, 6.4, 2.6, 0, 1.6, u, 1, N); [bloemblad(g, m, 1117.4, 3.4, 1.6, s*70, 1.4, u, .8, N) for s in (1, -1)]; [steel(g, [(m, 1121.4), (m+s*3.4, 1123.8)], .7, .5, u, 1, N) for s in (1, -1)]
 
@@ -475,7 +501,7 @@ def herm_12(g, m):
     S = [(m-10.4, 1243), (m+10.4, 1243), (m+7.8, 1334), (m-7.8, 1334)]; G = []
     for i, (y0, y1) in enumerate(((1250.4, 1258), (1259.6, 1267), (1269, 1277.4), (1279.2, 1287.2), (1289.2, 1297.2), (1299.6, 1307), (1308.6, 1316.4))): w = 9-i*.36; G.append((m-w, y0, m+w, y1))
     g.vlak(S, u, 8, N, G)
-    for x0, y0, x1, y1 in G: g.vlak((x0, y0, x1, y1), u-2, 5, LEI); stomp(g, (x0+3.4, (y0+y1)/2-1.6, x1-3.4, (y0+y1)/2+1.6), u-2, 1.8, .7, N)
+    for x0, y0, x1, y1 in G: g.vlak((x0, y0, x1, y1), u-2, 5, NOTEN); stomp(g, (x0+3.4, (y0+y1)/2-1.6, x1-3.4, (y0+y1)/2+1.6), u-2, 1.8, .7, N)
     nokkop(g, [(m, 1320.8), (m+4.8, 1325.5), (m, 1330.2), (m-4.8, 1325.5)], (m, 1325.4), (m, 1325.6), u, 2.6)
     omtrek(g, m-8, m+8, -u-1, 9, [(0, 1333), (0, 1334.6), (1, 1335), (3.6, 1337.6), (1, 1340), (.2, 1340.6), (.2, 1342.6)]); g.vlak([*vloei([(m-7.4, 1342.4), (m-7.8, 1347), (m-11, 1353), (m-13.6, 1358), (m-14.6, 1363)], 5), *vloei([(m+14.6, 1363), (m+13.6, 1358), (m+11, 1353), (m+7.8, 1347), (m+7.4, 1342.4)], 5)], u-1, 8)
     veld(g, (m-17, 1342, m+17, 1364), u-1, lambda k: [k.blad(vloei([(m+a*.42, 1343), (m+a*.52, 1349), (m+a*.86, 1356), (m+a*1.1, 1362.6)], 6), 5.4, 4.2, .3, 1.1, .7, .2, 2) for a in (-13, -7.8, -2.6, 2.6, 7.8, 13)], .4)
@@ -485,20 +511,21 @@ def herm_12(g, m):
 def voetstuk_12(g, m):
     """Het voetstuk onder een herm, met een verdiept paneel in bandwerk."""
     u = 6; omtrek(g, m-15.6, m+15.6, -u, 14, [(8.4, 1373.8), (8.4, 1375.4), (7.8, 1375.8), (7.4, 1378), [(6.6, 1380), (4.6, 1382.4), (2.4, 1384)], (1.8, 1384.4), (1.8, 1386), (.8, 1386.4), (.6, 1388.6), (0, 1389.4)])
-    q = unary_union([box(m-7.4, 1395, m+7.4, 1456), box(m-11.6, 1399.8, m+11.6, 1451.4)]); g.vlak((m-15.6, 1389, m+15.6, 1460.4), u, 14, N, [q]); rand_(g, q, [(0, 0), (0, .7), (.7, .7), (1, -1), (1.2, -2)], u, 1, N, 6); g.vlak(q.buffer(-1, join_style=2), u-2, 6, LEI)
+    q = unary_union([box(m-7.4, 1395, m+7.4, 1456), box(m-11.6, 1399.8, m+11.6, 1451.4)]); g.vlak((m-15.6, 1389, m+15.6, 1460.4), u, 14, N, [q]); rand_(g, q, [(0, 0), (0, .7), (.7, .7), (1, -1), (1.2, -2)], u, 1, N, 6); g.vlak(q.buffer(-1, join_style=2), u-2, 6, NOTEN)
     w = unary_union([box(m-4, 1401, m+4, 1450), box(m-6.8, 1405, m+6.8, 1446)]); kruis_12 = [unary_union([box(m-.9, 1399, m+.9, 1409), box(m-2.8, 1407, m+2.8, 1408.6), Polygon([(m-1.6, 1408), (m+1.6, 1408), (m, 1411.4)])])]; kruis_12.append(schaal(kruis_12[0], 1, -1, origin=(m, 1425.5))); g.vlak(delen(w.difference(unary_union(kruis_12)))[0], u-.6, 5)
     [nop(g, m+s*10.4, y, 1.4, u, N) for s in (1, -1) for y in (1395.4, 1455.8)]
     omtrek(g, m-15.6, m+15.6, -u, 14, [(0, 1460), (.4, 1461), [(1.4, 1462.6), (3.4, 1464.4), (4.4, 1465.4)], (4.6, 1466), (5.6, 1467.4), (7.4, 1470), (7.4, 1480), (8.4, 1480.4), (8.4, 1484.4)])
 
 
+@recht(0, HOUT)
 def fig_12(g):
     c = 855; kroon_12(g); P = [(20, 1072.4), (20, 1074.6), [(19, 1075.6), (16.8, 1077), (15.4, 1078.8)], (14.6, 1079.2), (14.6, 1083.6), (6.4, 1084), [(6, 1085.6), (4.6, 1087)], (3.8, 1087.4), (3.8, 1089.4), [(3.6, 1090.4), (2.6, 1092), (1.6, 1093.2)], (1.6, 1093.6), (1.6, 1095.6), (0, 1096.2), (0, 1102.8), (1, 1103.2), [(2, 1104), (2.2, 1105)], (1.4, 1106.6), (0, 1107.2), (0, 1127.4), (5, 1127.8), (5, 1129.6), (3.6, 1130.8), (3.2, 1131.2), (3.2, 1135.8), (2.4, 1136.2), (2.4, 1137.8), (1.8, 1138.2), (1.8, 1142.8)]
     omtrek(g, c-129.6, c+129.6, 0, 16, P); omtrek(g, c-111, c+111, -7, 8, P); fries_12(g, c, 7)
     for s in (1, -1):
-        a, b = sorted((c+s*112.6, c+s*128)); rand_(g, (a, 1097.4, b, 1102.6), [(0, 0), (0, .9), (.8, .9), (1, 0)], 0, 1, N, 2); a, b = sorted((c+s*114.4, c+s*126.6)); rand_(g, (a, 1110, b, 1125.2), [(0, 0), (0, 1), (1, 1), (1.4, 0)], 0, 1, N, 2); g.vlak((a+1.8, 1111.8, b-1.8, 1123.4), .4, 3, LEI)
-    # De stenen wand met zwart ingelegde vlakken.
+        a, b = sorted((c+s*112.6, c+s*128)); rand_(g, (a, 1097.4, b, 1102.6), [(0, 0), (0, .9), (.8, .9), (1, 0)], 0, 1, N, 2); a, b = sorted((c+s*114.4, c+s*126.6)); rand_(g, (a, 1110, b, 1125.2), [(0, 0), (0, 1), (1, 1), (1.4, 0)], 0, 1, N, 2); g.vlak((a+1.8, 1111.8, b-1.8, 1123.4), .4, 3, NOTEN)
+    # De houten wand met donker ingelegde vlakken.
     donker = [q for s in (1, -1) for q in ([box(*sorted_4(c, s, 104-19.6, 104+19.6, y0, y1)) for y0, y1 in ((1150, 1166), (1171.6, 1334.4), (1342, 1361.4))]+[box(*sorted_4(c, s, a, b, 1150, 1158.6)) for a, b in ((5.6, 25), (44, 64), (69.8, 79))]+[Point(c+s*34.6, 1154.3).buffer(4.4, quad_segs=10)]+[box(*sorted_4(c, s, a, b, 1394, 1456.4)) for a, b in ((82.8, 87.6), (120.4, 124.6))])]
-    wand = box(c-129.6, 1142, c+129.6, 1484.4).difference(box(c-77.6, 1163.6, c+77.6, 1500)); glad(g, lambda: g.vlak(wand, 0, 16, N, donker)); [g.vlak(q.buffer(.1), -1.2, 6, LEI) for q in donker]
+    wand = box(c-129.6, 1142, c+129.6, 1484.4).difference(box(c-77.6, 1163.6, c+77.6, 1500)); glad(g, lambda: g.vlak(wand, 0, 16, N, donker)); [g.vlak(q.buffer(.1), -1.2, 6, NOTEN) for q in donker]
     for s in (1, -1): herm_12(g, c+s*104); voetstuk_12(g, c+s*104); [g.vlak(sorted_4(c, s, 77.8, 131, y0, y1), 2, 6) for y0, y1 in ((1374, 1389.6), (1460, 1484.4))]
     g.lijst([(c+77.8, 1484.4), (c+77.8, 1163.4), (c-77.8, 1163.4), (c-77.8, 1484.4)], [(0, 0), (0, 2.6), (1.4, 2.6), (2, 1.2), (3, .4), (3.4, -1.6), (4.8, -3), (5.4, -5), (5.4, -6)], 0, 0, N, 16)
 
@@ -512,19 +539,19 @@ def fig_12_deur(g):
     glad(g, lambda: g.vlak((c-72.6, 1168.4, c+72.6, 1480.6), U, 10, N, vak+mid_)); g.vlak((c-72.6, 1480.4, c+72.6, 1484.6), U+1.6, 12)
     for s in (1, -1):
         for j, (y0, y1) in enumerate(Z):
-            v = sorted_4(c, s, 49.2, 64.6, y0, y1); rand_(g, v, [(0, 0), (0, 1.2), (.8, 1.2), (1.6, -1.6), (2.2, -4), (2.4, -4)], U, 1, N, 10); g.vlak(box(*v).buffer(-2, join_style=2), U-4, 6); (stomp(g, box(*v).buffer(-2.4, join_style=2), U-4, 3.6, .8, N) if j in (1, 3) else stomp(g, box(*v).buffer(-2.6, join_style=2), U-4, 5, 2.6, N))
+            v = sorted_4(c, s, 49.2, 64.6, y0, y1); rand_(g, v, [(0, 0), (0, 1.2), (.8, 1.2), (1.6, -1.6), (2.2, -4), (2.4, -4)], U, 1, N, 10); g.vlak(box(*v).buffer(-2, join_style=2), U-4, 6); (stomp(g, box(*v).buffer(-2.4, join_style=2), U-4, 3.6, .8, AHORN) if j in (1, 3) else stomp(g, box(*v).buffer(-2.6, join_style=2), U-4, 5, 2.6, AHORN))
         for naam, x, y, j in (('beslag 12a', 798, 1254.4, 1), ('beslag 12b', 798.8, 1391.2, 3)):
-            e = c+s*56.9; h = 18.6; M = unary_union([box(e-6.9, y-9.6, e+6.9, y+9.6), box(e-4, y-h, e+4, y+h)]); trek(g, naam, (x-7.4, y-19, x+7.4, y+19), M, 1.3, U+.2, STAAL, e, e-x, 0, B_40, niveau=.84, klein=.3, sluit=.1)
+            e = c+s*56.9; h = 18.6; M = unary_union([box(e-6.9, y-9.6, e+6.9, y+9.6), box(e-4, y-h, e+4, y+h)]); trek(g, naam, (x-7.4, y-19, x+7.4, y+19), M, 1, U-.2, NOTEN, e, e-x, 0, B_40, niveau=.84, klein=.3, sluit=.1)
     for j, (y0, y1) in enumerate(Z):
         v = (c-40, y0, c+40, y1)
         if j in (1, 3):
             o = (c-25.4, 1220.4, c+25.2, 1289) if j == 1 else (c-25.4, 1358.4, c+25.4, 1427.4); L = [(0, 0), (0, 1.8), (1.2, 2.4), (2.2, 1.6), (2.6, .8), (3.8, .8), (4.2, -.6), (5, -.6), (5.4, -3), (6, -3)]; rand_(g, v, L, U, 1, N, 10); i = box(*v).buffer(-5.8, join_style=2)
-            g.vlak(i, U-3, 7, N, [o]); rand_(g, o, [(0, 0), (0, .7), (.7, .7), (.8, -4), (1, -4)], U-3, 1, N, 9); g.vlak((o[0]+.4, o[1]+.4, o[2]-.4, o[3]-.4), U-8, 12, GLAS)
-            dx = 0. if j == 1 else -1.; trek(g, f'rooster 12{"ab"[j == 3]}', (829-dx, o[1]-.6, 881-dx, o[3]+.6), box(*o), 1.6, U-4.4, STAAL, None, dx, 0, B_40, niveau=.68, klein=.3, dik=-.16)
+            g.vlak(i, U-3, 7, NOTEN, [o]); g.vlak(box(*o).buffer(.1), U-3.2, 7, AHORN)
+            dx = 0. if j == 1 else -1.; trek(g, f'rooster 12{"ab"[j == 3]}', (829-dx, o[1]-.6, 881-dx, o[3]+.6), box(*o), 1, U-3, NOTEN, None, dx, 0, B_40, niveau=.68, klein=.3, dik=-.16)
         else:
-            rand_(g, v, [(0, 0), (0, 1.2), (.8, 1.2), (1.6, -1.6), (2.2, -4), (2.4, -4)], U, 1, N, 10); g.vlak(box(*v).buffer(-2, join_style=2), U-4, 6); stomp(g, box(*v).buffer(-2.4, join_style=2), U-4, 3.6, .8, N); y = (y0+y1)/2; x = {0: 854.6, 2: 854.6, 4: 855.4}[j]; yy = {0: 1187.4, 2: 1324, 4: 1461.2}[j]
-            M = unary_union([box(c-9.6, y0+2.6, c+9.6, y1-2.6), box(c-19, y-4, c+19, y+4)]); trek(g, f'beslag 12 {j}', (x-19.4, yy-10, x+19.4, yy+10), M, 1.3, U+.2, STAAL, c, c-x, 0, B_40, niveau=.84, klein=.3, sluit=.1)
+            rand_(g, v, [(0, 0), (0, 1.2), (.8, 1.2), (1.6, -1.6), (2.2, -4), (2.4, -4)], U, 1, N, 10); g.vlak(box(*v).buffer(-2, join_style=2), U-4, 6); stomp(g, box(*v).buffer(-2.4, join_style=2), U-4, 3.6, .8, AHORN); y = (y0+y1)/2; x = {0: 854.6, 2: 854.6, 4: 855.4}[j]; yy = {0: 1187.4, 2: 1324, 4: 1461.2}[j]
+            M = unary_union([box(c-9.6, y0+2.6, c+9.6, y1-2.6), box(c-19, y-4, c+19, y+4)]); trek(g, f'beslag 12 {j}', (x-19.4, yy-10, x+19.4, yy+10), M, 1, U-.2, NOTEN, c, c-x, 0, B_40, niveau=.84, klein=.3, sluit=.1)
 
 @blad(B_40, 'Binnendeuren', (18, 5), 1560)
 def _(b, H):
-    g = Gevel(b, H); [f(g) for f in (fig_1, fig_1_deur, fig_3, fig_3_deur, fig_4, fig_4_deur, fig_5, fig_5_deur, fig_7, fig_7_deur, fig_8, fig_8_deur, fig_9, fig_9_deur, fig_10, fig_10_deur, fig_11, fig_11_deur, fig_12, fig_12_deur)]
+    g = Gevel(b, H); [f(g) for f in (fig_1, fig_1_deur, fig_2, fig_2_deur, fig_3, fig_3_deur, fig_4, fig_4_deur, fig_5, fig_5_deur, fig_6, fig_6_deur, fig_7, fig_7_deur, fig_8, fig_8_deur, fig_9, fig_9_deur, fig_10, fig_10_deur, fig_11, fig_11_deur, fig_12, fig_12_deur)]

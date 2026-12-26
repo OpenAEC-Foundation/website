@@ -215,15 +215,15 @@ C4 = 878.; L4 = [(0, 965), (162, 1199)]; P4 = 49.                          # as,
 
 
 def luifel_4(g, half=False):
-    """De kap op de twee muurdammen: spant met spitse boog, makelaar en gesneden zwikken; `half` geeft alleen de rechterhelft, voor het zijaanzicht."""
-    c, U = C4, P4+44; D = onder_dak(c, L4, 15, 0); knip = box(c if half else -9e3, -9e3, 9e3, 9e3); S = (1,) if half else (-1, 1); z = lambda v, a, b, mat=HOUT, w=(): bk(g, g.vorm(v).intersection(knip), a, b, mat, w)
+    """De kap op de twee muurdammen: spant met spitse boog, makelaar en gesneden zwikken; `half` geeft alleen de rechterhelft tot de hoogte waar het zijaanzicht is afgebroken."""
+    c, U = C4, P4+44; D = onder_dak(c, L4, 15, 0); kap = 1055. if half else 965.; knip = box(c if half else -9e3, kap if half else -9e3, 9e3, 9e3); t0 = 162*(kap-965)/234; S = (1,) if half else (-1, 1); z = lambda v, a, b, mat=HOUT, w=(): bk(g, g.vorm(v).intersection(knip), a, b, mat, w)
     bin_ = spits_(c, 91, 1172, 1166, 1054); rug = spits_(c, 101, 1172, 1166, 1042); z(rug.difference(bin_), U, U-14); z(rug.difference(spits_(c, 98.6, 1172, 1166, 1045)), U+1.8, U-1); z(spits_(c, 93.4, 1172, 1166, 1051.4).difference(bin_), U+1.4, U-1)
     veld = D.difference(rug.buffer(.1)).intersection(box(c-129, 0, c+129, 1171.9)); mak = Polygon([(c-6.5, 1043), (c-6.5, 1000), (c-3, 992), (c, 984), (c+3, 992), (c+6.5, 1000), (c+6.5, 1043)]); z(mak, U-1, U-11); z(box(c-1.4, 1002, c+1.4, 1038), U, U-2, NOTEN)
     R = [Point(c+s*111, 1161.5).buffer(8.6) for s in (-1, 1)]; z(veld.difference(mak), U-7, U-10, HOUT, [d for d in R]); z(veld.difference(mak).difference(veld.buffer(-2.4, join_style=2)), U-3, U-8, HOUT, [d.buffer(2) for d in R])
     for s in S:
         x = c+s*111; z(Point(x, 1161.5).buffer(11).difference(Point(x, 1161.5).buffer(8)), U-1.6, U-10); z(Point(x, 1161.5).buffer(8.4).difference(vierpas(x, 1161.5, 7.4)), U-3.6, U-7); z(Point(x, 1161.5).buffer(8.2), U-9, U-10.4, NOTEN)
-        for P, k in (((20, 1036, 8, 90), 1), ((13, 1018, 5, 90), -1), ((32, 1047, 5.4, 60), -1)): steel(g, voluut(c+s*P[0], P[1], P[2], s*k, P[3], 1.4, 26), 1.7, .8, U-6, 1.2, HOUT)
-        steel(g, [(c+s*9, 1041), (c+s*13, 1026), (c+s*10, 1008), (c+s*11, 1003)], 1.6, .8, U-6, 1.2, HOUT); steel(g, [(c+s*24, 1044), (c+s*33, 1046), (c+s*42, 1054), (c+s*50, 1062)], 1.6, .6, U-6, 1.2, HOUT)
+        for P, k in () if half else (((20, 1036, 8, 90), 1), ((13, 1018, 5, 90), -1), ((32, 1047, 5.4, 60), -1)): steel(g, voluut(c+s*P[0], P[1], P[2], s*k, P[3], 1.4, 26), 1.7, .8, U-6, 1.2, HOUT)
+        if not half: steel(g, [(c+s*9, 1041), (c+s*13, 1026), (c+s*10, 1008), (c+s*11, 1003)], 1.6, .8, U-6, 1.2, HOUT); steel(g, [(c+s*24, 1044), (c+s*33, 1046), (c+s*42, 1054), (c+s*50, 1062)], 1.6, .6, U-6, 1.2, HOUT)
         for i, a in enumerate((70, 55, 38)): x_, y_ = c+s*(62+i*16), 1078+i*20; bloemblad(g, x_, y_, 11, 4.6, s*(180-a), 2, U-6.6, .6, HOUT)
         z((x-24, 1171.9, x+24, 1175), U+4, 0); z((x-22, 1175, x+22, 1181), U+2, 0); z((x-20, 1181, x+20, 1184.4), U, 0)                 # de plaat op de muurdam
         def schoor(h): bk(h, pad(f'{P4},1184.4 {P4+42},1184.4 {P4+40},1194 {P4+36},1196 B{P4+33},1204,{P4+22},1206,{P4+20},1218 {P4+17},1222 {P4+14},1222 B{P4+12},1232,{P4+4},1234,{P4+4},1248 {P4},1250'), 7.6, -7.6)
@@ -231,7 +231,8 @@ def luifel_4(g, half=False):
         for t in (-1, 1): g.draai(x+t*5.4, 1246, 1.7, 'r3 t1.4+.8 r14 t1.4+.8 r14 t1.4+.8 r4', P4+9, mat=HOUT)
     for a, b, u in ((-1, 7, 7), (-2, .8, 9), (9.6, 12, 4)): z(strook_(c, L4, a, b), U+u, U-2)
     z(strook_(c, L4, 7, 14.6), U-.6, U-9)
-    for s in S: dakschild(g, [(c, U+6, 965), (c+s*162, U+6, 1199), (c+s*162, 0, 1199), (c, 0, 965)], 900, 17.6, HOUT, 'recht', 3.4, buiten=(s*.8, .02)); bk(g, [(c+s*162, 1199.4), (c+s*158.4, 1193.6), (c+s*150, 1196), (c+s*146, 1202), (c+s*152, 1204)], U+4, 0)
+    for s in S: dakschild(g, [(c+s*t0, U+6, kap), (c+s*162, U+6, 1199), (c+s*162, 0, 1199), (c+s*t0, 0, kap)], 900, 17.6, HOUT, 'recht', 3.4, buiten=(s*.8, .02)); bk(g, [(c+s*162, 1199.4), (c+s*158.4, 1193.6), (c+s*150, 1196), (c+s*146, 1202), (c+s*152, 1204)], U+4, 0)
+    if half: return
     bk(g, [(c-5, 970.6), (c-1.6, 961.6), (c+1.6, 961.6), (c+5, 970.6), (c, 965)], U+6.4, -.3, LOOD)
     for s in (-1, 1): steel(g, voluut(c+s*8.6, 967, 5, -s, 200 if s > 0 else -20, 1.3, 24), 1.5, .8, U+6, 1.3, HOUT)
     K = [max((d for d in delen(gevuld(B_192, 'kruis4', (856, 906, 900, 958), klein=.6))), key=lambda d: d.area)]; K = [schuif_(d, c-(d.bounds[0]+d.bounds[2])/2, 0).simplify(.1) for d in K]; kruisblad(g, c, U+1, K, 3, HOUT); hals(g, c, U+1, [(4.6, 968), (3, 962), (4.6, 957.6), (2.2, 953), (1.8, 935)], HOUT)
@@ -242,7 +243,7 @@ def tooglicht(g, u):
     c = C4; v = spits_(c, 66, 1163, 1163, 1078); X = [-58.6, -34, -11.6, 11.6, 34, 58.6]; top = [1141, 1098, 1082, 1098, 1141]; G = []
     for a, e, t in zip(X, X[1:], top): m = c+(a+e)/2; w = (e-a)/2-2.6; r = min(w*1.35, 1160-t); G.append(spits_(m, w, 1160, t+r, t))
     for s in (-1, 1): G.append(Polygon([(c+s*37, 1136), (c+s*37, 1112), (c+s*45, 1119), (c+s*52, 1130)]).buffer(-.5))
-    bk(g, v, u, u-6, HOUT, G); [bk(g, q.buffer(1.8).difference(q), u+1.4, u-1) for q in G]
+    bk(g, v, u, u-6, HOUT, G); bk(g, v.buffer(12, join_style=2).difference(v.buffer(.05)).intersection(box(c-90, 0, c+90, 1162.6)), u-1, u-5.4, HOUT); [bk(g, q.buffer(1.8).difference(q), u+1.4, u-1) for q in G]
     N_ = unary_union([LineString([(c-140+i*7.6-60*s, 1070), (c-140+i*7.6+60*s, 1166)]).buffer(.5) for i in range(-10, 48) for s in (-1, 1)])
     for q in G: bk(g, q.buffer(.3), u-4, u-4.8, GLAS); [bk(g, d, u-3, u-4.2, LOOD, klein=.1) for d in delen(N_.intersection(q))]
 

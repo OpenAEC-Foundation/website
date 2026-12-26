@@ -130,7 +130,7 @@ def schema(g, hotel, huur, hof, lijnen, extra=(), h=15):
     een_(g, lambda: zet_(g, W, 0, 3+h, WIT_)); een_(g, lambda: zet_(g, W, 3+h, 3.5+h, LEI_))
     for q in delen(H.difference(C).difference(W)): zet_(g, q, 0, 3, VLOER_)
     for q in delen(vlak_(huur).difference(unary_union([H, C, W]))): zet_(g, q, 0, 3, GROND)
-    for q in delen(C.difference(W)): zet_(g, q, 0, .8, 30)
+    for q in delen(C.difference(W)): zet_(g, q, 0, .8, HOF_)
     for q, z0, z1, m in extra: zet_(g, vlak_(q).difference(W), z0, z1, m)
 
 

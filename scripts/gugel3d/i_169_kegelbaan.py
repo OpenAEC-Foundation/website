@@ -65,14 +65,14 @@ def langs_x(g, P, x0, x1, mat=HOUT, nul=0.):
         if d.area > .2: g.zet(mat, 1, round(x0, 2), round(x1, 2), [round(w, 2) for D, y in list(d.exterior.coords)[:-1] for w in (nul-D, g.H-y)])
 
 
-def laag_x(g, v, x0, x1, laag, strek, mat=BAK, voeg=.6, nul=0.):
+def laag_x(g, v, x0, x1, laag, strek, mat=BAK, voeg=.6, nul=0., terug=.3):
     """Metselwerk in doorsnede dat langs de gevel doorloopt: lagen van losse stenen in halfsteensverband, met de specie ertussen."""
     q = v if hasattr(v, 'geom_type') else Polygon(v); a, b, c, e = q.bounds; n = max(1, round((e-b)/laag)); s = (e-b)/n
     for i in range(n):
         for d in delen(q.intersection(box(a, b+i*s+voeg/2, c, b+(i+1)*s-voeg/2))):
             x = x0-(strek/2 if i % 2 else 0)
             while x < x1: langs_x(g, d, max(x0, x+voeg/2), min(x1, x+strek-voeg/2), mat, nul); x += strek
-    langs_x(g, q.buffer(-.7, join_style=2), x0+.3, x1-.3, MORTEL, nul)
+    langs_x(g, q.buffer(-.7, join_style=2), x0+terug, x1-terug, MORTEL, nul)
 
 
 def lobben(L, steek, diep, vol=2., gat=0., punt=0.):
@@ -190,7 +190,7 @@ def gevel_baan(g):
     # rollaag, stoep en fundering
     n = int((XV-X0)/3.6)
     for i in range(n): R_(g, FB-12, 587.4, FB+2, 594.6, X0+i*3.6+.3, X0+(i+1)*3.6-.3, BAK)
-    R_(g, FB-11, 588, FB+1, 594.4, X0, XV, MORTEL); R_(g, FB-13, 595, FB+3, 606, X0, XV, N); laag_x(g, [(FB-12, 606), (FB+2, 606), (FB+2, 613), (FB+16, 613), (FB+16, 632), (FB-26, 632), (FB-26, 613), (FB-12, 613)], X0, XV, 4.6, 13.1, nul=F)
+    R_(g, FB-11, 588, FB+1, 594.4, X0, XV, MORTEL); R_(g, FB-13, 595, FB+3, 606, X0, XV, N); laag_x(g, [(FB-12, 606), (FB+2, 606), (FB+2, 613), (FB+16, 613), (FB+16, 632), (FB-26, 632), (FB-26, 613), (FB-12, 613)], X0, XV, 4.6, 13.1, nul=F, terug=.8)
     R_(g, FB+2.6, 587.6, FB+26, 599.5, 298, 384, N)
     # dak
     L_(g, [(0, kap_b(0)), (FB+20, kap_b(FB+20)), (FB+20, kap_b(FB+20)+2.6), (0, kap_b(0)+2.6)], X0, XV-3, HOUT)
@@ -286,13 +286,13 @@ def vertrek(g):
     L_(g, [(153, 322), (0, 384), (0, 387), (153, 325)], XV+5, XR-10)
     for i in range(7): x = 660+i*45.3; L_(g, [(153, 325.4), (0, 387.4), (0, 398), (149, 337)], x-3.4, x+3.4)
     # vloer, stoep en fundering
-    R_(g, 0, 587, F-12, 596, XV-6, XR, BETON); R_(g, 0, 596.2, F-12, 605, XV-6, XR, N)
+    [(R_(g, d, 587, e, 596, x, XR-1, BETON), R_(g, d, 596.2, e, 605, x, XR-1, N)) for d, e, x in ((0, FB-12, XV-6), (FB-12, F-12, XV-3))]
     for i in range(int((XR-XV+6)/3.6)): R_(g, F-12, 587.4, F+2, 594.6, XV-6+i*3.6+.3, XV-6+(i+1)*3.6-.3, BAK)
-    R_(g, F-11, 588, F+1, 594.4, XV-6, XR, MORTEL); R_(g, F-13, 595, F+3, 606, XV-6, XR+1, N); laag_x(g, [(F-12, 606), (F+2, 606), (F+2, 613), (F+18, 613), (F+18, 632), (F-24, 632), (F-24, 613), (F-12, 613)], XV-6, XR, 4.6, 13.1, nul=F)
+    R_(g, F-11, 588, F+1, 594.4, XV-5, XR-.8, MORTEL); R_(g, F-13, 595, F+3, 606, XV-6, XR+1, N); laag_x(g, [(F-12, 606), (F+2, 606), (F+2, 613), (F+18, 613), (F+18, 632), (F-24, 632), (F-24, 613), (F-12, 613)], XV-6, XR, 4.6, 13.1, nul=F, terug=.8)
     R_(g, F+2.6, 587.6, F+36, 599.5, 735, 862, N)
-    for a, e, D in ((XV-6, XV+4, FB+3), (XR-10, XR+1, 0)): R_(g, D, 587.4, F-13, 594.6, a+1.4, e-1.4, MORTEL); R_(g, D, 595, F-13, 606, a, e, N); R_(g, D, 606, F-24.4, 632, a+1.4, e-1.4, MORTEL)
-    def voet(h, p, q): stenen_h(h, box(p, 587.6, q, 594.8), 3.6, 13., 1, 2.2, voeg=.5, y0=587.6); stenen_h(h, box(p+12, 606, q-12, 632), 4.33, 13., 1, 2.2, voeg=.6, y0=606)
-    wandvlak(g, (XR, 0), (XR, -F), lambda h, l: voet(h, 13, l)); wandvlak(g, (XV-5, -F), (XV-5, 0), lambda h, l: voet(h, FB+3, l-13))
+    for a, e, D in ((XV-6, XV+4, FB+3), (XR-10, XR+1, 0)): R_(g, D, 587.4, F-13, 594.6, a+1.4, e-1.4, MORTEL); R_(g, D, 595, F-13, 606, a, e, N); R_(g, D, 606, F-12.4, 612.6, a+1.4, e-1.4, MORTEL); R_(g, D, 612.6, F-24.4, 631.8, a+1.4, e-1.4, MORTEL)
+    def voet(h, p, q, a, b, c, d): stenen_h(h, box(p, 587.6, q, 594.8), 3.6, 13., 1, 2.2, voeg=.5, y0=587.6); stenen_h(h, unary_union([box(a, 606.2, b, 613.1), box(c, 613, d, 632)]), 4.6, 13., 1, 2.2, voeg=.6, y0=608.4)
+    wandvlak(g, (XR, 0), (XR, -F), lambda h, l: voet(h, 13, l, 12.3, l, 24.3, l)); wandvlak(g, (XV-5, -F), (XV-5, 0), lambda h, l: voet(h, FB+3, l-13, FB+2.3, l-12.3, FB+16.3, l-24.3))
 
 
 def gebouw_169(g, x0=X0, x1=1012.):
@@ -301,8 +301,9 @@ def gebouw_169(g, x0=X0, x1=1012.):
         gevel_baan(h); goot_169(h, h, X0, 591, FB+21, 383, [201, 305, 377, 481, 533]); baan(h); vertrek(h)
         for x in (253.5, 430.5): hanger(h, x, FB, FB+22); bekleed(h, x, FB-F+23); antefix(h, x, 384, FB-F+23)
         # de muur van het gebouw waar de kegelbaan tegenaan staat
-        R_(h, -15, 236, -.4, 632, X0, 1050, MORTEL)
-        for v in (box(X0, 236, 594, 352), box(594, 236, 1050, 259), box(966, 259, 1050, 632)): stenen_h(h, v, 6., 15., .4-F, .7, voeg=.7, y0=236)
+        for a, e, y in ((X0, 645, 352), (645, 960, 262), (960, 1050, 632)):                              # binnen, onder de hoogte y, is de muur gepleisterd
+            laag_x(h, unary_union([box(-15, 236, -.4, y), box(-15, 236, -3, 632)]), a, e, 6., 15., voeg=.7, nul=F, terug=.8)
+            if y < 632: R_(h, -3.4, y, -.1, 632, a, e, WIT)
     return knip_x(eigen(g, doe), x0, x1)
 
 

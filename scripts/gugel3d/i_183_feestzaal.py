@@ -418,8 +418,9 @@ def treden(g, v, n, u0, u1, kant, mat=HOUT):
 
 def plan_183(g):
     X = 205.; z = lambda x: 2*X-x; bei = lambda f: [f(lambda a, b: (a, b)), f(lambda a, b: (z(b), z(a)))]; F = 4.
-    voet = unary_union([box(58, 98, 352, 662), box(47, 316, 363, 443), box(126, 64, 284, 100), box(126, 660, 284, 688), box(69, 98, 341, 662)]); bk(g, voet, F, 0, N); bk(g, voet.buffer(-1.4, join_style=2), F+.5, F-.6, HOUT)
-    st = lambda x, y, r=1.7, h=13: bk(g, (x-r, y-r, x+r, y+r), h, F-1); balk = lambda x0, y0, x1, y1, h=8: bk(g, (x0, y0, x1, y1), h, F-1)
+    voet = unary_union([box(58, 98, 352, 662), box(47, 316, 363, 443), box(126, 64, 284, 100), box(126, 660, 284, 688), box(69, 98, 341, 662)]); bk(g, voet, F, 0, N); bk(g, voet.buffer(-1.4, join_style=2), F+.5, F-.6, NOTEN)
+    # wat is doorgezaagd laat zijn lichte kopse kant zien; daaronder ligt de vloer donkerder
+    st = lambda x, y, r=1.7, h=13: (bk(g, (x-r, y-r, x+r, y+r), h, F-1), bk(g, (x-r+.15, y-r+.15, x+r-.15, y+r-.15), h+.3, h-.3, KOPS)); balk = lambda x0, y0, x1, y1, h=8: (bk(g, (x0, y0, x1, y1), h, F-1), bk(g, (x0+.15, y0+.15, x1-.15, y1-.15), h+.3, h-.3, KOPS))
     Y1, Y2 = [148, 189, 232, 274, 316], [443, 486, 528, 570, 612]
     for x in (108, 88, 303, 322): [st(x, y) for y in Y1+Y2]
     # de tribune van de zangers: vijftien rijen, elk een trede hoger, met de rijen stijlen erdoor

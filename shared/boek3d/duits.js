@@ -1,0 +1,88 @@
+// Duitse teksten voor de boeken: Engelse tekst → Duits, letterlijk zoals hij in de scripts staat. Alleen de Duitse pagina's
+// laden dit bestand, vóór de andere scripts. De scripts vragen elke zin hier op; wat ontbreekt, blijft Engels.
+// scripts/check-leesboeken.test.cjs houdt bij dat elke zin er staat.
+(function (g) {
+  'use strict';
+  const DUITS = {
+    // Het 3D-venster (viewer.js)
+    'Click a part to select it. Drag to turn, scroll to zoom, right-drag to move': 'Klicken wählt ein Bauteil aus. Ziehen dreht, Scrollen zoomt, Ziehen mit rechts verschiebt',
+    'Previous model': 'Vorheriges Modell', 'Next model': 'Nächstes Modell', 'Draft, first version': 'Entwurf, erste Fassung', 'View': 'Ansicht', 'Side by side': 'Nebeneinander',
+    '3D model': '3D-Modell', '2D drawing': '2D-Zeichnung', '2D drawing: ': '2D-Zeichnung: ', 'From the book': 'Aus dem Buch', 'Explanation': 'Erläuterung', 'Close': 'Schließen',
+    'Drag to move, scroll to zoom, double-click to fit': 'Ziehen verschiebt, Scrollen zoomt, Doppelklick passt die Zeichnung ein',
+    'Hide': 'Ausblenden', 'Only this': 'Nur dieses', 'Show all': 'Alles zeigen', 'Section': 'Schnitt', 'Direction of the section': 'Richtung des Schnitts', 'Width': 'Breite', 'Depth': 'Tiefe', 'Height': 'Höhe',
+    'Pull apart': 'Explosion', 'From below': 'Von unten', 'Engraving': 'Gravur', 'Reset view': 'Ausgangsansicht', 'approx. ': 'ca. ',
+    'This browser cannot show 3D.': 'Dieser Browser kann kein 3D anzeigen.',
+    'The 3D view has stopped. Close other heavy programs and open the model again.': 'Die 3D-Ansicht wurde angehalten. Schließen Sie andere aufwendige Programme und öffnen Sie das Modell erneut.',
+    'Loading the drawing': 'Zeichnung wird geladen', 'The drawing could not be shown.': 'Die Zeichnung kann nicht angezeigt werden.', 'Drawing in the book: ': 'Zeichnung im Buch: ',
+    'The explanation could not be loaded.': 'Die Erläuterung kann nicht geladen werden.', 'There is no explanation for this plate yet.': 'Zu dieser Tafel gibt es noch keine Erläuterung.',
+    'Text from the book by Prof. E.H. Gugel, translated from the Dutch with the help of AI.': 'Text aus dem Buch von Prof. E.H. Gugel, mithilfe von KI aus dem Niederländischen übersetzt.',
+    'Failed, please try again.': 'Fehlgeschlagen, bitte versuchen Sie es erneut.',
+    // Feedback bij een model
+    'What is not right?': 'Was stimmt nicht?',
+    'This model is a first version. Compare it with the drawing from the book and tell us what can be better.': 'Dieses Modell ist eine erste Fassung. Vergleichen Sie es mit der Zeichnung aus dem Buch und schreiben Sie uns, was besser sein könnte.',
+    'Type': 'Art', 'Type: ': 'Art: ', 'Not correct': 'Stimmt nicht', 'Something is missing': 'Etwas fehlt', 'Idea or question': 'Idee oder Frage', 'Your comment': 'Ihre Anmerkung',
+    'For example: the anchor runs into the wall': 'Zum Beispiel: Der Anker reicht bis in die Mauer', 'Email address (optional)': 'E-Mail-Adresse (freiwillig)',
+    'Your comment will be public on GitHub, your email address will not.': 'Ihre Anmerkung erscheint öffentlich auf GitHub, Ihre E-Mail-Adresse nicht.', 'Send': 'Senden', 'Sending': 'Wird gesendet',
+    'Selected part: ': 'Ausgewähltes Bauteil: ', 'Click the part you mean, or write about the whole model.': 'Klicken Sie auf das Bauteil, das Sie meinen, oder schreiben Sie etwas zum ganzen Modell.',
+    'Part: ': 'Bauteil: ', 'whole model': 'ganzes Modell', 'View in 3D: ': 'In 3D ansehen: ',
+    'Write at least 10 characters.': 'Schreiben Sie mindestens 10 Zeichen.', 'This email address is not valid.': 'Diese E-Mail-Adresse ist ungültig.',
+    'Thank you, your feedback has been sent.': 'Vielen Dank, Ihr Feedback wurde gesendet.', 'View on GitHub': 'Auf GitHub ansehen',
+    'You have sent a lot in a short time. Try again in an hour.': 'Sie haben in kurzer Zeit viel gesendet. Versuchen Sie es in einer Stunde erneut.', 'We already have this report.': 'Diese Meldung liegt uns bereits vor.',
+    'The report was not accepted. Check the text.': 'Die Meldung wurde nicht angenommen. Bitte prüfen Sie den Text.', 'Sending failed. Please try again.': 'Das Senden ist fehlgeschlagen. Bitte versuchen Sie es erneut.',
+    'Sending failed. Check your connection and try again.': 'Das Senden ist fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+    // Materialen (viewer.js, aanzicht.js, ifcx.js)
+    'Brickwork': 'Mauerwerk', 'Natural stone': 'Naturstein', 'Wall': 'Mauer', 'Concrete': 'Beton', 'Fill': 'Füllung', 'Timber': 'Holz', 'Glass': 'Glas', 'Brick': 'Backstein', 'Mortar': 'Mörtel',
+    'Steel or iron': 'Stahl oder Eisen', 'Steel': 'Stahl', 'Lead or zinc': 'Blei oder Zink', 'Roof tile': 'Dachziegel', 'Slate': 'Schiefer', 'Ground': 'Erdreich', 'Porcelain': 'Porzellan',
+    'Yellow brick': 'Gelber Backstein', 'Dark brick': 'Dunkler Backstein', 'Red glass': 'Rotes Glas', 'Green glass': 'Grünes Glas', 'Blue glass': 'Blaues Glas', 'Yellow glass': 'Gelbes Glas', 'Brass': 'Messing', 'Bronze': 'Bronze',
+    'White marble': 'Weißer Marmor', 'Black marble': 'Schwarzer Marmor', 'Red marble': 'Roter Marmor', 'Green marble': 'Grüner Marmor', 'Yellow marble': 'Gelber Marmor', 'Grey marble': 'Grauer Marmor', 'Walnut': 'Nussbaum', 'Maple': 'Ahorn',
+    'White tile': 'Weiße Fliese', 'Black tile': 'Schwarze Fliese', 'Red tile': 'Rote Fliese', 'Yellow tile': 'Gelbe Fliese', 'Brown tile': 'Braune Fliese', 'Blue tile': 'Blaue Fliese', 'Green tile': 'Grüne Fliese',
+    // De 2D-tekening van een model (aanzicht.js) en het IFCX-bestand (ifcx.js)
+    'Front view': 'Vorderansicht', 'Left view': 'Seitenansicht von links', 'Right view': 'Seitenansicht von rechts', 'Top view': 'Draufsicht', 'Isometric view': 'Isometrie', 'Steel sections': 'Stahlprofile', 'section': 'Schnitt', 'hatch': 'Schraffur', 'Titles': 'Titel',
+    'Rebuilt from the drawing in the book; dimensions are approximate.': 'Nach der Zeichnung im Buch nachgebaut; Maße annähernd.',
+    'Draft, first version. Rebuilt from the drawing in the book; ': 'Entwurf, erste Fassung. Nach der Zeichnung im Buch nachgebaut; ',
+    'the model has the scale of the printed plate, not real size': 'das Modell hat den Maßstab der gedruckten Tafel, nicht die wahre Größe', 'dimensions are approximate': 'Maße annähernd', '. Source: ': '. Quelle: ',
+    // Overzichten van modellen en tekeningen (modellen.js, platen.js)
+    ' model': ' Modell', ' models': ' Modelle', 'No model found. Try another word.': 'Kein Modell gefunden. Versuchen Sie ein anderes Wort.', 'Open in the book': 'Im Buch öffnen',
+    'The model did not load. Try again.': 'Das Modell wurde nicht geladen. Versuchen Sie es erneut.',
+    'Page ': 'Seite ', 'Download as IFCCAD: ': 'Als IFCCAD herunterladen: ', 'The drawing did not load. Try again.': 'Die Zeichnung wurde nicht geladen. Versuchen Sie es erneut.',
+    ' drawing': ' Zeichnung', ' drawings': ' Zeichnungen', 'No drawing found. Try another word.': 'Keine Zeichnung gefunden. Versuchen Sie ein anderes Wort.', 'Loading drawings': 'Zeichnungen werden geladen',
+    'The drawings did not load. Try again.': 'Die Zeichnungen wurden nicht geladen. Versuchen Sie es erneut.', 'Drawing {n} of {t}': 'Zeichnung {n} von {t}', '-drawings.zip': '-zeichnungen.zip', 'Failed. Try again': 'Fehlgeschlagen. Erneut versuchen',
+    // De lezer (boeken-tekst.js)
+    'Scan': 'Scan', 'Scan ': 'Scan ', 'Contents': 'Inhalt', 'Layout': 'Layout', 'Compare': 'Mit Scan', 'Library': 'Bibliothek', 'Previous page': 'Vorherige Seite', 'Next page': 'Nächste Seite', 'Two pages': 'Doppelseite', 'English': 'Deutsch',
+    'Book menu': 'Buchmenü', 'Search this book…': 'In diesem Buch suchen…', 'Search this book': 'In diesem Buch suchen', 'Page size': 'Größe der Seite', 'Show all drawings digitised': 'Alle Zeichnungen digitalisiert anzeigen',
+    'Typeface': 'Schriftart', 'Type size': 'Schriftgröße', 'Line spacing': 'Zeilenabstand', 'Margins': 'Ränder', 'Columns': 'Spalten', 'Paper': 'Papier', 'Ivory': 'Elfenbein', 'White': 'Weiß', 'Night': 'Nacht',
+    'Justify text': 'Blocksatz', 'Show type area': 'Satzspiegel anzeigen', 'Reset layout': 'Layout zurücksetzen', 'Print range': 'Druckbereich', 'This page': 'Diese Seite', 'This chapter': 'Dieses Kapitel', 'Whole book': 'Ganzes Buch', 'Print': 'Drucken',
+    'Book text': 'Buchtext', 'English translation': 'Deutsche Übersetzung', 'English translation, German will follow': 'Englische Übersetzung, die deutsche folgt', 'Go to page': 'Gehe zu Seite', 'Browse': 'Blättern', 'Bookmark': 'Lesezeichen', 'Copy link': 'Link kopieren', 'Edit': 'Bearbeiten',
+    'Changes stay in this browser. Download your version under Layout.': 'Ihre Änderungen bleiben in diesem Browser. Ihre Fassung können Sie unter Layout herunterladen.',
+    'Prepare an editing prompt': 'Bearbeitungsauftrag erstellen', 'Instruction for this page': 'Auftrag für diese Seite', 'Copy prompt and text': 'Auftrag und Text kopieren', 'Cancel': 'Abbrechen', 'Source text': 'Ausgangstext', 'Save': 'Speichern',
+    'Open this page in IFCCAD ↗': 'Diese Seite in IFCCAD öffnen ↗', 'Open in the local Codex editor ↗': 'In der lokalen Codex-Redaktion öffnen ↗',
+    'View in 3D': 'In 3D ansehen', 'Go to its place in the book': 'Zur Stelle im Buch', 'Full image': 'Ganzes Bild', 'Zoom out': 'Verkleinern', 'Zoom in': 'Vergrößern', 'Fit': 'Einpassen', 'Ctrl + scroll to zoom, drag to move': 'Strg + Scrollen zoomt, Ziehen verschiebt',
+    'Book as EPUB': 'Buch als EPUB', 'Making EPUB': 'EPUB wird erstellt', 'Failed, try again': 'Fehlgeschlagen, erneut versuchen', 'Failed, try again.': 'Fehlgeschlagen, versuchen Sie es erneut.', 'Drawings: IFCCAD and SVG': 'Zeichnungen: IFCCAD und SVG',
+    'Book as PDF': 'Buch als PDF', 'Individual drawings (ZIP)': 'Einzelne Zeichnungen (ZIP)', 'Foldouts (ZIP)': 'Ausklapptafeln (ZIP)', 'All downloads ↗': 'Alle Downloads ↗',
+    ' pages found': ' Seiten gefunden', 'Cover': 'Einband', 'First scan': 'Erster Scan', 'Last scan': 'Letzter Scan', 'All 3D models': 'Alle 3D-Modelle', '3D unavailable. Try again.': '3D nicht geladen. Versuchen Sie es erneut.',
+    'Show the scan': 'Scan anzeigen', 'Digitise': 'Digitalisieren', 'Click to digitise': 'Zum Digitalisieren klicken', 'Image unavailable.': 'Bild nicht geladen.', 'Image unavailable. Open the scan or try again.': 'Bild nicht geladen. Öffnen Sie den Scan oder versuchen Sie es erneut.',
+    'Enlarge': 'Vergrößern', 'Enlarge ': 'Vergrößern: ', 'Enlarge scan ': 'Vergrößern: Scan ', 'On or near ': 'Auf oder bei ', 'Open volume ': 'Zu Band ', 'Read more in the wiki': 'Mehr dazu im Wiki (englisch)',
+    'Drawing': 'Zeichnung', 'Drawing unavailable.': 'Zeichnung nicht geladen.', 'Drawing unavailable. Try again.': 'Zeichnung nicht geladen. Versuchen Sie es erneut.', 'Photo': 'Foto', 'Image': 'Bild', 'Download SVG': 'SVG herunterladen',
+    'Page': 'Seite', 'Page not loaded. Try again.': 'Seite nicht geladen. Versuchen Sie es erneut.', 'Page unavailable.': 'Diese Seite fehlt.', 'Second scan of this page.': 'Zweite Aufnahme dieser Seite.',
+    'Pages 64 and 65 are missing in the source.': 'Die Seiten 64 und 65 fehlen in der Vorlage.', 'Recovered page 584 from the folder of volume III.': 'Wiedergefundene Seite 584 aus dem Ordner von Band III.', 'View drawings on the scan': 'Zeichnungen auf dem Scan ansehen',
+    'Your copy': 'Eigene Fassung', 'Edited text': 'Redigierter Text', 'Partly corrected OCR': 'Teilweise korrigierte Texterkennung', 'Automatic transcription': 'Automatische Texterkennung',
+    'There is no text on this page.': 'Auf dieser Seite steht kein Text.',
+    'Translated from the Dutch with the help of AI. Found a mistake? Tell us through Feedback.': 'Mithilfe von KI aus dem Niederländischen übersetzt. Haben Sie einen Fehler gefunden? Melden Sie ihn über Feedback.',
+    'Unable to load the translation. Check your connection.': 'Die Übersetzung wurde nicht geladen. Prüfen Sie Ihre Verbindung.', 'Unable to load scan. Check your connection.': 'Der Scan wurde nicht geladen. Prüfen Sie Ihre Verbindung.',
+    'Link copied': 'Link kopiert', 'Copy this link': 'Diesen Link kopieren', 'Unable to save': 'Speichern fehlgeschlagen', 'Bookmark removed': 'Lesezeichen entfernt', 'Bookmark added to Contents': 'Lesezeichen unter Inhalt abgelegt', 'Source': 'Original', 'Edit ': 'Bearbeiten: ',
+    'Correct OCR errors. Preserve the original spelling and paragraphs.': 'Korrigieren Sie Fehler der Texterkennung. Behalten Sie die ursprüngliche Schreibweise und die Absätze bei.', 'Return only the edited book text.': 'Geben Sie nur den überarbeiteten Buchtext zurück.',
+    'Copied. Paste into your chat and put the result back in the text box.': 'Kopiert. Fügen Sie den Text in Ihren Chat ein und setzen Sie das Ergebnis wieder in das Textfeld.', 'Clipboard unavailable. Select the text above.': 'Die Zwischenablage ist nicht verfügbar. Markieren Sie den Text oben.',
+    'Storage full. Copy your text before closing.': 'Kein Speicherplatz mehr. Kopieren Sie zuerst den Text.', 'Load all images for printing? This can use a lot of data.': 'Alle Bilder zum Drucken laden? Das kann viel Datenvolumen verbrauchen.', 'Loading images… ': 'Bilder werden geladen… ',
+    'Some images are missing. Print anyway?': 'Einige Bilder fehlen. Trotzdem drucken?',
+    // De scanlezer (boeken-lezer.js)
+    'Loading page {p}…': 'Seite {p} wird geladen…', 'Loading books…': 'Bücher werden geladen…', 'This scan could not be loaded.': 'Dieser Scan konnte nicht geladen werden.', 'Check your connection and try again.': 'Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+    'Try again': 'Erneut versuchen', 'Open the scan on GitHub': 'Scan auf GitHub öffnen',
+    'The list of books could not be loaded. Try again later or see the <a href="{u}">list of books</a>.': 'Die Liste der Bücher konnte nicht geladen werden. Versuchen Sie es später erneut oder sehen Sie sich die <a href="{u}">Übersicht der Bücher</a> an.',
+    'This book is not (or no longer) in the reader: “{id}”. Pick a book below.': 'Dieses Buch gibt es in der Leseansicht nicht (mehr): „{id}“. Wählen Sie unten ein Buch.',
+    'Page {p} of {n}': 'Seite {p} von {n}', 'Pages {p} and {q} of {n}': 'Seiten {p} und {q} von {n}', 'of {n}': 'von {n}', 'Scan of page {p} from {t}': 'Scan der Seite {p} aus {t}', 'Continuing on page {p}, where you left off.': 'Weiter auf Seite {p}, wo Sie aufgehört haben.', 'Go to the start': 'Zum Anfang',
+    '{n} pages': '{n} Seiten', 'continue on page {p}': 'weiter auf Seite {p}', 'Show thumbnails': 'Miniaturen anzeigen', 'Show thumbnails (large scans, about {mb} MB per page)': 'Miniaturen anzeigen (große Scans, etwa {mb} MB pro Seite)',
+    '{t}, page {p} | OpenAEC Books': '{t}, Seite {p} | OpenAEC Bücher', 'Pick a book': 'Buch auswählen', 'Read more about the books in the <a href="{u}">overview</a>.': 'Mehr über die Bücher lesen Sie in der <a href="{u}">Übersicht</a>.',
+    'The download failed; the scan was opened in a new tab.': 'Der Download ist fehlgeschlagen; der Scan wurde in einem neuen Tab geöffnet.', 'These scans already show two pages side by side': 'Diese Scans zeigen bereits zwei Seiten nebeneinander',
+  };
+  if (typeof module !== 'undefined') module.exports = DUITS; else g.boekDuits = DUITS;
+})(typeof window !== 'undefined' ? window : globalThis);

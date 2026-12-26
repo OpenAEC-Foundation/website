@@ -26,7 +26,7 @@ def kaders(tekst):
 
 def hoven(g, naam, vak, open_=(), laag=(), **k):
     """Als `plan`, met in `open_` de binnenplaatsen en in `laag` [(vlak, hoogte, materiaal)] de doorritten en vestibules die lager liggen, als vlak in plaats van als punt: de kamers ernaast houden hun eigen vloer, ook waar een doorgang niet als deur getekend is. Een opening aan een binnenplaats wordt een venster."""
-    z, grond, lees_, zet_oud = k.get('vloer', 3), k.get('grond', VLOER_), _plan.lees, _plan.zet_; al, poort = (unary_union([Polygon(), *(vlak_(v) for v in q)]) for q in (open_, [v for v, *_ in laag])); diep = [*laag, *((v, .8, 30) for v in open_)]; heel = al.union(poort)
+    z, grond, lees_, zet_oud = k.get('vloer', 3), k.get('grond', VLOER_), _plan.lees, _plan.zet_; al, poort = (unary_union([Polygon(), *(vlak_(v) for v in q)]) for q in (open_, [v for v, *_ in laag])); diep = [*laag, *((v, .8, HOF_) for v in open_)]; heel = al.union(poort)
 
     def lees(*a, **b):
         d = lees_(*a, **b); return {**d, 'open': [(q, 'raam' if s == 'deur' and not al.is_empty and q.distance(al) < 1 and (poort.is_empty or q.distance(poort) >= 1) else s, r) for q, s, r in d['open']]}

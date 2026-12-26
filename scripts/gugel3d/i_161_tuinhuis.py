@@ -352,8 +352,12 @@ def goot(g, s):
     bk(g, [(X(228), 611), (X(v0), 611), (X(v0), 618), (X(228), 618)], 92, -D)
     for u in (6, -46, -98, -154, -206, -254):
         lig(g, X(230), X(276), u+4, u-4, 618, 625); dwars_h(g, X(276), lambda h: h.knop(u, 626, 6.2, 'o1.4+1.6 r1.2 k1.6-1 r1.6', 2 if s < 0 else -4, HOUT)) if s < 0 else None
-    # de kop
-    c = X(281); romp(g, c, 4, [(9, 603), (9, 612), (6.4, 616), (6.4, 624), (3, 628), (.5, 634)], LOOD, 0, 106); romp(g, c, 4, [(17, 597.5), (17, 600), (12, 603.4)], LOOD, 0, 106)
+    gootkop(g, s)
+
+
+def gootkop(g, s):
+    """De bekroonde kop vooraan aan de goot."""
+    c = C+s*281; romp(g, c, 4, [(9, 603), (9, 612), (6.4, 616), (6.4, 624), (3, 628), (.5, 634)], LOOD, 0, 106); romp(g, c, 4, [(17, 597.5), (17, 600), (12, 603.4)], LOOD, 0, 106)
     hals(g, c, 106, [(10, 597.6), (7, 594), (4.6, 588), (2.8, 584), (4.4, 581.5), (2.4, 579), (1, 574), (.3, 570)], LOOD)
     for a in (0, 90, 180, 270): straal(g, c, lambda h: (steel(h, [(9, 604), (12, 612), (13.4, 620), *voluut(9, 622.5, 5, 1, 10, .9, 14)], 1.1, .8, 0, 1, STAAL), steel(h, [(16, 598), (18, 593), *voluut(16.4, 591, 2.6, -1, 20, .8, 9)], .9, .6, 0, 1, STAAL)), (a,), 106)
 
@@ -422,23 +426,28 @@ def fig_1(g): huisje(g)
 def fig_2(g): keer_h(g, 90, (L, 0), (1274, 0), huisje)
 
 
+def snijmuur(g, v, strek):
+    """Een doorgesneden stuk muur van 70 diep; de specie ligt rondom iets terug, zodat ook de zijkant steen laat zien."""
+    stenen_h(g, v, 5.2, strek, 0, 70, voeg=.6); g.b.d.pop(); a, b, c, e = v.bounds; bk(g, (a+.4, b, c-.4, e), -.35, -69.6, MORTEL)
+
+
 def fig_3(g):
     """De doorsnede over het balkon: het voorvlak van de gevel ligt hier op x = 932, het overstek links daarvan."""
     X = lambda u: 932-u; V = lambda u0, y0, u1, y1: box(min(X(u0), X(u1)), y0, max(X(u0), X(u1)), y1); d0, d1 = 0, -70
-    bk(g, V(11, 945, -22, 985), d0, d1, N); stenen_h(g, V(6, 898, -19, 945), 5.2, 12.5, d0, 70, voeg=.6)
+    bk(g, V(11, 945, -22, 985), d0, d1, N); snijmuur(g, V(6, 898, -19, 945), 12.68)
     for y0, y1, u in ((882, 898, 2.4), (832, 850, 0), (711, 720, 0), (650, 662, 0), (598, 625, 0)): bk(g, V(u, y0, -15, y1), d0+.2, d1, KOPS)
     bk(g, [(X(0), 832), (X(13), 838), (X(13), 841), (X(8), 844), (X(5), 847), (X(2), 851), (X(0), 851)], d0+.3, d1, KOPS)
-    stenen_h(g, V(-7, 850, -15, 882), 5.2, 9, d0, 70, voeg=.6); stenen_h(g, V(-4, 625, -15, 650), 5.2, 9, d0, 70, voeg=.6)
+    snijmuur(g, V(-7, 850, -15, 882), 9); snijmuur(g, V(-4, 625, -15, 650), 9)
     bk(g, V(0, 850, -6.4, 882), d0-4, d1)
     for y0, y1 in ((720, 832), (662, 711)):
         bk(g, V(-3, y0, -10, y0+5), d0, d1, KOPS); bk(g, V(-3, y1-5, -10, y1), d0, d1, KOPS); bk(g, V(-5.6, y0+5, -7, y1-5), d0, d1, GLAS); bk(g, V(1, y0, -14, y1), d1+10, d1)
     bk(g, V(-15, 892, -52, 897), d0, d1, KOPS)
     bk(g, V(-1, 597, -52, 590), d0, d1, KOPS); bk(g, V(-15, 611, -52, 608), d0, d1, KOPS)
     # de topgevel
-    stenen_h(g, V(8, 310, -2, 403), 5.2, 9, d0, 70, voeg=.6); bk(g, V(8, 403, -2, 430), d0+.2, d1, KOPS); bk(g, V(4, 430, -1, 436), d0, d1, KOPS); bk(g, V(2.6, 436, 1.2, 552), d0, d1, GLAS); bk(g, V(8, 552, -2, 590), d0, d1, KOPS); bk(g, V(7, 436, -1, 552), d1+10, d1)
+    snijmuur(g, V(8, 310, -2, 403), 9); bk(g, V(8, 403, -2, 430), d0+.2, d1, KOPS); bk(g, V(4, 430, -1, 436), d0, d1, KOPS); bk(g, V(2.6, 436, 1.2, 552), d0, d1, GLAS); bk(g, V(8, 552, -2, 590), d0, d1, KOPS); bk(g, V(7, 436, -1, 552), d1+10, d1)
     # het vrijstaande spant met het kapje
     bk(g, V(93, 320, 82, 402), d0-4, d1); bk(g, V(93, 402, 82, 430), d0+.2, d1, KOPS); bk(g, V(93, 430, 82, 590), d0-30, d1); bk(g, V(95, 437, 77, 440.5), d0, d1, KOPS); bk(g, V(98, 446, 74, 449.5), d0, d1, KOPS); bk(g, V(101, 356, 96, 612), d0-10, d1)
-    bk(g, V(93, 578, 82, 610), d0-5, d1); bk(g, V(92, 625, 81, 642), d0-6, d0-17); bk(g, V(82, 403, 8, 407.6), d0, d1, KOPS); bk(g, V(93, 310, 82, 320), d0+.2, d1, KOPS); bk(g, V(50, 310, 41, 320), d0+.2, d1, KOPS); bk(g, V(50, 320, 41, 403), d0-8, d1)
+    bk(g, V(93, 578, 82, 610), d0-5, d1); bk(g, V(92.6, 609, 82.4, 642), d0-30.4, d0-42); bk(g, V(82, 403, 8, 407.6), d0, d1, KOPS); bk(g, V(93, 310, 82, 320), d0+.2, d1, KOPS); bk(g, V(50, 310, 41, 320), d0+.2, d1, KOPS); bk(g, V(50, 320, 41, 403), d0-8, d1)
     bk(g, V(-52, 303, 101, 309), d0, d1, LEI); bk(g, V(-52, 299.6, 80, 302.8), d0-.4, d1, LOOD)
     K = [(X(100), 306), (X(103), 318), (X(109), 331), (X(121), 346)]; bk(g, K+[(X(121), 348.6), (X(107), 333), (X(101), 319), (X(98), 306)], d0, d1, LEI); bk(g, V(118, 347, 92, 358), d0+.2, d1, KOPS); bk(g, V(110, 350, 97, 355), d0+.4, d0, HOUT)
     # balkon
@@ -448,7 +457,7 @@ def fig_3(g):
     # draagbalk en schoor
     i = len(g.b.d); w = Bouw(); w.X = 9e3; console_h(Gevel(w, g.H)); g.b.d.append({'g': w.d, 'm': [-1, 0, 0, 932, 0, 1, 0, 26, 0, 0, 1, 0]})
     # de kop van de goot en de piron
-    w = Bouw(); w.X = 9e3; h = Gevel(w, g.H); goot(h, -1); g.b.d.append({'g': w.d[-13:], 'm': [0, 1, 0, 932, -1, 0, 0, C-281+34, 0, 0, 1, 0]})
+    w = Bouw(); w.X = 9e3; h = Gevel(w, g.H); gootkop(h, -1); g.b.d.append({'g': w.d, 'm': [0, 1, 0, 932, -1, 0, 0, C-281+34, 0, 0, 1, 0]})
     c = X(88); romp(g, c, 4, [(15.5, 300), (17.5, 302), (17.5, 306), (12, 308)], LOOD, 0, -18); romp(g, c, 4, [(9.4, 283), [(10, 288), (11, 293), (13.4, 298.6), (15.4, 300.4)]], LOOD, 0, -18); romp(g, c, 4, [(6.4, 276), (8.4, 278), (8.4, 280.4), (6.6, 283.4)], LOOD, 0, -18); hals(g, c, -18, [(5.8, 277), (3.4, 272), (2, 266), (1.4, 250), (1.1, 205), (.8, 170), (.25, 134)], STAAL)
     kruisblad(g, c, -18, [schuif_(d, c-471, 0) for d in lijnwerk(B_161, 'piron', (452, 132, 504, 262), dik=.1)], 1.3)
 

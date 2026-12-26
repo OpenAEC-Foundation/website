@@ -201,7 +201,7 @@ def fig_3(g):
     T = [box(554+10.43*(i-1), 123.8+12.06*j, 554+10.43*i, 123.8+12.06*(j+1)) for i in range(9) for j in range(21)]; T = sluit(T, vakken[0]); T2 = sluit([box(673.5+10.97*i, 122.5+12.03*j, 673.5+10.97*(i+1), 122.5+12.03*(j+1)) for i in range(15) for j in range(20)], vakken[1])
     zes = Polygon([(500, 183), (548, 183-.0), (599, 212.5), (599, 275.5), (548, 304.5), (500, 304.5)]).intersection(box(548, 150, 640, 330)); om = Polygon([(548, 173), (606, 206.8), (606, 280.8), (548, 314)])
     kub = box(725.2, 178.4, 786, 307.2); om2 = box(717.4, 171, 793.2, 315)
-    S += [(T, Z_), (T2, Z_), (om, W_), (om2, W_)]
+    T, T2 = ([q.buffer(-.34, join_style=2) for q in t] for t in (T, T2)); S += [(vakken, W_), (T, Z_), (T2, Z_), (om, W_), (om2, W_)]                    # lichte voegen, zoals op de plaat
     # zeshoeken, ruiten en driehoeken om de as
     Z, R = [], []
     for i in range(-2, 4):
@@ -532,7 +532,8 @@ def fig_16(g):
     for p, m in T: leg(g, p, m, voeg=.09)
 
 # ---- 17, 18: opus musivum, steentje voor steentje ----
-def draaikruis(): return ['##############']*2+['##..##......##']*2+['##..##..######']*2+['##..........##']*2+['######..##..##']*2+['##......##..##']*2+['##############']*2
+# Op de plaat staat in dit vak een draaikruis; hier, net als bij de gewelven van II.20, een gelijkarmig kruis.
+def armkruis(): return ['##############']*2+['######..######']*4+['##..........##']*2+['######..######']*4+['##############']*2
 
 
 def ruitkruis(): return ['##############', '#####.##.#####', '####..##..####', '###...##...###', '##....##....##', '#.....##.....#', '######..######', '######..######', '#.....##.....#', '##....##....##', '###...##...###', '####..##..####', '#####.##.#####', '##############']
@@ -561,7 +562,7 @@ def fig_17(g):
         U, p = [], 0.
         for k in range(aantal*2-1): c = 7 if k % 2 == 0 else 14; U += [(k, i, a+(p+i+.5)*s, s) for i in range(c)]; p += c+.4
         return U
-    KX, KY = reeks(6, x0, e), reeks(8, y0, f); D, R = draaikruis(), ruitkruis()
+    KX, KY = reeks(6, x0, e), reeks(8, y0, f); D, R = armkruis(), ruitkruis()
     def kleur(i, j):
         k, a = KX[i][:2]; r, b = KY[j][:2]
         if k % 2 == 0 and r % 2 == 0: return W_ if KRUISJE[b][a] == '#' else None
@@ -590,7 +591,7 @@ def fig_18(g):
     X = [('n', i, 801.4+3.86*i, 3.86) for i in range(7)]+[('w', i, 828.5+3.85*i, 3.85) for i in range(14)]+[('n', i, 882.5+3.85*i, 3.85) for i in range(7)]+[('w', i, 909.2+3.88*i, 3.88) for i in range(14)]+[('n', i, 963.1+3.9*i, 3.9) for i in range(7)]+[('b', i, 990+2.95*i, 2.95) for i in range(4)]+[('z', 0, 1001.6, 4.4)]+[('t', i, 1005.4+3.93*i, 3.93) for i in range(5)]+[('r', 0, 1024, 4.6)]
     X.insert(0, ('w', 13, 797.5, 3.86)); X = [('w', 12-i, 793.6-3.86*i, 3.86) for i in range(3)][::-1]+X
     Y = [('w', 9+i, 1099.8+3.75*i, 3.75) for i in range(5)]+[('n', i, 1118.6+3.86*i, 3.86) for i in range(7)]+[('w', i, 1145.6+3.74*i, 3.74) for i in range(14)]+[('n', i, 1198.1+3.86*i, 3.86) for i in range(7)]+[('b', i, 1224.6+2.75*i, 2.75) for i in range(4)]+[('z', 0, 1235.6, 2.7)]+[('t', i, 1239+3.88*i, 3.88) for i in range(5)]+[('r', 0, 1257.6, 4.4)]
-    D, R = draaikruis(), ruitkruis(); tand = lambda q, a: 5-round(abs((q-a+15.35) % 30.7-15.35)/3.84)
+    D, R = armkruis(), ruitkruis(); tand = lambda q, a: 5-round(abs((q-a+15.35) % 30.7-15.35)/3.84)
     def kleur(i, j):
         k, a, x, _ = X[i]; r, b, y, _ = Y[j]
         if 'r' in (k, r): return Z_

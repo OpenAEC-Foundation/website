@@ -31,7 +31,7 @@ def steenmuur(g, A, B, y0, y1, ramen=(), laag=4.8, strek=14., mat=BAK, deuren=()
     """Een gemetselde muur tussen twee punten (x, uit), met ramen (x0, y0, x1, y1) in natuurstenen omlijsting; `deuren` lopen tot de voet door."""
     def doe(h, l):
         q = box(0, y0, l, y1); O = [boogvlak(*v, .5) if boog else box(*v) for v in ramen]; rand = [o.buffer(3, join_style=2) for o in O]; D = [box(*v) for v in deuren]; w = q.difference(unary_union([*rand, *D]))
-        stenen_h(h, w, laag, strek, 0, 2, mat, voeg=.6, y0=y0, wissel=wissel); bk(h, w, -1.6, -dik, MORTEL)
+        stenen_h(h, w, laag, strek, 0, 2, mat, voeg=.6, y0=y0, wissel=wissel); bk(h, w.intersection(box(.5, y0, l-.5, y1)), -1.6, -dik, MORTEL)
         for o, v in zip(O, ramen): r = o.buffer(3, join_style=2); bk(h, r.difference(box(v[0]-9, v[3], v[2]+9, 9e3)), .8, -dik, N, [o]); venster_h(h, o, 2, 3, -2.4, 4, 1.8, .9); bk(h, (v[0]-5, v[3], v[2]+5, v[3]+3.4), 2.6, -dik, N)
         for v in deuren: deur_h(h, v, 2, -1.6, 5, 3, .6)
     wandvlak(g, A, B, doe)
@@ -223,7 +223,7 @@ def villa(g):
         if x > 720: [dwars_h(g, x, lambda h: bk(h, boog_h(u+s*2, 1338, u+s*22, 1306, 1312, 3), 1.6, -1.6)) for s in ((1, -1) if u == -86 else (-1,) if u == -20 else (1,))]
     lig(g, 648, 768, -17, -23, 1299, 1305); lig(g, 754, 760, -14, B+2, 1299, 1305); lig(g, 648, 768, B+9, B+3, 1299, 1305); [lig(g, x-1.8, x+1.8, -10, B-2, 1294, 1299) for x in (664, 682, 700.6, 718, 736, 750)]
     ruitje = lambda h, x0, x1: (bk(h, (x0, 1385, x1, 1389), 1.4, -2.4), bk(h, (x0, 1404, x1, 1409), 1, -2), [bk(h, d, 0 if s > 0 else -.9, -.9 if s > 0 else -1.8, HOUT, klein=.1) for s in (1, -1) for i in range(-3, int((x1-x0)/6)+4) for d in delen(band_h([(x0+i*6-s*10, 1386), (x0+i*6+s*10, 1406)], 1.3).intersection(box(x0, 1388, x1, 1405)))])
-    dwars_h(g, 757, lambda h: (ruitje(h, -83, -23), ruitje(h, B+9, -89))); wandvlak(g, (706.6, -20), (757, -20), lambda h, l: ruitje(h, 3, l-3)); keer_h(g, 180, (757, B+6), (700, B+6), lambda h: ruitje(h, 703, 754))
+    dwars_h(g, 757, lambda h: (ruitje(h, -83, -23), ruitje(h, B+9, -89))); wandvlak(g, (706.6, -20), (757, -20), lambda h, l: ruitje(h, 3, l-3)); wandvlak(g, (757, B+6), (700, B+6), lambda h, l: ruitje(h, 3, l-.3))
     for i, (a, e) in enumerate(((681, 711), (675, 718), (668, 725), (662, 732))): lig(g, a, e, -14+(i+1)*8, -14, 1416.8+i*5.8, 1416.8+(i+1)*5.8-.2, N)
     # ---- voet ----
     for a, e, u0, u1 in ((346, 524, U+4, B-4), (520, 656, 4, A-4)): lig(g, a, e, u0, u1, 1406, 1411.4); lig(g, a-1.4, e+1.4, u0+1.4, u1-1.4, 1411.4, 1416.6, N); lig(g, a+1, e-1, u0-1, u1+1, 1416.6, 1440, N)

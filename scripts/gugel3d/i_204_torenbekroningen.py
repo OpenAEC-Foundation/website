@@ -224,8 +224,8 @@ def reliek(g, naam, veld, dx, u, vak=None, d=1.8, spiegel=0, dy=0.):
 
 
 def schild_(h, x, y, r):
-    """Een wapenschild in een ronde lijst."""
-    s = r*.62; pl(h, Point(x, y).buffer(r, 20), -1.4, 2); pl(h, Polygon(vl((x-s, y-s), [(x-s*.5, y-s*1.12), (x, y-s*.9)], [(x+s*.5, y-s*1.12), (x+s, y-s)], [(x+s*1.02, y+s*.3), (x+s*.6, y+s*.95), (x, y+s*1.25)], [(x-s*.6, y+s*.95), (x-s*1.02, y+s*.3)])).buffer(0), .2, 2, WIT); pl(h, lat((x-s*.8, y-s*.5), (x+s*.6, y+s*.7), s*.36), .8, 1.2, BAK)
+    """Een gesneden wapenschild met een dwarsbalk in een ronde lijst."""
+    s = r*.64; pl(h, Point(x, y).buffer(r, 20), -1.4, 2, NOTEN); pl(h, Polygon(vl((x-s, y-s), [(x-s*.5, y-s*1.12), (x, y-s*.9)], [(x+s*.5, y-s*1.12), (x+s, y-s)], [(x+s*1.02, y+s*.3), (x+s*.6, y+s*.95), (x, y+s*1.25)], [(x-s*.6, y+s*.95), (x-s*1.02, y+s*.3)])).buffer(0), .2, 2, KOPS); pl(h, box(x-s*.86, y-s*.1, x+s*.86, y+s*.14), .8, 1.2, NOTEN)
 
 
 def stijl_7(h, x, b, u, naam):

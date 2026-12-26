@@ -254,8 +254,16 @@ def koepel(q):
     def veld(p):
         B = [0, .3, .5, .66, .74, .74, .66, .5, .3]
         def doe():
-            for (ra, ya), (rb, yb), a, e in zip(Q[1:], Q[2:], B, B[1:]): a, e = a*ra*T8, e*rb*T8; facet(p, [(-a, ya, ra+2.4), (a, ya, ra+2.4), (e, yb, rb+2.4), (-e, yb, rb+2.4)] if a > .1 else [(0, ya, ra+2.4), (e, yb, rb+2.4), (-e, yb, rb+2.4)], 3, STAAL)
+            for (ra, ya), (rb, yb), a, e in zip(Q[1:], Q[2:], B, B[1:]): a, e = a*ra*T8, e*rb*T8; facet(p, [(-a, ya, ra+2.4), (a, ya, ra+2.4), (e, yb, rb+2.4), (-e, yb, rb+2.4)] if a > .1 else [(0, ya, ra+2.4), (e, yb, rb+2.4), (-e, yb, rb+2.4)], 3, LOOD)
         glad(p, doe)
+        # op elk veld een gelobd blad met een nerf, dat met de welving meeloopt
+        def blad_():
+            N_ = 60; Y_, R_ = [v for _, v in Q[2:]], [r for r, _ in Q[2:]]; h = [Y_[0]+(Y_[-1]-Y_[0])*(.04+.9*i/N_) for i in range(N_+1)]
+            for z, half in ((3.7, lambda t, r: .56*r*T8*math.sin(math.pi*min(1, .1+.9*t))**.7*(.55+.45*abs(math.sin(math.pi*t*6)))), (4.9, lambda t, r: .045*r*T8)):
+                B_ = [max(.4, half(i/N_, np.interp(v, Y_, R_))) for i, v in enumerate(h)]; vorm = Polygon([(-b, v) for b, v in zip(B_, h)]+[(b, v) for b, v in zip(B_[::-1], h[::-1])]).buffer(0)
+                for (ra, ya), (rb, yb) in zip(Q[2:], Q[3:]):
+                    for d in delen(vorm.intersection(box(-99, ya, 99, yb))): d.area > .3 and facet(p, [(x, v, ra+(rb-ra)*(v-ya)/(yb-ya)+z) for x, v in list(d.exterior.coords)[:-1]], 1.6, LOOD)
+        glad(p, blad_)
     om_54(q, 0, 0, ACHT_K, veld)
     spits = [(2, 919), (4.2, 921), (4.2, 925), (2.2, 927), (2, 935), (4.4, 944), (3, 947), (3.6, 952), (5, 957), (5.6, 960), (15.6, 961.6), (15.6, 965.6), (5, 967), (3.4, 970), (7, 973), (4, 975), (7.6, 976.4), (7.6, 980), (4, 982), (4.6, 989), (8.4, 992), (8.4, 994), (6, 996.5)]; gedraaid(q, 0, 0, [(r*f, y(v)) for r, v in spits], mat=LOOD)
     for i in range(12): a = math.radians(30*i); r = 15.6*f; gedraaid(q, round(r*math.sin(a), 2), round(r*math.cos(a), 2), bol_178(y(963.6), 4.4, 180, 6), mat=LOOD)
