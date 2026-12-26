@@ -6,19 +6,19 @@
 **License:** GPL-3.0-only (application), LGPL-3.0-or-later (point-cloud library)
 **Platforms:** Windows, macOS, Linux
 **Category:** Reality Capture
-**Current version:** v2026.52.0 (2026-12-21)
+**Current version:** v2026.52.1 (2026-12-25)
 **Tool ID:** `open-pointcloud-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-pointcloud-studio`
 
 ## Live stats
 
 - Stars: **51**
-- Commits: **990**
+- Commits: **1033**
 - Forks: **7**
-- Open issues: **16**
-- Releases: **20**
-- Total downloads: **5,148**
-- Downloads by platform: Windows (2573), Other (856), Archive (754), Linux (AppImage) (416), macOS (324), Linux (deb) (179), Windows (MSI) (41), Linux (rpm) (5)
+- Open issues: **14**
+- Releases: **21**
+- Total downloads: **5,288**
+- Downloads by platform: Windows (2614), Other (899), Archive (792), Linux (AppImage) (426), macOS (328), Linux (deb) (183), Windows (MSI) (41), Linux (rpm) (5)
 
 ## Key features
 
@@ -67,29 +67,29 @@ Opening and inspecting laser scans and whole scan projects, cutting floor plans 
 
 - Product page: https://open-aec.com/open-pointcloud-studio/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-pointcloud-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/tag/v2026.52.0
+- Latest release: https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/tag/v2026.52.1
 
 ## Direct downloads (current release)
 
-- [Archive · open-cad-studio-source_fc19afa7.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-cad-studio-source_fc19afa7.tar.gz) (v2026.52.0 — 34.6 MB)
-- [Archive · open-cad-studio-vendor_fc19afa7.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-cad-studio-vendor_fc19afa7.tar.gz) (v2026.52.0 — 10.7 MB)
-- [Archive · open-pointcloud-studio-sdk_2026.52.0_linux-amd64-so.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio-sdk_2026.52.0_linux-amd64-so.tar.gz) (v2026.52.0 — 2.1 MB)
-- [Archive · open-pointcloud-studio-sdk_2026.52.0_linux-arm64-so.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio-sdk_2026.52.0_linux-arm64-so.tar.gz) (v2026.52.0 — 1.8 MB)
-- [Archive · open-pointcloud-studio-sdk_2026.52.0_macos-universal-dylib.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio-sdk_2026.52.0_macos-universal-dylib.tar.gz) (v2026.52.0 — 3.4 MB)
-- [Windows · open-pointcloud-studio-sdk_2026.52.0_windows-x64-dll.zip](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio-sdk_2026.52.0_windows-x64-dll.zip) (v2026.52.0 — 1.6 MB)
-- [Linux (AppImage) · open-pointcloud-studio_2026.52.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_amd64.AppImage) (v2026.52.0 — 55.7 MB)
-- [Linux (deb) · open-pointcloud-studio_2026.52.0_amd64.deb](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_amd64.deb) (v2026.52.0 — 41.5 MB)
-- [Linux (AppImage), 64-bit ARM, experimental · open-pointcloud-studio_2026.52.0_arm64.AppImage](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_arm64.AppImage) (v2026.52.0 — 53.4 MB)
-- [Linux (deb), 64-bit ARM, experimental · open-pointcloud-studio_2026.52.0_arm64.deb](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_arm64.deb) (v2026.52.0 — 36.7 MB)
-- [Archive · open-pointcloud-studio_2026.52.0_linux-amd64.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_linux-amd64.tar.gz) (v2026.52.0 — 60.7 MB)
-- [Archive, 64-bit ARM, experimental · open-pointcloud-studio_2026.52.0_linux-arm64.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_linux-arm64.tar.gz) (v2026.52.0 — 58.1 MB)
-- [macOS · open-pointcloud-studio_2026.52.0_macos-universal.dmg](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_macos-universal.dmg) (v2026.52.0 — 116 MB)
-- [Archive · open-pointcloud-studio_2026.52.0_macos-universal.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_macos-universal.tar.gz) (v2026.52.0 — 104.8 MB)
-- [Other · open-pointcloud-studio_2026.52.0_verification.md](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_verification.md) (v2026.52.0)
-- [Windows · open-pointcloud-studio_2026.52.0_windows-x64.zip](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_windows-x64.zip) (v2026.52.0 — 53.3 MB)
-- [Windows · open-pointcloud-studio_2026.52.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_x64-setup.exe) (v2026.52.0 — 38.5 MB)
-- [Windows · open-pointcloud-studio_2026.52.0_x64-setup.exe.sig](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/open-pointcloud-studio_2026.52.0_x64-setup.exe.sig) (v2026.52.0)
-- [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.0/SHA256SUMS) (v2026.52.0)
+- [Archive · open-cad-studio-source_fc19afa7.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-cad-studio-source_fc19afa7.tar.gz) (v2026.52.1 — 34.6 MB)
+- [Archive · open-cad-studio-vendor_fc19afa7.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-cad-studio-vendor_fc19afa7.tar.gz) (v2026.52.1 — 10.7 MB)
+- [Archive · open-pointcloud-studio-sdk_2026.52.1_linux-amd64-so.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio-sdk_2026.52.1_linux-amd64-so.tar.gz) (v2026.52.1 — 2 MB)
+- [Archive · open-pointcloud-studio-sdk_2026.52.1_linux-arm64-so.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio-sdk_2026.52.1_linux-arm64-so.tar.gz) (v2026.52.1 — 1.8 MB)
+- [Archive · open-pointcloud-studio-sdk_2026.52.1_macos-universal-dylib.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio-sdk_2026.52.1_macos-universal-dylib.tar.gz) (v2026.52.1 — 3.4 MB)
+- [Windows · open-pointcloud-studio-sdk_2026.52.1_windows-x64-dll.zip](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio-sdk_2026.52.1_windows-x64-dll.zip) (v2026.52.1 — 1.6 MB)
+- [Linux (AppImage) · open-pointcloud-studio_2026.52.1_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_amd64.AppImage) (v2026.52.1 — 55.9 MB)
+- [Linux (deb) · open-pointcloud-studio_2026.52.1_amd64.deb](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_amd64.deb) (v2026.52.1 — 41.7 MB)
+- [Linux (AppImage), 64-bit ARM, experimental · open-pointcloud-studio_2026.52.1_arm64.AppImage](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_arm64.AppImage) (v2026.52.1 — 53.8 MB)
+- [Linux (deb), 64-bit ARM, experimental · open-pointcloud-studio_2026.52.1_arm64.deb](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_arm64.deb) (v2026.52.1 — 37 MB)
+- [Archive · open-pointcloud-studio_2026.52.1_linux-amd64.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_linux-amd64.tar.gz) (v2026.52.1 — 60.9 MB)
+- [Archive, 64-bit ARM, experimental · open-pointcloud-studio_2026.52.1_linux-arm64.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_linux-arm64.tar.gz) (v2026.52.1 — 58.6 MB)
+- [macOS · open-pointcloud-studio_2026.52.1_macos-universal.dmg](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_macos-universal.dmg) (v2026.52.1 — 117 MB)
+- [Archive · open-pointcloud-studio_2026.52.1_macos-universal.tar.gz](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_macos-universal.tar.gz) (v2026.52.1 — 105.8 MB)
+- [Other · open-pointcloud-studio_2026.52.1_verification.md](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_verification.md) (v2026.52.1)
+- [Windows · open-pointcloud-studio_2026.52.1_windows-x64.zip](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_windows-x64.zip) (v2026.52.1 — 53.6 MB)
+- [Windows · open-pointcloud-studio_2026.52.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_x64-setup.exe) (v2026.52.1 — 38.8 MB)
+- [Windows · open-pointcloud-studio_2026.52.1_x64-setup.exe.sig](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/open-pointcloud-studio_2026.52.1_x64-setup.exe.sig) (v2026.52.1)
+- [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/download/v2026.52.1/SHA256SUMS) (v2026.52.1)
 
 ---
 
