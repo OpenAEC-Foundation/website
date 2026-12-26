@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261226a';
+import { building, facadeAt, HALL_PLACES, MIXED, placesIn } from '/academy/details/gebouw.js?v=20261226b';
 import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
@@ -89,16 +89,17 @@ const LENT = { stapelbouw: { system: 'kalkzandsteen', places: ['fundering-langsg
 const NEW_SYSTEMS = { staalframe: t('staalframe', 'light steel frame'), staal: t('staal', 'steel'), hout: t('hout', 'timber'), beton: t('prefab beton', 'precast concrete') };
 const nameOfSystem = (system, language = lang) => NEW_SYSTEMS[system] ?? systemNameOf(system, language);
 const systemName = (system) => { const name = nameOfSystem(system); return name[0].toUpperCase() + name.slice(1); };
-/** De keuzes van een hal: het dak en de gevel. Een betonnen hal heeft altijd wandplaten van beton. */
-const HALL = { roof: { label: t('Dak', 'Roof'), options: ['hellend', 'plat'] }, facade: { label: t('Gevel', 'Facade'), options: ['sandwich', 'binnendoos'] } };
+/** De keuzes van een hal: het dak en de gevel. In het voorbeeld kan elke gevel een andere opbouw hebben; een betonnen hal heeft altijd wanden van beton. */
+const HALL = { roof: { label: t('Dak', 'Roof'), options: ['hellend', 'plat'] }, facade: { label: t('Gevel', 'Facade'), options: [MIXED, 'sandwich', 'binnendoos', 'gevelplaat', 'beton'] } };
+const hallPart = (option) => { const name = option === MIXED ? t('elke gevel anders', 'a different one on each side') : HALL_PARTS[lang][option]; return name[0].toUpperCase() + name.slice(1); };
 /** Of een detail bij deze hal hoort. Een detail zonder eigen dak of gevel geldt voor beide. */
-const suits = (item, hall = settings.hall) => Object.keys(HALL).every((key) => !item[key] || item[key] === hall[key]);
+const suits = (item, hall = settings.hall) => Object.keys(HALL).every((key) => !item[key] || item[key] === (key === 'facade' ? facadeAt(item.place, hall.facade) : hall[key]));
 /** In een villa ligt een breedplaatvloer als verdiepingsvloer, waar het detail die keuze heeft. */
 const PLANK = 3;
 const villaOf = (detail) => (settings.building === 'villa' && detail.parameters?.some((p) => p.name === 'vloersoort') ? { vloersoort: PLANK } : {});
 /** De knoppen voor het dak en de gevel van een hal; `offered` zegt welke standen er zijn. */
-const hallPickers = (pick, offered = () => true) => Object.entries(HALL).map(([key, { label, options }]) => [key, label, options.filter((o) => offered(key, o))]).filter(([, , options]) => options.length > 1).map(([key, label, options]) => el('div', { class: 'dt-system' }, el('span', { class: 'dt-system-name', id: `dt-hal-${key}` }, label),
-  el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': `dt-hal-${key}` }, options.map((o) => el('button', { type: 'button', 'data-system': o, 'aria-pressed': String(o === settings.hall[key]), onclick: () => { if (o !== settings.hall[key]) pick(key, o); } }, HALL_PARTS[lang][o][0].toUpperCase() + HALL_PARTS[lang][o].slice(1))))));
+const hallPickers = (pick, offered = () => true, now = settings.hall) => Object.entries(HALL).map(([key, { label, options }]) => [key, label, options.filter((o) => offered(key, o))]).filter(([, , options]) => options.length > 1).map(([key, label, options]) => el('div', { class: 'dt-system' }, el('span', { class: 'dt-system-name', id: `dt-hal-${key}` }, label),
+  el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': `dt-hal-${key}` }, options.map((o) => el('button', { type: 'button', 'data-choice': key, 'data-system': o, 'aria-pressed': String(o === now[key]), onclick: () => { if (o !== now[key]) pick(key, o); } }, hallPart(o))))));
 
 /** Bij welk gebouw een detail hoort. */
 const buildingOf = (item) => Object.keys(FAMILIES).find((id) => FAMILIES[id].systems.includes(item.systems[0].system));
@@ -382,11 +383,15 @@ const points = (list) => list.map(([x, y]) => `${x.toFixed(1)},${(-y).toFixed(1)
 /** Tekst op papier: `height` is de hoogte van een hoofdletter. */
 const lettering = ({ text, at: [x, y], height, bold, align, muted, turned, kind, tone, heading }) => svg('text', { x, y: -y, ...(turned ? { transform: `rotate(-90 ${x} ${-y})` } : {}), 'font-size': height / 0.727, ...(bold ? { 'font-weight': 600 } : {}), ...(align ? { 'text-anchor': align } : {}), class: `${muted ? 'dt-caption' : 'dt-letter'}${kind ? ` dt-text-${kind}` : ''}${tone ? ` dt-on-${tone}` : ''}${heading ? ' dt-heading' : ''}` }, text);
 
+/** De isolatie in een onderdeel dat zelf van een ander materiaal is, zoals de kern van een betonsandwich. */
+const coreOf = (part, properties) => (/^isolatie/.test(part.values.material ?? '') ? null : properties.get(part.profiles.find((q) => /^isolatie/.test(q.material ?? ''))?.material) ?? null);
+
 /** Tweede regel van een tekst: wat in dit aanzicht telt. */
 function extraFor(part, view, properties) {
   const p = properties.get(part.values.material);
-  if (view.paint === 'temperature' && p) return [`λ = ${number(p.conductivity, 4)} W/(m·K)`];
-  if (view.paint === 'fire' && p?.reactionToFire) return [t(`Brandklasse ${p.reactionToFire}`, `Class ${p.reactionToFire}`)];
+  const core = coreOf(part, properties);
+  if (view.paint === 'temperature' && p) return [`λ = ${number(p.conductivity, 4)} W/(m·K)`, ...(core ? [t(`kern λ = ${number(core.conductivity, 4)} W/(m·K)`, `core λ = ${number(core.conductivity, 4)} W/(m·K)`)] : [])];
+  if (view.paint === 'fire' && p?.reactionToFire) return [t(`Brandklasse ${p.reactionToFire}`, `Class ${p.reactionToFire}`), ...(core?.reactionToFire ? [t(`kern: brandklasse ${core.reactionToFire}`, `core: class ${core.reactionToFire}`)] : [])];
   return [];
 }
 
@@ -527,8 +532,9 @@ function model(d, view, { materials, properties }, { chosen, opened }) {
     if (component.state === 'existing' && view.paint !== 'fire') { const grey = (colour[0] + colour[1] + colour[2]) / 3; colour = colour.map((c) => 0.25 * c + 0.45 * grey + 0.24); }
     if (!full) colour = [0.86, 0.85, 0.82];
     if (solid.part === chosen) colour = [0.85, 0.47, 0.02];
+    // Een schroef of isolatie in een onderdeel dat naar beton heet, is zelf geen beton: dan staat het materiaal voorop.
     // Aan de naam herkent de tekenaar het materiaal en geeft het de volle kleur; wat er al staat blijft daarom naamloos.
-    const key = component.state === 'existing' ? `bestaand/${old[`${solid.part}/${solid.material}`] ??= Object.keys(old).length}` : `${solid.part}/${solid.material}`;
+    const key = component.state === 'existing' ? `bestaand/${old[`${solid.part}/${solid.material}`] ??= Object.keys(old).length}` : /^beton/.test(solid.part) && !/^beton/.test(solid.material) ? `${solid.material}/${solid.part}` : `${solid.part}/${solid.material}`;
     looks.set(key, { colour, opacity: group === 'glass' ? 0.5 : full || view.paint === 'temperature' ? 1 : 0.35 });
     return [{ ...solid, material: key }];
   });
@@ -584,10 +590,14 @@ async function overview(current) {
     if (item) return { number: item.number, name: item.names[lang], href: linkOf(item) };
     // De twee appartementengebouwen hebben elk hun eigen plekken.
     if (settings.building === 'appartementen') return null;
+    // Een betonnen hal staat stijf door zijn ingeklemde kolommen, zonder windverband.
+    if (key === 'windverband' && system() === 'beton') return null;
+    // Sommige plekken bestaan maar bij één dak of gevel.
+    const only = HALL_PLACES[key]?.[3] ?? {};
+    if (Object.keys(only).some((k) => only[k] !== (k === 'facade' ? (system() === 'beton' ? 'beton' : facadeAt(key, settings.hall.facade)) : settings.hall[k]))) return null;
     const other = all.find((d) => d.place === key && suits(d));
     if (other) return { number: other.number, name: other.names[lang] };
-    // Een betonnen hal staat stijf door zijn ingeklemde kolommen, zonder windverband.
-    const hall = key === 'windverband' && system() === 'beton' ? null : HALL_PLACES[key];
+    const hall = HALL_PLACES[key];
     return hall ? { number: hall[0], name: t(hall[1], hall[2]) } : null;
   };
   const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['villa', t('Villabouw', 'Detached houses')], ['verbouw', t('Verbouw', 'Renovation')], ['restauratie', t('Restauratie', 'Restoration')], ['appartementen', t('Appartementen', 'Apartments')], ['hal', t('Hallenbouw', 'Halls')]];
@@ -632,7 +642,7 @@ async function overview(current) {
   const parts = () => (settings.building !== 'hal' ? [] : hallPickers((key, next) => {
     settings.hall[key] = next;
     systems.replaceChildren(picker(), ...parts());
-    systems.querySelector(`[data-system="${next}"]`)?.focus({ preventScroll: true });
+    systems.querySelector(`[data-choice="${key}"][data-system="${next}"]`)?.focus({ preventScroll: true });
     made?.change(settings.hall);
     fill();
     list();
@@ -885,7 +895,7 @@ const DRAFT = () => el('span', { class: 'dt-draft' }, t('Concept, nog in bewerki
 const sketches = {};
 
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', appartementen: 'stapelbouw', hal: 'staal' }, hall: { roof: 'hellend', facade: 'sandwich' } };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', appartementen: 'stapelbouw', hal: 'staal' }, hall: { roof: 'hellend', facade: MIXED } };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
@@ -902,7 +912,9 @@ async function page(item, viewId, wanted, current) {
   // Via staalframe geopend: die keuze blijft staan voor het gebouw.
   if (housing && !lent && !(wanted === 'staalframe' && fits(item, wanted))) settings.systems[settings.building] = system;
   // Een detail van een hal zet het dak en de gevel in zijn eigen stand.
-  for (const key of Object.keys(HALL)) if (item[key]) settings.hall[key] = item[key];
+  // In het voorbeeld met vier gevels blijft die keuze staan voor het gebouw.
+  const hallNow = { ...settings.hall };
+  for (const key of Object.keys(HALL)) if (item[key]) { hallNow[key] = item[key]; if (settings.hall[key] !== MIXED) settings.hall[key] = item[key]; }
   const start = villaOf(library.detail);
   const fixed = { ...fixedBy(item, system), ...start };
   const own = housing ? `${item.id}/${system}${settings.building === 'villa' ? '/villa' : ''}` : item.id;
@@ -935,11 +947,13 @@ async function page(item, viewId, wanted, current) {
     if (!part) { card.replaceChildren(el('p', { class: 'dt-small' }, t('Klik een onderdeel in de tekening aan om te zien wat het is.', 'Click a part in the drawing to see what it is.'))); return; }
     const material = part.values.material;
     const p = properties.get(material);
+    const core = coreOf(part, properties);
     card.replaceChildren(el('h3', {}, d.nameOf(part.component.type)), el('table', {}, el('tbody', {},
       row(t('Soort', 'Kind'), GROUPS[part.component.group]),
       row(t('Materiaal', 'Material'), materialName(material, materials)),
       part.component.values.L ? row(t('Lengte in dit detail', 'Length in this detail'), `${number(part.component.values.L)} mm`) : null,
       p ? row(t('Warmtegeleiding', 'Conductivity'), `${number(p.conductivity, 3)} W/(m·K)${p.assumed ? t(', aanname', ', assumed') : ''}`) : null,
+      core ? row(t('Warmtegeleiding van de kern', 'Conductivity of the core'), `${number(core.conductivity, 3)} W/(m·K)${core.assumed ? t(', aanname', ', assumed') : ''}`) : null,
       p?.reactionToFire ? row(t('Brandklasse', 'Reaction to fire'), p.reactionToFire) : null,
       p?.charringRate ? row(t('Inbrandsnelheid', 'Charring rate'), `${number(p.charringRate, 2)} mm/min`) : null)),
       el('p', {}, el('a', { href: libraryUrl(part) }, t('Bekijk dit onderdeel in de bibliotheek', 'See this component in the library'))));
@@ -1082,11 +1096,11 @@ async function page(item, viewId, wanted, current) {
   });
 
   /** Hetzelfde detail bij een ander dak of een andere gevel. */
-  const hallAt = (key, next) => base.list.details.find((o) => o.place === item.place && drawnFor(o, system) && o[key] === next && suits(o, { ...settings.hall, [key]: next }));
+  const hallAt = (key, next) => base.list.details.find((o) => o.place === item.place && drawnFor(o, system) && o[key] === next && suits(o, { ...hallNow, [key]: next }));
   app.replaceChildren(
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
-    housing && settings.building !== 'appartementen' && FAMILIES[settings.building].systems.length > 1 ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : '',
-    ...(settings.building !== 'hal' ? [] : [el('div', { class: 'dt-choices' }, hallPickers((key, next) => { settings.focus = next; window.location.hash = linkTo(hallAt(key, next), system, view.id); }, hallAt))]),
+    housing && settings.building !== 'appartementen' && FAMILIES[settings.building].systems.length > 1 ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = `[data-system="${next}"]`; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : '',
+    ...(settings.building !== 'hal' ? [] : [el('div', { class: 'dt-choices' }, hallPickers((key, next) => { settings.focus = `[data-choice="${key}"][data-system="${next}"]`; window.location.hash = linkTo(hallAt(key, next), system, view.id); }, hallAt, hallNow))]),
     el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('div', { class: 'dt-state' }, feedback.button), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
     el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: housing ? linkTo(item, system, v.id) : `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
     bar, feedback.bar, bench, applyBox(item, () => d),
@@ -1114,7 +1128,7 @@ async function route() {
     // Wie van systeem wisselt blijft op dezelfde plek op de pagina.
     const swapped = settings.focus;
     delete settings.focus;
-    if (current() && swapped) app.querySelector(`[data-system="${swapped}"]`)?.focus({ preventScroll: true });
+    if (current() && swapped) app.querySelector(swapped)?.focus({ preventScroll: true });
     else if (current() && before !== null && before !== (id ?? '')) (app.querySelector('.dt-title') ?? app).scrollIntoView({ block: 'center' });
     before = id ?? '';
   } catch (error) {
