@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js';
-import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261225c';
+import { building, HALL_PLACES, placesIn } from '/academy/details/gebouw.js?v=20261226a';
 import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
@@ -80,8 +80,11 @@ const FAMILIES = {
   villa: { systems: [...Object.keys(SYSTEM_NAMES.nl), 'staalframe'], label: t('Bouwsysteem', 'Building system') },
   verbouw: { systems: Object.keys(FLOOR_NAMES.nl), label: t('Bestaande vloer', 'Existing floor') },
   restauratie: { systems: ['monument'], label: t('Gebouw', 'Building') },
+  appartementen: { systems: ['stapelbouw', 'houtbouw'], label: t('Bouwsysteem', 'Building system') },
   hal: { systems: ['staal', 'hout', 'beton'], label: t('Draagconstructie', 'Main structure') },
 };
+/** Plekken waar een appartementengebouw hetzelfde detail heeft als de seriematige woningbouw. */
+const LENT = { stapelbouw: { system: 'kalkzandsteen', places: ['fundering-langsgevel', 'kozijn-onderdorpel', 'kozijn-bovendorpel', 'kozijn-stijl', 'gevelhoek'] } };
 /** De systemen die nog geen eigen details in de bibliotheek hebben. */
 const NEW_SYSTEMS = { staalframe: t('staalframe', 'light steel frame'), staal: t('staal', 'steel'), hout: t('hout', 'timber'), beton: t('prefab beton', 'precast concrete') };
 const nameOfSystem = (system, language = lang) => NEW_SYSTEMS[system] ?? systemNameOf(system, language);
@@ -98,12 +101,14 @@ const hallPickers = (pick, offered = () => true) => Object.entries(HALL).map(([k
   el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': `dt-hal-${key}` }, options.map((o) => el('button', { type: 'button', 'data-system': o, 'aria-pressed': String(o === settings.hall[key]), onclick: () => { if (o !== settings.hall[key]) pick(key, o); } }, HALL_PARTS[lang][o][0].toUpperCase() + HALL_PARTS[lang][o].slice(1))))));
 
 /** Bij welk gebouw een detail hoort. */
-const buildingOf = (item) => (item.systems ? Object.keys(FAMILIES).find((id) => FAMILIES[id].systems.includes(item.systems[0].system)) : 'appartementen');
+const buildingOf = (item) => Object.keys(FAMILIES).find((id) => FAMILIES[id].systems.includes(item.systems[0].system));
 /** De gekozen stand van een gebouw; null bij een gebouw zonder keuze. */
 const systemIn = (building) => settings.systems[building] ?? null;
 const drawnFor = (item, system) => item.systems?.some((s) => s.system === system) ?? false;
 /** Een detail dat in elk bouwsysteem hetzelfde is, zoals de nok, geldt ook voor staalframe. */
 const fits = (item, system) => drawnFor(item, system) || (system === 'staalframe' && buildingOf(item) === 'rijwoningen' && item.systems.length === Object.keys(SYSTEM_NAMES.nl).length && !item.id.includes('-ks-'));
+/** Het bouwsysteem waarin het gekozen appartementengebouw dit detail leent; null als het dat niet doet. */
+const lentTo = (item) => { const from = settings.building === 'appartementen' && LENT[systemIn('appartementen')]; return from && from.places.includes(item.place) && drawnFor(item, from.system) ? from.system : null; };
 /** De opties die het systeem in dit detail vastlegt. */
 const fixedBy = (item, system) => Object.fromEntries((item.systems?.find((s) => s.system === system)?.values ?? []).map((v) => [v.parameter, v.number]));
 /** Het adres van een detail, met het systeem erbij als er meer dan één kan. */
@@ -542,8 +547,8 @@ async function overview(current) {
   const housing = () => settings.building in FAMILIES;
   const system = () => systemIn(settings.building);
   /** De details van het gekozen gebouw, in het gekozen systeem. */
-  const shown = () => all.filter((item) => (settings.building === 'villa' ? buildingOf(item) === 'rijwoningen' && placesIn('villa').includes(item.place) : buildingOf(item) === settings.building) && (!housing() || (fits(item, system()) && suits(item)))).sort((a, b) => (housing() ? 0 : order.indexOf(a.subject) - order.indexOf(b.subject)));
-  const linkOf = (item) => (housing() ? linkTo(item, system()) : `#/${item.id}`);
+  const shown = () => all.filter((item) => lentTo(item) || (settings.building === 'villa' ? buildingOf(item) === 'rijwoningen' && placesIn('villa').includes(item.place) : buildingOf(item) === settings.building) && (!housing() || (fits(item, system()) && suits(item)))).sort((a, b) => (housing() ? 0 : order.indexOf(a.subject) - order.indexOf(b.subject)));
+  const linkOf = (item) => (housing() ? linkTo(item, lentTo(item) ?? system()) : `#/${item.id}`);
   const tiles = el('ul', { class: 'dt-tiles' });
   const count = el('p', { class: 'dt-count' });
   let round = 0;
@@ -554,7 +559,7 @@ async function overview(current) {
     const base = await shared;
     for (const [i, item] of list.entries()) {
       const own = await open(item);
-      const d = chosen(own, housing() ? { ...fixedBy(item, system()), ...villaOf(own.detail) } : {});
+      const d = chosen(own, housing() ? { ...fixedBy(item, lentTo(item) ?? system()), ...villaOf(own.detail) } : {});
       if (!current() || mine !== round) return;
       thumbs[i].replaceChildren(thumb(d, base.views[0], base));
     }
@@ -577,6 +582,8 @@ async function overview(current) {
   const find = (key) => {
     const item = shown().find((d) => (d.place ?? d.id) === key);
     if (item) return { number: item.number, name: item.names[lang], href: linkOf(item) };
+    // De twee appartementengebouwen hebben elk hun eigen plekken.
+    if (settings.building === 'appartementen') return null;
     const other = all.find((d) => d.place === key && suits(d));
     if (other) return { number: other.number, name: other.names[lang] };
     // Een betonnen hal staat stijf door zijn ingeklemde kolommen, zonder windverband.
@@ -878,7 +885,7 @@ const DRAFT = () => el('span', { class: 'dt-draft' }, t('Concept, nog in bewerki
 const sketches = {};
 
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', hal: 'staal' }, hall: { roof: 'hellend', facade: 'sandwich' } };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', appartementen: 'stapelbouw', hal: 'staal' }, hall: { roof: 'hellend', facade: 'sandwich' } };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
@@ -888,11 +895,12 @@ async function page(item, viewId, wanted, current) {
   const library = await open(item);
   if (!current()) return;
   const housing = Boolean(item.systems);
-  if (!(settings.building === 'villa' && buildingOf(item) === 'rijwoningen')) settings.building = buildingOf(item);
+  const lent = lentTo(item);
+  if (!lent && !(settings.building === 'villa' && buildingOf(item) === 'rijwoningen')) settings.building = buildingOf(item);
   // Een detail dat bij de gekozen stand niet bestaat, bepaalt zelf de stand.
-  const system = !housing ? null : wanted && drawnFor(item, wanted) ? wanted : drawnFor(item, systemIn(settings.building)) ? systemIn(settings.building) : item.systems[0].system;
+  const system = !housing ? null : lent ? lent : wanted && drawnFor(item, wanted) ? wanted : drawnFor(item, systemIn(settings.building)) ? systemIn(settings.building) : item.systems[0].system;
   // Via staalframe geopend: die keuze blijft staan voor het gebouw.
-  if (housing && !(wanted === 'staalframe' && fits(item, wanted))) settings.systems[settings.building] = system;
+  if (housing && !lent && !(wanted === 'staalframe' && fits(item, wanted))) settings.systems[settings.building] = system;
   // Een detail van een hal zet het dak en de gevel in zijn eigen stand.
   for (const key of Object.keys(HALL)) if (item[key]) settings.hall[key] = item[key];
   const start = villaOf(library.detail);
@@ -1077,7 +1085,7 @@ async function page(item, viewId, wanted, current) {
   const hallAt = (key, next) => base.list.details.find((o) => o.place === item.place && drawnFor(o, system) && o[key] === next && suits(o, { ...settings.hall, [key]: next }));
   app.replaceChildren(
     el('p', {}, el('a', { href: '#/' }, t('← Alle details', '← All details'))),
-    housing && FAMILIES[settings.building].systems.length > 1 ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : '',
+    housing && settings.building !== 'appartementen' && FAMILIES[settings.building].systems.length > 1 ? systemPicker(settings.building, (next) => { const other = base.list.details.find((o) => o.place === item.place && drawnFor(o, next) && suits(o)); settings.focus = next; window.location.hash = linkTo(other, next, view.id); }, FAMILIES[settings.building].systems.filter((s) => base.list.details.some((o) => o.place === item.place && drawnFor(o, s)))) : '',
     ...(settings.building !== 'hal' ? [] : [el('div', { class: 'dt-choices' }, hallPickers((key, next) => { settings.focus = next; window.location.hash = linkTo(hallAt(key, next), system, view.id); }, hallAt))]),
     el('h2', { class: 'dt-title', tabindex: '-1' }, housing ? el('span', { class: 'dt-number' }, item.number) : null, housing ? ' ' : null, item.names[lang]), el('div', { class: 'dt-state' }, feedback.button), el('p', { class: 'dt-intro' }, item.descriptions[lang]),
     el('nav', { class: 'dt-views', 'aria-label': t('Aanzichten', 'Views') }, views.map((v) => el('a', { href: housing ? linkTo(item, system, v.id) : `#/${item.id}/${v.id}`, 'aria-current': v === view ? 'true' : null }, named(v.names)))),
@@ -1086,7 +1094,7 @@ async function page(item, viewId, wanted, current) {
       el('ul', {},
         el('li', {}, el('a', { href: `${API}${item.files['2d'].url}`, download: `${item.id}-2d.ifcx` }, t('Tekening met kader en teksten (IFCCAD)', 'Drawing with frame and notes, in Dutch (IFCCAD)'))),
         el('li', {}, el('a', { href: `${API}${item.files.detail.url}`, download: `${item.id}.ifcx` }, t('Detail met verwijzingen naar de bibliotheek (IFCX)', 'Detail with its references to the library (IFCX)')))),
-      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, concept, nog in bewerking: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${{ verbouw: 'renovation', restauratie: 'restoration', hal: 'halls' }[settings.building] ?? 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, draft, still in progress: always check a detail for your own project.`))),
+      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, concept, nog in bewerking: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${{ verbouw: 'renovation', restauratie: 'restoration', hal: 'halls', appartementen: 'apartments' }[buildingOf(item)] ?? 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, draft, still in progress: always check a detail for your own project.`))),
   );
   document.title = `${housing ? `${item.number} ` : ''}${item.names[lang]}${housing ? `, ${systemNameOf(system, lang)}` : ''} | OpenAEC Academy`;
   draw();

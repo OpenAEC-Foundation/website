@@ -363,8 +363,85 @@ function rowHouses(system = 'kalkzandsteen') {
   ] };
 }
 
+/** Een klein appartementengebouw in een van de twee bouwsystemen, met de nummers van beide. */
+function apartments(system = 'stapelbouw') {
+  const [stacked, timber] = [stackedApartments(), timberApartments()];
+  return { solids: (system === 'houtbouw' ? timber : stacked).solids, marks: [...stacked.marks, ...timber.marks] };
+}
+
+/** Wanden van kalkzandsteen, breedplaatvloeren en metselwerk, met een galerij, balkons en een open getekend trappenhuis. */
+function stackedApartments() {
+  const [W, D, CUT, H, SLAB] = [6400, 9000, 4300, 3000, 260];
+  const END = 2 * W + 3200;
+  const TOP = 3 * H + 560;
+  const layers = layersOf({ wall: 'steen', leaf: 100 });
+  const bearing = [['steen', 300], ['isolatie', 230], ['metselwerk', 110]];
+  const out = [box('grond', -1400, END + 1400, CUT, D + 1400, -900, -200), box('grond', W, END + 1400, -1900, CUT, -900, -200)];
+  /** Een gevel: het binnenblad staat per verdieping tussen de vloeren, isolatie en metselwerk lopen door. */
+  const wall = (x0, x1, y, side, holes, ends) => out.push(
+    ...brickWall(layers, x0, x1, -200, [0, TOP, TOP], y, side, holes, ends).filter((p) => p.part !== 'steen'),
+    ...[0, 1, 2].flatMap((f) => brickWall(layers, x0, x1, f * H, [(f + 1) * H - SLAB, 0, 0], y, side, holes.filter((h) => h[2] >= f * H && h[2] < (f + 1) * H)).filter((p) => p.part === 'steen')),
+    // De geveldrager onder het metselwerk van de bovenste laag, met de vrije voeg eronder.
+    box('trasraam', x0, x1, ...[y + side * 335, y + side * 446].sort((a, b) => a - b), 2 * H - 190, 2 * H - 165),
+    box('steen', x0, x1, ...[y, y + side * 100].sort((a, b) => a - b), 3 * H, TOP), box('zink', x0 - (ends[0] ? 340 : 0), x1 + (ends[1] ? 340 : 0), ...[y - side * 20, y + side * 460].sort((a, b) => a - b), TOP, TOP + 40));
+  /** Een hek van staal met spijlen, langs x. */
+  const rail = (x0, x1, y, z) => out.push(box('staal', x0, x1, y, y + 40, z + 1000, z + 1040), box('staal', x0, x1, y, y + 40, z + 80, z + 110), ...Array.from({ length: Math.round((x1 - x0) / 400) + 1 }, (_, i, all = Math.round((x1 - x0) / 400)) => box('staal', x0 + (i * (x1 - x0 - 30)) / all, x0 + (i * (x1 - x0 - 30)) / all + 30, y, y + 30, z, z + 1000)));
+  for (const k of [0, 1]) {
+    const [x0, x1, front] = [k * W + (k ? 150 : 0), (k + 1) * W - 150, k ? 0 : CUT];
+    out.push(box('isolatie', x0 + 100, x1 - 100, front, D, -350, -200), ...floorOf('prefab', x0 + 10, x1 - 10, front, D, -200, 0));
+    for (const f of [1, 2, 3]) out.push(...floorOf('breedplaat', k * W - (k ? 0 : 300), (k + 1) * W, k ? -100 : CUT - 1000, D + 100, f * H - SLAB, f * H, !k));
+    for (const f of [0, 1, 2]) out.push(box('dekvloer', x0, x1, front, D, f * H, f * H + 90));
+    out.push(box('isolatie', k * W - (k ? 0 : 300), (k + 1) * W, k ? 0 : CUT, D, 3 * H, 3 * H + 160), box('dak', k * W - (k ? 0 : 300), (k + 1) * W, k ? 0 : CUT, D, 3 * H + 160, 3 * H + 180));
+    // De achtergevel met balkons, en de voorgevel aan de galerij.
+    const rear = [0, 1, 2].flatMap((f) => [[k * W + 900, k * W + 2700, f * H + 900, f * H + 2450], [k * W + 3900, k * W + 4900, f * H + 90, f * H + 2450]]);
+    wall(k ? W : 0, (k + 1) * W + (k ? 150 : 0), D, 1, rear, [!k, false]);
+    out.push(...rear.flatMap(([a, b, c, d], i) => opening(a, b, c, d, D, 1, i % 2 ? { door: true } : { split: 2 })));
+    for (const f of [1, 2]) { out.push(box('prefab', k * W + 3300, k * W + 5500, D + 300, D + 2000, f * H - 250, f * H - 50), box('tegel', k * W + 3300, k * W + 5500, D + 450, D + 2000, f * H + 30, f * H + 80)); rail(k * W + 3300, k * W + 5500, D + 1950, f * H - 50); }
+    if (!k) continue;
+    const holes = [0, 1, 2].flatMap((f) => [[W + 900, W + 2900, f * H + 900, f * H + 2450], [W + 4200, W + 5200, f * H + 90, f * H + 2450]]);
+    wall(W - 150, 2 * W + 150, 0, -1, holes, [false, false]);
+    out.push(...holes.flatMap(([a, b, c, d], i) => opening(a, b, c, d, 0, -1, i % 2 ? { door: true } : { split: 2 })));
+  }
+  // De woningscheidende wand en de wand van het trappenhuis, met op elke laag een woningtoegangsdeur.
+  const DOOR = [250, 1250];
+  for (const f of [0, 1, 2]) {
+    const [z, top] = [f * H, (f + 1) * H - SLAB];
+    out.push(box('steen', W - 150, W + 150, -100, D + 100, z, top));
+    out.push(box('steen', 2 * W - 150, 2 * W + 150, -100, DOOR[0], z, top), box('steen', 2 * W - 150, 2 * W + 150, DOOR[1], D + 100, z, top), box('steen', 2 * W - 150, 2 * W + 150, ...DOOR, z + 2450, top), box('deur', 2 * W - 30, 2 * W + 30, ...DOOR, z + 90, z + 2450));
+  }
+  // Het trappenhuis: vloeren met een sparing, en per laag een rechte trap die in de sponning van het bordes ligt.
+  // Hij loopt van achter naar voren omhoog, zodat zijn bovenkant aan de open kant ligt.
+  const [S0, S1, HEAD, FOOT] = [2 * W + 350, 2 * W + 1550, 1500, 5250];
+  const [RISE, GO] = [H / 16, (HEAD - FOOT) / 15];
+  const steps = Array.from({ length: 15 }, (_, i) => [[FOOT + i * GO, i * RISE], [FOOT + i * GO, (i + 1) * RISE]]).flat();
+  for (const f of [0, 1, 2]) {
+    const z = f * H;
+    if (f) out.push(...[[2 * W + 150, END, 0, HEAD], [S1 + 50, END, HEAD, FOOT], [2 * W + 150, END, FOOT, D]].map(([a, b, c, d]) => box('prefab', a, b, c, d, z - 200, z)));
+    if (f < 2) out.push(shape('beton', S0, S1, [...steps, [HEAD + 10, 15 * RISE], [HEAD + 10, H], [HEAD - 110, H], [HEAD - 110, H - 98], [HEAD, H - 98], [HEAD, H - 360], [FOOT + 2 * GO, 0]].map(([y, h]) => [y, z + h])));
+  }
+  out.push(...floorOf('prefab', 2 * W + 160, END - 10, 0, D, -200, 0), ...floorOf('breedplaat', 2 * W, END + 300, -100, D + 100, 3 * H - SLAB, 3 * H), box('isolatie', 2 * W, END, 0, D, 3 * H, 3 * H + 160), box('dak', 2 * W, END, 0, D, 3 * H + 160, 3 * H + 180));
+  wall(2 * W + 150, END, D, 1, [], [false, true]);
+  // De kopgevels zijn dragend: een zwaar binnenblad, isolatie en metselwerk.
+  out.push(...gable(bearing, 0, -1, CUT, D, -200, TOP), box('zink', -660, 20, CUT, D + 460, TOP, TOP + 40), ...gable(bearing, END, 1, 0, D, -200, TOP), box('zink', END - 20, END + 660, -20, D + 460, TOP, TOP + 40));
+  // Op de eerste verdieping een galerij, los van de gevel op consoles en kolommen; daarboven een balkon.
+  out.push(box('prefab', W, END, -1900, -460, H - 120, H + 60));
+  rail(W, END, -1880, H + 60);
+  out.push(box('prefab', W + 3500, W + 5900, -1900, -300, 2 * H - 250, 2 * H - 50), box('tegel', W + 3500, W + 5900, -1900, -450, 2 * H + 30, 2 * H + 80));
+  rail(W + 3500, W + 5900, -1880, 2 * H - 50);
+  for (const x of [W + 60, 1.5 * W, 2 * W, END - 200]) out.push(box('staal', x, x + 140, -1860, -1720, -200, H - 120));
+  for (const x of [0, W, 2 * W, END]) out.push(box('beton', x - 300, x + 300, x > 0 ? -100 : CUT, D, -900, -350));
+  out.push(box('beton', W + 300, END, -450, 100, -900, -350));
+  return { solids: out, marks: [
+    ['fundering-langsgevel', [1.5 * W, -430, -180]], ['appartement-fundering-woningscheiding', [W, -100, -350]],
+    ['appartement-vloer-langsgevel', [W, -100, 2 * H - 100]], ['appartement-vloer-woningscheiding', [W - 150, CUT - 400, H - 100]], ['appartement-balkon', [W + 5100, -1000, 2 * H + 80]], ['appartement-galerij', [W + 4700, -900, H + 60]],
+    ['appartement-trapbordes', [2 * W + 950, HEAD, 2 * H]], ['appartement-geveldrager', [W + 1600, -446, 2 * H - 180]],
+    ['kozijn-onderdorpel', [W + 1400, -440, 2 * H + 900]], ['kozijn-bovendorpel', [W + 1900, -440, 2 * H + 2450]], ['kozijn-stijl', [W + 2900, -440, 1500]], ['gevelhoek', [-640, D, 1.5 * H]], ['appartement-wand-gevel', [W - 150, -100, H + 1300]],
+    ['appartement-woningentree', [2 * W + 150, DOOR[0], 2 * H + 90]], ['appartement-dakrand', [W + 4600, -440, TOP]], ['appartement-dak-woningscheiding', [W, CUT, 3 * H + 100]],
+  ] };
+}
+
 /** Een klein appartementengebouw in CLT en HSB, met een galerij en een trappenhuis. */
-function apartments() {
+function timberApartments() {
   const [W, D, CUT, H] = [6400, 9000, 4300, 3000];
   const hsb = [['clt', 60], ['isolatie', 260], ['gevelhout', 80]];
   const solid = [['clt', 170], ['isolatie', 220], ['gevelhout', 80]];
