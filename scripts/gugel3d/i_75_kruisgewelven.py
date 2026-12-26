@@ -2,6 +2,7 @@
 De kleuren van figuur 1 (goud, rood, groen, blauwgrijs en zilver) en figuur 4 (blauw, goud en zwart) staan in Gugels tekst; de verdeling ervan en de pijl van de bogen zijn een eigen keuze."""
 from i_59_verschillende_vloeren import *
 import shapely
+import smeed
 from shapely import affinity
 from scan import beeldwerk
 
@@ -142,10 +143,21 @@ class Schol:
     def vlak(s, P, uit=.5, diep=.8, mat=WIT): s.zet([[mat, 0, round(-uit, 2), round(diep, 2), [round(float(v), 2) for x, y in list(e.exterior.coords)[:-1] for v in (x, s.g.H-y)]] for V in tegels(P, s.t).values() for e in V])
 
 
-def lijnen(blad_, naam, vak, veld=None, niveau=.5, klein=.5, sluit=.15, stuk=70, dik=0.):
-    """De donkere lijnen in een groot vak, in stukken overgetrokken en weer aan elkaar gezet; met `veld` alleen wat daarin valt."""
-    x0, y0, x1, y1 = vak; n, m = max(1, round((x1-x0)/stuk)), max(1, round((y1-y0)/stuk)); X, Y = [x0+(x1-x0)*i/n for i in range(n+1)], [y0+(y1-y0)*j/m for j in range(m+1)]
-    D = unary_union([q.intersection(box(a, c, b, d)) for i, (a, b) in enumerate(zip(X, X[1:])) for j, (c, d) in enumerate(zip(Y, Y[1:])) for q in lijnwerk(blad_, f'{naam} {i} {j}' if n*m > 1 else naam, tuple(round(v, 1) for v in (a-.4, c-.4, b+.4, d+.4)), niveau, klein, dik, .07, sluit)]); return D if veld is None else D.intersection(veld)
+def lijnen(blad_, naam, vak, veld=None, niveau=.5, klein=.5, sluit=.15, stuk=40, dik=0.):
+    """De donkere lijnen in een groot vak als vlakken met gaten; met `veld` alleen wat daarin valt. Het vak wordt in stukken overgetrokken en niet rechtgezet, zodat de stukken precies op elkaar aansluiten."""
+    alle = smeed.bestand(blad_); sleutel = json.dumps(['vak', list(vak), niveau, klein, dik, sluit])
+    if alle.get(naam, {}).get('eis') != sleutel:
+        from skimage.measure import find_contours
+        F_, r = smeed.F, 2; x0, y0, x1, y1 = (int(round(v)) for v in vak); a = smeed.foto(blad_, (x0, y0, x1, y1)); m = np.arange(-r*F_, max(x1-x0, y1-y0)*F_+r*F_)+.5; k = lambda n: (m[:(n+2*r)*F_]/F_+6)*smeed.FO-.5
+        a = nd.gaussian_filter(np.clip(nd.map_coordinates(a, np.meshgrid(k(y1-y0), k(x1-x0), indexing='ij'), order=3), 0, 1), .5); D = []
+        for j in range(0, (y1-y0)*F_, stuk*F_):
+            for i in range(0, (x1-x0)*F_, stuk*F_):
+                q = np.pad(a[r*F_+j-2:min(r*F_+j+stuk*F_, r*F_+(y1-y0)*F_)+2, r*F_+i-2:min(r*F_+i+stuk*F_, r*F_+(x1-x0)*F_)+2], 1); vol = Polygon()
+                for c in sorted((c for c in find_contours(q, niveau) if len(c) > 5), key=len, reverse=True): vol = vol.symmetric_difference(Polygon([(x0+(i+x-2.5)/F_, y0+(j+y-2.5)/F_) for y, x in c]).buffer(0))
+                D += delen(vol)
+        vol = unary_union([e for d in delen(unary_union(D)) if d.area > klein for e in delen(d.simplify(.04))]).buffer(dik+sluit, quad_segs=2).buffer(-sluit, quad_segs=2).simplify(.07); alle[naam] = {'eis': sleutel, 'v': [[[round(v, 2) for xy in list(e.coords)[:-1] for v in xy] for e in (d.exterior, *(i for i in d.interiors if Polygon(i).area > .25))] for d in delen(vol) if d.area > klein*2]}
+        smeed.MAP.mkdir(exist_ok=True); (smeed.MAP/f'{blad_}.json').write_text(json.dumps(alle, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
+    p = lambda v: list(zip(v[::2], v[1::2])); D = unary_union([Polygon(p(d[0]), [p(i) for i in d[1:]]).buffer(0) for d in alle[naam]['v']]); return D if veld is None else D.intersection(veld)
 
 
 def bont(D, veld, groot=95., seed=1, bloem=(ROOD, ROOD, RO), blad_=GROEN):
@@ -219,6 +231,7 @@ def fig_1a(g):
 
 def fig_1b(g):
     v = box(503, 131, 770, 433.6); t = Ton(g, 282, 640, 'y', -640+18, stap=1.6); t.vlak(v, 0, 8, GOUD); D = lijnen(B_75, '1b', (501, 128, 772, 436)).intersection(v)
+    half = unary_union([Polygon([(x, y-19.6), (x+k*19.6, y), (x, y+19.6)]) for x, k in ((503, 1), (770, -1)) for y in (153.4, 240.6, 327, 412.4)]); D = D.union(half).difference(unary_union([kruisje(x, y, 8.6, 2.7) for x in (505, 768) for y in (153.4, 240.6, 327, 412.4)])).intersection(v)
     M = [(636, 208), (636, 358)]; ruit_ = unary_union([LineString([(636+a*(y-m)*.92, y) for y in (100, 470)]).buffer(15) for m in (208, 358) for a in (-1, 1)]).intersection(box(551, 131, 721, 433.6)); band = unary_union([Point(p).buffer(62.6) for p in M]+[ruit_])
     t.vlak([box(503, 131, 526, 433.6), box(747.6, 131, 770, 433.6)], .4, .4, BL); rest = D
     for w, m in ((band, ROOD), (box(530.5, 100, 553, 500), BLAUW), (box(720, 100, 743.5, 500), BLAUW), (box(500, 100, 527, 500), GR), (box(747, 100, 772, 500), GR), (v, ROOD)): t.vlak([p for p in delen(rest.intersection(w)) if p.area > .4], 1.4, .8, m); rest = rest.difference(w)

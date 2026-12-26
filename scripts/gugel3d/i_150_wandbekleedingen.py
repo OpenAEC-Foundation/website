@@ -11,8 +11,8 @@ def fijn_150(q): return [round(v, 2) for c in list(q.exterior.coords)[:-1] for v
 
 def plak_150(g, d, achter, voor, mat=HOUT, i=0):
     """Het i-de stuk van een plank. Elk stuk ligt een onmeetbaar klein beetje anders, zodat ze bij het inpakken samen in een groep blijven en een nerf krijgen."""
-    if d.area < .03: return
-    q = d.exterior; g.zet(mat, 0, round(-voor+i%40*1e-4, 4), round(-achter, 2), [round(v, 2) for x, y in list(q.coords)[:-1] for v in (x, g.H-y)])
+    if d.area < .03 or d.buffer(-.04).is_empty: return
+    q = d.exterior; g.zet(mat, 0, round(-voor+i%240*2e-5, 5), round(-achter, 2), [round(v, 2) for x, y in list(q.coords)[:-1] for v in (x, g.H-y)])
 
 
 def deel_150(p):
