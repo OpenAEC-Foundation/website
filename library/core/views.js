@@ -15,8 +15,8 @@ const CREASE = Math.cos((32 * Math.PI) / 180);
 /** The length over which a cross-section is drawn out to a body, in millimetres. */
 export const BODY_LENGTH = 1000;
 
-/** Whether a component stands up: its section is a plan, drawn out upwards. */
-export const stands = (family) => family.identity.category === 'walls' || family.classification.some((c) => c.code === 'IfcWall');
+/** Whether a component stands up: its section is a plan, drawn out upwards. A retaining wall is not: it runs along x, and its section is a real one. */
+export const stands = (family) => family.identity.category === 'walls' || (family.identity.category !== 'foundations' && family.classification.some((c) => c.code === 'IfcWall'));
 
 /** Where lugs lie along a floor: one at each end, and more between them at most `pitch` apart. */
 export function lugPlaces({ length: lug, pitch }, length) {

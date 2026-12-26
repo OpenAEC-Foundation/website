@@ -129,6 +129,11 @@ jobs:
         run: node scripts/build-ai-skills.js
         continue-on-error: true
 
+      # Als laatste: de datum per pagina in sitemap.xml, op basis van de inhoud.
+      - name: Set lastmod in sitemap.xml
+        run: node scripts/build-sitemap-lastmod.js
+        continue-on-error: true
+
       - name: Cleanup old history (keep 90 days)
         run: |
           find data/history -name "*.json" -mtime +90 -delete 2>/dev/null || true

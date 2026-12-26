@@ -66,6 +66,8 @@ const STEPS = [
   { name: 'Weekly changelog of OpenAEC Origin',                         cmd: 'node scripts/build-origin-changelog.js' },
   { name: 'Extension cards on /extensions/',                            cmd: 'node scripts/build-extensions.js' },
   { name: 'Inject WebSite + BreadcrumbList + dateModified schema',        cmd: 'node scripts/build-schema.js' },
+  // Als laatste: pas nu staat de inhoud van elke pagina vast.
+  { name: 'Set lastmod in sitemap.xml',                                   cmd: 'node scripts/build-sitemap-lastmod.js' },
 ];
 
 const args = process.argv.slice(2);
@@ -103,7 +105,7 @@ if (noCommit) {
 // Stage & commit changes (if any)
 const today = new Date().toISOString().slice(0, 10);
 try {
-  execSync('git add data/ index.html api/ md/ 2>nul || git add data/ index.html api/ md/', { cwd: ROOT, stdio: 'inherit', shell: true });
+  execSync('git add data/ index.html api/ md/ sitemap.xml 2>nul || git add data/ index.html api/ md/ sitemap.xml', { cwd: ROOT, stdio: 'inherit', shell: true });
   const diff = execSync('git diff --staged --name-only', { cwd: ROOT, encoding: 'utf8' });
   if (!diff.trim()) {
     console.log('\nNo data changes — nothing to commit.');

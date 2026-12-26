@@ -49,9 +49,9 @@ void main(){
   if(prik){ int i=int(vI)+1; kleur=vec4(float(i&255),float((i>>8)&255),float((i>>16)&255),255.)/255.; return; }
   vec3 N=normalize(vN), V=normalize(oog-vP); if(dot(N,V)<0.&&!gl_FrontFacing) N=-N;
   float s=vB.w; vec3 k;
-  if(m==0) k=mix(vec3(.63,.49,.29),vec3(.82,.69,.46),s); else if(m==1) k=mix(vec3(.50,.20,.13),vec3(.69,.33,.22),s);
-  else if(m==2) k=mix(vec3(.80,.75,.63),vec3(.88,.83,.71),s); else if(m==3) k=vec3(.93,.90,.81); else if(m==4) k=vec3(.52,.10,.08);
-  else if(m==5) k=vec3(.10,.13,.15); else if(m==6) k=vec3(.12,.12,.13); else if(m==7) k=vec3(.90,.87,.78); else k=vec3(.70,.67,.60);
+  if(m==0) k=mix(vec3(.42,.335,.235),vec3(.67,.555,.395),s); else if(m==1) k=mix(vec3(.40,.15,.10),vec3(.60,.25,.16),s);
+  else if(m==2) k=mix(vec3(.71,.62,.46),vec3(.82,.73,.57),s); else if(m==3) k=vec3(.87,.82,.71); else if(m==4) k=vec3(.47,.07,.05);
+  else if(m==5) k=vec3(.10,.13,.15); else if(m==6) k=vec3(.12,.12,.13); else if(m==7) k=vec3(.90,.87,.78); else k=vec3(.56,.50,.41);
   k=lin(k);
   float ver=length(fwidth(vL)); 
   if(m<3||m==${VOEG}){ vec3 q=vL+vI*3.7; float g=(ruis(q*.35)-.5)*clamp(1.2-ver*.35,0.,1.)*.30+(ruis(q*.07)-.5)*clamp(1.2-ver*.07,0.,1.)*.34; k*=1.+g*(m==2?.45:1.); }

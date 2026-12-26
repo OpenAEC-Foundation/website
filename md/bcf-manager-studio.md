@@ -15,7 +15,7 @@
 - Stars: **1**
 - Commits: **41**
 - Forks: **2**
-- Open issues: **7**
+- Open issues: **8**
 - Releases: **0**
 - Total downloads: **0**
 

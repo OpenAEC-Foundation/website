@@ -62,7 +62,7 @@ const FAMILIES = {
   furniture: ['nl-stoel', 'nl-bank', 'nl-oven'],
   site: ['nl-torenkraan-62m', 'nl-telescoopkraan-60t'],
   floors: ['nl-kanaalplaatvloer', 'nl-bollenplaatvloer'],
-  roofs: ['nl-dakplaat-staal'],
+  roofs: ['nl-dakplaat-staal', 'nl-sandwichpaneel-dak'],
   walls: ['nl-metalstudwand', 'nl-sandwichwand-beton'],
   windows: ['nl-vast-kozijn', 'nl-vliesgevel-schuco-fw50'],
   parts: ['nl-kozijnhout', 'nl-isolatieglas', 'nl-hoekanker'],

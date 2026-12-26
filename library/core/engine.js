@@ -1,5 +1,6 @@
 // Resolves a library family: type values, then formulas, then constraints,
 // then nodes. Pure and dependency-free, so the build and the web page share it.
+import { sheetOutline, turningLeft } from './sheet-metal.js';
 import { evaluate } from './formula.js';
 import { centreline } from './geometry.js';
 import { shelfAngle } from './facade.js';
@@ -196,6 +197,20 @@ export const NODE_TYPES = {
       };
     },
   },
+  // The plates that a type carries, as a folded or punched article has them: each a thickness over an
+  // outline with holes, lying (axis z, outline in x and y), upright (axis y, outline in -x and z) or
+  // sideways (no axis, outline in y and z), and turned and moved where it slopes.
+  'typeParts@1': {
+    inputs: { material: 'text' },
+    run: ({ material }, id, type) => {
+      if (!type.shape?.parts?.length) throw new Error(`Node "${id}": this type has no parts`);
+      return { solids: type.shape.parts.map(({ id: name, axis, from, length, loops, aim, move, material: own }) => {
+        if (!(length > 0) || ![undefined, 'y', 'z'].includes(axis)) throw new Error(`Node "${id}": part "${name}" has no size`);
+        const [outline, ...holes] = loops.map((loop) => loop.map(([x, y, bulge = 0]) => [x, y, bulge]));
+        return { kind: 'extrusion', id: `${id}-${name}`, material: own ?? material, x0: from, length, outline, ...(holes.length ? { holes } : {}), views: true, ...(axis === 'z' ? { axis } : axis ? { quarter: true } : {}), ...(aim ? { aim } : {}), ...(move ? { move } : {}) };
+      }) };
+    },
+  },
   // Glued laminated timber: `count` lamellas on top of each other, along x.
   'lamellas@1': {
     inputs: { b: 'number', h: 'number', count: 'number', length: 'number', material: 'text' },
@@ -232,6 +247,29 @@ export const NODE_TYPES = {
     inputs: { profile: 'port', dx: 'number', dy: 'number' },
     replaces: 'profile',
     run: ({ profile, dx, dy }) => ({ profile: profile.map((loop) => loop.map(([x, y, bulge]) => [x + dx, y + dy, bulge])) }),
+  },
+  // The section of a profiled sheet: the middle line that the type carries, with thickness t around it.
+  'sheet@1': {
+    inputs: { t: 'number' },
+    run: ({ t }, id, type) => {
+      if (!type.shape?.sheet) throw new Error(`Node "${id}": this type has no sheet`);
+      if (!(t > 0)) throw new Error(`Node "${id}": t must be larger than 0`);
+      return { profile: [sheetOutline(type.shape.sheet, t).map(([y, z]) => [y, z, 0])] };
+    },
+  },
+  // The section of a sandwich panel of thickness d: an outer and an inner sheet and the core between
+  // them. The type holds the outer sheet from the top face, the inner sheet from the bottom face, and
+  // for each corner of the core the face it goes with (1 is outer), so that the thickness is free.
+  'panel@1': {
+    inputs: { d: 'number', outer: 'number', inner: 'number' },
+    run: ({ d, outer, inner }, id, type) => {
+      const shape = type.shape?.panel;
+      if (!shape) throw new Error(`Node "${id}": this type has no panel`);
+      const [low, high] = [Math.min(...shape.outer.map((p) => p[1])), Math.max(...shape.inner.map((p) => p[1]))];
+      if (!(outer > 0 && inner > 0) || d + low <= high) throw new Error(`Node "${id}": the panel is too thin for its sheets`);
+      const skin = (line, t, z0) => [sheetOutline(line, t).map(([y, z]) => [y, z + z0, 0])];
+      return { outer: skin(shape.outer, outer, d - outer / 2), inner: skin(shape.inner, inner, inner / 2), core: [turningLeft(shape.core.map(([y, z, top]) => [y, top ? d + z - outer : z + inner, 0]))] };
+    },
   },
   // A free section: loops of corners, each corner an x and a y formula. Its middle comes at 0;
   // with `keep` it stays at its own place, so that parts fit each other.
@@ -321,6 +359,18 @@ export const NODE_TYPES = {
         const moved = (l) => l.map(([u, v, bulge]) => [u + x + i * step, v, bulge]);
         return { kind: 'extrusion', id: `${id}-${i + 1}`, material, axis: 'z', x0: z0, length, outline: moved(loop), ...(holes.length ? { holes: holes.map(moved) } : {}), views: true };
       }) };
+    },
+  },
+  // A section that goes round a corner of 90 degrees with a mitre, such as a corner element of
+  // a retaining wall. The outline has the distance to the outer face, inwards, and the height;
+  // the outer faces meet in the origin and each leg is `length` long, measured there.
+  'corner@1': {
+    inputs: { profile: 'port', length: 'number', material: 'text' },
+    replaces: 'profile',
+    run: ({ profile: [outline, ...holes], length, material }, id) => {
+      if (holes.length) throw new Error(`Node "${id}": a corner takes one outline`);
+      if (outline.some(([u]) => u >= length)) throw new Error(`Node "${id}": the legs are too short for this section`);
+      return { solids: [{ kind: 'corner', id, material, length, outline, views: true }] };
     },
   },
   // A straight part that stands up from z0, as an element that is seen and not cut.

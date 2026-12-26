@@ -24,7 +24,12 @@
   })();
   const VERSION_QUERY = VERSION ? '?v=' + encodeURIComponent(VERSION) : '';
 
-  // URL-taal > stored preference > English. De browsertaal telt bewust niet mee: de standaard is Engels.
+  // URL-taal > ?lang= > stored preference > English. De browsertaal telt bewust niet mee: de standaard is Engels.
+  // Een link met ?lang=nl (bijvoorbeeld vanaf een Nederlandse partnersite) houdt de bezoeker in die taal; alleen
+  // bij het laden vastleggen, anders wint de link later van de taalknop.
+  const ASKED_LANG = (/[?&]lang=(nl|en|fr|tr|es|de)(?:&|$)/.exec((window.location || {}).search || '') || [])[1];
+  if (ASKED_LANG && !STATIC_LANG) localStorage.setItem(STORAGE_KEY, ASKED_LANG);
+
   function getCurrentLang() {
     if (STATIC_LANG) return STATIC_LANG;
     const stored = localStorage.getItem(STORAGE_KEY);
