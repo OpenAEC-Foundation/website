@@ -149,20 +149,25 @@ def fig_18(g):
         '199,1232 193,1220 191,1178 188,1168 188,1106 196,1106 197,1040 B197,1010,190,1002,180,1002 170,1003 165,1006 163,977 157,975 147,958 145,935 148,934 197,931 B199,915,190,895,170,884 B150,876,125,870,106,870.5'); h.kamer(1289)
 
 
-def verf_(h, q, mat, y0, y1, trap=1.5, dik=.5):
-    """Beschildering op de welving van de lijst: de figuren `q` in smalle banen die het profiel volgen."""
-    k = max(1, round((y1-y0)/trap)); Y = [y0+(y1-y0)*i/k for i in range(k+1)]
-
-    def stuk(p, y): x = [v for v, w in p.exterior.coords if abs(w-y) < 1e-6]; return (min(x), max(x)) if x else None
+def verf_(h, q, mat, y0, y1, dik=.5, fout=.2):
+    """Beschildering op de welving van de lijst: de figuren `q` in banen die elk als een vlakke plaat tegen het profiel liggen, hooguit `fout` ernaast."""
+    Y = [y0]; U = lambda y: h.op(min(max(y, y0+.01), y1-.01))
+    while Y[-1] < y1-.01:
+        a = b = Y[-1]
+        while b < y1-.01:
+            c = min(b+.5, y1); s = np.arange(a+.01, c, .25); r = (U(c-.01)-U(a+.01))/(c-a)
+            if b > a and max(abs(U(v)-U(a+.01)-r*(v-a)) for v in s) > fout: break
+            b = c
+        Y.append(b)
+    V = {(y, s): U(y+s*.01) for y in Y for s in (-1, 1)}                                      # op een knik sluiten twee banen op elkaar aan, bij een sprong in het profiel niet
+    for y in Y: V[y, -1], V[y, 1] = (round((V[y, -1]+V[y, 1])/2, 2)+.002,)*2 if abs(V[y, -1]-V[y, 1]) < .3 else (V[y, -1], V[y, 1])
 
     def doe(G, van):
         def alles():
             for a, b in zip(Y, Y[1:]):
-                u, v = h.k*(h.uit(a)-h.c), h.k*(h.uit(b)-h.c); D = rij_([(u-dik, G.H-a), (v-dik, G.H-b), (v+.1, G.H-b), (u+.1, G.H-a)]); z = b-a; vrij = Polygon([(van, a), (h.uit(a)-.2*h.k, a), (h.uit(b)-.2*h.k, b), (van, b)]).buffer(0)
-                for p in delen(q.intersection(vrij)):
-                    if p.area < .15: continue
-                    A, B = stuk(p, a), stuk(p, b); m = p.centroid.x; A = A or (m-.1, m+.1); B = B or (m-.1, m+.1); s, w = (A[0]-B[0])/z, (A[1]-B[1])/z
-                    G.zet(mat, 1, round(B[0]-s*(G.H-b), 3), round(B[1]-w*(G.H-b), 3), D, round(s, 6), round(w, 6), 1)
+                u, v = V[a, 1], V[b, -1]; k = (u-v)/(b-a); w = Bouw(); w.X = 9e3; L, R = h.xw-h.k*(u+.2), h.xw-h.k*(v+.2)
+                for p in delen(q.intersection(Polygon([(van, a), (L, a), (R, b), (van, b)]).buffer(0))): p.area > .1 and Gevel(w, G.H).vlak(p, dik, dik+.3, mat, (), .1)
+                if w.d: G.b.d.append({'g': [los_kopie(e) for e in w.d], 'm': [1, 0, 0, 0, 0, 1, round(-k, 7), round(h.a-u+k*(G.H-a), 4), 0, 0, 1, 0]})
         glad(G, alles)
     h.beide(doe)
 

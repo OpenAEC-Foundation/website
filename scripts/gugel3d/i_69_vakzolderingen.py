@@ -269,7 +269,7 @@ def console_2c(g, X):
     g.vlak((X-b-5.6, 1386.4, X+b+5.6, 1392), 14, 0, HOUT); u = lambda y: max(a for a, d in dicht(CONSOLE_2) if abs(1300+d-y) < 1.6)
     for s in (-1, 1): q = Polygon([(X+s*3.4, 1309), (X+s*5.4, 1306.4), (X+s*13, 1306.4), (X+s*15, 1309), (X+s*15, 1330), (X+s*13, 1333.4), (X+s*5.4, 1333.4), (X+s*3.4, 1330)]); schuin(g, raam(q, 1.4), u, 1.2)
     for y in (1306.4, 1336.4): [bol(g, X+s*17.2*(s != 0), y, 1.7, 1.7, hoog=2, uit=u(y)-.6, mat=HOUT) for s in (-1, 0, 1)]
-    for s in (-1, 1): g.vlak(raam(box(min(X+s*4, X+s*15), 1339, max(X+s*4, X+s*15), 1346), 1.2), 44, -30, HOUT)
+    for s in (-1, 1): schuin(g, raam(box(min(X+s*4, X+s*15), 1337.6, max(X+s*4, X+s*15), 1345), 1.2), u, 1.2)
     g.vlak((X-b+2, 1349.4, X+b-2, 1355), 40.4, -30, HOUT)
     for i in range(5): q = LineString([(X-15.6+7.8*i, 1362), (X-15.6+7.8*i, 1381)]).buffer(2.6); schuin(g, raam(q, 1.1), u, 1)
 
@@ -280,7 +280,7 @@ def dicht(P, n=8): return [(a+(c-a)*i/n, b+(d-b)*i/n) for (a, b), (c, d) in zip(
 def schuin(g, v, u, h):
     """Een vlak ornament op een gebogen voorkant, in reepjes die elk op hun eigen hoogte liggen."""
     y0, y1 = v.bounds[1], v.bounds[3]; n = max(3, round((y1-y0)/1.5))
-    for i in range(n): a, b = y0+(y1-y0)*i/n, y0+(y1-y0)*(i+1)/n; w = max(u(a), u((a+b)/2), u(b)); [g.vlak(e, w+h, 3-w, HOUT) for e in delen(v.intersection(box(-9e3, a, 9e3, b))) if e.area > .1]
+    for i in range(n): a, b = y0+(y1-y0)*i/n, y0+(y1-y0)*(i+1)/n; w = max(u(a), u((a+b)/2), u(b)); [g.vlak(e, w+h, 3-w, HOUT, klein=.05) for e in delen(v.intersection(box(-9e3, a, 9e3, b))) if e.area > .1]
 
 
 def festoen(g, a, b, y, zak, tot):
