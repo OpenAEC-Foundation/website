@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Materialen | OpenAEC</title>
-  <meta name="description" content="De materialen van de OpenAEC-bibliotheek, en een laagopbouw samenstellen.">
+  <meta name="description" content="De materialen van de OpenAEC-bibliotheek met hun eigenschappen, rendermaterialen om te downloaden, en een laagopbouw samenstellen.">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
@@ -19,10 +19,16 @@
   <main class="materials">
     <a class="back" href="../">Naar de bibliotheek</a>
     <h1>Materialen</h1>
-    <p class="intro">Elk materiaal met zijn kleur, zijn arcering volgens NEN 47 en zijn naam volgens NAA.K.T. Stel hieronder een laagopbouw samen en download die als IFCX.</p>
-    <p><a id="values-link" href="../values/">Sterkte, warmtegeleiding en Rd per plaat</a></p>
+    <p class="intro">Hoe een materiaal eruitziet, hoe je het tekent en wat het doet: warmte, sterkte, brand en CO2. De rendermaterialen zijn te downloaden, en van lagen maak je een wand, vloer of dak.</p>
+    <nav class="tabs" aria-label="Onderdelen">
+      <a href="#materialen" data-tab="materialen">Materialen</a>
+      <a href="#rendermaterialen" data-tab="rendermaterialen">Rendermaterialen</a>
+      <a href="#laagopbouw" data-tab="laagopbouw">Laagopbouw samenstellen</a>
+    </nav>
 
-    <section class="buildup" aria-labelledby="buildup-title">
+    <div id="detail" class="material-view" hidden></div>
+
+    <section class="buildup" id="buildup-part" hidden aria-labelledby="buildup-title">
       <h2 id="buildup-title">Laagopbouw samenstellen</h2>
       <div class="buildup-grid">
         <form id="buildup" class="controls" onsubmit="return false">
@@ -47,9 +53,12 @@
       <details class="code"><summary>IFCX van deze laagopbouw</summary><pre id="code"></pre></details>
     </section>
 
-    <div class="search"><label><span>Zoeken op naam, soort of NAA.K.T.-naam</span><input id="search" type="search" autocomplete="off"></label></div>
-    <p id="found" class="found" role="status">Materialen laden…</p>
-    <div id="items" class="items"></div>
+    <div id="list-part">
+      <div class="search"><label><span>Zoeken op naam, soort of NAA.K.T.-naam</span><input id="search" type="search" autocomplete="off"></label></div>
+      <p id="found" class="found" role="status">Materialen laden…</p>
+      <div id="items" class="items"></div>
+      <p class="small"><a id="values-link" href="../values/">Alle tabellen: sterkte, warmtegeleiding en Rd per plaat</a></p>
+    </div>
   </main>
   <noscript><p class="notice">Voor deze pagina is JavaScript nodig.</p></noscript>
 </body>

@@ -1,5 +1,6 @@
 // The CO2 values of materials, straight from the IFCX file of the library.
 // Text from the file only reaches the page as text.
+import { readPacked } from '../packed.js';
 import { lang, locale, named } from '../i18n.js';
 
 const API = '../api/v1/';
@@ -34,7 +35,7 @@ const cell = (list) => el('td', { class: 'n' }, list.map(({ scenario, value }) =
 
 const start = async () => {
   const json = async (url) => { const r = await fetch(API + url, { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-  const list = await json('nl/index.json');
+  const list = await readPacked(`${API}nl/index.json`);
   const file = list.materialValues.find((f) => f.kind === 'co2').url;
   const rows = (await json(file)).data.map((n) => n.attributes['openaec::material::environment']);
   const search = el('input', { type: 'search', autocomplete: 'off', oninput: () => draw() });

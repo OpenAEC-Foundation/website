@@ -1,5 +1,6 @@
 // The tables of material values, straight from the IFCX files of the library.
 // Text from the files only reaches the page as text.
+import { readPacked } from '../packed.js';
 import { lang, locale, named } from '../i18n.js';
 
 const API = '../api/v1/';
@@ -100,7 +101,7 @@ const TABS = {
 
 const start = async () => {
   const json = async (url) => { const r = await fetch(API + url, { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-  const list = await json('nl/index.json');
+  const list = await readPacked(`${API}nl/index.json`);
   const files = Object.fromEntries(await Promise.all(list.materialValues.map(async (f) => [f.kind, { url: f.url, nodes: (await json(f.url)).data }])));
   const rows = (file, attribute) => files[file].nodes.map((n) => n.attributes[attribute]);
   quantities = new Map(files.quantities.nodes.map((n) => [n.attributes['openaec::material::quantity'].id, { ...n.attributes['openaec::material::quantity'], names: n.attributes['openaec::library::names'] }]));

@@ -123,6 +123,13 @@ svg .section { fill: #DCDFE4; stroke: var(--ink); stroke-linejoin: round; }
 svg .section.solid { fill: #16161B; stroke: #FFFFFF; stroke-width: 0.8; }
 svg .section.solid.lone { stroke: #16161B; }
 svg .elevation { fill: #FBF9F6; stroke: var(--forge); }
+dd .usual { display: block; }
+.downloads { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line); background: #FFF; }
+.downloads h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.downloads .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.downloads .choices > span { min-width: 6.5em; }
+.downloads p { margin: 6px 0 0; }
+.downloads p:empty { display: none; }
 .phase { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; }
 .phase p { margin: 0; }
 svg .demolished { fill: #F6C87A; stroke: var(--amber-text); }
@@ -201,9 +208,6 @@ body.website .intro { max-width: 62ch; }
 .ifcx .copy { margin-left: auto; }
 .ifcx > .small { margin: 10px 0; }
 .ifcx pre.code { background: #1C1917; color: #F4F2EF; padding: 16px 18px; border-radius: 4px; overflow: auto; max-height: 480px; font: 0.8rem/1.5 "JetBrains Mono", ui-monospace, monospace; }
-.hits { list-style: none; margin: -6px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.hits:empty { display: none; }
-.hits button { font: inherit; font-size: 0.88rem; padding: 4px 10px; cursor: pointer; }
 .view { position: relative; container-type: inline-size; }
 .zoom { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
 .zoom button { min-height: 36px; min-width: 36px; padding: 2px 10px; background: #FFF; }
@@ -278,9 +282,44 @@ main.cad { max-width: 1600px; }
 .tile-action { padding: 0 18px 18px; }
 .tile-action button { min-height: 36px; padding: 4px 12px; font-size: 0.85rem; }
 @media (max-width: 860px) { .buildup-grid { grid-template-columns: 1fr; } .layers li { grid-template-columns: minmax(0, 1fr) 100px 40px 40px 40px; } }
+@media (max-width: 520px) { .layers li { grid-template-columns: minmax(0, 1fr) 44px 44px 44px; padding-bottom: 10px; } .layers li > :first-child { grid-column: 1 / -1; } }
 details.code { margin-top: 18px; }
 details.code summary { cursor: pointer; font-weight: 500; }
 details.code pre { margin: 10px 0 0; background: #1C1917; color: #F4F2EF; padding: 16px 18px; border-radius: 4px; overflow: auto; max-height: 380px; font: 0.8rem/1.5 "JetBrains Mono", ui-monospace, monospace; }
+
+/* Looks, and one material with all its values */
+.materials .tabs { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 22px 0 8px; border-bottom: 1px solid var(--line); }
+.materials .tabs a { padding: 12px 0 10px; margin-bottom: -1px; color: inherit; text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; }
+.materials .tabs a:hover { border-color: var(--line); }
+.materials .tabs a[aria-current="page"] { border-color: var(--amber); font-weight: 600; }
+.materials [hidden] { display: none; }
+.look-tiles { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.look-tile .thumb { height: 164px; padding: 14px; background-image: none; display: flex; align-items: center; justify-content: center; }
+.look-tile .thumb .ball { width: 136px; height: 136px; flex: none; }
+.look-tile .thumb .swatch { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; box-shadow: 0 0 0 1px rgba(28, 25, 23, 0.2); }
+.look-tile h3 { overflow-wrap: anywhere; }
+.material-view { margin-top: 26px; scroll-margin-top: 80px; }
+.material-top { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 36px; align-items: start; }
+.material-pictures .ball { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.material-pictures .ball.clear { background: conic-gradient(#EEE 25%, #FFF 0 50%, #EEE 0 75%, #FFF 0) 0 0 / 24px 24px; border-radius: 50%; }
+.hatch-box { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.hatch-box .swatch { width: 120px; height: 78px; border: 1px solid var(--line); }
+.material-name { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.material-name:focus { outline: none; }
+.material-top table { margin: 14px 0 20px; }
+.material-view th, .material-view td { padding: 9px 14px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.material-view tbody th { font-weight: 500; }
+.material-view .value-part { margin-top: 38px; }
+.material-view .value-part h2 { margin-bottom: 10px; }
+.material-view .buildup-actions { margin: 16px 0 10px; }
+.material-view a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; font-weight: 600; font-size: 0.95rem; color: inherit; text-decoration: none; border: 2px solid var(--line); border-radius: 4px; }
+.material-view a.button:hover { border-color: var(--forge); }
+.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.maps figure { margin: 0; }
+.maps canvas { display: block; width: 100%; height: auto; }
+.maps figcaption { margin-top: 8px; font-weight: 500; font-size: 0.92rem; }
+.maps figcaption small { display: block; font-weight: 400; color: #5C534B; }
+@media (max-width: 760px) { .material-top { grid-template-columns: 1fr; gap: 22px; } .material-pictures { max-width: 300px; } .look-tile .thumb { height: 128px; } .look-tile .thumb .ball { width: 104px; height: 104px; } .look-tile .thumb .swatch { width: 32px; height: 32px; } }
 
 /* Hatches as objects */
 .hatch-tile .thumb { padding: 0; background-image: none; }
@@ -499,3 +538,9 @@ button.node:focus-visible, .linklike:focus-visible { outline: 2px solid #D97706;
 .to-plan { display: inline-flex; align-items: center; min-height: 44px; margin: 14px 0 4px; font-weight: 600; }
 @media (max-width: 640px) { .doc :not(pre) > code { white-space: normal; overflow-wrap: anywhere; } }
 .doc p { overflow-wrap: anywhere; }
+
+/* A roof tile at its least and its largest batten spacing, below each other at one scale. */
+.battens > div { display: grid; gap: 18px; }
+.battens figure { margin: 0; }
+.battens figcaption { margin-bottom: 6px; }
+.battens svg { display: block; width: 100%; height: auto; background: var(--sheet); }

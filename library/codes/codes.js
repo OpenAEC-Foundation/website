@@ -1,5 +1,6 @@
 // The codes in the library: the objects of NLCS, and the classes of NL-SfB, STABU, ETIM and IFC that the
 // components use, each with those components. Text from the files only reaches the page as text.
+import { readPacked } from '../packed.js';
 import { API, el, link } from '../texts.js';
 import { learn, locale, named } from '../i18n.js';
 import { baseOf } from '../forms.js';
@@ -24,7 +25,7 @@ function sample({ colour, lineweight, linetype }) {
 }
 
 async function show() {
-  const list = await json(`${API}nl/index.json`);
+  const list = await readPacked(`${API}nl/index.json`);
   const files = await Promise.all((list.codeLists ?? []).map(async (file) => ({ file, codes: learn(await json(API + file.url)).data[0].attributes['openaec::library::codelist'] })));
   const [nlcs] = files;
   // Every use of a code: by a whole component, or by some of its sizes.

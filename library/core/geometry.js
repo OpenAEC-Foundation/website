@@ -133,18 +133,25 @@ function joined(loops, points) {
       }
       return false;
     };
-    let best = null;
-    for (let h = 0; h < hole.length; h += 1) {
-      for (let r = 0; r < ring.length; r += 1) {
-        const [a, b] = [points[hole[h]], points[ring[r]]];
-        if (best && Math.abs(a[0] - b[0]) >= best.far) continue;
-        const far = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (best && far >= best.far) continue;
-        if (!opensTo(points[ring[(r + ring.length - 1) % ring.length]], b, points[ring[(r + 1) % ring.length]], a)) continue;
-        if (blocked(hole[h], ring[r], a, b)) continue;
-        best = { h, r, far };
-      }
+    // The shortest cut that is free: try them from short to long, and of equal ones the first.
+    const [n, far] = [ring.length, new Float64Array(hole.length * ring.length)];
+    for (let h = 0; h < hole.length; h += 1) for (let r = 0; r < n; r += 1) far[h * n + r] = Math.hypot(points[hole[h]][0] - points[ring[r]][0], points[hole[h]][1] - points[ring[r]][1]);
+    const free = (k) => {
+      const [h, r] = [Math.floor(k / n), k % n];
+      const [a, b] = [points[hole[h]], points[ring[r]]];
+      return opensTo(points[ring[(r + n - 1) % n]], b, points[ring[(r + 1) % n]], a) && !blocked(hole[h], ring[r], a, b);
+    };
+    let found = -1;
+    // Nearly always one of the first few is free; sorting them all is for the rest.
+    for (let tries = 0; tries < 12 && found < 0; tries += 1) {
+      let k = 0;
+      for (let i = 1; i < far.length; i += 1) if (far[i] < far[k]) k = i;
+      if (far[k] === Infinity) break;
+      if (free(k)) found = k;
+      far[k] = Infinity;
     }
+    if (found < 0) found = Array.from(far.keys()).filter((k) => far[k] < Infinity).sort((a, b) => far[a] - far[b] || a - b).find(free) ?? -1;
+    const best = found < 0 ? null : { h: Math.floor(found / n), r: found % n };
     if (!best) {
       skipped += 1;
       waiting.push(hole);
@@ -668,6 +675,7 @@ function blocks(boxes) {
 
 function shapeOf(solid, fine, close) {
   if (solid.kind === 'blocks') return blocks(solid.boxes);
+  if (solid.kind === 'mesh') return { points: solid.points, faces: solid.faces };
   if (solid.kind === 'loft') return lofted(solid, 2 * TURNS * fine);
   if (solid.kind === 'bend') return sweptRound(solid, fine);
   if (solid.kind === 'boulder') return boulderMesh(solid);

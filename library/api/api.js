@@ -1,4 +1,5 @@
 // Live example on the API page: look up a name and fetch its size.
+import { readPacked } from '../packed.js';
 import { tr } from '../i18n.js';
 
 const base = new URL('v1/', window.location.href);
@@ -16,7 +17,7 @@ form.addEventListener('submit', async (event) => {
   answer.textContent = '';
   try {
     steps.textContent = tr('Zoekindex ophalen…');
-    index ??= await (await fetch(new URL('nl/search.json', base))).json();
+    index ??= await readPacked(new URL('nl/search.json', base).href);
     const hit = index.find((s) => [s.name, ...s.aliases].some((n) => squash(n) === wanted));
     if (!hit) {
       steps.textContent = tr('Geen maat met die naam. Probeer bijvoorbeeld IPE 200, K50/30/3.2 of Ø 12.');
