@@ -274,40 +274,46 @@ async function overview(list, chosen, system = '') {
 
   const photo = studio();
   let flat = !photo || recall('openaec-library-view') === '2d';
-  const rows = await Promise.all(families.map(async (item) => {
-    const family = await loadFamily(item);
-    const first = previewOf(family);
-    const shown = resolve(family, first.path);
+  // The tiles come from the index alone; a component is fetched when its tile comes into sight.
+  // Fetching them all at once is more than a browser allows.
+  const rows = families.map((item) => {
     const forms = formsOf(list, item);
     const words = [
       named(item.names), item.names.en, named(item.descriptions), ...[divisionOf(item) ?? CATEGORIES[kindOf(item)]].flatMap((name) => [name, tr(name)]), ...(item.suppliers ?? []),
       ...forms.filter((f) => f !== item).flatMap((f) => [named(f.names), f.names.en, ...f.classification.map((c) => c.code), ...f.types.flatMap((t) => [t.name, ...(t.aliases ?? [])])]),
-      ...[...item.classification, ...family.types.flatMap((t) => t.classification)].map((c) => c.code), ...forms.flatMap((f) => f.ifcTypes), ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
+      ...[...item.classification, ...item.types.flatMap((t) => t.classification ?? [])].map((c) => c.code), ...forms.flatMap((f) => f.ifcTypes), ...item.types.flatMap((t) => [t.name, ...(t.aliases ?? [])]),
     ].join(' ').toLowerCase();
     // One tile per component: its drawing, its name and what it holds.
-    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(forms.length > 1 ? [formNames(forms)] : []), ...(item.category === 'connections' ? [family.types[0].product?.manufacturer ?? 'generiek'] : []), ...(family.period ? [periodOf(family.period)] : item.historic ? ['oude reeks'] : [])];
+    const facts = [`${item.types.length} ${item.types.length === 1 ? 'maat' : 'maten'}`, ...(item.lod ? [`LOD ${item.lod}`] : []), ...(forms.length > 1 ? [formNames(forms)] : []), ...(item.category === 'connections' ? [item.types[0].supplier ?? item.suppliers?.[0] ?? 'generiek'] : []), ...(item.period ? [periodOf(item.period)] : item.historic ? ['oude reeks'] : [])];
     const row = el('li', {}, el('a', { class: 'tile', href: `#/${item.id}` },
       el('div', { class: 'thumb' }),
       el('div', { class: 'tile-text' }, el('h3', {}, named(item.names)), el('p', {}, named(item.descriptions))),
       el('p', { class: 'facts' }, ...facts.map((fact) => el('span', {}, fact)))));
     const thumb = row.querySelector('.thumb');
-    const solids = shortBody(family, previewOf(family));
+    let turn = 0;
     return {
       item, words, row, forms, ifcTypes: forms.flatMap((f) => f.ifcTypes),
-      picture: (flat) => {
+      picture: async (flat) => {
+        turn += 1;
+        const mine = turn;
+        const family = await loadFamily(item);
+        if (mine !== turn) return;
+        const first = previewOf(family);
+        const shown = resolve(family, first.path);
         const picture = flat ? drawing(hatchParts(shown, family, materials, hatches), { dimensions: false, axes: item.category.endsWith('profiles'), style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
-        if (!flat) inTurn(photo, () => photo(picture, solids, materials));
+        if (!flat) inTurn(photo, () => photo(picture, shortBody(family, first), materials));
         thumb.classList.toggle('model', !flat);
         thumb.replaceChildren(picture);
       },
     };
-  }));
+  });
   // The model is the base; the drawing is there for who looks for a detail. A picture is made when its tile comes into sight.
   const watch = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       if (!isIntersecting) continue;
       watch.unobserve(target);
-      rows.find((r) => r.row === target).picture(flat);
+      // A picture that fails leaves its tile without one; the rest of the page stays.
+      rows.find((r) => r.row === target).picture(flat).catch((error) => console.error(error));
     }
   }, { rootMargin: '300px' });
   const pictures = () => { for (const r of rows) if (r.picture) { watch.unobserve(r.row); watch.observe(r.row); } };
