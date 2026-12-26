@@ -224,7 +224,7 @@ function placed(loop, { position, rotation, mirror }) {
 
 /** Every component worked out with its family and set in its place. `families` maps a path to a family. */
 export function compose(detail, families) {
-  return detail.components.map((component) => {
+  return bedded(detail, detail.components.map((component) => {
     const family = families.get(familyPath(component.type));
     if (!family) throw new Error(`${component.path}: ${component.type} is not in the library`);
     const result = resolve(family, component.type, component.values);
@@ -233,6 +233,24 @@ export function compose(detail, families) {
       component, family, type: result.type, values: result.values,
       profiles: result.profiles.map((p) => ({ id: `${component.id}-${p.id}`, material: p.material ?? result.values.material, grain: component.grain ?? p.grain, open: p.open, loops: p.loops.map((loop) => placed(loop, component)) })),
     };
+  }));
+}
+
+const TIE = /\/spouwanker\//;
+/** How far a cavity tie may be moved to reach a joint: just over half a course. */
+const REACH = 35;
+/** Cavity ties lie in a bed joint: each one goes to the joint nearest to where it was put, whatever the choices do to the courses. */
+function bedded(detail, parts) {
+  if (detail.plane === 'horizontal' || !parts.some((p) => TIE.test(p.component.type))) return parts;
+  const joints = parts.filter((p) => p.component.type.includes('/steenlaag/types/baksteen-')).flatMap((p) => jointsOf(p, detail));
+  return parts.map((part) => {
+    if (!TIE.test(part.component.type)) return part;
+    const { position: [x, y], rotation, mirror } = part.component;
+    // Its waved end lies 20 to 45 deep in the outer leaf; its middle is half its thickness off its place.
+    const [[tip, middle]] = placed([[part.values.L - 20, part.values.d / 2]], { position: [x, y], rotation, mirror });
+    const [near] = joints.filter(([x0, , x1]) => x0 <= tip && x1 >= tip).map(([, a, , b]) => (a + b) / 2 - middle).sort((a, b) => Math.abs(a) - Math.abs(b));
+    if (near === undefined || Math.abs(near) > REACH) return part;
+    return { ...part, component: { ...part.component, position: [x, y + near] }, profiles: part.profiles.map((p) => ({ ...p, loops: p.loops.map((loop) => loop.map(([u, v, ...more]) => [u, v + near, ...more])) })) };
   });
 }
 
@@ -575,6 +593,8 @@ const WIDE = {
   spantligger: { lijf: 9.4, flens: 190 }, dakligger: { lijf: 9.4, flens: 190 }, spantkolom: { lijf: 8.5, flens: 300, kopplaat: 300 }, vute: { lijf: 9.4, flens: 190 }, trekstang: 24, 'schetsplaat-gaffel': 12, 'schetsplaat-gaffel/gaffel-m24': 40, 'deurloopwerk/looprail': 30, 'deurloopwerk/looprol': 16, 'deurloopwerk/torsieveer': 900,
   // Old timber: a beam, a rafter or a jamb is as wide as it is, not as deep as the model.
   'balkhout/eiken-250': 220, 'balkhout/eiken-20': 210, 'balkhout/eiken-70': 120, epoxymortel: 220, 'houtlas/balk-250-bestaand': 220, 'houtlas/balk-250-nieuw': 220, 'houtlas/stijl-90-bestaand': 114, 'houtlas/stijl-90-nieuw': 114, 'spoorvoet/spoor-100-40': 100, 'spoorvoet/nok-100-40': 100, 'spoorvoet/klos-105x120': 100, 'houtengoot/klos-345x62': 90, toognagel: 124, lasbout: 50, 'leinagel/rvs-3x32': 10, 'leilood/trotseerlood-30': 30, glasvezelstaaf: 20,
+  // A bracket is a thin plate between a base plate and its anchors; a cast-in channel runs on along the floor.
+  galerijconsole: { lijf: 12, flens: 160, anker: 16 }, geveldragerconsole: { lijf: 8, flens: 60, ankerrail: DEPTH, railanker: 10, bout: 12, moer: 21 },
   'staalligger/hea200-lijf': 6.5, 'staalligger/hea300-lijf': 8.5, 'staalligger/hea300-lijfdikte': 262, 'staalligger/flens-10': 200, 'staalligger/flens-14': 300, 'staalligger/plaat-20': 300, 'staalligger/schot-8': 95, 'staalligger/schot-12': 290, 'staalligger/koker-100': 100,
 };
 const MIDDLE = DEPTH - 285;
@@ -587,7 +607,9 @@ function widthOf({ component }, profile) {
   if (id === 'koper-3x32') return [DEPTH - 460, DEPTH - 450];
   const wide = WIDE[`${folder}/${id}`] ?? WIDE[folder];
   if (!wide) return null;
-  const own = typeof wide === 'number' ? wide : profile.id.endsWith('lijf') || profile.material === 'staal-aanzicht' ? wide.lijf : profile.id.endsWith('kopplaat') ? wide.kopplaat : wide.flens;
+  const node = profile.id.slice(component.id.length + 1).replace(/-\d+$/, '');
+  if (wide[node] === DEPTH) return [0, DEPTH];
+  const own = typeof wide === 'number' ? wide : wide[node] ?? (profile.id.endsWith('lijf') || profile.material === 'staal-aanzicht' ? wide.lijf : profile.id.endsWith('kopplaat') ? wide.kopplaat : wide.flens);
   return [MIDDLE - own / 2, MIDDLE + own / 2];
 }
 /** How far apart counter battens lie, and how wide battens are. */
@@ -726,6 +748,16 @@ function slated(part, profile, [outline], from, to, beds, first) {
     return [{ ...plateOf(base, cut.map(([s, q]) => plus(plus(plus(o, times(g, s)), times(h, q)), times(normal, lean * (head - s)))), n), id: `${profile.id}-${k}-${j}` }];
   })).filter((_, i) => i % 9 === share);
 }
+/** A cavity tie is round: its wire, disc and plug are turned round its axis. Only the wave is bent out of the wire. */
+function tieOf({ component, values: { L, d, p: disc } }, profile, standing, outline) {
+  const node = profile.id.slice(component.id.length + 1);
+  const base = { id: profile.id, part: component.id, material: profile.material };
+  if (node.startsWith('golf')) return [{ ...base, kind: 'extrusion', x0: MIDDLE - d / 2, length: d, outline, holes: [], ...(standing ? { axis: 'z' } : {}) }];
+  const [from, to, r] = { staaf: [0, L - 45, d / 2], 'plug-onder': [0, 45, d], houtdraad: [2, 44, 3.2], schotel: [disc, disc + 3, 30], hals: [disc + 3, disc + 12, 5] }[node.replace(/-\d+$/, '')] ?? [];
+  if (r === undefined) return [];
+  const [[a, b]] = placed([[0, d / 2]], component);
+  return [{ ...base, kind: 'turn', section: [[from, 0], [to, 0], [to, r], [from, r]], aim: standing ? [0, component.rotation] : [component.rotation, 90], move: standing ? [a, b, MIDDLE] : [MIDDLE, a, b] }];
+}
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
   // A core that the break line cuts in two would stick out beside the end of its slab.
@@ -746,6 +778,7 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
     const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
     const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
     const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);
+    if (TIE.test(part.component.type)) return tieOf(part, p, standing, turned(big, 1));
     if (part.component.type.includes('/tegeldrager-doorsnede/') && !standing) {
       // A support is round, and stands below each crossing of the joints. Its spacer is a small plate.
       const [xs, ys] = [0, 1].map((k) => big.map((q) => q[k]));
