@@ -101,7 +101,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, beeld); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, kaart, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const st = { az: 0, el: 20, dist: 1, schuif: [0, 0], gravure: false, snede: 1, as: 'x', los: 0, kies: 0, zweef: 0, weg: new Set() };
-    let model, vaoV, vaoL, bufs = [], wacht = 0;
+    let model, vaoV, vaoL, bufs = [], wacht = 0, dicht = 0;
     const buf = (loc, data, n) => { const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); return b; };
     // Uit elkaar: waar elk onderdeel heen schuift. Metselwerk gaat eerst per laag omhoog en dan steen voor steen
     // opzij, zonder de mortel; de stenen houden hun maat en het beeld zoomt alleen uit voor zover dat moet.
@@ -124,7 +124,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     function vulDelen() { [model.nr, model.lnr].forEach((nr, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, delen[i]); gl.bufferData(gl.ARRAY_BUFFER, deel(nr), gl.STATIC_DRAW); }); }
     function verberg() { vulDelen(); teken(); }
     function laad(m) {
-      bufs.forEach(b => gl.deleteBuffer(b)); bufs = []; model = m;
+      bufs.forEach(b => gl.deleteBuffer(b)); bufs = []; model = m; dicht = lijnmaat(m);
       const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < m.pos.length; i++) { lo[i % 3] = min(lo[i % 3], m.pos[i]); hi[i % 3] = max(hi[i % 3], m.pos[i]); }
       m.lo = lo; m.hi = hi; m.c = lo.map((v, i) => (v + hi[i]) / 2); m.r = hypot(...hi.map((v, i) => v - lo[i])) / 2; if (hi[2] - lo[2] > 1.7 * m.r) m.r *= 1.12; schuiven(m); mortelWeg = false;
       st.weg.clear(); st.kies = st.zweef = 0; st.los = 0;
@@ -133,6 +133,15 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       begin();
     }
     function begin() { Object.assign(st, { az: model.zicht[0], el: model.zicht[1], dist: 1, schuif: [0, 0], as: model.snij, snede: 1 - model.diep, los: 0, kies: 0 }); if (st.weg.size) { st.weg.clear(); verberg(); } teken(); }
+    // Randlijnen zijn altijd een beeldpunt dik. Bij een plaat vol huizen lopen ze van een afstand in elkaar en wordt alles zwart;
+    // dan tekenen we ze lichter. `lijnmaat` is de lijnlengte per oppervlak, `dekking` de grootte van een beeldpunt in het model.
+    function lijnmaat({ pos: P, lines: L }) {
+      let vlak = 0, lang = 0;
+      for (let i = 0; i < P.length; i += 9) { const a = P[i + 3] - P[i], b = P[i + 4] - P[i + 1], c = P[i + 5] - P[i + 2], d = P[i + 6] - P[i], e = P[i + 7] - P[i + 1], f = P[i + 8] - P[i + 2]; vlak += hypot(b * f - c * e, c * d - a * f, a * e - b * d) / 2; }
+      for (let i = 0; i < L.length; i += 6) lang += hypot(L[i + 3] - L[i], L[i + 4] - L[i + 1], L[i + 5] - L[i + 2]);
+      return lang / (vlak || 1);
+    }
+    const dekking = () => 2 * .98 * model.r * st.dist * groei() * max(1, 1.12 * canvas.height / canvas.width) / canvas.height;
     function matrix(b, h) {
       const a = st.az * PI / 180, e = st.el * PI / 180;
       const voor = [-sin(-a) * cos(e), cos(-a) * cos(e), -sin(e)], rechts = [cos(-a), sin(-a), 0], op = [rechts[1] * voor[2] - rechts[2] * voor[1], rechts[2] * voor[0] - rechts[0] * voor[2], rechts[0] * voor[1] - rechts[1] * voor[0]];
@@ -159,7 +168,7 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
       // Waar twee lichamen elkaar raken wint het snijvlak van het lichaam ervoor.
       gl.enable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 4); gl.cullFace(gl.BACK); gl.drawArrays(gl.TRIANGLES, 0, N);
       gl.disable(gl.POLYGON_OFFSET_FILL); if (s[3] < 1e5) { gl.cullFace(gl.FRONT); gl.drawArrays(gl.TRIANGLES, 0, N); } gl.disable(gl.CULL_FACE);
-      gl.useProgram(lijn.p); gl.uniformMatrix4fv(lijn.u.kijk, false, m); gl.uniform4fv(lijn.u.snij, s); gl.uniform3fv(lijn.u.los, uiteen()); gl.uniform1f(lijn.u.sterk, st.gravure ? .95 : .6); gl.bindVertexArray(vaoL); gl.drawArrays(gl.LINES, 0, model.lines.length / 3);
+      gl.useProgram(lijn.p); gl.uniformMatrix4fv(lijn.u.kijk, false, m); gl.uniform4fv(lijn.u.snij, s); gl.uniform3fv(lijn.u.los, uiteen()); gl.uniform1f(lijn.u.sterk, (st.gravure ? .95 : .6) * max(.2, min(1, .2 / (dicht * dekking())))); gl.bindVertexArray(vaoL); gl.drawArrays(gl.LINES, 0, model.lines.length / 3);
     }
     function teken() { if (!wacht) wacht = requestAnimationFrame(nu); }
     // Welk onderdeel ligt onder dit punt van het beeld? Geeft [nummer, materiaal] of null.

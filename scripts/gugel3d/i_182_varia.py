@@ -18,9 +18,14 @@ B_182 = '216L'
 VIER_, ACHT_ = (0, 90, 180, 270), tuple(range(0, 360, 45))
 
 
-def omtrek(v, x=0., y=0., k=1.):
-    """De omtrek van nagetrokken lijnwerk als dicht vlak, op zijn plaats gezet."""
-    return leg(unary_union([Polygon(d.exterior) for d in delen(v.buffer(.3))]).buffer(-.3), x, y, k)
+def omtrek(v, x=0., y=0., k=1., dicht=.3):
+    """De omtrek van nagetrokken lijnwerk als dicht vlak, op zijn plaats gezet; `dicht` overbrugt openingen in de lijn."""
+    return leg(unary_union([Polygon(d.exterior) for d in delen(v.buffer(dicht))]).buffer(-dicht), x, y, k)
+
+
+def staaf(g, c, r, y0, y1, e=None):
+    """Een vierkante stijl met de draad van het hout overlangs, van halve dikte r boven naar e onder."""
+    e = e or r; bk(g, Polygon([(c-r, y0), (c+r, y0), (c+e, y1), (c-e, y1)]), (r+e)/2, -(r+e)/2)
 
 
 def vlakjes(v, x, y, klein=1.): return [leg(Polygon(i).buffer(-.05), x, y) for d in delen(v) for i in d.interiors if Polygon(i).area > klein]
@@ -63,7 +68,7 @@ def fig_1(g):
         v = Polygon([(-20, 551), (20, 551), (18, 578), (-18, 578)]); w = v.buffer(-3.4, join_style=2); K = [box(x-4, y-4, x+4, y+4) for x, y in ((-20, 564), (20, 564), (0, 551), (0, 578))]; q = v.difference(unary_union(K)).union(unary_union([k.buffer(-2.4, join_style=2).intersection(v) for k in K])); bk(h, v.difference(w), 9, -4, N); bk(h, q.intersection(w).buffer(-1.4, join_style=2), 6.4, -4, N)
     wanden(g, c, 86, paneel, (45, 90, 135, 225, 270, 315))
     # de schacht met een kraan en een driepas
-    romp(g, c, 4, [(27, 304.4), (27, 324), (24.6, 327), (24.6, 448), (26, 451), (26, 486), (31, 497), (31, 519.6)], HOUT); wanden(g, c, 24.6, lambda h: [bk(h, (x-.3, 328, x+.3, 447), .25, -.2, NOTEN, klein=.1) for x in (-8, 8)], VIER_); wanden(g, c, 27, lambda h: klaver(h, 0, 321, 8.6, 8.8, (300, 60, 180), 0, hart=0), (0, 180)); kraan(g, c+1, 461, 26, 17, 30)
+    romp(g, c, 4, [(27, 304.4), (27, 324), (24.6, 327), (24.6, 328)], HOUT); staaf(g, c, 24.6, 327.6, 449); romp(g, c, 4, [(24.6, 448), (26, 451), (26, 486), (31, 497), (31, 519.6)], HOUT); wanden(g, c, 24.6, lambda h: [bk(h, (x-.3, 328, x+.3, 447), .25, -.2, NOTEN, klein=.1) for x in (-8, 8)], VIER_); wanden(g, c, 27, lambda h: klaver(h, 0, 321, 8.6, 8.8, (300, 60, 180), 0, hart=0), (0, 180)); kraan(g, c+1, 461, 26, 17, 30)
     # de kast met een vierpas, op een lijst met een knop
     romp(g, c, 4, [(31, 291), (34, 292), (34, 302), (32, 303), (28, 304.6)], HOUT); romp(g, c, 4, [(29.4, 233), (29.4, 291.4)], HOUT); romp(g, c, 4, [(39, 220), (39, 227.6), (34, 229), (32, 233.4)], HOUT); wanden(g, c, 34, lambda h: schijf(h, 0, 297, [(4.4, 0), (4.4, 1.6), (3, 2.4), (2, 1.2), (0, 3)], 0, HOUT), VIER_)
     wanden(g, c, 29.4, lambda h: [rand_78(h, box(-32.4, 233.6, 32.4, 290.6), 5.4, 0, 3), rand_78(h, box(-27, 239, 27, 285.4), 1.6, 0, 1.6), klaver(h, 0, 260, 8.6, 13.4, VIER_, 0)], VIER_)
@@ -72,14 +77,18 @@ def fig_1(g):
         for sy in (-1, 1): romp(g, c+sx*29, 4, [(3.2, 158), (3.2, 208), (4, 209), (4, 220)], HOUT, u=sy*29.)
     wanden(g, c, 29, lambda h: [bk(h, (-26, 208, 26, 220), 1.6, -1.6), *[bk(h, Polygon([(-22+11*i-4.6, 218.6), (-22+11*i+4.6, 218.6), (-22+11*i, 211)]), 2.8, 1.6, NOTEN) for i in range(5)], *[bk(h, LineString([(x, 208), (x+s*52, 178)]).buffer(1., cap_style=2).union(LineString([(x+s*52, 178), (x+s*104, 148)]).buffer(1., cap_style=2)).intersection(Polygon([(-25.6, 208), (-25.6, 155), (0, 148), (25.6, 155), (25.6, 208)])), .9 if s > 0 else -.2, -.1 if s > 0 else -1.2) for s in (-1, 1) for x in range(-78 if s > 0 else -26, 27 if s > 0 else 79, 13)]], VIER_)
     # de uitgezaagde schoren opzij, voor en achter
-    z = zaag(B_182, 'zaag1', (200, 186), 190, 56, licht=0, s=.7, niveau=.55, om=1); k = zaag(B_182, 'krul1', (200, 186), 190, 56, licht=1, s=.4, niveau=.5, om=1, effen=.2); O = onder_dak(200, [(0, 142), (120, 178)], 8.6, 0); V = omtrek(z, 200, 186).intersection(O).intersection(box(230.6, 150, 300, 214)); K = leg(k, 200, 186).intersection(V.buffer(-1.4)); D = [d for d in delen(K) if d.area > 1.4]
+    V = Polygon([(228, 100), (228, 214), *vloei([(233, 208), (234, 203), (240, 206), (247, 200), (254, 201), (263, 196), (268, 188), (273, 194), (281, 194), (287, 188), (285, 180), (292, 174)], 4), (300, 100)]).buffer(0).intersection(onder_dak(200, [(0, 142), (120, 178)], 8.6, 0))
+    def rank(h, x0, m):
+        X = lambda x: x0+m*(x-200); krul(h, X(250), 181, 11, m, 20 if m > 0 else 160, 2., .2, None, 33, HOUT); krul(h, X(274), 184, 6.6, -m, 200 if m > 0 else -20, 1.6, .22, None, 33, HOUT); steel(h, vloei([(X(232), 206), (X(238), 199), (X(240), 190), (X(240), 182)], 3), 1.8, 1.4, 33, 1, HOUT)
+        for x, y, l, w, a in ((262, 176, 13, 5, 60), (244, 198, 12, 5, 120), (258, 193, 11, 5, 95), (236, 178, 12, 5, 340)): bloemblad(h, X(x), y, l, w, m*a, 2, 33, 1, HOUT)
+    wanden(g, c, 0, lambda h: [rank(h, 0, m) for m in (-1, 1)], (0, 180))
     for u in (31, -31):
-        for m in (0, 1): f = lambda v: translate(spiegel_(v, 200) if m else v, 2, 0); [bk(g, f(d), u+2, u-2, NOTEN) for d in delen(V.buffer(.6).buffer(-.6)) if d.area > 20]; [bk(g, f(d), u+(3.4 if u > 0 else -2), u+(2 if u > 0 else -3.4)) for d in D]
+        for m in (0, 1): f = lambda v: translate(spiegel_(v, 200) if m else v, 2, 0); [bk(g, f(d), u+2, u-2, NOTEN) for d in delen(V)]; [bk(g, f(d), u+3.2, u-3.2) for d in delen(V.difference(V.buffer(-2)))]
     # het dak van planken met windveren, een nokkam en drakenkoppen op de voet
     zadeldak(g, c, L, 47, -47, 4.4); ns = zaag(B_182, 'nok1', (200, 130), 42, 32, licht=0, s=.5, niveau=.4, om=1, effen=.15); dr = zaag(B_182, 'draak1', (314, 176), 26, 30, licht=0, s=.4, niveau=.4, effen=.15)
     for u in (47, -50):
         [bk(g, d, u+3, u) for d in delen(strook_dak(c, L, -1, 7))]; [bk(g, d, u+4.4, u+3) for d in delen(strook_dak(c, L, -1, 1.4))]; N_ = omtrek(ns, c, 130).difference(onder_dak(c, L, .5, 0)); bk(g, N_, u+2.4, u-.6); [bk(g, w, u+3.4, u+2.4, klein=.4) for w in vlakjes(ns, c, 130, .8) if w.within(N_)]
-        Dr = omtrek(dr, 316, 176); W = [w for w in vlakjes(dr, 316, 176, .8)]
+        Dr = omtrek(dr, 316, 176, 1, 1.); W = [w for w in vlakjes(dr, 316, 176, .8)]
         for m in (0, 1): f = lambda v: spiegel_(v, c) if m else v; bk(g, f(Dr), u+3.4, u-.4); [bk(g, f(w), u+4.4, u+3.4, klein=.4) for w in W]
     # de zwengel met een scharnier aan de kast
     stok(g, (c+30, 0, 239), (258, 0, 239), 2.4, 2.4, STAAL); hals(g, 257, 0, [(.2, 462), (3, 460), (3.4, 450), (2.6, 418), (2, 412), (1.7, 404), (1.7, 282), (2.4, 276), (3.4, 272), (3.4, 248), (2.2, 243), (3, 240), (5.6, 235), (4.4, 230), (.2, 228.6)], STAAL)
@@ -96,7 +105,7 @@ def fig_1(g):
 
 # --- Fig. 2: een pomp tegen een muur, onder een luifel -----------------------------------------
 def fig_2(g):
-    c = 540.5; L = [(0, 214.6), (166, 265)]; U = 74.; g.blokken((408, 150, 690, 622), [181, 213, 243, 272, 301, 329, 357, 391, 426, 459, 498, 530, 559, 590, 622], 47, uit=0, voeg=1.4, diep=20); bk(g, (409, 182, 689, 621), -1.4, -18, MORTEL)
+    c = 540.5; L = [(0, 214.6), (166, 265)]; U = 74.; g.blokken((408, 150, 690, 622), [150, 181, 213, 243, 272, 301, 329, 357, 391, 426, 459, 498, 530, 559, 590, 622], 47, uit=0, voeg=1.4, diep=20); bk(g, (409, 151, 689, 621), -1.4, -18, MORTEL)
     # de treden en de stoep
     for i, (y0, y1, w, u) in enumerate(((589, 599.6, 101, 96), (600, 607.6, 107, 104), (608, 614.8, 112, 112), (615.2, 622, 116, 120))): g.blokken((c-w, y0, c+w, y1), 1, 58, uit=u, voeg=1., diep=0, verspring=.5+.2*i)
     balk(g, 449, 632, [(0, 520), (70, 520), (74, 524), (74, 556), [0, 0]][:-1]+[(82, 566), (84, 588.6), (0, 588.6)], N); bk(g, (492, 495, 590, 520), 30, 0, N); balk(g, 476, 605, [(74, 528), (100, 528), (100, 536), (97, 540), (74, 540)], N); [balk(g, x-6, x+6, [(74, 540), (95, 540), (95, 546), (88, 552), (82, 560), (74, 562)], N) for x in (498, 583)]
@@ -122,7 +131,7 @@ def fig_2(g):
         bk(g, f(Polygon([(622, 270), (670, 266), (676, 266), (672, 272), (622, 278)])), F+4, F-4)
     # het dak met geschulpte windveer, nokbekroning en drakenkoppen
     zadeldak(g, c, L, U, -1, 4.4); [bk(g, d, U+3.4, U) for d in delen(strook_dak(c, L, -1, 6.4))]; n2 = zaag(B_182, 'nok2', (540.5, 193), 48, 56, licht=0, s=.5, niveau=.4, om=1, effen=.15); d2 = zaag(B_182, 'draak2', (712, 247), 30, 48, licht=0, s=.5, niveau=.4, effen=.15)
-    onder_ = onder_dak(c, L, .4, 0); N_ = omtrek(n2, c, 193).difference(onder_); bk(g, N_, U+2.4, U-1); [bk(g, w, U+3.6, U+2.4, klein=.4) for w in vlakjes(n2, c, 193, 1.) if w.within(N_)]; Dr = omtrek(d2, 712, 247).difference(onder_dak(c, L, 6, 0).intersection(box(0, 0, 704, 999))); W = [w for w in vlakjes(d2, 712, 247, 1.) if w.within(Dr)]
+    onder_ = onder_dak(c, L, .4, 0); N_ = omtrek(n2, c, 193).difference(onder_); bk(g, N_, U+2.4, U-1); [bk(g, w, U+3.6, U+2.4, klein=.4) for w in vlakjes(n2, c, 193, 1.) if w.within(N_)]; Dr = omtrek(d2, 712, 247, 1, 1.5).difference(onder_dak(c, L, 6, 0).intersection(box(0, 0, 704, 999))); W = [w for w in vlakjes(d2, 712, 247, 1.) if w.within(Dr)]
     for m in (0, 1):
         f = lambda v: spiegel_(v, c) if m else v; bk(g, f(Dr), U+3.6, U-1); [bk(g, f(w), U+4.8, U+3.6, klein=.4) for w in W]
         for i in range(8): x = 570+17.4*i; y = 214.6+(x-c)*.3036; bk(g, f(Polygon([(x-8.7, y-2.1), (x-5, y-4.6), (x-1, y-3.6), (x+1, y-6), (x+4.6, y-5.4), (x+5.6, y-1.6), (x+8.7, y+3), (x+8.7, y+4), (x-8.7, y)]).buffer(.4).buffer(-.3)), U+2, U-1)
@@ -155,7 +164,7 @@ def fig_3(g):
     for x, y in ho: a = math.degrees(math.atan2(x, -y)); R = math.hypot(x, y); straal(g, c, lambda h: [bk(h, translate(P, R, 0), 2.6, -2.6), schijf(h, R+13, 233, [(3, 0), (3, 1), (0, 1.6)], 2.6, HOUT)], (a,))
     # de kroonlijst met een kam van plankjes, het lage dak en de spits
     lijst_(64, 32, [(13, 215.6), (16, 216.4), (16, 219), (13, 220.4), (10, 221), (6, 222.4), (0, 224)], HOUT, 10.); vloer_47(g, O(74, 37), 214, 222, c, HOUT); knop = Polygon([(-3.4, 215), (-3.4, 206), (-2.4, 204), (-3.4, 201), (-2, 196), (0, 191), (2, 196), (3.4, 201), (2.4, 204), (3.4, 206), (3.4, 215)]); klein_ = unary_union([Polygon([(-5, 215), (-5, 211), (-3.4, 208), (-4.4, 204), (-2.4, 199.6), (0, 197), (2.4, 199.6), (4.4, 204), (3.4, 208), (5, 211), (5, 215)]).difference(Point(0, 204.6).buffer(1.2, 5))])
-    def kam(h, b): n = max(2, round((b-9)/13)); [bk(h, translate(klein_, -(b-9)/2+(i+.5)*(b-9)/n, 0), 0, -2) for i in range(n)]; bk(h, (-b/2, 211.6, b/2, 215.8), .4, -2.4); [bk(h, (-b/2+(i+.5)*b/7-1, 214, -b/2+(i+.5)*b/7+1, 216.4), 1.6, .2) for i in range(7)]
+    def kam(h, b): [bk(h, translate(scale(klein_, 1.25, 1, origin=(0, 215)), s*b*.19, 0), .2, -2) for s in (-1, 1)]; bk(h, Polygon([(-b/2, 215.8), *vloei([(-b/2, 207), (-b*.36, 211), (-b*.24, 209), (-b*.12, 210), (0, 207), (b*.12, 210), (b*.24, 209), (b*.36, 211), (b/2, 207)], 3), (b/2, 215.8)]), 0, -1.8); [bk(h, (-b/2+(i+.5)*b/7-1, 214, -b/2+(i+.5)*b/7+1, 216.4), 1.6, .2) for i in range(7)]
     zijden_(g, c, 78, 39, kam); [straal(g, c, lambda h: bk(h, translate(rotate(knop, 0), math.hypot(x, y), 0), 1.6, -1.6), (math.degrees(math.atan2(x, -y)),)) for x, y in list(O(77, 38.6).exterior.coords)[:-1]]
     for i in range(8):
         a, e = list(O(75, 37.5).exterior.coords)[i], list(O(75, 37.5).exterior.coords)[(i+1) % 8]; A, B_ = (c+a[0], -a[1], 213.4), (c+e[0], -e[1], 213.4); dakvlak(g, [B_, A, (c+a[0]*.06, -a[1]*.06, 191), (c+e[0]*.06, -e[1]*.06, 191)], 1.6, LOOD)
@@ -169,24 +178,24 @@ def fig_3(g):
 def fig_4(g):
     c = 232.5; L = [(0, 751), (126, 811)]; k = zaag(B_182, 'kast', (232.5, 880), 290, 356, licht=0, s=1.1, niveau=.26, om=1); V = omtrek(k, c, 880).union(box(162, 800, 303, 960)); V = max(delen(V.intersection(unary_union([box(80, 690, 385, 829), box(139, 800, 326, 1070)]))), key=lambda d: d.area)
     lijf = V.intersection(box(100, 801, 365, 1070)).difference(box(80, 790, 157, 845)).difference(box(308, 790, 390, 845)); D = [d.simplify(.1) for d in delen(lijf) if d.area > 60]; [bk(g, d, 4, 0) for d in D]
-    kast_ = box(159.4, 776, 305.6, 986).difference(onder_dak(c, L, -90, 0).difference(onder_dak(c, L, 4, 0))); bk(g, kast_, 24, 4); voor = lijf.difference(unary_union([Polygon([(c+7*math.sin(math.radians(45*i))*(1 if i % 2 == 0 else .36), 972-9*math.cos(math.radians(45*i))*(1 if i % 2 == 0 else .36)) for i in range(8)])])); [bk(g, d.simplify(.1), 28, 24) for d in delen(voor) if d.area > 60]
+    kast_ = box(159.4, 740, 305.6, 986).intersection(onder_dak(c, L, 5.2, 0)); bk(g, kast_, 24, 4); voor = lijf.difference(unary_union([Polygon([(c+7*math.sin(math.radians(45*i))*(1 if i % 2 == 0 else .36), 972-9*math.cos(math.radians(45*i))*(1 if i % 2 == 0 else .36)) for i in range(8)])])); [bk(g, d.simplify(.1), 28, 24) for d in delen(voor) if d.area > 60]
     # stijlen op de hoeken, met tanden onder het dak
     for x in (164, 301): bk(g, (x-4, 800, x+4, 836), 33, 24); [bk(g, (x-5, y, x+5, y+2.6), 34.4, 32) for y in range(802, 830, 5)]; hals(g, x, 29, [(.2, 846), (2.4, 843), (4, 839), (2.6, 836)], HOUT)
     # het dak met windveren, uitgezaagde boogjes en een roosje in den top
     zadeldak(g, c, L, 52, 0, 5., plank=8.7); [bk(g, d, 56, 52) for d in delen(strook_dak(c, L, -.6, 9))]; [bk(g, d, 57.4, 56) for d in delen(strook_dak(c, L, 5.6, 9))]; [bk(g, d, 57.4, 56) for d in delen(strook_dak(c, L, -.6, 1.6))]
-    boogje = lambda s: Polygon([(c, 772), (c+s*68, 804), (c+s*68, 822), *[(c+s*a, y) for a, y in vloei([(66, 815), (58, 806), (46, 801.6), (32, 801.6), (20, 804), (11, 810), (7, 818), (3, 826), (0, 829)], 4)]]).buffer(0)
+    boogje = lambda s: Polygon([(c, 740), (c+s*68, 740), (c+s*68, 822), *[(c+s*a, y) for a, y in vloei([(66, 815), (58, 806), (46, 801.6), (32, 801.6), (20, 804), (11, 810), (7, 818), (3, 826), (0, 829)], 4)]]).buffer(0)
     bk(g, unary_union([boogje(-1), boogje(1)]).buffer(.1).difference(unary_union([Point(c+s*5.4, 814).buffer(1.8, 5) for s in (-1, 1)])).intersection(onder_dak(c, L, 8, 0)), 36, 32.4); hex_ = Polygon([(c+11*math.sin(math.pi/3*i), 791-12*math.cos(math.pi/3*i)) for i in range(6)]); bk(g, hex_, 39, 36); rand_78(g, hex_, 1.8, 39, 1.6); bloem(g, c, 791, 6.4, 6, 39, HOUT)
     for s in (-1, 1):
         for a, y in ((40, 787), (56, 795)): bk(g, (c+s*a-1.4, y-7, c+s*a+1.4, y+8), 38, 32)
     # de nokbekroning en de krullen op den voet van het dak
     n4 = omtrek(zaag(B_182, 'kastnok', (232.5, 735), 78, 56, licht=0, s=.6, niveau=.35, om=1), c, 735).difference(onder_dak(c, L, .6, 0)); [bk(g, d, 55, 51) for d in delen(n4) if d.area > 20]
     for s in (-1, 1): krul(g, c+s*9.4, 733, 6.4, s, 180 if s > 0 else 0, 1.3, .2, None, 55, HOUT); krul(g, c+s*22, 755, 5, -s, 0 if s > 0 else 180, 1.2, .22, None, 55, HOUT)
-    voetjes = V.difference(onder_dak(c, L, .6, 0)).intersection(box(80, 770, 150, 830)).union(V.intersection(onder_dak(c, L, 9.2, 0)).intersection(box(80, 790, 157.6, 832)))
+    voetjes = V.difference(onder_dak(c, L, .6, 0)).intersection(box(80, 770, 150, 830)).union(V.intersection(onder_dak(c, L, 9.2, 0)).intersection(box(80, 790, 164, 832)))
     for d in delen(voetjes):
         if d.area > 12: bk(g, d.simplify(.1), 55, 51); bk(g, spiegel_(d, c).simplify(.1), 55, 51)
     for s in (-1, 1): schijf(g, c+s*121, 799, [(4.6, 0), (4.6, 1.4), (3, 2), (1.6, .8), (0, 1.6)], 55, HOUT)
     # de wijzerplaat en het snijwerk onder aan de kast
-    klok(g, c, 893, 53, 47, (29.6, 43.6), [(43, 24), (180, 27)], 28, 5, 1); bk(g, ring_(c, 893, 27.6, 29.4, 24), 28.8, 28, ZWART)
+    klok(g, c, 893, 53, 47, (29.6, 43.6), [(43, 24), (180, 27)], 29, 5, 1); bk(g, ring_(c, 893, 27.6, 29.4, 24), 29.6, 28.9, ZWART)
     for s in (-1, 1): krul(g, c+s*18, 1006, 10, -s, 90, 1.6, .2, None, 28, HOUT); krul(g, c+s*13, 1038, 5.4, s, 90, 1.2, .24, None, 28, HOUT); krul(g, c+s*81, 958, 5, -s, 90, 1.2, .24, None, 28, HOUT); schijf(g, c+s*88, 982, [(2.6, 0), (2.6, 1.6), (0, 2.6)], 28, HOUT)
 
 
@@ -198,10 +207,10 @@ def fig_5(g):
         if w > 6: wanden(g, c, b, lambda h: [rand_78(h, box(-w, y1+2.4, w, y2-2), 1.8, 0, 1.8), rand_78(h, box(-w+3.4, y1+5.4, w-3.4, y2-5), 1.2, 0, 1)], (45, 135, 225, 315))
         k = min(9, (y2-y1)/2-1); m = (y1+y2)/2+.4
         def kop(h):
-            bk(h, (-18 if b > 60 else -13, y1+.8, 18 if b > 60 else 13, y2), 1.6, -2); bk(h, (-7.6, m-7.6, 7.6, m+7.6), 3, 1.6); piramide(h, box(-5.4, m-5.4, 5.4, m+5.4), 3, 4, HOUT); b > 60 and [rand_78(h, box(*sorted((s*20, s*w)), y1+2.4, y2-2)if False else box(min(s*20, s*w), y1+2.4, max(s*20, s*w), y2-2), 1.6, 0, 1.8) for s in (-1, 1) if w > 26]
+            bk(h, (-18 if b > 60 else -13, y1+.8, 18 if b > 60 else 13, y2), 1.6, -2); bk(h, (-7.6, m-7.6, 7.6, m+7.6), 3, 1.6); piramide(h, box(-5.4, m-5.4, 5.4, m+5.4), 3, 4, HOUT); b > 60 and [rand_78(h, box(min(s*20, s*w), y1+2.4, max(s*20, s*w), y2-2), 1.6, 0, 1.8) for s in (-1, 1) if w > 26]
         wanden(g, c, b, kop, VIER_)
     # de middenstijl in verdiepingen
-    R(4, [(16.6, 1001), (16.6, 1041), (18, 1043), [(19, 1048), (24, 1053), (26.4, 1054)], (26.4, 1057), (25, 1058), (26.4, 1059), (26.4, 1101)]); R(4, [(14, 920), (14, 974.6)]); R(4, [(13, 841.6), (13, 884), (17, 887), (17, 893), (20, 896), (20, 898.4)]); R(4, [(11, 756.6), (11, 799), (13.6, 800), (14.4, 803), (14.4, 817)]); R(4, [(10.4, 678), (10.4, 736.8)])
+    R(4, [(16.6, 1001), (16.6, 1041), (18, 1043), [(19, 1048), (24, 1053), (26.4, 1054)], (26.4, 1057), (25, 1058), (26.4, 1059), (26.4, 1101)]); R(4, [(14, 920), (14, 974.6)]); R(4, [(13, 841.6), (13, 884), (17, 887), (17, 893), (20, 896), (20, 898.4)]); R(4, [(11, 756.6), (11, 799), (13.6, 800), (14.4, 803), (14.4, 817)]); R(4, [(10.4, 667.6), (10.4, 736.8)])
     [wanden(g, c, b, lambda h: rand_78(h, box(-b+3, y0+3, b-3, y1-3), 1.6, -.2, 1.4), VIER_) for b, y0, y1 in ((14, 921, 974), (13, 842, 884), (11, 757, 799), (10.4, 684, 735), (26.4, 1062, 1100))]
     # het bovenste blad met zijn klossen
     R(8, [(23.6, 659.6), (24.4, 660.6), (24.4, 663), (23, 665), (18, 665.4), (18, 668)]); R(8, [(27, 653.4), (28, 655), (28, 657.4), (26, 659.4)]); straal(g, c, lambda h: bk(h, Polygon([(8, 668), (19.6, 668), (19.6, 674), *vloei([(14, 674), (15.6, 679), (12, 685)], 3), (8, 685)]).buffer(0), 3.4, -3.4), VIER_)
@@ -209,7 +218,7 @@ def fig_5(g):
     ster = lambda x, y: Polygon([(x+(8.6 if i % 2 == 0 else 6)*math.sin(math.pi*i/8), y-(8.6 if i % 2 == 0 else 6)*math.cos(math.pi*i/8)) for i in range(16)])
     def voet(h):
         r = 77.; romp(h, r, 4, [(9, 1001), (9, 1028), (11, 1029), (11, 1032), (9, 1033), (9, 1041), [(10, 1046), (14, 1051), (16.4, 1053.6)], (16.4, 1056.4), (15.4, 1057), (16.4, 1058), (16.4, 1101)], HOUT); wanden(h, r, 9, lambda q: rand_78(q, box(-7, 1003, 7, 1027), 1.6, -.2, 1.4), VIER_); v = box(16, 1001, 68.4, 1041).difference(unary_union([ster(29, 1015.6), ster(54, 1015.6), box(36.6, 1002, 46.4, 1004.6), box(36.6, 1025.6, 46.4, 1028.4)])); bk(h, v, 2, -2); [bk(h, (16, y, 68.4, y+3), 3.6, -3.6) for y in (1029, 1040)]; bk(h, (24, 1054, 62, 1101), 6, -6); bk(h, (24, 1052, 62, 1056.4), 8, -8)
-        bk(h, Polygon([(130.6, 1001), (130.6, 1008), (124, 1010.6), (100, 1036), (99, 1043), (92, 1047), (92, 1038), (95, 1037), (119, 1012), (119.4, 1007.6), (124, 1001)]).buffer(0), 3, -3); bk(h, Polygon([(86, 1001), (108, 1001), (89, 1022), (86, 1022)]).difference(Polygon([(91, 1005), (99, 1005), (91, 1014)])), 1.6, -1.6)
+        bk(h, Polygon([(130.6, 1001), (130.6, 1008), (124, 1010.6), (100, 1036), (99, 1043), (92, 1052), (85, 1052), (85, 1040), (95, 1037), (119, 1012), (119.4, 1007.6), (124, 1001)]).buffer(0), 3, -3); bk(h, Polygon([(86, 1001), (108, 1001), (89, 1022), (86, 1022)]).difference(Polygon([(91, 1005), (99, 1005), (91, 1014)])), 1.6, -1.6)
     straal(g, c, voet, VIER_)
     # de balusters onder het tweede blad, en de schoren onder de bladen
     bal_ = [(9.4, 975), (9.4, 967), (6, 966), (6.4, 963.6), (4.6, 962), (6.4, 960), (9.4, 956), (9, 951), (6.6, 943), (5.6, 939.4)]
@@ -238,7 +247,7 @@ def fig_6(g):
         for x, y, r in ((790.4, 788.6, 7.2), (854.6, 801, 10.4)):
             bk(g, f(Point(x, y).buffer(r-.4, 14)), .9, -.9, NOTEN); bk(g, f(ring_(x, y, r*.78, r, 14)), 4, -4); bk(g, f(ring_(x, y, r*.62, r*.7, 12)), 2.6, -2.6); B = unary_union([rotate(translate(scale(Point(0, 0).buffer(1, 5), r*.16, r*.2), x, y-r*.36), 45*i, origin=(x, y)) for i in range(8)]); bk(g, f(B.difference(Point(x, y).buffer(r*.14, 5))), 2.4, -2.4)
     # de achtkante paal met een kelk van bladeren, ringen en een voetstuk
-    P = [(12, 790), [(14, 803), (12.4, 816), (10, 826), (8.6, 831)], (12, 832), (13, 833), (13, 838), (11, 840), [(10.4, 842), (8.4, 848), (7, 856)], (8.4, 857), (8.4, 859), (7, 860), (8, 861.4), (8, 863.4), (6.4, 864.4), (7.6, 1041), (9, 1042), (9, 1044.6), (7.8, 1045.4), (7.8, 1048), (9.4, 1051), (13, 1054), (15.4, 1056), (15.4, 1058.6), (13, 1060.4), (13, 1068.6), (15, 1069.6), (15, 1072), (13, 1073), (13, 1146), (14.4, 1147), (16.2, 1148), (16.2, 1170)]; romp(g, c, 8, P, HOUT)
+    bk(g, (c-6, 780, c+6, 792), 6, -6); P = [(12, 790), [(14, 803), (12.4, 816), (10, 826), (8.6, 831)], (12, 832), (13, 833), (13, 838), (11, 840), [(10.4, 842), (8.4, 848), (7, 856)], (8.4, 857), (8.4, 859), (7, 860), (8, 861.4), (8, 863.4), (6.4, 864.4), (7.6, 1041), (9, 1042), (9, 1044.6), (7.8, 1045.4), (7.8, 1048), (9.4, 1051), (13, 1054), (15.4, 1056), (15.4, 1058.6), (13, 1060.4), (13, 1068.6), (15, 1069.6), (15, 1072), (13, 1073), (13, 1146), (14.4, 1147), (16.2, 1148), (16.2, 1170)]; romp(g, c, 8, P, HOUT)
     for a in ACHT_: straal(g, c, lambda h: [bk(h, Polygon([*vloei([(9.6, 831), (11, 822), (14, 811), (19, 803), (22, 801)], 3), *vloei([(20, 806), (16.6, 814), (13, 825), (11.6, 831)], 3)]).buffer(0), 3 if a % 90 == 0 else 2, -3 if a % 90 == 0 else -2)], (a,)) if a not in (90, 270) else None
     wanden(g, c, 9.6, lambda h: [bloemblad(h, 0, 832, 34, 11, 0, 3, 0, 1, HOUT), bloemblad(h, -5, 830, 24, 8, -14, 2.4, 0, 1, HOUT), bloemblad(h, 5, 830, 24, 8, 14, 2.4, 0, 1, HOUT)], (0, 180)); wanden(g, c, 7.4, lambda h: bloemblad(h, 0, 857, 16, 6, 0, 2, 0, 1, HOUT), ACHT_); romp(g, c, 8, [(24, 1170), (24, 1173)], N)
 
@@ -251,12 +260,14 @@ def zet_x(h, c, doe):
 # --- Fig. 8: een kolom die ook kapstok is ------------------------------------------------------
 def ramskop(h, y, k=1.):
     """Een bokkenkop die uit het vlak naar voren steekt, met gekrulde horens en een sik."""
-    B = lambda a, b, r, s, m=HOUT: stok(h, (a[0]*k, a[1]*k, y+a[2]*k), (b[0]*k, b[1]*k, y+b[2]*k), r*k, s*k, m); B((0, -4, 14), (0, 6, -2), 7, 7.4); B((0, 3, -5), (0, 24, 9), 7.8, 3.6); B((0, 22, 7.6), (0, 26, 10), 3.8, 2.4); B((0, 14, 9), (0, 15, 20), 2.6, .4)
-    for s in (-1, 1): B((s*4, 6, -8), (s*13, 5, -4), 2.6, .8); B((s*4.4, 13, -3.4), (s*5.6, 14.6, -2.4), 1.6, 1.2, ZWART); P = [(s*3, 7, -9), (s*4.4, 6, -17), (s*6.4, 1, -23), (s*9, -5, -23), (s*11, -8, -17), (s*12, -6, -12)]; [B(p, q, 2.8-.42*i, 2.4-.42*i) for i, (p, q) in enumerate(zip(P, P[1:]))]
+    B = lambda a, b, r, s, m=HOUT: stok(h, (a[0]*k, a[1]*k, y+a[2]*k), (b[0]*k, b[1]*k, y+b[2]*k), r*k, s*k, m); B((0, -4, 17), (0, 6, 4), 9.4, 8.6); B((0, 4, 3), (0, 9, -1.4), 8.4, 7.8); B((0, 8, -2), (0, 16, 2.4), 7.8, 6.6); B((0, 15, 1.8), (0, 24, 8.6), 6.6, 4.8); B((0, 24, 8.6), (0, 26, 10), 4.8, 3.2); B((0, 17, 10), (0, 18, 21), 2.4, .5)
+    for s in (-1, 1):
+        B((s*5, 7, -5), (s*10, 5, -6), 1.6, 2.6); B((s*10, 5, -6), (s*16, 3, -4), 2.6, .4); B((s*4.6, 13.4, -2.6), (s*6.8, 14.6, -1.8), 1.7, 1.3, ZWART); B((s*1.8, 25, 8), (s*2, 26.4, 8.8), .9, .7, ZWART)
+        P = [(s*3, 8, -8), (s*4, 8.6, -16), (s*5.6, 6, -23), (s*8.4, 1.4, -27.4), (s*11, -2, -26), (s*11.8, -2.6, -21)]; [B(p, q, 2.9-.44*i, 2.5-.44*i) for i, (p, q) in enumerate(zip(P, P[1:]))]
 
 
 def fig_8(g):
-    c = 366.6; romp(g, c, 4, [(13, 826), (13, 857)], HOUT); romp(g, c, 4, [(13, 857), (30, 865), (31, 866.6), (31, 869), (27, 870), (25, 873), (22.6, 875), (22.6, 878), (21, 880), (21, 959.6), (17, 960)], HOUT); romp(g, c, 8, [(17.6, 960), (17.6, 970), (18, 971), (18, 974), (14, 975.6), (13.4, 978), (13.4, 999), (14.6, 1000), (14.6, 1003)], HOUT)
+    c = 366.6; staaf(g, c, 13, 826, 858); romp(g, c, 4, [(13, 857), (30, 865), (31, 866.6), (31, 869), (27, 870), (25, 873), (22.6, 875), (22.6, 878), (21, 880), (21, 959.6), (17, 960)], HOUT); romp(g, c, 8, [(17.6, 960), (17.6, 970), (18, 971), (18, 974), (14, 975.6), (13.4, 978), (13.4, 999), (14.6, 1000), (14.6, 1003)], HOUT)
     wanden(g, c, 21, lambda h: [kring(h, 0, 906, 16.6, [(0, 0), (0, 2.4), (1.4, 3.4), (3, 3.4), (4.4, 1.4), (4.4, 0)], 0, HOUT, 2), bk(h, Point(0, 906).buffer(12.4, 12), .8, -.4, NOTEN), ramskop(h, 904, .92), *[bk(h, Polygon([(s*21, 938), (s*18, 938), (s*18, 941), (s*13, 941), (s*13, 948), (s*10, 948), (s*10, 959.6), (s*21, 959.6)]), 1.6, 0) for s in (-1, 1)]], VIER_)
     # de schacht met een windende band
     hals(g, c, 0, [(13, 1300), (13, 1002)], HOUT, 1); n = 14; Q = [(c+13.1*math.sin(2*math.pi*i/n), 13.1*math.cos(2*math.pi*i/n), 1300-23.2*2*i/n) for i in range(int(297/46.4*n)+1)]
@@ -272,11 +283,11 @@ def fig_8(g):
 # --- Fig. 9: een console van een balkenzoldering ------------------------------------------------
 def fig_9(g):
     V = Polygon([(195, 1112), (195, 1136), *vloei([(202, 1141), (210, 1138), (217, 1140), (219, 1147), (219, 1156)], 3), (226, 1158), *vloei([(231, 1166), (240, 1170)], 3), (240, 1201), (246, 1201), (246, 1220), *vloei([(252, 1228), (258, 1229), (264, 1224), (270, 1226), (276, 1234), (284, 1240)], 3), (287, 1241), (287, 1258), *vloei([(292, 1263), (298, 1265), (302, 1268)], 3), (302, 1243), (310, 1234), (315, 1230), (315, 1140), (306, 1131), (302, 1124), (302, 1112)]).buffer(0)
-    bk(g, V, 13, -13); R = V.difference(box(300, 1100, 330, 1270)); rand_78(g, R, 3.4, 13, 3); rand_78(g, scale(R, 1, 1), 3.4, 13, 3) if False else None; W = R.buffer(-3.4, join_style=2).intersection(box(190, 1100, 291, 1197)); bk(g, W, 13.6, 13, NOTEN); bk(g, (244, 1197, 291, 1201), 16, 13); bk(g, (287.6, 1115, 291.4, 1201), 16, 13); bk(g, R.buffer(-6, join_style=2).intersection(box(249, 1204, 288, 1240)), 14.6, 13)
+    bk(g, V, 13, -13); R = V.difference(box(300, 1100, 330, 1270)); rand_78(g, R, 3.4, 13, 3); W = R.buffer(-3.4, join_style=2).intersection(box(190, 1100, 291, 1197)); bk(g, W, 13.6, 13, NOTEN); bk(g, (244, 1197, 291, 1201), 16, 13); bk(g, (287.6, 1115, 291.4, 1201), 16, 13); bk(g, R.buffer(-6, join_style=2).intersection(box(249, 1204, 288, 1240)), 14.6, 13)
     # de dubbele krul met bladen
     for x, y, r, k, b in ((258, 1138, 15, -1, 30), (266, 1183, 13, 1, 210)): krul(g, x, y, r, k, b, 1.7, .22, None, 13.6, HOUT)
     steel(g, vloei([(271, 1131), (272.6, 1142), (268, 1154), (258, 1166), (254, 1178), (255, 1189)], 4), 2.4, 1.8, 13.6, 1, HOUT); [bloemblad(g, x, y, l, w, a, 2.6, 13.6, 1, HOUT) for x, y, l, w, a in ((246, 1130, 26, 8, 285), (238, 1126, 16, 6, 250), (262, 1160, 16, 6, 200), (258, 1168, 13, 5, 320), (274, 1168, 13, 5, 10), (270, 1126, 14, 5, 60), (246, 1152, 13, 5, 230))]
-    balk(g, 0, 1, [(0, 0), (1, 0), (1, 1)], HOUT) if False else None; prof = Polygon([(165, 1099.6), (302, 1099.6), (302, 1112), (177, 1112), *vloei([(176, 1108.6), (171, 1107), (168, 1104)], 3), (165, 1103)]).buffer(0); bk(g, prof, 22, -22); [bk(g, translate(scale(prof, 1, 1), 4*i, 0).intersection(box(160, a, 302, b)), 22+3-1.4*i, 22) for i, (a, b) in enumerate(((1099.6, 1103), (1106.4, 1108.4)))]
+    prof = Polygon([(165, 1099.6), (302, 1099.6), (302, 1112), (177, 1112), *vloei([(176, 1108.6), (171, 1107), (168, 1104)], 3), (165, 1103)]).buffer(0); bk(g, prof, 22, -22); [bk(g, translate(scale(prof, 1, 1), 4*i, 0).intersection(box(160, a, 302, b)), 22+3-1.4*i, 22) for i, (a, b) in enumerate(((1099.6, 1103), (1106.4, 1108.4)))]
     # de achterzijde krijgt dezelfde rand
     rand = R.difference(R.buffer(-3.4, join_style=2)); bk(g, rand, -13, -16)
 
@@ -303,16 +314,16 @@ def fig_10(g):
     T = Polygon([(490, 1186), (c, 1134), (592, 1186)]); lat = unary_union([LineString([(c+k*14-60, 1186+60), (c+k*14+90, 1186-90)]).buffer(1.7, cap_style=2) for k in range(-9, 10)]+[LineString([(c+k*14+60, 1186+60), (c+k*14-90, 1186-90)]).buffer(1.7, cap_style=2) for k in range(-9, 10)]).intersection(T); rand = T.difference(T.buffer(-3.4, join_style=2)); kr = unary_union([translate(ruit_(0, 0, 4.4), x, y) for s in (-1, 1) for x, y in ((c+s*15, 1146), (c+s*28.6, 1159))]); bk(g, unary_union([rand, lat, kr.difference(T.buffer(-1))]).buffer(.05), 3.4, -3.4)
     N_ = Polygon([(531.6, 1118), (536, 1123), (538.4, 1121), (537, 1112), (535.4, 1110), (c, 1104.6), (546.6, 1110), (545, 1112), (543.6, 1121), (546, 1123), (550.4, 1118), (550.4, 1138), (c, 1130), (531.6, 1138)]); bk(g, N_, 4.6, -4.6); bk(g, box(c-2.2, 1124, c+2.2, 1186), 4.4, -4.4)
     # de paal met banden en een blok met een geveltje
-    romp(g, c-1, 4, [(19.6, 1384), (19.6, 1408), [(20, 1411), (24, 1415), (27, 1417)], (27, 1429), (23, 1433), (21, 1439), (19.6, 1440), (19.6, 1467), (19.6, 1498), (21, 1499), (20, 1508), (17, 1512), (17, 1516), (19.6, 1519), (19.6, 1534)], HOUT)
+    romp(g, c-1, 4, [(19.6, 1407), (19.6, 1408), [(20, 1411), (24, 1415), (27, 1417)], (27, 1429), (23, 1433), (21, 1439), (19.6, 1440), (19.6, 1441)], HOUT); staaf(g, c-1, 19.6, 1384, 1408); staaf(g, c-1, 19.6, 1440.4, 1498); romp(g, c-1, 4, [(19.6, 1497), (21, 1499), (20, 1508), (17, 1512), (17, 1516), (19.6, 1519), (19.6, 1534)], HOUT)
     romp(g, c-1, 4, [(24.6, 1489), (24.6, 1497), (20, 1498)], HOUT); wanden(g, c-1, 19.6, lambda h: [bk(h, Polygon([(-24.6, 1489), (0, 1466), (24.6, 1489), (24.6, 1467), (19.6, 1467), (19.6, 1472), (0, 1455), (-19.6, 1472), (-19.6, 1467), (-24.6, 1467)]).difference(Polygon([(-30, 1455), (0, 1455), (0, 1456), (-19.6, 1467), (-30, 1467)])).intersection(box(-24.6, 1465, 24.6, 1489)), 5, 0), bk(h, Polygon([(-24.6, 1492), (-24.6, 1488), (0, 1466), (24.6, 1488), (24.6, 1492)]).difference(Polygon([(-15, 1489), (0, 1475), (15, 1489)])), 6.4, 0)], VIER_)
 
 
 def fig_10a(g):
-    c = 157.6; romp(g, c, 4, [(26.6, 1129), (26.6, 1217)], HOUT); bk(g, box(c-26.6, 1125, c+26.6, 1129.4).intersection(Polygon([(c-30, 1130), (c-30, 1127), *vloei([(c-18, 1125), (c-6, 1128), (c+8, 1125.4), (c+20, 1127.6)], 3), (c+30, 1126), (c+30, 1130)])), 26, -26, KOPS)
-    romp(g, c, 4, [(26.6, 1210), (34, 1211), (34, 1217), (30, 1219), (28.6, 1222), (28.6, 1225), (31, 1226), (31, 1229.6), (28.6, 1231), (28.6, 1234), (33.6, 1237), (33.6, 1249), (31, 1249.4), (31, 1271)], HOUT); romp(g, c, 4, [(30, 1270), (32, 1440), (43.6, 1449), (43.6, 1517)], HOUT)
+    c = 157.6; staaf(g, c, 26.6, 1129, 1217); bk(g, box(c-26.6, 1125, c+26.6, 1129.4).intersection(Polygon([(c-30, 1130), (c-30, 1127), *vloei([(c-18, 1125), (c-6, 1128), (c+8, 1125.4), (c+20, 1127.6)], 3), (c+30, 1126), (c+30, 1130)])), 26, -26, KOPS)
+    romp(g, c, 4, [(26.6, 1210), (34, 1211), (34, 1217), (30, 1219), (28.6, 1222), (28.6, 1225), (31, 1226), (31, 1229.6), (28.6, 1231), (28.6, 1234), (33.6, 1237), (33.6, 1249), (31, 1249.4)], HOUT); staaf(g, c, 31, 1249, 1271); staaf(g, c, 30, 1271, 1441, 32); romp(g, c, 4, [(32, 1440), (43.6, 1449), (43.6, 1450)], HOUT); staaf(g, c, 43.6, 1449.4, 1517)
     def kant(h):
         A = [LineString([(s*36, 1217), (-s*10, 1165)]).buffer(4.6, cap_style=2) for s in (-1, 1)]; X = unary_union([*A, box(-34, 1207, 34, 1217)]).intersection(box(-34, 1165, 34, 1217)); bk(h, A[0].intersection(box(-34, 1165, 34, 1217)), 10, 0); [bk(h, d, 9, 0) for d in delen(X.difference(A[0].buffer(.1)))]; bk(h, Polygon([(-22, 1207), (0, 1184), (22, 1207)]).difference(unary_union([box(-8, 1197, 8, 1208), box(-4, 1191, 4, 1198)])), 6, 0)
-        [bk(h, (*sorted((s*27, s*34)), ) if False else (min(s*27, s*34), 1167, max(s*27, s*34), 1210), 7.4, .2) for s in (-1, 1)]
+        [bk(h, (min(s*27, s*34), 1167, max(s*27, s*34), 1210), 7.4, .2) for s in (-1, 1)]
     wanden(g, c, 26.6, kant, VIER_); wanden(g, c, 31, lambda h: [bk(h, (a, 1249, e, 1271), 2.6, 0) for a, e in ((-33.6, -17.6), (-12.6, -2.6), (2.6, 12.6), (17.6, 33.6))], VIER_); vloer_47(g, box(-52, -52, 52, 52), 1517, 1520, c, N)
 
 
