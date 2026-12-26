@@ -9,8 +9,8 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   // Materialen: steen met voegen, natuursteen, muur, beton, vulling, hout, glas, losse baksteen, mortel,
   // staal, lood of zink, dakpan, lei, grond, wit porselein of email. KOPS is kopshout: dat kiest de kern zelf. BLOK is natuursteen uit één stuk, zonder getekende voegen.
-  // GEEL en ZWART zijn losse gele en donkere baksteen, GLASROOD, GLASGROEN, GLASBLAUW en GLASGEEL zijn stukken gekleurd glas in lood, KOPER is geel koper en BRONS is brons. MARMER (wit) tot en met GRIJSMARMER zijn gepolijste marmersoorten; NOTEN en AHORN zijn donker en licht hout voor inlegwerk. Een nieuw materiaal krijgt ook een kleur in viewer.js en ifcx.js, een naam in viewer.js en aanzicht.js en een arcering in aanzicht.js.
-  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16, GEEL = 17, ZWART = 18, GLASROOD = 19, GLASGROEN = 20, GLASBLAUW = 21, GLASGEEL = 22, KOPER = 23, BRONS = 24, MARMER = 25, ZWARTMARMER = 26, ROODMARMER = 27, GROENMARMER = 28, GEELMARMER = 29, GRIJSMARMER = 30, NOTEN = 31, AHORN = 32, hout = m => m === HOUT || m > GRIJSMARMER, steentje = m => m === BAK || m === GEEL || m === ZWART;
+  // GEEL en ZWART zijn losse gele en donkere baksteen, GLASROOD, GLASGROEN, GLASBLAUW en GLASGEEL zijn stukken gekleurd glas in lood, KOPER is geel koper en BRONS is brons. MARMER (wit) tot en met GRIJSMARMER zijn gepolijste marmersoorten; NOTEN en AHORN zijn donker en licht hout voor inlegwerk; TEGELWIT tot en met TEGELGROEN zijn gebakken vloertegels. Een nieuw materiaal krijgt ook een kleur in viewer.js en ifcx.js, een naam in viewer.js en aanzicht.js en een arcering in aanzicht.js.
+  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16, GEEL = 17, ZWART = 18, GLASROOD = 19, GLASGROEN = 20, GLASBLAUW = 21, GLASGEEL = 22, KOPER = 23, BRONS = 24, MARMER = 25, ZWARTMARMER = 26, ROODMARMER = 27, GROENMARMER = 28, GEELMARMER = 29, GRIJSMARMER = 30, NOTEN = 31, AHORN = 32, TEGELWIT = 33, TEGELZWART = 34, TEGELROOD = 35, TEGELGEEL = 36, TEGELBRUIN = 37, TEGELBLAUW = 38, TEGELGROEN = 39, hout = m => m === HOUT || m === NOTEN || m === AHORN, steentje = m => m === BAK || m === GEEL || m === ZWART;
 
   // ---- Bogen ----
   const ellips = (h, f) => (s, d = 0) => [(h + d) * cos(PI / 2 * s), (f + d) * sin(PI / 2 * s)];
@@ -365,7 +365,7 @@
         this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, steentje(mat) || mat === MORTEL || mat === BLOK ? this.gok() : null);
       };
       const groep = v => this.groep(() => v.g.forEach(u => u.g ? doe(u) : zet(u)));
-      const doe = ({ g, m, w, n }) => { if (n) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m, w }); if (!w) this.eenDraad(van, g, m); return this.naadloos(lijn); } if (w && w[2]) return this.buig(w, () => doe({ g, m })); if (w) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m }); return this.welf(van, lijn, w); } if (!m) return groep({ g }); this.met(p => [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3] / 1000), () => groep({ g })); };
+      const doe = ({ g, m, w, n }) => { if (n) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m, w }); if (!w) this.eenDraad(van, g, m); return this.naadloos(lijn, van); } if (w && w[2]) return this.buig(w, () => doe({ g, m })); if (w) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m }); return this.welf(van, lijn, w); } if (!m) return groep({ g }); this.met(p => [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3] / 1000), () => groep({ g })); };
       const alles = l => { for (const v of l) if (v.l) reeks(v); else v.g ? doe(v) : zet(v); };
       const reeks = ({ l, h = [0, 0], e = [], z }) => { if (!z) for (let i = 0; i < h.length; i += 2) this.met(p => [p[0] + h[i] / 1000, p[1], p[2] + h[i + 1] / 1000], () => alles(l)); for (let k = 0; k < e.length; k += 12) this.met(p => [k, k + 4, k + 8].map(i => e[i] * p[0] + e[i + 1] * p[1] + e[i + 2] * p[2] + e[i + 3] / 1000), () => alles(l)); };
       // De tekening van een vloer is van boven gezien en die van een zoldering van onderen: `l` legt hem plat (1) of hangt hem op (-1).
@@ -379,10 +379,16 @@
       this.nerf(van, P(maat(0) >= maat(1) ? [1, 0, 0] : [0, 0, 1]).map((c, k) => c - o[k]));
     }
     // Een vlak met een gat bestaat uit twee helften: de naad ertussen staat er dubbel en valt weg.
-    naadloos(van) {
+    // Raken twee stukken van verschillend materiaal elkaar, dan is het geen naad maar een kleurgrens: die blijft één keer staan.
+    naadloos(van, vlak) {
       const l = this.lines.splice(van), n = new Map(), s = (i, d) => l.slice(i + d, i + d + 3).map(v => v.toFixed(5)).join(), k = i => { const a = s(i, 0), b = s(i, 3); return a < b ? a + ';' + b : b + ';' + a; };
       for (let i = 0; i < l.length; i += 6) n.set(k(i), (n.get(k(i)) || 0) + 1);
-      for (let i = 0; i < l.length; i += 6) if (n.get(k(i)) === 1) this.lines.push(...l.slice(i, i + 6));
+      const M = this.mat, soort = i => M[i] === KOPS ? HOUT : M[i], grens = new Set(); let bont = false; for (let i = vlak / 3 + 1; i < M.length && !bont; i++) bont = soort(i) !== soort(i - 1);
+      if (bont) {
+        const eerst = new Map(), P = this.pos, q = i => P.slice(3 * i, 3 * i + 3).map(v => v.toFixed(5)).join();
+        for (let t = vlak / 3; t < M.length; t += 3) { const h = [q(t), q(t + 1), q(t + 2)]; for (let e = 0; e < 3; e++) { const a = h[e], b = h[(e + 1) % 3], z = a < b ? a + ';' + b : b + ';' + a; if (!(n.get(z) > 1)) continue; const o = eerst.get(z); if (o === undefined) eerst.set(z, soort(t)); else if (o !== soort(t)) grens.add(z); } }
+      }
+      for (let i = 0; i < l.length; i += 6) { const z = k(i); if (n.get(z) === 1 || grens.delete(z)) this.lines.push(...l.slice(i, i + 6)); }
     }
     // Buig wat vanaf `van` getekend is om een bolle of holle lijst: hoogte van het verste punt en de straal (negatief is hol).
     welf(van, lijn, [z0, R]) {
@@ -535,6 +541,6 @@
   const elementen = {};
   Model.prototype.element = function (soort, x, y, maten, mat) { const [k, o] = soort.split(':'), van = this.mat.length; elementen[k](this, o, x, y, maten); for (let i = van; i < this.mat.length; i++) if (this.mat[i] === RIB) this.mat[i] = mat; };
   const api = { elementen, boek, stenen, bouw, lijst: id => Object.keys(boeken[id] || {}), naam: (id, n) => boeken[id]?.[n]?.[0], heeft: (id, n) => !!boeken[id]?.[n], Model,
-    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK, GEEL, ZWART, GLASROOD, GLASGROEN, GLASBLAUW, GLASGEEL, KOPER, BRONS, MARMER, ZWARTMARMER, ROODMARMER, GROENMARMER, GEELMARMER, GRIJSMARMER, NOTEN, AHORN } };
+    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK, GEEL, ZWART, GLASROOD, GLASGROEN, GLASBLAUW, GLASGEEL, KOPER, BRONS, MARMER, ZWARTMARMER, ROODMARMER, GROENMARMER, GEELMARMER, GRIJSMARMER, NOTEN, AHORN, TEGELWIT, TEGELZWART, TEGELROOD, TEGELGEEL, TEGELBRUIN, TEGELBLAUW, TEGELGROEN } };
   if (typeof module === 'object') module.exports = api; else root.boek3d = api;
 })(typeof window === 'undefined' ? globalThis : window);

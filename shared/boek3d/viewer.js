@@ -42,6 +42,7 @@ void main(){
   else if(m==16){ basis=vec3(.86,.79,.66); maat=vec2(9.,9.); dik=0.; }
   else if(m==17){ basis=vec3(.87,.72,.45); maat=vec2(9.,9.); dik=0.; }
   else if(m==18){ basis=vec3(.27,.24,.25); maat=vec2(9.,9.); dik=0.; }
+  else if(m>32){ basis=m==33?vec3(.92,.89,.82):m==34?vec3(.16,.15,.16):m==35?vec3(.67,.30,.20):m==36?vec3(.87,.70,.40):m==37?vec3(.40,.25,.18):m==38?vec3(.53,.66,.75):vec3(.34,.47,.37); maat=vec2(9.,9.); dik=0.; }
   else if(m>30){ basis=m==31?vec3(.47,.31,.20):vec3(.88,.75,.54); maat=vec2(9.,9.); dik=0.; }
   else if(m>24){ basis=m==25?vec3(.93,.91,.87):m==26?vec3(.19,.19,.21):m==27?vec3(.60,.29,.23):m==28?vec3(.27,.41,.34):m==29?vec3(.86,.70,.44):vec3(.63,.65,.67); maat=vec2(9.,9.); dik=0.; }
   else if(m>22){ basis=m==23?vec3(.80,.62,.28):vec3(.52,.38,.24); maat=vec2(9.,9.); dik=0.; }
@@ -67,13 +68,14 @@ void main(){
     uit=vec4(mix(vec3(.975,.96,.92),vec3(.13,.12,.11),max(max(g*.9,voeg*.35),om)),1.); uit.rgb=mix(uit.rgb,vec3(.15,.45,.92),aan*.5); return;
   }
   bool los1=m==7||m==17||m==18; float v=los1?t.x-.5:dik>0.?ruis(vec2(rij,floor(x)))-.5:0., ver=los1?1.2:clamp(1.-fwidth(t.y/maat.y)*1.5,0.,1.);
-  if(m==5||m>30){
+  if(m==5||m==31||m==32){
     // Langshout: lange vlammen in de nerf; elk stuk heeft een eigen tint.
     float tint=ruis(vec2(floor(t.y/100.),3.)), y=mod(t.y,100.)/korrel, x1=t.x/korrel;
     v=(tint-.5)*2.4+vlok(vec2(x1*.025,y*.9)+tint*40.)*2.2+vlok(vec2(x1*.05,y*3.1)+tint*90.)*2.4+vlok(vec2(x1*.3,y*9.)+tint*20.)*1.4; ver=1.;
   } else if(m==15){
     float d=length(t/korrel+vec2(7.3,4.1)+wolk(t/korrel*.3)*.8); v=(lijn(d*.7,.12)-.4)*-1.5; ver=1.;
   } else if(m==3||m==4||m==13||m==8||m==16){ v=vlok(t/korrel*1.3+p.xy/korrel)*1.6+vlok((t+p.xy)/korrel*4.)*1.2; ver=1.; }
+  else if(m>32){ v=(ruis(vec2(stuk,2.))-.5)*1.3+vlok(vec2(p.x+p.y*.6,p.z+p.y*.8)/korrel*3.+stuk*7.3)*.8; ver=1.; }
   else if(m>24){ v=(ruis(vec2(stuk,2.))-.5)*1.4+vlok(vec2(p.x+p.y*.6,p.z+p.y*.8)/korrel*.2+stuk*7.3)*1.6; ver=1.; }
   vec3 k=basis*(1.+v*(m==0||los1?.24:m==13?.16:.07)*ver); k=mix(k,m==0?vec3(.86,.80,.71):basis*.72,voeg*.85);
   if(m>24&&m<31){
@@ -178,10 +180,10 @@ precision highp float; in vec3 p; uniform vec4 snij; uniform float sterk; out ve
     return { st, laad, teken, nu, begin, wijs, verberg, maat, get model() { return model; } };
   }
 
-  const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen', 'Gele baksteen', 'Donkere baksteen', 'Rood glas', 'Groen glas', 'Blauw glas', 'Geel glas', 'Geel koper', 'Brons', 'Wit marmer', 'Zwart marmer', 'Rood marmer', 'Groen marmer', 'Geel marmer', 'Grijs marmer', 'Notenhout', 'Ahornhout'];
+  const NAMEN = ['Metselwerk', 'Natuursteen', 'Muur', 'Beton', 'Vulling', 'Hout', 'Glas', 'Baksteen', 'Mortel', 'Staal of ijzer', 'Lood of zink', 'Dakpan', 'Lei', 'Grond', 'Porselein', 'Hout', 'Natuursteen', 'Gele baksteen', 'Donkere baksteen', 'Rood glas', 'Groen glas', 'Blauw glas', 'Geel glas', 'Geel koper', 'Brons', 'Wit marmer', 'Zwart marmer', 'Rood marmer', 'Groen marmer', 'Geel marmer', 'Grijs marmer', 'Notenhout', 'Ahornhout', 'Witte tegel', 'Zwarte tegel', 'Rode tegel', 'Gele tegel', 'Bruine tegel', 'Blauwe tegel', 'Groene tegel'];
   // Profielnaam zoals in de bibliotheek, met de oude schrijfwijze van de boeken erbij: INP 120 (NP 12).
   const profiel = n => n && n.replace(/^([IU])NP (\d+)$/, (t, s, h) => t + ' (' + (s === 'U' ? 'U ' : '') + 'NP ' + h / 10 + ')');
-  const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber', 'Natural stone', 'Yellow brick', 'Dark brick', 'Red glass', 'Green glass', 'Blue glass', 'Yellow glass', 'Brass', 'Bronze', 'White marble', 'Black marble', 'Red marble', 'Green marble', 'Yellow marble', 'Grey marble', 'Walnut', 'Maple'];
+  const NAMES = ['Brickwork', 'Natural stone', 'Wall', 'Concrete', 'Fill', 'Timber', 'Glass', 'Brick', 'Mortar', 'Steel or iron', 'Lead or zinc', 'Roof tile', 'Slate', 'Ground', 'Porcelain', 'Timber', 'Natural stone', 'Yellow brick', 'Dark brick', 'Red glass', 'Green glass', 'Blue glass', 'Yellow glass', 'Brass', 'Bronze', 'White marble', 'Black marble', 'Red marble', 'Green marble', 'Yellow marble', 'Grey marble', 'Walnut', 'Maple', 'White tile', 'Black tile', 'Red tile', 'Yellow tile', 'Brown tile', 'Blue tile', 'Green tile'];
   // Venster. opties: {boek, file, titel, en, scan: Promise<url>, naam, stap(d), link: [tekst, adres]}
   let doos, kijk;
   const uitleg = en => en ? 'Click a part to select it. Drag to turn, scroll to zoom, right-drag to move' : 'Klik op een onderdeel om het te kiezen. Slepen draait, scrollen zoomt, rechts slepen verschuift';

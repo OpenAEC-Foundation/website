@@ -310,10 +310,10 @@ test('Elk 3D-model heeft een conceptlabel en een feedbackpaneel met een link ter
 test('Elk 3D-materiaal heeft een kleur, een Nederlandse en Engelse naam en een arcering',()=>{
   const lees=f=>fs.readFileSync(path.join(__dirname,'../shared/boek3d',f+'.js'),'utf8'), rij=(t,van,tot)=>{const i=t.indexOf(van);assert.ok(i>=0,van);return eval(t.slice(i+van.length,t.indexOf(tot,i)+(tot===', VUL'?0:tot===']];'?2:1)));};
   const kern=lees('kern'),aantal=1+Math.max(...[...kern.match(/const STEEN = 0,.*/)[0].matchAll(/[A-Z]+ = (\d+)/g)].map(m=>+m[1]));
-  assert.equal(aantal,33);
+  assert.equal(aantal,40);
   for(const [naam,l] of Object.entries({verf:rij(lees('ifcx'),'const VERF = ',']]'+';'),NAMEN:rij(lees('viewer'),'const NAMEN = ',']'),NAMES:rij(lees('viewer'),'const NAMES = ',']'),nl:rij(lees('aanzicht'),'nl: ',']'),en:rij(lees('aanzicht'),'en: ',']')}))assert.equal(l.length,aantal,naam);
   assert.equal(rij(lees('aanzicht'),'const ARCEER = ',', VUL').length,aantal,'arcering');
-  for(const k of ['m==17)','m==18)','m>18)','m>22)','m==23?','m==19?','m==20?','m==21?','m>24&&m<31','m>30'])assert.ok(lees('viewer').includes(k),k+': kleur in de viewer');
+  for(const k of ['m==17)','m==18)','m>18)','m>22)','m==23?','m==19?','m==20?','m==21?','m>24&&m<31','m>30','m>32'])assert.ok(lees('viewer').includes(k),k+': kleur in de viewer');
 });
 
 test('Een vlak met een haarlijn wordt niet groter dan zijn omtrek',()=>{
@@ -323,6 +323,14 @@ test('Een vlak met een haarlijn wordt niet groter dan zijn omtrek',()=>{
   boek3d.stenen('proef',{haarlijn:{n:'',s:'opbouw',d:[[16,0,0,10,P]]}});const {pos}=boek3d.bouw('proef','haarlijn');let som=0;
   for(let i=0;i<pos.length;i+=9){const y=[pos[i+1],pos[i+4],pos[i+7]];if(Math.max(...y)-Math.min(...y)<1e-6)som+=Math.abs((pos[i+3]-pos[i])*(pos[i+8]-pos[i+2])-(pos[i+5]-pos[i+2])*(pos[i+6]-pos[i]))/2*1e6}
   assert.ok(Math.abs(som/2-Math.abs(vlak))<1,`${som/2} in plaats van ${Math.abs(vlak)}`);
+});
+
+test('In een vlak zonder naden blijft de grens tussen twee kleuren staan',()=>{
+  // Twee vierkanten naast elkaar: van één materiaal zijn ze samen één vlak, van twee kleuren niet.
+  const boek3d=require('../shared/boek3d/kern.js'),vak=(m,x)=>[m,0,0,10,[x,0,x+50,0,x+50,50,x,50]];
+  const midden=m=>{boek3d.stenen('proef',{grens:{n:'',s:'opbouw',d:[{g:[vak(33,0),vak(m,50)],n:1}]}});const {lines}=boek3d.bouw('proef','grens');let n=0;
+    for(let i=0;i<lines.length;i+=6)n+=Math.abs(lines[i]-.05)<1e-6&&Math.abs(lines[i+3]-.05)<1e-6&&Math.abs(lines[i+1]-lines[i+4])<1e-6;return n};
+  assert.equal(midden(33),0,'de naad binnen één kleur valt weg');assert.equal(midden(34),2,'de kleurgrens staat er voor en achter één keer');
 });
 
 test('Een 3D-model wordt geldige IFCX met elk onderdeel als eigen object',()=>{
@@ -356,7 +364,7 @@ test('platen van Gugel (deel I, plaat 1 tot 64, en deel V) staan met alle figure
   const map = path.join(__dirname, '../data/leesboeken/3d/gugel-platen'), d = Object.fromEntries(fs.readdirSync(map).map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(map, f), 'utf8'))]));
   // Het aantal losse onderdelen na het uitpakken van de herhalingen (scripts/gugel3d/inpak.py).
   const tel = l => l.reduce((n, v) => n + (v.l ? tel(v.l) * ((v.z ? 0 : (v.h || [0, 0]).length / 2) + (v.e || []).length / 12) : 1), 0), vormen = l => l.flatMap(v => v.l ? vormen(v.l) : v.g ? vormen(v.g) : [v]);
-  const minstens = { '003L': 16, '004L': 12, '005L': 47, '006L': 47, '007L': 540, '008L': 350, '009L': 110, '010L': 150, '011L': 150, '012L': 160, '013L': 190, '014L': 1270, '015L': 34, '016L': 1170, '017L': 1140, '018L': 3500, '019L': 540, '020L': 390, '021L': 230, '022L': 220, '023L': 1030, '024L': 1350, '025L': 1400, '026L': 450, '027L': 1060, '028L': 300, '029L': 220, '030L': 1110, '031L': 360, '032L': 260, '033L': 520, '034L': 590, '035L': 1310, '036L': 905, '037L': 1580, '038L': 7100, '039L': 13800, '040L': 1790, '041L': 6230, '042L': 990, '043L': 3630, '044L': 2710, '045L': 2190, '046L': 2570, '047L': 1815, '048L': 3150, '049L': 1500, '050L': 1635, '051L': 1725, '052L': 2570, '053L': 2200, '054L': 1200, '055L': 855, '056L': 4100, '057L': 323, '058L': 550, '059L': 12035, '060L': 670, '061L': 6585, '062L': 615, '063L': 415, '064L': 3060, '065L': 3425, '066L': 1465, '067L': 1270, '069L': 3380, '070L': 2495, '071L': 1480, '072L': 1390, '073L': 1540, '074L': 4380, '075L': 3410, '076L': 4100, '077L': 4040, '078L': 960, '079L': 6745, '080L': 17145, '081L': 980, '082L': 1310, '083L': 2165, '084L': 3290, '085L': 1345, '086L': 1270, '087L': 2565, '088L': 1260, '090L': 10100 };
+  const minstens = { '003L': 16, '004L': 12, '005L': 47, '006L': 47, '007L': 540, '008L': 350, '009L': 110, '010L': 150, '011L': 150, '012L': 160, '013L': 190, '014L': 1270, '015L': 34, '016L': 1170, '017L': 1140, '018L': 3500, '019L': 540, '020L': 390, '021L': 230, '022L': 220, '023L': 1030, '024L': 1350, '025L': 1400, '026L': 450, '027L': 1060, '028L': 300, '029L': 220, '030L': 1110, '031L': 360, '032L': 260, '033L': 520, '034L': 590, '035L': 1310, '036L': 905, '037L': 1580, '038L': 7100, '039L': 13800, '040L': 1790, '041L': 6230, '042L': 990, '043L': 3630, '044L': 2710, '045L': 2190, '046L': 2570, '047L': 1815, '048L': 3150, '049L': 1500, '050L': 1635, '051L': 1725, '052L': 2570, '053L': 2200, '054L': 1200, '055L': 855, '056L': 4100, '057L': 323, '058L': 550, '059L': 12035, '060L': 670, '061L': 6585, '062L': 615, '063L': 415, '064L': 3060, '065L': 3425, '066L': 1465, '067L': 1270, '069L': 3380, '070L': 2495, '071L': 1480, '072L': 1390, '073L': 1540, '074L': 4380, '075L': 3410, '076L': 4100, '077L': 4040, '078L': 960, '079L': 6745, '080L': 17145, '081L': 980, '082L': 1310, '083L': 2165, '084L': 3290, '085L': 1345, '086L': 1270, '087L': 2565, '088L': 1260, '090L': 10100, '091L': 4165 };
   for (const [k, n] of Object.entries(minstens)) {
     assert.ok(d[k] && d[k].s === 'opbouw', 'blad ' + k + ' ontbreekt');
     assert.ok(tel(d[k].d) >= n, 'blad ' + k + ' mist onderdelen: ' + tel(d[k].d));
