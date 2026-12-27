@@ -45,7 +45,9 @@
           <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/types/&lt;maat&gt;.json</code></td><td>Eén maat: waarden met symbool, IFC-attribuut en eenheid; bij profielen ook oppervlakte en massa per meter.</td></tr>
           <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/family.ifcx</code></td><td>Het component met parameters en alle maten.</td></tr>
           <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/2d.ifcx</code></td><td>De 2D-tekeningen als IFCCAD.</td></tr>
-          <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/3d.ifcx</code></td><td>De typeobjecten met hun IFC-klasse en 3D-vorm, als het component die heeft. Een geplaatst onderdeel verwijst ernaar met <code>inherits</code>.</td></tr>
+          <tr><td><code>families/&lt;id&gt;/&lt;versie&gt;/3d.ifcx</code></td><td>De typeobjecten met hun IFC-klasse en 3D-vorm, als het component die heeft. Een geplaatst onderdeel verwijst ernaar met <code>inherits</code>. Bij een groot component bevatten <code>2d.ifcx</code> en <code>3d.ifcx</code> alleen de voorbeeldmaat; in de lijst staat die dan bij <code>only</code>, en in het bestand bij <code>openaecOnly</code>. De andere maten volgen uit de parameters in <code>family.ifcx</code>.</td></tr>
+          <tr><td><code>material-values/&lt;versie&gt;/render.ifcx</code></td><td>De rendermaterialen: soort textuur, kleur, ruwheid, metaal en dekking per materiaal en afwerking. De pagina Materialen berekent er de kaarten van.</td></tr>
+          <tr><td><code>material-values/&lt;versie&gt;/facts.ifcx</code></td><td>Per materiaal de soortelijke warmte en emissiviteit, en welke rijen uit de tabellen voor warmte, CO2 en sterkte erbij horen.</td></tr>
           <tr><td><code>symbols/index.json</code></td><td>Alle sets met tekensymbolen, stempels en tekencomponenten, met namen en bestanden.</td></tr>
           <tr><td><code>symbols/&lt;set&gt;/&lt;versie&gt;/symbols.ifcx</code></td><td>De symbolen van een set als lijnen, vlakken en tekst. Naast dit bestand staat <code>2d.ifcx</code>, dezelfde set als IFCCAD-tekening.</td></tr>
         </tbody>
@@ -56,6 +58,8 @@
       <h2>Afspraken</h2>
       <ul class="rules">
         <li>Een adres met een versie of uitgave is bedoeld als vast. In deze proefversie kan de inhoud nog wijzigen; de SHA-256 laat zien of dat zo is.</li>
+        <li>Naast <code>index.json</code> en <code>search.json</code> van een land staat een ingepakte versie met <code>.gz</code> erachter, ongeveer een tiende zo groot.</li>
+        <li>Een maat van een fabrikant heeft bij <code>product</code> de fabrikant en het artikel, en als die bekend is de EAN-code.</li>
         <li>Elk bestand in een lijst heeft een SHA-256. Zo zie je of je kopie nog gelijk is.</li>
         <li>Maten in millimeter, massa in kilogram. Bij elke waarde staat de eenheid.</li>
         <li>Maten met status <code>review</code> wijken af van gepubliceerde tabellen en worden nog gecontroleerd.</li>

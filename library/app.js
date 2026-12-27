@@ -1,5 +1,6 @@
 // Library page: overview and one page per component. Text from the library only
 // enters the page as text, never as HTML.
+import { readPacked } from './packed.js';
 import { readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
 import { cover, hasCover, inTurn, studio } from './covers.js';
@@ -13,6 +14,9 @@ import { forModel, withoutShapes } from './core/load-chart.js';
 import { loadChart } from './load-chart.js';
 import { hatchParts, sectionStyle } from './core/hatch.js';
 import { quantitiesOf } from './core/quantities.js';
+import { levelsOf, shownAt } from './core/level.js';
+import { downloads } from './downloads.js';
+import { battenSpacing } from './battens.js';
 import { swatch } from './swatch.js';
 import { icon } from './icons.js';
 
@@ -28,7 +32,7 @@ const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.i
 const FRAME_PARTS = /\/(kozijnhout|isolatieglas)$/;
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(kindOf(item)) ? ORDER.indexOf(kindOf(item)) : ORDER.length) * 2 + (item.historic ? 1 : 0);
-const UNITS = { mm2: 'mm²', m2: 'm²', m3: 'm³', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', 1: '' };
+const UNITS = { mm2: 'mm²', m2: 'm²', m3: 'm³', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', cm2: 'cm²', 'm3/h': 'm³/h', 1: '' };
 const DENSITY = 7850;
 const app = document.getElementById('app');
 
@@ -180,7 +184,7 @@ async function home(list) {
   const front = el('div', { class: 'hero-picture' });
   app.replaceChildren(
     el('h1', {}, 'Bibliotheek voor de bouw'),
-    el('p', { class: 'intro' }, 'Kies waar je heen wilt. Alles is open en te downloaden als IFCX.'),
+    el('p', { class: 'intro' }, 'Kies waar je heen wilt. Alles is open. Elk onderdeel is te downloaden als IFCX, DWG, PDF, SVG en voor SketchUp.'),
     sectorBar(recount),
     systems,
     front,
@@ -218,7 +222,7 @@ async function home(list) {
       kind('services', 'Installaties & liften', 'Zonnepanelen, een radiator en liftkooien.'),
     ]),
     group('Materialen en tekenen', [
-      { href: 'materials/', mark: 'materials', title: 'Materialen', text: 'Elk materiaal met kleur, arcering en naam volgens NAA.K.T.', facts: [`${materials.size} materialen`] },
+      { href: 'materials/', mark: 'materials', title: 'Materialen', text: 'Elk materiaal met arcering, warmte, sterkte en CO2, en rendermaterialen om te downloaden.', facts: [`${materials.size} materialen`, 'rendermaterialen'] },
       { href: 'co2/', mark: 'co2', title: 'CO2 per materiaal', text: 'Uitstoot per kilo, m² of m³ in elke fase, uit een openbare Duitse database. Nog te verifiëren.', facts: ['51 producten', 'te verifiëren'] },
       { href: 'generator/', mark: 'buildup', title: 'Steen- en dakpangenerator', text: 'Kies een baksteen en verband, of een dakpan, en zie de maten en de speling in 3D.', facts: [`${number((list.products ?? []).reduce((n, p) => n + p.count, 0), 0)} producten`] },
       { href: 'materials/#buildup-title', mark: 'buildup', title: 'Laagopbouw', text: 'Stel een wand, vloer of dak samen uit lagen en download die als IFCX.', facts: ['editor'] },
@@ -391,7 +395,7 @@ async function overview(list, chosen, system = '') {
   app.replaceChildren(
     el('a', { class: 'back', href: '#/' }, 'Naar het begin'),
     el('h1', {}, 'Bouwonderdelen voor Nederland'),
-    el('p', { class: 'intro' }, 'Kies een onderdeel en bekijk maten, tekening en model. Alles is te downloaden als IFCX.'),
+    el('p', { class: 'intro' }, 'Kies een onderdeel, bekijk maten, tekening en model, en download het als IFCX, DWG, PDF, SVG of voor SketchUp.'),
     sectorBar(switched),
     systems,
     el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, maat, code of IFC-type'), search), el('label', {}, el('span', {}, 'Soort'), kind), el('label', {}, el('span', {}, 'IFC-type'), ifc)),
@@ -434,7 +438,7 @@ function codeView(item, typePath) {
   };
   const kinds = [
     ['Deze maat', read, 'Het type met zijn maten, en het component met parameters en formules.'],
-    ...(item.files['3d'] ? [['Plaatsen in een model', async () => place, 'Deze maat is een typeobject, met IFC-klasse en 3D-vorm. Een geplaatst onderdeel verwijst ernaar met inherits.']] : []),
+    ...(item.files['3d'] && [undefined, typePath.split('/').at(-1)].includes(item.files['3d'].only) ? [['Plaatsen in een model', async () => place, 'Deze maat is een typeobject, met IFC-klasse en 3D-vorm. Een geplaatst onderdeel verwijst ernaar met inherits.']] : []),
   ];
   const tabs = kinds.map(([title, make, text]) => {
     const tab = el('button', { type: 'button', onclick: async () => {
@@ -570,9 +574,15 @@ async function component(list, id, typeId, current) {
     choice('Fase', [[false, 'Voor het afhakken'], [true, 'Na het afhakken']], after, (value) => { after = value; show(shownNow.whole); }),
     el('p', { class: 'small' }, 'Oranje is de paalkop boven de afhakhoogte. Die is een eigen onderdeel met een eigen fase.')) : null;
   const layers = layered ? el('div', { class: 'phase' }, choice('Lagen', [[true, 'Lagen opengewerkt'], [false, 'Hele opbouw']], stepped, (value) => { stepped = value; show(shownNow.whole); })) : null;
+  // How much of it is drawn: only the room it takes up, its main shape, or all of it.
+  const levels = levelsOf(family.identity.lod, first.solids);
+  let level = family.identity.lod;
+  const detail = levels.length < 2 ? null : el('div', { class: 'phase' }, choice('Detailniveau', levels.map((l) => [l, `LOD ${l}`]), level, (value) => { level = value; show(shownNow.whole); }),
+    el('p', { class: 'small' }, 'Dit niveau geldt ook voor de download.'));
   function show(whole) {
     // A part that is there for a later phase stays in the files; only the picture changes.
-    const result = after ? { ...whole, solids: whole.solids.filter((s) => !s.phase?.demolished) } : whole;
+    const phased = after ? whole.solids.filter((s) => !s.phase?.demolished) : whole.solids;
+    const result = { ...whole, solids: detail ? shownAt(phased, level) : phased };
     const body = bodyOf(result, family, reach);
     shownNow = { whole, result, solids: body };
     draw();
@@ -630,6 +640,8 @@ async function component(list, id, typeId, current) {
         : `${number(result.values[p.name])} ${unitOf(p)}`)]), ...shape);
   }
 
+  // Maker, article and EAN stand with the product already.
+  const aliases = type.aliases.filter((a) => a !== type.name && !Object.values(type.product ?? {}).includes(a));
   const composer = composerOf({ el, choice, family, item, type, load, API, list, loadFamily, set: (values) => {
     for (const [key, value] of Object.entries(values)) inputs.get(key).value = String(value);
     update();
@@ -646,26 +658,9 @@ async function component(list, id, typeId, current) {
   const pair = split ? [pick(0), pick(1)] : [];
   const choose = el('select', { onchange: (event) => { window.location.hash = `#/${id}/${event.target.value}`; } },
     ...family.types.map((t) => el('option', { value: t.id, selected: t === type }, t.status === 'review' ? `${t.name} (${item.category === 'windows' ? 'schematisch' : 'te controleren'})` : t.name)));
-  // Search for a size by name or other name, in this series and in the others of its kind.
-  const hits = el('ul', { class: 'hits' });
-  const find = el('input', { type: 'search', autocomplete: 'off', placeholder: 'bijvoorbeeld IPE 200 of he200a' });
-  const open = (entry) => { window.location.hash = `#/${entry.family}/${entry.url.split('/').pop().replace(/\.json$/, '')}`; };
-  let found = [];
-  find.addEventListener('input', async () => {
-    const wanted = squash(find.value);
-    const index = wanted ? await load(`${API}${COUNTRY.toLowerCase()}/search.json`) : [];
-    const match = (entry, test) => [entry.name, ...entry.aliases].some((n) => test(squash(n)));
-    const same = index.filter((entry) => entry.category === item.category);
-    found = [...same.filter((e) => match(e, (n) => n === wanted)), ...same.filter((e) => !match(e, (n) => n === wanted) && match(e, (n) => n.includes(wanted)))].slice(0, 8);
-    hits.replaceChildren(...(wanted && !found.length ? [el('li', { class: 'small' }, 'Geen maat gevonden.')]
-      : found.map((entry) => el('li', {}, el('button', { type: 'button', onclick: () => open(entry) }, entry.name)))));
-  });
-  find.addEventListener('keydown', (event) => { if (event.key === 'Enter' && found.length) open(found[0]); });
   const form = el('form', { class: 'controls', oninput: (event) => { if (event.target !== choose && !pair.includes(event.target)) update(); }, onsubmit: (event) => event.preventDefault() },
-    el('label', {}, el('span', {}, 'Zoek een maat'), find),
-    hits,
     ...(split ? [el('label', {}, el('span', {}, item.id === 'nl-metselverband' ? 'Verband' : 'Soort'), pair[0]), el('label', {}, el('span', {}, item.id === 'nl-metselverband' ? 'Steenformaat' : 'Maat'), pair[1])] : [el('label', {}, el('span', {}, 'Standaardmaat'), choose)]),
-    type.aliases.some((a) => a !== type.name) ? el('p', { class: 'small' }, `Ook bekend als ${type.aliases.filter((a) => a !== type.name).join(', ')}`) : null,
+    aliases.length ? el('p', { class: 'small' }, `Ook bekend als ${aliases.join(', ')}`) : null,
     composer?.form,
     type.status === 'review' ? el('p', { class: 'warning' }, item.category === 'windows'
       ? 'Schematische doorsnede: een deel van de maten is aangenomen. Gebruik voor productie de tekening van de fabrikant.'
@@ -698,15 +693,16 @@ async function component(list, id, typeId, current) {
   const linked = (relation) => type.links.filter((l) => l.relation === relation).map((l) => other(l.target));
   const products = linked('product');
   const generic = linked('generic');
-  const supply = item.category !== 'connections' ? null : el('section', {}, el('h2', {}, type.product ? 'Product' : 'Fabrikanten / leveranciers'),
+  const supply = item.category !== 'connections' && !type.product ? null : el('section', {}, el('h2', {}, type.product ? 'Product' : 'Fabrikanten / leveranciers'),
     type.product ? el('dl', {},
       el('dt', {}, 'Fabrikant / leverancier'), el('dd', {}, supplierLink(list, type.product.manufacturer)),
       el('dt', {}, 'Artikel'), el('dd', {}, type.product.article),
+      ...(type.product.ean ? [el('dt', {}, 'EAN'), el('dd', {}, type.product.ean)] : []),
       ...(type.product.finish ? [el('dt', {}, 'Afwerking'), el('dd', {}, type.product.finish)] : []),
       ...(type.product.mark ? [el('dt', {}, 'Merk'), el('dd', {}, type.product.mark)] : []),
-      el('dt', {}, 'Generiek'), el('dd', {}, ...generic))
+      ...(generic.length ? [el('dt', {}, 'Generiek'), el('dd', {}, ...generic)] : []))
       : products.length ? el('ul', { class: 'files' }, ...products.map((p) => el('li', {}, p))) : el('p', { class: 'small' }, 'Voor deze maat is nog geen product van een leverancier gekoppeld.'),
-    el('p', { class: 'small' }, el('a', { href: 'connections/' }, 'Hoeveelhedenstaat van alle verbindingen')));
+    item.category === 'connections' ? el('p', { class: 'small' }, el('a', { href: 'connections/' }, 'Hoeveelhedenstaat van alle verbindingen')) : null);
   // How a size is sold: loose or on a strip, and the packages one in the other.
   const forms = [['loose', 'Losse schroef'], ['collated', 'Op band']].flatMap(([relation, title]) => linked(relation).map((a) => [title, a]));
   const inside = (p) => type.packages.find((x) => x.path === p.contains);
@@ -728,11 +724,16 @@ async function component(list, id, typeId, current) {
     el('div', { class: 'bench' }, el('div', {}, el('div', { class: 'views' }, model, sheet),
       cutting,
       layers,
+      detail,
+      downloads({ el, tr, number, solidsOf: () => shownNow.solids, materials, drawn: () => shownNow.result.drawn !== false,
+        drawing: () => ({ result: hatchParts(shownNow.result, family, materials, hatches), style: sectionStyle(family, shownNow.whole.values, materials, hatches) }),
+        about: () => ({ id: item.id, path: type.path, name: type.name, version: family.identity.version, values: shownNow.whole.values, changed: editable.some((p) => shownNow.whole.values[p.name] !== standard[p.name]), level: detail && level < family.identity.lod ? level : null }) }),
       el('div', { class: 'opens' },
         // Not connected yet: the programs cannot take over a component from a page so far.
         ...['Open BIM Suite Modeler', 'Open CAD Studio'].map((program) => el('button', { type: 'button', disabled: true }, `Open in ${program}`)),
         el('p', { class: 'small' }, 'Deze knoppen werken binnenkort.'))), form),
     el('div', { class: 'details' },
+      battenSpacing({ el, tr, materials, values: standard, type }),
       chart?.section,
       el('section', { class: 'wide' }, el('h2', {}, 'IFCX-code'), codeView(item, type.path)),
       el('section', {}, el('h2', {}, 'Eigenschappen'), computed,
@@ -742,13 +743,13 @@ async function component(list, id, typeId, current) {
       supply,
       packing,
       usedIn,
-      el('section', {}, el('h2', {}, 'Downloaden'),
+      el('section', {}, el('h2', {}, 'Alle standaardmaten'),
         el('ul', { class: 'files' },
           ...[['family', 'Parameters en maten'], ['2d', '2D-tekeningen (IFCCAD)'], ['3d', '3D-modellen']]
             .filter(([key]) => item.files[key])
-            .map(([key, text]) => el('li', {}, el('a', { href: API + item.files[key].url, download: `${item.id}-${key}.ifcx` }, text)))),
-        el('p', { class: 'small' }, 'De bestanden bevatten alle standaardmaten, niet je aangepaste maten.'),
-        el('p', {}, el('a', { href: `cad/?file=${encodeURIComponent(`../${API}${item.files['2d'].url}`)}&drawing=${encodeURIComponent(`/types/${type.id}/`)}` }, 'Open de 2D-tekening in de IFCCAD-viewer'))),
+            .map(([key, text]) => el('li', {}, el('a', { href: API + item.files[key].url, download: `${item.id}-${key}.ifcx` }, text), item.files[key].only ? el('span', { class: 'small' }, ' ', 'alleen de voorbeeldmaat') : null))),
+        el('p', { class: 'small' }, item.files['2d'].only || item.files['3d']?.only ? 'Bij een uitgebreid component staat in de tekening of het model alleen de voorbeeldmaat. Elke andere maat, ook je eigen, maak je met de knoppen onder de tekening.' : 'Deze bestanden bevatten alle standaardmaten. Een bestand met je eigen maten maak je met de knoppen onder de tekening.'),
+        item.files['2d'].only && item.files['2d'].only !== type.id ? null : el('p', {}, el('a', { href: `cad/?file=${encodeURIComponent(`../${API}${item.files['2d'].url}`)}&drawing=${encodeURIComponent(`/types/${type.id}/`)}` }, 'Open de 2D-tekening in de IFCCAD-viewer'))),
       el('section', {}, el('h2', {}, 'Herkomst'),
         el('dl', { class: 'origin' },
           el('dt', {}, 'Versie'), el('dd', {}, `${family.identity.version} (proef)`),
@@ -760,7 +761,7 @@ async function component(list, id, typeId, current) {
             el('dd', {}, link(s.url, s.name), `, geraadpleegd op ${new Date(`${s.consulted}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}`),
           ]),
           el('dt', {}, 'Licentie'), el('dd', {}, link('https://creativecommons.org/licenses/by/4.0/deed.nl', 'CC BY 4.0')),
-          ...[...family.classification, ...type.classification].flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason)])),
+          ...[...item.classification, ...type.classification].flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason, c.code && c.reason ? el('small', { class: 'usual' }, c.reason) : null)])),
         provenance.note ? el('p', { class: 'small', style: 'margin-top:12px' }, provenance.note) : null)),
   );
   space = viewer(canvas);
@@ -869,7 +870,7 @@ async function route() {
   const mine = visit;
   const [, id, type] = window.location.hash.split('/');
   try {
-    const list = await load(`${API}${COUNTRY.toLowerCase()}/index.json`);
+    const list = await readPacked(`${API}${COUNTRY.toLowerCase()}/index.json`);
     if (id === 'arcering') await hatchPage(list, type);
     else if (id === 'leverancier') await supplierPage(list, type);
     else if (id === 'onderdelen') await overview(list, type);

@@ -99,7 +99,7 @@ function centreLines(solids) {
   // Parts of a pipe fitting point every way: each has its own axis, and axes in line are one line.
   if (solids.some((s) => s.aim)) return axesOf(solids);
   // A moulded thing such as a toilet has no centre lines, nor has a part that was put beside the axis.
-  if (solids.some((s) => s.kind === 'loft' || s.quarter || s.move)) return lines;
+  if (solids.some((s) => s.kind === 'loft' || s.kind === 'mesh' || s.quarter || s.move)) return lines;
   const upright = solids.filter((s) => s.views && ['turn', 'sweep'].includes(s.kind));
   if (upright.length) {
     const zs = solids.flatMap((s) => meshOf(s).points.map((p) => p[2]));
@@ -158,7 +158,8 @@ const wires = new WeakMap();
 /** The faces of a solid with their normals, and its edges with the faces beside them: the same for every view. */
 function wiresOf(solid) {
   if (wires.has(solid)) return wires.get(solid);
-  const { points, faces } = meshOf(solid, 2, false);
+  // In a plate with hundreds of holes each hole is small, so it needs fewer sides.
+  const { points, faces } = meshOf(solid, (solid.holes?.length ?? 0) > 150 ? 1 : 2, false);
   const keys = new Map();
   const corner = points.map((p) => { const key = p.map((v) => Math.round(v * 1e3)).join(); if (!keys.has(key)) keys.set(key, keys.size); return keys.get(key); });
   const triangles = [];

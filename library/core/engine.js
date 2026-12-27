@@ -7,8 +7,9 @@ import { shelfAngle } from './facade.js';
 import { buildUp } from './layers.js';
 import { roadOf } from './paving.js';
 import { CROWNS, foliageOf, treeOf, tuftOf } from './plants.js';
+import { panFrom, panOf } from './pan.js';
 import { sheetWall } from './retaining.js';
-import { acrossRoof, looseRidge, looseTile, tiledRoof } from './tiles.js';
+import { acrossRoof, looseRidge, tiledRoof } from './tiles.js';
 import {
   areaOf, cShape, circleHollow, groovedRailShape, iShape, lShape, outline, railShape, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
 } from './profiles.js';
@@ -21,16 +22,19 @@ const box = ({ x0, x1, y0, y1, z0, z1, material }, id) => {
   return { kind: 'box', id, material, x0, x1, y0, y1, z0, z1 };
 };
 
+/** The bodies of a pressed tile: the tile has the name of its node, what lies on it a number behind it. */
+const pressed = (parts, id, material) => parts.map(({ id: name, points, faces }) => ({ kind: 'mesh', id: name === 'pan' ? id : `${id}-${name}`, material, points, faces, views: true }));
 const numbers = (...names) => Object.fromEntries(names.map((n) => [n, 'number']));
 const profileNode = (make, ...names) => ({ inputs: numbers(...names), run: (v) => ({ profile: make(v) }) });
 
 const member = (axis) => ({
   inputs: { profile: 'port', length: 'number', material: 'text' },
+  optional: { model: 'flag' },
   replaces: 'profile',
   run: (v, id) => {
     if (!(v.length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
     const [outline, ...holes] = v.profile;
-    return { solids: [{ kind: 'extrusion', id, material: v.material, outline, ...(holes.length ? { holes } : {}), length: v.length, ...(axis === 'z' ? { axis } : {}) }] };
+    return { solids: [{ kind: 'extrusion', id, material: v.material, outline, ...(holes.length ? { holes } : {}), length: v.length, ...(axis === 'z' ? { axis } : {}), ...(v.model ? { model: true } : {}) }] };
   },
 });
 
@@ -125,12 +129,12 @@ export const NODE_TYPES = {
   // One loose roof tile that a type holds, or a verge tile when `side` is links or rechts.
   'roofTile@1': {
     inputs: { lath: 'number', material: 'text' },
-    optional: { side: 'text' },
-    run: ({ lath, side = 'geen', material }, id, type) => {
+    optional: { side: 'text', ...numbers('wide', 'foot', 'head') },
+    run: ({ lath, side = 'geen', material, wide, foot, head }, id, type) => {
       const tile = type.shape?.tile;
       if (!tile) throw new Error(`Node "${id}": this type has no tile`);
       if (!['geen', 'links', 'rechts'].includes(side)) throw new Error(`Node "${id}": unknown side "${side}"`);
-      return { solids: looseTile(tile, lath, { side, material }) };
+      return { solids: pressed(panFrom(tile, { lath, side, ...type.shape.piece, ...(wide > 0 ? { verge: { ...type.shape.piece?.verge, ...(side === 'geen' ? {} : { kind: side }), wide, ...(foot > 0 ? { foot, head } : {}) } } : {}) }), id, material) };
     },
   },
   // One loose ridge tile with a collar.
@@ -205,11 +209,22 @@ export const NODE_TYPES = {
     inputs: { material: 'text' },
     run: ({ material }, id, type) => {
       if (!type.shape?.parts?.length) throw new Error(`Node "${id}": this type has no parts`);
+      // Parts of one name are numbered, so that each body has a path of its own in the model.
+      const times = new Map();
+      const numbered = (name) => { const n = (times.get(name) ?? 0) + 1; times.set(name, n); return type.shape.parts.filter((p) => p.id === name).length > 1 ? `${name}-${n}` : name; };
       return { solids: type.shape.parts.map(({ id: name, axis, from, length, loops, aim, move, material: own }) => {
         if (!(length > 0) || ![undefined, 'y', 'z'].includes(axis)) throw new Error(`Node "${id}": part "${name}" has no size`);
         const [outline, ...holes] = loops.map((loop) => loop.map(([x, y, bulge = 0]) => [x, y, bulge]));
-        return { kind: 'extrusion', id: `${id}-${name}`, material: own ?? material, x0: from, length, outline, ...(holes.length ? { holes } : {}), views: true, ...(axis === 'z' ? { axis } : axis ? { quarter: true } : {}), ...(aim ? { aim } : {}), ...(move ? { move } : {}) };
+        return { kind: 'extrusion', id: `${id}-${numbered(name)}`, material: own ?? material, x0: from, length, outline, ...(holes.length ? { holes } : {}), views: true, ...(axis === 'z' ? { axis } : axis ? { quarter: true } : {}), ...(aim ? { aim } : {}), ...(move ? { move } : {}) };
       }) };
+    },
+  },
+  // One roof tile, pressed in one piece: its sizes come from the component, the kind of face and lock from its type.
+  'pressedTile@1': {
+    inputs: { ...numbers('b', 'l', 'cover', 'lath', 't', 'h'), material: 'text' },
+    run: ({ b, l, cover, lath, t, h, material }, id, type) => {
+      if (!type.shape?.pan) throw new Error(`Node "${id}": this type has no tile`);
+      return { solids: pressed(panOf({ b, l, c: cover, lath, t, h }, type.shape.pan), id, material) };
     },
   },
   // Glued laminated timber: `count` lamellas on top of each other, along x.
@@ -276,10 +291,11 @@ export const NODE_TYPES = {
   // with `keep` it stays at its own place, so that parts fit each other.
   'outline@1': { inputs: { loops: 'loops' }, optional: { keep: 'flag' }, run: (v) => ({ profile: outline(v.loops, v.keep) }) },
   // A free section of one material, at its own place; several make a layered part. `grain` says whether wood is cut along or across.
+  // With `solid` it is black on the drawing, as the lines and areas of a symbol are.
   'region@1': {
     inputs: { loops: 'loops', material: 'text' },
-    optional: { grain: 'text' },
-    run: ({ loops, material, grain }) => ({ profiles: [{ layer: 'section', material, ...(grain ? { grain } : {}), loops: loops.map((loop) => loop.map(([x, y]) => [x, y, 0])) }] }),
+    optional: { grain: 'text', solid: 'flag' },
+    run: ({ loops, material, grain, solid }) => ({ profiles: [{ layer: 'section', material, ...(grain ? { grain } : {}), ...(solid ? { solid } : {}), loops: loops.map((loop) => loop.map(([x, y]) => [x, y, 0])) }] }),
   },
   // A section that repeats: `count` times over `step` sideways and `rise` upwards, drawn out along x
   // from x0. Along x it can repeat too, as clips and battens do. With a count of 0 it is not there.
