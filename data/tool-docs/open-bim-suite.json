@@ -438,7 +438,7 @@
   },
   {
    "n": "undo",
-   "o": "Undo the last change of what is shown: hidden elements, layer and model switches.",
+   "o": "Undo the last step: of the modelled project (each command that changes it is one step), or of what is shown (hidden elements, layer and model switches). undone says whether there was one.",
    "velden": []
   },
   {
@@ -1333,15 +1333,15 @@
     },
     {
      "n": "piles",
-     "t": "array van string",
+     "t": "array | string",
      "v": false,
-     "o": ""
+     "o": "A list of words, or a text with commas between them"
     },
     {
      "n": "footings",
-     "t": "array van string",
+     "t": "array | string",
      "v": false,
-     "o": ""
+     "o": "As piles"
     }
    ]
   },
@@ -1679,7 +1679,7 @@
   },
   {
    "n": "model_run",
-   "o": "The Modeller: carry out modelling commands (model.level, model.grid, model.add, model.copy, model.move, model.change, model.delete, model.list, model.types; command_list says what they take) in one step to take back: all of them, or none when one is refused. command_run does this with those among its commands.",
+   "o": "The Modeller: carry out modelling commands (model.level, model.grid, model.add, model.copy, model.move, model.change, model.delete, model.list, model.types; command_list says what they take) in one step to take back: all of them, or none when one is refused. Put a whole storey, or a whole building, in one list: that is much faster than a command per element. A command of the list is {id, params, as}; with as: \"walls\" later ones name what it made as \"$walls\" (all) or \"$walls.0\" (the first).",
    "velden": [
     {
      "n": "commands",
@@ -1692,6 +1692,12 @@
      "t": "boolean",
      "v": false,
      "o": "Only answer what they would make; nothing is changed"
+    },
+    {
+     "n": "agent",
+     "t": "string",
+     "v": false,
+     "o": "The name the user sees at this work in the window; several agents at once each take their own"
     }
    ]
   },
@@ -2462,9 +2468,9 @@
     },
     {
      "n": "labels",
-     "t": "array van string",
+     "t": "array | string",
      "v": false,
-     "o": ""
+     "o": "A list, or a text with commas between them"
     },
     {
      "n": "text",
@@ -2477,6 +2483,18 @@
      "t": "integer",
      "v": false,
      "o": "show: which viewpoint (from 0)"
+    },
+    {
+     "n": "offset",
+     "t": "integer",
+     "v": false,
+     "o": "list: skip this many (default 0)"
+    },
+    {
+     "n": "limit",
+     "t": "integer",
+     "v": false,
+     "o": "list: at most this many (default 200, at most 1000)"
     }
    ]
   },
@@ -2615,6 +2633,12 @@
      "t": "string",
      "v": false,
      "o": "New .bcf or .bcfzip path"
+    },
+    {
+     "n": "issues_per",
+     "t": "rule | finding | rule-storey",
+     "v": false,
+     "o": "What each issue holds: a failed rule with all its elements (rule, as left out), one element (finding), or a rule on one storey (rule-storey)"
     }
    ]
   },
@@ -2680,8 +2704,14 @@
   },
   {
    "n": "collab_house",
-   "o": "The house the PDF reports are in the style of: the firm's name beside the logo, the colour of the bars and lines (#RRGGBB), and a logo file (SVG, PNG or JPEG; null for none). What is left empty follows the project's house style. Kept between sessions. Returns what is set.",
+   "o": "The house the PDF reports are in the style of: the firm's name beside the logo, the colour of the bars and lines (#RRGGBB), and a logo file (SVG, PNG or JPEG; null for none). What is left empty follows the project's house style. Kept between sessions. brand gives the project the house style of an office: a brand.yaml, or the folder it is in with its logo; its name, colours, typefaces and logo go into the reports, the sheets and the saved project. Returns what is set.",
    "velden": [
+    {
+     "n": "brand",
+     "t": "string",
+     "v": false,
+     "o": "A brand.yaml or the folder it is in"
+    },
     {
      "n": "company",
      "t": "string",
@@ -2734,7 +2764,7 @@
      "n": "action",
      "t": "compare | align | off",
      "v": false,
-     "o": "align moves the scan onto the model (a move, no turn) and compares"
+     "o": "align moves the scan onto the model (a move and a turn about the vertical) and compares"
     }
    ]
   },
@@ -2842,7 +2872,7 @@
   },
   {
    "n": "collab_takeoff",
-   "o": "Information takeoff: the elements (by class, e.g. [\"IfcWall\"], and/or a property value) grouped by up to two properties (model, layer, class, type or a property key), with count, length, area and volume from the geometry; or with across (a property) a column per value of it, and under them the sum of what shows says. make shows it as a table under the 3D view (Excel from there) and returns its rows; keep stores it in the rule set; list gives those kept.",
+   "o": "Information takeoff: the elements (by class, e.g. [\"IfcWall\"], and/or a property value) grouped by up to two properties (model, layer, class, type or a property key), with count, length, area and volume from the geometry; or with across (a property) a column per value of it, and under them the sum of what shows says. make shows it as a table under the 3D view (Excel from there) and returns its rows; keep stores it in the rule set (with a name alone: the one made last, under that name); list gives those kept.",
    "velden": [
     {
      "n": "action",

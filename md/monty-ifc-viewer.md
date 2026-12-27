@@ -6,7 +6,7 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux
 **Category:** BIM Viewer
-**Current version:** v1.0.2 (2026-11-06)
+**Current version:** v1.0.3 (2026-12-26)
 **Tool ID:** `monty-ifc-viewer`
 **GitHub repo:** `OpenAEC-Foundation/monty-ifc-viewer`
 
@@ -16,9 +16,9 @@
 - Commits: **57**
 - Forks: **2**
 - Open issues: **25**
-- Releases: **3**
-- Total downloads: **1,371**
-- Downloads by platform: Windows (915), Linux (AppImage) (229), Windows (MSI) (81), Linux (deb) (59), macOS (56), Linux (rpm) (14), Linux (snap) (9), Archive (7), Other (1)
+- Releases: **4**
+- Total downloads: **1,414**
+- Downloads by platform: Windows (934), Linux (AppImage) (233), Windows (MSI) (89), Linux (deb) (63), macOS (58), Linux (rpm) (16), Linux (snap) (11), Archive (9), Other (1)
 
 ## Key features
 
@@ -56,7 +56,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/monty-ifc-viewer/
 - Live demo: https://monty-ifc-viewer.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/monty-ifc-viewer
-- Latest release: https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/tag/v1.0.2
+- Latest release: https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/tag/v1.0.3
 - Nightly builds: https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/tag/nightly
 
 ## Direct downloads (most popular)

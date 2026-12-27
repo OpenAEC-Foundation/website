@@ -175,7 +175,7 @@
   {
    "m": "GET",
    "p": "/sheets",
-   "o": "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+   "o": "List the sheets of the project in order (id, ref, parent, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). parent is the ref of the sheet above it: a component such as a dormer is a tree of sheets. UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
    "naam": "sheets_list",
    "velden": [
     {
@@ -190,7 +190,7 @@
   {
    "m": "POST",
    "p": "/sheets",
-   "o": "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. name sets the sheet name (default: the module name with a number). Returns the new sheet id and its input fields.",
+   "o": "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. name sets the sheet name (default: the module name with a number). A component module (a dormer, for example) adds several linked sheets at once: the top sheet is returned, the ones below it in children. Returns the new sheet id and its input fields.",
    "naam": "sheet_add",
    "velden": [
     {
@@ -769,7 +769,7 @@
   {
    "m": "DELETE",
    "p": "/sheets/{id}",
-   "o": "Remove a sheet from the project. Undoable (undo).",
+   "o": "Remove a sheet from the project, with every sheet below it in the tree (see parent in sheets_list). removedCount says how many went. Undoable (undo).",
    "naam": "sheet_remove",
    "velden": [
     {
@@ -892,7 +892,7 @@
   {
    "m": "GET",
    "p": "/library",
-   "o": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, and whether it is installed (and an update is available). refresh=true fetches the catalog again. Needs internet.",
+   "o": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, whether it is installed (and an update is available), and whether it works in this app (compatible; minimaleAppVersie is the oldest app version it needs). refresh=true fetches the catalog again. Needs internet.",
    "naam": "library_list",
    "velden": [
     {
@@ -907,7 +907,7 @@
   {
    "m": "POST",
    "p": "/library/{id}/install",
-   "o": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. Needs internet.",
+   "o": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. A module that needs a newer app is refused (CONFLICT, reason APP_TOO_OLD) and the installed version stays. Needs internet.",
    "naam": "library_install",
    "velden": [
     {
@@ -1045,7 +1045,7 @@
   {
    "m": "GET",
    "p": "/view",
-   "o": "The view of the open sheet in the app: code-visual, code-output, visual-output, print-preview or ifc.",
+   "o": "The view of the open sheet in the app: the panes that are open (code, visual, output, code-visual, code-output, visual-output, code-visual-output), print-preview or ifc.",
    "naam": "view_get",
    "velden": [],
    "antwoord": []
@@ -1053,12 +1053,12 @@
   {
    "m": "PUT",
    "p": "/view",
-   "o": "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
+   "o": "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'code-visual-output' (all three), or one pane alone: 'code', 'visual', 'output', 'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
    "naam": "view_set",
    "velden": [
     {
      "n": "view",
-     "t": "code-visual | code-output | visual-output | print-preview | ifc",
+     "t": "code | visual | output | code-visual | code-output | visual-output | code-visual-output | print-preview | ifc",
      "v": true,
      "o": "The view."
     }
@@ -1244,7 +1244,7 @@
   },
   {
    "n": "calcsheet_sheets_list",
-   "o": "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+   "o": "List the sheets of the project in order (id, ref, parent, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). parent is the ref of the sheet above it: a component such as a dormer is a tree of sheets. UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
    "velden": [
     {
      "n": "evaluate",
@@ -1256,7 +1256,7 @@
   },
   {
    "n": "calcsheet_sheet_add",
-   "o": "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. name sets the sheet name (default: the module name with a number). Returns the new sheet id and its input fields.",
+   "o": "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. name sets the sheet name (default: the module name with a number). A component module (a dormer, for example) adds several linked sheets at once: the top sheet is returned, the ones below it in children. Returns the new sheet id and its input fields.",
    "velden": [
     {
      "n": "templateId",
@@ -1580,7 +1580,7 @@
   },
   {
    "n": "calcsheet_sheet_remove",
-   "o": "Remove a sheet from the project. Undoable (undo).",
+   "o": "Remove a sheet from the project, with every sheet below it in the tree (see parent in sheets_list). removedCount says how many went. Undoable (undo).",
    "velden": [
     {
      "n": "id",
@@ -3978,7 +3978,7 @@
   },
   {
    "n": "calcsheet_library_list",
-   "o": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, and whether it is installed (and an update is available). refresh=true fetches the catalog again. Needs internet.",
+   "o": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, whether it is installed (and an update is available), and whether it works in this app (compatible; minimaleAppVersie is the oldest app version it needs). refresh=true fetches the catalog again. Needs internet.",
    "velden": [
     {
      "n": "refresh",
@@ -3990,7 +3990,7 @@
   },
   {
    "n": "calcsheet_library_install",
-   "o": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. Needs internet.",
+   "o": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. A module that needs a newer app is refused (CONFLICT, reason APP_TOO_OLD) and the installed version stays. Needs internet.",
    "velden": [
     {
      "n": "id",
@@ -4086,16 +4086,16 @@
   },
   {
    "n": "calcsheet_view_get",
-   "o": "The view of the open sheet in the app: code-visual, code-output, visual-output, print-preview or ifc.",
+   "o": "The view of the open sheet in the app: the panes that are open (code, visual, output, code-visual, code-output, visual-output, code-visual-output), print-preview or ifc.",
    "velden": []
   },
   {
    "n": "calcsheet_view_set",
-   "o": "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
+   "o": "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'code-visual-output' (all three), or one pane alone: 'code', 'visual', 'output', 'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
    "velden": [
     {
      "n": "view",
-     "t": "code-visual | code-output | visual-output | print-preview | ifc",
+     "t": "code | visual | output | code-visual | code-output | visual-output | code-visual-output | print-preview | ifc",
      "v": true,
      "o": "The view."
     }
