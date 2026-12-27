@@ -8,7 +8,7 @@ import { viewer } from './viewer.js';
 import { SPOKEN, lang, learn, locale, named, tr } from './i18n.js';
 import { ONE_KIND, baseOf, componentsOf, formsOf, kindOf } from './forms.js';
 import { opened } from './core/layers.js';
-import { BODY_LENGTH, bodyOf, stands } from './core/views.js';
+import { BODY_LENGTH, bodyOf, flatOnly, stands } from './core/views.js';
 import { composerOf } from './composer.js';
 import { forModel, withoutShapes } from './core/load-chart.js';
 import { loadChart } from './load-chart.js';
@@ -17,6 +17,7 @@ import { quantitiesOf } from './core/quantities.js';
 import { levelsOf, shownAt } from './core/level.js';
 import { downloads } from './downloads.js';
 import { battenSpacing } from './battens.js';
+import { ruleOf } from './core/assembly.js';
 import { swatch } from './swatch.js';
 import { icon } from './icons.js';
 
@@ -153,6 +154,8 @@ function shortBody(family, type) {
 }
 /** "vanaf circa 1968": when a component was used. */
 const periodOf = ({ from, to, about }) => `${tr(to ? 'van' : 'vanaf')} ${about ? `${tr('circa')} ` : ''}${from}${to ? ` ${tr('tot')} ${to}` : ''}`;
+/** What a choice is called: its own name, or that of the material. */
+const choiceName = (parameter, value, materials) => { const own = parameter.choiceNames?.find((c) => c.value === value); return own ? named(Object.fromEntries(own.names.map((n) => [n.language, n.text]))) : materials.get(value)?.name ?? value; };
 /** The page of a supplier, by the name it has in the library. */
 const supplierLink = (list, name) => { const s = (list.suppliers ?? []).find((x) => x.name === name); return s ? el('a', { href: `#/leverancier/${s.id}` }, name) : name; };
 
@@ -238,6 +241,7 @@ async function home(list) {
       { href: '#/leverancier', mark: 'suppliers', title: 'Fabrikanten / leveranciers', text: 'Per fabrikant of leverancier alle producten bij elkaar.', counted: 'suppliers' },
     ]),
     group('Gereedschap', [
+      { href: 'system-editor/', mark: 'systems', picture: 'editor', title: 'Systeemeditor', text: 'Kies een vloer, wand, plafond of dak, geef de maten en zie meteen het resultaat. Ook met gebogen wanden en ronde hoeken.', facts: [`${list.families.filter((f) => ruleOf(f.id)).length} systemen`, 'IFCX, DWG en PDF'] },
       { href: 'lift-plan/', mark: 'site', title: 'Hijsplan', text: 'Teken in plattegrond waar de kraan staat en wat die op elke afstand draagt.', facts: ['op schaal', 'PDF, SVG en IFCX'] },
       { href: 'cad/', mark: 'cad', title: 'IFCCAD-viewer', text: 'Bekijk een 2D-tekening in IFCCAD, uit de bibliotheek of van je eigen computer.', facts: ['in de browser'] },
       { href: 'api/', mark: 'api', title: 'API', text: 'Hoe een programma de bibliotheek ophaalt.', facts: [`uitgave ${list.edition}`] },
@@ -304,9 +308,11 @@ async function overview(list, chosen, system = '') {
         if (mine !== turn) return;
         const first = previewOf(family);
         const shown = resolve(family, first.path);
-        const picture = flat ? drawing(hatchParts(shown, family, materials, hatches), { dimensions: false, axes: item.category.endsWith('profiles'), style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
-        if (!flat) inTurn(photo, () => photo(picture, shortBody(family, first), materials));
-        thumb.classList.toggle('model', !flat);
+        // A sign for a drawing has no body: that stays a drawing.
+        const onPaper = flat || flatOnly(family, shown);
+        const picture = onPaper ? drawing(hatchParts(shown, family, materials, hatches), { dimensions: false, axes: item.category.endsWith('profiles'), style: sectionStyle(family, shown.values, materials, hatches) }) : el('canvas', { 'aria-hidden': 'true' });
+        if (!onPaper) inTurn(photo, () => photo(picture, shortBody(family, first), materials));
+        thumb.classList.toggle('model', !onPaper);
         thumb.replaceChildren(picture);
       },
     };
@@ -398,6 +404,7 @@ async function overview(list, chosen, system = '') {
     el('p', { class: 'intro' }, 'Kies een onderdeel, bekijk maten, tekening en model, en download het als IFCX, DWG, PDF, SVG of voor SketchUp.'),
     sectorBar(switched),
     systems,
+    el('p', { class: 'to-editor' }, el('a', { href: 'system-editor/' }, 'Systeemeditor'), el('span', { class: 'small' }, 'Kies een systeem, geef de maten en zie meteen het resultaat.')),
     el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, maat, code of IFC-type'), search), el('label', {}, el('span', {}, 'Soort'), kind), el('label', {}, el('span', {}, 'IFC-type'), ifc)),
     el('div', { class: 'found-row' }, found, modes),
     items,
@@ -526,7 +533,7 @@ async function component(list, id, typeId, current) {
     cutOpen(!slices.hidden);
   } }, 'Doorsnijden');
   const canvas = el('canvas', { tabindex: '0', role: 'img', 'aria-label': `3D-model van ${name} ${type.name}. Draai met de pijltjestoetsen, zoom met plus en min.` });
-  const model = el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien, scrol om te zoomen'), long,
+  const model = flatOnly(family, first) ? null : el('div', { class: 'view' }, canvas, el('p', { class: 'hint' }, 'Sleep om te draaien, scrol om te zoomen'), long,
     slices, knife,
     el('div', { class: 'zoom' },
       el('button', { type: 'button', 'aria-label': 'Inzoomen', onclick: () => space?.zoomBy(1.4) }, '+'),
@@ -539,7 +546,7 @@ async function component(list, id, typeId, current) {
   let view = 'section';
   let shownNow = null;
   const paper = el('div', { class: 'paper' });
-  const views = choice('Tekening', [['section', first.profiles.some((p) => p.plain) ? 'Aanzicht' : upright ? 'Plattegrond' : seen ? 'Aanzicht' : SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']], view, (value) => { view = value; draw(); });
+  const views = choice('Tekening', [['section', flatOnly(family, first) ? 'Symbool' : first.profiles.some((p) => p.plain) ? 'Aanzicht' : upright ? 'Plattegrond' : seen ? 'Aanzicht' : SECTION[item.category] ?? 'Doorsnede'], ['top', 'Bovenaanzicht'], ['front', 'Vooraanzicht'], ['side', 'Zijaanzicht']].slice(0, flatOnly(family, first) ? 1 : 4), view, (value) => { view = value; draw(); });
   const sheet = el('div', { class: 'view sheet' }, views, paper);
   const message = el('p', { class: 'message', role: 'status' });
   const computed = el('dl');
@@ -552,7 +559,7 @@ async function component(list, id, typeId, current) {
       const key = `${id}/${parameter.name}`;
       const now = parameter.choices.includes(kept.get(key)) ? kept.get(key) : standard[parameter.name];
       inputs.set(parameter.name, el('select', { onchange: ({ target }) => kept.set(key, target.value) },
-        ...parameter.choices.map((c) => el('option', { value: c, selected: c === now }, materials.get(c)?.name ?? c))));
+        ...parameter.choices.map((c) => el('option', { value: c, selected: c === now }, choiceName(parameter, c, materials)))));
       continue;
     }
     inputs.set(parameter.name, boolean
@@ -636,7 +643,7 @@ async function component(list, id, typeId, current) {
     ] : [];
     computed.replaceChildren(...weights, ...family.parameters.filter((p) => ['computed', 'fixed'].includes(p.role) && p.ifc !== 'GrossWeight')
       .flatMap((p) => [el('dt', {}, ...labelOf(p)), el('dd', {}, p.kind === 'choice'
-        ? materials.get(result.values[p.name])?.name ?? result.values[p.name]
+        ? choiceName(p, result.values[p.name], materials)
         : `${number(result.values[p.name])} ${unitOf(p)}`)]), ...shape);
   }
 
@@ -721,11 +728,12 @@ async function component(list, id, typeId, current) {
     el('h1', {}, name),
     el('p', { class: 'intro' }, named(family.descriptions)),
     ...[formBar(list, item, type)].filter(Boolean),
-    el('div', { class: 'bench' }, el('div', {}, el('div', { class: 'views' }, model, sheet),
+    ruleOf(item.id) && first.drawn !== false ? el('p', { class: 'to-editor' }, el('a', { href: `system-editor/#/${item.id}/${type.path}` }, 'Open in de systeemeditor'), el('span', { class: 'small' }, 'Vul er een eigen wand, vloer, plafond of dak mee.')) : '',
+    el('div', { class: 'bench' }, el('div', {}, el('div', { class: model ? 'views' : 'views single' }, model, sheet),
       cutting,
       layers,
       detail,
-      downloads({ el, tr, number, solidsOf: () => shownNow.solids, materials, drawn: () => shownNow.result.drawn !== false,
+      downloads({ el, tr, number, flat: flatOnly(family, first), solidsOf: () => shownNow.solids, materials, drawn: () => shownNow.result.drawn !== false,
         drawing: () => ({ result: hatchParts(shownNow.result, family, materials, hatches), style: sectionStyle(family, shownNow.whole.values, materials, hatches) }),
         about: () => ({ id: item.id, path: type.path, name: type.name, version: family.identity.version, values: shownNow.whole.values, changed: editable.some((p) => shownNow.whole.values[p.name] !== standard[p.name]), level: detail && level < family.identity.lod ? level : null }) }),
       el('div', { class: 'opens' },
@@ -764,8 +772,8 @@ async function component(list, id, typeId, current) {
           ...[...item.classification, ...type.classification].flatMap((c) => [el('dt', {}, c.system), el('dd', {}, c.code ? link(c.uri, c.code) : c.reason, c.code && c.reason ? el('small', { class: 'usual' }, c.reason) : null)])),
         provenance.note ? el('p', { class: 'small', style: 'margin-top:12px' }, provenance.note) : null)),
   );
-  space = viewer(canvas);
-  if (!space) model.replaceChildren(el('p', { class: 'notice', style: 'padding:24px' }, 'Deze browser kan het 3D-model niet tonen. Download het 3D-bestand hieronder.'));
+  space = model && viewer(canvas);
+  if (model && !space) model.replaceChildren(el('p', { class: 'notice', style: 'padding:24px' }, 'Deze browser kan het 3D-model niet tonen. Download het 3D-bestand hieronder.'));
   document.title = `${name} | OpenAEC Library`;
   update();
 }

@@ -79,9 +79,9 @@ export function triangulate(points) {
       return !left.some((other) => {
         if (other === before || other === current || other === after) return false;
         const p = points[other];
+        if (cross(a, b, p) < -1e-9 || cross(b, c, p) < -1e-9 || cross(c, a, p) < -1e-9) return false;
         // A point at a corner of the ear, as the two sides of a cut have, is not inside it.
-        if ([a, b, c].some((q) => Math.abs(q[0] - p[0]) < 1e-9 && Math.abs(q[1] - p[1]) < 1e-9)) return false;
-        return cross(a, b, p) >= -1e-9 && cross(b, c, p) >= -1e-9 && cross(c, a, p) >= -1e-9;
+        return ![a, b, c].some((q) => Math.abs(q[0] - p[0]) < 1e-9 && Math.abs(q[1] - p[1]) < 1e-9);
       });
     });
     if (ear < 0) {
@@ -113,7 +113,7 @@ const opensTo = (a, b, c, p) => (cross(a, b, c) > 0 ? cross(a, b, p) > 0 && cros
  * is walked twice, so an index can occur twice. A hole that only sees other
  * holes waits until one of those is part of the outline.
  */
-function joined(loops, points) {
+export function joined(loops, points) {
   let ring = loops[0];
   const waiting = loops.slice(1);
   for (let skipped = 0; waiting.length;) {
