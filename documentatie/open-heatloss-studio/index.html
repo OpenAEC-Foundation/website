@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Heatloss Studio: documentatie en API — OpenAEC Foundation</title>
+  <meta name="description" content="Versie, endpoints en AI-tools van Open Heatloss Studio, overgenomen uit de broncode op GitHub.">
+  <link rel="canonical" href="https://open-aec.com/documentatie/open-heatloss-studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenAEC Foundation">
+  <meta property="og:title" content="Open Heatloss Studio: documentatie en API">
+  <meta property="og:description" content="Versie, endpoints en AI-tools van Open Heatloss Studio, overgenomen uit de broncode op GitHub.">
+  <meta property="og:url" content="https://open-aec.com/documentatie/open-heatloss-studio/">
+  <meta property="og:locale" content="nl_NL">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Open Heatloss Studio: documentatie en API">
+  <meta name="twitter:description" content="Versie, endpoints en AI-tools van Open Heatloss Studio, overgenomen uit de broncode op GitHub.">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
+  <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
+  <link rel="stylesheet" href="/shared/documentatie.css?v=20261225">
+</head>
+<body>
+<!-- Gemaakt door scripts/generate-tool-docs.js; niet met de hand wijzigen. -->
+<div id="shared-nav"></div>
+<script src="/shared/nav.js?v=20261225"></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
+<main id="main" class="dc">
+<nav class="dc-kruimel" aria-label="Kruimelpad"><a href="/documentatie/">Documentatie</a><span aria-hidden="true">/</span><span aria-current="page">Open Heatloss Studio</span></nav>
+<header class="dc-kop"><img src="/shared/assets/app-icons/openHeatloss.png" alt="" width="72" height="72"><div><h1>Open Heatloss Studio</h1><p>Warmteverliesberekening per ruimte volgens NEN 12831: transmissie en ventilatie.</p>
+<ul class="dc-feiten"><li>Versie <strong>v0.1.1-pr13.alpha</strong> van 15 mei 2026</li><li><strong>6</strong> tools voor AI-assistenten</li></ul>
+<p class="dc-knoppen"><a class="btn btn-primary" href="/open-heatloss-studio/">Productpagina</a><a class="btn btn-secondary" href="https://github.com/OpenAEC-Foundation/open-heatloss-studio" target="_blank" rel="noopener">GitHub</a></p></div></header>
+<div class="dc-blad"><aside class="dc-zij" aria-label="Op deze pagina"><p>AI-tools</p><ul><li><a href="#tool-calculate">calculate <span>2</span></a></li><li><a href="#tool-overig">overig <span>4</span></a></li></ul></aside><div class="dc-hoofd">
+<label class="dc-zoek"><span>Zoek in deze API</span><input type="search" data-dc-zoek placeholder="Bijvoorbeeld export of project"></label><p class="dc-leeg" hidden>Niets gevonden. Probeer een ander woord.</p>
+
+
+<section><h2 id="tools">Tools voor AI-assistenten (MCP)</h2><p>Een AI-assistent die MCP ondersteunt, kan deze opdrachten uitvoeren.</p><h3 id="tool-calculate">calculate</h3><details class="dc-item" id="t-calculate"><summary><code class="dc-pad">calculate</code><span class="dc-oms">Bereken warmteverlies (ISSO 51:2023) van een Project JSON. Geeft de full ProjectResult terug — per-room phi_HL/phi_T/phi_V plus building summary (connection_capacity, …</span></summary><div class="dc-in"><p>Bereken warmteverlies (ISSO 51:2023) van een Project JSON. Geeft de full ProjectResult terug — per-room phi_HL/phi_T/phi_V plus building summary (connection_capacity, total_envelope_loss, etc).</p></div></details><div class="dc-item dc-plat" id="t-calculate-file"><code class="dc-pad">calculate_file</code><span class="dc-oms">Open een .ifcenergy of .isso51.json bestand en bereken het project. Update ook de project://current en result://current resources.</span></div><h3 id="tool-overig">overig</h3><div class="dc-item dc-plat" id="t-parse-ifcenergy"><code class="dc-pad">parse_ifcenergy</code><span class="dc-oms">Parse een .ifcenergy IFCX bestand zonder te berekenen. Geeft project + result (indien aanwezig) + modeller-snapshot terug.</span></div><details class="dc-item" id="t-generate-pdf"><summary><code class="dc-pad">generate_pdf</code><span class="dc-oms">Genereer een PDF-rapport uit een project-bestand (.ifcenergy / .isso51.json / raw Project JSON). Schrijft naar het opgegeven output-pad. Vereist dat het gen_pdf binary …</span></summary><div class="dc-in"><p>Genereer een PDF-rapport uit een project-bestand (.ifcenergy / .isso51.json / raw Project JSON). Schrijft naar het opgegeven output-pad. Vereist dat het gen_pdf binary is gebouwd (cargo build --release --bin gen_pdf, OF download van CI artifact gen-pdf-cli).</p></div></details><div class="dc-item dc-plat" id="t-get-schema"><code class="dc-pad">get_schema</code><span class="dc-oms">Haal de JSON schema van project of result op (uit schemas/v1/).</span></div><div class="dc-item dc-plat" id="t-list-constructions"><code class="dc-pad">list_constructions</code><span class="dc-oms">Lijst van standaard constructies uit de bibliotheek (Rc-waarden, lambdas). Geeft de catalogue.json content terug.</span></div></section>
+<p class="dc-bron">Overgenomen uit de broncode op GitHub, in de taal van de makers: <a href="https://github.com/OpenAEC-Foundation/open-heatloss-studio/blob/HEAD/mcp-server/src/index.ts" target="_blank" rel="noopener">index.ts</a>, <a href="https://github.com/OpenAEC-Foundation/open-heatloss-studio/blob/HEAD/mcp-server/README.md" target="_blank" rel="noopener">README.md</a>.</p></div></div>
+</main>
+<div id="shared-footer"><!-- footer:start --><!-- footer:end --></div>
+<script src="/shared/documentatie.js" defer></script>
+<script src="/shared/i18n.js?v=20261105"></script>
+</body>
+</html>

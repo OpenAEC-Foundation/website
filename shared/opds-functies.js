@@ -68,14 +68,14 @@
   const STIJL = `
     .opf { margin-top: var(--sp-8); }
     .opf-intro { color: var(--text-muted); max-width: 60rem; margin-bottom: var(--sp-6); }
-    .opf-zoek { width: 100%; max-width: 32rem; padding: var(--sp-3) var(--sp-4); border: 1.5px solid rgba(42,42,50,0.15); border-radius: var(--radius-md);
+    .opf-zoek { width: 100%; max-width: 32rem; padding: var(--sp-3) var(--sp-4); border: 1.5px solid rgba(28,25,23,0.15); border-radius: var(--radius-md);
       font: inherit; font-size: 0.95rem; margin-bottom: var(--sp-6); background: #fff; }
     .opf-zoek:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
     /* Evenredig: vaste kolommen die de breedte vullen, gelijke hoogte per rij */
     .opf-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(5.4rem, auto); gap: var(--sp-4); align-items: stretch; }
     @media (max-width: 900px) { .opf-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .opf-tabs { grid-template-columns: 1fr; } }
-    .opf-tab { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); border-radius: var(--radius-lg); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); }
+    .opf-tab { background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); }
     .opf-tab[open] { grid-column: 1 / -1; }
     .opf-tab > summary { cursor: pointer; padding: var(--sp-4) var(--sp-5); font-family: var(--font-heading);
       font-weight: 600; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--sp-3); list-style: none; }
@@ -86,10 +86,10 @@
     .opf-ctx { display: block; color: var(--text-muted); font-weight: 400; font-size: 0.8rem; }
     .opf-body { padding: 0 var(--sp-5) var(--sp-4); }
     .opf-groep { margin-top: var(--sp-3); }
-    .opf-groep h5 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--amber);
+    .opf-groep h5 { font-size: 0.8rem; color: var(--orange-text);
       margin: 0 0 var(--sp-2); }
     .opf-lijst { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
-    .opf-lijst li { font-size: 0.85rem; padding: 2px 8px; background: var(--concrete); border: 1px solid rgba(42,42,50,0.08); border-radius: var(--radius-sm); }
+    .opf-lijst li { font-size: 0.85rem; padding: 2px 8px; background: var(--concrete); border: 1px solid var(--line-warm); border-radius: var(--radius-sm); }
     .opf-lijst li[title] { cursor: help; }
     .opf-leeg { color: var(--text-muted); }
     .opf-mcp { margin-top: var(--sp-10); }

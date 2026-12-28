@@ -20,6 +20,11 @@
  */
 
 const fs = require('fs');
+const AI = require('../../content/ai-skills.js');
+const skillsLine = (slug) => {
+  const used = AI.bij('kennis', `/wiki/regelgeving/praktijk/${slug}/`);
+  return used.length ? `<p><strong>Toetsen met AI?</strong> Dit hoofdstuk zit in de AI-skill ${used.map((s) => `<a href="/academy/ai-skills/${s.id}/">${s.t[0]}</a>`).join(' en ')}.</p>` : '';
+};
 const path = require('path');
 const A = require('./afleiding');
 const { esc, escAttr } = require('./model');
@@ -158,6 +163,7 @@ function buildPraktijk({ root, ix, P, chrome, emit, notice }) {
 ${c.body.trim()}
         <h2 id="artikelen">Alle artikelen bij dit hoofdstuk</h2>
         <p class="pk-arts">${c.articles.slice().sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(nr => `<a href="${ix.artHref('art-' + nr)}">${nr} <span>${esc(A.text(ix.model.artikelen['art-' + nr].titel || '').replace(/^\((.*)\)$/, '$1'))}</span></a>`).join('')}</p>
+        ${skillsLine(c.slug)}
         <nav class="rg-pager" aria-label="Vorige en volgende">${link(prev, 'prev', 'Vorige')}${link(next, 'next', 'Volgende')}</nav>
         ${note}
       </article>

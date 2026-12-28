@@ -205,3 +205,15 @@ test('a registered host inside an iframe cannot initialize analytics', async t =
     assert.equal(await frame.evaluate(() => typeof window.OpenAECStatistics), 'undefined');
     assert.equal(googleRequests(requests).length, 0);
 });
+
+test('the notice follows the page language and falls back to English', async t => {
+    const { page } = await fixture(t);
+    const expected = { nl: 'Weigeren', en: 'Decline', fr: 'Refuser', tr: 'Reddet', es: 'Rechazar', de: 'Ablehnen', ja: 'Decline' };
+    for (const [lang, label] of Object.entries(expected)) {
+        await page.evaluate(value => { document.documentElement.lang = value; }, lang);
+        await page.waitForFunction(text => document.getElementById('analytics-deny').textContent === text, label);
+    }
+    assert.equal(await page.locator('#analytics-settings').isVisible(), false);
+    await page.click('#analytics-deny');
+    assert.equal(await page.locator('#analytics-settings').isVisible(), true);
+});

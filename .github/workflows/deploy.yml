@@ -13,7 +13,9 @@ permissions:
 
 concurrency:
   group: deploy-website
-  cancel-in-progress: true
+  # Let a running deploy finish: cancelling it halfway leaves the site half updated.
+  # A newer push waits; only the newest waiting run is kept.
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -28,5 +30,13 @@ jobs:
         README.md
         LICENSE.md
         openaec-website.jsx
+        CLAUDE.md
+        AGENTS.md
+        /marketing/
+        /docs/
+        /scripts/
+        /linkedin-post/
+        /old/
+        /presentation foundation/
     secrets:
       deploy_ssh_key: ${{ secrets.DEPLOY_SSH_KEY }}

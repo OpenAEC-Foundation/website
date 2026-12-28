@@ -338,9 +338,9 @@ ${Object.entries(q.keuzes).map(([k, w]) => `      <label><input type="radio" nam
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">${nl ? naarEngels('/en' + pad) : ''}
 </head>
 <body>
@@ -414,9 +414,9 @@ for (const [lang, taal] of Object.entries(TALEN)) {
   const base = taal.base;
   const hoofd = `
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">`;
   const statisch = lang === 'nl' ? '' : `\n  <meta name="i18n-static" content="${lang}">`;
   const enPad = (p, slug) => (lang === 'nl' ? (slug === null || TALEN.en.built.has(slug)) : true) ? '/en' + p : '';
@@ -545,7 +545,7 @@ ${DELEN[lang].footer}
 </head>
 <body class="ex-page">
   <header class="ex-bar">
-    <a class="ex-bar-brand" href="${base}/academy/consultant/"><img src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="22" height="25"><span>${t.opleiding}</span></a>
+    <a class="ex-bar-brand" href="${base}/academy/consultant/"><img src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="22" height="25"><span>${t.opleiding}</span></a>
     <a class="ex-bar-back" href="${base}${pad}">&larr; ${t.terugLes}</a>
   </header>
   <main id="main" class="ex-main">
@@ -660,7 +660,7 @@ ${items}
     route: 'De route',
     telling: `0 van de ${live} examens gehaald.`,
     worden: 'OpenAEC Consultant worden',
-    wordenP: `      <p>Implementatiepartners van OpenAEC zijn erkend in drie lagen. Hoe meer gecertificeerde consultants een partner heeft, hoe hoger de laag. Met deze opleiding telt je certificaat mee voor de erkenning van je werkgever. Wil je partner worden, kijk dan op <a href="/partner/">Word OpenAEC-partner</a>.</p>
+    wordenP: `      <p>Implementatiepartners van OpenAEC zijn erkend in drie lagen. Hoe meer gecertificeerde consultants een partner heeft, hoe hoger de laag. Met deze opleiding telt je certificaat mee voor de erkenning van je werkgever. Wil je met je bedrijf implementatiepartner worden, mail dan naar <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>
       <p>Al ervaring met de SuperCloud? Het korte profiel <a href="/academy/implementatie-supercloud/">Implementatie SuperCloud</a> staat ook open.</p>`
   } : {
     pill: 'Academy · training',
@@ -683,7 +683,7 @@ ${items}
     route: 'The route',
     telling: `0 of the ${live} exams passed.`,
     worden: 'Becoming an OpenAEC Consultant',
-    wordenP: `      <p>OpenAEC implementation partners are recognised in three tiers. The more certified consultants a partner has, the higher the tier. With this training your certificate counts towards your employer's recognition. Want to become a partner? See <a href="/en/partner/">Become an OpenAEC partner</a>.</p>`
+    wordenP: `      <p>OpenAEC implementation partners are recognised in three tiers. The more certified consultants a partner has, the higher the tier. With this training your certificate counts towards your employer's recognition. Want your company to become an implementation partner? Email <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>`
   };
   const html = `<!DOCTYPE html>
 <html lang="${lang}">
@@ -711,9 +711,9 @@ ${items}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">${lang === 'nl' && heeftEn ? naarEngels('/en' + pad) : ''}
   <!-- schema:start -->
   <!-- schema:end -->
@@ -792,9 +792,9 @@ function mijn(lang, taal) {
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://open-aec.com${base}${pad}">${nl ? '' : `\n  <meta name="i18n-static" content="${lang}">`}
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <link rel="stylesheet" href="/academy/consultant/opleiding.css?v=${V}">
   <link rel="stylesheet" href="/academy/academy-account.css?v=${V}">
 </head>

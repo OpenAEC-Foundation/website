@@ -30,7 +30,115 @@ test('de viewer laadt alleen bestanden die er zijn', () => {
   for (const page of ['academy/details/index.html', 'en/academy/details/index.html']) {
     for (const [, url] of read(page).matchAll(/(?:href|src)="(\/academy\/details\/[^"?]+\.(?:js|css))/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${page}: ${url}`);
   }
-  for (const file of ['details.js', 'heat-worker.js']) {
-    for (const [, url] of read(`academy/details/${file}`).matchAll(/from '(\/[^']+)'/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${file}: ${url}`);
+  for (const file of ['details.js', 'heat-worker.js', 'gebouw.js', 'feedback.js']) {
+    for (const [, url] of read(`academy/details/${file}`).matchAll(/from '(\/[^'?]+)(?:\?[^']*)?'/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${file}: ${url}`);
+  }
+});
+
+const SYSTEMS = ['kalkzandsteen', 'gietbouw', 'hsb', 'clt'];
+const FLOORS = ['balklaag', 'breedplaat', 'kanaalplaat', 'gestort'];
+const placed = index.details.filter((d) => d.place);
+const housing = placed.filter((d) => SYSTEMS.includes(d.systems[0].system));
+const halls = placed.filter((d) => d.number.startsWith('H-'));
+const flats = placed.filter((d) => ['stapelbouw', 'houtbouw'].includes(d.systems[0].system));
+const renovation = placed.filter((d) => ![housing, halls, flats].some((list) => list.includes(d)) && !d.number.startsWith('R-'));
+const others = index.details.filter((d) => !d.place);
+
+test('elk detail heeft precies één plek in de 3D-gebouwen', () => {
+  // Een appartementengebouw leent plekken van de seriematige woningbouw; binnen één gebouw staat elke plek er één keer.
+  const perBuilding = read('academy/details/gebouw.js').split(/\r?\n(?=(?:export )?function )/).map((part) => [...part.matchAll(/\['([a-z0-9-]+)', (?:\[(?!')|line\()/g)].map((m) => m[1]));
+  for (const own of perBuilding) assert.equal(new Set(own).size, own.length, `een plek staat dubbel: ${own.filter((m, i) => own.indexOf(m) !== i)}`);
+  const marks = [...new Set(perBuilding.flat())];
+  assert.deepEqual([...marks].sort(), [...new Set([...housing, ...renovation, ...flats].map((d) => d.place)), ...others.map((d) => d.id)].sort());
+  // Een nummer hoort bij één plek; dezelfde plek heeft in een ander gebouw een eigen nummer.
+  const byNumber = new Map();
+  for (const d of [...housing, ...renovation, ...flats, ...others]) byNumber.set(d.number, new Set([...(byNumber.get(d.number) ?? []), d.place ?? d.id]));
+  for (const [number, places] of byNumber) assert.equal(places.size, 1, `nummer ${number} staat bij ${[...places].join(' en ')}`);
+});
+
+test('wat het appartementengebouw van de woningbouw leent, bestaat daar', () => {
+  const [, system, places] = read('academy/details/details.js').match(/const LENT = \{ stapelbouw: \{ system: '([a-z-]+)', places: \[([^\]]+)\]/);
+  for (const [, place] of places.matchAll(/'([a-z-]+)'/g)) assert.equal(housing.filter((d) => d.place === place && d.systems.some((s) => s.system === system)).length, 1, place);
+});
+
+test('elke plek in de woning heeft in elk bouwsysteem één detail, met hetzelfde nummer en dezelfde naam', () => {
+  const places = new Set(housing.map((d) => d.place));
+  assert.equal(places.size, 29);
+  for (const place of places) {
+    const here = housing.filter((d) => d.place === place);
+    for (const system of SYSTEMS) assert.equal(here.filter((d) => d.systems.some((s) => s.system === system)).length, 1, `${place}: ${system}`);
+    assert.equal(new Set(here.map((d) => `${d.number} ${d.names.nl} ${d.names.en}`)).size, 1, `${place} heeft meer dan één naam of nummer`);
+  }
+});
+
+test('de villa wijst alleen plekken aan die een detail hebben, en de nummers van de hal zijn uniek', () => {
+  const source = read('academy/details/gebouw.js');
+  const villa = source.slice(source.indexOf('function villa('), source.indexOf('export const HALL_PLACES'));
+  const marks = [...villa.slice(villa.lastIndexOf('return {')).matchAll(/(?:'([a-z-]+)'|\b([a-z]+)): \[/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(marks.length >= 15);
+  for (const place of marks) assert.ok(housing.some((d) => d.place === place), place);
+  const numbers = [...source.matchAll(/\['(H-\d+)'/g)].map((m) => m[1]);
+  assert.equal(numbers.length, 12);
+  assert.equal(new Set(numbers).size, 12);
+});
+
+test('elke plek in de stalen hal heeft één detail, met het nummer en de naam uit het 3D-model', () => {
+  const source = read('academy/details/gebouw.js');
+  const from = source.indexOf('export const HALL_PLACES');
+  const block = source.slice(from, source.indexOf('};', from));
+  const names = Object.fromEntries([...block.matchAll(/(?:'([a-z-]+)'|\b([a-z]+)): \['(H-\d+)', '([^']+)', '([^']+)'/g)].map((m) => [m[1] ?? m[2], [m[3], m[4], m[5]]]));
+  const all = halls.filter((d) => d.systems.some((s) => s.system === 'staal'));
+  // Bij elk dak en elke gevel heeft een plek precies één detail.
+  for (const roof of ['hellend', 'plat']) for (const facade of ['sandwich', 'binnendoos']) {
+    const here = all.filter((d) => (!d.roof || d.roof === roof) && (!d.facade || d.facade === facade));
+    assert.deepEqual(here.map((d) => d.number).sort(), Object.values(names).map(([number]) => number).sort(), `${roof}, ${facade}`);
+  }
+  const steel = all.filter((d) => d.roof !== 'plat' && d.facade !== 'binnendoos');
+  assert.deepEqual(Object.fromEntries(steel.map((d) => [d.place, [d.number, d.names.nl, d.names.en]])), names);
+  assert.equal(steel.length, 12);
+});
+
+test('elke plek bij verbouw heeft voor elke bestaande vloer één detail', () => {
+  const places = new Set(renovation.map((d) => d.place));
+  assert.equal(places.size, 11);
+  for (const place of places) assert.deepEqual(renovation.filter((d) => d.place === place).flatMap((d) => d.systems.map((s) => s.system)).sort(), [...FLOORS].sort(), place);
+});
+
+test('elke plek in het restauratiegebouw heeft een detail, met de bron erbij', () => {
+  const source = read('academy/details/gebouw.js');
+  const from = source.indexOf('function restoration()');
+  const block = source.slice(from, source.indexOf('Een vrijstaande villa', from));
+  const marks = [...block.matchAll(/\bat\('([a-z-]+)'/g)].map((m) => `restauratie-${m[1]}`);
+  const own = index.details.filter((d) => d.number.startsWith('R-'));
+  assert.equal(own.length, 20);
+  assert.deepEqual([...marks].sort(), own.map((d) => d.place).sort());
+  for (const item of own) assert.match(read(`library/api/v1/${item.files.detail.url}`), /Stichting ERM/, item.id);
+});
+
+test('het titelblok toont het logo van de stichting in de kleuren van de huisstijl', () => {
+  const code = read('academy/details/details.js');
+  const [, logo] = code.match(/href: '(\/shared\/assets\/logo\/openaec-logo-liggend-donker\.svg)'/);
+  assert.equal(read(logo.slice(1)), read('docs/huisstijl/logo/openaec-logo-liggend-donker.svg'));
+  const style = read('academy/details/details.css');
+  for (const [name, colour] of [['dark', '#1C1917'], ['accent', '#F08C0A'], ['sand', '#FAF4EA']]) assert.match(style, new RegExp(`\\.dt-fill-${name} \\{ fill: ${colour}`));
+});
+
+test('een verdiepingsdetail staat niet op peil = 0, en elke peilmaat is in te vullen', () => {
+  for (const item of index.details.filter((d) => d.id.startsWith('verdiepingsvloer-'))) {
+    const detail = JSON.parse(read(`library/api/v1/${item.files.detail.url}`)).data.map((n) => n.attributes?.['openaec::detail']).find(Boolean);
+    assert.equal(detail.datumAt, 3000, item.id);
+  }
+  assert.match(read('academy/details/details.js'), /level\(measures, levelsOf\(detail, parts, lang\)\)/);
+});
+
+test('elke tegel en elke tekening draagt de vermelding concept', () => {
+  const code = read('academy/details/details.js');
+  assert.match(code, /class: 'dt-stamped' }, DRAFT\(\)/);
+  assert.match(code, /class: 'dt-stamp' }, DRAFT\(\)/);
+});
+
+test('de pagina zelf meldt bovenaan dat alle details concept zijn', () => {
+  for (const [page, word] of [['academy/details/index.html', 'Concept'], ['en/academy/details/index.html', 'Draft']]) {
+    assert.match(fs.readFileSync(path.join(__dirname, '..', page), 'utf8'), new RegExp(`class="dt-notice"[^>]*><strong>${word}`), page);
   }
 });

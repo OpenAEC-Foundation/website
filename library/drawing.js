@@ -48,8 +48,7 @@ function centroidOf(loops) {
 // stored as two points with arcs between them.
 function bounds(lines) {
   const points = lines.flatMap((l) => flatten(l.outline, 24));
-  const [xs, ys] = [points.map((p) => p[0]), points.map((p) => p[1])];
-  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  return points.reduce((b, [x, y]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), y0: Math.min(b.y0, y), y1: Math.max(b.y1, y) }), { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
 }
 
 /**
@@ -77,12 +76,12 @@ function shortened(lines) {
 }
 
 /** A drawing of a component: its own section, or with `view` one of the views of its model. */
-export function drawing({ solids, profiles = [] }, { view, dimensions = true, label = '', fill, axes = true, style = {} } = {}) {
+export function drawing({ solids, profiles = [] }, { view, dimensions = true, label = '', axes = true, style = {} } = {}) {
   const seen = view ? viewOf(solids, view) : null;
-  const { lines, hidden = 0, i: along, at } = seen ?? shortened(drawingOf(solids, profiles));
+  const { lines, hidden = 0, i: along, at } = seen ?? (solids.some((s) => s.screw) ? { lines: drawingOf(solids, profiles) } : shortened(drawingOf(solids, profiles)));
   const all = bounds(lines);
   // Sizes go on the side view of an embedded part, or on the front view of a frame.
-  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'front') ? lines.filter((l) => l.view === 'front') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation' && !l.open);
+  const front = seen ? lines.filter((l) => l.layer !== 'axis') : lines.some((l) => l.view === 'front') ? lines.filter((l) => l.view === 'front' && l.layer !== 'axis') : lines.some((l) => l.view === 'side') ? lines.filter((l) => l.view === 'side' && l.layer !== 'axis') : lines.filter((l) => l.layer === 'elevation' && !l.open);
   const main = bounds(front.length ? front : lines);
   const scale = Math.max(all.x1 - all.x0, all.y1 - all.y0);
   const profile = !seen && profiles.length > 0 && !solids.length;
@@ -94,8 +93,8 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
   });
   if (seen) {
     // The faces as one flat area, with their lines over it.
-    for (const [kind, clear] of [['elevation', false], ['glass', true]]) {
-      const d = seen.faces.filter((f) => f.clear === clear).map(({ outline }) => `M${outline.map(([x, y]) => `${x},${-y}`).join('L')}Z`).join('');
+    for (const [kind, clear] of [['elevation', false], ['demolished', false], ['glass', true]]) {
+      const d = seen.faces.filter((f) => f.clear === clear && Boolean(f.demolished) === (kind === 'demolished')).map(({ outline }) => `M${outline.map(([x, y]) => `${x},${-y}`).join('L')}Z`).join('');
       if (d) svg.append(make('path', { class: `${kind} face`, d }));
     }
   }
@@ -108,12 +107,15 @@ export function drawing({ solids, profiles = [] }, { view, dimensions = true, la
   }
   // Only parts that touch need a light edge between them; on a thin lone part it would eat the steel.
   const lone = groups.size === 1;
+  // The colour of the material, under its hatch.
+  const rgb = (value) => value && `rgb(${value.map((c) => Math.round(c * 255)).join(',')})`;
+  const colour = (line) => (['section', 'insulation'].includes(line.layer) && !style.solid && !line.solid ? rgb(line.fill ?? style.fill) : undefined);
   for (const group of groups.values()) {
     const { layer } = group[0];
     if (layer === 'axis') continue;
     svg.append(make('path', {
       class: (style.solid || group[0].solid) && layer === 'section' && !group[0].open ? `section solid${lone || group[0].solid ? ' lone' : ''}` : layer,
-      ...(group[0].open ? { style: 'fill:none' } : fill && layer === 'section' && !style.solid && !group[0].solid ? { style: `fill:${fill}` } : {}),
+      ...(group[0].open ? { style: 'fill:none' } : colour(group[0]) ? { style: `fill:${colour(group[0])}` } : {}),
       'fill-rule': 'evenodd',
       'vector-effect': 'non-scaling-stroke',
       'stroke-width': layer === 'section' ? 1.4 : 1,

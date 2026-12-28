@@ -1,0 +1,1411 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/api/v1/ready",
+   "o": "Server readiness, version and active document id",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Ready"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/state",
+   "o": "Full editor state: session, documents, selection, command, camera",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "State"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/capabilities",
+   "o": "Feature and collection advertisement",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Capabilities"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/documents",
+   "o": "Open documents",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Documents"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/documents",
+   "o": "Open a drawing ({path}), start from a template ({template}, .dwt/.dwg/.dxf), or create a fresh untitled document in its own tab (empty body)",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "template",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Document ready"
+    ],
+    [
+     "201",
+     "Fresh document created"
+    ],
+    [
+     "400",
+     "Open failed"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/documents/{id}",
+   "o": "Close a document; a dirty document needs ?discard=true",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Closed"
+    ],
+    [
+     "400",
+     "Dirty document without discard"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/sysvars",
+   "o": "Read sysvars (?names=csv; empty list returns every readable name)",
+   "velden": [
+    {
+     "n": "names",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Values"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/sysvars",
+   "o": "Set sysvars atomically ({set:{name:value,…}}; unknown_sysvar / invalid_sysvar_value refused)",
+   "velden": [
+    {
+     "n": "set",
+     "t": "object",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "get",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Applied"
+    ],
+    [
+     "400",
+     "Unknown sysvar or invalid value"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/xrefs",
+   "o": "Fresh structured external-reference listing (direct and nested rows; embedded images omitted)",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "{count,xrefs[]}; rows contain id, name, kind, format, reference_type, status, saved_path, resolved_path, parent_id, nested, size_bytes, modified_unix_ms"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/xref_reload",
+   "o": "Reload one direct DWG/DXF xref, underlay, or point cloud; prior content survives load failure",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Direct reference id from GET /api/v1/xrefs"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Fresh reference and diagnostics"
+    ],
+    [
+     "400",
+     "Unsupported kind or load failure"
+    ],
+    [
+     "404",
+     "Unknown reference"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/xref_unload",
+   "o": "Unload one direct reference without deleting its definition",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Direct reference id from GET /api/v1/xrefs"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Fresh reference, session_only, unchanged"
+    ],
+    [
+     "404",
+     "Unknown reference"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/xref_detach",
+   "o": "Detach one direct reference, its insertion, and owned dependent records in one undo step",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Direct reference id from GET /api/v1/xrefs"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Detached id and name"
+    ],
+    [
+     "404",
+     "Unknown reference"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/xref_bind",
+   "o": "Bind one direct DWG/DXF xref into a local block definition",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": "Direct reference id from GET /api/v1/xrefs"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Local block and unremapped count"
+    ],
+    [
+     "400",
+     "Unsupported kind or bind failure"
+    ],
+    [
+     "404",
+     "Unknown reference"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/xref_set_path",
+   "o": "Set one direct reference's stored path or path type without reloading",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "path",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "path_type",
+     "t": "full | relative | none",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "old_path, saved_path, reload_required, unchanged, reference"
+    ],
+    [
+     "400",
+     "Invalid or unconvertible path"
+    ],
+    [
+     "404",
+     "Unknown reference"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/xref_set_type",
+   "o": "Switch one direct DWG/DXF xref between attachment and overlay",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "reference_type",
+     "t": "attach | overlay",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Fresh reference and unchanged"
+    ],
+    [
+     "400",
+     "Unsupported kind or invalid reference type"
+    ],
+    [
+     "404",
+     "Unknown reference"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/layouts",
+   "o": "List layouts",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Layouts"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/layouts",
+   "o": "Create a layout with the default page setup",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "201",
+     "Layout created"
+    ],
+    [
+     "400",
+     "Duplicate or invalid name"
+    ]
+   ]
+  },
+  {
+   "m": "PATCH",
+   "p": "/api/v1/layouts/{name}",
+   "o": "Rename a layout",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "new_name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Layout renamed"
+    ],
+    [
+     "400",
+     "Duplicate or invalid new name"
+    ],
+    [
+     "404",
+     "Unknown layout"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/layouts/{name}",
+   "o": "Delete a layout",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Layout deleted"
+    ],
+    [
+     "400",
+     "Deletion refused"
+    ],
+    [
+     "404",
+     "Unknown layout"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/layouts/{name}/activate",
+   "o": "Activate a layout",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Layout activated"
+    ],
+    [
+     "404",
+     "Unknown layout"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/layouts/{name}/page-setup",
+   "o": "Read a layout's plot configuration",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Stored setup"
+    ],
+    [
+     "404",
+     "Unknown layout"
+    ]
+   ]
+  },
+  {
+   "m": "PUT",
+   "p": "/api/v1/layouts/{name}/page-setup",
+   "o": "Write a layout's plot configuration (explicit fields win)",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "paper",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "orientation",
+     "t": "portrait | landscape",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fit",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "scale",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "center",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "offset_x",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "offset_y",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "area",
+     "t": "extents | display | limits | layout | window",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "window",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "plot_style",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Stored setup"
+    ],
+    [
+     "400",
+     "Invalid paper or scale"
+    ],
+    [
+     "404",
+     "Unknown layout"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/entities",
+   "o": "Query entities (type, layer, detail, offset, limit, fields, handles, bounds, near, contains_point, intersections)",
+   "velden": [
+    {
+     "n": "type",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "layer",
+     "t": "string",
+     "v": false,
+     "o": "and ? are wildcards"
+    },
+    {
+     "n": "xdata_app",
+     "t": "string",
+     "v": false,
+     "o": "Only entities carrying XDATA of this application"
+    },
+    {
+     "n": "detail",
+     "t": "summary | geometry | full",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "offset",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "limit",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "fields",
+     "t": "string",
+     "v": false,
+     "o": "Comma-separated projection"
+    },
+    {
+     "n": "bounds",
+     "t": "string",
+     "v": false,
+     "o": "min_x,min_y,max_x,max_y"
+    },
+    {
+     "n": "near",
+     "t": "string",
+     "v": false,
+     "o": "x,y[,z] distance ranking"
+    },
+    {
+     "n": "contains_point",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "intersections",
+     "t": "string",
+     "v": false,
+     "o": "handle1,handle2"
+    },
+    {
+     "n": "where",
+     "t": "string",
+     "v": false,
+     "o": "JSON-encoded filter array over serialized properties, e.g. [{\"path\":\"/radius\",\"op\":\"gt\",\"value\":2}] with ops eq,ne,lt,lte,gt,gte,contains,starts_with,ends_with,in,exists,not_exists"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Matched entities"
+    ],
+    [
+     "400",
+     "Invalid filters"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/entities",
+   "o": "Create a batch of typed entities (Line, Circle, Arc, LwPolyline, Point, Text, MText, Insert, Solid, Hatch); missing layers are created; one undo step",
+   "velden": [
+    {
+     "n": "entities",
+     "t": "array van object",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "201",
+     "Handles of the created entities"
+    ],
+    [
+     "400",
+     "Invalid definitions; nothing committed"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/entities",
+   "o": "Erase entities by handle (?handles=a,b or body {handles})",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Erased"
+    ],
+    [
+     "404",
+     "Unknown handle; nothing erased"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/entities/{handle}",
+   "o": "One entity with full detail",
+   "velden": [
+    {
+     "n": "handle",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Entity"
+    ],
+    [
+     "404",
+     "Unknown handle"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/entities/transform",
+   "o": "Move/copy/rotate/scale/mirror/array entities (angles in degrees)",
+   "velden": [
+    {
+     "n": "handles",
+     "t": "array van string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "action",
+     "t": "move | copy | rotate | scale | mirror | array",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "vector",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "center",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "angle_deg",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "factor",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "axis",
+     "t": "array van array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "copy",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "rows",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "columns",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "row_spacing",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "column_spacing",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Transformed; created lists new handles"
+    ],
+    [
+     "400",
+     "Invalid action or parameters"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/entities/copy-to",
+   "o": "Copy entities into another open document (referenced layer definitions travel along)",
+   "velden": [
+    {
+     "n": "handles",
+     "t": "array van string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "document_id",
+     "t": "integer",
+     "v": true,
+     "o": "Target document"
+    }
+   ],
+   "antwoord": [
+    [
+     "201",
+     "New handles in the target document"
+    ],
+    [
+     "400",
+     "Target absent"
+    ],
+    [
+     "404",
+     "Unknown handle"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/entities/{handle}/xdata",
+   "o": "Read extended data (?app= filters one application)",
+   "velden": [
+    {
+     "n": "handle",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "app",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Per-application records"
+    ],
+    [
+     "404",
+     "Unknown handle"
+    ]
+   ]
+  },
+  {
+   "m": "PUT",
+   "p": "/api/v1/entities/{handle}/xdata/{app}",
+   "o": "Replace one application's extended data (typed [{code,value}]; empty list removes it; RegApp registered implicitly)",
+   "velden": [
+    {
+     "n": "handle",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "app",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Written"
+    ],
+    [
+     "400",
+     "Unsupported code"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/entities/{handle}/xdata/{app}",
+   "o": "Remove one application's extended data",
+   "velden": [
+    {
+     "n": "handle",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "app",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Removed"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/blocks",
+   "o": "Define a block from entities (BLOCK semantics: sources become the definition, one Insert placed at insert_at or base; replace:true drops a same-named definition first)",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "base",
+     "t": "array van number",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "handles",
+     "t": "array van string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "insert_at",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "replace",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "201",
+     "Definition + insert handle"
+    ],
+    [
+     "400",
+     "Invalid name, duplicate or empty selection"
+    ]
+   ]
+  },
+  {
+   "m": "DELETE",
+   "p": "/api/v1/blocks/{name}",
+   "o": "Delete a block definition with its children, markers and every Insert referencing it",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Erased count"
+    ],
+    [
+     "404",
+     "Unknown block"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/file-identity",
+   "o": "Stable per-document GUID (the drawing's SPMDOCUNIQUE value); idempotent get-or-create, renew:true mints a fresh one",
+   "velden": [
+    {
+     "n": "renew",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "The identity GUID"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/groups",
+   "o": "Create a named group over existing entities (stored in the group dictionary)",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "handles",
+     "t": "array van string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "201",
+     "Group name + handle"
+    ],
+    [
+     "404",
+     "Unknown handle"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/selection-sets",
+   "o": "Save a named handle set for this session (session-scoped by design)",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "handles",
+     "t": "array van string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "201",
+     "Stored set"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/selection-sets/{name}",
+   "o": "Recall a named selection set (?select=true also makes it the current selection)",
+   "velden": [
+    {
+     "n": "name",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "select",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Handles (+ selected count)"
+    ],
+    [
+     "404",
+     "Unknown set"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/plot",
+   "o": "Render to PDF (layout Model|name|all, area, paper, fit/scale, plot_style; per_page:true with layout all writes one PDF per layout and returns result.files)",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Pages written"
+    ],
+    [
+     "400",
+     "Plot failed"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/wblock",
+   "o": "Export entities (handles) or a block definition to a new DWG/DXF; template:<file> bases the new database on that file's tables/styles, normalize:true shifts the export so its minimum lands on the origin",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "File written"
+    ],
+    [
+     "400",
+     "Export failed"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/images",
+   "o": "Attach a picture (embedded OLE2FRAME default; linked:true for path-linked)",
+   "velden": [],
+   "antwoord": [
+    [
+     "201",
+     "Image handle"
+    ],
+    [
+     "400",
+     "Attach failed"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/commands",
+   "o": "Run one editor command line (e.g. \"LINE 0,0 10,10\")",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Command status"
+    ],
+    [
+     "400",
+     "Command failed"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/key",
+   "o": "Press a key or key combination as the keyboard would ({\"key\": \"ACCEL+PAGEDOWN\"}); it runs the key's binding. ACCEL is CTRL, or CMD on macOS",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "The normalized key that was pressed"
+    ],
+    [
+     "400",
+     "Unknown key name"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/undo",
+   "o": "Undo one step in the active document, or the one named by {document_id}",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Undone"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/redo",
+   "o": "Redo one step in the active document, or the one named by {document_id}",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Redone"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/save",
+   "o": "Save the active document, or the one named by {document_id} ({path} optional once opened); a .dwt path writes DWG bytes through a scratch file renamed into place",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Saved"
+    ],
+    [
+     "400",
+     "Save failed"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/layers",
+   "o": "Layer table",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Layers"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/header",
+   "o": "Drawing header summary",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Header"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/records",
+   "o": "Database records (collection, type, offset, limit)",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "Records"
+    ],
+    [
+     "400",
+     "Invalid query"
+    ]
+   ]
+  },
+  {
+   "m": "GET",
+   "p": "/api/v1/openapi",
+   "o": "This document",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "OpenAPI JSON"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/entities_set",
+   "o": "Atomically apply one flat common-property patch to unique entity handles in one undo step",
+   "velden": [
+    {
+     "n": "handles",
+     "t": "array van string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "layer",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "color",
+     "t": "",
+     "v": false,
+     "o": "ByLayer/ByBlock, ACI 0..256, {Index:N}, {Rgb:{r,g,b}}, or {rgb:[r,g,b]}"
+    },
+    {
+     "n": "linetype",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "linetype_scale",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "invisible",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "label",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "{requested,written,unchanged}; no-op writes create no history"
+    ],
+    [
+     "400",
+     "Unknown field, invalid value, duplicate handle, or locked/non-native target; nothing commits"
+    ],
+    [
+     "404",
+     "Unknown handle; nothing commits"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/dgn_import",
+   "o": "Prompt-free DGN import through the same conversion and placement pipeline as -DGNIMPORT",
+   "velden": [
+    {
+     "n": "path",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "model",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "units",
+     "t": "Master | Sub | master | sub",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "mapping",
+     "t": "string",
+     "v": false,
+     "o": "Standard, optionally followed by ;codepage=N"
+    },
+    {
+     "n": "codepage",
+     "t": "integer",
+     "v": false,
+     "o": "Explicit numeric code page; overrides mapping suffix and stored settings"
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Resolved path, canonical model, and top-level converted entity count"
+    ],
+    [
+     "400",
+     "Invalid DGN, model, units, mapping, codepage, or empty model"
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/api/v1/{op}",
+   "o": "Generic passthrough: any automation operation name with its JSON body (mutations are wrapped in the protocol envelope automatically)",
+   "velden": [
+    {
+     "n": "op",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ],
+   "antwoord": [
+    [
+     "200",
+     "Operation response"
+    ]
+   ]
+  }
+ ],
+ "tools": [],
+ "bronnen": [
+  {
+   "url": "https://github.com/HakanSeven12/OpenCADStudio/blob/HEAD/src/rest_openapi.json",
+   "naam": "rest_openapi.json"
+  },
+  {
+   "url": "https://github.com/HakanSeven12/OpenCADStudio/blob/HEAD/docs/automation/API-SPEC.md",
+   "naam": "API-SPEC.md"
+  }
+ ],
+ "basis": "http://127.0.0.1:8090",
+ "mcp": "",
+ "sleutel": false
+}

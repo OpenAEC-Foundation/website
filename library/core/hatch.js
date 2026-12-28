@@ -63,22 +63,57 @@ export function linesOver(families, { x0, y0, x1, y1 }, scale = 1) {
 
 /**
  * The line families of a hatch for one hatched area, in drawing units. A hatch
- * that fits the thickness, as insulation does, is drawn from face to face: its
- * crossing lines start in a corner and meet both faces, so whole crosses fill
- * the layer whatever its thickness. Any other hatch keeps its distance on
- * paper; `scale` is drawing units per millimetre on paper.
+ * that fits the thickness, as insulation does, is one zigzag from face to face:
+ * each line starts where the one before it ends, whatever the thickness. The
+ * lines of a board run `across` it, those of wood cut lengthwise `along` it. Any
+ * other hatch keeps its direction; `scale` is drawing units per millimetre on paper.
  */
 export function familiesFor(hatch, { x0, y0, x1, y1 }, scale = 1) {
-  if (hatch.fit !== 'thickness') return hatch.families.map((f) => ({ ...f, base: f.base.map((v) => v * scale), spacing: f.spacing * scale }));
   const flat = y1 - y0 <= x1 - x0;
+  // Lines along or across a layer lie evenly about its middle.
+  if (hatch.fit === 'along' || hatch.fit === 'across') return hatch.families.map((f) => ({ ...f, angle: (hatch.fit === 'along') === flat ? 0 : 90, base: [(x0 + x1) / 2, (y0 + y1) / 2], spacing: f.spacing * scale }));
+  if (hatch.fit !== 'thickness') return hatch.families.map((f) => ({ ...f, base: f.base.map((v) => v * scale), spacing: f.spacing * scale }));
   const thickness = flat ? y1 - y0 : x1 - x0;
   // The angle of the lines with the faces: the sharp one of the hatch's own lines.
   const lean = Math.min(...hatch.families.map((f) => (f.angle > 90 ? 180 - f.angle : f.angle)));
-  // A line that starts on one face ends on the other where the next X begins, so the X's join up.
-  // Half that distance gives two rows of crosses in the thickness.
-  const spacing = (thickness * Math.cos((lean * Math.PI) / 180)) / 2;
+  // A line and the one that leans the other way take up one tooth of the zigzag together.
+  const spacing = 2 * thickness * Math.cos((lean * Math.PI) / 180);
   const turn = flat ? 0 : 90;
   return [lean, 180 - lean].map((angle) => ({ angle: angle + turn, base: [x0, y0], spacing }));
+}
+
+/**
+ * The marks of a hatch that only a tile can draw, laid over a rectangle: lists
+ * of points, in drawing units with y up; one point is a dot. A hatch that fits
+ * the thickness gets a tile as high as the layer. The caller clips them.
+ */
+export function marksOver(hatch, { x0, y0, x1, y1 }, scale = 1) {
+  if (hatch.angle) return [];
+  const flat = y1 - y0 <= x1 - x0;
+  const fit = hatch.fit === 'thickness';
+  const [sx, sy] = fit ? Array(2).fill((flat ? y1 - y0 : x1 - x0) / hatch.tile[1]) : hatch.scale.map((v) => Math.abs(v) * scale);
+  const [w, h] = [hatch.tile[0] * sx, hatch.tile[1] * sy];
+  if (!(w > 0 && h > 0) || ((x1 - x0) / w) * ((y1 - y0) / h) > 4000) return [];
+  const upright = fit && !flat;
+  const [across, up] = upright ? [y1 - y0, x1 - x0] : [x1 - x0, y1 - y0];
+  // A layer keeps its marks where they are on the paper; one that fits starts at its own corner.
+  const [ox, oy] = fit ? [0, 0] : [Math.floor(x0 / w) * w - x0, Math.floor(y0 / h) * h - y0];
+  const shapes = hatch.marks.flatMap((m) => (m.kind === 'line' ? [m.points] : m.kind === 'dots' ? m.points.map((p) => [p]) : []));
+  const out = [];
+  for (let u = ox; u < across - 1e-6; u += w) for (let v = oy; v < up - 1e-6; v += h) {
+    for (const shape of shapes) {
+      const placed = shape.map(([x, y]) => [u + x * sx, v + (hatch.tile[1] - y) * sy]);
+      if (placed.every((p) => p[0] < 0 || p[0] > across || p[1] < 0 || p[1] > up)) continue;
+      out.push(placed.map(([p, q]) => (upright ? [x0 + q, y0 + p] : [x0 + p, y0 + q])));
+    }
+  }
+  return out;
+}
+
+/** The hatch that the pattern of a material names, with whatever marks it has. */
+export function hatchOf(material, hatches) {
+  const sign = /^NEN47_(\d+a?)_/.exec(material?.pattern ?? '')?.[1];
+  return (sign && (hatches?.get(`nen47-${sign}`) ?? hatches?.get(`openaec-${sign}`))) || null;
 }
 
 /**
@@ -87,15 +122,37 @@ export function familiesFor(hatch, { x0, y0, x1, y1 }, scale = 1) {
  * when that hatch has line families. `hatches` maps a hatch key to its hatch.
  */
 export function sectionStyle(family, values, materials, hatches) {
-  const material = materials?.get(values?.material ?? family.identity.material);
-  const sign = /^NEN47_(\d+)_/.exec(material?.pattern ?? '')?.[1];
-  if (family.identity.material === 'steel' || sign === '18') return { solid: [0, 0, 0] };
-  const hatch = sign && hatches?.get(`nen47-${sign}`);
-  return hatch?.families ? { hatch: { key: hatch.key, families: hatch.families, ...(hatch.fit ? { fit: hatch.fit } : {}) } } : {};
+  const name = values?.material ?? family.identity.material;
+  const material = materials?.get(name);
+  const sign = /^NEN47_(\d+a?)_/.exec(material?.pattern ?? '')?.[1];
+  if (sign === '18') return { solid: [0, 0, 0] };
+  // Wood cut lengthwise has a sign of its own.
+  const hatch = sign && hatches?.get(`nen47-${values?.grain === 'along' && ['12', '13'].includes(sign) ? 14 : sign}`);
+  return {
+    ...(hatch?.families ? { hatch: { key: hatch.key, families: hatch.families, ...(hatch.fit ? { fit: hatch.fit } : {}) } } : {}),
+    // Black on anything but steel means that the material has no colour of its own.
+    ...(material?.colour?.some(Boolean) ? { fill: material.colour } : {}),
+  };
 }
 
-/** A frame profile joins several materials, so each part of its section gets the hatch of its own material. */
+/** What a part that is cut looks like by its own material: solid black for steel, else in the colour of the material. */
+function lookOf(name, family, materials) {
+  const { solid, fill } = sectionStyle(family, { material: name }, materials);
+  return solid ? { solid: true } : fill ? { fill } : {};
+}
+
+/**
+ * Every part of a section gets the colour of its own material, as the coloured
+ * hatches of the library have it. A frame profile or a built-up wall or floor
+ * joins several materials, so there each part gets its own hatch as well.
+ */
 export function hatchParts(result, family, materials, hatches) {
-  if (family.identity.category !== 'windows') return result;
-  return { ...result, profiles: result.profiles.map((p) => (p.open || !p.material || p.hatch ? p : { ...p, hatch: sectionStyle(family, { material: p.material }, materials, hatches).hatch ?? null })) };
+  const layered = ['walls', 'systems', 'track', 'paving'].includes(family.identity.category) && new Set(result.profiles.map((p) => p.material)).size > 1;
+  const own = layered || family.identity.category === 'windows';
+  const hatchFor = (p) => (own && !p.hatch ? { hatch: (p.plain ? null : sectionStyle(family, { material: p.material, grain: p.grain }, materials, hatches).hatch) ?? null } : {});
+  return {
+    ...result,
+    profiles: result.profiles.map((p) => (p.open || !p.material ? p : { ...p, ...(p.solid ? {} : lookOf(p.material, family, materials)), ...hatchFor(p) })),
+    solids: result.solids.map((s) => ({ ...s, cut: lookOf(s.material, family, materials) })),
+  };
 }

@@ -1,0 +1,216 @@
+{
+ "rest": [],
+ "tools": [
+  {
+   "n": "office_stand",
+   "o": "Het open document: naam, soort (docx, xlsx of pptx), alleen-lezen, aantal pagina's/alinea's, bladen of dia's, en de selectie.",
+   "velden": []
+  },
+  {
+   "n": "office_zoeken",
+   "o": "Search the active Writer, Spreadsheet or Presentation document for exact text. Returns up to 25 matches.",
+   "velden": [
+    {
+     "n": "zoek",
+     "t": "string",
+     "v": true,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "office_tekst_lezen",
+   "o": "Tekstdocument: lees alinea's met nummer, tekst, stijl en kopniveau.",
+   "velden": [
+    {
+     "n": "vanaf",
+     "t": "integer",
+     "v": false,
+     "o": "Eerste alinea (1 = begin)."
+    },
+    {
+     "n": "aantal",
+     "t": "integer",
+     "v": false,
+     "o": "Aantal alinea's, standaard 200."
+    }
+   ]
+  },
+  {
+   "n": "office_tekst_invoegen",
+   "o": "Tekstdocument: voeg nieuwe alinea's in (elke regel wordt een alinea) na alinea na; 0 = vooraan, zonder = achteraan.",
+   "velden": [
+    {
+     "n": "tekst",
+     "t": "string",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "na",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "office_tekst_vervangen",
+   "o": "Tekstdocument: vervang zoek door door (exact, hoofdlettergevoelig; alles voor elke plek), of geef alinea en tekst om een hele alinea te vervangen.",
+   "velden": [
+    {
+     "n": "zoek",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "door",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "alles",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "alinea",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "tekst",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "office_cellen_lezen",
+   "o": "Rekenblad: lees de cellen van een bereik (zonder: het gebruikte deel van het blad), als getoonde tekst plus formules; hooguit 2000 cellen.",
+   "velden": [
+    {
+     "n": "blad",
+     "t": "string | integer",
+     "v": false,
+     "o": "Bladnaam of bladnummer (1 = eerste); zonder: het actieve blad."
+    },
+    {
+     "n": "bereik",
+     "t": "string",
+     "v": false,
+     "o": "Bijvoorbeeld A1:D20."
+    }
+   ]
+  },
+  {
+   "n": "office_cellen_zetten",
+   "o": "Rekenblad: zet waarden vanaf cel cel, rij voor rij. Tekst die met = begint is een formule (Engelse functienamen, komma als scheidingsteken); null maakt een cel leeg. Geeft het resultaat terug.",
+   "velden": [
+    {
+     "n": "blad",
+     "t": "string | integer",
+     "v": false,
+     "o": "Bladnaam of bladnummer (1 = eerste); zonder: het actieve blad."
+    },
+    {
+     "n": "cel",
+     "t": "string",
+     "v": true,
+     "o": "Linkerbovencel, bijvoorbeeld B2."
+    },
+    {
+     "n": "waarden",
+     "t": "array van array van string | number | boolean | null",
+     "v": true,
+     "o": "Rijen met waarden, bijvoorbeeld [[\"Aantal\", 3], [\"Totaal\", \"=SUM(B1:B1)\"]]."
+    }
+   ]
+  },
+  {
+   "n": "office_dias_lezen",
+   "o": "Presentatie: lees de tekst per dia, per tekstvak, met de notities.",
+   "velden": [
+    {
+     "n": "dia",
+     "t": "integer",
+     "v": false,
+     "o": "Alleen deze dia (1 = eerste)."
+    }
+   ]
+  },
+  {
+   "n": "office_dia_tekst",
+   "o": "Presentatie: vervang de tekst van tekstvak vak op dia dia door tekst (vaknummers uit office_dias_lezen), of vervang zoek door door op die dia.",
+   "velden": [
+    {
+     "n": "dia",
+     "t": "integer",
+     "v": true,
+     "o": ""
+    },
+    {
+     "n": "vak",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "tekst",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "zoek",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "door",
+     "t": "string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "office_dia_toevoegen",
+   "o": "Presentatie: voeg een dia toe na dia na (zonder: achteraan) met de indeling van die dia; teksten vult de tekstvakken op volgorde (zo nodig in nieuwe tekstvakken). Kan meer dan één ongedaan-stap zijn (zie ongedaanStappen).",
+   "velden": [
+    {
+     "n": "na",
+     "t": "integer",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "teksten",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "office_undo",
+   "o": "Maak de laatste bewerking in het open document ongedaan.",
+   "velden": []
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-office-studio/blob/HEAD/public/mcp-tools.json",
+   "naam": "mcp-tools.json"
+  }
+ ],
+ "basis": "",
+ "mcp": "",
+ "sleutel": false
+}

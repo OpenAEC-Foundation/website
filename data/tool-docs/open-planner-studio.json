@@ -1,0 +1,591 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/healthz",
+   "o": "Health and version",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "The server runs."
+    ],
+    [
+     "405",
+     ""
+    ]
+   ]
+  },
+  {
+   "m": "POST",
+   "p": "/v1/schedule",
+   "o": "Calculate an IFC schedule",
+   "velden": [],
+   "antwoord": [
+    [
+     "200",
+     "The schedule is calculated."
+    ],
+    [
+     "400",
+     "INVALID_INPUT (the body is not ISO-10303-21 text) or BAD_REQUEST (unknown output, or a request target that is not a valid URL)."
+    ],
+    [
+     "401",
+     "UNAUTHORIZED: the bearer token is missing or wrong."
+    ],
+    [
+     "405",
+     ""
+    ],
+    [
+     "408",
+     "UPLOAD_TIMEOUT: the body did not arrive within limits.uploadTimeoutMs."
+    ],
+    [
+     "413",
+     "PAYLOAD_TOO_LARGE: the body is larger than the limit."
+    ],
+    [
+     "415",
+     "UNSUPPORTED_MEDIA_TYPE: send one of the request content types."
+    ],
+    [
+     "422",
+     "|"
+    ],
+    [
+     "500",
+     "IFC_WRITE_FAILED or INTERNAL."
+    ],
+    [
+     "503",
+     "BUSY (a calculation runs or too many uploads; decided before the body is read) or TIMEOUT (calculation stopped). Try again after Retry-After seconds."
+    ]
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "n": "project.get",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "document.inspect",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "task.list",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "task.get",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "structure.list",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "schedule.criticalPath",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "calendar.list",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "resource.list",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "resource.histogram",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "baseline.list",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "baseline.compare",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "schedule.analyzeDelay",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "document.list",
+   "o": "",
+   "g": "lezen",
+   "velden": []
+  },
+  {
+   "n": "xer.inspect",
+   "o": "",
+   "g": "XER-herkomst",
+   "velden": []
+  },
+  {
+   "n": "task.add",
+   "o": "",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.update",
+   "o": "",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.delete",
+   "o": "",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.move",
+   "o": "",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.setInterruptions",
+   "o": "",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.setCodes",
+   "o": "",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.indent",
+   "o": "",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "task.outdent",
+   "o": "",
+   "g": "taken",
+   "velden": []
+  },
+  {
+   "n": "structure.edit",
+   "o": "",
+   "g": "codes en velden",
+   "velden": []
+  },
+  {
+   "n": "dependency.add",
+   "o": "",
+   "g": "relaties",
+   "velden": []
+  },
+  {
+   "n": "dependency.update",
+   "o": "",
+   "g": "relaties",
+   "velden": []
+  },
+  {
+   "n": "dependency.delete",
+   "o": "",
+   "g": "relaties",
+   "velden": []
+  },
+  {
+   "n": "calendar.update",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "calendar.replaceAll",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.new",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.update",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.move",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.renameTaskType",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.renumberWbs",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "project.wbsAutoNumber",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "schedule.calculate",
+   "o": "",
+   "g": "kalender, project",
+   "velden": []
+  },
+  {
+   "n": "resource.edit",
+   "o": "",
+   "g": "resources",
+   "velden": []
+  },
+  {
+   "n": "assignment.edit",
+   "o": "",
+   "g": "resources",
+   "velden": []
+  },
+  {
+   "n": "resource.level",
+   "o": "",
+   "g": "resources",
+   "velden": []
+  },
+  {
+   "n": "resource.clearLeveling",
+   "o": "",
+   "g": "resources",
+   "velden": []
+  },
+  {
+   "n": "baseline.save",
+   "o": "",
+   "g": "baselines",
+   "velden": []
+  },
+  {
+   "n": "baseline.activate",
+   "o": "",
+   "g": "baselines",
+   "velden": []
+  },
+  {
+   "n": "baseline.rename",
+   "o": "",
+   "g": "baselines",
+   "velden": []
+  },
+  {
+   "n": "baseline.delete",
+   "o": "",
+   "g": "baselines",
+   "velden": []
+  },
+  {
+   "n": "file.new",
+   "o": "",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "document.switch",
+   "o": "",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "document.duplicate",
+   "o": "",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "edit.undo",
+   "o": "",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "edit.redo",
+   "o": "",
+   "g": "documenten",
+   "velden": []
+  },
+  {
+   "n": "app.folders",
+   "o": "",
+   "g": "toegang",
+   "velden": []
+  },
+  {
+   "n": "file.export",
+   "o": "",
+   "g": "bestanden",
+   "velden": []
+  },
+  {
+   "n": "file.open",
+   "o": "",
+   "g": "bestanden",
+   "velden": []
+  },
+  {
+   "n": "file.save",
+   "o": "",
+   "g": "bestanden",
+   "velden": []
+  },
+  {
+   "n": "file.saveAs",
+   "o": "",
+   "g": "bestanden",
+   "velden": []
+  },
+  {
+   "n": "progress.import",
+   "o": "",
+   "g": "voortgang",
+   "velden": []
+  },
+  {
+   "n": "weekly.import",
+   "o": "",
+   "g": "voortgang",
+   "velden": []
+  },
+  {
+   "n": "externalLink.refresh",
+   "o": "",
+   "g": "externe relaties",
+   "velden": []
+  },
+  {
+   "n": "externalLink.edit",
+   "o": "",
+   "g": "externe relaties",
+   "velden": []
+  },
+  {
+   "n": "guide.get",
+   "o": "",
+   "g": "gids",
+   "velden": []
+  },
+  {
+   "n": "report.pdf",
+   "o": "",
+   "g": "rapport",
+   "velden": []
+  },
+  {
+   "n": "edit.select",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "edit.selectAll",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "edit.deselect",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "edit.copy",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "edit.paste",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "task.insert",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "task.dissolve",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "task.reorder",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "task.removeInterruption",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "resource.assign",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "dependency.chain",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "dependency.pick",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.exportAs",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.openRecent",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.openExample",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.autoSave",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "file.autoSaveByDefault",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "document.addPlanning",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "document.close",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "document.useVariant",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "externalLink.findDependents",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "externalLink.updates",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "externalLink.settleUpdate",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "site.projects",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  },
+  {
+   "n": "site.saveTasks",
+   "o": "",
+   "g": "scherm",
+   "velden": []
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-planner-studio/blob/HEAD/headless/server/openapi.yaml",
+   "naam": "openapi.yaml"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-planner-studio/blob/HEAD/docs/headless-mcp.md",
+   "naam": "headless-mcp.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-planner-studio/blob/HEAD/docs/headless-api.md",
+   "naam": "headless-api.md"
+  }
+ ],
+ "basis": "http://127.0.0.1:8080",
+ "mcp": "http://127.0.0.1:3878/mcp",
+ "sleutel": true
+}

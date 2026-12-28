@@ -62,14 +62,15 @@ Roadmap: https://open-aec.com/roadmap/ · Machine-readable catalog: https://open
 - [Open CalcSheet Studio](https://open-aec.com/open-calcsheet-studio/) — Structural calculations you can read back: every result shows its formula, numbers and units, and all sheets become one report. IFCX and IFC4x3.
 - [Open Speech Studio](https://open-aec.com/open-speech-studio/) — v0.12.2. Local speech-to-text and meeting notes for project meetings, without the cloud. Alternative to Dragon.
 - [Open Field Studio](https://open-aec.com/open-field-studio/) — v0.3.6. Inspection and handover: defects on the floor plan, NEN 2767 checklists and signatures. Works offline.
-- [Y-app](https://open-aec.com/y-app/) — v0.34.0. The everything app for construction companies: mail, ERP, hours, quotes, projects and planning in one tool, on ERPNext.
+- [OpenAEC Origin](https://open-aec.com/openaec-origin/) — Complete ERP system for every construction company, on ERPNext: projects, hours, warehouse, equipment, home buyers, service and finance. MIT.
+- [Extensions](https://open-aec.com/extensions/) — Marketplace with extensions per tool: Open CAD Studio, Open BIM Platform, Open PDF Studio and others.
 - [BCF Manager Studio](https://open-aec.com/bcf-manager-studio/) — BCF 2.1 issue management platform. BCF API 2.1 server, IFC GlobalId linking, self-hosted with Docker. Alternative to BIMcollab, Solibri.
 - [OpenAEC Installer](https://open-aec.com/openaec-installer/) — v0.2.7. Central hub to discover, install, update and launch every OpenAEC tool from one app. Windows, macOS, Linux.
 - [Open Safety Studio](https://open-aec.com/open-safety-studio/) — Safety analysis and risk assessment on construction projects.
 
 ### Alpha — first versions
 - [Open Heatloss Studio](https://open-aec.com/open-heatloss-studio/) — v0.1.1-alpha. Heat loss calculation per room to NEN 12831 + ISSO 51:2023: transmission and ventilation.
-- [Open BIM Studio](https://open-aec.com/open-bim-studio/) — v0.1.1. BIM modeller in DynLex: direct modelling, building systems, reinforcement and drawings from the model.
+- [Open BIM Studio](https://open-aec.com/open-bim-studio/) — v0.1.1. Development is paused. BIM modeller in DynLex: direct modelling, building systems, reinforcement and drawings from the model.
 - [Open Paint Studio](https://open-aec.com/open-paint-studio/) — v2026.43.2. Simple image editor in the spirit of MS Paint with editable vector objects. Opens more than twenty image formats including PSD, camera RAW and IFCX; exports PNG, JPEG, WebP, SVG and IFCX. Local API and MCP server for AI assistants. Windows, macOS, Linux. MIT.
 
 ### In development
@@ -113,6 +114,12 @@ Supported standards:
 - NEN 12831, NEN 2767, NEN 1414, NTA 8800, ISSO 51:2023, NLCS
 - DWG, DXF, PDF, PDF/A, GEF, BRO-xml, LAS/LAZ, E57, MS Project (.mpp), Primavera P6 (.xer)
 
+## AI skills for Dutch construction
+
+Free, open SKILL.md work instructions with the matching wiki articles included. They work with any AI model, including open models running locally. Results are drafts that a qualified professional must check.
+- Overview: https://open-aec.com/academy/ai-skills/ (English: https://open-aec.com/en/academy/ai-skills/)
+- Machine-readable list with versions and download addresses: https://open-aec.com/api/skills.json
+
 ## Pricing & business model
 
 - All software: **free and open source** (mostly LGPL-3.0)
@@ -133,7 +140,7 @@ Supported standards:
 - Statistics: https://open-aec.com/statistieken/
 - Policy & clean-room reverse engineering: https://open-aec.com/beleid/
 - IFCX specification: https://open-aec.com/ifcx/
-- Quote request: https://open-aec.com/offerte/
+- Commercial support and quotes (OpenAEC Studio, a separate company): https://open-aec-studio.com/en/contact
 - All social channels: https://open-aec.com/socials/
 - LinkedIn: https://www.linkedin.com/company/openaec-foundation-io
 - Mastodon: https://mastodon.social/@openaec
@@ -148,14 +155,14 @@ Most tools are LGPL-3.0 licensed; some are LGPL-2.1, MIT (Open Paint Studio) or 
 <!-- stats:start -->
 ## Key facts (generated, do not edit by hand)
 
-Last updated: 2026-12-22
+Last updated: 2026-12-28
 
-- 98 public repositories on GitHub (98 total including private)
-- 49,262 commits by 159 contributors
-- 6,961 GitHub stars, 989 forks
-- 4,243 issues closed, 5,482 pull requests merged
+- 100 public repositories on GitHub (100 total including private)
+- 55,139 commits by 166 contributors
+- 7,169 GitHub stars, 1,021 forks
+- 4,654 issues closed, 6,637 pull requests merged
 - 27 tools in the catalog — machine-readable at https://open-aec.com/api/tools.json
-- 456,768 downloads across 27 released tools
+- 485,889 downloads across 28 released tools
 - Most tools LGPL-3.0 (some LGPL-2.1, MIT or MPL-2.0), built with Rust + Tauri 2 + TypeScript
 - Cross-platform: Windows, macOS, Linux, web
 

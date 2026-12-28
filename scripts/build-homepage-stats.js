@@ -139,6 +139,21 @@ if (publicRepos != null) {
   });
 }
 
+// ─── Homepage counters: number of tools and total downloads ─────────────
+// The tool counts follow the cards themselves (international standards are not
+// tools), both in the HTML and in the inline translations of all languages.
+const cards = [...html.matchAll(/<article class="tool-card([^"]*)"([^>]*)>/g)].filter(m => !/data-categories="STD"/.test(m[2]));
+const soonCount = cards.filter(m => /\bis-soon\b/.test(m[1])).length;
+const toolCounts = { total: cards.length, ready: cards.length - soonCount, soon: soonCount };
+for (const [key, n] of Object.entries(toolCounts)) {
+  html = html.replace(new RegExp(`(data-tools-${key}>)\\d+(<)`, 'g'), `$1${n}$2`);
+}
+const grandTotal = fs.existsSync(downloadsPath) ? JSON.parse(fs.readFileSync(downloadsPath, 'utf8')).grandTotal : 0;
+if (grandTotal) {
+  html = html.replace(/(\sdata-dl>)[^<]*(<)/, `$1${grandTotal.toLocaleString('nl-NL')}$2`)
+    .replace(/(data-dl-balk style="width:)[^"]*(")/, `$1${Math.min(100, grandTotal / 5000).toFixed(1)}%$2`);
+}
+
 fs.writeFileSync(indexPath, html);
 console.log(`Updated ${updates} tool cards with current GitHub stats`);
 if (totalsUpdates > 0) {

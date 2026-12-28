@@ -34,7 +34,7 @@ export function swatch(hatch, { fill = '#FFFFFF', label = '', width = 120, heigh
     });
     parts.unshift(svg('defs', {}, svg('pattern', {
       id, width: w, height: h, patternUnits: 'userSpaceOnUse',
-      patternTransform: layer ? `translate(${layer.x} ${layer.y}) scale(${layer.height / h / 2})` : `scale(${MM}) rotate(${hatch.angle}) scale(${hatch.scale[0]} ${hatch.scale[1]})`,
+      patternTransform: layer ? `translate(${layer.x} ${layer.y}) scale(${layer.height / h})` : `scale(${MM}) rotate(${hatch.angle}) scale(${hatch.scale[0]} ${hatch.scale[1]})`,
     }, ...marks)));
     parts.push(svg('rect', { ...(layer ?? frame), fill: `url(#${id})` }));
     if (layer) for (const y of [layer.y, layer.y + layer.height]) parts.push(svg('line', { x1: 1, x2: width - 1, y1: y, y2: y, stroke: '#16161B', 'stroke-width': 1.8 }));

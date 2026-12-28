@@ -25,14 +25,14 @@
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <link rel="alternate" type="application/json" href="/data/tekeningstandaard/nl.json" title="Tekeningstandaard NL (dataset)">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .ts-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
     .ts-toc { position: sticky; top: 96px; font-size: 0.9rem; }
-    .ts-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
-    .ts-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .ts-toc strong { display: block; font-family: var(--font-body); font-size: 0.8rem; color: #B45309; margin-bottom: var(--sp-3); }
+    .ts-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(28,25,23,0.1); }
     .ts-toc a:hover { color: #B45309; border-left-color: var(--amber); }
     .ts-body { min-width: 0; }
     .ts-intro { color: var(--text-on-light); line-height: 1.7; }
@@ -45,12 +45,12 @@
     .ts-lead { max-width: 760px; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
     .ts-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: var(--sp-2); }
-    .ts-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); white-space: nowrap; }
-    .ts-table td { padding: 9px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .ts-table th { text-align: left; font-family: var(--font-body); font-weight: 600; font-size: 0.78rem; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); white-space: nowrap; }
+    .ts-table td { padding: 9px 10px; border-bottom: 1px solid rgba(28,25,23,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
     .ts-table td strong { color: var(--deep-forge); }
     .ts-matrix td:not(:first-child), .ts-matrix th:not(:first-child) { text-align: center; }
     .ts-scale { font-family: var(--font-code); font-size: 0.82rem; color: var(--deep-forge); background: rgba(217,119,6,0.1); border-radius: var(--radius-sm); padding: 2px 6px; white-space: nowrap; }
-    .ts-none { color: rgba(42,42,50,0.35); }
+    .ts-none { color: rgba(28,25,23,0.35); }
     .ts-sub { display: block; font-size: 0.82rem; color: var(--text-on-light); margin-top: 2px; }
     .ts-discipline { margin-top: var(--sp-8); }
     .ts-discipline h3 { margin-top: 0; }
@@ -65,11 +65,11 @@
     .ts-note { font-size: 0.9rem; margin-top: var(--sp-4); }
     .ts-note a { color: #B45309; font-weight: 600; }
     .ts-steps { list-style: none; counter-reset: st; padding: 0; margin: var(--sp-4) 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); }
-    .ts-steps li { counter-increment: st; background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4); }
+    .ts-steps li { counter-increment: st; background: #FFFFFF; border: 1px solid var(--line-warm); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4); }
     .ts-steps li::before { content: counter(st); font-family: var(--font-code); font-size: 0.8rem; color: #B45309; }
     .ts-steps strong { display: block; color: var(--deep-forge); font-family: var(--font-heading); margin: 2px 0 4px; }
     .ts-steps span { display: block; font-size: 0.86rem; line-height: 1.45; }
-    .ts-chip { display: inline-block; font-family: var(--font-code); font-size: 0.85rem; color: var(--deep-forge); background: #FFFFFF; border: 1px solid rgba(42,42,50,0.15); border-radius: var(--radius-sm); padding: 3px 9px; margin: 0 4px 6px 0; }
+    .ts-chip { display: inline-block; font-family: var(--font-code); font-size: 0.85rem; color: var(--deep-forge); background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-sm); padding: 3px 9px; margin: 0 4px 6px 0; }
     .ts-lines { display: grid; gap: 10px; margin-top: var(--sp-2); }
     .ts-line { display: grid; grid-template-columns: 120px 80px minmax(0, 1fr); align-items: center; gap: var(--sp-4); }
     .ts-line span { display: block; background: var(--deep-forge); border-radius: 1px; }
@@ -88,12 +88,12 @@
     .ts-b { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--deep-forge); font-family: var(--font-code); font-size: 0.8rem; color: var(--deep-forge); }
     .ts-cards-title { font-size: 1rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-3); }
     .ts-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); }
-    .ts-card { background: #FFFFFF; border: 1px solid rgba(42,42,50,0.1); border-radius: var(--radius-md); }
+    .ts-card { background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-md); }
     .ts-card[open] { grid-column: 1 / -1; border-color: rgba(217,119,6,0.35); }
     .ts-card summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); padding: 10px 14px; color: var(--deep-forge); }
     .ts-card summary strong { font-weight: 600; }
     .ts-card-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); padding: 0 14px 4px; }
-    .ts-card-body strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; margin-bottom: 4px; }
+    .ts-card-body strong { display: block; font-family: var(--font-body); font-size: 0.8rem; color: #B45309; margin-bottom: 4px; }
     .ts-card-body ul { padding-left: 1.1rem; margin: 0; }
     .ts-card-body li { font-size: 0.88rem; line-height: 1.45; margin: 2px 0; }
     .ts-card-body li::marker { color: var(--amber); }
@@ -178,14 +178,14 @@
   }
   </script>
   <!-- schema:end -->
-  <link rel="stylesheet" href="/shared/wiki.css?v=20261222d">
-  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261222d">
+  <link rel="stylesheet" href="/shared/wiki.css?v=20261225">
+  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261225">
 </head>
 <body>
     <div id="shared-nav"><!-- nav:start -->
 <nav class="navbar">
   <div class="nav-container">
-    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
     <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -213,14 +213,14 @@
   </div>
 </nav>
 <!-- nav:end --></div>
-<script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261112" defer></script>
+<script src="/shared/nav.js?v=20261225"></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
   <!-- wiki-chrome:start -->
   <div class="acad-tabs wiki-bar" data-wiki-lang="nl" data-wiki-index="/data/wiki-index.json"><div class="acad-tabs-inner">
-    <nav class="acad-tabs-nav" aria-label="Delen van de OpenAEC Academy"><a class="acad-tabs-brand" href="/academy/">OpenAEC Academy</a><ul><li><a href="/academy/">Leren</a></li><li><a href="/wiki/" aria-current="page">Wiki</a></li><li><a href="/academy/bibliotheek/">Bibliotheek</a></li><li><a href="/academy/details/">Details</a></li></ul></nav>
+    <nav class="acad-tabs-nav" aria-label="Delen van de OpenAEC Academy"><a class="acad-tabs-brand" href="/academy/">OpenAEC Academy</a><ul><li><a href="/academy/leren/">Leren</a></li><li><a href="/wiki/" aria-current="page">Wiki</a></li><li><a href="/academy/bibliotheek/">Bibliotheek</a></li><li><a href="/academy/details/">Details</a></li><li><a href="/academy/ai-skills/">AI-skills</a></li></ul></nav>
     <form class="wiki-search" role="search" action="/wiki/" method="get">
       <label class="wiki-sr" for="wiki-q">Zoek in de wiki</label>
       <input id="wiki-q" class="wiki-q" name="q" type="search" placeholder="Zoek in de wiki" autocomplete="off" spellcheck="false">
@@ -230,7 +230,7 @@
     <nav class="wiki-crumbs" aria-label="Kruimelpad"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/#cat-tekenen">Tekenen en tekeningstandaard</a></li><li aria-current="page">Tekeningstandaard</li></ol></nav>
     <div class="wiki-top-meta"><span class="wiki-by">Door <a href="/wiki/auteurs/maarten-vroegindeweij/" rel="author">Maarten Vroegindeweij</a></span><span class="nl-kennis" title="Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).">Nederlandse bouwkennis</span></div>
   </div></div>
-  <script src="/shared/wiki.js?v=20261222d" defer></script>
+  <script src="/shared/wiki.js?v=20261225" defer></script>
   <!-- wiki-chrome:end -->
 
   <header class="product-head surface-spot">
@@ -664,14 +664,13 @@
   <div class="site-footer-inner">
     <div class="site-footer-grid">
       <div class="site-footer-about">
-        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
         <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
       </div>
       <nav class="site-footer-col" aria-label="Pagina's">
         <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
         <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
         <a href="/ifcx/">IFCX</a>
-        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
         <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
         <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
         <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>

@@ -1,0 +1,386 @@
+{
+ "rest": [
+  {
+   "m": "GET",
+   "p": "/v1/version",
+   "o": "Report the service, kernel and target norm version (NTA 8800:2025+C1:2026), the API version and a build fingerprint",
+   "naam": "get_version",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/v1/nta8800/capabilities",
+   "o": "Show the Rust NTA 8800 kernel scope, target version and attest status",
+   "naam": "get_capabilities",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "GET",
+   "p": "/v1/nta8800/interpretations",
+   "o": "List the kernel's documented readings of ambiguous or contradictory NTA 8800 passages (interpretatielijst), grouped per module",
+   "naam": "list_interpretations",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/validate",
+   "o": "Validate an Open Energy Studio project structure",
+   "naam": "validate_project",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/calculate",
+   "o": "Legacy endpoint",
+   "naam": "calculate_beng",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/project/performance",
+   "o": "Calculate a saved .oes project with its ntaCalculation block per NTA 8800:2025+C1:2026",
+   "naam": "calculate_project_performance",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/project/editions/compare",
+   "o": "Compare a project between its own edition and the request's normVersion (zie Uitgave wijzigen hieronder)",
+   "naam": "compare_project_editions",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/project/energy-by-service",
+   "o": "Return delivered, primary fossil and renewable energy per service (verwarming, tapwater, koeling, bevochtiging, ventilatoren, verlichting, hulpenergie), carrier and month (NTA 8800 §5.5.3)",
+   "naam": "get_energy_by_service",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/label/data",
+   "o": "Return the label data (labelgegevens) per Omgevingsregeling art. 5.13 and 5.13a",
+   "naam": "get_label_data",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/registration/assess",
+   "o": "Check a project's registration block for EP-Online registration per BRL 9500-W/U (29-05-2026) and the Omgevingsregeling",
+   "naam": "assess_registration",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/maatwerkadvies",
+   "o": "Calculate a maatwerkadvies (BRL 9500-MWA, ISSO 82.2/75.2)",
+   "naam": "assess_maatwerkadvies",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/relabel/assess",
+   "o": "Compare an original and a current project for herlabelen per BRL 9500-W/U Bijlage 6a/6b",
+   "naam": "assess_relabel",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/relabel/label-input-hash",
+   "o": "Compute the canonical SHA-256 of a project's label input as stored with a relabel comparison",
+   "naam": "get_label_input_hash",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/transmission/direct/diagnose",
+   "o": "Diagnose the direct-to-outdoor A·U + L·psi + chi sum",
+   "naam": "diagnose_direct_transmission",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/transmission/direct/monthly-diagnose",
+   "o": "Diagnose signed monthly direct-to-outdoor heat flow from supplied conductance, temperatures and hours",
+   "naam": "diagnose_monthly_direct",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/demand/monthly/calculate",
+   "o": "Calculate the unverified NTA 8800 chapter 7 monthly heating and cooling need of one zone with De Bilt climate",
+   "naam": "calculate_monthly_demand",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heating/space-heating-chain/calculate",
+   "o": "Calculate the unverified monthly space-heating chain (need, emission, distribution, one generator) and energy per carrier",
+   "naam": "calculate_space_heating_chain",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/ventilation/calculate",
+   "o": "Calculate unverified NTA 8800 chapter 11 ventilation for one zone",
+   "naam": "calculate_ventilation",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/opname/residential",
+   "o": "Translate an ISSO 82.1 basic survey (basisopname) of an existing dwelling into NTA 8800 kernel input, list every applied default with its ISSO page, and calculate the unverified building performance and indicative label",
+   "naam": "assess_residential_survey",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/opname/utility",
+   "o": "Translate an ISSO 75.1 basic survey (basisopname) of an existing utility building into NTA 8800 kernel input (one calculation zone",
+   "naam": "assess_utility_survey",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/constructions/calculate",
+   "o": "Calculate unverified NTA 8800 8.2 envelope element U- and Rc-values (annexes C, E-I, L)",
+   "naam": "calculate_constructions",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/performance/calculate",
+   "o": "Calculate unverified building energy indicators, BENG and an indicative label class when the supplied input is complete",
+   "naam": "calculate_building_performance",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/transmission/unheated/diagnose",
+   "o": "Diagnose conductance via unheated spaces using caller-supplied factors",
+   "naam": "diagnose_unheated_transmission",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/declared-heating-table/diagnose",
+   "o": "Interpolate a supplied space-heating product declaration table within its bounds",
+   "naam": "diagnose_declared_heating_table",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/forfait-cop-draft/diagnose",
+   "o": "Look up a base electric heat-pump COP in public draft tables 9.27/9.29",
+   "naam": "diagnose_forfait_heat_pump_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/gas-forfait-cop-draft/diagnose",
+   "o": "Diagnose a gas-engine or gas-absorption heat-pump COP from public draft tables 9.27/9.29",
+   "naam": "diagnose_gas_heat_pump_forfait_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/gas-aux-draft/diagnose",
+   "o": "Diagnose gas heat-pump generator auxiliary electricity from draft 9.91/9.92",
+   "naam": "diagnose_gas_heat_pump_aux_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/gas-forfait-monthly-draft/diagnose",
+   "o": "Diagnose draft 9.62 monthly input terms for a gas-engine or absorption heat pump",
+   "naam": "diagnose_gas_heat_pump_monthly_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/gas-chain-draft/diagnose",
+   "o": "Link gas heat-pump draft 9.62 and 9.91/9.92 monthly terms by generator, heat and evidence",
+   "naam": "diagnose_gas_heat_pump_chain_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/gas-collective-source-draft/diagnose",
+   "o": "Diagnose the separate dh heat and draft fossil/renewable primary contribution of a collective gas heat-pump source using public consultation chapters 5 and 9",
+   "naam": "diagnose_gas_collective_source_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/forfait-monthly-draft/diagnose",
+   "o": "Diagnose draft equation 9.62 from supplied monthly heat and a draft COP",
+   "naam": "diagnose_forfait_heat_pump_monthly_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heating/generator-dispatch-draft/diagnose",
+   "o": "Diagnose new-build heating generator dispatch from public draft tables 9.1/9.23 and equations 9.2/9.3/9.56/9.60",
+   "naam": "diagnose_generator_dispatch_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/hybrid-monthly-draft/diagnose",
+   "o": "Diagnose a new-build hybrid heat-pump chain",
+   "naam": "diagnose_hybrid_heat_pump_monthly_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/boilers/forfait-draft/diagnose",
+   "o": "Diagnose draft gas water-boiler efficiency from consultation table 9.25",
+   "naam": "diagnose_boiler_forfait_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/boilers/forfait-monthly-draft/diagnose",
+   "o": "Diagnose draft gas input and individual-boiler forfait auxiliary electricity with equations 9.61/9.85 from supplied monthly boiler heat",
+   "naam": "diagnose_boiler_forfait_monthly_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/declared-dhw/diagnose",
+   "o": "Check declared tap-profile test energies and report their raw ratios",
+   "naam": "diagnose_declared_dhw",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/energy/final-draft/diagnose",
+   "o": "Sum supplied monthly carrier energy and solar thermal contributions using public chapter-5 draft arithmetic",
+   "naam": "diagnose_final_energy_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/energy/epus-draft/diagnose",
+   "o": "Compose monthly E_EPus per carrier from supplied service terms and BACS factor using public draft equations 5.20–5.21, then provisionally sum final energy",
+   "naam": "diagnose_epus_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/energy/bacs-draft/diagnose",
+   "o": "Diagnose provisional fBACS from per-system heating/cooling power and class evidence under public consultation §5.5.8",
+   "naam": "diagnose_bacs_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/energy/indicators-draft/diagnose",
+   "o": "Provisional chapter-5 indicator ratios and directional rounding from separately supplied annual totals",
+   "naam": "diagnose_indicators_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/heating-aux-draft/diagnose",
+   "o": "Provisional chapter-9 equation 9.85 auxiliary electricity for one individual electric heat pump from supplied measured coefficients and input energy",
+   "naam": "diagnose_heating_aux_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/heat-pumps/heating-aux-measured-draft/diagnose",
+   "o": "Provisional chapter-9 equations 9.86–9.88 derive A/B/C for one electric heat pump from supplied measured powers and cycle inputs, then apply 9.85",
+   "naam": "diagnose_heating_aux_measured_draft",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/reference/audit",
+   "o": "Audit a reference-case manifest for missing evidence",
+   "naam": "audit_reference_case",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/reference/compare",
+   "o": "Compare submitted BENG/TOjuli expectations to the unverified Rust project result",
+   "naam": "compare_reference_case",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/reference/direct-diagnostic/compare",
+   "o": "Compare four direct-transmission diagnostic terms to supplied W/K expectations",
+   "naam": "compare_direct_diagnostic",
+   "velden": [],
+   "antwoord": []
+  },
+  {
+   "m": "POST",
+   "p": "/v1/nta8800/reference/gas-chain-diagnostic/compare",
+   "o": "Compare all twelve gas heat-pump draft 9.62 and equipment-electricity values plus annual equipment electricity to supplied expectations",
+   "naam": "compare_gas_heat_pump_chain_diagnostic",
+   "velden": [],
+   "antwoord": []
+  }
+ ],
+ "tools": [],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-energy-studio/blob/HEAD/docs/nta8800-api.md",
+   "naam": "nta8800-api.md"
+  },
+  {
+   "url": "https://github.com/OpenAEC-Foundation/open-energy-studio/blob/HEAD/docs/nta8800-mcp.md",
+   "naam": "nta8800-mcp.md"
+  }
+ ],
+ "basis": "http://127.0.0.1:3007",
+ "mcp": "",
+ "sleutel": false
+}

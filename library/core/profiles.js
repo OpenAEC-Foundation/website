@@ -38,7 +38,8 @@ const centre = (loops) => {
   const mid = [0, 1].map((k) => (Math.min(...points.map((p) => p[k])) + Math.max(...points.map((p) => p[k]))) / 2);
   return loops.map((loop) => loop.map(([x, y, b]) => [x - mid[0], y - mid[1], b]));
 };
-const reverse = (loop) => loop.map((p, i) => [p[0], p[1], -(loop[(i + loop.length - 1) % loop.length][2])]).reverse();
+/** The same outline the other way round. */
+export const reverse = (loop) => loop.map((p, i) => [p[0], p[1], -(loop[(i + loop.length - 1) % loop.length][2])]).reverse();
 const circle = (radius) => [[radius, 0, 1], [-radius, 0, 1]];
 
 /** Flange thickness at distance x from the web centre line, for sloped flanges. */
@@ -84,6 +85,16 @@ export function lShape({ h, b, t, r = 0, r2 = 0 }) {
   return centre([rounded([[0, 0, 0], [b, 0, 0], [b, t, r2], [t, t, r], [t, h, r2], [0, h, 0]], 'L-shape')]);
 }
 
+/** Cold-formed channel with lips, web on the left; `ro` and `ri` are the outer and inner radius of the bends. */
+export function cShape({ h, b, t, c, ro = 0, ri = 0 }) {
+  positive('C-shape', { h, b, t, c });
+  if (2 * c >= h || t >= c || 2 * t >= b) fail('C-shape', 'the sizes do not fit together');
+  return centre([rounded([
+    [0, 0, ro], [b, 0, ro], [b, c, 0], [b - t, c, 0], [b - t, t, ri], [t, t, ri],
+    [t, h - t, ri], [b - t, h - t, ri], [b - t, h - c, 0], [b, h - c, 0], [b, h, ro], [0, h, ro],
+  ], 'C-shape')]);
+}
+
 /** Rectangular hollow section. */
 export function rectangleHollow({ h, b, t, ro = 0, ri = 0 }) {
   positive('Hollow section', { h, b, t });
@@ -104,6 +115,15 @@ export const rectangle = ({ b, h }) => {
   return [[[-b / 2, -h / 2, 0], [b / 2, -h / 2, 0], [b / 2, h / 2, 0], [-b / 2, h / 2, 0]]];
 };
 
+/** A round flange with a bore and n bolt holes, the first two evenly round the vertical. */
+export function roundFlange({ d, di, k, m, n }) {
+  positive('Flange', { d, di, k, m });
+  if (!Number.isInteger(n) || n < 1) fail('Flange', 'the number of holes must be a whole number');
+  if (k + m >= d || k - m <= di) fail('Flange', 'the holes do not fit between the bore and the rim');
+  const at = (r, i) => { const t = (2 * Math.PI * (i + 0.5)) / n; return [r * Math.sin(t), r * Math.cos(t)]; };
+  return [circle(d / 2), reverse(circle(di / 2)), ...Array.from({ length: n }, (_, i) => { const [x, y] = at(k / 2, i); return reverse(circle(m / 2)).map(([a, b, ...bulge]) => [a + x, b + y, ...bulge]); })];
+}
+
 export const solidCircle = ({ d }) => {
   positive('Circle', { d });
   return [circle(d / 2)];
@@ -114,7 +134,7 @@ export const solidCircle = ({ d }) => {
  * A free section from loops of [x, y] corners. The largest loop is the outside,
  * the others are holes; their direction is put right and the whole is centred.
  */
-export function outline(loops) {
+export function outline(loops, keep = false) {
   const signed = (loop) => loop.reduce((sum, [x, y], i) => {
     const [nx, ny] = loop[(i + 1) % loop.length];
     return sum + (x * ny - nx * y) / 2;
@@ -125,7 +145,7 @@ export function outline(loops) {
   }
   const xs = sorted[0].loop.map(([x]) => x);
   const ys = sorted[0].loop.map(([, y]) => y);
-  const [cx, cy] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const [cx, cy] = keep ? [0, 0] : [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
   return sorted.map(({ loop, area }, i) => {
     const turned = (area > 0) === (i === 0) ? loop : [...loop].reverse();
     return turned.map(([x, y]) => [x - cx, y - cy, 0]);
@@ -143,4 +163,56 @@ export function areaOf(loops) {
     }
     return part + (x1 * y2 - x2 * y1) / 2 + segment;
   }, 0), 0);
+}
+
+/**
+ * Flat-bottomed rail. `k` is the width of the head at the point where its corners
+ * begin; `hk` and `hf` are the heights at which the sloped undersides of the head and
+ * the tops of the foot meet in the middle of the web, from the top and from the bottom.
+ */
+export function railShape({ h, b, k, tw, hk, hf }) {
+  positive('Rail', { h, b, k, tw, hk, hf });
+  // Corners, edges and slopes go with the size: measured on a rail of 159 mm high.
+  const s = h / 159;
+  const [slope, edge, corner] = [1 / 2.75, 11 * s, 14.1 * s];
+  const [B, W] = [b / 2, tw / 2];
+  // The head widens downwards by 1 in 20, until it meets its sloped underside.
+  const low = (hk - (k / 2 - corner / 20) * slope) / (1 + slope / 20);
+  const wide = k / 2 + (low - corner) / 20;
+  // The foot rises by 1 in 10 from its edge, then by the slope up to the web.
+  const bend = (hf - edge - b / 20) / (slope - 0.1);
+  const knee = edge + (B - bend) / 10;
+  if (!(low < h && bend > W && bend < B && hf < h - hk)) fail('Rail', 'the sizes do not fit together');
+  // The top is one wide arc between two round corners; its corner point lies a little above it.
+  const n = Math.min(s, k / 70);
+  const drop = 2.2 * n;
+  const over = 300 * n * (Math.hypot(1, drop / (k / 2)) - 1);
+  const side = [
+    [B, 0, 2 * s], [B, edge, 3 * s], [bend, knee, 20 * s], [W, hf - W * slope, 16 * s],
+    [W, h - hk + W * slope, 14 * s], [wide, h - low, 3 * s], [k / 2 - corner / 20, h + over - drop, 13 * n],
+  ];
+  // Centred on its height, which the arc of the top reaches between its corner points.
+  return [rounded([...side, [0, h + over, 300 * n], ...side.map(([x, y, r]) => [-x, y, r]).reverse()], 'Rail').map(([x, y, bulge]) => [x, y - h / 2, bulge])];
+}
+
+/**
+ * Grooved rail, as in a street. `c` is the width of the whole head, `c1` that of the
+ * part the wheel runs on and `c2` that of the groove. The other sizes are those of the
+ * drawing of a rail of 180 mm high; the web stands 15.1 mm from the edge of the groove.
+ */
+export function groovedRailShape({ h, b, tw, c, c1, c2 }) {
+  positive('Grooved rail', { h, b, tw, c, c1, c2 });
+  const [B, W, edge] = [b / 2, tw / 2, 15.1];
+  const [left, inner, outer] = [edge - c1, edge + c2, edge + c - c1];
+  const down = (d) => h - d;
+  const foot = 8 + (B - W) / 10;
+  // Where the outside of the lip, 1 in 6, meets the underside of the head, 1 in 5.
+  const x = (outer - (69.1 - 14) / 6) / (1 - 1 / 30);
+  if (!(left < -W && inner < outer && inner - edge > 11)) fail('Grooved rail', 'the sizes do not fit together');
+  return centre([rounded([
+    [-B, 0, 3], [B, 0, 3], [B, 8, 3], [W, foot, 10], [W, down(69.1 - W / 5), 10], [x, down(69.1 - x / 5), 35],
+    [outer, down(14), 0], [outer, down(6), 5], [inner, down(6), 3], [inner, down(14), 0], [inner - 33 / 6, down(47), 11],
+    [edge + 33 / 6, down(47), 11], [edge, down(14), 0], [edge, h, 11], [left, down(1), 5],
+    [left, down(41.2 + left / 5), 15], [-W, down(41.2 - W / 5), 10], [-W, foot, 10], [-B, 8, 3],
+  ], 'Grooved rail')]);
 }

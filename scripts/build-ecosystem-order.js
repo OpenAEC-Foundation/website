@@ -34,7 +34,7 @@
  * Uitzonderingen staan in PINNED: Open CAD Studio staat vast op plek 1 (de
  * uitgelichte tool), Open Infra Studio vast op plek 2 (een uitbreiding van
  * Open CAD Studio, dus direct erachter), Open CalcSheet Studio
- * vast op plek 5 en Y-app vast op plek 6 (beide privé-repo's, dus te weinig
+ * vast op plek 5 en OpenAEC Origin vast op plek 6 (te weinig
  * publieke gegevens voor een eerlijke score).
  *
  * Bronnen, in volgorde van betrouwbaarheid voor versie en releasedatum:
@@ -72,26 +72,20 @@ const PAGES = ['index.html', 'en/index.html', 'fr/index.html', 'tr/index.html', 
 // - openCad: Open CAD Studio is de uitgelichte tool en staat direct erachter, op 2.
 // - openInfra: Open Infra Studio is een plugin voor Open CAD Studio (de tabs
 //   GIS en Civiel in zijn lint) en staat daarom direct erachter, op 3.
-// - yapp: handmatig op 6 gezet. Y-app is een privé-repo, dus sterren,
-//   commits en downloads zijn er niet (publiek) te meten; de score leunt
-//   daardoor op te weinig gegevens om de plek zelf te bepalen.
+// - origin: OpenAEC Origin (ERP) staat op 6, de plek die de Y-app had
+//   (besluit 23-12-2026). De repository staat in een andere organisatie, dus de
+//   score leunt op te weinig gegevens om de plek zelf te bepalen.
 const PINNED = new Map([
   ['openBimSuite', 1],
   ['openCad', 2],
   ['openInfra', 3],
   ['openCalculations', 5],
-  ['yapp', 6],
+  ['origin', 6],
 ]);
 
-// Repo's waarvan de downloads niet meetellen. Y-app is een privé-repo: de
-// release-assets zijn alleen te downloaden voor wie toegang heeft, dus het
-// aantal zegt niets over publiek gebruik en is niet te vergelijken met de
-// andere tools. Bovendien kan de dagelijkse workflow de repo niet lezen
-// (404) terwijl een lokale run met een persoonlijk token dat wel kan —
-// zonder deze uitzondering zou Y-app verspringen afhankelijk van wie de
-// pijplijn draait. Het downloadgewicht valt voor deze repo's uit de weging;
-// de score komt dan uit versie, releases en activiteit.
-const SKIP_DOWNLOADS = new Set(['y-app']);
+// Repo's (kleine letters) waarvan de downloads niet meetellen, bijvoorbeeld een
+// privé-repo waarvan alleen genodigden de release-bestanden kunnen ophalen.
+const SKIP_DOWNLOADS = new Set([]);
 
 // Kaarten die bewust onderaan staan, wat hun score ook is. Open Speech Studio:
 // minder belangrijk geworden voor het ecosysteem (besluit 11-11-2026).

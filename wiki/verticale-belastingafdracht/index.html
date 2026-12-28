@@ -27,14 +27,14 @@
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
     .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; }
-    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
-    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc strong { display: block; font-family: var(--font-body); font-size: 0.8rem; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(28,25,23,0.1); }
     .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
     .wk-body { min-width: 0; max-width: 780px; }
     .wk-body p, .wk-body li { color: var(--text-on-light); line-height: 1.7; }
@@ -49,10 +49,10 @@
     .wk-section h2 { font-size: 1.6rem; color: var(--deep-forge); margin: 0 0 var(--sp-3); }
     .wk-section h3 { font-size: 1.15rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); }
     .wk-fig { margin: var(--sp-5) 0; }
-    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-md); }
+    .wk-fig svg { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-md); }
     .wk-fig figcaption { font-size: 0.88rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.5; }
-    .wk-box { background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.08); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
-    .wk-box h4 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .wk-box { background: #FFFFFF; border: 1px solid var(--line-warm); border-top: 3px solid var(--amber); border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--shadow-float); }
+    .wk-box h4 { font-family: var(--font-body); font-weight: 600; font-size: 0.8rem; color: #B45309; margin: 0 0 var(--sp-2); }
     .wk-box p:last-child, .wk-box ul:last-child { margin-bottom: 0; }
     .wk-warn { border-top-color: #DC2626; }
     .wk-warn h4 { color: #B91C1C; }
@@ -60,12 +60,12 @@
     .wk-grid .wk-box { margin: 0; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
     .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: var(--sp-3) 0; }
-    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
-    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table th { text-align: left; font-family: var(--font-body); font-weight: 600; font-size: 0.76rem; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(28,25,23,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
     .wk-table td.num, .wk-table th.num { text-align: right; font-family: var(--font-code); white-space: nowrap; }
-    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(42,42,50,0.25); }
-    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
-    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(42,42,50,0.12); }
+    .wk-table tr.sum td { font-weight: 700; color: var(--deep-forge); border-top: 2px solid rgba(28,25,23,0.25); }
+    .wk-quote { font-family: var(--font-code); font-size: 0.88rem; background: #FFFFFF; border: 1px dashed rgba(28,25,23,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); line-height: 1.6; }
+    .wk-next { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid rgba(28,25,23,0.12); }
     .wk-next ul { list-style: none; padding: 0; }
     .wk-sources li { word-break: break-word; }
     .wk-disclaimer { font-size: 0.9rem; }
@@ -143,14 +143,14 @@
   }
   </script>
   <!-- schema:end -->
-  <link rel="stylesheet" href="/shared/wiki.css?v=20261222d">
-  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261222d">
+  <link rel="stylesheet" href="/shared/wiki.css?v=20261225">
+  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261225">
 </head>
 <body>
     <div id="shared-nav"><!-- nav:start -->
 <nav class="navbar">
   <div class="nav-container">
-    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
     <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -178,14 +178,14 @@
   </div>
 </nav>
 <!-- nav:end --></div>
-<script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261112" defer></script>
+<script src="/shared/nav.js?v=20261225"></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
   <!-- wiki-chrome:start -->
   <div class="acad-tabs wiki-bar" data-wiki-lang="nl" data-wiki-index="/data/wiki-index.json"><div class="acad-tabs-inner">
-    <nav class="acad-tabs-nav" aria-label="Delen van de OpenAEC Academy"><a class="acad-tabs-brand" href="/academy/">OpenAEC Academy</a><ul><li><a href="/academy/">Leren</a></li><li><a href="/wiki/" aria-current="page">Wiki</a></li><li><a href="/academy/bibliotheek/">Bibliotheek</a></li><li><a href="/academy/details/">Details</a></li></ul></nav>
+    <nav class="acad-tabs-nav" aria-label="Delen van de OpenAEC Academy"><a class="acad-tabs-brand" href="/academy/">OpenAEC Academy</a><ul><li><a href="/academy/leren/">Leren</a></li><li><a href="/wiki/" aria-current="page">Wiki</a></li><li><a href="/academy/bibliotheek/">Bibliotheek</a></li><li><a href="/academy/details/">Details</a></li><li><a href="/academy/ai-skills/">AI-skills</a></li></ul></nav>
     <form class="wiki-search" role="search" action="/wiki/" method="get">
       <label class="wiki-sr" for="wiki-q">Zoek in de wiki</label>
       <input id="wiki-q" class="wiki-q" name="q" type="search" placeholder="Zoek in de wiki" autocomplete="off" spellcheck="false">
@@ -195,7 +195,7 @@
     <nav class="wiki-crumbs" aria-label="Kruimelpad"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/#cat-ontwerp">Constructie: ontwerp en vuistregels</a></li><li aria-current="page">Verticale belastingafdracht</li></ol></nav>
     <div class="wiki-top-meta"><span class="wiki-by">Door <a href="/wiki/auteurs/maarten-vroegindeweij/" rel="author">Maarten Vroegindeweij</a></span><span class="nl-kennis" title="Deze kennis gaat uit van de Nederlandse bouwpraktijk, regelgeving en normen (Bbl, NEN, Eurocodes met Nederlandse bijlage).">Nederlandse bouwkennis</span></div>
   </div></div>
-  <script src="/shared/wiki.js?v=20261222d" defer></script>
+  <script src="/shared/wiki.js?v=20261225" defer></script>
   <!-- wiki-chrome:end -->
 
   <header class="product-head surface-spot">
@@ -495,6 +495,7 @@
     <div class="wiki-foot-inner">
       <div class="wiki-foot-meta">
         <p class="wiki-foot-cats"><span>Categorieën:</span> <a href="/wiki/#cat-ontwerp">Constructie: ontwerp en vuistregels</a> <a href="/wiki/#sub-ontwerp-ontwerp-en-bruikbaarheid">Ontwerp en bruikbaarheid</a></p>
+        <p><span>Gebruikt door AI-skills:</span> <a href="/academy/ai-skills/krachten-naar-de-grond/">Krachten naar de grond</a></p>
         <p class="wiki-foot-author">Auteur: <a href="/wiki/auteurs/maarten-vroegindeweij/" rel="author">Maarten Vroegindeweij</a></p>
         <p>Laatst bijgewerkt <time datetime="2026-12-21">21 december 2026</time></p>
         <p class="wiki-foot-actions"><a href="https://github.com/OpenAEC-Foundation/website/blob/main/wiki/verticale-belastingafdracht/index.html" target="_blank" rel="noopener">Bewerk deze pagina op GitHub</a> <a href="https://open-feedback-studio.open-aec.com/">Feedback geven</a></p>
@@ -519,14 +520,13 @@
   <div class="site-footer-inner">
     <div class="site-footer-grid">
       <div class="site-footer-about">
-        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <a href="/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
         <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software voor de volledige AEC-keten (bouw, utiliteit, GWW en civiele techniek) — van ontwerp tot oplevering en beheer.</p>
       </div>
       <nav class="site-footer-col" aria-label="Pagina's">
         <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pagina's</h4>
         <a href="/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Over ons</a>
         <a href="/ifcx/">IFCX</a>
-        <a href="/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Offerte aanvragen</a>
         <a href="/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
         <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
         <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>

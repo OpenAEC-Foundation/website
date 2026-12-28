@@ -5,6 +5,8 @@ description: "The Dordrecht facade: a stepped gable with double round arches, bu
 
 The Dordrecht facade (*Dordtse gevel*) is a brick stepped gable from the Dutch city of Dordrecht. You recognise it by the double round arches that carry the upper storey half a brick forward. Bricklayers built this type as their master's proof, to become a master in the guild.
 
+You can also view the [facade of Hofstraat 10 in 3D](/en/academy/dordtse-gevel/). There you can click every stone and build the facade course by course.
+
 ## History {#geschiedenis}
 ### Origin {#ontstaan}
 On 30 January 1584 it was decided within the bricklayers' guild (metselaarsgilde) that newcomers to the guild had to be able to build a *master's proof* (meesterproef) of a house or a certain type of facade in brickwork. This was the beginning of this distinctive facade type. Dordrecht facades (*Dordtse gevels*) were built until about 1795. Read more about the end under [The end of the guilds](#het-einde-van-de-gilden).

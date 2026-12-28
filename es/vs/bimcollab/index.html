@@ -38,12 +38,12 @@
 
 
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .summary-lead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: 0 auto; }
-    .summary-lead p { margin: 0; padding: var(--sp-6); border-radius: var(--radius-lg); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); color: var(--text-on-light); font-size: 1rem; line-height: 1.7; }
+    .summary-lead p { margin: 0; padding: var(--sp-6); border-radius: var(--radius-lg); background: #FFFFFF; border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); color: var(--text-on-light); font-size: 1rem; line-height: 1.7; }
     .summary-lead p:last-child { border-color: rgba(217,119,6,0.35); }
     .summary-lead strong { color: var(--deep-forge); }
     .cmp-table thead th .badge { display: block; margin-top: 4px; font-family: var(--font-code); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; opacity: 0.75; }
@@ -51,25 +51,25 @@
     .cmp-table td.yes::before { background: #34D399; }
     .cmp-table td.partial::before { background: var(--warm-gold); }
     .cmp-table td.no::before { background: #F87171; }
-    .cmp-legend { display: flex; justify-content: center; gap: var(--sp-5); flex-wrap: wrap; margin-top: var(--sp-5); font-family: var(--font-code); font-size: 0.75rem; color: var(--text-on-dark); }
+    .cmp-legend { display: flex; justify-content: flex-start; gap: var(--sp-5); flex-wrap: wrap; margin-top: var(--sp-5); font-family: var(--font-code); font-size: 0.75rem; color: var(--text-on-dark); }
     .cmp-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
     .cmp-legend .lg-yes::before { background: #34D399; } .cmp-legend .lg-partial::before { background: var(--warm-gold); } .cmp-legend .lg-no::before { background: #F87171; }
     .choose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: var(--sp-8) auto 0; }
-    .choose-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
-    .choose-card:hover { transform: translateY(-4px); border-color: rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float-hover); }
+    .choose-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: #FFFFFF; border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .choose-card:hover { border-color: rgba(217,119,6,0.35); box-shadow: var(--shadow-float-hover); }
     .choose-card.openaec { border-color: rgba(217,119,6,0.35); }
     .choose-card h3 { font-size: 1.15rem; color: var(--deep-forge); margin-bottom: var(--sp-4); }
     .choose-card ul { padding-left: 1.2rem; margin: 0; }
     .choose-card li { color: var(--text-on-light); line-height: 1.6; margin: 0.45rem 0; }
     .choose-card li::marker { color: var(--amber); }
-    .choose-card.competitor li::marker { color: rgba(42,42,50,0.35); }
+    .choose-card.competitor li::marker { color: rgba(28,25,23,0.35); }
     .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: var(--sp-8) auto 0; }
-    .tool-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(42,42,50,0.07); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
-    .tool-card:hover { transform: translateY(-4px); border-color: rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float-hover); }
+    .tool-card { padding: var(--sp-6); border-radius: var(--radius-lg); background: #FFFFFF; border: 1px solid var(--line-warm); box-shadow: var(--shadow-float); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .tool-card:hover { border-color: rgba(217,119,6,0.35); box-shadow: var(--shadow-float-hover); }
     .tool-card h4 { color: var(--deep-forge); margin-bottom: 6px; }
     .tool-card p { color: var(--text-on-light); font-size: 0.92rem; line-height: 1.55; }
-    .highlight-mcp { max-width: 1100px; margin: var(--sp-8) auto 0; padding: var(--sp-6) var(--sp-8); border-radius: var(--radius-lg); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); border: 1px solid rgba(217,119,6,0.35); box-shadow: 0 1px 0 #FFFFFF inset, var(--shadow-float); }
-    .highlight-mcp .label { font-family: var(--font-code); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #B45309; }
+    .highlight-mcp { max-width: 1100px; margin: var(--sp-8) auto 0; padding: var(--sp-6) var(--sp-8); border-radius: var(--radius-lg); background: #FFFFFF; border: 1px solid rgba(217,119,6,0.35); box-shadow: var(--shadow-float); }
+    .highlight-mcp .label { font-family: var(--font-body); font-size: 0.8rem; color: #B45309; }
     .highlight-mcp h3 { color: var(--deep-forge); margin: var(--sp-2) 0 var(--sp-3); }
     .highlight-mcp p { color: var(--text-on-light); line-height: 1.65; }
     @media (max-width: 860px) { .summary-lead, .choose-grid, .tool-grid { grid-template-columns: 1fr; } }
@@ -149,7 +149,7 @@
   <div id="shared-nav"><!-- nav:start -->
 <nav class="navbar">
   <div class="nav-container">
-    <a href="/es/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <a href="/es/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
     <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -177,8 +177,8 @@
   </div>
 </nav>
 <!-- nav:end --></div>
-  <script src="/shared/nav.js?v=20261128"></script>
-  <script src="/shared/feedback.js?v=20261112" defer></script>
+  <script src="/shared/nav.js?v=20261225"></script>
+  <script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
@@ -290,14 +290,13 @@
   <div class="site-footer-inner">
     <div class="site-footer-grid">
       <div class="site-footer-about">
-        <a href="/es/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <a href="/es/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
         <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión.</p>
       </div>
       <nav class="site-footer-col" aria-label="Pagina's">
         <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Páginas</h4>
         <a href="/es/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Sobre nosotros</a>
         <a href="/es/ifcx/">IFCX</a>
-        <a href="/es/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Solicitar presupuesto</a>
         <a href="/es/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">Preguntas frecuentes</a>
         <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
         <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>

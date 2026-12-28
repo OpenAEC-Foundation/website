@@ -3,7 +3,8 @@
  * build-academy-tabs.js
  *
  * Zet de tabs "Leren · Wiki · Bibliotheek · Details" (scripts/academy-tabs.js) op de
- * pagina's van de Academy: elke index.html onder academy/ en en/academy/.
+ * pagina's van de Academy: elke index.html onder academy/ en en/academy/, en de
+ * Duitse bibliotheekpagina (de/academy/bibliotheek/).
  * Het blok staat tussen <!-- academy-tabs:start --> en <!-- academy-tabs:end -->,
  * direct na <main id="main">, plus een link naar shared/academy-tabs.css in de
  * kop. Opnieuw draaien is veilig; een tweede run schrijft niets.
@@ -38,14 +39,14 @@ function walk(dir, out = []) {
 }
 
 let written = 0, skipped = 0, total = 0;
-for (const [dir, lang] of [['academy', 'nl'], ['en/academy', 'en']]) {
+for (const [dir, lang] of [['academy', 'nl'], ['en/academy', 'en'], ['de/academy/bibliotheek', 'de']]) {
   for (const file of walk(path.join(ROOT, dir))) {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const raw = fs.readFileSync(file, 'utf8');
     if (raw.includes(BOOK_MARK) || !raw.includes('id="shared-nav"')) { skipped++; continue; }
     total++;
     const crlf = raw.includes('\r\n');
-    const active = (rel.match(/(?:^|\/)academy\/(bibliotheek|details)\/index\.html$/) || [])[1] || 'leren';
+    const active = /^(?:en\/)?academy\/index\.html$/.test(rel) ? 'overzicht' : /(?:^|\/)academy\/ai-skills\//.test(rel) ? 'ai-skills' : (rel.match(/(?:^|\/)academy\/(bibliotheek|details)\/index\.html$/) || [])[1] || 'leren';
     let html;
     try { html = applyTabs(raw.replace(/\r\n/g, '\n'), lang, active); } catch (e) { throw new Error(`${rel}: ${e.message}`); }
     if (crlf) html = html.replace(/\n/g, '\r\n');

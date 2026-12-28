@@ -3,7 +3,7 @@
 //
 // Run with: node scripts/check-release-notes-generator.js
 const assert = require('node:assert/strict');
-const { fetchChangelog, parseChanges } = require('./generate-release-notes.js');
+const { fetchChangelog, fetchReleaseNotes, parseChanges } = require('./generate-release-notes.js');
 
 const requestedPaths = [];
 const fetchFixture = async (url) => {
@@ -47,6 +47,17 @@ assert.deepEqual(
     requestedPaths.some((url) => url.endsWith('/RELEASE_NOTES.md')),
     'RELEASE_NOTES.md wordt niet opgevraagd',
   );
+
+  const notesFixture = async (url) => (url.endsWith('/docs/release-notes/v2026.1.1.md')
+    ? { ok: true, text: async () => '# Notes\n\n- A drawing as PDF\n  ([how](../headless.md), [site](https://open-aec.com)).\n' }
+    : { ok: false });
+  assert.deepEqual(
+    [...parseChanges(await fetchReleaseNotes('open-3d-viewer', 'v2026.1.1', notesFixture))],
+    ['A drawing as PDF (how, [site](https://open-aec.com)).'],
+    'notities uit het bestand per release worden niet gelezen',
+  );
+  assert.equal(await fetchReleaseNotes('open-3d-viewer', 'v2026.1.2', notesFixture), null);
+  assert.equal(await fetchReleaseNotes('open-pdf-studio', 'v2026.1.1', notesFixture), null);
 
   console.log('Release-notes generator: OK');
 })().catch((error) => {

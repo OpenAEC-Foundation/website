@@ -55,7 +55,7 @@ const tools = {
   openFm: { slug: 'open-fm-studio', group: 'uitvoering' },
   openPdf: { slug: 'open-pdf-studio', group: 'bureau', videos: [v('jTFWn7JcUb0', 'Open PDF Studio'), ['djkRzLeJqDY', 'De verbeteringen van november', 'The November improvements']] },
   openOffice: { slug: 'open-office-studio', group: 'bureau' },
-  yapp: { slug: 'y-app', group: 'bureau' },
+  origin: { slug: 'openaec-origin', group: 'bureau' },
   superCloud: { slug: 'openaec-supercloud', group: 'bureau', courses: ['/academy/implementatie-supercloud/', '/academy/consultant/'] },
   openDocs: { slug: 'openaec-docs', group: 'bureau' },
   browser: { slug: 'openaec-browser', group: 'bureau' },

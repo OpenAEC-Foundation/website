@@ -23,7 +23,7 @@ const CATS = {
   'open-bim-studio':            ['A','E','C'],
   'open-speech-studio':         ['A','E','C','I'],
   'open-books':                 ['A','NL'],
-  'y-app':                      ['A','E','C','I'],
+  'openaec-origin':             ['A','E','C','I'],
   'monty-ifc-viewer':           ['C'],
   'open-calculations-studio':   ['E','I'],
   'open-field-studio':          ['C'],

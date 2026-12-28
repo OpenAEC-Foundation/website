@@ -243,18 +243,18 @@
       .rn-stats { display: flex; gap: var(--sp-4); flex-wrap: wrap; margin-top: var(--sp-4); }
       .rn-stat-card {
         background: var(--blueprint-white);
-        border: 1px solid #E7E5E4;
+        border: 1px solid #EFE4D3;
         border-radius: var(--radius-md);
         padding: var(--sp-3) var(--sp-4);
         flex: 1;
         min-width: 140px;
       }
       .rn-stat-num { font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; color: var(--amber); }
-      .rn-stat-label { font-size: 0.75rem; color: var(--text-on-light); text-transform: uppercase; letter-spacing: 0.05em; }
+      .rn-stat-label { font-size: 0.8rem; color: var(--text-on-light); }
 
       .rn-groups { display: flex; flex-direction: column; gap: var(--sp-5); }
       .rn-group {
-        border: 1px solid #E7E5E4;
+        border: 1px solid #EFE4D3;
         border-radius: var(--radius-lg);
         overflow: hidden;
       }
@@ -268,15 +268,15 @@
         cursor: pointer;
         user-select: none;
       }
-      .rn-group.expanded .rn-group-header { border-bottom-color: #E7E5E4; }
-      .rn-group-header:hover { background: #F5F5F4; }
+      .rn-group.expanded .rn-group-header { border-bottom-color: #EFE4D3; }
+      .rn-group-header:hover { background: #FAF4EA; }
       .rn-group.latest .rn-group-header { background: #FFFBEB; }
       .rn-group.latest .rn-group-header:hover { background: #FEF3C7; }
       .rn-group-toggle {
         margin-left: auto;
         font-family: var(--font-code);
         font-size: 0.75rem;
-        color: var(--amber);
+        color: var(--orange-text);
         display: inline-flex;
         transform: rotate(-90deg);
         transition: transform 0.2s ease;
@@ -296,8 +296,8 @@
         color: var(--scaffold-gray);
       }
       .rn-group-badge {
-        font-family: var(--font-code); font-size: 0.65rem;
-        font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;
+        font-family: var(--font-body); font-size: 0.8rem;
+        font-weight: 600;
         padding: 2px 8px; border-radius: var(--radius-full);
         background: #FED7AA; color: #9A3412;
       }
@@ -316,7 +316,7 @@
         font-size: 0.875rem;
         color: var(--deep-forge);
         line-height: 1.6;
-        border-bottom: 1px solid #F5F5F4;
+        border-bottom: 1px solid #FAF4EA;
       }
       .rn-changes-list li:last-child { border-bottom: none; }
       /* Uitgebreide changelog-sectie (docs/CHANGELOG.md) */
@@ -324,12 +324,10 @@
       .rn-changelog h4 {
         font-family: var(--font-heading);
         font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--amber);
+        color: var(--orange-text);
         margin: var(--sp-6) 0 var(--sp-3);
         padding-bottom: var(--sp-2);
-        border-bottom: 1px solid #E7E5E4;
+        border-bottom: 1px solid #EFE4D3;
       }
       .rn-changelog h4:first-child { margin-top: 0; }
       .rn-changelog p { margin: 0 0 var(--sp-3); max-width: 78ch; }
@@ -363,7 +361,7 @@
       .rn-releases-detail {
         margin-top: var(--sp-4);
         padding-top: var(--sp-4);
-        border-top: 1px dashed #E7E5E4;
+        border-top: 1px dashed #EFE4D3;
       }
       .rn-release-row {
         display: flex; gap: var(--sp-3); align-items: baseline;
@@ -376,12 +374,12 @@
         min-width: 80px;
       }
       .rn-release-date { color: var(--text-on-light); }
-      .rn-release-link { color: var(--amber); text-decoration: none; margin-left: auto; }
+      .rn-release-link { color: var(--orange-text); text-decoration: none; margin-left: auto; }
 
       .rn-toggle {
         background: none;
         border: 1px solid var(--amber);
-        color: var(--amber);
+        color: var(--orange-text);
         font-family: var(--font-body);
         font-size: 0.8125rem;
         padding: 6px 14px;
@@ -389,13 +387,13 @@
         cursor: pointer;
         margin-top: var(--sp-3);
       }
-      .rn-toggle:hover { background: var(--amber); color: white; }
+      .rn-toggle:hover { background: var(--orange); color: var(--ink); }
 
       .rn-viewall {
         margin-top: var(--sp-6); font-size: 0.8125rem;
         text-align: center;
       }
-      .rn-viewall a { color: var(--amber); text-decoration: none; }
+      .rn-viewall a { color: var(--orange-text); text-decoration: none; }
       .rn-viewall a:hover { text-decoration: underline; }
       .rn-loading, .rn-error { color: var(--text-on-light); font-size: 0.875rem; }
     `;
@@ -490,6 +488,44 @@
 
   // Opeenvolgende patch-releases herhalen vaak letterlijk dezelfde changelogregels.
   // Die stapelden op in de groepstelling; hier houden we de eerste van elke regel.
+  // Vertalingen van losse release-regels: /data/release-notes-i18n/repo/<repo>.<taal>.json,
+  // geschreven door scripts/build-release-notes-i18n.js. De sleutel is een korte
+  // hash van de regel zelf; houd lineKey gelijk aan die in scripts/lib/release-notes-i18n.js.
+  const TR = {};        // taal -> { sleutel: vertaling }, van alle blokken op de pagina samen
+  const TR_LOADS = {};  // "repo.taal" -> Promise
+  function lineKey(line) {
+    const str = String(line).trim();
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36) + '-' + str.length.toString(36);
+  }
+  function loadTranslations(repo) {
+    const lang = getLang();
+    if (lang === 'nl') return Promise.resolve();
+    const id = repo + '.' + lang;
+    if (!TR_LOADS[id]) {
+      // index.json zegt welke bestanden er zijn; zo vraagt de pagina nooit een ontbrekend bestand op.
+      if (!TR_LOADS.index) {
+        TR_LOADS.index = fetch('/data/release-notes-i18n/repo/index.json')
+          .then(res => (res.ok ? res.json() : []))
+          .catch(() => []);
+      }
+      TR_LOADS[id] = TR_LOADS.index
+        .then(list => (list.indexOf(id) === -1 ? {} : fetch('/data/release-notes-i18n/repo/' + id + '.json').then(res => (res.ok ? res.json() : {}))))
+        .then(map => { TR[lang] = Object.assign(TR[lang] || {}, map); })
+        .catch(() => {});
+    }
+    return TR_LOADS[id];
+  }
+  function loc(c) {
+    const map = TR[getLang()];
+    return (map && map[lineKey(c)]) || c;
+  }
+  function hasTranslation(release) {
+    const map = TR[getLang()];
+    return !!map && (release.changes || []).some(c => map[lineKey(c)]);
+  }
+
   function dedupe(list) {
     if (!Array.isArray(list)) return [];
     const seen = new Set();
@@ -498,7 +534,7 @@
       if (!k || seen.has(k)) return false;
       seen.add(k);
       return true;
-    });
+    }).map(loc);
   }
 
   // Inline markdown binnen één regel: eerst alles escapen, daarna alleen code,
@@ -565,15 +601,18 @@
       return;
     }
     const lang = getLang();
-    const changes = (lang === 'en' && Array.isArray(release.changesEn) && release.changesEn.length)
+    const changes = ((lang === 'en' && Array.isArray(release.changesEn) && release.changesEn.length)
       ? release.changesEn
-      : release.changes;
+      : (release.changes || [])).map(loc);
+    // De changelog staat in de taal van de ontwikkelaar; met vertaalde regels
+    // krijgt een anderstalige bezoeker die lijst.
+    const changelog = hasTranslation(release) ? '' : data.latestChangelog;
 
     container.innerHTML = `
       <div class="rn-header-block">
         <h2 class="rn-title" data-rn-title>${t('title')}</h2>
         <p class="rn-desc" data-rn-desc>
-          <strong>${escapeHtml(release.tag)}</strong> · ${release.date}${data.latestChangelog
+          <strong>${escapeHtml(release.tag)}</strong> · ${release.date}${changelog
             ? ''
             : ` · ${changes.length} ${changes.length === 1 ? t('change') : t('changes')}`}
         </p>
@@ -581,8 +620,8 @@
       <div class="rn-groups">
         <div class="rn-group latest expanded">
           <div class="rn-group-body">
-            ${data.latestChangelog
-              ? `<div class="rn-changelog">${renderMarkdown(data.latestChangelog)}</div>`
+            ${changelog
+              ? `<div class="rn-changelog">${renderMarkdown(changelog)}</div>`
               : changes.length
                 ? `<ol class="rn-changes-list">${changes.map(c => `<li>${inline(c)}</li>`).join('')}</ol>`
                 : `<p class="rn-loading">${t('noReleases')}</p>`}
@@ -665,7 +704,7 @@
   function releaseNotesBody(data, release) {
     const lang = getLang();
     const isLatest = data.latestStable && data.latestStable.tag === release.tag;
-    if (isLatest && data.latestChangelog) {
+    if (isLatest && data.latestChangelog && !hasTranslation(release)) {
       return `<div class="rn-changelog">${renderMarkdown(data.latestChangelog)}</div>`;
     }
     const changes = dedupe((lang === 'en' && Array.isArray(release.changesEn) && release.changesEn.length)
@@ -998,6 +1037,7 @@
         if (timeline) {
           try { highlights = await fetchHighlights(repo); } catch (e) { highlights = null; }
         }
+        await loadTranslations(repo);
         renderAll(container, data, latestOnly, timeline, highlights);
         placeholder._rnData = data;
         placeholder._rnHighlights = highlights;
@@ -1014,13 +1054,13 @@
           document.querySelectorAll('[data-release-notes]').forEach(p => {
             const container = p.querySelector('.rn-container');
             if (p._rnData && container) {
-              renderAll(
+              loadTranslations(p.getAttribute('data-release-notes')).then(() => renderAll(
                 container,
                 p._rnData,
                 p.hasAttribute('data-release-notes-latest'),
                 p.hasAttribute('data-release-notes-timeline'),
                 p._rnHighlights
-              );
+              ));
             }
           });
         }, 50);

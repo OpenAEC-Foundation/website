@@ -36,6 +36,17 @@ function colourOf(rgb) {
   if (dark && light < 0.2) return rgb.map((v) => Math.round(v + (255 - v) * 0.6));
   return rgb;
 }
+/** Whether an item lies on an area that was filled before it; then its colour does not depend on the background. */
+function onFill(item) {
+  item.over ??= drawing.items.slice(0, drawing.items.indexOf(item)).some((other) => {
+    if (other.kind !== 'fill' || other.alpha !== 1) return false;
+    const points = other.paths.flatMap((p) => p.points);
+    other.box ??= [0, 1].map((k) => [Math.min(...points.map((p) => p[k])), Math.max(...points.map((p) => p[k]))]);
+    const at = item.at ?? item.paths[0].points[0];
+    return other.box.every(([from, to], k) => at[k] >= from && at[k] <= to);
+  });
+  return item.over;
+}
 const css = (rgb, alpha = 1) => `rgba(${rgb.join(',')},${alpha})`;
 
 function paint() {
@@ -52,7 +63,8 @@ function paint() {
   context.lineCap = 'round';
   for (const item of drawing.items) {
     if (hidden.has(item.layer)) continue;
-    const colour = colourOf(item.rgb);
+    let colour = colourOf(item.rgb);
+    if (item.rgb && colour !== item.rgb && ((item.kind === 'fill' && item.alpha === 1) || onFill(item))) colour = item.rgb;
     if (item.kind === 'text') {
       const size = item.height * view.scale;
       if (size < 3) continue;

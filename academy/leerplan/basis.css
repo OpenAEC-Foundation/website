@@ -1,0 +1,36 @@
+/* Bouwkundige basis: acht funderingsblokken. HTML komt uit content/leerplan-basis.js. */
+.bb-grid { list-style: none; margin: var(--sp-5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: #DDD7CD; border: 1px solid #DDD7CD; border-radius: var(--radius-lg); overflow: hidden; }
+.bb-grid li { display: flex; margin: 0; }
+.bb-grid li a, .bb-grid li a:not(.btn):not(.ac-tile) { flex: 1; display: flex; flex-direction: column; padding: var(--sp-4) var(--sp-4) var(--sp-5); background: #fff; color: var(--deep-forge); font-weight: 400; text-decoration: none; }
+.bb-grid li a:hover { background: #FEF3E2; }
+.bb-grid li a:focus-visible { outline: 3px solid var(--amber); outline-offset: -5px; }
+.bb-grid img, .bb-part img { display: block; width: 100%; object-fit: contain; }
+.bb-grid img { height: 128px; margin: 0 0 var(--sp-4); }
+.bb-grid strong { font-family: var(--font-heading); font-size: 1.08rem; line-height: 1.3; margin-bottom: 3px; }
+.bb-grid span { font-size: 0.92rem; line-height: 1.45; color: #57534E; }
+
+/* De pagina per onderdeel */
+.bb-part { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--sp-10); padding: var(--sp-10) 0; border-top: 1px solid rgba(28,25,23,0.16); scroll-margin-top: 80px; }
+.bb-part > img { height: 190px; align-self: start; background: #fff; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); padding: var(--sp-3); }
+.lp-wrap .bb-part h2 { margin: 0 0 var(--sp-2); }
+.bb-part:target > img { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
+.bb-goal { margin: 0 0 var(--sp-5); font-size: 1.08rem; max-width: 720px; }
+.bb-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-10); }
+.bb-cols p { margin: 0; }
+.bb-cols ul { margin: 0; padding-left: 1.15rem; }
+.bb-cols li { margin-bottom: 5px; }
+.bb-cols details { margin-top: var(--sp-3); border-top: 1px solid rgba(28,25,23,0.14); padding-top: var(--sp-3); }
+.bb-cols summary { cursor: pointer; font-weight: 600; color: var(--deep-forge); }
+.lp-wrap .bb-learn { margin: var(--sp-5) 0 0; }
+
+@media (max-width: 1000px) {
+  .bb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bb-part { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+  .bb-part > img { max-width: 260px; }
+}
+@media (max-width: 640px) {
+  .bb-grid li a, .bb-grid li a:not(.btn):not(.ac-tile) { padding: var(--sp-3); }
+  .bb-grid strong { font-size: 1rem; overflow-wrap: break-word; hyphens: auto; }
+  .bb-grid span { font-size: 0.86rem; }
+  .bb-cols { grid-template-columns: minmax(0, 1fr); }
+}

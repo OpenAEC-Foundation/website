@@ -46,7 +46,7 @@ const ORIGIN = 'https://open-aec.com';
 const LANGS = ['en', 'fr', 'tr', 'es', 'de'];
 const ALL = ['nl', ...LANGS];
 const OG_LOCALE = { nl: 'nl_NL', en: 'en_US', fr: 'fr_FR', tr: 'tr_TR', es: 'es_ES', de: 'de_DE' };
-const SKIP_DIRS = new Set(['old', 'presentation foundation', '.git', '.claude', 'node_modules', 'nijmegen', 'kennisbank', '3bm', 'presentatie-aandeelhouders', 'forum', ...LANGS]);
+const SKIP_DIRS = new Set(['old', 'presentation foundation', '.git', '.claude', 'node_modules', 'nijmegen', 'tutorial-apps', 'kennisbank', '3bm', 'forum', ...LANGS]);
 
 // ── helpers ────────────────────────────────────────────────────────────────
 
@@ -218,6 +218,8 @@ function absolutise(html, pageUrl) {
 /** Interne links binnen dezelfde taal houden; assets en externe links niet. */
 function rewriteLinks(html, lang) {
   if (lang === 'nl') return html;
+  // OpenAEC Studio heeft naast de Nederlandse alleen een Engelse site.
+  html = html.replace(/href="https:\/\/open-aec-studio\.com(?!\/(?:en|fr)\b)(\/[^"]*)?"/g, (whole, pad = '') => `href="https://open-aec-studio.com/en${pad}"`);
   return html.replace(/href="(\/[^"]*)"/g, (whole, href) => {
     const [pathPart, tail = ''] = [href.split(/[#?]/)[0], href.slice(href.split(/[#?]/)[0].length)];
     if (!TRANSLATABLE.has(pathPart)) return whole;
@@ -366,6 +368,15 @@ for (const page of pages) {
     html = translateElements(html, tr);
     html = translateInlineAttrs(html, lang);
     if (page.source.kind === 'inline') html = translateAlts(html, lang);
+    // De wiki heeft een eigen Engelse voorkant; de andere talen gebruiken de Nederlandse.
+    if (lang === 'en') html = html.replace(/href="\/wiki\/"/g, 'href="/en/wiki/"');
+    // De bibliotheek is er ook in het Duits (scripts/build-boeken.js); wat daar niet in het Duits is, zoals de formules, gaat naar het Engels.
+    if (lang === 'de') {
+      html = html.replace(/href="(\/academy\/bibliotheek\/[a-z0-9/-]*)/g, (m, u) => `href="/${fs.existsSync(path.join(ROOT, 'de', u, 'index.html')) ? 'de' : 'en'}${u}`);
+    }
+    if (lang === 'en' && page.source.kind === 'inline') {
+      html = html.replace(/href="(\/academy\/[a-z/-]*)"/g, (m, u) => (fs.existsSync(path.join(ROOT, 'en', u, 'index.html')) ? `href="/en${u}"` : m));
+    }
     html = setHead(html, {
       lang,
       url: page.url,

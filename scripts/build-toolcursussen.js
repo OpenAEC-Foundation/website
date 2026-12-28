@@ -3,7 +3,7 @@
  *
  * Bouwt /academy/tools/ (overzicht) en een cursuspagina per programma, in het Nederlands
  * en Engels, uit content/toolcursussen.js en de tegels op de homepage. Zet ook de lijst
- * met programma's op /academy/ tussen <!-- toolcursussen:start --> en :end. Kop, menu en
+ * met programma's op /academy/leren/ tussen <!-- toolcursussen:start --> en :end. Kop, menu en
  * voet komen van /academy/implementatie-supercloud/.
  *
  * Een cursus in opbouw is noindex en staat niet in sitemap.xml; het overzicht wel.
@@ -141,7 +141,7 @@ function page(sub, i, o) {
 
   <header class="product-head surface-spot">
     <div class="product-head-inner">
-      <p class="pill-label"><a href="${pre(i)}${isHub ? '/academy/#cursussen' : HUB}" style="color: inherit; text-decoration: none;">${isHub ? 'Academy' : T.hub[i]}</a></p>
+      <p class="pill-label"><a href="${pre(i)}${isHub ? '/academy/' : HUB}" style="color: inherit; text-decoration: none;">${isHub ? 'Academy' : T.hub[i]}</a></p>
       <h1>${esc(o.name)}</h1>
       <p class="lead">${esc(o.lead)}</p>
     </div>
@@ -170,7 +170,7 @@ for (const i of [0, 1]) {
     const c = CARDS[i][key];
     written += page(`${HUB}${tools[key].slug}/`, i, { name: `${T.course[i]} ${c.name}`, lead: c.desc, desc: c.desc, body: course(key, i) });
   }
-  const front = `${pre(i).slice(1)}${i ? '/' : ''}academy/index.html`;
+  const front = `${pre(i).slice(1)}${i ? '/' : ''}academy/leren/index.html`;
   const html = read(front);
   const re = /<!-- toolcursussen:start -->[\s\S]*?<!-- toolcursussen:end -->/;
   if (!re.test(html)) throw new Error(`Markeringen toolcursussen ontbreken in ${front}`);

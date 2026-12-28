@@ -1,0 +1,278 @@
+{
+ "rest": [],
+ "tools": [
+  {
+   "n": "pile_project_overview",
+   "o": "Read the open pile project's name, counts, current selection, and analysis status.",
+   "g": "Project",
+   "velden": []
+  },
+  {
+   "n": "pile_get_project_settings",
+   "o": "Read project properties, CPT selection, grouping, cost, complete visual legend, and optimization settings. The optimization budget_basis_points is extra cost above the cost-only reference solution (500 means 5%), not above the current plan cost.",
+   "g": "Project",
+   "velden": []
+  },
+  {
+   "n": "pile_list_load_points",
+   "o": "List load points and their assignments in a plan.",
+   "g": "Load points and pile options",
+   "velden": []
+  },
+  {
+   "n": "pile_get_load_point",
+   "o": "Read one load point, its CPT selection, group, and assigned pile option.",
+   "g": "Load points and pile options",
+   "velden": []
+  },
+  {
+   "n": "pile_list_pile_options",
+   "o": "List Rust-evaluated pile options for one load point.",
+   "g": "Load points and pile options",
+   "velden": []
+  },
+  {
+   "n": "pile_list_cpts",
+   "o": "List CPT positions and advice counts.",
+   "g": "CPTs and advice",
+   "velden": []
+  },
+  {
+   "n": "pile_get_cpt_advice",
+   "o": "Read foundation advice rows for one CPT.",
+   "g": "CPTs and advice",
+   "velden": []
+  },
+  {
+   "n": "pile_list_groups",
+   "o": "List current effective load-point groups.",
+   "g": "Groups and assessment",
+   "velden": []
+  },
+  {
+   "n": "pile_get_technical_assessment",
+   "o": "Read current Rust technical issues and group assignment conflicts.",
+   "g": "Groups and assessment",
+   "velden": []
+  },
+  {
+   "n": "pile_list_plans",
+   "o": "List pile plans and their assignment counts.",
+   "g": "Plans",
+   "velden": []
+  },
+  {
+   "n": "pile_get_plan",
+   "o": "Read one pile plan and its assignment summary.",
+   "g": "Plans",
+   "velden": []
+  },
+  {
+   "n": "pile_get_plan_costs",
+   "o": "Calculate the current cost estimate for a plan via the Rust core.",
+   "g": "Plans",
+   "velden": []
+  },
+  {
+   "n": "pile_compare_plans",
+   "o": "Compare two explicit plans: assignments, locks, Rust costs, and paged load-point differences. A cost delta is omitted if either plan has missing prices.",
+   "g": "Plans",
+   "velden": []
+  },
+  {
+   "n": "pile_get_plan_optimization",
+   "o": "Read a plan's committed optimization result and diagnostics. The solution.reference.cost is from the cost-only phase without coherence optimization; solution.budget is the resulting maximum allowed cost. Check both reference and returned-plan proof fields.",
+   "g": "Optimization",
+   "velden": []
+  },
+  {
+   "n": "pile_get_current_optimization",
+   "o": "Read the current transient optimization run status or outcome. A solved result reports the cost-only reference and coherence budget separately, with independent optimality proofs.",
+   "g": "Optimization",
+   "velden": []
+  },
+  {
+   "n": "pile_get_import_requirements",
+   "o": "Read the Rust-authoritative standard-table CSV columns, units, and examples before generating source data.",
+   "g": "Import formats and status",
+   "velden": []
+  },
+  {
+   "n": "pile_get_source_import_status",
+   "o": "Read validation progress, Rust diagnostics, and prospective changes for a staged import.",
+   "g": "Import formats and status",
+   "velden": []
+  },
+  {
+   "n": "pile_get_pile_plan_import_requirements",
+   "o": "Read Rust's exact standard-table CSV columns, units, and examples for importing an existing pile plan.",
+   "g": "Import formats and status",
+   "velden": []
+  },
+  {
+   "n": "pile_get_pile_plan_import_status",
+   "o": "Read staged pile-plan import validation status and paged Rust diagnostics.",
+   "g": "Import formats and status",
+   "velden": []
+  },
+  {
+   "n": "pile_get_file_operation_status",
+   "o": "Read a file operation's pending, completed, cancelled, or failed status. Local paths are never returned.",
+   "g": "Import formats and status",
+   "velden": []
+  },
+  {
+   "n": "pile_duplicate_plan",
+   "o": "Duplicate a pile plan and activate the copy. Undoable project change.",
+   "g": "Plans",
+   "velden": []
+  },
+  {
+   "n": "pile_rename_plan",
+   "o": "Rename a pile plan. Undoable project change.",
+   "g": "Plans",
+   "velden": []
+  },
+  {
+   "n": "pile_assign_configuration",
+   "o": "Assign a pile configuration to a load point and its effective group. Undoable project change.",
+   "g": "Assignments",
+   "velden": []
+  },
+  {
+   "n": "pile_clear_assignment",
+   "o": "Remove the pile assignment from a load point and its effective group. Undoable project change.",
+   "g": "Assignments",
+   "velden": []
+  },
+  {
+   "n": "pile_set_assignments_bulk",
+   "o": "Set or clear per-location assignments atomically in the active plan. One Undo step.",
+   "g": "Assignments",
+   "velden": []
+  },
+  {
+   "n": "pile_activate_plan",
+   "o": "Activate an existing pile plan. Matches UI navigation and does not add an undo step.",
+   "g": "Plan navigation and removal",
+   "velden": []
+  },
+  {
+   "n": "pile_delete_plan",
+   "o": "Delete a pile plan if another plan remains. Undoable project change.",
+   "g": "Plan navigation and removal",
+   "velden": []
+  },
+  {
+   "n": "pile_set_load_point_lock",
+   "o": "Lock or unlock one load point in the active pile plan. Undoable project change.",
+   "g": "Locks",
+   "velden": []
+  },
+  {
+   "n": "pile_set_load_point_locks_bulk",
+   "o": "Set per-location locks atomically in the active plan. One Undo step.",
+   "g": "Locks",
+   "velden": []
+  },
+  {
+   "n": "pile_set_manual_cpts",
+   "o": "Replace manual CPT selection for one load point. An empty list explicitly selects none.",
+   "g": "CPT selection",
+   "velden": []
+  },
+  {
+   "n": "pile_use_automatic_cpts",
+   "o": "Remove manual CPT selection for one load point and use automatic selection.",
+   "g": "CPT selection",
+   "velden": []
+  },
+  {
+   "n": "pile_set_cpt_selections_bulk",
+   "o": "Set manual CPT lists or restore automatic selection per location atomically. One Undo step.",
+   "g": "CPT selection",
+   "velden": []
+  },
+  {
+   "n": "pile_group_load_points",
+   "o": "Group selected effective load-point units through the Rust core. Undoable project change.",
+   "g": "Groups",
+   "velden": []
+  },
+  {
+   "n": "pile_ungroup_load_points",
+   "o": "Separate the effective group containing this load point through the Rust core.",
+   "g": "Groups",
+   "velden": []
+  },
+  {
+   "n": "pile_ungroup_load_points_bulk",
+   "o": "Separate distinct effective groups atomically. One Undo step.",
+   "g": "Groups",
+   "velden": []
+  },
+  {
+   "n": "pile_open_project",
+   "o": "Open an IFCX project or import a legacy IFCPP project selected in the app's native file dialog. Returns an operation ID immediately; poll pile_get_file_operation_status. Unsaved project changes require the user's decision in the app.",
+   "g": "Files",
+   "velden": []
+  },
+  {
+   "n": "pile_save_project",
+   "o": "Save the current project to its existing file or show a native Save dialog. Returns an operation ID; poll status. Does not create an Undo step.",
+   "g": "Files",
+   "velden": []
+  },
+  {
+   "n": "pile_save_project_as",
+   "o": "Show the native Save dialog and save the current project. Returns an operation ID; poll status. Does not create an Undo step.",
+   "g": "Files",
+   "velden": []
+  },
+  {
+   "n": "pile_export_plan",
+   "o": "Export an explicit pile plan to CSV or XLSX through the app's native Save dialog. Returns an operation ID; poll status. Does not change the project or active plan.",
+   "g": "Files",
+   "velden": []
+  },
+  {
+   "n": "pile_begin_pile_plan_import",
+   "o": "Begin a temporary CSV pile-plan import. Specify whether pile assignments and project-wide manual CPT choices should be imported.",
+   "g": "Pile-plan CSV import",
+   "velden": []
+  },
+  {
+   "n": "pile_append_pile_plan_import",
+   "o": "Append an ordered UTF-8 CSV chunk up to 128 KiB for the staged pile-plan import.",
+   "g": "Pile-plan CSV import",
+   "velden": []
+  },
+  {
+   "n": "pile_validate_pile_plan_import",
+   "o": "Validate the staged pile-plan CSV with the Rust importer; poll status for counts, skipped rows, conflicts, and diagnostics.",
+   "g": "Pile-plan CSV import",
+   "velden": []
+  },
+  {
+   "n": "pile_apply_pile_plan_import",
+   "o": "Apply a validated CSV as one new plan and one Undo step. Set allow_partial_import true explicitly if rows were skipped or conflicted.",
+   "g": "Pile-plan CSV import",
+   "velden": []
+  },
+  {
+   "n": "pile_discard_pile_plan_import",
+   "o": "Discard staged pile-plan CSV without changing the project.",
+   "g": "Pile-plan CSV import",
+   "velden": []
+  }
+ ],
+ "bronnen": [
+  {
+   "url": "https://github.com/OpenAEC-Foundation/pile-plan-studio/blob/HEAD/docs/mcp.md",
+   "naam": "mcp.md"
+  }
+ ],
+ "basis": "",
+ "mcp": "http://127.0.0.1:46537/mcp",
+ "sleutel": true
+}

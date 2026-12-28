@@ -32,15 +32,15 @@
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261111">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
   <style>
     .wk-layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
     .wk-layout.kb-single { grid-template-columns: minmax(0, 1fr); max-width: 820px; }
     .wk-toc { position: sticky; top: 96px; font-size: 0.9rem; max-height: calc(100vh - 120px); overflow-y: auto; }
-    .wk-toc strong { display: block; font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #B45309; margin-bottom: var(--sp-3); }
-    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(42,42,50,0.1); }
+    .wk-toc strong { display: block; font-family: var(--font-body); font-size: 0.8rem; color: #B45309; margin-bottom: var(--sp-3); }
+    .wk-toc a { display: block; color: var(--text-on-light); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid rgba(28,25,23,0.1); }
     .wk-toc a:hover { color: #B45309; border-left-color: var(--amber); }
     .wk-body { min-width: 0; max-width: 780px; }
     .wk-body p, .wk-body li, .wk-body dd, .wk-body dt { color: var(--text-on-light); line-height: 1.7; }
@@ -57,12 +57,12 @@
     .wk-body h3 { font-size: 1.2rem; color: var(--deep-forge); margin: var(--sp-6) 0 var(--sp-2); scroll-margin-top: 96px; }
     .wk-body h4, .wk-body h5 { font-size: 1.02rem; color: var(--deep-forge); margin: var(--sp-5) 0 var(--sp-2); scroll-margin-top: 96px; }
     .wk-body > :first-child { margin-top: 0; }
-    .wk-body hr { border: 0; border-top: 1px solid rgba(42,42,50,0.12); margin: var(--sp-6) 0; clear: both; }
+    .wk-body hr { border: 0; border-top: 1px solid rgba(28,25,23,0.12); margin: var(--sp-6) 0; clear: both; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; margin: var(--sp-3) 0; clear: both; }
     .wk-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     .wk-table caption { text-align: left; font-weight: 600; color: var(--deep-forge); padding-bottom: var(--sp-2); }
-    .wk-table th { text-align: left; font-family: var(--font-code); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); vertical-align: bottom; }
-    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,42,50,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
+    .wk-table th { text-align: left; font-family: var(--font-body); font-weight: 600; font-size: 0.76rem; color: #B45309; padding: 8px 10px; border-bottom: 2px solid rgba(217,119,6,0.35); vertical-align: bottom; }
+    .wk-table td { padding: 8px 10px; border-bottom: 1px solid rgba(28,25,23,0.1); vertical-align: top; color: var(--text-on-light); line-height: 1.5; }
     .wk-table td p, .wk-table td ul { margin: 0 0 0.4rem; }
     .wk-table img { max-width: 100%; height: auto; }
     .kb-img { display: block; margin: var(--sp-4) 0; }
@@ -72,21 +72,21 @@
     .kb-img.kb-right { float: right; clear: right; margin: 0 0 var(--sp-3) var(--sp-5); max-width: 45%; }
     .kb-img.kb-left { float: left; clear: left; margin: 0 var(--sp-5) var(--sp-3) 0; max-width: 45%; }
     .kb-cap { display: block; font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.45; }
-    .kb-thumb img { border: 1px solid rgba(42,42,50,0.12); background: #FFFFFF; }
+    .kb-thumb img { border: 1px solid var(--line-warm); background: #FFFFFF; }
     .kb-gallery { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-4) 0; clear: both; }
     .kb-gallery figure { margin: 0; flex: 1 1 200px; max-width: 100%; }
-    .kb-gallery img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; background: #FFFFFF; border: 1px solid rgba(42,42,50,0.12); border-radius: var(--radius-sm); }
+    .kb-gallery img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; background: #FFFFFF; border: 1px solid var(--line-warm); border-radius: var(--radius-sm); }
     .kb-credit { display: block; font-size: 0.75rem; color: #5B5B66; overflow-wrap: anywhere; }
     .kb-credit a { font-weight: 400; color: inherit; }
     .kb-gallery figcaption { font-size: 0.85rem; color: var(--text-on-light); margin-top: var(--sp-2); line-height: 1.45; }
     .kb-quote { border-left: 3px solid var(--amber); background: rgba(217,119,6,0.06); padding: var(--sp-3) var(--sp-4); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin: var(--sp-4) 0; }
     .kb-quote p:last-child { margin-bottom: 0; }
-    .kb-ocr { white-space: pre-wrap; font-family: var(--font-code); font-size: 0.82rem; line-height: 1.55; background: #FFFFFF; border: 1px dashed rgba(42,42,50,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); overflow-x: auto; }
+    .kb-ocr { white-space: pre-wrap; font-family: var(--font-code); font-size: 0.82rem; line-height: 1.55; background: #FFFFFF; border: 1px dashed rgba(28,25,23,0.25); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); color: var(--deep-forge); overflow-x: auto; }
     .kb-big { font-size: 1.15em; }
     .kb-missing { color: #92400E; font-style: italic; }
     .wk-body hr.kb-divider { border-top: 2px solid rgba(217,119,6,0.35); }
-    .kb-source { clear: both; margin-top: var(--sp-12); padding: var(--sp-4) var(--sp-5); border: 1px solid rgba(42,42,50,0.1); border-top: 3px solid var(--amber); border-radius: var(--radius-md); background: linear-gradient(180deg, #FFFFFF, var(--blueprint-white)); font-size: 0.9rem; }
-    .wk-body .kb-source h2 { font-family: var(--font-code); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; margin: 0 0 var(--sp-2); }
+    .kb-source { clear: both; margin-top: var(--sp-12); padding: var(--sp-4) var(--sp-5); border: 1px solid var(--line-warm); border-top: 3px solid var(--amber); border-radius: var(--radius-md); background: #FFFFFF; font-size: 0.9rem; }
+    .wk-body .kb-source h2 { font-family: var(--font-body); font-weight: 600; font-size: 0.8rem; color: #B45309; margin: 0 0 var(--sp-2); }
     .kb-source p { margin: 0 0 var(--sp-2); line-height: 1.6; }
     .kb-source p:last-child { margin-bottom: 0; }
     .kb-meta a { color: inherit; }
@@ -172,14 +172,14 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261222d">
-  <link rel="stylesheet" href="/shared/wiki.css?v=20261222d">
+  <link rel="stylesheet" href="/shared/academy-tabs.css?v=20261225">
+  <link rel="stylesheet" href="/shared/wiki.css?v=20261225">
 </head>
 <body>
     <div id="shared-nav"><!-- nav:start -->
 <nav class="navbar">
   <div class="nav-container">
-    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
     <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -203,14 +203,14 @@
   </div>
 </nav>
 <!-- nav:end --></div>
-<script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261112" defer></script>
+<script src="/shared/nav.js?v=20261225"></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
   <!-- wiki-chrome:start -->
   <div class="acad-tabs wiki-bar" data-wiki-lang="en" data-wiki-index="/data/wiki-index.en.json"><div class="acad-tabs-inner">
-    <nav class="acad-tabs-nav" aria-label="Parts of the OpenAEC Academy"><a class="acad-tabs-brand" href="/en/academy/">OpenAEC Academy</a><ul><li><a href="/en/academy/">Learn</a></li><li><a href="/en/wiki/" aria-current="page">Wiki</a></li><li><a href="/en/academy/bibliotheek/">Library</a></li><li><a href="/en/academy/details/">Details</a></li></ul></nav>
+    <nav class="acad-tabs-nav" aria-label="Parts of the OpenAEC Academy"><a class="acad-tabs-brand" href="/en/academy/">OpenAEC Academy</a><ul><li><a href="/en/academy/leren/">Learn</a></li><li><a href="/en/wiki/" aria-current="page">Wiki</a></li><li><a href="/en/academy/bibliotheek/">Library</a></li><li><a href="/en/academy/details/">Details</a></li><li><a href="/en/academy/ai-skills/">AI skills</a></li></ul></nav>
     <form class="wiki-search" role="search" action="/en/wiki/" method="get">
       <label class="wiki-sr" for="wiki-q">Search the wiki</label>
       <input id="wiki-q" class="wiki-q" name="q" type="search" placeholder="Search the wiki" autocomplete="off" spellcheck="false">
@@ -220,7 +220,7 @@
     <nav class="wiki-crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/wiki/">Wiki</a></li><li><a href="/en/wiki/#cat-bouwstijlen">Architectural styles in the Netherlands</a></li><li aria-current="page">Neo-Renaissance (1870 – 1915)</li></ol></nav>
     <div class="wiki-top-meta"><span class="wiki-by">By <a href="/en/wiki/auteurs/lara-nazari/" rel="author">Lara Nazari</a> and <a href="/en/wiki/auteurs/maarten-vroegindeweij/" rel="author">Maarten Vroegindeweij</a></span><span class="nl-kennis" title="This knowledge is based on Dutch building practice, regulations and standards (Bbl, NEN, Eurocodes with the Dutch national annex). It may not apply in other countries.">Dutch building knowledge</span></div>
   </div></div>
-  <script src="/shared/wiki.js?v=20261222d" defer></script>
+  <script src="/shared/wiki.js?v=20261225" defer></script>
   <!-- wiki-chrome:end -->
 
   <header class="product-head surface-spot">
@@ -246,7 +246,7 @@
 <p>Neo-Renaissance looks back to the architecture of the <a href="/en/wiki/1525-1630-renaissance/">Renaissance</a>. In large parts of Western Europe it was a widely used revival style at the end of the 19th century. In the Netherlands Neo-Renaissance appeared around 1870, alongside <a href="/en/wiki/1770-1880-neoclassicisme/">Neoclassicism</a> and <a href="/en/wiki/1740-1880-neogotiek/">Neo-Gothic</a>. The style was used for a long time and occurs in many variants.</p>
 <h2 id="ontstaan">Origin</h2>
 <p>In the 1850s the architects Cornelis Outshoorn and Lucas Hermanus Eberson brought the "modern Renaissance" to the Netherlands. It leaned on the Italian Renaissance and on the French Neo-Renaissance of their own time.</p>
-<p>Around 1875 a more national movement arose: the Dutch Neo-Renaissance. Its model was the Flemish and Northern Dutch Renaissance of about 1560 to 1630, up to and including the start of the Golden Age. The aim was to revive a style of the country's own. Isaac Gosschalk gave the first impulse with the Heineken brewery in Amsterdam (1866 – 1867), which no longer exists. The Delft professor Eugen Gugel followed in the 1870s.</p>
+<p>Around 1875 a more national movement arose: the Dutch Neo-Renaissance. Its model was the Flemish and Northern Dutch Renaissance of about 1560 to 1630, up to and including the start of the Golden Age. The aim was to revive a style of the country's own. Isaac Gosschalk gave the first impulse with the Heineken brewery in Amsterdam (1866 – 1867), which no longer exists. Prof. E.H. Gugel from Delft followed in the 1870s.</p>
 <h2 id="nederland">The Netherlands: spread and characteristics</h2>
 <p>You find the style in all kinds of secular buildings, especially government and other public buildings. In the last quarter of the 19th century it also dominated Protestant church building, as the counterpart of Catholic Neo-Gothic.</p>
 <p>Amsterdam enjoyed a great economic boom after 1880. Much was built and rebuilt, and Neo-Renaissance was very popular. That was no coincidence: people saw this period as a second Golden Age. In town houses the style had to show that the residents or users were dignified and reliable.</p>
@@ -270,7 +270,7 @@
 <ul><li><a href="https://nl.wikipedia.org/wiki/Stadhuis_van_Rotterdam" target="_blank" rel="noopener">Rotterdam City Hall</a>, 1914 – 1920: Beaux-Arts, with Byzantine, Romanesque and Art Deco influences.</li><li><a href="https://nl.wikipedia.org/wiki/Sint-Petruskerk_%28Vught%29" target="_blank" rel="noopener">St Peter's Church (DePetrus), Vught</a>, 1884: Neo-Romano-Gothic.</li><li>Winkel van Sinkel in Utrecht and Theater Carré in Amsterdam: see <a href="/en/wiki/1770-1880-neoclassicisme/#voorbeelden">Neoclassicism</a>.</li></ul>
 <div class="kb-gallery"><figure><img src="/shared/assets/wiki-fotos/watertoren-dordrecht.jpg" alt="Water tower, now Villa Augustus, Dordrecht" width="723" height="1000" loading="lazy" decoding="async"><figcaption>Water tower, now Villa Augustus, Dordrecht <small class="kb-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Dordrecht_-_oude_watertoren.jpg" rel="noopener">Michiel1972</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a></small></figcaption></figure><figure><img src="/shared/assets/wiki-fotos/vredespaleis-den-haag.jpg" alt="Peace Palace, The Hague" width="1000" height="813" loading="lazy" decoding="async"><figcaption>Peace Palace, The Hague <small class="kb-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Friedenspalast_Den_Haag_(100MP).jpg" rel="noopener">Thomas Wolf, www.foto-tw.de</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/de/deed.en" rel="license noopener">CC BY-SA 3.0 de</a></small></figcaption></figure><figure><img src="/shared/assets/wiki-fotos/stadhuis-rotterdam.jpg" alt="Rotterdam city hall" width="1000" height="938" loading="lazy" decoding="async"><figcaption>Rotterdam city hall <small class="kb-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Rotterdam_stadhuis.jpg" rel="noopener">F.Eveleens</a>, <a href="https://creativecommons.org/licenses/by/3.0" rel="license noopener">CC BY 3.0</a></small></figcaption></figure></div>
 <h2 id="architecten">Architects from this period</h2>
-<ul><li>Isaac Gosschalk</li><li>Eugen Gugel</li><li><a href="https://nl.wikipedia.org/wiki/Pierre_Cuypers" target="_blank" rel="noopener">Pierre Cuypers</a></li><li>Christiaan Posthumus Meyjes sr.</li><li>A.C. Bleijs</li></ul>
+<ul><li>Isaac Gosschalk</li><li>Prof. E.H. Gugel</li><li><a href="https://nl.wikipedia.org/wiki/Pierre_Cuypers" target="_blank" rel="noopener">Pierre Cuypers</a></li><li>Christiaan Posthumus Meyjes sr.</li><li>A.C. Bleijs</li></ul>
 <h2 id="verder-lezen">Further reading</h2>
 <ul><li><a href="/en/wiki/1525-1630-renaissance/">Renaissance</a>: the model.</li><li><a href="/en/wiki/oud-hollandse-trapgevels/">Old Dutch stepped gables</a>.</li><li><a href="/en/wiki/1800-1915-neostijlen/">Revival styles</a>: introduction to the styles of the 19th century.</li><li><a href="/en/wiki/bouwstijlen/">Architectural styles in the Netherlands</a>: all styles at a glance.</li></ul>
 
@@ -314,14 +314,13 @@
   <div class="site-footer-inner">
     <div class="site-footer-grid">
       <div class="site-footer-about">
-        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <a href="/en/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
         <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management.</p>
       </div>
       <nav class="site-footer-col" aria-label="Pagina's">
         <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Pages</h4>
         <a href="/en/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">About us</a>
         <a href="/en/ifcx/">IFCX</a>
-        <a href="/en/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Request quote</a>
         <a href="/en/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">FAQ</a>
         <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
         <a href="/en/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>

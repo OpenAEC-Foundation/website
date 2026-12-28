@@ -1,6 +1,6 @@
 // Formulas in library families. Deliberately small: no program code, no access
 // to anything but the names that the caller provides.
-const TOKEN = /\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(<=|>=|==|!=|[-+*/()<>,]))/y;
+const TOKEN = /\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(<=|>=|==|!=|[-+*/()<>,])|'([^']*)')/y;
 
 const FUNCTIONS = {
   min: { least: 1, run: (...v) => Math.min(...v) },
@@ -26,7 +26,9 @@ function tokenize(text) {
     at = TOKEN.lastIndex;
     if (match[1] !== undefined) tokens.push({ kind: 'number', value: Number(match[1]) });
     else if (match[2] !== undefined) tokens.push({ kind: 'name', value: match[2] });
-    else tokens.push({ kind: 'symbol', value: match[3] });
+    else if (match[3] !== undefined) tokens.push({ kind: 'symbol', value: match[3] });
+    // Text between quotes, to compare a choice with: shape == 'round'.
+    else tokens.push({ kind: 'text', value: match[4] });
   }
   return tokens;
 }
@@ -52,6 +54,7 @@ function parse(text) {
     if (!token || token.kind === 'symbol') fail(token ? `unexpected "${token.value}"` : 'ends too early');
     index += 1;
     if (token.kind === 'number') return { number: token.value };
+    if (token.kind === 'text') return { text: token.value };
     if (!take('(')) return { name: token.value };
     const args = [compare()];
     while (take(',')) args.push(compare());
@@ -83,6 +86,7 @@ export function evaluate(text, lookup = () => undefined) {
   const number = (value) => (typeof value === 'number' && Number.isFinite(value) ? value : fail('needs a finite number'));
   const run = (node) => {
     if ('number' in node) return node.number;
+    if ('text' in node) return node.text;
     if ('name' in node) {
       if (has(CONSTANTS, node.name)) return CONSTANTS[node.name];
       const value = lookup(node.name);

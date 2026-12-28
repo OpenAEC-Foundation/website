@@ -1,8 +1,8 @@
 # Open BIM Studio
 
-> Open-source BIM modeller in development, built in the DynLex programming language with a native Vulkan interface. It aims to be both as direct as sketching (selection, grips, snapping, Push/Pull, face splitting) and properly technical: parametric building systems, reinforcement (bars, cages, stirrups, meshes, schedules), connections with plates, bolts and screws, and plans, sections and sheets developed from the same model as PDF or SVG. IFCX and binary IFCX are the project format, with IFC import and export, plus a local API and an MCP adapter. A development preview: there is a Linux preview for testers; a tested Windows installer is not yet available.
+> Development is paused. Open-source BIM modeller, built in the DynLex programming language with a native Vulkan interface. It aims to be both as direct as sketching (selection, grips, snapping, Push/Pull, face splitting) and properly technical: parametric building systems, reinforcement (bars, cages, stirrups, meshes, schedules), connections with plates, bolts and screws, and plans, sections and sheets developed from the same model as PDF or SVG. IFCX and binary IFCX are the project format, with IFC import and export, plus a local API and an MCP adapter. A development preview: there is a Linux preview for testers; a tested Windows installer is not yet available.
 
-**Status:** alpha
+**Status:** paused
 **License:** MPL-2.0
 **Platforms:** Linux
 **Category:** BIM Modelling
@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **40**
-- Commits: **1423**
+- Stars: **42**
+- Commits: **1644**
 - Forks: **7**
-- Open issues: **56**
+- Open issues: **51**
 - Releases: **4**
-- Total downloads: **974**
-- Downloads by platform: Archive (491), Other (419), Windows (64)
+- Total downloads: **1,064**
+- Downloads by platform: Archive (520), Other (442), Windows (102)
 
 ## Key features
 
@@ -65,7 +65,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/SHA256SUMS) (v2026.47.0)
 - [Archive · Open-BIM-Studio-0.1.1-source.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v0.1.1/Open-BIM-Studio-0.1.1-source.tar.gz) (v0.1.1 — 4.4 MB)
 - [Windows · Open-BIM-Studio-2026.51.0-windows-x64-portable.zip](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.51.0/Open-BIM-Studio-2026.51.0-windows-x64-portable.zip) (v2026.51.0 — 16.1 MB)
-- [Archive · Open-BIM-Studio-2026.47.0-source.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/Open-BIM-Studio-2026.47.0-source.tar.gz) (v2026.47.0 — 7.3 MB)
+- [Archive · Open-BIM-Studio-2026.51.0-linux-x64.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.51.0/Open-BIM-Studio-2026.51.0-linux-x64.tar.gz) (v2026.51.0 — 11.8 MB)
 
 ---
 

@@ -6,19 +6,19 @@
 **License:** Apache-2.0
 **Platforms:** Windows, macOS, Linux
 **Category:** Office Suite
-**Current version:** v2026.51.2 (2026-12-18)
+**Current version:** v2026.52.2 (2026-12-25)
 **Tool ID:** `open-office-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-office-studio`
 
 ## Live stats
 
-- Stars: **18**
-- Commits: **1378**
+- Stars: **19**
+- Commits: **1386**
 - Forks: **5**
-- Open issues: **24**
-- Releases: **17**
-- Total downloads: **4,901**
-- Downloads by platform: Windows (2549), Linux (deb) (839), Linux (AppImage) (831), macOS (582), Other (90), Linux (snap) (10)
+- Open issues: **31**
+- Releases: **19**
+- Total downloads: **5,593**
+- Downloads by platform: Windows (2921), Linux (deb) (978), Linux (AppImage) (946), macOS (636), Other (101), Linux (snap) (11)
 
 ## Key features
 
@@ -47,7 +47,7 @@ Local office work on your own computer, without an account or cloud service. Tes
 
 - Product page: https://open-aec.com/open-office-studio/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-office-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-office-studio/releases/tag/v2026.51.2
+- Latest release: https://github.com/OpenAEC-Foundation/open-office-studio/releases/tag/v2026.52.2
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-office-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)
@@ -57,9 +57,9 @@ Local office work on your own computer, without an account or cloud service. Tes
 - [Windows · Open.Office.Studio_2026.46.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_x64-setup.exe) (v2026.46.2 — 70.2 MB)
 - [Windows · Open.Office.Studio_2026.51.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.51.1/Open.Office.Studio_2026.51.1_x64-setup.exe) (v2026.51.1 — 70.8 MB)
 - [Windows · Open.Office.Studio_2026.51.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.51.2/Open.Office.Studio_2026.51.2_x64-setup.exe) (v2026.51.2 — 70.8 MB)
+- [Windows · Open.Office.Studio_2026.52.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.52.1/Open.Office.Studio_2026.52.1_x64-setup.exe) (v2026.52.1 — 71.1 MB)
 - [Windows · Open.Office.Studio_2026.49.6_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.49.6/Open.Office.Studio_2026.49.6_x64-setup.exe) (v2026.49.6 — 70.6 MB)
-- [Linux (deb) · Open.Office.Studio_2026.50.1_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.50.1/Open.Office.Studio_2026.50.1_amd64.deb) (v2026.50.1 — 70.9 MB)
-- [Linux (deb) · Open.Office.Studio_2026.48.2_amd64.deb](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_amd64.deb) (v2026.48.2 — 366.6 MB)
+- [Windows · Open.Office.Studio_2026.52.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.52.2/Open.Office.Studio_2026.52.2_x64-setup.exe) (v2026.52.2 — 71 MB)
 
 ---
 

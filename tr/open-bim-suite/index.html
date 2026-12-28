@@ -38,11 +38,11 @@
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
   <meta name="i18n-page" content="open-bim-suite">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg">
+  <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/shared/style.css?v=20261015">
+  <link rel="stylesheet" href="/shared/style.css?v=20261225">
 
-  <link rel="stylesheet" href="/shared/productpagina.css?v=20261111">
+  <link rel="stylesheet" href="/shared/productpagina.css?v=20261225">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -51,7 +51,7 @@
     "applicationCategory": "DesignApplication",
     "applicationSubCategory": "BIM",
     "operatingSystem": "Windows, macOS, Linux, Web",
-    "softwareVersion": "2026.47.5",
+    "softwareVersion": "2026.52.1",
     "downloadUrl": "https://github.com/OpenAEC-Foundation/open-bim-suite/releases/latest",
     "license": "https://www.gnu.org/licenses/lgpl-3.0.html",
     "url": "https://open-aec.com/open-bim-suite/",
@@ -64,23 +64,23 @@
   </script>
   <style>
     .suite-mods { list-style: none; padding: 0; margin: var(--sp-8) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
-    .suite-mod > a, .suite-mod > div { display: flex; flex-direction: column; height: 100%; padding: var(--sp-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid rgba(42,42,50,0.1); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
-    .suite-mod > a:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--amber); }
+    .suite-mod > a, .suite-mod > div { display: flex; flex-direction: column; height: 100%; padding: var(--sp-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line-warm); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
+    .suite-mod > a:hover { box-shadow: var(--shadow-md); border-color: var(--amber); }
     .suite-mod.is-live > a, .suite-mod.is-live > div { border-top: 3px solid var(--amber); }
     .suite-mod:not(.is-live):not(.suite-mod-more) > a, .suite-mod:not(.is-live):not(.suite-mod-more) > div { background: var(--blueprint-white); }
     .suite-mod-more > div { background: transparent; border-style: dashed; box-shadow: none; }
     .suite-mod-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-3); }
     .suite-mod h3 { font-size: 1.15rem; color: var(--deep-forge); margin: 0 0 var(--sp-2); }
     .suite-mod p { color: var(--text-on-light); line-height: 1.5; font-size: 0.92rem; margin: 0; }
-    .suite-badge { font-family: var(--font-code); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; border-radius: var(--radius-full); padding: 3px 9px; color: #fff; background: var(--amber); white-space: nowrap; }
-    .suite-badge.soon { color: var(--text-on-light); background: transparent; border: 1px solid rgba(42,42,50,0.2); }
-    .suite-loose { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); flex-wrap: wrap; margin-top: var(--sp-8); padding: var(--sp-6); border-radius: var(--radius-lg); background: var(--blueprint-white); border: 1px solid rgba(42,42,50,0.1); }
+    .suite-badge { font-family: var(--font-body); font-size: 0.8rem; border-radius: var(--radius-full); padding: 3px 9px; color: var(--ink); background: var(--orange); white-space: nowrap; }
+    .suite-badge.soon { color: var(--text-on-light); background: transparent; border: 1px solid rgba(28,25,23,0.2); }
+    .suite-loose { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); flex-wrap: wrap; margin-top: var(--sp-8); padding: var(--sp-6); border-radius: var(--radius-lg); background: var(--blueprint-white); border: 1px solid var(--line-warm); }
     .suite-loose h3 { margin: 0 0 var(--sp-2); color: var(--deep-forge); }
     .suite-loose p { margin: 0; max-width: 620px; color: var(--text-on-light); line-height: 1.6; }
     .suite-formats { margin-top: var(--sp-12); text-align: center; }
     .suite-formats h3 { color: var(--deep-forge); margin-bottom: var(--sp-4); }
     .suite-formats .chip-row { justify-content: center; }
-    .suite-formats .chip { background: #fff; color: var(--deep-forge); border: 1px solid rgba(42,42,50,0.14); box-shadow: var(--shadow-sm); }
+    .suite-formats .chip { background: #fff; color: var(--deep-forge); border: 1px solid var(--line-warm); box-shadow: var(--shadow-sm); }
     .suite-videos { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-8); }
     .suite-video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: #000; box-shadow: var(--shadow-lg); }
     .suite-video-main { grid-row: span 2; aspect-ratio: auto; min-height: 100%; }
@@ -92,6 +92,18 @@
       .suite-videos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
       .suite-video-main { grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; }
     }
+    .ex-text { max-width: 720px; margin: var(--sp-12) auto var(--sp-6); text-align: center; }
+    .ex-text h3 { margin: 0 0 var(--sp-3); }
+    .ex-text p { margin: 0; }
+    .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+    .ex-fig { margin: 0; }
+    .ex-fig > a { display: block; overflow: hidden; background: #fff; border: 1px solid var(--line-warm); border-radius: var(--radius-lg); }
+    .ex-fig img { display: block; width: 100%; height: auto; }
+    .ex-grid .ex-fig img { aspect-ratio: 16 / 10; object-fit: cover; }
+    .ex-grid .ex-wide { grid-column: 1 / -1; }
+    .ex-grid .ex-wide img { aspect-ratio: auto; }
+    .ex-fig figcaption { margin-top: var(--sp-3); text-align: center; font-size: 0.95rem; }
+    @media (max-width: 700px) { .ex-grid { grid-template-columns: 1fr; } }
   </style>
   <meta name="i18n-static" content="tr">
   <!-- schema:start -->
@@ -157,11 +169,11 @@
   </script>
   <!-- schema:end -->
 </head>
-<body>
+<body class="page-panels">
     <div id="shared-nav"><!-- nav:start -->
 <nav class="navbar">
   <div class="nav-container">
-    <a href="/tr/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+    <a href="/tr/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
     <button class="hamburger" onclick="var open=this.classList.toggle('active');this.parentElement.querySelector('.nav-menu').classList.toggle('active',open);this.setAttribute('aria-expanded',open);" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -189,8 +201,8 @@
   </div>
 </nav>
 <!-- nav:end --></div>
-<script src="/shared/nav.js?v=20261128"></script>
-<script src="/shared/feedback.js?v=20261102" defer></script>
+<script src="/shared/nav.js?v=20261225"></script>
+<script src="/shared/feedback.js?v=20261225" defer></script>
 
   <main id="main">
 
@@ -201,7 +213,7 @@
       <p class="pp-tagline" data-i18n="header.tagline">Tek programda görüntüleme, modelleme ve kontrol</p>
       <p class="lead" data-i18n="header.desc">Size gönderilen her yapı modelini açın, güncelleyin, IDS'ye göre kontrol edin ve çakışmaları bulun; program değiştirmeden. Ücretsiz, açık kaynak ve kendi bilgisayarınızda; Windows, macOS, Linux'ta ve tarayıcıda.</p>
       <div class="btn-group">
-        <a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_x64-setup.exe" data-gh-download="OpenAEC-Foundation/open-bim-suite" data-gh-prefix="open-3d-viewer_" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-download"/></svg><span data-i18n="header.downloadBtn">Ücretsiz indir</span></a>
+        <a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_x64-setup.exe" data-gh-download="OpenAEC-Foundation/open-bim-suite" data-gh-prefix="open-3d-viewer_" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-download"/></svg><span data-i18n="header.downloadBtn">Ücretsiz indir</span></a>
         <a href="https://open-3d-viewer.open-aec.com/?product=modeller" target="_blank" rel="noopener" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg><span data-i18n="header.demo">Tarayıcıda deneyin</span></a>
         <a href="#video" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-play"/></svg><span data-i18n="header.video">Videoyu izleyin</span></a>
       </div>
@@ -235,6 +247,7 @@
   <nav class="pp-subnav" aria-label="Bu sayfada" data-i18n="subnav.label" data-i18n-attr="aria-label">
     <div class="pp-subnav-inner">
       <a href="#modules" data-i18n="subnav.modules">Modüller</a>
+      <a href="#examples" data-i18n="subnav.examples">Örnekler</a>
       <a href="#features" data-i18n="subnav.features">Özellikler</a>
       <a href="#download" data-i18n="subnav.download">İndir</a>
       <a href="#video" data-i18n="subnav.video">Video</a>
@@ -267,6 +280,20 @@
         <a href="/tr/open-3d-viewer/" class="btn btn-secondary"><span>Open 3D Viewer Studio</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
         <a href="/tr/open-bim-validator/" class="btn btn-secondary"><span>Open BIM Validator</span><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-arrow-right"/></svg></a>
       </div>
+    </div>
+  </div></section>
+
+  <section class="section pp-anchor" id="examples"><div class="container">
+    <div class="section-head"><p class="pill-label" data-i18n="examples.label">Örnekler</p><h2 data-i18n="examples.heading">Modeller ile yapıldı</h2><p data-i18n="examples.sub">İki model ve onlardan çıkan çizimler. En yeni geliştirme sürümüyle yapıldı.</p></div>
+    <div class="ex-text"><h3 data-i18n="examples.hullTitle">Beton teknenin eleman çizimi</h3><p data-i18n="examples.hullDesc">Planlar, kesitler, donatı detayları ve bir izometri tek bir A1 paftada; hepsi aynı modelin görünümleri. Bir örnektir, uygulama için değildir.</p></div>
+    <figure class="ex-fig ex-sheet"><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-elementtekening.webp" width="1600" height="1130" alt="Planlar, kesitler, donatı detayları, lejant ve izometri içeren beton tekne eleman çizimi" data-i18n="examples.altHull" data-i18n-attr="alt"></a><figcaption><a href="/shared/assets/screenshots/open-bim-modeller-elementtekening-groot.webp" data-i18n="examples.hullOpen">Çizimi büyük aç</a></figcaption></figure>
+    <div class="ex-text"><h3 data-i18n="examples.plazaTitle">Maasplaza, Dordrecht</h3><p data-i18n="examples.plazaDesc">Prefabrik betondan kavisli bir bina: kazıklar, kazık başlıkları, kolonlar, kirişler, boşluklu döşemeler ve cephe 3B olarak, aynı modelden gelen yerleşim planıyla birlikte.</p></div>
+    <div class="ex-grid">
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-voorzijde.webp" width="1600" height="1000" alt="Maasplaza’nın önden 3B modeli, kavisli cephe ve altındaki kazıklar" data-i18n="examples.altFront" data-i18n-attr="alt"></a><figcaption data-i18n="examples.front">Kazıkları üzerindeki bina</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-achterzijde.webp" width="1600" height="1000" alt="Maasplaza’nın arkadan 3B modeli, geniş döşeme alanlarıyla" data-i18n="examples.altBack" data-i18n-attr="alt"></a><figcaption data-i18n="examples.back">Döşeme alanlarıyla arka taraf</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-doorsnede.webp" width="1600" height="1000" alt="Döşemeleri, kirişleri ve kolonları gösteren kesilmiş Maasplaza modeli" data-i18n="examples.altSection" data-i18n-attr="alt"></a><figcaption data-i18n="examples.section">Kesit kutusuyla açılmış hâli</figcaption></figure>
+      <figure class="ex-fig"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-kanaalplaten.webp" width="1600" height="1000" alt="Yerinde dökme şerit ve bağlantı boşlukları olan boşluklu döşeme" data-i18n="examples.altSlabs" data-i18n-attr="alt"></a><figcaption data-i18n="examples.slabs">Bağlantı boşluklu döşeme plakları</figcaption></figure>
+      <figure class="ex-fig ex-draw ex-wide"><a href="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp"><img loading="lazy" decoding="async" src="/shared/assets/screenshots/open-bim-modeller-maasplaza-legplan.webp" width="1335" height="704" alt="Maasplaza birinci kat boşluklu döşeme yerleşim planı" data-i18n="examples.altPlan" data-i18n-attr="alt"></a><figcaption data-i18n="examples.plan">1. katın yerleşim planı</figcaption></figure>
     </div>
   </div></section>
 
@@ -345,10 +372,10 @@
   <section class="section surface-dark panel pp-anchor" id="download" data-pp-repo="OpenAEC-Foundation/open-bim-suite" data-pp-prefix="open-3d-viewer_">
     <div class="pp-dl">
       <p class="pill-label" data-i18n="download.label">İndir</p>
-      <h2 data-i18n="download.title" data-pp-ver>v2026.47.5'i indirin</h2>
+      <h2 data-i18n="download.title" data-pp-ver>v2026.52.1'i indirin</h2>
       <p class="pp-dl-lead" data-i18n="download.lead">Ücretsiz ve hesap gerektirmez. Yönetici hakları olmadan kurulur ve Suite yeni bir sürüm çıktığında size kendisi haber verir.</p>
       <div class="pp-dl-main" data-pp-main>
-        <a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_x64-setup.exe" class="btn btn-glow btn-lg" data-pp-dl="windows" data-pp-primary><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-download"/></svg><span data-i18n="download.mainBtn">İndir</span></a>
+        <a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_x64-setup.exe" class="btn btn-glow btn-lg" data-pp-dl="windows" data-pp-primary><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-download"/></svg><span data-i18n="download.mainBtn">İndir</span></a>
         <a href="https://open-3d-viewer.open-aec.com/?product=modeller" target="_blank" rel="noopener" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-play"/></svg><span data-i18n="download.browserBtn">Tarayıcıda aç</span></a>
       </div>
       <p class="pp-dl-meta"><span data-os="windows" data-i18n="download.metaWindows">Windows 10 ve 11 için .exe kurulum programı</span><span data-os="macos" data-i18n="download.metaMac" hidden>evrensel .dmg, Intel ve Apple Silicon</span><span data-os="linux-appimage" data-i18n="download.metaLinux" hidden>AppImage, çoğu dağıtımda çalışır</span> · <span data-pp-primary-size>…</span></p>
@@ -357,17 +384,17 @@
         <summary><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-chevron-down"/></svg><span data-i18n="download.other">Diğer platformlar</span></summary>
         <div class="pp-files">
           <div class="pp-files-col"><h3>Windows</h3><ul>
-            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_x64-setup.exe" data-pp-dl="windows" data-pp-item="windows"><span class="pp-file" data-i18n="download.fileExe">Kurulum programı (.exe)</span> <span data-pp-size="windows"></span></a></li>
-            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_windows-x64.zip" data-pp-dl="windows-zip" data-pp-item="windows-zip"><span class="pp-file" data-i18n="download.fileZip">Kurulumsuz (.zip)</span> <span data-pp-size="windows-zip"></span></a></li>
+            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_x64-setup.exe" data-pp-dl="windows" data-pp-item="windows"><span class="pp-file" data-i18n="download.fileExe">Kurulum programı (.exe)</span> <span data-pp-size="windows"></span></a></li>
+            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_windows-x64.zip" data-pp-dl="windows-zip" data-pp-item="windows-zip"><span class="pp-file" data-i18n="download.fileZip">Kurulumsuz (.zip)</span> <span data-pp-size="windows-zip"></span></a></li>
           </ul></div>
           <div class="pp-files-col"><h3>macOS</h3><ul>
-            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_macos-universal.dmg" data-pp-dl="macos" data-pp-item="macos"><span class="pp-file" data-i18n="download.fileDmg">Evrensel .dmg</span> <span data-pp-size="macos"></span></a></li>
+            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_macos-universal.dmg" data-pp-dl="macos" data-pp-item="macos"><span class="pp-file" data-i18n="download.fileDmg">Evrensel .dmg</span> <span data-pp-size="macos"></span></a></li>
           </ul></div>
           <div class="pp-files-col"><h3>Linux</h3><ul>
-            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_amd64.AppImage" data-pp-dl="linux-appimage" data-pp-item="linux-appimage"><span class="pp-file">AppImage</span> <span data-pp-size="linux-appimage"></span></a></li>
-            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_amd64.deb" data-pp-dl="linux-deb" data-pp-item="linux-deb"><span class="pp-file">Ubuntu, Mint (.deb)</span> <span data-pp-size="linux-deb"></span></a></li>
-            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_x86_64.rpm" data-pp-dl="linux-rpm" data-pp-item="linux-rpm"><span class="pp-file">Fedora (.rpm)</span> <span data-pp-size="linux-rpm"></span></a></li>
-            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_linux-x64.tar.gz" data-pp-dl="linux-tar" data-pp-item="linux-tar"><span class="pp-file">.tar.gz</span> <span data-pp-size="linux-tar"></span></a></li>
+            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_amd64.AppImage" data-pp-dl="linux-appimage" data-pp-item="linux-appimage"><span class="pp-file">AppImage</span> <span data-pp-size="linux-appimage"></span></a></li>
+            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_amd64.deb" data-pp-dl="linux-deb" data-pp-item="linux-deb"><span class="pp-file">Ubuntu, Mint (.deb)</span> <span data-pp-size="linux-deb"></span></a></li>
+            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_x86_64.rpm" data-pp-dl="linux-rpm" data-pp-item="linux-rpm"><span class="pp-file">Fedora (.rpm)</span> <span data-pp-size="linux-rpm"></span></a></li>
+            <li><a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_linux-x64.tar.gz" data-pp-dl="linux-tar" data-pp-item="linux-tar"><span class="pp-file">.tar.gz</span> <span data-pp-size="linux-tar"></span></a></li>
           </ul></div>
         </div>
       </details>
@@ -388,19 +415,19 @@
   <section class="section surface-dark panel pp-anchor" id="whats-new">
     <div class="panel-split">
       <div class="panel-split-text">
-        <p class="pill-label" data-i18n="whatsnew.label">Suite'te yeni</p>
-        <h2 data-i18n="whatsnew.title">Her hafta <span>bir adım ileri</span></h2>
-        <p data-i18n="whatsnew.desc">Neredeyse her hafta yeni bir sürüm çıkıyor. Son zamanlarda eklenenler bunlar.</p>
+        <p class="pill-label" data-i18n="whatsnew.label">v2026.52.1 sürümündeki yenilikler</p>
+        <h2 data-i18n="whatsnew.title">Modelden <span>taşıyıcı sistem çizimleri</span></h2>
+        <p data-i18n="whatsnew.desc">24 Aralık 2026 tarihinde yayımlandı. Tam liste sürüm notlarında.</p>
         <div class="btn-group">
           <a href="#releases" class="btn btn-glow btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-history"/></svg><span data-i18n="whatsnew.ctaReleases">Tüm sürümler</span></a>
           <a href="https://github.com/OpenAEC-Foundation/open-bim-suite" target="_blank" rel="noopener" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="whatsnew.ctaSource">GitHub'da kaynak kod</span></a>
         </div>
       </div>
       <ul class="split-cards split-cards-2">
-        <li class="split-card dev-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-check"/></svg></div><div><h4 data-i18n="whatsnew.items.validator.title">Validator ayrı olarak indirilebilir</h4><p data-i18n="whatsnew.items.validator.desc">Validator kendi Windows kurulum programıyla çıktı ve Suite'te de yer almaya devam ediyor.</p></div></li>
-        <li class="split-card dev-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-printer"/></svg></div><div><h4 data-i18n="whatsnew.items.sheets.title">Paftalar ve dışa aktarma</h4><p data-i18n="whatsnew.items.sheets.desc">Görünümleri paftalara yerleştirin ve DWG, DXF, IFCCAD, PDF, PNG veya SVG olarak dışa aktarın.</p></div></li>
-        <li class="split-card dev-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-strata"/></svg></div><div><h4 data-i18n="whatsnew.items.ifcx.title">IFC yapısını görüntüleme</h4><p data-i18n="whatsnew.items.ifcx.desc">Bir IFC veya IFCX dosyasının nasıl kurulduğunu, modeldeki seçime bağlı olarak görün.</p></div></li>
-        <li class="split-card dev-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-folder"/></svg></div><div><h4 data-i18n="whatsnew.items.formats.title">Daha da fazla format</h4><p data-i18n="whatsnew.items.formats.desc">Pafta olarak Tekla çizimleri, merdiven ve korkuluklarıyla Archicad, yapısal hesap modelleri ve Gaussian splat'ler.</p></div></li>
+        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-document"/></svg></div><div><h4 data-i18n="whatsnew.items.n1.title">Taşıyıcı sistem çizimleri</h4><p data-i18n="whatsnew.items.n1.desc">Modelden taşıyıcı sistem çizimleri ve prefabrik planlar oluşturun.</p></div></li>
+        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div><div><h4 data-i18n="whatsnew.items.n2.title">Kazık başlıklarında donatı</h4><p data-i18n="whatsnew.items.n2.desc">Kazık başlıklarının donatısını doğrudan modelde oluşturun.</p></div></li>
+        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-cube"/></svg></div><div><h4 data-i18n="whatsnew.items.n3.title">Open BIM Platform alfa aşamasında</h4><p data-i18n="whatsnew.items.n3.desc">Proje başına modeller, çizimler ve konular; çizimler modelin yanında veya 3B içinde.</p></div></li>
+        <li class="split-card"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-download"/></svg></div><div><h4 data-i18n="whatsnew.items.n4.title">Ayrı yükleyiciler</h4><p data-i18n="whatsnew.items.n4.desc">Tüm paketi veya yalnızca Viewer, Modeller ya da Validator’ı kurun.</p></div></li>
       </ul>
     </div>
   </section>
@@ -439,7 +466,7 @@
     <a href="https://github.com/OpenAEC-Foundation/open-bim-suite/releases" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="releases.github">GitHub'daki tüm sürümler</span></a>
   </p>
   </section>
-  <script src="/shared/release-notes.js?v=20261112"></script>
+  <script src="/shared/release-notes.js?v=20261226"></script>
   <script src="/shared/productpagina.js?v=20261112"></script>
   <script src="/shared/downloads.js?v=20261125" defer></script>
 
@@ -461,14 +488,13 @@
   <div class="site-footer-inner">
     <div class="site-footer-grid">
       <div class="site-footer-about">
-        <a href="/tr/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
+        <a href="/tr/" class="nav-brand" aria-label="OpenAEC — home"><img class="nav-logo" src="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225" alt="" width="28" height="32"><span class="nav-word">Open<span class="accent">AEC</span></span></a>
         <p data-i18n-en="Open source software for the entire AEC chain (buildings, infrastructure, civil engineering) — from design to delivery and management." data-i18n-fr="Logiciels open source pour toute la chaîne AEC (bâtiment, infrastructure, génie civil) — de la conception à la livraison et à la gestion." data-i18n-tr="Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar." data-i18n-es="Software de código abierto para toda la cadena AEC (edificación, infraestructuras, ingeniería civil) — desde el diseño hasta la entrega y la gestión." data-i18n-de="Open-Source-Software für die gesamte AEC-Kette (Hochbau, Infrastruktur, Ingenieurbau) — vom Entwurf bis zu Übergabe und Betrieb.">Tüm AEC zinciri (bina, altyapı, inşaat mühendisliği) için açık kaynak yazılım — tasarımdan teslime ve yönetime kadar.</p>
       </div>
       <nav class="site-footer-col" aria-label="Pagina's">
         <h4 data-i18n-en="Pages" data-i18n-fr="Pages" data-i18n-tr="Sayfalar" data-i18n-es="Páginas" data-i18n-de="Seiten">Sayfalar</h4>
         <a href="/tr/over-ons.html" data-i18n-en="About us" data-i18n-fr="À propos" data-i18n-tr="Hakkımızda" data-i18n-es="Sobre nosotros" data-i18n-de="Über uns">Hakkımızda</a>
         <a href="/tr/ifcx/">IFCX</a>
-        <a href="/tr/offerte/" data-i18n-en="Request quote" data-i18n-fr="Demander un devis" data-i18n-tr="Teklif iste" data-i18n-es="Solicitar presupuesto" data-i18n-de="Angebot anfordern">Teklif iste</a>
         <a href="/tr/faq/" data-i18n-en="FAQ" data-i18n-fr="FAQ" data-i18n-tr="SSS" data-i18n-es="Preguntas frecuentes" data-i18n-de="FAQ">SSS</a>
         <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
         <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>

@@ -22,7 +22,7 @@ if (!lang) {
   process.exit(2);
 }
 
-const tags = (s) => (s.match(/<\/?[a-zA-Z][^>]*>/g) || []).map((t) => t.replace(/\s+/g, ' ')).sort().join('|');
+const tags = (s) => (s.match(/<\/?[a-zA-Z][^>]*>/g) || []).map((t) => t.replace(/\s+/g, ' ').replace(/(eur-lex\.europa\.eu\/legal-content\/)[A-Z]{2}\//, '$1').replace(/(open-aec-studio\.com\/)(?:en|fr)\//, '$1')).sort().join('|');
 const holders = (s) => (s.match(/\{[a-zA-Z0-9_]+\}|%[sd]/g) || []).sort().join('|');
 
 function compare(en, tr, where, problems) {

@@ -131,9 +131,21 @@
       u.onend = next; u.onerror = next;
       synth.speak(u);
     }
+    // Begin bij de geselecteerde tekst, anders bij de eerste alinea die in beeld staat.
+    function startIndex(list) {
+      var sel = window.getSelection && window.getSelection();
+      if (sel && !sel.isCollapsed && sel.anchorNode) {
+        for (var i = 0; i < list.length; i++) if (list[i].contains(sel.anchorNode)) return i;
+      }
+      for (var j = 0; j < list.length; j++) {
+        var r = list[j].getBoundingClientRect();
+        if (r.bottom > 80 && r.top < window.innerHeight) return j;
+      }
+      return 0;
+    }
     readBtn.addEventListener('click', function () {
       if (reading) { stop(); return; }
-      queue = collect(); idx = 0; reading = true;
+      queue = collect(); idx = startIndex(queue); reading = true;
       readBtn.setAttribute('aria-pressed', 'true');
       readBtn.querySelector('span').textContent = L.stopLees;
       next();

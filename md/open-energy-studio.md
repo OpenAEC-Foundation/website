@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **1**
-- Commits: **1491**
+- Stars: **2**
+- Commits: **1492**
 - Forks: **2**
-- Open issues: **17**
+- Open issues: **21**
 - Releases: **6**
-- Total downloads: **200**
-- Downloads by platform: Windows (87), Linux (AppImage) (27), Linux (deb) (26), Windows (MSI) (20), macOS (19), Other (9), Linux (rpm) (5), Archive (4), Linux (snap) (3)
+- Total downloads: **203**
+- Downloads by platform: Windows (89), Linux (AppImage) (27), Linux (deb) (26), macOS (20), Windows (MSI) (20), Other (9), Linux (rpm) (5), Archive (4), Linux (snap) (3)
 
 ## Key features
 
@@ -66,7 +66,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Energy.Studio_2026.43.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-energy-studio/releases/download/v2026.43.0/Open.Energy.Studio_2026.43.0_x64-setup.exe) (v2026.43.0 — 9.8 MB)
 - [Windows · Open.Energy.Studio_0.1.6-alpha_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-energy-studio/releases/download/v0.1.7-alpha/Open.Energy.Studio_0.1.6-alpha_x64-setup.exe) (v0.1.7-alpha — 4.1 MB)
 - [Windows · Open.Energy.Studio_2026.44.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-energy-studio/releases/download/v2026.44.0/Open.Energy.Studio_2026.44.0_x64-setup.exe) (v2026.44.0 — 9.8 MB)
-- [Linux (AppImage) · Open.Energy.Studio_2026.44.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-energy-studio/releases/download/v2026.44.0/Open.Energy.Studio_2026.44.0_amd64.AppImage) (v2026.44.0 — 85.3 MB)
+- [Windows · Open.Energy.Studio_0.1.7-alpha_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-energy-studio/releases/download/v0.1.7-alpha/Open.Energy.Studio_0.1.7-alpha_x64-setup.exe) (v0.1.7-alpha — 5.7 MB)
 
 ---
 

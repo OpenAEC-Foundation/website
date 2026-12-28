@@ -18,6 +18,8 @@ const ROOT = path.join(__dirname, '..');
 const STEPS = [
   { name: 'Generate statistics (stars, commits, contributors, releases)', cmd: 'node scripts/generate-stats.js' },
   { name: 'Generate release notes',                                       cmd: 'node scripts/generate-release-notes.js' },
+  // Vertalingen van release-regels per repo en taal, voor de widget in de browser.
+  { name: 'Release note translations per repo',                           cmd: 'node scripts/build-release-notes-i18n.js' },
   // Redactionele hoogtepunten per release, opgehaald bij het product zelf
   // (release-highlights.json). Voedt de releasetijdlijn op de productpagina.
   // Faalt nooit hard: bij netwerkproblemen blijft de vorige file staan.
@@ -44,8 +46,13 @@ const STEPS = [
   // versienummers, aantal tools) die eerder met de hand werden ingetypt en
   // daardoor achterliepen op de rest van de site.
   { name: 'Fill in-text figures (downloads, versions, tool count)',       cmd: 'node scripts/build-figures.js' },
+  { name: 'Build /documentatie/ from the API descriptions on GitHub',    cmd: 'node scripts/generate-tool-docs.js' },
+  { name: 'Log new library, book and Academy items',                      cmd: 'node scripts/update-collection-log.js' },
+  { name: 'Count the public commits per week',                            cmd: 'node scripts/generate-commit-weeks.js' },
+  { name: 'Group the news per week for the homepage slider',              cmd: 'node scripts/build-news-weeks.js' },
   // Vindbaarheid. Deze drie moeten ná alle inhoudelijke stappen draaien:
   // ze bakken de uitkomst daarvan in de HTML en in llms.txt.
+  { name: 'Rebuild AI skills from the wiki',                              cmd: 'node scripts/build-ai-skills.js' },
   { name: 'Refresh the generated key facts in llms.txt',                  cmd: 'node scripts/build-llms-txt.js' },
   { name: 'Write the shared nav statically into every page',              cmd: 'node scripts/build-nav-static.js' },
   { name: 'Generate /en/, /fr/, /tr/, /es/, /de/ pages + hreflang + sitemap entries',  cmd: 'node scripts/build-i18n-pages.js' },
@@ -57,7 +64,12 @@ const STEPS = [
   { name: 'Re-render the release block per language version',            cmd: 'node scripts/build-release-notes-static.js' },
   // Als laatste: zet WebSite, BreadcrumbList en dateModified op elke pagina,
   // inclusief de zojuist gegenereerde taalversies, met hun eigen URL en taal.
+  // Na de taalpagina's: die worden steeds opnieuw uit de Nederlandse pagina gemaakt.
+  { name: 'Weekly changelog of OpenAEC Origin',                         cmd: 'node scripts/build-origin-changelog.js' },
+  { name: 'Extension cards on /extensions/',                            cmd: 'node scripts/build-extensions.js' },
   { name: 'Inject WebSite + BreadcrumbList + dateModified schema',        cmd: 'node scripts/build-schema.js' },
+  // Als laatste: pas nu staat de inhoud van elke pagina vast.
+  { name: 'Set lastmod in sitemap.xml',                                   cmd: 'node scripts/build-sitemap-lastmod.js' },
 ];
 
 const args = process.argv.slice(2);
@@ -95,7 +107,7 @@ if (noCommit) {
 // Stage & commit changes (if any)
 const today = new Date().toISOString().slice(0, 10);
 try {
-  execSync('git add data/ index.html api/ md/ 2>nul || git add data/ index.html api/ md/', { cwd: ROOT, stdio: 'inherit', shell: true });
+  execSync('git add data/ index.html api/ md/ sitemap.xml 2>nul || git add data/ index.html api/ md/ sitemap.xml', { cwd: ROOT, stdio: 'inherit', shell: true });
   const diff = execSync('git diff --staged --name-only', { cwd: ROOT, encoding: 'utf8' });
   if (!diff.trim()) {
     console.log('\nNo data changes — nothing to commit.');
