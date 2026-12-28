@@ -430,9 +430,10 @@ a.balk:hover { filter: brightness(1.15); }
 .gatendia .gbalk.gat .vul { background: var(--diep); }
 .gatendia .gbalk.ver .vul { background: #D9C6A6; }
 .gatendia .gbalk p { color: var(--tekst); font-size: clamp(.8rem, 1.2vw, 1.05rem); margin: 0; }
-.pand .verdieping .raam { width: clamp(2.125rem, 6.4vh, 3.875rem); }
+.pand .verdieping .raam { width: auto; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .pand .verdieping .raam figcaption { font-size: clamp(.5rem, .7vw, .68rem); }
-.pand .verdieping .rij-ramen { gap: clamp(4px, .7vw, 0.625rem); }
+.pand .verdieping .rij-ramen { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: clamp(4px, .7vw, 0.625rem); }
+@media (max-width: 768px) { .pand .verdieping .rij-ramen { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .sterren { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(8, minmax(0, 1fr)); grid-auto-flow: column; gap: clamp(4px, 1vh, 0.625rem) clamp(1.5rem, 4vw, 4rem); align-content: center; }
 .sterren li { display: grid; grid-template-columns: auto minmax(0, 13em) minmax(0, 1fr) 4.2em; align-items: center; gap: 0.75rem; font-size: clamp(.8rem, 1.15vw, 1.08rem); color: var(--tekst); }
 .sterren .sb { height: 0.75rem; background: var(--zand); border-radius: 6px; overflow: hidden; }
@@ -571,3 +572,4 @@ html[data-dia="start"] .hoeklogo, html[data-dia="slot"] .hoeklogo, html[data-dia
 /* Vegen bladert; zonder dit gaat de browser bij vegen naar rechts terug naar de vorige pagina. */
 html, body { overscroll-behavior: none; }
 .slide { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
+.voet a { color: var(--klein); font-weight: 600; text-underline-offset: .2em; }
