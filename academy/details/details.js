@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js?v=20261228a';
-import { building, facadeAt, HALL_PLACES, MIXED, placesIn } from '/academy/details/gebouw.js?v=20261228a';
+import { building, facadeAt, HALL_PLACES, MIXED, placesIn } from '/academy/details/gebouw.js?v=20261228b';
 import { boxButtons, navigation } from '/academy/details/ruimte.js?v=20261228a';
 import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
@@ -90,15 +90,18 @@ const LENT = { stapelbouw: { system: 'kalkzandsteen', places: ['fundering-langsg
 const NEW_SYSTEMS = { staalframe: t('staalframe', 'light steel frame'), staal: t('staal', 'steel'), hout: t('hout', 'timber'), beton: t('prefab beton', 'precast concrete') };
 const nameOfSystem = (system, language = lang) => NEW_SYSTEMS[system] ?? systemNameOf(system, language);
 const systemName = (system) => { const name = nameOfSystem(system); return name[0].toUpperCase() + name.slice(1); };
-/** De keuzes van een hal: het dak en de gevel. In het voorbeeld kan elke gevel een andere opbouw hebben; een betonnen hal heeft altijd wanden van beton. */
-const HALL = { roof: { label: t('Dak', 'Roof'), options: ['hellend', 'plat'] }, facade: { label: t('Gevel', 'Facade'), options: [MIXED, 'sandwich', 'binnendoos', 'gevelplaat', 'beton'] } };
-const hallPart = (option) => { const name = option === MIXED ? t('elke gevel anders', 'a different one on each side') : HALL_PARTS[lang][option]; return name[0].toUpperCase() + name.slice(1); };
+/** De keuzes van een hal: het dak, de gevel en een kraanbaan. In het voorbeeld kan elke gevel een andere opbouw hebben; een betonnen hal heeft altijd wanden van beton. */
+const HALL = { roof: { label: t('Dak', 'Roof'), options: ['hellend', 'plat'] }, facade: { label: t('Gevel', 'Facade'), options: [MIXED, 'sandwich', 'binnendoos', 'gevelplaat', 'beton'] }, crane: { label: t('Kraanbaan', 'Crane runway'), options: ['zonder', 'met'] } };
+const CRANE = { zonder: t('zonder', 'without'), met: t('met', 'with') };
+const hallPart = (option) => { const name = option === MIXED ? t('elke gevel anders', 'a different one on each side') : CRANE[option] ?? HALL_PARTS[lang][option]; return name[0].toUpperCase() + name.slice(1); };
+/** Het dak, de gevel of de kraanbaan waar een detail aan vastzit; anders niets. */
+const boundTo = (item, key) => item[key] ?? (key === 'crane' ? HALL_PLACES[item.place]?.[3]?.crane : undefined);
 /** Of een detail bij deze hal hoort. Een detail zonder eigen dak of gevel geldt voor beide. */
-const suits = (item, hall = settings.hall) => Object.keys(HALL).every((key) => !item[key] || item[key] === (key === 'facade' ? facadeAt(item.place, hall.facade) : hall[key]));
+const suits = (item, hall = settings.hall) => Object.keys(HALL).every((key) => !boundTo(item, key) || boundTo(item, key) === (key === 'facade' ? facadeAt(item.place, hall.facade) : hall[key]));
 /** In een villa ligt een breedplaatvloer als verdiepingsvloer, waar het detail die keuze heeft. */
 const PLANK = 3;
 const villaOf = (detail) => (settings.building === 'villa' && detail.parameters?.some((p) => p.name === 'vloersoort') ? { vloersoort: PLANK } : {});
-/** De knoppen voor het dak en de gevel van een hal; `offered` zegt welke standen er zijn. */
+/** De knoppen voor het dak, de gevel en de kraanbaan van een hal; `offered` zegt welke standen er zijn. */
 const hallPickers = (pick, offered = () => true, now = settings.hall) => Object.entries(HALL).map(([key, { label, options }]) => [key, label, options.filter((o) => offered(key, o))]).filter(([, , options]) => options.length > 1).map(([key, label, options]) => el('div', { class: 'dt-system' }, el('span', { class: 'dt-system-name', id: `dt-hal-${key}` }, label),
   el('div', { class: 'dt-modes', role: 'group', 'aria-labelledby': `dt-hal-${key}` }, options.map((o) => el('button', { type: 'button', 'data-choice': key, 'data-system': o, 'aria-pressed': String(o === now[key]), onclick: () => { if (o !== now[key]) pick(key, o); } }, hallPart(o))))));
 
@@ -594,7 +597,7 @@ async function overview(current) {
     if (settings.building === 'appartementen') return null;
     // Een betonnen hal staat stijf door zijn ingeklemde kolommen, zonder windverband.
     if (key === 'windverband' && system() === 'beton') return null;
-    // Sommige plekken bestaan maar bij één dak of gevel.
+    // Sommige plekken bestaan maar bij één dak of gevel, of alleen met een kraanbaan.
     const only = HALL_PLACES[key]?.[3] ?? {};
     if (Object.keys(only).some((k) => only[k] !== (k === 'facade' ? (system() === 'beton' ? 'beton' : facadeAt(key, settings.hall.facade)) : settings.hall[k]))) return null;
     const other = all.find((d) => d.place === key && suits(d));
@@ -642,7 +645,7 @@ async function overview(current) {
     fill();
     list();
   });
-  /** Het dak en de gevel van de hal. */
+  /** Het dak, de gevel en de kraanbaan van de hal. */
   const parts = () => (settings.building !== 'hal' ? [] : hallPickers((key, next) => {
     settings.hall[key] = next;
     systems.replaceChildren(picker(), ...parts());
@@ -932,7 +935,7 @@ const sketches = {};
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
 /** Hoe het 3D-model van een detail erbij stond: de kijkhoek en de sectionbox blijven bij een andere keuze. */
 let look = {};
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', appartementen: 'stapelbouw', hal: 'staal' }, hall: { roof: 'hellend', facade: MIXED } };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', appartementen: 'stapelbouw', hal: 'staal' }, hall: { roof: 'hellend', facade: MIXED, crane: 'zonder' } };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
@@ -948,10 +951,10 @@ async function page(item, viewId, wanted, current) {
   const system = !housing ? null : lent ? lent : wanted && drawnFor(item, wanted) ? wanted : drawnFor(item, systemIn(settings.building)) ? systemIn(settings.building) : item.systems[0].system;
   // Via staalframe geopend: die keuze blijft staan voor het gebouw.
   if (housing && !lent && !(wanted === 'staalframe' && fits(item, wanted))) settings.systems[settings.building] = system;
-  // Een detail van een hal zet het dak en de gevel in zijn eigen stand.
+  // Een detail van een hal zet het dak, de gevel en de kraanbaan in zijn eigen stand.
   // In het voorbeeld met vier gevels blijft die keuze staan voor het gebouw.
   const hallNow = { ...settings.hall };
-  for (const key of Object.keys(HALL)) if (item[key]) { hallNow[key] = item[key]; if (settings.hall[key] !== MIXED) settings.hall[key] = item[key]; }
+  for (const key of Object.keys(HALL)) { const own = boundTo(item, key); if (own) { hallNow[key] = own; if (settings.hall[key] !== MIXED) settings.hall[key] = own; } }
   const start = villaOf(library.detail);
   const fixed = { ...fixedBy(item, system), ...start };
   const own = housing ? `${item.id}/${system}${settings.building === 'villa' ? '/villa' : ''}` : item.id;
