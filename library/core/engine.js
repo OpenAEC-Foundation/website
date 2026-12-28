@@ -6,8 +6,10 @@ import { centreline } from './geometry.js';
 import { shelfAngle } from './facade.js';
 import { buildUp } from './layers.js';
 import { roadOf } from './paving.js';
+import { CROWNS, foliageOf, treeOf, tuftOf } from './plants.js';
+import { panFrom, panOf } from './pan.js';
 import { sheetWall } from './retaining.js';
-import { acrossRoof, looseRidge, looseTile, tiledRoof } from './tiles.js';
+import { acrossRoof, looseRidge, tiledRoof } from './tiles.js';
 import {
   areaOf, cShape, circleHollow, groovedRailShape, iShape, lShape, outline, railShape, rectangle, rectangleHollow, roundFlange, solidCircle, tShape, uShape,
 } from './profiles.js';
@@ -20,16 +22,19 @@ const box = ({ x0, x1, y0, y1, z0, z1, material }, id) => {
   return { kind: 'box', id, material, x0, x1, y0, y1, z0, z1 };
 };
 
+/** The bodies of a pressed tile: the tile has the name of its node, what lies on it a number behind it. */
+const pressed = (parts, id, material) => parts.map(({ id: name, points, faces }) => ({ kind: 'mesh', id: name === 'pan' ? id : `${id}-${name}`, material, points, faces, views: true }));
 const numbers = (...names) => Object.fromEntries(names.map((n) => [n, 'number']));
 const profileNode = (make, ...names) => ({ inputs: numbers(...names), run: (v) => ({ profile: make(v) }) });
 
 const member = (axis) => ({
   inputs: { profile: 'port', length: 'number', material: 'text' },
+  optional: { model: 'flag' },
   replaces: 'profile',
   run: (v, id) => {
     if (!(v.length > 0)) throw new Error(`Node "${id}": length must be larger than 0`);
     const [outline, ...holes] = v.profile;
-    return { solids: [{ kind: 'extrusion', id, material: v.material, outline, ...(holes.length ? { holes } : {}), length: v.length, ...(axis === 'z' ? { axis } : {}) }] };
+    return { solids: [{ kind: 'extrusion', id, material: v.material, outline, ...(holes.length ? { holes } : {}), length: v.length, ...(axis === 'z' ? { axis } : {}), ...(v.model ? { model: true } : {}) }] };
   },
 });
 
@@ -124,12 +129,12 @@ export const NODE_TYPES = {
   // One loose roof tile that a type holds, or a verge tile when `side` is links or rechts.
   'roofTile@1': {
     inputs: { lath: 'number', material: 'text' },
-    optional: { side: 'text' },
-    run: ({ lath, side = 'geen', material }, id, type) => {
+    optional: { side: 'text', ...numbers('wide', 'foot', 'head') },
+    run: ({ lath, side = 'geen', material, wide, foot, head }, id, type) => {
       const tile = type.shape?.tile;
       if (!tile) throw new Error(`Node "${id}": this type has no tile`);
       if (!['geen', 'links', 'rechts'].includes(side)) throw new Error(`Node "${id}": unknown side "${side}"`);
-      return { solids: looseTile(tile, lath, { side, material }) };
+      return { solids: pressed(panFrom(tile, { lath, side, ...type.shape.piece, ...(wide > 0 ? { verge: { ...type.shape.piece?.verge, ...(side === 'geen' ? {} : { kind: side }), wide, ...(foot > 0 ? { foot, head } : {}) } } : {}) }), id, material) };
     },
   },
   // One loose ridge tile with a collar.
@@ -197,6 +202,31 @@ export const NODE_TYPES = {
       };
     },
   },
+  // The plates that a type carries, as a folded or punched article has them: each a thickness over an
+  // outline with holes, lying (axis z, outline in x and y), upright (axis y, outline in -x and z) or
+  // sideways (no axis, outline in y and z), and turned and moved where it slopes.
+  'typeParts@1': {
+    inputs: { material: 'text' },
+    run: ({ material }, id, type) => {
+      if (!type.shape?.parts?.length) throw new Error(`Node "${id}": this type has no parts`);
+      // Parts of one name are numbered, so that each body has a path of its own in the model.
+      const times = new Map();
+      const numbered = (name) => { const n = (times.get(name) ?? 0) + 1; times.set(name, n); return type.shape.parts.filter((p) => p.id === name).length > 1 ? `${name}-${n}` : name; };
+      return { solids: type.shape.parts.map(({ id: name, axis, from, length, loops, aim, move, material: own }) => {
+        if (!(length > 0) || ![undefined, 'y', 'z'].includes(axis)) throw new Error(`Node "${id}": part "${name}" has no size`);
+        const [outline, ...holes] = loops.map((loop) => loop.map(([x, y, bulge = 0]) => [x, y, bulge]));
+        return { kind: 'extrusion', id: `${id}-${numbered(name)}`, material: own ?? material, x0: from, length, outline, ...(holes.length ? { holes } : {}), views: true, ...(axis === 'z' ? { axis } : axis ? { quarter: true } : {}), ...(aim ? { aim } : {}), ...(move ? { move } : {}) };
+      }) };
+    },
+  },
+  // One roof tile, pressed in one piece: its sizes come from the component, the kind of face and lock from its type.
+  'pressedTile@1': {
+    inputs: { ...numbers('b', 'l', 'cover', 'lath', 't', 'h'), material: 'text' },
+    run: ({ b, l, cover, lath, t, h, material }, id, type) => {
+      if (!type.shape?.pan) throw new Error(`Node "${id}": this type has no tile`);
+      return { solids: pressed(panOf({ b, l, c: cover, lath, t, h }, type.shape.pan), id, material) };
+    },
+  },
   // Glued laminated timber: `count` lamellas on top of each other, along x.
   'lamellas@1': {
     inputs: { b: 'number', h: 'number', count: 'number', length: 'number', material: 'text' },
@@ -261,10 +291,11 @@ export const NODE_TYPES = {
   // with `keep` it stays at its own place, so that parts fit each other.
   'outline@1': { inputs: { loops: 'loops' }, optional: { keep: 'flag' }, run: (v) => ({ profile: outline(v.loops, v.keep) }) },
   // A free section of one material, at its own place; several make a layered part. `grain` says whether wood is cut along or across.
+  // With `solid` it is black on the drawing, as the lines and areas of a symbol are.
   'region@1': {
     inputs: { loops: 'loops', material: 'text' },
-    optional: { grain: 'text' },
-    run: ({ loops, material, grain }) => ({ profiles: [{ layer: 'section', material, ...(grain ? { grain } : {}), loops: loops.map((loop) => loop.map(([x, y]) => [x, y, 0])) }] }),
+    optional: { grain: 'text', solid: 'flag' },
+    run: ({ loops, material, grain, solid }) => ({ profiles: [{ layer: 'section', material, ...(grain ? { grain } : {}), ...(solid ? { solid } : {}), loops: loops.map((loop) => loop.map(([x, y]) => [x, y, 0])) }] }),
   },
   // A section that repeats: `count` times over `step` sideways and `rise` upwards, drawn out along x
   // from x0. Along x it can repeat too, as clips and battens do. With a count of 0 it is not there.
@@ -333,6 +364,62 @@ export const NODE_TYPES = {
       if (rings.length < 2 || rings.some((r) => r.length !== 4 || !(r[2][0] > 0) || r[1][0] === r[1][1] || r[3].some((n) => !(n >= 1)))) throw new Error(`Node "${id}": needs two rings or more, each with a size`);
       if (ends !== undefined && ends !== 'ring') throw new Error(`Node "${id}": unknown ends "${ends}"`);
       return { solids: [{ kind: 'loft', id, material, rings, ...(ends ? { closed: true } : {}), views: true }] };
+    },
+  },
+  // A tree from its height, the width of its crown, its trunk and the clear height under the crown.
+  // `form` is the shape of the crown, `seed` another tree of the same sizes, `stems` more than one
+  // trunk, `whorled` a conifer with whorls of branches and `droop` hanging twigs. Without leaves it is a winter tree.
+  'tree@1': {
+    inputs: { ...numbers('h', 'd', 'trunk', 'clear'), form: 'text', material: 'text', foliage: 'text' },
+    optional: { ...numbers('depth', 'tips', 'density', 'leaf', 'seed', 'stems'), leaves: 'flag', whorled: 'flag', droop: 'flag', dense: 'flag' },
+    run: ({ h, d, trunk, clear, form, material, foliage, depth, tips, density, leaf, seed, stems, leaves = true, whorled, droop, dense }, id) => {
+      if (!(d > 0 && trunk > 0 && clear >= 0 && h > clear)) throw new Error(`Node "${id}": the crown needs room above the trunk`);
+      if (!Object.hasOwn(CROWNS, form)) throw new Error(`Node "${id}": unknown form "${form}"`);
+      const made = treeOf({ h, d, trunk, clear, form, depth, tips, leaves: density, leaf, seed, stems, whorled, droop });
+      return { solids: [{ kind: 'limbs', id: `${id}-hout`, material, limbs: made.limbs, views: true }, ...(leaves ? [{ kind: 'leaves', id: `${id}-blad`, material: foliage, leaves: made.leaves, ...(dense || whorled ? { dense: true } : {}), ...(form === 'block' ? { square: true } : {}), views: true }] : [])] };
+    },
+  },
+  // A section of corners (distance from the z-axis, height) swept round that axis over an angle, as a kerb in a corner.
+  'bend@1': {
+    inputs: { section: 'loops', angle: 'number', material: 'text' },
+    run: ({ section, angle, material }, id) => {
+      if (section.length !== 1 || section[0].some(([r]) => !(r >= 0)) || !(angle > 0 && angle <= 350)) throw new Error(`Node "${id}": needs one section beside the axis and an angle up to 350`);
+      return { solids: [{ kind: 'bend', id, material, section: section[0].map(([r, z]) => [r, z]), angle, views: true }] };
+    },
+  },
+  // A natural stone of b by l by h with uneven sides; another `seed` is another stone.
+  'boulder@1': {
+    inputs: { ...numbers('b', 'l', 'h', 'seed'), material: 'text' },
+    run: ({ material, ...rest }, id) => {
+      if (![rest.b, rest.l, rest.h].every((v) => v > 0)) throw new Error(`Node "${id}": needs sizes`);
+      return { solids: [{ kind: 'boulder', id, material, ...rest, views: true }] };
+    },
+  },
+  // Leaves over the outside of a box, a ball or a mound, b by l by h, that stands on z.
+  'foliage@1': {
+    inputs: { ...numbers('b', 'l', 'h', 'leaf', 'count'), form: 'text', material: 'text' },
+    optional: numbers('z', 'seed', 'wide'),
+    run: ({ material, wide, ...rest }, id) => {
+      if (![rest.b, rest.l, rest.h, rest.leaf].every((v) => v > 0) || !(rest.count >= 8 && rest.count <= 6000)) throw new Error(`Node "${id}": needs sizes and 8 to 6000 leaves`);
+      if (!['box', 'ball', 'mound'].includes(rest.form)) throw new Error(`Node "${id}": unknown form "${rest.form}"`);
+      return { solids: [{ kind: 'leaves', id, material, leaves: foliageOf(rest), ...(wide ? { wide } : {}), dense: true, ...(rest.form === 'box' ? { square: true } : {}), views: true }] };
+    },
+  },
+  // A tuft of `count` blades or stems that bend outwards, with `flowers` stems that carry a flower:
+  // a spike, a ball, a disc of petals or a plume.
+  'tuft@1': {
+    inputs: { ...numbers('h', 'd', 'count', 'blade'), material: 'text' },
+    optional: { ...numbers('foot', 'bend', 'flowers', 'flower', 'seed', 'z', 'leafy'), kind: 'text', bloom: 'text' },
+    run: ({ material, kind = 'ball', bloom = material, ...rest }, id) => {
+      if (!(rest.h > 0 && rest.d > 0 && rest.blade > 0) || !Number.isInteger(rest.count) || rest.count < 0) throw new Error(`Node "${id}": needs sizes and a whole number of blades`);
+      const { limbs, heads, leaves } = tuftOf(rest);
+      const petals = heads.flatMap(([x, y, z, a, f]) => {
+        if (kind === 'spike' || kind === 'plume') return Array.from({ length: kind === 'plume' ? 7 : 9 }, (_, k) => [x, y, Math.round(z + (k * f) / 9), a + 137 * k, kind === 'plume' ? 62 : 38, Math.round((kind === 'plume' ? 0.55 : 0.3) * f)]);
+        if (kind === 'disc') return Array.from({ length: 7 }, (_, k) => [Math.round(x + 0.28 * f * Math.cos((k * 2 * Math.PI) / 7)), Math.round(y + 0.28 * f * Math.sin((k * 2 * Math.PI) / 7)), z, Math.round((k * 360) / 7), 8, Math.round(0.55 * f)]);
+        if (kind !== 'ball') throw new Error(`Node "${id}": unknown flower "${kind}"`);
+        return Array.from({ length: 14 }, (_, k) => { const up = (2 * (k + 0.5)) / 14 - 1; const r = 0.38 * f * Math.sqrt(1 - up * up); const t = k * 2.39996; return [Math.round(x + r * Math.cos(t)), Math.round(y + r * Math.sin(t)), Math.round(z + 0.38 * f * up), Math.round((t * 180) / Math.PI) % 360, Math.round(70 * up), Math.round(0.42 * f)]; });
+      });
+      return { solids: [{ kind: 'limbs', id, material, limbs, blades: rest.count, views: true }, ...(leaves.length ? [{ kind: 'leaves', id: `${id}-blad`, material, leaves, wide: 0.3, views: true }] : []), ...(petals.length ? [{ kind: 'leaves', id: `${id}-bloem`, material: bloom, leaves: petals, loose: petals.length / heads.length, views: true }] : [])] };
     },
   },
   // Upright bars of one section, `count` in a row along x, `step` apart.

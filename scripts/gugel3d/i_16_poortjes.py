@@ -81,7 +81,7 @@ def fig_1(g):
     kap_(g, c-116.6, c+116.6, 323.4, 'r1+1 k4.6+5 r1+1 r5.4+6 r1+1 r4.4+2.4', 2, 16); kap_(g, c-14, c+14, 328.4, 'r1.4+.8 k3+3 r1+.8', 7, 16)
     # de opzet met de tekststeen, tussen twee vleugelstukken met voluten
     T = box(c-86.4, 204.4, c+86.4, 297.4); g.vlak((c-98.8, 193, c+98.8, 306.4), 2, 16, N, [T]); g.vlak((c-110, 181, c+110, 206), 2, 16, N, [T]); g.vlak((c-117, 295, c+117, 306.4), 2.4, 16, N, [T]); inzet(g, T, 2, 'k1.4+1.2 r1 h2.2-2.4 r.4', .8, N, 14)
-    for t, a, b, v, h in (('S.Salvators hoff', 227, 376, 231, 15.6), ('Gesticht en doer bovwe', 227, 375, 246, 11.2), ('By H.Povwels Claeszoon', 227.6, 379.6, 261, 11.2), ('De goede A° 1636.', 252, 351, 275.4, 10.4)): schrift(g, t, a, b, v, h, .8)
+    for t, a, b, v, h in (('S.Salvators hoff', 227, 376, 231, 15.6), ('Gesticht en doer bovwe', 227, 375, 246, 11.2), ('By H.Povwels Claeszoon', 227.6, 379.6, 261, 11.2), ('De goede A° 1636.', 252, 351, 275.4, 10.4)): schrift(g, t, a, b, v, h, .8, 1.4, STAAL)
 
     def zij():
         V = g.vorm('200,205 189,205 190,218 B196,220,190,226,190.6,232 B192,238,198,238,197,244 B195,254,187,260,184.8,272 B183,284,187,293,196,295.4 204,295.4 204,205'); g.vlak(V, 1, 15)
@@ -95,7 +95,7 @@ def fig_2(g):
     # 2: de Munt te Dordrecht: pilasters met kandelabers, een boog met koppen en vlakke stenen, twee koppen in medaillons en een opschrift.
     c = 776; P = (c-164.5, c+164.5); g.vlak((c-184, 256, c+184, 703), 0, 18, N, [poort(c-114.6, c+114.6, 704, 402.6)]); g.vlak((c-184, 126, c+184, 258), 4, 18)
     kap_(g, c-184, c+184, 173, 'r1.6+1 h1+7 r8+1 k3.4+3 r1+.6 h6.4+8.4 r1+.6 r16+12 r1+.8 r8.6+2.6', 4, 18); kap_(g, c-184, c+184, 258.4, 'r5.6 r9+1.6 r1+.8 r8.6+1.4 r1+.8 h2+3 r1.6+1.4', 4, 18)
-    schrift(g, 'Dit·is·die·mvinte·des·Rom·Keysers·', c-178, c+182, 195.4, 14.6, 4, klein=.96); schrift(g, 'EN·GRAEFELICKHEYTS·VÂ·HOLLANDT.', c-179, c+183, 223, 14.6, 4)
+    schrift(g, 'Dit·is·die·mvinte·des·Rom·Keysers·', c-178, c+182, 195.4, 14.6, 4, 1.6, STAAL, .96); schrift(g, 'EN·GRAEFELICKHEYTS·VÂ·HOLLANDT.', c-179, c+183, 223, 14.6, 4, 1.6, STAAL)
     # de boog: om en om een kop en een vlakke steen met een rand
     g.vlak(Polygon([*cirkelboog(c, 402.6, 144.4, stap=4), *cirkelboog(c, 402.6, 115.4, 0, 180, stap=4)]), 1.4, 17, MORTEL)
     for i in range(-7, 8):
@@ -119,10 +119,10 @@ def fig_2(g):
         masker_(g, x, 538, 17, u, 1, 0, 'krul', 1); [krul(g, x+s*9, 556, 3.6, -s, 0 if s > 0 else 180, 1.2, .3, aan=[(x+s*2, 572), (x+s*10, 568), (x+s*12.6, 560)], uit=u) for s in (1, -1)]; bol(g, x, 573, 10.6, 2, hoog=3, uit=u); bol(g, x, 563, 4, 8, 4, hoog=4, uit=u)
         # basement en voetstuk
         kap_(g, x-19, x+19, 597.6, 'r1+8 t5+2 r1-2.4 h3+-3 r1-.6 t3+1 r1-1.6 r1.6-.6'.replace('+-', '-'), 7, 18); kap_(g, x-27, x+27, 619.4, 'r1+.8 k3+2.6 r1+.8 r8.6+4.6 r1-1 h4.4-3.6 r3-1', 7, 18)
-        Q = box(x-22.6, 621.6, x+22.6, 696.6); g.vlak((x-27, 598, x+27, 703), 7, 18, N, [Q]); inzet(g, Q, 7, 'k1.4+1 r1 r1-2.2 r.4', 5, N, 16); u = 5; y = 653
+        Q = box(x-22.6, 621.6, x+22.6, 696.6); g.vlak((x-27, 598, x+27, 703), 7, 18, N, [Q]); inzet(g, Q, 7, 'k1.4+1 r1 r1-2.2 r.4', 5, N, 16); u = 5; y = 653; n_ = len(g.b.d)
         rand_(g, [(x-9, y-17), (x+9, y-17), (x+11, y-10), (x+8, y+6), (x, y+13), (x-8, y+6), (x-11, y-10)], 'r1.4+1.6 r.6-.8', u, 1); kop(g, x, y-4, 13, u+.6, 'golf'); bol(g, x, 628, 6, 3, hoog=4, uit=u)
         for s in (1, -1): krul(g, x+s*13, 630, 4, s, 180 if s > 0 else 0, 1.2, .3, aan=[(x+s*4, 634), (x+s*8.4, 633)], uit=u); krul(g, x+s*15.6, 652, 4, s, 90, 1.2, .3, aan=[(x+s*9, 640), (x+s*12, 646)], uit=u); krul(g, x+s*10.6, 688, 4.4, s, 270, 1.2, .3, aan=[(x+s*1, 671), (x+s*4, 684), (x+s*7, 691)], uit=u); loofblad(g, [(x+s*3, 676), (x+s*10, 676), (x+s*17, 671)], 4, 9, u); [bol(g, x+s*18, z, 1.7, 1.7, hoog=1.6, uit=u) for z in (628, 639, 664, 681)]
-        steel(g, [(x-12, 669), (x+12, 669)], 1.4, 1.4, u, 1.2); g.vlak((x-32, 702, x+32, 720), 12, 18)
+        steel(g, [(x-12, 669), (x+12, 669)], 1.4, 1.4, u, 1.2); dieper_vanaf(g, n_, 1.9, 5); g.vlak((x-32, 702, x+32, 720), 12, 18)
     beide(g, c, pijler); g.vlak((552, 719.6, 1000, 723.4), 26, 18)
 
 
@@ -149,7 +149,9 @@ def fig_3(g):
     # boog met een band vol lobben en vijf koppen
     g.lijst(cirkelboog(c, 1101, 84, stap=4), 'k2+1 r1.4 r1+.6 r4.4 r.8+.8 r.8-2.4 r17.2 r.8+2.6 r2.4+.6 r.8-.6', 2); r = 102.4; B = lambda t, q=r: (c+q*math.cos(math.radians(t)), 1101-q*math.sin(math.radians(t)))
     for t in (90, 45, 135): x, y = B(t); m = 20 if t == 90 else 18; masker_(g, x, y-1, m, 3 if t != 90 else 5, .5, 0, 'blad' if t != 90 else 'krul', int(t == 90)); [krul(g, *B(t+s*8.4, r+1), 4, s, 90-t, 1.1, .34, uit=3) for s in (1, -1)]
+    n_ = len(g.b.d)
     for t0 in (0, 45, 90, 135): g.samen(lambda: [(bloemblad(g, *B(t0+45*(i+.5)/6+(3 if t0 < 90 else 3)*0, 94.6), 14, 8, 90-(t0+45*(i+.5)/6)+(24 if t0 < 90 else -24), 2.2, 2.2, .5), bol(g, *B(t0+45*(i+1)/6-.4, 107), 1.7, 1.7, hoog=1.8, uit=2.2)) for i in range(6) if (t0+45*(i+.5)/6) > 1 and abs((t0+45*(i+.5)/6-45) % 45-0) > 5.4 and abs((t0+45*(i+.5)/6) % 45-45) > 5.4])
+    dieper_vanaf(g, n_, 1.7, 2)
 
     def half():
         x = c-K; u = 20; ion_ = 36                                                               # zuil, ressaut en voetstuk
@@ -167,9 +169,10 @@ def fig_3(g):
         a, b = c-114, c-84; g.vlak((a, 1099, b, 1356), 4.4, 18); m = c-101.8; g.lijst([(c-88.6, 1342), (c-88.6, 1123)], 'k1.6+1.2 r1 r.4-.6', 4.4, 0); kap_(g, a, b, 1109.6, 'r2+.8 r1+.6 k2.6+2.4 r1+.6 r3+1.2', 4.4, 18); kap_(g, a, b, 1122.6, 'r1+.6 t2.6+1.2 r1-.8', 4.4, 18); kap_(g, a, b, 1356, 'r13.4+1.4', 4.4, 18)
         strik(g, m, 1131.6, 19, 6, 1.6, 4.4); kop(g, m, 1145, 12, 4.4, 'golf'); [krul(g, m+s*8.6, 1143, 3.4, -s, 0 if s > 0 else 180, 1.1, .34, aan=[(m+s*4, 1155), (m+s*10, 1152), (m+s*12, 1147)], uit=4.4) for s in (1, -1)]; [bol(g, m, y_, w, h_, hoog=4.4, uit=4.4) for y_, w, h_ in ((1155, 8, 1.6), (1163, 6, 6), (1171, 6.6, 1.6), (1175, 3, 2.4))]; bol(g, m, 1188, 3.6, 10, 21, hoog=3.6, uit=4.4, punt=1)
         # rolwerk in de boogzwik
-        G = lambda p, a_, b_=None: steel(g, p, a_, b_ or a_, 2, 1.2); G('193,990 B200,1002,193,1016,193,1036 B193,1046,199,1050,197,1053', 2, 1.4); krul(g, 201.4, 995, 5, -1, 180, 1.2, .3, uit=2); G('206,993 B218,987,230,990,241,990', 1.6, 1.4); krul(g, 243, 994.6, 5, 1, 90, 1.3, .3, uit=2); G('196,1010 B206,1003,214,1014,223,1008 B232,1000,228,994,236,1001', 1.8, 1.2); krul(g, 206, 1014, 4.6, 1, 90, 1.2, .3, uit=2); G('197,1040 B204,1032,201,1022,206,1019', 1.6, 1.2); bloemblad(g, 214, 1002, 13, 6, 60, None, 2, .6); bloemblad(g, 199, 1024, 12, 5.4, 190, None, 2, .6)
+        n_ = len(g.b.d); G = lambda p, a_, b_=None: steel(g, p, a_, b_ or a_, 2, 1.2); G('193,990 B200,1002,193,1016,193,1036 B193,1046,199,1050,197,1053', 2, 1.4); krul(g, 201.4, 995, 5, -1, 180, 1.2, .3, uit=2); G('206,993 B218,987,230,990,241,990', 1.6, 1.4); krul(g, 243, 994.6, 5, 1, 90, 1.3, .3, uit=2); G('196,1010 B206,1003,214,1014,223,1008 B232,1000,228,994,236,1001', 1.8, 1.2); krul(g, 206, 1014, 4.6, 1, 90, 1.2, .3, uit=2); G('197,1040 B204,1032,201,1022,206,1019', 1.6, 1.2); bloemblad(g, 214, 1002, 13, 6, 60, None, 2, .6); bloemblad(g, 199, 1024, 12, 5.4, 190, None, 2, .6)
+        dieper_vanaf(g, n_, 1.8, 2)
         # de rank in het fries
-        rankwerk(g, c-76, c-7, 951.4, 968, 3, 2, begin=1)
+        dieper(g, 2, lambda: rankwerk(g, c-76, c-7, 951.4, 968, 3, 2, begin=1), 2)
         # de liggende voluut op de hoek van de opzet
         X0 = c-156.4; Y0 = 909; g.vlak(Point(X0, 901).buffer(22.4, quad_segs=12), 30, 1); V = g.vorm('134,890 B150,884,162,874,164,866 B166,860,176,858,182,864 B188,872,178,880,177,890 B176,900,176,908,184,912 193,914 193,924 147,924 150,900'); g.vlak(V.difference(Point(X0, 901).buffer(22.2, quad_segs=12)), 26, 1)
         kring(g, X0, 901, 20.6, 'r1.6+1.4 r.4-.8', 30); krul(g, X0, 903, 15, 1, 150, 1.4, .2, uit=30); steel(g, '137,886 B133,892,139,902,146,905', 3, 1.6, 31, 1.2); bol(g, 137.6, 885, 5.4, 4, hoog=4, uit=30)
@@ -225,7 +228,7 @@ def fig_4(g):
         steel(g, L((43, 886), (42.6, 899), (41.4, 911), (38.4, 920.4), (34.4, 924.2)), 2.3, .8, u, 1.2); steel(g, L((39.4, 918.6), (36, 918.4), (32.6, 916.6), (28.4, 918.4)), 1.2, 1.4, u, 1.2); steel(g, L((38, 881.6), (31, 882.4), (27, 888), (29.8, 893.4), (36, 894.4), (41, 894)), 1.4, 1.2, u, 1.2); g.vlak((*sorted((c+s*39.4, c+s*46.6))[:1], 884.6, sorted((c+s*39.4, c+s*46.6))[1], 892), u+3.4, -u)
         krul(g, c+s*44.8, 964, 9.8, -s, 270, 1.7, .24, aan=L((27, 952), (27.4, 963), (31.6, 971.6), (38, 975), (44.8, 973.8)), uit=u); krul(g, c+s*66.6, 973, 7.4, s, kr, 1.4, .26, aan=L((54.6, 969), (56.6, 974.6), (59.2, 973)), uit=u); steel(g, L((56, 973.4), (47.6, 979), (37, 980), (26, 976.8), (15.4, 978.6), (6, 980.4), (0, 980.4)), 1.5, 1.5, u, 1.2); krul(g, c+s*8.4, 974.6, 2.4, s, 270, 1.2, .4, aan=L((2, 977.6), (8.4, 977)), uit=u)
         standleeuw(g, c+s*74, 893, 98, -s, u)
-    bol(g, c, 943.4, 3, 3.4, hoog=3.4, uit=u+1); bol(g, c, 949.4, 2, 2.6, hoog=2.6, uit=u+1); g.vlak((c-25, 953.4, c+25, 971.4), 3, 6); rand_(g, (c-25, 953.4, c+25, 971.4), 'k1.4+1.2 r.6 r.8-1', 3, 1); schrift(g, 'AN° 1670', c-21, c+21, 967.4, 10, 3, .8)
+    bol(g, c, 943.4, 3, 3.4, hoog=3.4, uit=u+1); bol(g, c, 949.4, 2, 2.6, hoog=2.6, uit=u+1); g.vlak((c-25, 953.4, c+25, 971.4), 3, 6); rand_(g, (c-25, 953.4, c+25, 971.4), 'k1.4+1.2 r.6 r.8-1', 3, 1); schrift(g, 'AN° 1670', c-21, c+21, 967.4, 10, 3, 1.4, STAAL)
     # rolwerk aan de zijkanten en de gebroken top
     def zij():
         X = lambda d: c-d; g.vlak([(X(142), 860), (X(152.6), 860), (X(152.6), 873.6), (X(155), 875), (X(150.6), 877), (X(152.6), 884), (X(150), 892), (X(147), 897), (X(149.4), 903), (X(147.6), 909), (X(142), 911)], 1, 16); krul(g, X(148.4), 884, 4.4, 1, 0, 1.3, .3, aan=[(X(145), 902), (X(146), 895), (X(144.4), 888)], uit=1); bol(g, X(146), 905, 3.4, 4.4, hoog=3, uit=1); rand_(g, (X(139.6), 862, X(133.6), 870), 'r.8+.8 r.4-.4', 2, 1)
@@ -265,4 +268,6 @@ def poort_7(g):
 
 
 @blad('048L', 'Poortjes uit de Hollandse renaissance: zeven poorten met frontons, rolwerk, wapens en opschriften', (16, 6), 1450)
-def _(b, H): g = Gevel(b, H); fig_1(g); fig_2(g); poort_5(g); fig_3(g); poort_6(g); fig_4(g); poort_7(g)
+def _(b, H):
+    g = Gevel(b, H)
+    for f, d in ((fig_1, 1.4), (fig_2, 1.8), (poort_5, 1.4), (fig_3, 1.25), (poort_6, 1.4), (fig_4, 1.7), (poort_7, 1.4)): dieper(g, d, lambda: f(g))

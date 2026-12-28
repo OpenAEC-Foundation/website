@@ -1,3 +1,5 @@
+import { boulderMesh, leafMesh, limbMesh } from './plants.js';
+
 // Outlines are counter-clockwise lists of [x, y, bulge] in millimetres. A bulge
 // is tan(angle / 4) of the arc to the next point, as in CAD polylines.
 const ARC_STEPS = 6;
@@ -53,6 +55,17 @@ function cornered({ outline, length }) {
   return { points, faces };
 }
 
+/** A section of distances from the z-axis and heights, swept round that axis from the x-axis over an angle in degrees. */
+function sweptRound({ section, angle }, fine) {
+  const loop = signedArea(section) > 0 ? section : [...section].reverse();
+  const [n, steps] = [loop.length, Math.max(2, Math.ceil((angle / 6) * fine))];
+  const points = Array.from({ length: steps + 1 }, (_, k) => (k * angle * Math.PI) / (180 * steps)).flatMap((a) => loop.map(([r, z]) => [r * Math.cos(a), r * Math.sin(a), z]));
+  const faces = [];
+  for (let k = 0; k < steps; k += 1) for (let i = 0; i < n; i += 1) { const [a, b] = [k * n + i, k * n + ((i + 1) % n)]; faces.push([a, b + n, b], [a, a + n, b + n]); }
+  for (const [a, b, c] of triangulate(loop)) faces.push([a, b, c], [steps * n + a, steps * n + c, steps * n + b]);
+  return { points, faces };
+}
+
 /** Ear clipping for a simple counter-clockwise polygon. */
 export function triangulate(points) {
   const left = points.map((_, i) => i);
@@ -66,9 +79,9 @@ export function triangulate(points) {
       return !left.some((other) => {
         if (other === before || other === current || other === after) return false;
         const p = points[other];
+        if (cross(a, b, p) < -1e-9 || cross(b, c, p) < -1e-9 || cross(c, a, p) < -1e-9) return false;
         // A point at a corner of the ear, as the two sides of a cut have, is not inside it.
-        if ([a, b, c].some((q) => Math.abs(q[0] - p[0]) < 1e-9 && Math.abs(q[1] - p[1]) < 1e-9)) return false;
-        return cross(a, b, p) >= -1e-9 && cross(b, c, p) >= -1e-9 && cross(c, a, p) >= -1e-9;
+        return ![a, b, c].some((q) => Math.abs(q[0] - p[0]) < 1e-9 && Math.abs(q[1] - p[1]) < 1e-9);
       });
     });
     if (ear < 0) {
@@ -97,24 +110,55 @@ const opensTo = (a, b, c, p) => (cross(a, b, c) > 0 ? cross(a, b, p) > 0 && cros
 /**
  * One polygon of an outline and its holes: each hole is joined to the outline
  * by a cut that crosses nothing. Returns indices into the given points; a cut
- * is walked twice, so an index can occur twice.
+ * is walked twice, so an index can occur twice. A hole that only sees other
+ * holes waits until one of those is part of the outline.
  */
-function joined(loops, points) {
+export function joined(loops, points) {
   let ring = loops[0];
-  for (const hole of loops.slice(1)) {
-    const edges = [ring, ...loops.slice(1)].flatMap((loop) => loop.map((p, i) => [p, loop[(i + 1) % loop.length]]));
-    let best = null;
-    for (let h = 0; h < hole.length; h += 1) {
-      for (let r = 0; r < ring.length; r += 1) {
-        const [a, b] = [points[hole[h]], points[ring[r]]];
-        const far = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (best && far >= best.far) continue;
-        if (!opensTo(points[ring[(r + ring.length - 1) % ring.length]], b, points[ring[(r + 1) % ring.length]], a)) continue;
-        if (edges.some(([c, d]) => ![c, d].includes(hole[h]) && ![c, d].includes(ring[r]) && (crosses(a, b, points[c], points[d]) || touches(a, b, points[c])))) continue;
-        best = { h, r, far };
+  const waiting = loops.slice(1);
+  for (let skipped = 0; waiting.length;) {
+    const hole = waiting.shift();
+    const edges = [ring, ...loops.slice(1)].flatMap((loop) => loop.map((p, i) => {
+      const [c, d] = [points[p], points[loop[(i + 1) % loop.length]]];
+      return { p, q: loop[(i + 1) % loop.length], c, d, left: Math.min(c[0], d[0]) - 1e-6, right: Math.max(c[0], d[0]) + 1e-6, low: Math.min(c[1], d[1]) - 1e-6, high: Math.max(c[1], d[1]) + 1e-6 };
+    }));
+    // Whether an edge stands in the way of the cut a-b; most edges are nowhere near it.
+    const blocked = (from, to, a, b) => {
+      const [left, right] = a[0] < b[0] ? [a[0], b[0]] : [b[0], a[0]];
+      const [low, high] = a[1] < b[1] ? [a[1], b[1]] : [b[1], a[1]];
+      for (const e of edges) {
+        if (e.left > right || e.right < left || e.low > high || e.high < low) continue;
+        if (e.p === from || e.q === from || e.p === to || e.q === to) continue;
+        if (crosses(a, b, e.c, e.d) || touches(a, b, e.c)) return true;
       }
+      return false;
+    };
+    // The shortest cut that is free: try them from short to long, and of equal ones the first.
+    const [n, far] = [ring.length, new Float64Array(hole.length * ring.length)];
+    for (let h = 0; h < hole.length; h += 1) for (let r = 0; r < n; r += 1) far[h * n + r] = Math.hypot(points[hole[h]][0] - points[ring[r]][0], points[hole[h]][1] - points[ring[r]][1]);
+    const free = (k) => {
+      const [h, r] = [Math.floor(k / n), k % n];
+      const [a, b] = [points[hole[h]], points[ring[r]]];
+      return opensTo(points[ring[(r + n - 1) % n]], b, points[ring[(r + 1) % n]], a) && !blocked(hole[h], ring[r], a, b);
+    };
+    let found = -1;
+    // Nearly always one of the first few is free; sorting them all is for the rest.
+    for (let tries = 0; tries < 12 && found < 0; tries += 1) {
+      let k = 0;
+      for (let i = 1; i < far.length; i += 1) if (far[i] < far[k]) k = i;
+      if (far[k] === Infinity) break;
+      if (free(k)) found = k;
+      far[k] = Infinity;
     }
-    if (!best) throw new Error('A hole cannot be joined to its outline');
+    if (found < 0) found = Array.from(far.keys()).filter((k) => far[k] < Infinity).sort((a, b) => far[a] - far[b] || a - b).find(free) ?? -1;
+    const best = found < 0 ? null : { h: Math.floor(found / n), r: found % n };
+    if (!best) {
+      skipped += 1;
+      waiting.push(hole);
+      if (skipped >= waiting.length) throw new Error('A hole cannot be joined to its outline');
+      continue;
+    }
+    skipped = 0;
     ring = [...ring.slice(0, best.r + 1), ...hole.slice(best.h), ...hole.slice(0, best.h + 1), ...ring.slice(best.r)];
   }
   return ring;
@@ -631,7 +675,12 @@ function blocks(boxes) {
 
 function shapeOf(solid, fine, close) {
   if (solid.kind === 'blocks') return blocks(solid.boxes);
+  if (solid.kind === 'mesh') return { points: solid.points, faces: solid.faces };
   if (solid.kind === 'loft') return lofted(solid, 2 * TURNS * fine);
+  if (solid.kind === 'bend') return sweptRound(solid, fine);
+  if (solid.kind === 'boulder') return boulderMesh(solid);
+  if (solid.kind === 'limbs') return limbMesh(solid.limbs, fine);
+  if (solid.kind === 'leaves') return leafMesh(solid.leaves, solid.wide);
   if (solid.kind === 'turn') {
     const mesh = solid.screw ? screwed(solid.screw, TURNS * fine, close) : turned(solid, solid.sides ?? (solid.across ? 2 : 1) * TURNS * fine, close);
     // Standing up, its axis is the z axis.
@@ -664,7 +713,7 @@ function shapeOf(solid, fine, close) {
 /** The meshes as a picture shows them: a screw is turned round, so that its head and the recess in it face the viewer. */
 export function shownMeshes(all, fine) {
   // Loose bricks come in seven tints, spread over the wall.
-  const solids = all.flatMap((s) => (s.single && s.boxes ? Array.from({ length: 7 }, (_, k) => ({ ...s, tint: (k + 1) / 7, boxes: s.boxes.filter((_b, i) => (i * i + 3 * i + (i >> 3)) % 7 === k) })).filter((p) => p.boxes.length) : [s]));
+  const solids = all.flatMap((s) => (s.single && s.boxes ? Array.from({ length: 7 }, (_, k) => ({ ...s, tint: (k + 1) / 7, boxes: s.boxes.filter((_b, i) => (i * i + 3 * i + (i >> 3)) % 7 === k) })).filter((p) => p.boxes.length) : s.kind === 'leaves' && s.leaves.length > 60 ? Array.from({ length: 4 }, (_, k) => ({ ...s, tone: 0.84 + 0.1 * k, leaves: s.leaves.filter((_l, i) => (i * i + i) % 7 % 4 === k) })).filter((p) => p.leaves.length) : [s]));
   const meshes = solids.map((solid) => ({ solid, mesh: meshOf(solid, fine) }));
   if (!solids.some((s) => s.screw)) return meshes;
   return meshes.map(({ solid, mesh }) => ({ solid, mesh: { ...mesh, points: mesh.points.map(([x, y, z]) => [-x, -y, z]) } }));

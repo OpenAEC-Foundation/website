@@ -50,11 +50,11 @@ class Muur(Metsel):
         g.baksteen(s.vak, s.n, s.strek, gat, 0, .9, s.mat, diep, rest=.02)
 
 
-def vleugel_(g, v, panelen, uit=-12, mat=HOUT, w=3, diep=6, veld=1.4, leden_=None):
-    """Schrijnwerk: een deurvleugel of beschot met panelen; elk paneel heeft een lijstje en een verhoogd veld."""
-    vormen = [g.vorm(p) for p in panelen]; g.vlak(v, uit, diep, mat, vormen)
+def vleugel_(g, v, panelen, uit=-12, mat=HOUT, w=3, diep=6, veld=1.4, leden_=None, passend=False):
+    """Schrijnwerk: een deurvleugel of beschot met panelen; elk paneel heeft een lijstje en een verhoogd veld; met passend krijgt een laag paneel een smaller lijstje."""
+    vormen = [g.vorm(p) for p in panelen]; g.vlak(v, uit, diep, mat, vormen); breed = w
     for p in vormen:
-        q = p.buffer(-w, join_style=2); g.vlak(p.buffer(.4, join_style=2), uit-3.2, diep-3.2, mat)
+        w = min(breed, int(2.5*min(p.bounds[2]-p.bounds[0], p.bounds[3]-p.bounds[1]))/10) if passend else breed; q = p.buffer(-w, join_style=2); g.vlak(p.buffer(.4, join_style=2), uit-3.2, diep-3.2, mat)
         for d in delen(q):
             d = d.simplify(.05); g.lijst(list(d.exterior.coords)[:-1] if not d.exterior.is_ccw else list(d.exterior.coords)[:-1][::-1], leden_ or f'o{w}+2.4', uit-2.6, 1, mat, 6-uit)
             if veld and d.buffer(-2.2, join_style=2).area > 8: g.vlak(d.buffer(-2.2, join_style=2), uit-3.2+veld, 2, mat)
@@ -82,7 +82,7 @@ def _(b, H):
     g.lijst([(81, 226), (96, 226), (96, 193), (226, 193), (226, 226), (241, 226)], 'r3+5 k3+3 r2+3', 0, 0, BAK, 1); m.steen((97, 193.5, 225, 200), 1); m.kleurstrek(111, 211, 200, 208, 23, (ZWART, GEEL), .1)
     for x in (102, 211): m.ketting(x, x+9, 200, 422, 51)
     def deur1():
-        vleugel_(g, (111, 208, 157, 412), [(123, 262, 146, 272.5), (120, 277, 153, 361), (120, 373, 152, 408)], w=4); g.vlak((157, 208, 161, 421), -9.5, 6, HOUT); g.vlak((159.6, 208, 161, 421), -8, 6, HOUT)
+        vleugel_(g, (111, 208, 157, 412), [(123, 262, 146, 272.6), (120, 277, 153, 361), (120, 373, 152, 408)], w=4, passend=True); g.vlak((157, 208, 161, 421), -9.5, 6, HOUT); g.vlak((159.6, 208, 161, 421), -8, 6, HOUT)
         g.kroon(114, 156, 260, 'r3+2 k4+3 r2.5+1', -12, links=2, rechts=0, mat=HOUT, diep=16); g.kroon(114, 156, 369, 'r2+1.5 k2+1.5', -12, links=2, rechts=0, mat=HOUT, diep=16); g.vlak((111, 412, 157, 421), -10.5, 6, HOUT)
         g.knop(135, 234, 13.5, 'r1.4+2.4 r2 r1-1.6 r2.4-.6 r5 r1+1.6', -12, HOUT); bloem(g, 135, 234, 6.5, 6, -10, HOUT, 1); g.kroon(114, 156, 218, 'r3+1.5 k3+2', -12, links=2, rechts=0, mat=HOUT, diep=16)
     beide(g, c, deur1); m.klaar(); g.vlak((60, 421, 260, 425), 3, 18)
@@ -112,7 +112,7 @@ def _(b, H):
     palmet(g, c, 134, 20, 25, 7, 11, BAK); krul(g, 737, 139, 4.6, -1, 0, 1.3, .24, uit=11, mat=BAK); krul(g, 750, 139, 4.6, 1, 0, 1.3, .24, uit=11, mat=BAK); m.gat.append(box(698, 181, 789, 190.4)); g.vlak((698, 181, 789, 190), 1.6, 14, MORTEL); [g.vlak((698+91*i/24+.4, 181.4, 698+91*(i+1)/24-.4, 190), 3, 14, BAK) for i in range(24)]
     g.kroon(654, 830, 408, 'r2+3 k2.4+2', 0, links=0, rechts=0, diep=1, mat=BAK); m.zone((654, 412, 830, 415.5), mat=ZWART); [g.vlak((654+i*9.78+1, 408, 654+i*9.78+6, 413), 3, 3, BAK) for i in range(18)]
     ruit_(g, (698, 190, 789, 352), [(c, 6)], [(232, 3.4)], 4.4); g.kroon(698, 789, 356, 'r2+1.4 r2.4+1', -9, links=0, rechts=0, mat=HOUT, diep=14); g.vlak((698, 355, 789, 392), -10, 7, HOUT, [box(702, 361, 739, 374), box(748, 361, 785, 374)]); g.vlak((699, 358, 788, 377), -14, 3, HOUT); g.vlak((740.5, 352, 746.5, 390), -7, 6, HOUT)
-    [g.zet(HOUT, 7, x, round(H-367.5, 1), [6, 12, 6, 10, 4.2, 9.4, 4.2, 12]) for x in (708, 720.5, 733, 754, 766.5, 779)]; [g.vlak(v, -8.6, 4, HOUT) for v in ((702, 379.5, 739, 386), (748, 379.5, 785, 386))]; g.kroon(696, 791, 396, 'r2+4 r2.4+1', 0, links=2, rechts=2, diep=1); m.klaar()
+    [g.zet(HOUT, 7, x, round(H-367.5, 1), [6, 12, 6, 10, 4.2, 9.4, 4.2, 12]) for x in (708, 720.5, 733, 754, 766.5, 779)]; [g.vlak(v, -8.6, 4, HOUT) for v in ((702, 379.5, 739, 386), (748, 379.5, 785, 386))]; g.kroon(696, 791, 396, 'r2+4 r2.4+1', 0, links=2, rechts=2, diep=2); m.klaar()
 
     # 5: venster met toog, tandlijst en getrapte bekroning in een gestreepte muur.
     c = 941; m = Muur(g, (852, 98, 1028, 427), 76); cx, cy, r, a = m.segment(894, 988, 204, 200); op = Polygon([(988, 392), (894, 392), *cirkelboog(cx, cy, r, 90+a, 90-a, stap=1.5)]); m.gat.append(op)
@@ -128,23 +128,23 @@ def _(b, H):
     m.kleurboog(cx, cy, r+.5, r+9, 26, (GEEL,), 90+a, 90-a, 1); m.kleurboog(cx, cy, r+9.4, r+17.6, 27, (GEEL,), 90+a, 90-a, 1); g.vlak([(164.5, 517.5), (183.5, 517.5), (182.5, 535.5), (165.5, 535.5)], 3, 4)
     g.lijst([(72, 514.5), (101, 514.5), (c, 485), (247, 514.5), (276, 514.5)], 'r9.6+13 r1.6+1.6 r1.6+1.6 r2+2', 0, 0, N, 1)
     def kraag6(): g.vlak((82, 514, 100, 520), 11, 12, BAK); g.vlak((82, 520, 100, 545), 9, 10, BAK); [g.vlak((82, 520.2+i*m.h, 100, 520.2+(i+1)*m.h-.9), 9.6, 2, BAK) for i in range(5)]; g.vlak((82, 545, 100, 549.6), 7.4, 8, BAK); g.vlak((83, 549.4, 99, 554), 5.2, 6, BAK); g.vlak((84, 553.8, 98, 558.4), 3, 4, BAK)
-    beide(g, c, kraag6); ruit_(g, op, [(142, 4), (c, 9), (206, 4)], [(580, 7)], 4); g.kroon(100, 248, 723, 'r4+4 r3+2 k4+3 r3+1 p2-6', 0, links=2, rechts=2, diep=1)
+    beide(g, c, kraag6); ruit_(g, op, [(142, 4), (c, 9), (206, 4)], [(580, 7)], 4); g.kroon(100, 248, 723, 'r4+4 r3+2 k4+3 r3+1 p2-6', 0, links=2, rechts=2, diep=2)
     m.zone((104, 731, 244, 734), mat=BAK, uit=3); [g.vlak([(x-9, 734), (x+9, 734), (x+5.5, 740), (x-5.5, 740)], 3, 4, BAK) for x in (107, 140.5, 174, 207.5, 241)]; m.klaar()
 
     # 7: venster met toog en omlijsting van uitgemetselde koppen.
     c = 381; m = Muur(g, (303, 451, 457, 712), 60); cx, cy, r, a = m.segment(338, 424, 506, 496); op = Polygon([(424, 647), (338, 647), *cirkelboog(cx, cy, r, 90+a, 90-a, stap=1.5)]); m.gat.append(op); m.kleurboog(cx, cy, r+.5, r+8, 19, (GEEL,), 90+a, 90-a, 1); m.kleurboog(cx, cy, r+8.4, r+16, 20, (GEEL,), 90+a, 90-a, 1)
-    g.vlak((322, 471, 440, 479), 3, 4, BAK); [g.vlak((322+i*9.83+1.4, 471, 322+i*9.83+7, 477), 6, 6, GEEL) for i in range(12)]; g.kroon(322, 440, 471, 'r2+7 r2 r5+3', 0, links=2, rechts=2, diep=1, mat=BAK); [g.vlak(Point(c+i*18.4, 463).buffer(6.4, quad_segs=8).intersection(box(0, 0, 999, 463)), 9, 8, BAK) for i in range(-3, 4)]
+    g.vlak((322, 471, 440, 479), 3, 4, BAK); [g.vlak((322+i*9.83+1.4, 471, 322+i*9.83+7, 477), 6, 6, GEEL) for i in range(12)]; g.kroon(322, 440, 471, 'r2+7 r2 r5+3', 0, links=2, rechts=2, diep=2, mat=BAK); [g.vlak(Point(c+i*18.4, 463).buffer(6.4, quad_segs=8).intersection(box(0, 0, 999, 463)), 9, 8, BAK) for i in range(-3, 4)]
     def strook7(): g.vlak((322, 479, 334.6, 689), .8, 2, ZWART); [g.vlak((322.4, 480+i*8.7, 334.2, 480+i*8.7+4), 4.4, 5, GEEL) for i in range(24)]; g.vlak((322, 484, 334.6, 515), 2.6, 3, BAK)
-    beide(g, c, strook7); ruit_(g, op.buffer(-7, join_style=2).union(box(346, 600, 416, 646)), [(c, 4)], [(560, 3)], 4, -13); g.vlak(op, -9, 6, HOUT, [op.buffer(-7, join_style=2).union(box(345, 600, 417, 648))]); g.kroon(338, 424, 657, 'r3+4 k3+2 r3 p3-5', 0, links=2, rechts=2, diep=1); g.kroon(341, 421, 666, 'r3+2 k3+2 r2', 0, links=2, rechts=2, diep=1, mat=BAK)
+    beide(g, c, strook7); ruit_(g, op.buffer(-7, join_style=2).union(box(346, 600, 416, 646)), [(c, 4)], [(560, 3)], 4, -13); g.vlak(op, -9, 6, HOUT, [op.buffer(-7, join_style=2).union(box(345, 600, 417, 648))]); g.kroon(338, 424, 657, 'r3+4 k3+2 r3 p3-5', 0, links=2, rechts=2, diep=2); g.kroon(341, 421, 666, 'r3+2 k3+2 r2', 0, links=2, rechts=2, diep=2, mat=BAK)
     m.gat.append(box(338, 647, 424, 683)); g.vlak((338, 656, 424, 683), -6, 8, BAK); g.pijpen((346, 667, 417, 682), 7, -2, 4, .1, 1, BAK); g.kroon(303, 457, 711, 'r3+3 k3+2 p4-4', 0, links=0, rechts=0, diep=1, mat=BAK); m.klaar()
 
     # 8: venster met toog, kap op kraagstenen en een verdiept vak onder de dorpel.
     c = 553.5; m = Muur(g, (480, 451, 630, 712), 60); cx, cy, r, a = m.segment(519, 588, 511, 503); op = Polygon([(588, 644), (519, 644), *cirkelboog(cx, cy, r, 90+a, 90-a, stap=1.5)]); m.gat.append(op); m.zone((480, 456, 630, 460.5), *[(x0, y, x1, y+4.4) for y in (634, 643, 674.6) for x0, x1 in ((480, 503), (603, 630))])
     m.kleurboog(cx, cy, r+.5, r+12.5, 15, (BAK, GEEL), 90+a*1.1, 90-a*1.1, 1)
     for x in (504, 588.6): m.ketting(x, x+14.4, 512, 644, 30, (BAK, GEEL))
-    k = m.segment(505, 602, 497, 482); g.lijst([(488, 493), (504, 493), *cirkelboog(k[0], k[1], k[2], 90+k[3], 90-k[3], stap=2), (603, 493), (619, 493)], 'r1.6+5 r4.4+2 r1.4-2 r1.4+3', 0, 0, BAK, 1)
+    k = m.segment(505, 602, 497, 482); b = [q for q in cirkelboog(k[0], k[1], k[2], 90+k[3], 90-k[3], stap=2) if q[1] < 491.6]; o = math.sqrt(k[2]**2-(k[1]-493)**2); g.lijst([(488, 493), (k[0]-o, 493), *b, (k[0]+o, 493), (619, 493)], 'r1.6+5 r4.4+2 r1.4-2 r1.4+3', 0, 0, BAK, 1)
     def eind8(): g.vlak((495, 493, 508, 512), 5, 6, BAK); g.vlak((495, 512, 508, 517), 3, 4, BAK); g.knop(497, 489, 4.6, 'r1+2 t2+1 r1', 6, BAK)
-    beide(g, c, eind8); palmet(g, c, 482, 17, 18, 5, 8, BAK); ruit_(g, op, [(c, 4)], [(556, 3)], 4); g.kroon(505, 602, 651, 'r2.4+4 r3 p2-3', 0, links=2, rechts=2, diep=1); g.kroon(505, 602, 657, 'r3+2 r2.6+2', 0, links=2, rechts=2, diep=1, mat=ZWART)
+    beide(g, c, eind8); palmet(g, c, 482, 17, 18, 5, 8, BAK); ruit_(g, op, [(c, 4)], [(556, 3)], 4); g.kroon(505, 602, 651, 'r2.4+4 r3 p2-3', 0, links=2, rechts=2, diep=2); g.kroon(505, 602, 657, 'r3+2 r2.6+2', 0, links=2, rechts=2, diep=2, mat=ZWART)
     m.gat.append(box(503.5, 656, 603.5, 671)); g.vlak((503, 656, 604, 671), -5, 8, BAK); g.vlak((525, 659.5, 582, 668), -3, 4, ZWART)
     def nis8(): g.vlak((504, 657.5, 514, 670.5), 1, 7, BAK); g.vlak([(515, 657.5), (524.5, 664), (515, 670.5)], -1.5, 5, GEEL)
     beide(g, c, nis8); g.kroon(480, 630, 698, 'r3+2 k3+2 r2+1 p4-3', 0, links=0, rechts=0, diep=1, mat=BAK); m.zone((480, 703, 630, 711.7), mat=ZWART); [g.vlak([(480+i*10+.6, 704), (480+i*10+8, 704), (480+i*10+5, 710.4), (480+i*10+.6, 708)], 3, 4, GEEL) for i in range(15)]; m.klaar()
@@ -155,7 +155,7 @@ def _(b, H):
     k = m.segment(676, 806, 497, 479); g.boog(k[0], k[1], k[2], 'r2.4+4 r2+1.4 r1.4-1.4 r2+2.6', 0, 90+k[3], 90-k[3], mat=BAK, zak=1)
     for x in (686, 784.6): m.ketting(x, x+11.4, 508, 646, 31, (BAK, GEEL))
     def rij9(): g.vlak((679, 508, 685.6, 646), .4, 1, ZWART); [g.vlak([(679, 509+i*9), (685.4, 509+i*9), (685.4, 513.6+i*9), (681, 513.6+i*9)], 3.4, 4, GEEL) for i in range(15)]
-    beide(g, c, rij9); ruit_(g, op, [(c, 4)], [(556, 3)], 4); m.gat.append(box(677, 646, 805, 690)); g.vlak((677, 646, 805, 660), 0, 14, ZWART); g.vlak((696, 644.6, 786, 648), 4, 12); g.vlak((677, 648, 805, 650.4), 3, 4, GEEL); [g.vlak(poort(680.6+i*11.1, 688.6+i*11.1, 658.4, 654, 650), 2.4, 3, GEEL) for i in range(11)]; g.kroon(677, 805, 663, 'r2+2 r2+1', 0, links=2, rechts=2, diep=1, mat=ZWART)
+    beide(g, c, rij9); ruit_(g, op, [(c, 4)], [(556, 3)], 4); m.gat.append(box(677, 646, 805, 690)); g.vlak((677, 646, 805, 660), 0, 14, ZWART); g.vlak((696, 644.6, 786, 648), 4, 12); g.vlak((677, 648, 805, 650.4), 3, 4, GEEL); [g.vlak(poort(680.6+i*11.1, 688.6+i*11.1, 658.4, 654, 650), 2.4, 3, GEEL) for i in range(11)]; g.kroon(677, 805, 663, 'r2+2 r2+1', 0, links=2, rechts=2, diep=2, mat=ZWART)
     g.vlak((677, 662, 805, 690), -4, 8, GEEL); [ (g.vlak(LineString([(691.5+i*20, 662), (711.5+i*20, 686)] if s else [(711.5+i*20, 662), (691.5+i*20, 686)]).buffer(1.5, cap_style=2), -1+.5*s, 4, GEEL), g.vlak([(701.5+i*20, 667), (707.3+i*20, 674), (701.5+i*20, 681), (695.7+i*20, 674)], -2.4, 3, BAK)) for i in range(5) for s in (0, 1)]; g.vlak((677, 662, 690, 690), 0, 5, GEEL); g.vlak((792.5, 662, 805, 690), 0, 5, GEEL)
     g.kroon(654, 826, 698, 'r3+3 r2+1 p3-4', 0, links=0, rechts=0, diep=1, mat=ZWART); m.klaar()
 
@@ -163,10 +163,10 @@ def _(b, H):
     c = 937; m = Muur(g, (851, 451, 1024, 712), 60); cx, cy, r, a = m.segment(890, 984, 509, 497); op = Polygon([(984, 641), (890, 641), *cirkelboog(cx, cy, r, 90+a, 90-a, stap=1.5)]); m.gat.append(op); m.kleurboog(cx, cy, r+.5, r+13, 23, (GEEL,), 90+a, 90-a, 1); m.kleurboog(cx, cy, r+13.4, r+20, 25, (GEEL, ZWART), 90+a, 90-a, 1.6)
     k = m.segment(886, 988, 489, 476); weg = [(868, 489.5), (886, 489.5), *cirkelboog(k[0], k[1], k[2], 90+k[3], 90-k[3], stap=2)[1:-1], (988, 489.5), (1006, 489.5)]; g.lijst(weg, 'r2.4+7 r3+1.4 r1.4-1', 0, 0, BAK, 1); L = LineString(weg); [bol(g, q.x, q.y-9, 5.4, 2.6, None, -34, 4, 5, mat=BAK) for q in (L.interpolate((i+.5)/19, normalized=True) for i in range(19))]
     def strook10(): [g.vlak((868.3, 506+i*4.35, 880.7, 506+i*4.35+3.6), 3, 4, BAK if i % 4 < 2 else GEEL) for i in range(31)]; g.vlak((868, 505, 881, 640.8), 1.6, 2, MORTEL); g.vlak((866, 500, 883, 505), 4, 5, BAK)
-    beide(g, c, strook10); ruit_(g, op, [(c, 4)], [(556, 3)], 4); [g.vlak((890+94*i/24+.4, 640.8, 890+94*(i+1)/24-.4, 646), 2.4, 14, BAK) for i in range(24)]; g.kroon(884, 990, 651, 'r2+3 r2.4+1', 0, links=2, rechts=2, diep=1); m.gat.append(box(889, 641, 985, 688))
+    beide(g, c, strook10); ruit_(g, op, [(c, 4)], [(556, 3)], 4); [g.vlak((890+94*i/24+.4, 640.8, 890+94*(i+1)/24-.4, 646), 2.4, 14, BAK) for i in range(24)]; g.kroon(884, 990, 651, 'r2+3 r2.4+1', 0, links=2, rechts=2, diep=2); m.gat.append(box(889, 641, 985, 688))
     g.vlak((889, 651, 985, 688), -6, 6, GEEL); g.kroon(889, 985, 656, 'r2.4+2 r2', -2, links=0, rechts=0, mat=ZWART, diep=12); g.vlak([(937, 654), (953, 670), (937, 686), (921, 670)], -2, 5, GEEL); g.vlak([(937, 661), (946, 670), (937, 679), (928, 670)], .6, 4, ZWART)
     def vlak10(): g.vlak((889, 655, 899, 688), 0, 6, BAK); g.vlak((900, 661, 905, 680), -2.4, 4, BAK); g.vlak([(909, 658), (913, 658), (919, 670), (913, 683), (909, 683)], -2.4, 4, GEEL)
-    beide(g, c, vlak10); g.kroon(862, 1012, 697, 'r5+4 p3-3', 0, links=2, rechts=2, diep=1); g.kroon(851, 1024, 711.5, 'r3+3 r2+1 p3-4', 0, links=0, rechts=0, diep=1, mat=ZWART); m.klaar()
+    beide(g, c, vlak10); g.kroon(862, 1012, 697, 'r5+4 p3-3', 0, links=2, rechts=2, diep=2); g.kroon(851, 1024, 711.5, 'r3+3 r2+1 p3-4', 0, links=0, rechts=0, diep=1, mat=ZWART); m.klaar()
 
     # 11: deurtje met een rond bovenlicht, sluitsteen met bol en ruiten van rode en donkere steen.
     c = 173; m = Muur(g, (81, 778, 265, 1046), 62); cx, cy, r, a = m.segment(133, 213, 861, 853); op = Polygon([(213, 1007), (133, 1007), *cirkelboog(cx, cy, r, 90+a, 90-a, stap=1.5)]); m.gat.append(op); m.zone((81, 778, 265, 795), (81, 889, 265, 902)); m.zone((81, 1000, 265, 1046), uit=3)

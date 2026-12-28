@@ -4,6 +4,20 @@ from i_26_zuilenorden import *
 
 
 # ---- Hulpen ----
+def _blokwerk(g, vak, lijnen, gat=None, uit=0, voeg=1.5, diep=14):
+    """Muurwerk van bergsteen met goed zichtbare, terugliggende voegen."""
+    m = box(*vak) if not hasattr(vak[0], '__len__') else Polygon(vak); m = m.difference(gat) if gat is not None else m
+    [g.vlak(d, uit, diep) for q in stenen_uit(vak, lijnen, gat) for d in delen(q.buffer(-voeg/2, join_style=2))]; [g.vlak(d, uit-3, diep-1, MORTEL) for d in delen(m.buffer(-.4, join_style=2))]
+
+
+def _diep(k, vast=14):
+    """Rek de diepte van een hele figuur k keer op; het vlak `vast` achter de muur blijft op zijn plaats, zodat lijsten en panelen beter uitkomen."""
+    def om(doe):
+        def teken(g): i = len(g.b.d); doe(g); d = g.b.d[i:]; del g.b.d[i:]; g.b.d.append({'g': d, 'm': [1, 0, 0, 0, 0, k, 0, round(vast*(1-k), 3), 0, 0, 1, 0]})
+        return teken
+    return om
+
+
 def mets(g, v, gaten=(), laag=3., strek=9.8, uit=0, diep=14, banden=(), baan=.5):
     """Baksteen in halfsteensverband binnen een omtrek; `banden` = [(y0, y1)] zijn doorgaande lagen bergsteen."""
     v = g.vorm(v); x0, y0, x1, y1 = v.bounds; weg = unary_union([g.vorm(q) for q in gaten]) if gaten else Polygon(); y = y0
@@ -238,7 +252,7 @@ def fig_4(g):
         if y < 275: L += [(kant(y, s)-s*(2 if i % 2 else 6), y, kant(y, s)-s*(2 if i % 2 else 6), y2) for s in (-1, 1)]
         x = c-119+(w/2 if i % 2 else 0)
         while x < c+100: (abs(x-c) < abs(kant(y, 1)-c)-9 or y >= 275) and L.append((x, y, x, y2)); x += w
-    natuur(g, list(om.exterior.coords)[:-1], L, unary_union([bo, V, lat, dw]), 0, .8, 14)
+    _blokwerk(g, list(om.exterior.coords)[:-1], L, unary_union([bo, V, lat, dw]))
     g.vlak(bi, -3, 12)
     for x in (c-9.6, c-4.6, c+4.6, c+9.6): g.vlak(box(x-.7, 205, x+.7, 238).intersection(bi.buffer(-.4)), -1.6, 2)
     g.vlak((c-19, 226.6, c+19, 228), -1.8, 2); [g.vlak(v.buffer(-.2, join_style=2), 2, 14) for v in (lat, dw)]
@@ -303,7 +317,7 @@ def fig_6(g):
     for i in range(41):
         y = 497+5.62*i; L.append((56, y, 192, y)); x = 57+(6.5 if i % 2 else 0)
         while x < 192: L.append((x, y, x, y+5.62)); x += 13
-    natuur(g, om, L, unary_union([bo, st, V, B2, box(98, 680.6, 113, 686), box(91, 686, 120.4, 693.4), D]), 0, .7, 14)
+    _blokwerk(g, om, L, unary_union([bo, st, V, B2, box(98, 680.6, 113, 686), box(91, 686, 120.4, 693.4), D]))
     g.vlak(bi, -1, 12, N, [R.buffer(12.6, quad_segs=12)]); kring(g, c, 579.6, 12.4, 'r1.4-1 k2+2 r2+.6 r1.4-1', -.4); g.vlak(R.buffer(12.8, quad_segs=12), -6, 10, GLAS); hoepel(g, c, 579.6, 10.6, 12.8, -4, 3, HOUT); g.vlak((c-23, 593.4, c+23, 598), 1.2, 14)
     for j in range(11): a0, a1 = 111.6-43.2*j/11, 111.6-43.2*(j+1)/11; q = Polygon([(c+57*math.cos(math.radians(a)), 660-57*math.sin(math.radians(a))) for a in (a0, a1)]+[(c-21+42*(j+1)/11, 598.2), (c-21+42*j/11, 598.2)]); g.vlak(q.buffer(-.3, join_style=2), 1, 14)
     kop_ = lambda x: Polygon([(x-7.6, 657), (x-7.6, 621), (x-7, 616.6), (x-4, 614.4), (x-3.4, 612), *cirkelboog(x, 611, 3.4, 180, 0, stap=20), (x+3.4, 612), (x+4, 614.4), (x+7, 616.6), (x+7.6, 621), (x+7.6, 657)]).buffer(0); O = [kop_(c-9.8), kop_(c+9.8)]
@@ -438,7 +452,7 @@ def fig_10(g):
     for i in range(-3, 27):
         y = y_(i); L.append((830, y, 1040, y)); x = 836+(i*37 % 23)
         while x < 1034: x += 22+(i*7+int(x)) % 11; L.append((x, y, x, y+P))
-    natuur(g, list(om.exterior.coords)[:-1], L, unary_union([K, kopb, V, dat]), 0, .9, 14)
+    _blokwerk(g, list(om.exterior.coords)[:-1], L, unary_union([K, kopb, V, dat]))
     # Dekstenen met een donkere holte eronder, en de verscherpte hoekstukken.
     for x0, x1, y in ((969, 1006, 575.6), (914.6, 943.6, 680.4), (876.4, 904.6, 751.4), (837, 865, 820.6)): kap_(g, x0, x1, y+4, 'r1.6+1.4 h2.4+1.6', 0, 14); g.vlak((x0-3, y-8.4, x1+3, y), 3, 17)
     for x0, x1, y in ((954, 970, 601), (1006, 1022, 601), (943.6, 954, 693.6), (1022, 1033, 693.6), (904.6, 914.6, 763.6), (865, 876.4, 833.6)): kap_(g, x0, x1, y+11.6, 'r1.4+1.4 h1.8+1.4', 0, 14, links=0 if x0 in (1006, 1022) or x0 < 950 else 2, rechts=0 if x0 != 1006 else 2) ; helt(g, (x0, y, x1, y+8.4), y+8.4, 2.8, y, .4)
@@ -493,7 +507,7 @@ def fig_12(g):
         L.append((900, a, 1050, a)); R = 961.6 if a < 983 else 988.6 if a < 1026 else 1015.6 if a < 1069 else 1041.6 if a < 1121 else 1038; h_ = e-a > 7.4 and (a < 1079 or i % 2)
         L += [(R-q, a, R-q, e) for q in (((11.6, 26) if h_ else (16, 21.4)) if a < 983 else (13.6, 41, 66) if h_ else (20, 53, 80))]
     S1 = Polygon([(915, 1044.6), *cirkelboog(b2[0], b2[1], b2[2], 90+b2[3], 90-b2[3], stap=6), (965.6, 1050), *cirkelboog(b1[0], b1[1], b1[2], 90-b1[3], 90+b1[3], stap=6)]).buffer(0); V = box(913.6, 1049.6, 974, 1111.6); bg = ringsteen(948.4, 1196.7, 69.6, 80.7, 113.6, 50.6); G = Polygon([(919, 1182), (919, 1146), (1000, 1146), (1000, 1182)])
-    natuur(g, list(om.exterior.coords)[:-1], L, unary_union([S1, V, bg.buffer(.2), G]), 0, .8, 14)
+    _blokwerk(g, list(om.exterior.coords)[:-1], L, unary_union([S1, V, bg.buffer(.2), G]))
     for x0, x1, y in ((923, 961.6, 947.4), (961.6, 988.6, 990), (988.6, 1015.6, 1033.4), (1015.6, 1041.6, 1076.6)): g.vlak((x0-2, y-7.2, x1+2, y+.2), 3, 16); kap_(g, x0, x1, y+4.4, 'r1.4+1.2 h3+1.4', 0, 14, links=2 if x0 < 930 else 0, rechts=2)
     for i in range(8):
         t = lambda b, j: math.radians(90+b[3]-2*b[3]*j/8); q = [(b[0]+b[2]*math.cos(t(b, j)), b[1]-b[2]*math.sin(t(b, j))) for b, j in ((b1, i), (b2, i), (b2, i+1), (b1, i+1))]; g.vlak(Polygon(q).buffer(-.3, join_style=2), 1.4, 14)
@@ -635,6 +649,7 @@ def herm_8(g, x, top, voet, uit=3, kant=1, vrouw=1):
     kap_(g, x-6, x+6, voet-11, 't2.4+2 r1-.8 k1.4-1', uit, 1); g.vlak((x-8.6, voet-11, x+8.6, voet), uit+2, 1)
 
 
+@_diep(1.6)
 def fig_8(g):
     # 8: rijke Renaissancetop met een beeld, pinakels, hermen, rolwerk, een balustrade en een fries met leeuwenkoppen.
     c = 549.5; m = 548.4
@@ -696,7 +711,7 @@ def fig_8(g):
     for x in (c-32, c+32): g.vlak((x-7, 1118, x+7, 1150), 3, 1); kop(g, x, 1128, 13, 3, 'blad', vrouw=0); g.samen(lambda x=x: [bloemblad(g, x, 1136, 13, 5, 180+a, 2, 3, .5) for a in (-28, 0, 28)]); g.vlak([(x-7, 1150), (x+7, 1150), (x+3, 1158), (x-3, 1158)], 5, 1)
     for a, e in ((c-88, c-41), (c-24, c+24), (c+41, c+89)): x = (a+e)/2; kop(g, x, 1137, 11, 1, 'krul'); g.samen(lambda x=x: [vleugel(g, x+s*5, 1138, 16, 11, s, .6, 12, rijen=2) for s in (-1, 1)]); [krul(g, x+s*17, 1133, 5, -s, 90, 1.5, .28, None, .4) or bloemblad(g, x+s*17, 1141, 9, 5, s*70, 1.6, .4, .5) for s in (-1, 1)]
     g.samen(lambda: [rankwerk(g, a, e, 1127, 1148, 4, .4, bloemen=4) for a, e in ((377, 437), (663, 723))]); kap_(g, 375, 725, 1159, 'r1.6+1 r1+.6 r1.6+.8 r1+.6 k3+2 r1.4+1', 0, 14, links=0, rechts=0)
-    natuur(g, (378, 1159.4, 725, 1172), [(370, 1165.6, 730, 1165.6), *[(383+11.6*i, 1159, 383+11.6*i, 1165.6) for i in range(30)], *[(389+26 *i, 1165.6, 389+26*i, 1173) for i in range(13)]], None, 0, .8, 14)
+    natuur(g, (378, 1159.4, 725, 1172), [(370, 1165.6, 730, 1165.6), *[(383+11.6*i, 1159, 383+11.6*i, 1165.6) for i in range(30)], *[(389+26 *i, 1165.6, 389+26*i, 1173) for i in range(13)]], None, 0, 1.2, 14)
 
 
 def schulp(g, x, y, r, uit, hoog=0):
@@ -710,6 +725,7 @@ def segmentgevel(g, c, h, y, top, uit, diep=14, leden_='r1.2+1 k2.4+2 r1.2+1 r1.
     f = segment(c-h, c+h, y, top); bg = cirkelboog(f[0], f[1], f[2], 90+f[3], 90-f[3], stap=3); g.lijst(bg, leden_, uit, 3, N, diep+uit); g.vlak(Polygon([*bg, (c+h, y+.4), (c-h, y+.4)]).buffer(0), veld, diep); k = segment(c-h+9, c+h-9, y, top+7); g.lijst(cirkelboog(k[0], k[1], k[2], 90+k[3], 90-k[3], stap=4), 'r1.2+1.4 r1-.7', veld, 3); return f
 
 
+@_diep(1.8)
 def fig_14(g):
     # 14: het klokhuis met "DEPART.": pilasters, een segmentvormig fronton met een monogram en twee halve frontons met rolwerk.
     c = 190.4; g.vlak((c-51, 1280, c+51, 1381), 0, 14)
@@ -823,6 +839,7 @@ def fig_15(g):
     for s in (-1, 1): [rand_(g, Polygon([(c+s*36, 1341+t*36), (c+s*36, 1341+t*21), (c+s*21, 1341+t*36)]), 'r1+1.2 r1-.7', 2) or bloemblad(g, c+s*34, 1341+t*34, 11, 4.4, -s*45 if t > 0 else -s*135, 1.6, 2, .5) for t in (-1, 1)]; hoekblad(g, c+s*43, 1341, 5, 3); krul(g, c+s*42.6, 1390, 4, s, 90, 1.4, .3, [(c+s*46, 1378)], 3); slinger(g, c+s*41, 1390, c+s*9, 1390, 8, 8, 2); g.vlak((min(c+s*12, c+s*38), 1384, max(c+s*12, c+s*38), 1386), 2.6, 0)
     leeuwenkop(g, c, 1293, .4, 4, 0, .5); kop(g, c, 1394, 12, 4, 'blad'); g.samen(lambda: [bloemblad(g, c, 1391, l, 5, a, 2, 4, .4) for l, a in ((13, -40), (13, 40), (15, -18), (15, 18), (15, 0))])
     # Het voetstuk met panelen, ringen en palmetten.
+    n_ = len(g.b.d)
     g.vlak((c-102, 1409, c+102, 1421.6), 5, 16); kap_(g, c-102, c+102, 1414.4, 'r1.6+1 r1.4-.4 r2+1', 5, 16); g.vlak((315, 1421, 791, 1453), 4, 26); kap_(g, 315, 791, 1430, 'r1.4+1 r1.4+1 r2.4+1.4 r3.6-1', 4, 26, links=0, rechts=0)
     for x0, x1, m_ in ((346, 457.6, 401), (503.6, 600.4, c), (650.6, 760.6, 705.4)):
         for s in (-1, 1): v = box(*sorted((m_+s*3, x0 if s < 0 else x1))[:1], 1432.6, sorted((m_+s*3, x0 if s < 0 else x1))[1], 1450).difference(Point(m_, 1441).buffer(11.6, quad_segs=10)); rand_(g, v.simplify(.02), 'r1+1.4 r1-.8', 4)
@@ -830,10 +847,12 @@ def fig_15(g):
     for x in (c-72.4, c+75.4): g.vlak((x-20, 1430, x+20, 1453), 6, 1); [g.vlak((x+s*11-1, 1430.6, x+s*11+1, 1446), 7, 0) for s in (-1, 1)]; waaierblad(g, x, 1447, 14.6, 9, 6, 0, 2.6); [krul(g, x+s*9.4, 1449.4, 3.4, s, 270, 1.4, .3, uit=6.6) for s in (-1, 1)]; g.vlak((x-17.6, 1452, x+17.6, 1458), 8, 1); g.vlak([*vloei([(x-15, 1457), (x-17, 1462), (x-26, 1467)], 4), *vloei([(x+26, 1467), (x+17, 1462), (x+15, 1457)], 4)], 7, 1); g.vlak((x-27, 1466.4, x+27, 1482), 9.4, 1)
     for y0, y1, u in ((1452.4, 1455, 5), (1455, 1459.6, 6), (1459.6, 1466.4, 3.6), (1466.4, 1470, 6), (1470, 1473.6, 7.4), (1473.6, 1481, 6), (1481, 1489, 9)): g.vlak((315, y0, 791, y1), u, 26)
     [voeglijn(g, (x, 1474), (x, 1480.6), 6.1, .5) for x in (380, 640, 720)]; [voeglijn(g, (x, 1421.6), (x, 1425.6), 4.1, .5) for x in (348, 455, 466, 603, 614, 641, 651, 760)]
+    d_ = g.b.d[n_:]; del g.b.d[n_:]; g.b.d.append({'g': d_, 'm': [1, 0, 0, 0, 0, 1.8, 0, 2, 0, 0, 1, 0]})      # lijsten en panelen van het voetstuk met meer diepte
     vrouw_l(g, -4); vrouw_r(g, -4)
 
 
 # ---- Figuur 16 ----
+@_diep(1.8)
 def fig_16(g):
     # 16: het klokhuis met de gekroonde N: gegroefde pilasters, een nis met een wapen en lage vleugels met hermen.
     c = 916; g.vlak((c-40, 1262, c+40, 1364), 0, 14); segmentgevel(g, c, 46.6, 1258.6, 1236, 3, 14, 'r1+1 k1.6+1.6 r1+1 r1.4+.8'); g.samen(lambda: [bloemblad(g, c+s*(20+4.4*i), 1258, 9-1.4*i, 4, s*(4+14*i), 1.6, .4, .5) for s in (-1, 1) for i in range(4)])

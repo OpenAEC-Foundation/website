@@ -425,7 +425,7 @@
   },
   {
    "n": "open_view",
-   "o": "Open the plan, section, elevation or schedule view named name (an elevation turns the 3D tab level toward its side), or the sheet so numbered or named, as its tab (as a click in the project browser), on the window's next frame.",
+   "o": "Open the plan, section, elevation, 3D or schedule view named name (an elevation turns the 3D tab level toward its side; '3D' opens the 3D tab, see orbit), or the sheet so numbered or named, as its tab (as a click in the project browser), on the window's next frame.",
    "velden": [
     {
      "n": "name",
@@ -472,6 +472,24 @@
    ]
   },
   {
+   "n": "orbit",
+   "o": "Open the 3D view's tab and turn its camera: yaw degrees clockwise from north is the direction it looks toward (0 looks north from the south side, 90 east from the west side, 225 south-west from the north-east), pitch degrees down from level (negative looks up; at most 85 either way). The model is fitted in the view, so the same two numbers give the same picture; take a screenshot after it.",
+   "velden": [
+    {
+     "n": "yaw",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "pitch",
+     "t": "number",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
    "n": "save",
    "o": "Save the model to its file, as File > Save (Ctrl+S) does, on the window's next frame. With path it saves to that file instead, which becomes the model's own; no dialog opens. Answers once the file is written, with the saved path; an error ('Could not save ...') when it was not.",
    "velden": [
@@ -480,6 +498,100 @@
      "t": "string",
      "v": false,
      "o": "Absolute .ifcx or .ifcxb path. Choose a new .ifcx beside a legacy .bim project."
+    }
+   ]
+  },
+  {
+   "n": "bending_schedule",
+   "o": "Write the reinforcement bending schedule (as E on Fabrication > Bending schedule does) to path.html and path.tsv, without the window; answers both paths and the number of rows.",
+   "velden": []
+  },
+  {
+   "n": "element_list",
+   "o": "Write the precast element list (piece marks, counts, sizes, concrete volume and weight, reinforcement weight, as Fabrication > Element list shows it) as CSV to path; answers the path.",
+   "velden": []
+  },
+  {
+   "n": "corbel",
+   "o": "Add, change, remove or list the corbels (consoles) cast with precast columns. A corbel is part of its column: its body, volume and piece mark. Omit action to list them.",
+   "velden": [
+    {
+     "n": "action",
+     "t": "string",
+     "v": false,
+     "o": "add, set, delete or list (default list)."
+    },
+    {
+     "n": "id",
+     "t": "integer",
+     "v": false,
+     "o": "add: the column's id; set and delete: the corbel's id."
+    },
+    {
+     "n": "side",
+     "t": "integer",
+     "v": false,
+     "o": "The column face: 0 +width axis, 1 +depth axis, 2 -width, 3 -depth."
+    },
+    {
+     "n": "top",
+     "t": "number",
+     "v": false,
+     "o": "Height of its top above the column's storey, metres."
+    },
+    {
+     "n": "offset",
+     "t": "number",
+     "v": false,
+     "o": "Along the face from its middle, metres (default 0)."
+    },
+    {
+     "n": "width",
+     "t": "number",
+     "v": false,
+     "o": "Width along the face, metres."
+    },
+    {
+     "n": "depth",
+     "t": "number",
+     "v": false,
+     "o": "How far it stands out of the face, metres."
+    },
+    {
+     "n": "height",
+     "t": "number",
+     "v": false,
+     "o": "Its depth at the face, metres."
+    },
+    {
+     "n": "tip",
+     "t": "number",
+     "v": false,
+     "o": "Its depth at its outer end, metres (default its height)."
+    }
+   ]
+  },
+  {
+   "n": "precast_flight",
+   "o": "Make a straight stair a monolithic precast concrete flight (one solid element: steps on a waist slab, nibs at its ends), with precast landings below and above it as separate pieces when their lengths are above 0, and its reinforcement. Without lengths the landings fill the voids the stair starts in and rises into (as the Precast flight button does). The stair goes; the flight's id and the landings' lengths are returned.",
+   "velden": [
+    {
+     "n": "stair",
+     "t": "integer",
+     "v": false,
+     "o": "The stair's id."
+    },
+    {
+     "n": "below",
+     "t": "number",
+     "v": false,
+     "o": "The landing below the flight, its length in metres (0 none)."
+    },
+    {
+     "n": "above",
+     "t": "number",
+     "v": false,
+     "o": "The landing above the flight, its length in metres (0 none)."
     }
    ]
   },

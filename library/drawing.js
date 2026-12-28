@@ -48,8 +48,7 @@ function centroidOf(loops) {
 // stored as two points with arcs between them.
 function bounds(lines) {
   const points = lines.flatMap((l) => flatten(l.outline, 24));
-  const [xs, ys] = [points.map((p) => p[0]), points.map((p) => p[1])];
-  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  return points.reduce((b, [x, y]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), y0: Math.min(b.y0, y), y1: Math.max(b.y1, y) }), { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
 }
 
 /**

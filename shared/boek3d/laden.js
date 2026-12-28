@@ -31,5 +31,11 @@
     c.width = Math.ceil(w); c.height = Math.ceil(h); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, d.b[0] - x, d.b[1] - y);
     return c.toDataURL();
   }
-  window.boek3dLaden = { lijst, boek, scan, tekening, ifcx };
+  // Vertaalde titels: data/leesboeken/vertaling/titels.en.json, voor de platen van Gugel een eigen bestand; op de Nederlandse titel. 'Plaat V · 6 · Deuren' wordt 'Plate V · 6 · Doors'.
+  // Op een Duitse pagina (duits.js) eerst de Duitse lijst; wat daar niet in staat, blijft Engels.
+  const titels = async (id, v) => {
+    const f = id === 'gugel-platen' ? id : 'titels', lijsten = await Promise.all([...(window.boekDuits ? [['de', 'Tafel ']] : []), ['en', 'Plate ']].map(async ([taal, plaat]) => [await eens(klaar, 'titels ' + f + taal, () => get(root + 'vertaling/' + f + '.' + taal + '.json?v=' + v)).catch(() => ({})), plaat]));
+    return s => { const d = String(s || '').split(' · '), k = d.pop(); for (const [l, plaat] of lijsten) { if (l[s]) return l[s]; if (l[k]) return [...d.map(x => x.replace(/^Plaat /, plaat)), l[k]].join(' · '); } return s; };
+  };
+  window.boek3dLaden = { titels, lijst, boek, scan, tekening, ifcx, versie: () => versie };
 })();

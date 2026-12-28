@@ -79,13 +79,13 @@ def fig_1(g):
     # treden
     for y, u, w in ((590.6, 21, 74.4), (603.4, 41, 74.4), (616.6, 62, 85.4), (628.4, 83, 85.4)): g.vlak((c-w, y, c+w, 640), u, 22 if u > 41 else 6-0); kap_(g, c-w, c+w, y+2.6, 'r2.6+1.6', u, 1, links=0, rechts=0)
     g.vlak((62, 640, 492, 643), 92, 14)
-    # de plattegrond, op dezelfde schaal
-    k = 279.5
+    # de plattegrond, op dezelfde schaal en naar voren gehaald uit de schaduw van de treden
+    k = 279.5; n_ = len(g.b.d)
     for s in (1, -1):
         P = lambda l: Polygon([(k+s*x, y) for x, y in l]); g.vlak(P([(177.5, 662), (177.5, 702), (157.5, 702), (157.5, 713), (145, 713), (145, 748.5), (79.5, 748.5), (79.5, 662)]), 4, 2); g.vlak(P([(170, 662), (170, 695), (155, 695), (155, 706), (138.5, 706), (138.5, 743.6), (85.5, 743.6), (85.5, 662)]), 7, 2)
         g.vlak(Point(k+s*112.5, 716).buffer(27.4, quad_segs=12).intersection(box(0, 690, 999, 760)), 9, 1); g.vlak(unary_union([P([(161.5, 662), (161.5, 688), (151, 688), (151, 706), (74.5, 706), (74.5, 674), (80, 674), (80, 662)]), Point(k+s*112.5, 717).buffer(20.6, quad_segs=12)]).simplify(.03), 14, 2)
         g.vlak(P([(1.4, 668), (74, 668), (74, 674.6), (58, 674.6), (56, 672.6), (22, 672.6), (20, 674.6), (1.4, 674.6)]), 12, 2, HOUT)
-    g.vlak(Point(k, 673.6).buffer(4, quad_segs=6), 13, 2, HOUT); [g.vlak((k-w, 662, k+w, y), u, 2) for y, u, w in ((686, 5.6, 74.5), (706, 4, 74.5), (727, 2.6, 79.5), (748, 1, 79.5))]
+    g.vlak(Point(k, 673.6).buffer(4, quad_segs=6), 13, 2, HOUT); [g.vlak((k-w, 662, k+w, y), u, 2) for y, u, w in ((686, 5.6, 74.5), (706, 4, 74.5), (727, 2.6, 79.5), (748, 1, 79.5))]; vooruit(g, n_, 70)
 
 
 def fig_2(g):
@@ -212,14 +212,16 @@ def fig_4(g):
     c = 787; Y = 1061; B = 202; R = 201; P = lambda r, a: (c+r*math.sin(math.radians(a)), Y-r*math.cos(math.radians(a))); G = [0, 6.9, 20, 33, 46, 59, 71.6, 84]; J = [1040.6, 1074.6, 1125.4, 1176, 1227, 1277.4]; L = 'r.4-4 r5.8 r.4+3 h12-10 r.4-1 r4.4-1 r.4-1 z23.2-5'
     boog_ = Polygon([*cirkelboog(c, Y, R, stap=3), (c+R, 1070), (c-R, 1070)]); m = box(c-B, 859, c+B, 1062).difference(boog_.buffer(.2)); S = [(859, 881, (145, 70)), (881, 920.6, (174.6,)), (920.6, 957, ()), (957, 1000, ()), (1000, 1062, ())]
     for y0, y1, v in S:
-        for s in (1, -1): r_ = m.intersection(box(*sorted((c, c+s*B))[:1], y0, sorted((c, c+s*B))[1], y1)); x = [0, *v[::-1], B]; [g.vlak(d.buffer(-.3, join_style=2).simplify(.03), 0, 18) for a, b in zip(x, x[1:]) for d in delen(r_.intersection(box(*sorted((c+s*a, c+s*b))[:1], 800, sorted((c+s*a, c+s*b))[1], 1100))) if d.area > 6]
+        for s in (1, -1): r_ = m.intersection(box(*sorted((c, c+s*B))[:1], y0, sorted((c, c+s*B))[1], y1)); x = [0, *v[::-1], B]; [g.vlak(d.buffer(-1.2, join_style=2).simplify(.03), 0, 18) for a, b in zip(x, x[1:]) for d in delen(r_.intersection(box(*sorted((c+s*a, c+s*b))[:1], 800, sorted((c+s*a, c+s*b))[1], 1100))) if d.area > 6]
+    # de specie in de voegen: hetzelfde profiel iets naar achteren
+    v = 3.; [g.vlak(d, -v, 17, MORTEL) for d in delen(m.buffer(-.3, join_style=2))]; g.vlak(Polygon([(c-R+.4, J[1]), *cirkelboog(c, Y, R-.4, 180, 0, stap=3), (c+R-.4, J[1]), (c+182, J[1]), *cirkelboog(c, Y, 182, 0, 180, stap=3), (c-182, J[1])]), 1.4-v, 17, MORTEL); g.lijst([(c+182, 1298), *cirkelboog(c, Y, 182, 0, 180, stap=3), (c-182, 1298)], L, 1.4-v, 0, MORTEL)
     # vijftien boogstenen, elk met zijn eigen stuk profiel
     A = [-a for a in G[::-1]][:-1]+G[1:]
-    for a, b in zip(A, A[1:]): g.vlak(ringsteen(c, Y, 182, R, 90-a, 90-b), 1.4, 18); g.lijst(cirkelboog(c, Y, 182, 90-b, 90-a, stap=3), L, 1.4, 0)
+    for a, b in zip(A, A[1:]): g.vlak(ringsteen(c, Y, 182, R, 90-a-.34, 90-b+.34), 1.4, 18); g.lijst(cirkelboog(c, Y, 182, 90-b+.38, 90-a-.38, stap=3), L, 1.4, 0)
     t = 6*math.pi/180
     for s in (1, -1):
         p = cirkelboog(c, Y, 182, 0, 6, stap=3) if s > 0 else cirkelboog(c, Y, 182, 174, 180, stap=3); w = [(c+182, J[1]), *p] if s > 0 else [*p, (c-182, J[1])]; g.lijst(w, L, 1.4, 0); a, b = sorted((c+s*182, c+s*R)); g.vlak(Polygon([(c+s*182, J[1]), (c+s*182, Y), (c+s*181, Y-19), (c+s*200, Y-21), (c+s*R, Y), (c+s*R, J[1])]), 1.4, 18)
-        for y0, y1 in zip(J[1:], J[2:]+[1299]): g.vlak((a, y0, b, y1), 1.4, 18); g.lijst([(c+182, y1), (c+182, y0)] if s > 0 else [(c-182, y0), (c-182, y1)], L, 1.4, 0)
+        for y0, y1 in zip(J[1:], J[2:]+[1299]): g.vlak((a, y0+1.1, b, y1-1.1), 1.4, 18); g.vlak((a, y0, b, y1), 1.4-v, 17, MORTEL); g.lijst([(c+182, y1-1.1), (c+182, y0+1.1)] if s > 0 else [(c-182, y0+1.1), (c-182, y1-1.1)], L, 1.4, 0)
         a, b = sorted((c+s*135, c+s*182)); stut(g, a, b, [(-17, 1279), (-14, 1285), (-4, 1288), (3, 1299), (3, 1301)], 18); a, b = sorted((c+s*135.4, c+s*B)); g.vlak((a, 1298.6, b, 1424.6), 3, 18); kap_(g, a, b, 1424.6, 'r51+3 r.4-4 r1.8 r.4+3.6 h18-6.6 r4.4+2.4 r.6+1.4 r7.8 r.4+3.2 r10 k7-7', 3, 18, links=2 if s > 0 else 0, rechts=2 if s < 0 else 0)
     g.vlak((c-B-2, 1424, c+B+2, 1458), 12, 18)
 
@@ -255,4 +257,6 @@ def poort_6(g):
 
 
 @blad('050L', 'Poortdeuren en poorten uit de moderne Franse renaissance: zes poorten met deuren, bovenlichten en blokwerk', (16, 6), 1470)
-def _(b, H): g = Gevel(b, H); fig_1(g); fig_2(g); fig_3(g); poort_5(g); fig_4(g); poort_6(g)
+def _(b, H):
+    g = Gevel(b, H)
+    for f, d in ((fig_1, 1.2), (fig_2, 1.35), (fig_3, 1.35), (poort_5, 1.4), (fig_4, 1.6), (poort_6, 1.4)): dieper(g, d, lambda: f(g))

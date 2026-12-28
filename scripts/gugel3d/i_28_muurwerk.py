@@ -14,14 +14,19 @@ def zijde(g, X, T, doe):
     w = Bouw(); w.X = 9e3; doe(Gevel(w, g.H)); g.b.d.append({'g': [e for u in w.d for e in (u['g'] if isinstance(u, dict) and 'g' in u and 'm' not in u else [u])], 'm': [0, 1, 0, X, -1, 0, 0, T, 0, 0, 1, 0]})
 
 
-def muur(g, x0, x1, lagen_, kleur=(), voeg=1., diep=DIK):
-    """Vlakke blokken: `lagen_` = [(y0, y1, [stootvoegen]), ...]; `kleur` = vakken waarin het blok gekleurd is."""
+def muur(g, x0, x1, lagen_, kleur=(), voeg=1., diep=DIK, terug=1, kant=0):
+    """Vlakke blokken: `lagen_` = [(y0, y1, [stootvoegen]), ...]; `kleur` = vakken waarin het blok gekleurd is; de voeg ligt `terug` achter het vlak, `kant` = een smalle velling om elk blok."""
     K = unary_union([box(*k) for k in kleur]) if kleur else Polygon(); v = voeg/2; ya, yb = lagen_[0][0], lagen_[-1][1]
     for y0, y1, xs in lagen_:
         X = [x0, *xs, x1]
         for a, b in zip(X, X[1:]):
-            q = (a+(v if a > x0 else 0), y0+(v if y0 > ya else 0), b-(v if b < x1 else 0), y1-(v if y1 < yb else 0)); g.vlak(q, 0, diep, ROOD if K.contains(Point((q[0]+q[2])/2, (q[1]+q[3])/2)) else N)
-    g.vlak((x0+.8, ya+.8, x1-.8, yb-.8), -1, diep-1, MORTEL)
+            q = (a+(v if a > x0 else 0), y0+(v if y0 > ya else 0), b-(v if b < x1 else 0), y1-(v if y1 < yb else 0)); m = ROOD if K.contains(Point((q[0]+q[2])/2, (q[1]+q[3])/2)) else N; g.vlak(q, -kant, diep, m); kant and g.lijst([(q[2], q[3]), (q[2], q[1]), (q[0], q[1]), (q[0], q[3])], f'p{kant}+{kant}', -kant, 1, m); kant and g.vlak((q[0]+kant, q[1]+kant, q[2]-kant, q[3]-kant), 0, 1, m)
+    g.vlak((x0+.8, ya+.8, x1-.8, yb-.8), -terug, diep-1, MORTEL)
+
+
+def _vlakwerk(g, x0, x1, lagen_, kleur=()):
+    """Vlak werk met duidelijke, terugliggende voegen."""
+    muur(g, x0, x1, lagen_, kleur, 2.6, DIK, 4.4, .8)
 
 
 def kopvlakken(g, v, p, q, uit, hoog, knip=None, mat=N):
@@ -82,34 +87,34 @@ def frijnen(g, v, n, uit=0, liggend=0, mat=N):
 def om_en_om(ys, a, b, eerst=0): return [(y0, y1, (a, b)[(i+eerst) % 2]) for i, (y0, y1) in enumerate(zip(ys, ys[1:]))]
 
 
-def fig_1(g): muur(g, 84.5, 290, om_en_om([145, 162, 195, 229, 262, 296, 329.6, 347], [127, 216], [171.5, 260.5], 1))
-def fig_2(g): muur(g, 320.5, 528, om_en_om([145, 162.6, 195.6, 229, 262.6, 296, 330, 347], [365, 452.6, 485.6], [391.6, 425, 512.6], 1))
-def fig_3(g): muur(g, 558, 764, om_en_om([145, 153.6, 187, 203.6, 237.6, 253, 286, 302.6, 336, 345], [623.6, 689.6, 756], [590.6, 656.6, 722.6], 1))
+def fig_1(g): _vlakwerk(g, 84.5, 290, om_en_om([145, 162, 195, 229, 262, 296, 329.6, 347], [127, 216], [171.5, 260.5], 1))
+def fig_2(g): _vlakwerk(g, 320.5, 528, om_en_om([145, 162.6, 195.6, 229, 262.6, 296, 330, 347], [365, 452.6, 485.6], [391.6, 425, 512.6], 1))
+def fig_3(g): _vlakwerk(g, 558, 764, om_en_om([145, 153.6, 187, 203.6, 237.6, 253, 286, 302.6, 336, 345], [623.6, 689.6, 756], [590.6, 656.6, 722.6], 1))
 
 
 def fig_4(g):
-    y = [141, 151.6, 184.4, 201, 235, 250.6, 283.6, 300.6, 333.6, 344]; muur(g, 794.6, 1002, om_en_om(y, [829, 861.6, 930, 963], [896, 997]), [(794, a, 1003, b) for a, b in zip(y[::2], y[1::2])])
+    y = [141, 151.6, 184.4, 201, 235, 250.6, 283.6, 300.6, 333.6, 344]; _vlakwerk(g, 794.6, 1002, om_en_om(y, [829, 861.6, 930, 963], [896, 997]), [(794, a, 1003, b) for a, b in zip(y[::2], y[1::2])])
 
 
 def fig_5(g):
-    y = [378.6, 415, 433, 469, 487, 523, 541, 577]; muur(g, 87, 293, om_en_om(y, [160.6, 248], [146, 176, 233, 262]), [(a, c, b, d) for a, b in ((146, 176), (233, 262)) for c, d in zip(y[1::2], y[2::2])])
+    y = [378.6, 415, 433, 469, 487, 523, 541, 577]; _vlakwerk(g, 87, 293, om_en_om(y, [160.6, 248], [146, 176, 233, 262]), [(a, c, b, d) for a, b in ((146, 176), (233, 262)) for c, d in zip(y[1::2], y[2::2])])
 
 
 def fig_6(g):
-    y = [378, 387.6, 420.6, 436.6, 470, 486, 518, 535, 567.6, 576]; muur(g, 323, 528, om_en_om(y, [388.6, 454, 503], [357, 421, 486, 519]), [(388.6, c, 454, d) for c, d in zip(y[::2], y[1::2])]+[(a, c, b, d) for a, b in ((323, 357), (486, 519)) for c, d in zip(y[1::2], y[2::2])])
+    y = [378, 387.6, 420.6, 436.6, 470, 486, 518, 535, 567.6, 576]; _vlakwerk(g, 323, 528, om_en_om(y, [388.6, 454, 503], [357, 421, 486, 519]), [(388.6, c, 454, d) for c, d in zip(y[::2], y[1::2])]+[(a, c, b, d) for a, b in ((323, 357), (486, 519)) for c, d in zip(y[1::2], y[2::2])])
 
 
 def fig_7(g):
-    y = [377, 387, 407, 427, 446.8, 467, 487, 507, 527, 547, 566.8, 576]; muur(g, 559, 764, om_en_om(y, [610.6, 661.6, 688, 739.6], [598.6, 624, 675, 727, 753]), [(661.6, c, 688, d) for c, d in zip(y[::2], y[1::2])]+[(a, c, b, d) for a, b in ((598.6, 624), (727, 753)) for c, d in zip(y[1::2], y[2::2])])
+    y = [377, 387, 407, 427, 446.8, 467, 487, 507, 527, 547, 566.8, 576]; _vlakwerk(g, 559, 764, om_en_om(y, [610.6, 661.6, 688, 739.6], [598.6, 624, 675, 727, 753]), [(661.6, c, 688, d) for c, d in zip(y[::2], y[1::2])]+[(a, c, b, d) for a, b in ((598.6, 624), (727, 753)) for c, d in zip(y[1::2], y[2::2])])
 
 
 def fig_8(g):
-    y = [376, 385, 405, 425, 444.6, 465, 485, 505, 525, 545, 564.8, 574]; muur(g, 795, 1002, om_en_om(y, [846, 896.6, 947.6, 998], [833, 859, 884, 910, 935, 961, 985]), [(a, c, b, d) for a, b in ((833, 859), (884, 910), (935, 961), (985, 1002)) for c, d in zip(y[1::2], y[2::2])])
+    y = [376, 385, 405, 425, 444.6, 465, 485, 505, 525, 545, 564.8, 574]; _vlakwerk(g, 795, 1002, om_en_om(y, [846, 896.6, 947.6, 998], [833, 859, 884, 910, 935, 961, 985]), [(a, c, b, d) for a, b in ((833, 859), (884, 910), (935, 961), (985, 1002)) for c, d in zip(y[1::2], y[2::2])])
 
 
 # ---- Schijnvoegen ----
 def spitse_voeg(g, x0, x1, A, B):
-    y = [609, 625, 658, 691, 724.6, 757, 790, 805]; g.vlak((x0+4.6, y[0]+.5, x1-.5, y[-1]-.5), -4.6, DIK-1, MORTEL)
+    y = [609, 625, 658, 691, 724.6, 757, 790, 805]; g.vlak((x0+4.6, y[0]+.5, x1-.5, y[-1]-.5), -6.4, DIK-1, MORTEL)
     for i, (a, b) in enumerate(zip(y, y[1:])):
         X = [x0, *(A if i % 2 else B), x1]; bo, on = int(i > 0), int(i < len(y)-2); c, d = a+.2*bo, b-.2*on
         for j, (p, q) in enumerate(zip(X, X[1:])):
@@ -173,8 +178,8 @@ def fig_14(g):
 def gesponnen(g, x, lagen_, rechts):
     ya, yb = lagen_[0][0], lagen_[-1][1]; g.vlak((x, ya, rechts, yb), 0, DIK)
     for i, (y0, y1, X) in enumerate(lagen_):
-        for p, q in X: g.vlak((p, y0, min(q, rechts), y1), 2.6, 0)
-        zijde(g, x, DIK, lambda h: h.vlak((0 if i % 2 else 1.5, y0, DIK-2, y1), 3.4, 0))
+        for p, q in X: e = min(q, rechts); g.vlak((p, y0, e, y1), 4.4, 0); g.samen(lambda: blok(g, (p, y0, q, y1), 'p1.2+1.2', 4.4, (x, ya, rechts, yb)))
+        zijde(g, x, DIK, lambda h: h.vlak((0 if i % 2 else 1.5, y0, DIK-2, y1), 5.4, 0))
 
 
 def fig_15(g):

@@ -11,9 +11,9 @@
   const rustig = matchMedia('(prefers-reduced-motion: reduce)');
   const getal = n => n.toLocaleString(en ? 'en-GB' : 'nl-NL');
   const MATNAAM = en
-    ? ['Yellow Dordrecht brick', 'Red brick', 'Natural stone', 'Painted wood', 'Red painted wood', 'Glass', 'Wrought iron', 'Putty', 'Lime mortar']
-    : ['Gele Dordtse baksteen', 'Rode baksteen', 'Natuursteen', 'Geschilderd hout', 'Rood geschilderd hout', 'Glas', 'Smeedijzer', 'Stopverf', 'Kalkmortel'];
-  const VOEG = 8, FOV = 30 * PI / 180, BREED = 512;
+    ? ['Yellow Dordrecht brick', 'Red brick', 'Natural stone', 'Painted wood', 'Red painted wood', 'Glass', 'Wrought iron', 'Putty', 'Lime mortar', 'Dark brick, purple-brown', 'Galvanised steel']
+    : ['Gele Dordtse baksteen', 'Rode baksteen', 'Natuursteen', 'Geschilderd hout', 'Rood geschilderd hout', 'Glas', 'Smeedijzer', 'Stopverf', 'Kalkmortel', 'Donkere baksteen, paarsbruin', 'Verzinkt staal'];
+  const VOEG = 8, DONKER = 9, FOV = 30 * PI / 180, BREED = 512;
 
   const PLAATS = `#version 300 es
 precision highp float; precision highp sampler2D;
@@ -48,13 +48,21 @@ void main(){
   int m=int(vD.x+.5); if(m==${VOEG} && vP.z>bouw) discard;
   if(prik){ int i=int(vI)+1; kleur=vec4(float(i&255),float((i>>8)&255),float((i>>16)&255),255.)/255.; return; }
   vec3 N=normalize(vN), V=normalize(oog-vP); if(dot(N,V)<0.&&!gl_FrontFacing) N=-N;
-  float s=vB.w; vec3 k;
-  if(m==0) k=mix(vec3(.63,.49,.29),vec3(.82,.69,.46),s); else if(m==1) k=mix(vec3(.50,.20,.13),vec3(.69,.33,.22),s);
-  else if(m==2) k=mix(vec3(.80,.75,.63),vec3(.88,.83,.71),s); else if(m==3) k=vec3(.93,.90,.81); else if(m==4) k=vec3(.52,.10,.08);
-  else if(m==5) k=vec3(.10,.13,.15); else if(m==6) k=vec3(.12,.12,.13); else if(m==7) k=vec3(.90,.87,.78); else k=vec3(.70,.67,.60);
+  float s=vB.w, s2=fract(s*7.31+.17); int t=int(vD.w+.5); vec3 k;
+  float ver=length(fwidth(vL)), oud=smoothstep(2950.,3150.,vP.z); vec3 q=vL+vI*3.7; bool steen=m<3||m==${VOEG}||m==${DONKER};
+  float vlek=steen?ruis(q*vec3(.035,.05,.06))-.5:0., korrel=steen?ruis(q*.35)-.5:0., roet=steen?ruis(vP*vec3(.0021,.004,.0045)+7.):0.;
+  if(m==0){ k=s<.42?mix(vec3(.665,.58,.44),vec3(.735,.645,.49),s2):s<.70?mix(vec3(.62,.53,.40),vec3(.68,.585,.445),s2):s<.86?mix(vec3(.635,.52,.41),vec3(.69,.57,.45),s2):s<.96?mix(vec3(.53,.44,.335),vec3(.59,.495,.38),s2):mix(vec3(.42,.345,.265),vec3(.48,.395,.305),s2);
+    k=mix(k,vec3(.65,.515,.405),clamp(vlek*1.3,0.,.35)); k=mix(k,mix(k*.83,vec3(.40,.36,.30),.24+.34*smoothstep(.35,.75,roet)*(.4+.6*s2)),oud); }
+  else if(m==1) k=t==3?mix(vec3(.27,.175,.145),vec3(.42,.235,.18),s):t==4?mix(vec3(.68,.36,.25),vec3(.75,.43,.31),s):mix(mix(vec3(.52,.35,.28),vec3(.68,.49,.395),s),vec3(.40,.31,.255),.55*step(.86,s2));
+  else if(m==2) k=t==1?mix(vec3(.33,.305,.265),vec3(.44,.405,.345),s):t==2?mix(vec3(.55,.54,.51),vec3(.64,.625,.585),s):t==6?vec3(.75,.69,.565):mix(vec3(.71,.64,.50),vec3(.80,.70,.51),s);
+  else if(m==3) k=t==5?vec3(.90,.855,.73):vec3(.75,.69,.565); else if(m==4) k=vec3(.42,.095,.065);
+  else if(m==5) k=vec3(.10,.13,.15); else if(m==6) k=vec3(.12,.12,.13); else if(m==7) k=vec3(.90,.855,.73); else if(m==${DONKER}) k=mix(mix(vec3(.455,.38,.33),vec3(.59,.50,.43),s),vec3(.29,.255,.235),.10+.58*smoothstep(.42,.72,roet)); else if(m==10) k=vec3(.58,.59,.59); else k=mix(vec3(.72,.675,.595),vec3(.62,.575,.49),oud);
+  if(m==2&&t!=6) k=mix(k,vec3(.36,.345,.29),.70*smoothstep(.25,.8,N.z)); else if(m==1&&t==3) k=mix(k,vec3(.24,.225,.19),.55*smoothstep(.2,.8,N.z));
   k=lin(k);
-  float ver=length(fwidth(vL)); 
-  if(m<3||m==${VOEG}){ vec3 q=vL+vI*3.7; float g=(ruis(q*.35)-.5)*clamp(1.2-ver*.35,0.,1.)*.30+(ruis(q*.07)-.5)*clamp(1.2-ver*.07,0.,1.)*.34; k*=1.+g*(m==2?.45:1.); }
+  if(steen&&t!=6){ float fijn=clamp(1.2-ver*.35,0.,1.); k*=1.+(korrel*fijn*.22+vlek*clamp(1.2-ver*.09,0.,1.)*.42)*(m==2?.5:1.);
+    float grof=clamp(1.3-ver*.16,0.,1.);
+    if((m==0||m==1||m==${DONKER})&&grof>0.){ float w=ruis(q*vec3(.016,.03,.03)), pl=ruis(vec3(q.x*.036+w*3.,q.y*.05,q.z*.085+w*4.)), pf=ruis(vec3(q.x*.11+w*5.,q.y*.14,q.z*.21+w*7.)), hg=(pl*.75+pf*.38+korrel*.07)*grof*(m==0?.85:.22), naad=smoothstep(.36,.12,pl*.7+pf*.3)*grof*(m==0?.50:.14);
+      k*=1.-naad; vec3 px=dFdx(vP)*.1, py=dFdy(vP)*.1, r1=cross(py,N), r2=cross(N,px); float dt=dot(px,r1); vec3 gr=sign(dt)*(dFdx(hg)*r1+dFdy(hg)*r2); N=normalize(abs(dt)*N-gr*.8); } }
   float zn=max(dot(N,zonDir),0.), sch=zn>0.?zonlicht(vZ):0.;
   vec3 hemel=mix(vec3(.30,.27,.24),vec3(.50,.55,.62),N.z*.5+.5), licht=hemel*(.72+.28*max(dot(N,V),0.))+vec3(1.32,1.20,1.02)*zn*sch;
   vec3 c=k*licht;
@@ -128,14 +136,14 @@ void main(){ float r=length((vP.xy-vec2(1793.,0.))/vec2(8600.,7600.)), a=1.-smoo
       return { s, z, mat: m.soort[s][3], c: [(min(...X) + max(...X)) / 2, y + (lo[1] + hi[1]) / 2, (min(...Z) + max(...Z)) / 2], onder: min(...Z) };
     });
     // Houtdelen gaan uit elkaar rond het midden van hun eigen kozijn.
-    const groep = new Map(); for (const d of deel) if (d.mat >= 3 && d.mat !== VOEG) { const g = groep.get(d.z) || groep.set(d.z, [[9e9, 9e9, 9e9], [-9e9, -9e9, -9e9]]).get(d.z); d.c.forEach((v, i) => { g[0][i] = min(g[0][i], v); g[1][i] = max(g[1][i], v); }); }
+    const groep = new Map(); for (const d of deel) if (d.mat >= 3 && d.mat < VOEG) { const g = groep.get(d.z) || groep.set(d.z, [[9e9, 9e9, 9e9], [-9e9, -9e9, -9e9]]).get(d.z); d.c.forEach((v, i) => { g[0][i] = min(g[0][i], v); g[1][i] = max(g[1][i], v); }); }
     const rij = Math.ceil(n / BREED), tex = new Float32Array(BREED * 4 * rij * 4);
     deel.forEach((d, i) => {
       let mid = d.c, bij = [0, 0, 0];
       if (groep.has(d.z)) { const g = groep.get(d.z); mid = g[0].map((v, k) => (v + g[1][k]) / 2); bij = d.c.map((v, k) => (v - mid[k]) * [.35, 5, .22][k]); }
-      const laag = d.mat === 2 ? -3300 : d.mat === 1 ? -1700 : d.mat >= 3 ? 1900 : / \((achter|achterwerk)\)$/.test(m.zone[d.z][0]) ? 4200 : 0;
+      const laag = d.mat === 2 ? -3300 : d.mat === 1 || d.mat === DONKER ? -1700 : d.mat === 6 || d.mat === 10 ? -2300 : d.mat >= 3 ? 1900 : / \((achter|achterwerk)\)$/.test(m.zone[d.z][0]) ? 4200 : 0;
       const a = (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
-      tex.set([...m.plaats.subarray(4 * i, 4 * i + 4), (mid[0] - 1793) * .5 + bij[0], laag + bij[1], mid[2] * .22 + bij[2], a, d.mat, d.s, d.onder, 0, ...d.c.map((v, k) => (v - SPREID[k][0]) * SPREID[k][1]), 0], i * 16);
+      tex.set([...m.plaats.subarray(4 * i, 4 * i + 4), (mid[0] - 1793) * .5 + bij[0], laag + bij[1], mid[2] * .22 + bij[2], a, d.mat, d.s, d.onder, m.soort[d.s][7] || 0, ...d.c.map((v, k) => (v - SPREID[k][0]) * SPREID[k][1]), 0], i * 16);
     });
     const b = gl.createBuffer(); vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 16, 8); gl.enableVertexAttribArray(2); gl.vertexAttribIPointer(2, 1, gl.UNSIGNED_INT, 16, 12);

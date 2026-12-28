@@ -6,8 +6,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The OpenAEC Foundation website (https://open-aec.com) — ~47 pages of hand-written static HTML/CSS/JS. **No build step, no `package.json`, no framework, no bundler.** Node is used only for a set of generator scripts under `scripts/`. Deploy is rsync to `/var/www/open-aec.com` on push to `main` (`.github/workflows/deploy.yml`). Everything generated is committed — `.gitignore` contains only `.worktrees/`.
 
-`README.md` is badly stale (says 16 repos, NL/EN only, GitHub Pages). Do not trust it as a spec.
-
 ## Commands
 
 Serve locally (the `.claude/launch.json` entry is named `website`, `npx serve` on port 4500):
@@ -90,11 +88,11 @@ Release versions in homepage cards, the API and Markdown mirrors use the newer d
 
 Generated (committed, never hand-edit): `data/stats.json`, `data/news.json`, `data/downloads.json`, `data/download-trends.json`, `data/release-notes/*`, `data/release-highlights/*`, `data/history*/`, `api/tools.json`, `md/*`, and the `tool-stats` chips **plus the card order** inside `index.html`.
 
-Hand-written: `llms.txt` (an *input* to `build-markdown-mirrors.js`), `robots.txt`, `sitemap.xml` (adding a page means adding a `<url>` entry manually — the checker enforces it), `data/manual-news.json`, and the `TOOLS` array in `build-tools-api.js`.
+Hand-written: `llms.txt` (an *input* to `build-markdown-mirrors.js`), `robots.txt`, `sitemap.xml` (adding a page means adding a `<url>` entry manually — the checker enforces it; its `<lastmod>` dates are written by `build-sitemap-lastmod.js` from a content hash per page in `data/sitemap-lastmod.json`, as the last pipeline step), `data/manual-news.json`, and the `TOOLS` array in `build-tools-api.js`.
 
 News feed: `nieuws/index.html` merges `manual-news.json` (editorial, NL fields plus `_en`/`_fr`/`_tr` suffixed variants) ahead of the generated `news.json`, and filters out anything matching `/nightly/i`. Long-form articles live at `nieuws/<slug>/index.html` with `NewsArticle` JSON-LD; nothing links them into the feed automatically — add a `manual-news.json` entry pointing at the path.
 
-News per week: `scripts/build-news-weeks.js` counts unique release-note lines plus the items that appeared in the library, books, formulas, details, courses and wiki (`data/collection-log.json`, kept by `update-collection-log.js`; one component counts once, whatever its number of sizes). `data/commit-weeks.json` holds the public commits per week. The texts per week and language are in `data/week-notes/`; translations live in `data/release-notes-i18n/<lang>.json`. `node scripts/build-news-weeks.js --open` prints the lines that still need a translation; add them for all six languages. A week with more than 10% missing shows counts only.
+News per week: `scripts/build-news-weeks.js` counts unique release-note lines plus the items that appeared in the library, books, formulas, details, courses and wiki (`data/collection-log.json`, kept by `update-collection-log.js`; one component counts once, whatever its number of sizes). `data/commit-weeks.json` holds the public commits per week. The texts per week and language are in `data/week-notes/`; translations live in `data/release-notes-i18n/<lang>.json`. `node scripts/build-news-weeks.js --open` prints the lines that still need a translation; add them for all six languages. A week with more than 10% missing shows counts only. The same store translates the release notes on the product pages: `build-release-notes-i18n.js` writes `data/release-notes-i18n/repo/<repo>.<lang>.json` for the widget (`shared/release-notes.js`), and `build-release-notes-static.js` reads the store directly. A line without a translation stays as written on GitHub; where the lines of the newest release are translated, a non-Dutch page shows that list instead of the changelog. Extension cards take `de` (or another language code) from `data/extensions.json` and fall back to English.
 
 Tool documentation: `scripts/generate-tool-docs.js` builds `documentatie/` (versions, endpoints and AI tools per app) from the API descriptions in the GitHub repos listed in its `BRONNEN` config, cached in `data/tool-docs/`; use `--offline` to rebuild from the cache. `scripts/build-news-weeks.js` groups the news per ISO week into `data/news-weeks.json` for the homepage slider. Never hand-edit either output. Run `node --test scripts/check-tool-docs.test.js` after changing them.
 

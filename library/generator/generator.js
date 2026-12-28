@@ -1,5 +1,6 @@
 // Brickwork from a brick and a bond, and a tiled roof from a tile and the sizes of the roof.
 // The sizes come from the product lists of the library; text from them only enters the page as text.
+import { readPacked } from '../packed.js';
 import { buildUp } from '../core/layers.js';
 import { HEAD, acrossOf, alongOf, columnsOn, fit, rowsOn, tiledRoof } from '../core/tiles.js';
 import { lang, locale } from '../i18n.js';
@@ -228,7 +229,7 @@ const json = async (url) => { const answer = await fetch(API + url); if (!answer
 try {
   document.documentElement.lang = lang;
   if (lang !== 'nl') { document.title = 'Brick and roof tile generator | OpenAEC'; document.querySelector('h1').textContent = 'Brick and roof tile generator'; document.querySelector('.back').textContent = 'To the library'; }
-  const list = await json('nl/index.json');
+  const list = await readPacked(`${API}nl/index.json`);
   const roof = list.families.find((f) => f.id === 'nl-dakpannen');
   const [family, ...products] = await Promise.all([json(roof.files.family.url), ...list.products.map((p) => json(p.url))]);
   models = family.data.filter((n) => n.attributes['openaec::library::shape']?.tile).map((n) => ({ id: n.attributes['openaec::library::type'].id, name: n.attributes['openaec::label'].replace('Dakpan ', ''), tile: n.attributes['openaec::library::shape'].tile, pitch: Number(/minimaal (\d+)/.exec(n.attributes['openaec::library::type'].aliases.join(' '))?.[1]) }));

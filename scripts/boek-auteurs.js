@@ -40,23 +40,23 @@ const BOOK_AUTHORS = [
     sources: [['Wikipedia: J.G. Wattjes', 'https://nl.wikipedia.org/wiki/J.G._Wattjes']],
   },
   {
-    id: 'eugen-gugel', name: 'Eugen Gugel', fullName: 'Eugen Heinrich Gugel', birth: '1832-03-26', death: '1905', life: '1832–1905',
+    id: 'eugen-gugel', name: 'Prof. E.H. Gugel', fullName: 'Eugen Heinrich Gugel', birth: '1832-03-26', death: '1905', life: '1832–1905',
     books: ['gugel-tekst', 'gugel-platen'],
     articles: ['1870-1915-neorenaissance'],
     nl: {
       role: 'Architect en de eerste hoogleraar bouwkunde in Delft',
       bio: [
         'Eugen Heinrich Gugel werd op 26 maart 1832 geboren in Bergzabern, in Duitsland. Hij studeerde in München en werkte daar aan stations, gerechtsgebouwen en paleizen. In 1864 werd hij de eerste hoogleraar bouwkunde aan de nieuwe Polytechnische School in Delft. Dat bleef hij bijna veertig jaar, tot 1902. Hij overleed in 1905 in Den Haag.',
-        'Gugel bouwde het bouwkundeonderwijs in Delft vanaf de grond op. Onder zijn leerlingen waren de architecten J.J. Weve en C. Muysken. Zijn boeken werden tientallen jaren in het onderwijs gebruikt.',
-        'De Architectonische vormleer laat in platen met beschrijving zien hoe je gebouwen ontwerpt en vormgeeft: trappen, daglicht, plattegronden en gevels, tot en met musea, kerken en raadhuizen.',
+        'Prof. Gugel bouwde het bouwkundeonderwijs in Delft vanaf de grond op. Onder zijn leerlingen waren de architecten J.J. Weve en C. Muysken. Zijn boeken werden tientallen jaren in het onderwijs gebruikt.',
+        'De Architectonische Vormleer laat in platen met beschrijving zien hoe je gebouwen ontwerpt en vormgeeft: trappen, daglicht, plattegronden en gevels, tot en met musea, kerken en raadhuizen.',
       ],
     },
     en: {
       role: 'Architect and the first professor of architecture in Delft',
       bio: [
         'Eugen Heinrich Gugel was born in Bergzabern, Germany, on 26 March 1832. He studied in Munich and worked there on railway stations, courthouses and palaces. In 1864 he became the first professor of architecture at the new Polytechnic School in Delft. He held the post for almost forty years, until 1902. He died in The Hague in 1905.',
-        'Gugel built up architectural education in Delft from scratch. His students included the architects J.J. Weve and C. Muysken. His books were used in teaching for decades.',
-        'The Architectonische vormleer (Architectural form) uses plates with descriptions to show how to design buildings: stairs, daylight, floor plans and façades, up to museums, churches and town halls.',
+        'Prof. Gugel built up architectural education in Delft from scratch. His students included the architects J.J. Weve and C. Muysken. His books were used in teaching for decades.',
+        'The Architectonische Vormleer (Architectural form) uses plates with descriptions to show how to design buildings: stairs, daylight, floor plans and façades, up to museums, churches and town halls.',
       ],
     },
     sources: [['Wikipedia: Eugen Gugel', 'https://nl.wikipedia.org/wiki/Eugen_Gugel'], ['TU Delft: An Album for Gugel', 'https://repository.tudelft.nl/record/uuid:db9eb722-dc66-47d1-b8ff-3efbf7a787c1']],

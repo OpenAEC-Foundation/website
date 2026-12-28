@@ -1,4 +1,5 @@
 // Bill of quantities of the connections: numbers, weight and supplier.
+import { readPacked } from '../packed.js';
 import { API, el, fail } from '../texts.js';
 import { locale, named, tr } from '../i18n.js';
 
@@ -6,7 +7,7 @@ const number = (value, digits = 2) => new Intl.NumberFormat(locale, { minimumFra
 const json = async (address) => { const response = await fetch(address); if (!response.ok) throw new Error(String(response.status)); return response.json(); };
 
 async function show() {
-  const [rows, list] = await Promise.all([json(`${API}nl/connections.json`), json(`${API}nl/index.json`)]);
+  const [rows, list] = await Promise.all([json(`${API}nl/connections.json`), readPacked(`${API}nl/index.json`)]);
   const names = new Map(list.families.map((f) => [f.id, named(f.names)]));
   const byPath = new Map(rows.map((r) => [r.path, r]));
   const counts = new Map();

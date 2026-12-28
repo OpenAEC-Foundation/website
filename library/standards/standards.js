@@ -1,5 +1,6 @@
 // Shows the drawing standards of the library. Text from the files only reaches
 // the page as text.
+import { readPacked } from '../packed.js';
 import { MM, swatch } from '../swatch.js';
 import { SPOKEN, locale, named, tr } from '../i18n.js';
 
@@ -39,7 +40,7 @@ const VIEWS = { plan: 'plattegrond', 'ceiling-plan': 'plafondplan', section: 'do
 const DISCIPLINES = { general: 'algemeen', architecture: 'bouwkundig', structure: 'constructie', services: 'installaties' };
 
 async function show() {
-  const list = await (await fetch(`${API}nl/index.json`)).json();
+  const list = await readPacked(`${API}nl/index.json`);
   const files = await Promise.all(list.standards.map(async (file) => ({ file, document: await (await fetch(API + file.url)).json() })));
   const all = files.flatMap(({ document }) => document.data);
   const of = (attribute) => all.filter((n) => n.attributes?.[attribute]).map((n) => n.attributes[attribute]);

@@ -7,7 +7,7 @@ from skimage.measure import find_contours
 from gevel import *
 
 
-LIGT = {'023L'}                                                         # platen die op hun kant gescand zijn; de maten zijn van de rechtopstaande plaat
+LIGT = {'023L', '195L', '207L', '209L', '213L', '214L', '217L', '218L', '241L', '242L'}                                                         # platen die op hun kant gescand zijn; de maten zijn van de rechtopstaande plaat
 
 
 @functools.lru_cache(4)

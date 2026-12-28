@@ -15,10 +15,10 @@
 - Stars: **26**
 - Commits: **355**
 - Forks: **9**
-- Open issues: **13**
+- Open issues: **14**
 - Releases: **56**
-- Total downloads: **3,666**
-- Downloads by platform: Windows (2393), Linux (AppImage) (376), Linux (deb) (292), Linux (rpm) (203), macOS (176), Archive (137), Windows (MSI) (70), Other (19)
+- Total downloads: **3,741**
+- Downloads by platform: Windows (2459), Linux (AppImage) (381), Linux (deb) (292), Linux (rpm) (203), macOS (179), Archive (137), Windows (MSI) (70), Other (20)
 
 ## Key features
 

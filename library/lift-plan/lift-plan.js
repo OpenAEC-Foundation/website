@@ -1,4 +1,5 @@
 // Page that draws a lift plan from above, true to scale, with a crane of the library.
+import { readPacked } from '../packed.js';
 import { API, el, fail } from '../texts.js';
 import { learn, locale, named, tr } from '../i18n.js';
 import { readFamily, resolve } from '../core/engine.js';
@@ -23,7 +24,7 @@ const START = {
 };
 
 async function show() {
-  const list = await json(`${API}nl/index.json`);
+  const list = await readPacked(`${API}nl/index.json`);
   const cranes = list.families.filter((f) => f.category === 'site' && /kraan/.test(f.id));
   const families = new Map();
   const familyOf = async (id) => {

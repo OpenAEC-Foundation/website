@@ -1,4 +1,5 @@
 // Shared by the pages of texts: loading, and building elements from text only.
+import { readPacked } from './packed.js';
 import { SPOKEN, learn, locale, tr } from './i18n.js';
 
 export const API = '../api/v1/';
@@ -18,7 +19,7 @@ export const date = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(loca
 /** The document of one kind of text ("bestek" or "uitvoering"), with the list it came from. */
 export async function loadTexts(kind) {
   const json = async (address) => { const response = await fetch(address); if (!response.ok) throw new Error(String(response.status)); return response.json(); };
-  const list = await json(`${API}nl/index.json`);
+  const list = await readPacked(`${API}nl/index.json`);
   const file = (list.texts ?? []).find((t) => t.kind === kind);
   if (!file) throw new Error('niet in de bibliotheek');
   return { list, file, document: learn(await json(API + file.url)) };

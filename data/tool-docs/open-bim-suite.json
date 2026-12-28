@@ -134,7 +134,7 @@
   },
   {
    "n": "open_file",
-   "o": "Open a model file in the viewer (as File > Open) and wait until it is loaded. Formats: IFC (.ifc .ifczip), IFC5 (.ifcx), STEP (.stp .step .stpz), Revit (.rvt .rfa), SketchUp (.skp), Blender (.blend), FreeCAD (.fcstd), Archicad (.pln .pla), Inventor (.ipt .iam), Allplan (.ndw .prj), Tekla (.db1, or the model folder), SolidWorks (.sldprt .sldasm), Solid Edge (.par .psm .asm), Vectorworks (.vwx .sta), Vertex BD (.vxz .vxm) and Hundegger BTL (.btl), coordination files of a model checker with their issues (.smc), project packages of several placed IFC models (.tbp), DWG/DXF/DGN (.dwg .dxf .dgn), CityJSON (.json .cityjson .jsonl .cityjsonl), CityGML (.gml .citygml), GeoJSON (.geojson), Shapefile (.shp), LandXML (.xml .landxml), glTF (.gltf .glb), 3D Tiles and terrain (.b3dm .i3dm .pnts .cmpt .terrain .zip), Voyager scenes (.svx .svx.json), Gaussian splats (.spz), USD (.usd .usda .usdc .usdz), Rhino (.3dm, Rhino 1 to 9), structural analysis models in sam-json (.samjson) in a text format (.e2k) and with their results in IFC (.ifcfemresults .ifcfem), VTK meshes and simulation results with their fields (.vtk .vtu .vtp .vts .vtr .vti .pvtu .pvtp .pvts .pvtr .pvti .vtm .pvd), FEM input decks (.inp), FEM bulk data (.bdf .nas .dat .blk .bulk), finite element meshes (.msh), structural analysis text models (.s2k .$2k), SAF structural analysis workbooks (.xlsx), COLLADA (.dae), VRML/X3D (.wrl .wrz .x3d .x3dv .x3dz .x3dvz), 3MF (.3mf), AMF (.amf), FBX (.fbx), 3DS (.3ds), .obj, .off, .stl, .ply, DICOM files with an embedded STL or OBJ model (.dcm .dicom), OpenDRIVE road networks (.xodr), URDF robots (.urdf), MagicaVoxel (.vox), point clouds LAS/LAZ (.las .laz), E57 (.e57), Leica PTS/PTX (.pts .ptx), PCD (.pcd), ASCII XYZ (.xyz .txt .csv .asc), also ESRI ASCII elevation grids (.asc), and OBJ/PLY/glTF point clouds. Returns the model summary.",
+   "o": "Open a model file in the viewer (as File > Open) and wait until it is loaded. Formats: IFC (.ifc .ifczip), IFC5 (.ifcx), STEP (.stp .step .stpz), Revit (.rvt .rfa), SketchUp (.skp), Blender (.blend), FreeCAD (.fcstd), Archicad (.pln .pla), Inventor (.ipt .iam), Allplan (.ndw .prj), Tekla (.db1, or the model folder), SolidWorks (.sldprt .sldasm), Solid Edge (.par .psm .asm), Vectorworks (.vwx .sta), Vertex BD (.vxz .vxm) and Hundegger BTL (.btl), BTLx (.btlx), coordination files of a model checker with their issues (.smc), project packages of several placed IFC models (.tbp), DWG/DXF/DGN (.dwg .dxf .dgn), CityJSON (.json .cityjson .jsonl .cityjsonl), CityGML (.gml .citygml), GeoJSON (.geojson), Shapefile (.shp), LandXML (.xml .landxml), glTF (.gltf .glb), 3D Tiles and terrain (.b3dm .i3dm .pnts .cmpt .terrain .zip), Voyager scenes (.svx .svx.json), Gaussian splats (.spz), USD (.usd .usda .usdc .usdz), Rhino (.3dm, Rhino 1 to 9), structural analysis models in sam-json (.samjson) in a text format (.e2k) and with their results in IFC (.ifcfemresults .ifcfem), VTK meshes and simulation results with their fields (.vtk .vtu .vtp .vts .vtr .vti .pvtu .pvtp .pvts .pvtr .pvti .vtm .pvd), FEM input decks (.inp), FEM bulk data (.bdf .nas .dat .blk .bulk), finite element meshes (.msh), structural analysis text models (.s2k .$2k), SAF structural analysis workbooks (.xlsx), COLLADA (.dae), VRML/X3D (.wrl .wrz .x3d .x3dv .x3dz .x3dvz), 3MF (.3mf), AMF (.amf), FBX (.fbx), 3DS (.3ds), .obj, .off, .stl, .ply, DICOM files with an embedded STL or OBJ model (.dcm .dicom), OpenDRIVE road networks (.xodr), URDF robots (.urdf), MagicaVoxel (.vox), point clouds LAS/LAZ (.las .laz), E57 (.e57), Leica PTS/PTX (.pts .ptx), PCD (.pcd), ASCII XYZ (.xyz .txt .csv .asc), also ESRI ASCII elevation grids (.asc), and OBJ/PLY/glTF point clouds. Returns the model summary.",
    "velden": [
     {
      "n": "path",
@@ -438,7 +438,7 @@
   },
   {
    "n": "undo",
-   "o": "Undo the last change of what is shown: hidden elements, layer and model switches.",
+   "o": "Undo the last step: of the modelled project (each command that changes it is one step), or of what is shown (hidden elements, layer and model switches). undone says whether there was one.",
    "velden": []
   },
   {
@@ -581,11 +581,11 @@
   },
   {
    "n": "set_display",
-   "o": "Display settings: render mode (solid, wireframe, edges, hidden: hidden lines), ground grid, the model's grid lines, the dimensions between them in 3D, the levels in 3D with their marks, hiding the grid heads behind the model, the gizmo of a selection and its parts (arrows, square, ring_x, ring_y, ring_z), flip up axis (for files with Y up), fill of cut faces.",
+   "o": "Display settings: render mode (solid, wireframe, edges, hidden: hidden lines, rendered: the textures of the materials with sky, sunlight and shadows), ground grid, the model's grid lines, the dimensions between them in 3D, the levels in 3D with their marks, hiding the grid heads behind the model, the gizmo of a selection and its parts (arrows, square, ring_x, ring_y, ring_z), flip up axis (for files with Y up), fill of cut faces.",
    "velden": [
     {
      "n": "mode",
-     "t": "solid | wireframe | edges | hidden",
+     "t": "solid | wireframe | edges | hidden | rendered",
      "v": false,
      "o": ""
     },
@@ -646,6 +646,18 @@
     {
      "n": "section_fill",
      "t": "boolean",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "grid_extension",
+     "t": "number",
+     "v": false,
+     "o": "How far the grid lines run past their ends to their bubbles (metres)"
+    },
+    {
+     "n": "theme",
+     "t": "light | dark | blueprint | high-contrast-dark | high-contrast-light",
      "v": false,
      "o": ""
     }
@@ -762,6 +774,12 @@
      "o": ""
     },
     {
+     "n": "envelope",
+     "t": "none | all | uls | sls",
+     "v": false,
+     "o": "The least and the most over the combinations, in place of one set"
+    },
+    {
      "n": "scale",
      "t": "number",
      "v": false,
@@ -808,6 +826,24 @@
      "t": "array van number",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "height",
+     "t": "number",
+     "v": false,
+     "o": "Above its level (metres)"
+    },
+    {
+     "n": "rotation",
+     "t": "number",
+     "v": false,
+     "o": "Degrees about the upright axis"
+    },
+    {
+     "n": "turned",
+     "t": "array van number",
+     "v": false,
+     "o": "Degrees about x, y and z"
     },
     {
      "n": "shown",
@@ -1297,15 +1333,15 @@
     },
     {
      "n": "piles",
-     "t": "array van string",
+     "t": "array | string",
      "v": false,
-     "o": ""
+     "o": "A list of words, or a text with commas between them"
     },
     {
      "n": "footings",
-     "t": "array van string",
+     "t": "array | string",
      "v": false,
-     "o": ""
+     "o": "As piles"
     }
    ]
   },
@@ -1366,6 +1402,12 @@
      "t": "number",
      "v": false,
      "o": "1 solid, down to 0.05"
+    },
+    {
+     "n": "layer",
+     "t": "string",
+     "v": false,
+     "o": "Part of a layer name: only those layers"
     }
    ]
   },
@@ -1375,15 +1417,33 @@
    "velden": [
     {
      "n": "action",
-     "t": "list | set | base | align | replace | remove",
+     "t": "list | set | base | align | replace | remove | next",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "placed",
+     "t": "array",
+     "v": false,
+     "o": "next: where the models added after this stand, { moved, turned } or null each"
+    },
+    {
+     "n": "hidden",
+     "t": "array van boolean",
+     "v": false,
+     "o": "next: which of those start switched off"
     },
     {
      "n": "base",
      "t": "loaded | internal | world | site | map",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "all",
+     "t": "boolean",
+     "v": false,
+     "o": "base: place every model by it, and those added later"
     },
     {
      "n": "pattern",
@@ -1625,7 +1685,7 @@
   },
   {
    "n": "model_run",
-   "o": "The Modeller: carry out modelling commands (model.level, model.grid, model.add, model.copy, model.move, model.change, model.delete, model.list, model.types; command_list says what they take) in one step to take back: all of them, or none when one is refused. command_run does this with those among its commands.",
+   "o": "The Modeller: carry out modelling commands (model.level, model.grid, model.add, model.copy, model.move, model.change, model.delete, model.list, model.types; command_list says what they take) in one step to take back: all of them, or none when one is refused. Put a whole storey, or a whole building, in one list: that is much faster than a command per element. A command of the list is {id, params, as}; with as: \"walls\" later ones name what it made as \"$walls\" (all) or \"$walls.0\" (the first).",
    "velden": [
     {
      "n": "commands",
@@ -1638,12 +1698,18 @@
      "t": "boolean",
      "v": false,
      "o": "Only answer what they would make; nothing is changed"
+    },
+    {
+     "n": "agent",
+     "t": "string",
+     "v": false,
+     "o": "The name the user sees at this work in the window; several agents at once each take their own"
     }
    ]
   },
   {
    "n": "place_model_point",
-   "o": "Click the active Modeller tool on its work plane at x and y in metres. The point must be visible in the viewport. Uses the same snaps, placement settings and undo as the window. Returns the snapped point, snap kind and newly created element IDs. A point no snap moved is taken exactly as given. While a floor's sketch is open the point goes to the sketch tool that is on (Line, Rectangle, Circle, Arc), not rounded; finish the sketch with the control 'Finish sketch'. With the Door or Window tool, give rotation: the door or window stands with the middle of its foot at the point, its width running that way, and cuts the walls it stands in. A door is hinged at the start of its width and opens to the left of the way it runs; mirrored: true hinges it at the end. With the Cast-in tool on (keys IV; choose its kind with tool_option), the point is a point of the plan: the item goes in the face of the wall under it that the point is nearer to (at the height of the tool's strip above the level worked on), or in the top of the slab under it, its axis square to the face and into that element, its outer end flush with the face; a sleeve goes through the whole thickness and cuts its hole. The item keeps the element it is cast into as its host, and goes with it when the host is moved or deleted. With the Grid tool on, the first point starts a grid line and the second ends it (a grid line is drawn in the plan, too).",
+   "o": "Click the active Modeller tool on its work plane at x and y in metres. The point must be visible in the viewport. Uses the same snaps, placement settings and undo as the window. Returns the snapped point, snap kind and newly created element IDs. A point no snap moved is taken exactly as given. While a sketch is open the point goes to the sketch tool that is on (Line, Rectangle, Circle, Arc), not rounded; Trim cuts the line at the point, and with no sketch tool that line is selected; finish the sketch with the control 'Finish sketch'. In the sketch of a wall x runs along the wall from its start and y up from its foot. With the Door or Window tool, give rotation: the door or window stands with the middle of its foot at the point, its width running that way, and cuts the walls it stands in. A door is hinged at the start of its width and opens to the left of the way it runs; mirrored: true hinges it at the end. With the Cast-in tool on (keys IV; choose its kind with tool_option), the point is a point of the plan: the item goes in the face of the wall under it that the point is nearer to (at the height of the tool's strip above the level worked on), or in the top of the slab under it, its axis square to the face and into that element, its outer end flush with the face; a sleeve goes through the whole thickness and cuts its hole. The item keeps the element it is cast into as its host, and goes with it when the host is moved or deleted. With a reinforcement tool on (Bars, Hairpins, Stirrups), the first point selects the element under it and starts the line, and the second ends it. With the Grid tool on, the first point starts a grid line and the second ends it (a grid line is drawn in the plan, too).",
    "velden": [
     {
      "n": "x",
@@ -2058,6 +2124,12 @@
      "t": "boolean",
      "v": false,
      "o": "Also areas and labels, not only controls"
+    },
+    {
+     "n": "texts",
+     "t": "boolean",
+     "v": false,
+     "o": "Also the texts the window shows, each with its bounds; ui_press takes such a text as a name"
     }
    ]
   },
@@ -2105,7 +2177,7 @@
   },
   {
    "n": "ui_wheel",
-   "o": "Scroll the widget under a window point without clicking it. Positive steps zoom in over the 3D viewport. Coordinates use the logical pixels of ui_controls.",
+   "o": "Turn the wheel over a window point without clicking it: a view zooms (positive steps zoom in), a list or panel scrolls (negative steps go down). ui_controls and ui_press lay a panel out from its top, and find what lies below its end by name: a point ('at') in a scrolled panel is not what the window shows there. Coordinates use the logical pixels of ui_controls.",
    "velden": [
     {
      "n": "at",
@@ -2153,13 +2225,19 @@
      "n": "name",
      "t": "string",
      "v": false,
-     "o": "The control's accessible name, as ui_controls lists it (exact, else contains; any case)"
+     "o": "The control's accessible name, as ui_controls lists it (exact, else contains; any case). Where no control has it, the text of that wording the window shows is clicked"
     },
     {
      "n": "at",
      "t": "array van number",
      "v": false,
      "o": "In place of a control: a point of the window to click, [x, y] in the pixels ui_controls gives bounds in (its size). For what a panel shows that ui_controls does not list. ui_type and ui_key take it too."
+    },
+    {
+     "n": "to",
+     "t": "array van number",
+     "v": false,
+     "o": "With at: a drag with the left button from at to here, as for a grip of a drawing's crop, a view on a sheet or a dimension"
     },
     {
      "n": "role",
@@ -2396,9 +2474,9 @@
     },
     {
      "n": "labels",
-     "t": "array van string",
+     "t": "array | string",
      "v": false,
-     "o": ""
+     "o": "A list, or a text with commas between them"
     },
     {
      "n": "text",
@@ -2411,6 +2489,18 @@
      "t": "integer",
      "v": false,
      "o": "show: which viewpoint (from 0)"
+    },
+    {
+     "n": "offset",
+     "t": "integer",
+     "v": false,
+     "o": "list: skip this many (default 0)"
+    },
+    {
+     "n": "limit",
+     "t": "integer",
+     "v": false,
+     "o": "list: at most this many (default 200, at most 1000)"
     }
    ]
   },
@@ -2491,6 +2581,12 @@
      "o": ""
     },
     {
+     "n": "rooms",
+     "t": "boolean",
+     "v": false,
+     "o": "set: the checks of the rooms"
+    },
+    {
      "n": "clash_limit",
      "t": "integer",
      "v": false,
@@ -2543,6 +2639,12 @@
      "t": "string",
      "v": false,
      "o": "New .bcf or .bcfzip path"
+    },
+    {
+     "n": "issues_per",
+     "t": "rule | finding | rule-storey",
+     "v": false,
+     "o": "What each issue holds: a failed rule with all its elements (rule, as left out), one element (finding), or a rule on one storey (rule-storey)"
     }
    ]
   },
@@ -2608,8 +2710,14 @@
   },
   {
    "n": "collab_house",
-   "o": "The house the PDF reports are in the style of: the firm's name beside the logo, the colour of the bars and lines (#RRGGBB), and a logo file (SVG, PNG or JPEG; null for none). What is left empty follows the project's house style. Kept between sessions. Returns what is set.",
+   "o": "The house the PDF reports are in the style of: the firm's name beside the logo, the colour of the bars and lines (#RRGGBB), and a logo file (SVG, PNG or JPEG; null for none). What is left empty follows the project's house style. Kept between sessions. brand gives the project the house style of an office: a brand.yaml, or the folder it is in with its logo; its name, colours, typefaces and logo go into the reports, the sheets and the saved project. Returns what is set.",
    "velden": [
+    {
+     "n": "brand",
+     "t": "string",
+     "v": false,
+     "o": "A brand.yaml or the folder it is in"
+    },
     {
      "n": "company",
      "t": "string",
@@ -2632,7 +2740,7 @@
   },
   {
    "n": "collab_share",
-   "o": "Share the project through a folder (a network drive or a synced folder): the issues, each as a BCF file of its own, and the decisions on clashes. set names the folder and syncs, sync brings both sides to the same (the last change of an issue stands, with the comments of both), off stops sharing.",
+   "o": "Share the project through a folder (a network drive or a synced folder): the issues, each as a BCF file of its own, and the decisions on clashes. set names the folder and syncs, sync brings both sides to the same (the last change of an issue stands, with the comments of both), off stops sharing. With daily on, each day that was checked gets a summary in the folder for everyone (what passed, failed and changed since the last earlier day); the answer gives the last one.",
    "velden": [
     {
      "n": "action",
@@ -2643,6 +2751,12 @@
     {
      "n": "folder",
      "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "daily",
+     "t": "boolean",
      "v": false,
      "o": ""
     }
@@ -2662,7 +2776,7 @@
      "n": "action",
      "t": "compare | align | off",
      "v": false,
-     "o": "align moves the scan onto the model (a move, no turn) and compares"
+     "o": "align moves the scan onto the model (a move and a turn about the vertical) and compares"
     }
    ]
   },
@@ -2770,7 +2884,7 @@
   },
   {
    "n": "collab_takeoff",
-   "o": "Information takeoff: the elements (by class, e.g. [\"IfcWall\"], and/or a property value) grouped by up to two properties (model, layer, class, type or a property key), with count, length, area and volume from the geometry; or with across (a property) a column per value of it, and under them the sum of what shows says. make shows it as a table under the 3D view (Excel from there) and returns its rows; keep stores it in the rule set; list gives those kept.",
+   "o": "Information takeoff: the elements (by class, e.g. [\"IfcWall\"], and/or a property value) grouped by up to two properties (model, layer, class, type or a property key), with count, length, area and volume from the geometry; or with across (a property) a column per value of it, and under them the sum of what shows says. make shows it as a table under the 3D view (Excel from there) and returns its rows; keep stores it in the rule set (with a name alone: the one made last, under that name); list gives those kept.",
    "velden": [
     {
      "n": "action",
@@ -2824,7 +2938,7 @@
   },
   {
    "n": "collab_clashes",
-   "o": "Clash tests: run those of the rule set (its list and its discipline matrix) on the open models and wait for them, list the clashes found (a clearance clash with its two nearest points, nearest: [[x,y,z],[x,y,z]], and its distance_mm), group them (by the element they share, by place or by a property of the first element), open a group, pick one (select both elements and frame where they clash), cut a section box around one (section), decide on one (accepted, rejected, open), make an issue of one or of all (one per group), each with a picture of its clashes. list with class (21, 5) gives only those with an element of such a class of the rule set's classifications, until class is an empty text.",
+   "o": "Clash tests: run those of the rule set (its list and its discipline matrix) on the open models and wait for them, list the clashes found (a clearance clash with its two nearest points, nearest: [[x,y,z],[x,y,z]], and its distance_mm), group them (by the element they share, by place or by a property of the first element), open a group, pick one (select both elements and frame where they clash), cut a section box around one (section), decide on one (accepted, rejected, open), comment on one or on a group (seen by everyone the project is shared with, and taken along by the issue made of it), make an issue of one or of all (one per group), each with a picture of its clashes. list with class (21, 5) gives only those with an element of such a class of the rule set's classifications, until class is an empty text.",
    "velden": [
     {
      "n": "class",
@@ -2834,7 +2948,7 @@
     },
     {
      "n": "action",
-     "t": "run | list | group | open_group | pick | section | decide | issue | issues",
+     "t": "run | list | group | open_group | pick | section | decide | comment | issue | issues",
      "v": false,
      "o": ""
     },
@@ -2860,7 +2974,13 @@
      "n": "group",
      "t": "integer",
      "v": false,
-     "o": "open_group: the group's number, as list gives it"
+     "o": "open_group, comment: the group's number, as list gives it"
+    },
+    {
+     "n": "text",
+     "t": "string",
+     "v": false,
+     "o": "comment: what is said, of the clash (index) or of all clashes of the group (group)"
     },
     {
      "n": "decision",

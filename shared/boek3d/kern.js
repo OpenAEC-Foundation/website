@@ -9,8 +9,8 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   // Materialen: steen met voegen, natuursteen, muur, beton, vulling, hout, glas, losse baksteen, mortel,
   // staal, lood of zink, dakpan, lei, grond, wit porselein of email. KOPS is kopshout: dat kiest de kern zelf. BLOK is natuursteen uit één stuk, zonder getekende voegen.
-  // GEEL en ZWART zijn losse gele en donkere baksteen. Een nieuw materiaal krijgt ook een kleur in viewer.js en ifcx.js, een naam in viewer.js en aanzicht.js en een arcering in aanzicht.js.
-  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16, GEEL = 17, ZWART = 18, steentje = m => m === BAK || m === GEEL || m === ZWART;
+  // GEEL en ZWART zijn losse gele en donkere baksteen, GLASROOD, GLASGROEN, GLASBLAUW en GLASGEEL zijn stukken gekleurd glas in lood, KOPER is geel koper en BRONS is brons. MARMER (wit) tot en met GRIJSMARMER zijn gepolijste marmersoorten; NOTEN en AHORN zijn donker en licht hout voor inlegwerk; TEGELWIT tot en met TEGELGROEN zijn gebakken vloertegels. Een nieuw materiaal krijgt ook een kleur in viewer.js en ifcx.js, een naam in viewer.js en aanzicht.js en een arcering in aanzicht.js.
+  const STEEN = 0, RIB = 1, MUUR = 2, BETON = 3, VUL = 4, HOUT = 5, GLAS = 6, BAK = 7, MORTEL = 8, STAAL = 9, LOOD = 10, PAN = 11, LEI = 12, GROND = 13, WIT = 14, KOPS = 15, BLOK = 16, GEEL = 17, ZWART = 18, GLASROOD = 19, GLASGROEN = 20, GLASBLAUW = 21, GLASGEEL = 22, KOPER = 23, BRONS = 24, MARMER = 25, ZWARTMARMER = 26, ROODMARMER = 27, GROENMARMER = 28, GEELMARMER = 29, GRIJSMARMER = 30, NOTEN = 31, AHORN = 32, TEGELWIT = 33, TEGELZWART = 34, TEGELROOD = 35, TEGELGEEL = 36, TEGELBRUIN = 37, TEGELBLAUW = 38, TEGELGROEN = 39, hout = m => m === HOUT || m === NOTEN || m === AHORN, steentje = m => m === BAK || m === GEEL || m === ZWART;
 
   // ---- Bogen ----
   const ellips = (h, f) => (s, d = 0) => [(h + d) * cos(PI / 2 * s), (f + d) * sin(PI / 2 * s)];
@@ -45,7 +45,7 @@
       this.vlak((a, b) => Q(1, a, b), nv, 1, mat, om, true); this.vlak((a, b) => Q(0, a, b), nv, 1, mat, !om, true);
       this.vlak((a, b) => Q(b, 1, a), 1, nu, mat, om, true); this.vlak((a, b) => Q(b, 0, a), 1, nu, mat, !om, true);
       this.keerOm(begin);
-      if (mat === HOUT) {
+      if (hout(mat)) {
         // De nerf loopt langs de langste kant; bij rondhout langs de as, bij gebogen hout met de bocht mee.
         const R = [[Q(0, .5, .5), Q(1, .5, .5)], [Q(.5, 0, .5), Q(.5, 1, .5)], [Q(.5, .5, 0), Q(.5, .5, 1)]].map(([a, b]) => b.map((c, k) => c - a[k])), l = R.map(q => hypot(...q));
         if (nu === 1 && nv === 1) this.nerf(begin, R[l.indexOf(max(...l))]); else if (nv === 1 && nu > 6 && l[0] < 1e-4) this.nerf(begin, R[1]);
@@ -55,13 +55,19 @@
       this.lichamen++;
     }
     // Hout vanaf punt `begin` met de nerf in richting d. De tint van het stuk zit in de honderdtallen van de tweede maat.
-    nerf(begin, d) {
+    nerf(begin, d, kops = .75) {
       const { pos: p, nor: n, tex: t, mat } = this, l = hypot(...d) || 1, tint = 100 * (1 + Math.floor(this.gok() * 60)), a = d.map(v => v / l), b = abs(a[2]) < .9 ? [a[1], -a[0], 0] : [0, a[2], -a[1]], lb = hypot(...b), c = b.map(v => v / lb), e = [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]];
       const o = p.slice(begin, begin + 3), punt = (i, q) => (p[i] - o[0]) * q[0] + (p[i + 1] - o[1]) * q[1] + (p[i + 2] - o[2]) * q[2];
       for (let i = begin; i < p.length; i += 3) {
         const j = i / 3, k = n[i] * a[0] + n[i + 1] * a[1] + n[i + 2] * a[2], y = punt(i, c), z = punt(i, e);
-        if (abs(k) > .75) { mat[j] = KOPS; t[2 * j] = y; t[2 * j + 1] = z; } else { const s = abs(n[i] * c[0] + n[i + 1] * c[1] + n[i + 2] * c[2]) > .7; t[2 * j] = punt(i, a); t[2 * j + 1] = tint + 50 + (s ? z : y); }
+        if (abs(k) > kops && mat[j] === HOUT) { mat[j] = KOPS; t[2 * j] = y; t[2 * j + 1] = z; } else { const s = abs(n[i] * c[0] + n[i + 1] * c[1] + n[i + 2] * c[2]) > .7; t[2 * j] = punt(i, a); t[2 * j + 1] = tint + 50 + (s ? z : y); }
       }
+    }
+    // Draaiwerk in hout: de nerf loopt langs de as, en bij een platte schijf of rozet in het vlak, zoals het uit een plank komt.
+    draainerf(van, p, as, mat) {
+      if (!hout(mat) || this.pos.length === van) return;
+      const lang = Math.abs(p.at(-1)[1] - p[0][1]), breed = 2 * max(...p.map(q => q[0])), k = lang >= breed * .6 ? as : 3 - as, O = this.tf([0, 0, 0]);
+      this.nerf(van, this.tf([0, 1, 2].map(i => i === k ? 1 : 0)).map((v, i) => v - O[i]));
     }
     // Knikken en sprongen in P misleiden de afgeleide hierboven: is de inhoud toch negatief, draai dan alle driehoeken om.
     keerOm(begin) {
@@ -166,6 +172,12 @@
       this.lijn(...[...punten, punten[0]].map(p => [...p, -muren])); if (ribben) for (const p of punten) this.lijn([...p, -muren], [...c, -muren]);
     }
     poot([x, y], b, h, mat = MUUR) { this.blok(x - b / 2, x + b / 2, y - b / 2, y + b / 2, -h, 0, mat); }
+    // Een paal die in de grond doorloopt: onderaan geen punt maar een afbreeklijn in 3D. De rand vormt een S; aan een kant kijk je in het breukvlak.
+    paal(r, z0, z1, mat = HOUT, onder = r) {
+      const begin = this.pos.length, h = PI * .16, breuk = (x, y) => { const a = x * cos(h) - y * sin(h), b = -x * sin(h) - y * cos(h); return z0 + 1.15 * onder * a * b; };
+      this.lichaam((u, v, w) => { const x = v * cos(2 * PI * u), y = v * sin(2 * PI * u), q = lerp(onder, r, w); return [q * x, q * y, lerp(breuk(x, y), z1, w)]; }, 28, 6, mat, 'v1');
+      if (mat === HOUT) this.nerf(begin, [0, 0, 1], .45);
+    }
     cilinder(r, h, mat = RIB, z = 0) { this.lichaam((u, v, w) => [r * w * cos(2 * PI * u), r * w * sin(2 * PI * u), z + v * h], 32, 1, mat, 'v0 v1'); }
     // Ringmuur; `vorm(hoek)` vermenigvuldigt de straal.
     ring(...a) { this.groep(() => this._ring(...a)); }
@@ -214,9 +226,16 @@
           if (abs(x1 * y2 - y1 * x2) > .22 * hypot(x1, y1) * hypot(x2, y2)) this.lines.push(...A, ...E);
         }
       }
-      if (mat === HOUT) {
+      if (hout(mat)) {
         const w = D[2], d = [0, 0, 0]; let l = hypot(...w); w.forEach((v, k) => { d[k] = v; });
         p.forEach((a, i) => { const b = p[(i + 1) % n], q = [b[0] - a[0], b[1] - a[1]], v = D[0].map((x, k) => x * q[0] + D[1][k] * q[1]), h = hypot(...v); if (h > l) { l = h; v.forEach((x, k) => { d[k] = x; }); } });
+        // Een boog of krul bestaat uit korte randen: is geen rand langer dan de diepte, dan telt de lengte van de hele omtrek.
+        if (l === hypot(...w)) {
+          const maat = [...Array(12).keys()].map(k => { const c = cos(k * PI / 12), s = sin(k * PI / 12); let lo = Infinity, hi = -Infinity; for (const q of p) { const m = q[0] * c + q[1] * s; if (m < lo) lo = m; if (m > hi) hi = m; } return hi - lo; });
+          let k = maat[0] > maat[6] ? 0 : 6; for (let i = 0; i < 12; i++) if (maat[i] / maat[(i + 6) % 12] > max(1.25, 1.05 * maat[k] / maat[(k + 6) % 12])) k = i;
+          const v = D[0].map((x, j) => x * cos(k * PI / 12) + D[1][j] * sin(k * PI / 12)), L = maat[k] * hypot(...v);
+          if (L > 1.05 * l && (maat[k] > 1.25 * maat[(k + 6) % 12] || L > 2.5 * l)) v.forEach((x, j) => { d[j] = x; });
+        }
         this.nerf(begin, d);
       }
       this.lichamen++;
@@ -303,7 +322,9 @@
     veeg(ringen, dicht, prof, P, mat) {
       this.deel(); const begin = this.pos.length, n = ringen.length, m = prof.length, tot = dicht ? n : n - 1;
       const Q = (i, j) => { const [c, r] = ringen[i % n], [u, v] = prof[j % m]; return this.tf(P(c[0] + r[0] * u, c[1] + r[1] * u, v)); }, O = this.tf(P(0, 0, 0)), X = this.tf(P(1, 0, 0)), Y = this.tf(P(0, 1, 0)), Z = this.tf(P(0, 0, 1));
-      const vec = (x, y, z) => { const w = [0, 1, 2].map(k => (X[k] - O[k]) * x + (Y[k] - O[k]) * y + (Z[k] - O[k]) * z), l = hypot(...w) || 1; return w.map(e => e / l); };
+      // Richtingen lopen via de uitproducten van de assen mee, zodat ze ook bij een scheef gezet onderdeel loodrecht op het vlak staan.
+      const as3 = [X, Y, Z].map(e => e.map((v, k) => v - O[k])), uitp = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], cof = [uitp(as3[1], as3[2]), uitp(as3[2], as3[0]), uitp(as3[0], as3[1])], spiegel = as3[0].reduce((t, v, k) => t + v * cof[0][k], 0) < 0 ? -1 : 1;
+      const vec = (x, y, z) => { const w = [0, 1, 2].map(k => spiegel * (cof[0][k] * x + cof[1][k] * y + cof[2][k] * z)), l = hypot(...w) || 1; return w.map(e => e / l); };
       let opp = 0; for (let j = 0; j < m; j++) { const a = prof[j], b = prof[(j + 1) % m]; opp += a[0] * b[1] - b[0] * a[1]; }
       const kant = prof.map((a, j) => { const b = prof[(j + 1) % m], x = b[0] - a[0], y = b[1] - a[1], l = (hypot(x, y) || 1) * (opp < 0 ? -1 : 1); return [y / l, -x / l]; }), glad = (a, b) => a[0] * b[0] + a[1] * b[1] > .9 ? [a[0] + b[0], a[1] + b[1]] : a;
       const rij = Array.from({ length: tot }, (_, i) => { const a = ringen[i][0], b = ringen[(i + 1) % n][0], w = ringen[i][3]; if (w) return w; const x = b[0] - a[0], y = b[1] - a[1], l = hypot(x, y) || 1; return [-y / l, x / l]; });
@@ -327,7 +348,7 @@
         for (const h of driehoeken(p.map(j => prof[j]))) { const [a, b, c] = h.map(j => p[j]); drie(Q(i, a), Q(i, b), Q(i, c), r, r, r, prof[a], prof[b], prof[c]); }
         for (let j = 0; j < m; j++) this.lines.push(...Q(i, j), ...Q(i, j + 1));
       }
-      if (mat === HOUT && !dicht) this.nerf(begin, Q(1, 0).map((v, k) => v - Q(0, 0)[k])); this.lichamen++;
+      if (hout(mat) && !dicht) { const w = Q(1, 0).map((v, k) => v - Q(0, 0)[k]); this.nerf(begin, hypot(...w) > 1e-9 ? w : Z.map((v, k) => v - O[k])); } this.lichamen++;
     }
     // Opgebouwde gevel (scripts/boekgevels.py): vormen [materiaal, as, van, tot, omtrek, scheefte], maten in mm.
     // Een omtrek van vier getallen is een rechthoek; de scheefte laat begin of eind meelopen met de omtrek.
@@ -339,40 +360,64 @@
     // een derde getal erachter snijdt het op de as door: -1 laat de linkerhelft staan, 2 de rechterhelft.
     // As 12 is een zuilschacht: [materiaal, 12, x, y, doorsnede van onder naar boven, [aantal groeven, diepte, steeg, van, tot, half]].
     // Een groep {g: [...]} is een onderdeel; met `m` (3 rijen van 4) is hij verplaatst, gedraaid of om een hoek gespiegeld.
-    // {l: [...], h: [dx, dz, ...]} zijn losse onderdelen die zich herhalen, {l: [...], e: [...]} staan ook nog eens met matrix e.
+    // {l: [...], h: [dx, dz, ...]} zijn losse onderdelen die zich herhalen, {l: [...], e: [...]} staan ook nog eens met elke matrix (12 getallen) in e, en met z: 1 alleen daar.
     // As 9 is een bol stuk (kraal, ei, bloemblad): [materiaal, 9, x, z, [halve breedte, op, neer, y, hoogte, draaiing, punt], helling];
-    // as 10 een hoogteveld [materiaal, 10, x, z, [vakje, aantal breed, y, hoogte, effen], letters, drager]: `effen` haalt zo vaak de trapjes van de letters eruit en met `drager` (uitsprong per rij) volgt het een gebogen voorkant; as 11 een ronde steel [materiaal, 11, pad, y, [r begin, r eind, hoogte]].
+    // as 10 een hoogteveld [materiaal, 10, x, z, [vakje, aantal breed, y, hoogte, effen, vloeiend], letters, drager]: `effen` haalt zo vaak de trapjes van de letters eruit, `vloeiend` haalt ze uit de omtrek en met `drager` (uitsprong per rij) volgt het een gebogen voorkant; as 11 een ronde steel [materiaal, 11, pad, y, [r begin, r eind, hoogte], dikte per punt].
     // As 8 is een klassiek onderdeel uit klassiek.js: [materiaal, 8, x, y, maten, 'soort:orde'].
     opbouw(d) {
       const zet = ([mat, as, a, b, q, ka = 0, kb = 0, k = 1]) => {
         if (as === 4) return this.veeg(langs(paren(a), b), b === 1, paren(q), (x, z, y) => [x, y, z], mat);
-        if (as === 10) return this.veld(a / 1000, b / 1000, q.map((v, i) => i === 1 || i === 4 ? v : v / 1000), ka, mat, kb);
-        if (as === 11) return this.buis(paren(a), b / 1000, q.map((v, i) => i < 2 ? v / 1000 : v), mat);
+        if (as === 10) return this.veld(a / 1000, b / 1000, q.map((v, i) => i === 1 || i > 3 ? v : v / 1000), ka, mat, kb);
+        if (as === 11) return this.buis(paren(a), b / 1000, q.map((v, i) => i < 2 ? v / 1000 : v), mat, ka && ka.map(v => v / 1000));
         if (as === 9) return this.bult(a / 1000, b / 1000, q.map((v, i) => i < 5 ? v / 1000 : v), ka, mat);
         if (as === 8) return this.element(ka, a / 1000, b / 1000, q.map(v => v / 1000), mat);
         if (as === 5) return this.veeg(langs(paren(a), b), b === 1, paren(q), (x, y, z) => [x, y, z], mat);
-        if (as === 6 || as === 7) { const p = paren(q), half = k === 1 ? 0 : k; return this.veeg(omtrek(a / 1000, b / 1000, p, ka, kb, half), !half, p, as === 6 ? (x, y, z) => [x, y, z] : (x, z, y) => [x, y, z], mat); }
-        if (as === 12) return this.schacht(a / 1000, b / 1000, paren(q), ka, mat);
+        if (as === 6 || as === 7) { const p = paren(q), half = k === 1 ? 0 : k; const van = this.pos.length; this.veeg(omtrek(a / 1000, b / 1000, p, ka, kb, half), !half, p, as === 6 ? (x, y, z) => [x, y, z] : (x, z, y) => [x, y, z], mat); return this.draainerf(van, p, as === 6 ? 2 : 1, mat); }
+        if (as === 12) { const van = this.pos.length, p = paren(q); this.schacht(a / 1000, b / 1000, p, ka, mat); return this.draainerf(van, p, 2, mat); }
         const o = paren(q.length === 4 ? [q[0], q[1], q[2], q[1], q[2], q[3], q[0], q[3]] : q), l = (p, w) => lerp(a / 1000 + ka * p[k], b / 1000 + kb * p[k], w); o.glad = !steentje(mat) && mat !== MORTEL && q.length > 16;
         this.prisma(o, as === 3 ? (e, z, w) => [lerp(a[0] / 1000 + e * a[2], b[0] / 1000 + e * b[2], w), lerp(a[1] / 1000 + e * a[3], b[1] / 1000 + e * b[3], w), z] : as === 0 ? (x, z, w) => [x, l([x, z], w), z] : as === 1 ? (y, z, w) => [l([y, z], w), y, z] : (x, y, w) => [x, y, l([x, y], w)], mat, steentje(mat) || mat === MORTEL || mat === BLOK ? this.gok() : null);
       };
       const groep = v => this.groep(() => v.g.forEach(u => u.g ? doe(u) : zet(u)));
-      const doe = ({ g, m, w, n }) => { if (n) { const lijn = this.lines.length; doe({ g, m, w }); return this.naadloos(lijn); } if (w) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m }); return this.welf(van, lijn, w); } if (!m) return groep({ g }); this.met(p => [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3] / 1000), () => groep({ g })); };
+      const doe = ({ g, m, w, n }) => { if (n) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m, w }); if (!w) this.eenDraad(van, g, m); return this.naadloos(lijn, van); } if (w && w[2]) return this.buig(w, () => doe({ g, m })); if (w) { const van = this.pos.length, lijn = this.lines.length; doe({ g, m }); return this.welf(van, lijn, w); } if (!m) return groep({ g }); this.met(p => [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3] / 1000), () => groep({ g })); };
       const alles = l => { for (const v of l) if (v.l) reeks(v); else v.g ? doe(v) : zet(v); };
-      const reeks = ({ l, h = [0, 0], e }) => { for (let i = 0; i < h.length; i += 2) this.met(p => [p[0] + h[i] / 1000, p[1], p[2] + h[i + 1] / 1000], () => alles(l)); if (e) this.met(p => [0, 4, 8].map(i => e[i] * p[0] + e[i + 1] * p[1] + e[i + 2] * p[2] + e[i + 3] / 1000), () => alles(l)); };
-      alles(d.d);
+      const reeks = ({ l, h = [0, 0], e = [], z }) => { if (!z) for (let i = 0; i < h.length; i += 2) this.met(p => [p[0] + h[i] / 1000, p[1], p[2] + h[i + 1] / 1000], () => alles(l)); for (let k = 0; k < e.length; k += 12) this.met(p => [k, k + 4, k + 8].map(i => e[i] * p[0] + e[i + 1] * p[1] + e[i + 2] * p[2] + e[i + 3] / 1000), () => alles(l)); };
+      // De tekening van een vloer is van boven gezien en die van een zoldering van onderen: `l` legt hem plat (1) of hangt hem op (-1).
+      if (d.l) this.met(p => [p[0], p[2] * d.l, -p[1] * d.l], () => alles(d.d)); else alles(d.d);
+    }
+    // Een houten vlak dat uit stukken bestaat is één plank: de nerf loopt overal langs de langste kant van het geheel.
+    eenDraad(van, g, m) {
+      const plat = e => Array.isArray(e) ? hout(e[0]) && e[1] === 0 ? [e[4]] : [null] : e.l ? e.l.flatMap(plat) : [null], v = g.flatMap(plat); if (v.length < 2 || v.includes(null)) return;
+      const maat = d => { const w = v.flatMap(q => q.filter((_, i) => i % 2 === d)); return w.reduce((a, b) => max(a, b)) - w.reduce((a, b) => min(a, b)); }, P = p => this.tf(m ? [0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2]) : p), o = P([0, 0, 0]);
+      for (let i = van / 3; i < this.mat.length; i++) if (this.mat[i] === KOPS) this.mat[i] = HOUT;
+      this.nerf(van, P(maat(0) >= maat(1) ? [1, 0, 0] : [0, 0, 1]).map((c, k) => c - o[k]));
     }
     // Een vlak met een gat bestaat uit twee helften: de naad ertussen staat er dubbel en valt weg.
-    naadloos(van) {
+    // Raken twee stukken van verschillend materiaal elkaar, dan is het geen naad maar een kleurgrens: die blijft één keer staan.
+    naadloos(van, vlak) {
       const l = this.lines.splice(van), n = new Map(), s = (i, d) => l.slice(i + d, i + d + 3).map(v => v.toFixed(5)).join(), k = i => { const a = s(i, 0), b = s(i, 3); return a < b ? a + ';' + b : b + ';' + a; };
       for (let i = 0; i < l.length; i += 6) n.set(k(i), (n.get(k(i)) || 0) + 1);
-      for (let i = 0; i < l.length; i += 6) if (n.get(k(i)) === 1) this.lines.push(...l.slice(i, i + 6));
+      const M = this.mat, soort = i => M[i] === KOPS ? HOUT : M[i], grens = new Set(); let bont = false; for (let i = vlak / 3 + 1; i < M.length && !bont; i++) bont = soort(i) !== soort(i - 1);
+      if (bont) {
+        const eerst = new Map(), P = this.pos, q = i => P.slice(3 * i, 3 * i + 3).map(v => v.toFixed(5)).join();
+        for (let t = vlak / 3; t < M.length; t += 3) { const h = [q(t), q(t + 1), q(t + 2)]; for (let e = 0; e < 3; e++) { const a = h[e], b = h[(e + 1) % 3], z = a < b ? a + ';' + b : b + ';' + a; if (!(n.get(z) > 1)) continue; const o = eerst.get(z); if (o === undefined) eerst.set(z, soort(t)); else if (o !== soort(t)) grens.add(z); } }
+      }
+      for (let i = 0; i < l.length; i += 6) { const z = k(i); if (n.get(z) === 1 || grens.delete(z)) this.lines.push(...l.slice(i, i + 6)); }
     }
     // Buig wat vanaf `van` getekend is om een bolle of holle lijst: hoogte van het verste punt en de straal (negatief is hol).
     welf(van, lijn, [z0, R]) {
       const d = z => { const u = z - z0 / 1000; return [u * u / R * 500, u / R * 1000]; };
       for (let i = van; i < this.pos.length; i += 3) { const [w, k] = d(this.pos[i + 2]), n = [this.nor[i], this.nor[i + 1], this.nor[i + 2] - k * this.nor[i + 1]], l = hypot(...n) || 1; this.pos[i + 1] += w; for (let j = 0; j < 3; j++) this.nor[i + j] = n[j] / l; }
       for (let i = lijn; i < this.lines.length; i += 3) this.lines[i + 1] += d(this.lines[i + 2])[0];
+    }
+    // Een plaat die naar voren of naar achteren omkrult: `bouw` tekent hem vlak op zijn eigen plaats, daarna buigt hij vanaf `p0` met straal R langs x (as 1) of langs de hoogte (as 2).
+    // As 3 wikkelt een uitslag om een staande as op x = p0 en diepte u: op straal R is de uitslag op ware breedte, de uitsprong voor het vlak is de afstand tot de as.
+    buig([p0, R, as, u0 = 0], bouw) {
+      const tf = this.tf, van = this.pos.length, lijn = this.lines.length, k = as === 2 ? 2 : 0, O = tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(p => tf(p).map((v, i) => v - O[i]));
+      this.tf = p => p; bouw(); this.tf = tf;
+      const x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], C = [x(A[1], A[2]), x(A[2], A[0]), x(A[0], A[1])], om = as === 3, s = A[0][0] * C[0][0] + A[0][1] * C[0][1] + A[0][2] * C[0][2] < 0 ? -1 : 1, plek = (l, i) => { const p = [l[i], l[i + 1], l[i + 2]], u = p[k] - p0 / 1000; if (om) { const a = u / R * 1000; tf([p0 / 1000 - p[1] * sin(a), p[1] * cos(a) - u0 / 1000, p[2]]).forEach((v, j) => { l[i + j] = v; }); return a; } p[1] += u * u / R * 500; tf(p).forEach((v, j) => { l[i + j] = v; }); return u / R * 1000; };
+      for (let i = van; i < this.pos.length; i += 3) { const r = -this.pos[i + 1], h = plek(this.pos, i); let n = [this.nor[i], this.nor[i + 1], this.nor[i + 2]]; if (om) { const c = cos(h), e = sin(h), q = n[0] * R / 1000 / max(r, 1e-4); n = [c * q - e * n[1], e * q + c * n[1], n[2]]; } else n[k] -= h * n[1]; const N = [0, 1, 2].map(j => s * (n[0] * C[0][j] + n[1] * C[1][j] + n[2] * C[2][j])), l = hypot(...N) || 1; for (let j = 0; j < 3; j++) this.nor[i + j] = N[j] / l; }
+      for (let i = lijn; i < this.lines.length; i += 3) plek(this.lines, i);
+      if (s < 0) for (let i = van / 3; i < this.pos.length / 3; i += 3) for (const [l, n] of [[this.pos, 3], [this.nor, 3], [this.tex, 2], [this.mat, 1]]) for (let j = 0; j < n; j++) [l[(i + 1) * n + j], l[(i + 2) * n + j]] = [l[(i + 2) * n + j], l[(i + 1) * n + j]];
     }
     // Een zuilschacht met halfronde groeven. `diep` is een deel van de straal en `steeg` het deel van de steek dat vlak blijft; vanaf `van` en tot `tot` (hoogten) lopen de groeven rond uit. `half` boven 2 is een snede te lood, zoveel mm links van de as; alleen het linkerdeel blijft over.
     schacht(cx, cy, prof, [n, diep, steeg = 0, van = null, tot = null, half = 0], mat) {
@@ -400,10 +445,10 @@
       this.lichamen++;
     }
     // Een ronde steel of krul op het gevelvlak: pad (x, z), diepte y, [dikte aan het begin, aan het eind, hoogte t.o.v. de halve dikte].
-    buis(p, y, [r0, r1, f = 1], mat) {
+    buis(p, y, [r0, r1, f = 1], mat, dikte) {
       this.deel(); const n = p.length, m = r0 > .004 || r1 > .004 ? 6 : 4, O = this.tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(q => this.tf(q).map((v, k) => v - O[k]));
       const L = [0]; for (let i = 1; i < n; i++) L.push(L[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-      const T = p.map((_, i) => { const a = p[max(0, i - 1)], b = p[min(n - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }), r = i => lerp(r0, r1, L[i] / (L[n - 1] || 1)), q = p.map((c, i) => [c, T[i], r(i)]), eind = (i, k) => [[1, 0], [.65, .76]].map(([d, h]) => [[p[i][0] + k * T[i][0] * r(i) * d, p[i][1] + k * T[i][1] * r(i) * d], T[i], r(i) * h]);
+      const T = p.map((_, i) => { const a = p[max(0, i - 1)], b = p[min(n - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }), r = i => dikte ? dikte[i] : lerp(r0, r1, L[i] / (L[n - 1] || 1)), q = p.map((c, i) => [c, T[i], r(i)]), eind = (i, k) => [[1, 0], [.65, .76]].map(([d, h]) => [[p[i][0] + k * T[i][0] * r(i) * d, p[i][1] + k * T[i][1] * r(i) * d], T[i], r(i) * h]);
       const w = [...eind(0, -1), ...q, ...eind(n - 1, 1).reverse()], R = w.map(([c, t, d]) => Array.from({ length: m + 1 }, (_, j) => { const a = PI * j / m, u = cos(a), v = sin(a), N = [-t[1] * u, -v / f, t[0] * u], l = [0, 1, 2].map(k => A[0][k] * N[0] + A[1][k] * N[1] + A[2][k] * N[2]), h = hypot(...l) || 1; return [this.tf([c[0] - t[1] * u * d, y - f * v * d, c[1] + t[0] * u * d]), l.map(e => e / h), [c[0], c[1]]]; }));
       const D = A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]), drie = (a, b, c) => { for (const [e, h, t] of D < 0 ? [a, c, b] : [a, b, c]) { this.pos.push(...e); this.nor.push(...h); this.tex.push(...t); this.mat.push(mat); } };
       for (let i = 1; i < w.length; i++) { for (let j = 0; j < m; j++) { drie(R[i - 1][j], R[i][j + 1], R[i][j]); drie(R[i - 1][j], R[i - 1][j + 1], R[i][j + 1]); } for (const j of [0, m]) this.lines.push(...R[i - 1][j][0], ...R[i][j][0]); }
@@ -411,15 +456,21 @@
       this.lichamen++;
     }
     // Beeldhouwwerk als hoogteveld: linksboven (x, z), maat van een vakje, aantal vakjes breed, hoogten als letters (A is het vlak).
-    veld(x, z, [cel, nx, y, hoog, effen = 0], tekst, mat, drager) {
+    veld(x, z, [cel, nx, y, hoog, effen = 0, vloeiend = 0], tekst, mat, drager) {
       this.deel(); const ny = tekst.length / nx, W = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', H = Array.from(tekst, (c, k) => k < nx || k >= nx * (ny - 1) || !(k % nx) || k % nx === nx - 1 ? 0 : W.indexOf(c) / 63); for (; effen > 0; effen--) { const o = H.slice(); o.forEach((v, k) => { if (!v) return; let t = 0, g = 0; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const w = o[k + a * nx + b], q = (2 - abs(a)) * (2 - abs(b)); if (w) { t += w * q; g += q; } } H[k] = t / g; }); }
       const h = (i, j) => H[max(0, min(ny - 1, j)) * nx + max(0, min(nx - 1, i))], O = this.tf([0, 0, 0]), A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(q => this.tf(q).map((v, k) => v - O[k]));
-      const U = j => drager ? drager[max(0, min(ny - 1, j))] / 1000 : 0, S = j => (U(j + 1) - U(j - 1)) / 2 / cel, P = (i, j, d) => { const s = S(j), l = hypot(1, s); return [x + i * cel, y - U(j) - d / l, z - j * cel + d * s / l]; };
-      const V = Array.from(H, (v, k) => { const i = k % nx, j = k / nx | 0, hol = drager && [[1, 0], [0, 1]].map(([a, b]) => { const p = P(i - a, j - b, hoog * h(i - a, j - b)), q = P(i + a, j + b, hoog * h(i + a, j + b)); return q.map((c, e) => c - p[e]); }), N = hol ? [hol[1][1] * hol[0][2] - hol[1][2] * hol[0][1], hol[1][2] * hol[0][0] - hol[1][0] * hol[0][2], hol[1][0] * hol[0][1] - hol[1][1] * hol[0][0]] : [(h(i + 1, j) - h(i - 1, j)) * -hoog / 2 / cel, -1, (h(i, j + 1) - h(i, j - 1)) * hoog / 2 / cel], l = [0, 1, 2].map(e => A[0][e] * N[0] + A[1][e] * N[1] + A[2][e] * N[2]), g = hypot(...l); return [this.tf(P(i, j, v ? hoog * v : -.0004)), l.map(e => e / g), [i * cel, j * cel]]; });
+      const U = j => { if (!drager) return 0; const a = max(0, min(ny - 1, j)), b = Math.floor(a), f = a - b; return (f ? lerp(drager[b], drager[b + 1], f) : drager[b]) / 1000; }, S = j => (U(j + 1) - U(j - 1)) / 2 / cel, P = (i, j, d) => { const s = S(j), l = hypot(1, s); return [x + i * cel, y - U(j) - d / l, z - j * cel + d * s / l]; };
+      const plek = {}; // de randpunten van een vloeiende omtrek schuiven naar het midden van hun buren
+      if (vloeiend) for (const vol of [0, 1]) {
+        const buur = (k, f) => [-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => (a || b) && (k % nx) + b >= 0 && (k % nx) + b < nx && f(k + a * nx + b) ? k + a * nx + b : -1)).filter(e => e >= 0), rij = []; H.forEach((v, k) => { if (!!v === !!vol && buur(k, e => e < H.length && e >= 0 && !!H[e] !== !!vol).length) { rij.push(k); plek[k] = [k % nx, k / nx | 0]; } });
+        const wie = new Set(rij), L = rij.map(k => buur(k, e => wie.has(e))); for (let n = 0; n < vloeiend; n++) { const q = rij.map((k, m) => L[m].length < 2 ? plek[k] : [0, 1].map(e => plek[k][e] / 2 + L[m].reduce((t, w) => t + plek[w][e], 0) / L[m].length / 2)); rij.forEach((k, m) => { plek[k] = q[m]; }); }
+      }
+      const Q = (i, j, d) => { const e = plek[j * nx + i]; return P(e ? e[0] : i, e ? e[1] : j, d); };
+      const V = Array.from(H, (v, k) => { const i = k % nx, j = k / nx | 0, hol = drager && [[1, 0], [0, 1]].map(([a, b]) => { const p = P(i - a, j - b, hoog * h(i - a, j - b)), q = P(i + a, j + b, hoog * h(i + a, j + b)); return q.map((c, e) => c - p[e]); }), N = hol ? [hol[1][1] * hol[0][2] - hol[1][2] * hol[0][1], hol[1][2] * hol[0][0] - hol[1][0] * hol[0][2], hol[1][0] * hol[0][1] - hol[1][1] * hol[0][0]] : [(h(i + 1, j) - h(i - 1, j)) * -hoog / 2 / cel, -1, (h(i, j + 1) - h(i, j - 1)) * hoog / 2 / cel], l = [0, 1, 2].map(e => A[0][e] * N[0] + A[1][e] * N[1] + A[2][e] * N[2]), g = hypot(...l); return [this.tf(Q(i, j, v ? hoog * v : -.0004)), l.map(e => e / g), [i * cel, j * cel]]; });
       const D = A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]), drie = (a, b, c) => { for (const [e, n, t] of D < 0 ? [a, c, b] : [a, b, c]) { this.pos.push(...e); this.nor.push(...n); this.tex.push(...t); this.mat.push(mat); } };
-      const N = rug(A), g = (i, j) => [this.tf(P(i, j, -.0004)), N, [i * cel, j * cel]];
+      const N = rug(A), g = (i, j) => [this.tf(Q(i, j, -.0004)), N, [i * cel, j * cel]], los = (i, j) => plek[j * nx + i] || i > 0 && plek[j * nx + i - 1] || i < nx - 1 && plek[j * nx + i + 1];
       for (let j = 0; j < ny - 1; j++) {
-        let van = -1; const sluit = i => { if (van >= 0) { drie(g(van, j), g(i, j + 1), g(van, j + 1)); drie(g(van, j), g(i, j), g(i, j + 1)); } van = -1; };
+        let van = -1; const sluit = i => { if (van >= 0 && vloeiend) { const [a, b] = [j, j + 1].map(r => { const l = []; for (let e = van; e <= i; e++) if (e === van || e === i || los(e, r)) l.push(e); return l; }); let m = 0, n = 0; while (m < a.length - 1 || n < b.length - 1) { if (n >= b.length - 1 || m < a.length - 1 && a[m + 1] <= b[n + 1]) { drie(g(a[m], j), g(a[m + 1], j), g(b[n], j + 1)); m++; } else { drie(g(a[m], j), g(b[n + 1], j + 1), g(b[n], j + 1)); n++; } } } else if (van >= 0) { drie(g(van, j), g(i, j + 1), g(van, j + 1)); drie(g(van, j), g(i, j), g(i, j + 1)); } van = -1; };
         for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (!(H[a] || H[b] || H[c] || H[d])) { sluit(i); continue; } if (van < 0) van = i; drie(V[a], V[c], V[d]); drie(V[a], V[d], V[b]); }
         sluit(nx - 1);
       }
@@ -452,9 +503,19 @@
   // Verdeel een veelhoek (linksom, zonder gaten) in driehoeken.
   function driehoeken(p) {
     const ix = p.map((_, i) => i), uit = [], kr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); let rond = 0;
+    // Ruimer oordeel over een oor: punten mogen de rand raken (tot op `e`, voor afrondingen), als er maar geen punt binnen ligt en geen lijn de nieuwe zijde kruist.
+    const ruim = (ix, i, e) => {
+      const n = ix.length, a = p[ix[(i + n - 1) % n]], b = p[ix[i]], c = p[ix[(i + 1) % n]]; if (kr(a, b, c) <= 1e-14) return false;
+      return !ix.some((h, j) => { const q = p[h], r = p[ix[(j + 1) % n]], u = kr(a, c, q), v = kr(a, c, r); return kr(a, b, q) > e && kr(b, c, q) > e && kr(c, a, q) > e || (u > e && v < -e || u < -e && v > e) && kr(q, r, a) * kr(q, r, c) < 0; });
+    };
+    // Haarlijnen eerst: dubbele punten en punten waar de lijn over zichzelf terugloopt (tot 0,05 mm naast elkaar).
+    for (let i = 0; i < ix.length && ix.length > 3;) {
+      const n = ix.length, [h, j, l] = [ix[(i + n - 1) % n], ix[i], ix[(i + 1) % n]], [a, b, c] = [p[h], p[j], p[l]], u = hypot(b[0] - a[0], b[1] - a[1]), v = hypot(c[0] - b[0], c[1] - b[1]), k = kr(a, b, c);
+      if (min(u, v) < 1e-7 || (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) < 0 && abs(k) < 5e-5 * max(u, v)) { if (abs(k) > 1e-14) uit.push([h, j, l]); ix.splice(i, 1); i = max(0, i - 2); } else i++;
+    }
     while (ix.length > 3) {
       // Geen oor meer te vinden (punten op één lijn of een lijn die zichzelf raakt): neem het platste punt.
-      if (rond >= ix.length) { const n = ix.length, k = ix.map((b, i) => kr(p[ix[(i + n - 1) % n]], p[b], p[ix[(i + 1) % n]])), i = k.reduce((u, v, j) => abs(v) < abs(k[u]) ? j : u, 0); if (abs(k[i]) > 1e-14) uit.push([ix[(i + n - 1) % n], ix[i], ix[(i + 1) % n]]); ix.splice(i, 1); rond = 0; continue; }
+      if (rond >= ix.length) { const n = ix.length, k = ix.map((b, i) => kr(p[ix[(i + n - 1) % n]], p[b], p[ix[(i + 1) % n]])); let i = k.reduce((u, v, j) => abs(v) < abs(k[u]) ? j : u, 0); if (abs(k[i]) > 1e-14) { for (const e of [1e-13, 1e-9, 1e-8, 1e-7]) { const r = k.findIndex((_, j) => ruim(ix, j, e)); if (r >= 0) { i = r; break; } } } if (abs(k[i]) > 1e-14) uit.push([ix[(i + n - 1) % n], ix[i], ix[(i + 1) % n]]); ix.splice(i, 1); rond = 0; continue; }
       const n = ix.length, i = rond % n, a = ix[(i + n - 1) % n], b = ix[i], c = ix[(i + 1) % n], k = kr(p[a], p[b], p[c]);
       if (k > 1e-14 && !ix.some(j => j !== a && j !== b && j !== c && kr(p[a], p[b], p[j]) >= 0 && kr(p[b], p[c], p[j]) >= 0 && kr(p[c], p[a], p[j]) >= 0 && hypot(p[j][0] - p[a][0], p[j][1] - p[a][1]) > 1e-9 && hypot(p[j][0] - p[c][0], p[j][1] - p[c][1]) > 1e-9)) { uit.push([a, b, c]); ix.splice(i, 1); rond = 0; } else rond++;
     }
@@ -493,6 +554,6 @@
   const elementen = {};
   Model.prototype.element = function (soort, x, y, maten, mat) { const [k, o] = soort.split(':'), van = this.mat.length; elementen[k](this, o, x, y, maten); for (let i = van; i < this.mat.length; i++) if (this.mat[i] === RIB) this.mat[i] = mat; };
   const api = { elementen, boek, stenen, bouw, lijst: id => Object.keys(boeken[id] || {}), naam: (id, n) => boeken[id]?.[n]?.[0], heeft: (id, n) => !!boeken[id]?.[n], Model,
-    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK, GEEL, ZWART } };
+    h: { lerp, ellips, boog, opHoogte, recht, veelhoek, kwart, spiegel, schaal, STEEN, RIB, MUUR, BETON, VUL, HOUT, GLAS, BAK, MORTEL, STAAL, LOOD, PAN, LEI, GROND, WIT, KOPS, BLOK, GEEL, ZWART, GLASROOD, GLASGROEN, GLASBLAUW, GLASGEEL, KOPER, BRONS, MARMER, ZWARTMARMER, ROODMARMER, GROENMARMER, GEELMARMER, GRIJSMARMER, NOTEN, AHORN, TEGELWIT, TEGELZWART, TEGELROOD, TEGELGEEL, TEGELBRUIN, TEGELBLAUW, TEGELGROEN } };
   if (typeof module === 'object') module.exports = api; else root.boek3d = api;
 })(typeof window === 'undefined' ? globalThis : window);

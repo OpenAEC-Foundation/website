@@ -4,6 +4,56 @@ from shapely.geometry import LineString
 
 
 # ---- Hulpen ----
+def dieper(g, f, doe, u=0., o=1.4):
+    """Teken `doe` met `f` keer zoveel reliëf ten opzichte van het vlak `u`; het vooraanzicht blijft gelijk en zuilen blijven rond.
+    Klein beeldhouwwerk (blad, ranken, kralen) wordt nog `o` keer zo bol, anders valt het weg."""
+    i = len(g.b.d); doe(); T = lambda y: round(f*y+(f-1)*u if y <= 16-u else y+(f-1)*16, 2); M = [1, 0, 0, 0, 0, f, 0, (f-1)*u, 0, 0, 1, 0]
+
+    def om(e):
+        if isinstance(e, dict):
+            m = e.get('m')
+            if 'w' in e or m and m[4:8] != [0, 1, 0, 0]: return {'g': [e], 'm': M}
+            return {**e, 'g': [om(q) for q in e['g']]}
+        s, q = e[1], e[4]; e = list(e)
+        if s == 0 and not any(e[5:7]): e[2:4] = T(e[2]), T(e[3])
+        elif s == 4 and max(abs(v-q[1]) for v in q[1:-4:2]) < 3.2: a = T(q[1]); w = [round(a+(v-q[1])*f*o, 2) for v in q[1:-4:2]]; w += [max(T(v), max(w)+.4) for v in (q[-3], q[-1])]; e[4] = [v for x, y in zip(q[::2], w) for v in (x, round(y, 2))]
+        elif s in (4, 7): e[4] = [T(v) if j % 2 else v for j, v in enumerate(q)]
+        elif s in (6, 8, 12): e[3] = T(e[3])
+        elif s in (9, 10): j = 3 if s == 9 else 2; e[4] = [*q[:j], T(q[j]), round(q[j+1]*f*(o if s == 9 and q[j+1] < 8 else 1), 2), *q[j+2:]]; e[6:] = [[round(v*f, 2) for v in e[6]] if isinstance(e[6], list) else e[6], *e[7:]] if len(e) > 6 else []
+        elif s == 11: e[3] = T(e[3]); e[4] = [q[0], q[1], round((q[2] if len(q) > 2 else 1)*f*(o if max(q[:2]) < 2.6 else 1), 2), *q[3:]]
+        else: return {'g': [e], 'm': M}
+        return e
+    g.b.d[i:] = [om(e) for e in g.b.d[i:]]
+
+
+def dieper_vanaf(g, n, f, u=0.):
+    """Hetzelfde voor wat er vanaf element `n` al getekend is."""
+    los = g.b.d[n:]; del g.b.d[n:]; dieper(g, f, lambda: g.b.d.extend(los), u)
+
+
+def vooruit(g, n, d):
+    """Schuif wat er vanaf element `n` is getekend `d` naar de kijker, bijvoorbeeld een plattegrond uit de schaduw van de treden."""
+    T = lambda y: round(y-d, 2)
+
+    def om(e):
+        if isinstance(e, dict): return {**e, 'g': [om(q) for q in e['g']]} if 'm' not in e and 'w' not in e else {'g': [e], 'm': [1, 0, 0, 0, 0, 1, 0, -d, 0, 0, 1, 0]}
+        s, q = e[1], e[4]; e = list(e)
+        if s == 0 and not any(e[5:7]): e[2:4] = T(e[2]), T(e[3])
+        elif s in (4, 7): e[4] = [T(v) if j % 2 else v for j, v in enumerate(q)]
+        elif s in (6, 8, 11, 12): e[3] = T(e[3])
+        elif s in (9, 10): j = 3 if s == 9 else 2; e[4] = [*q[:j], T(q[j]), *q[j+1:]]
+        else: return {'g': [e], 'm': [1, 0, 0, 0, 0, 1, 0, -d, 0, 0, 1, 0]}
+        return e
+    g.b.d[n:] = [om(e) for e in g.b.d[n:]]
+
+
+def voegwerk(g, vak, lijnen, gat=None, uit=0, voeg=3., diep=4.2, bodem=3.4, rand=.9, mat=N):
+    """Blokken met een schuin kantje en een open voeg: de bodem van de voeg ligt `bodem` achter het voorvlak."""
+    for q in stenen_uit(vak, lijnen, gat):
+        for k, v, d in ((0, uit-rand, diep), (rand, uit, .4-uit+rand)): [g.vlak(p, v, d, mat) for p in delen(q.buffer(-voeg/2-k, join_style=2))]
+    m = box(*vak) if not hasattr(vak[0], '__len__') else Polygon(vak); m = m.difference(gat) if gat is not None else m; [g.vlak(d, uit-bodem, max(diep, bodem-uit+2), MORTEL) for d in delen(m.buffer(-.4, join_style=2))]
+
+
 def ion(g, c, top, onder, b, uit, mat=N, diep=1, kanten=(1, -1)):
     """Ionisch kapiteel van voren: dekplaat, kussen met twee voluten en een eierlijst; b is de halve breedte van de schacht, `diep` de achterkant."""
     h = onder-top; r = h*.36; g.vlak((c-b*1.24, top, c+b*1.24, top+h*.16), uit+b*.5, diep, mat); g.vlak(Polygon([(c-b*1.2, top+h*.16), (c+b*1.2, top+h*.16), (c+b*1.1, top+h*.5), (c, top+h*.58), (c-b*1.1, top+h*.5)]), uit+b*.32, diep, mat)
@@ -182,13 +232,13 @@ def fig_7(g):
     for i, (a, b) in enumerate(zip(rij, rij[1:])):
         k = [X0, *J[i % 2], X1]
         for u, w in zip(k, k[1:]):
-            for q in delen(box(u+.4*(u > X0), a+.4, w-.4*(w < X1), b-.4).difference(unary_union(vk))): g.vlak(q, 0, 20)
-    g.vlak((X0+.3, 621, X1-.3, 684), -.8, 19, MORTEL); g.vlak((X0, 666, X1, 684), .2, 20)
+            for q in delen(box(u+.9*(u > X0), a+.9, w-.9*(w < X1), b-.9).difference(unary_union(vk))): g.vlak(q, 0, 20)
+    g.vlak((X0+.3, 621, X1-.3, 684), -2.4, 19, MORTEL); g.vlak((X0, 666, X1, 684), .2, 20)
     for m in P:
         g.vlak((m-34.4, 665, m+34.4, 684), 5, 20)
         for s in (1, -1):
-            x = m+s*24.2; V = Polygon([(x-5.6, 620.6), (x+5.6, 620.6), (x+4, 652), (x-4, 652)]); g.vlak((x-9.4, 620.6, x+9.4, 665), 1.4, 20); g.vlak(Polygon([(x-6.8, 620.6), (x+6.8, 620.6), (x+5.2, 653), (x-5.2, 653)]).difference(V), 3.4, 1); g.vlak(V, 2.2, 1)
-            kap_(g, x-6.6, x+6.6, 663, 'r1.6+2.6 t2.4+.6 r1-1.4 t2+.6 r1-.8 r2-.6', 2.2, 1)
+            x = m+s*24.2; n_ = len(g.b.d); V = Polygon([(x-5.6, 620.6), (x+5.6, 620.6), (x+4, 652), (x-4, 652)]); g.vlak((x-9.4, 620.6, x+9.4, 665), 1.4, 20); g.vlak(Polygon([(x-6.8, 620.6), (x+6.8, 620.6), (x+5.2, 653), (x-5.2, 653)]).difference(V), 3.4, 1); g.vlak(V, 2.2, 1)
+            kap_(g, x-6.6, x+6.6, 663, 'r1.6+2.6 t2.4+.6 r1-1.4 t2+.6 r1-.8 r2-.6', 2.2, 1); dieper_vanaf(g, n_, 2.2)
     g.vlak((X0, 683, X1, 776), 0, 22, N, [poort(a-r, a+r, 777, y) for a in A]); g.kroon(X0, X1, 702, 'r2.4+.8 r1+.6 r3.6-.4 r1+1 k2.4+1.6 r1+.6 r2.6+.6 r1+.6 o3+2 r1.6+.8', 0, links=0, rechts=0, diep=24)
     for a in A:
         a0, a1 = 90 if a < 340 else 180, 90 if a > 700 else 0; w = cirkelboog(a, y, r, a0, a1, stap=5); w = ([(a-r, 776)] if a0 == 180 else [])+w+([(a+r, 776)] if not a1 else []); g.lijst(w, 'r5.6+1 r1.2+.8 r1.6+.4 h2+1.4 r1.2+.6', 0)
@@ -198,9 +248,10 @@ def fig_7(g):
         Q = box(m-26, 702.4, m+26, 777); W = box(m-16.6, 712, m+16.6, 768); g.vlak(Q, 2, 1, N, [W]); verdiept(g, W, 2, 2.4, diep=2); rand_(g, W, 'r1+.8 r2.6-.2 r1+.8', 2, 0)
         for a, b in (((m-23.4, 705), (m+23.4, 705)), ((m-23.4, 774.4), (m+23.4, 774.4)), ((m-23.4, 709), (m-23.4, 771)), ((m+23.4, 709), (m+23.4, 771))):
             n = round(math.dist(a, b)/4.4); g.samen(lambda: [g.vlak(Polygon([(x-1.9, z), (x, z-1.9), (x+1.9, z), (x, z+1.9)]), 3.2, 1, klein=.5) for i in range(n+1) for x, z in [(a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n)]])
-        borstbeeld(g, m, 740, 44, -.4, m < 500)
+        dieper(g, 1.6, lambda: borstbeeld(g, m, 740, 44, -.4, m < 500))
+        for s in (1, -1): krul(g, m+s*12.4, 717, 3, s, 90, 1.4, .32, aan=[(m+s*4, 714.4), (m+s*9, 713.4)], uit=-.4); krul(g, m+s*12, 763, 3.2, s, 270, 1.4, .32, aan=[(m+s*2.6, 765.6), (m+s*8, 767)], uit=-.4); [bloemblad(g, m+s*15.4, z, 7, 3, -s*d_, 1.8, -.4, .6) for z, d_ in ((727, 40), (744, 24), (754, 150))]
         for s in (1, -1):
-            zege(g, m+s*32, 716, 30, s, 0)
+            dieper(g, 1.6, lambda: zege(g, m+s*32, 716, 30, s, 0))
             x = m+s*24.4; g.schacht(x, 928, 801.6, 9.4, 8.2, -11); g.draai(x, 935, 11, 't3+1 r1-1.4 t2.4+.6 r.6-.6', -11); g.vlak((x-13, 934.8, x+13, 941), 2, 24); g.draai(x, 803, 8.2, 't1.6+.8 r3.4-.8 r1+.8 k2.6+2.6', -11); g.vlak((x-13, 789.4, x+13, 792.6), 2, 24); g.draai(x, 794.4, 11.6, 'r2', -11)
             g.vlak((x-12.8, 945, x+12.8, 987), 3, 25); kap_(g, x-12.8, x+12.8, 945.4, 'r1.4+.8 h2+1.6 r1.6+.8', 3, 25); kap_(g, x-12.8, x+12.8, 987, 'r3+3.2 r1.6-.6 h2.4-1.8 r1-.4', 3, 25)
         a, b = m-36.6, m+36.6; g.vlak((a, 776, b, 789.6), 0, 22); kap_(g, a, b, 789.6, B, 0, 22)
@@ -297,7 +348,7 @@ def fig_11(g):
     # 11: winkelpui met vier pijlers, twee uitstalramen en een deur in het midden.
     c = 860; P = (735, 818, 901.4, 984.6); w = 7; ram = [(753, 939, 799.6, 1026), (919.4, 939, 966, 1026)]; deur_ = (836, 939, 883.4, 1062); g.vlak((728, 930, 992, 1062), -5, 14, N, [box(*q) for q in (*ram, deur_)])
     for x in P:
-        ys = [930.6, *[942.8+12.1*i for i in range(9)], 1051.6]; [g.vlak((x-w, a+.4, x+w, b-.4), 3, 14) for a, b in zip(ys, ys[1:])]; g.vlak((x-w+.4, 931, x+w-.4, 1051), 2.2, 13, MORTEL); g.vlak((x-w, 919, x+w, 932), 3, 14)
+        ys = [930.6, *[942.8+12.1*i for i in range(9)], 1051.6]; [g.vlak((x-w, a+.9, x+w, b-.9), 3, 14) for a, b in zip(ys, ys[1:])]; g.vlak((x-w+.4, 931, x+w-.4, 1051), .8, 13, MORTEL); g.vlak((x-w, 919, x+w, 932), 3, 14)
         kap_(g, x-w, x+w, 931.4, 't2+1.2 r.8-.6 r3.6-.4 r.8+.6 k1.8+1.4 r2.2+1', 3, 14); g.vlak((x-w, 1050, x+w, 1062), 3, 14); kap_(g, x-w, x+w, 1062, 'r7.4+2.6 h2.4-1.8 r1-.6', 3, 14)
     for v in (*ram, deur_):
         m = (v[0]+v[2])/2; o = 1062 if v is deur_ else 1028; b = 31.4 if v is not deur_ else 30.6
@@ -338,7 +389,7 @@ def fig_12(g):
         u, w = Z(s, 136.4, 155.4); g.vlak((u, 1107, w, 1184), 2, 24); u, w = Z(s, 55.2, 155.4); g.vlak((u, 1183, w, 1208), 3, 24); kap_(g, u, w, 1193.6, 'r1+.6 h3.4+3 r1.4+3 r2.4+.8 r2.4+1', 3, 24); kap_(g, u, w, 1207.6, 'r2 r2+.8 r1+.6', 3, 24)
         # het vak met de krans en het borstbeeld
         u, w = Z(s, 77.6, 132.2); x = (u+w)/2; q = box(u+5, 1118, w-5, 1168); g.vlak((u, 1113, w, 1173), 2.4, 1, N, [q]); verdiept(g, q, 2.4, 2); pw = [(u+2.5, 1115.5), (w-2.5, 1115.5), (w-2.5, 1170.5), (u+2.5, 1170.5), (u+2.5, 1115.5)]; g.samen(lambda: [g.knop(a, b, 1.3, 'k1.3+1.2', 2.4) for e, f in zip(pw, pw[1:]) for a, b in [(e[0]+(f[0]-e[0])*k/14, e[1]+(f[1]-e[1])*k/14) for k in range(14)]]); rand_(g, q, 'r.8+.8', 2.4, 0)
-        krans(g, x, 1142.6, 16.4, 6, 24, .4); kring(g, x, 1142.6, 12.2, 'r1+.8', .4); klein_borst(g, x, 1142.6, 21, -s, .4)
+        dieper(g, 1.3, lambda: (krans(g, x, 1142.6, 16.4, 6, 24, .4), kring(g, x, 1142.6, 12.2, 'r1+.8', .4), klein_borst(g, x, 1142.6, 21, -s, .4)), 0, 1)
         for k in (1, -1):
             steel(g, [(x, 1123), (x+k*4, 1119.6), (x+k*8, 1121.6), (x+k*3, 1124)], .9, .7, 1, 1.2)
             for l in (1, -1): Y = lambda d: 1142.6+l*d; steel(g, [(x+k*8, Y(17.6)), (x+k*13, Y(22.6)), (x+k*17, Y(18.6)), (x+k*20.4, Y(22)), (x+k*19.6, Y(15.6)), (x+k*21.6, Y(12))], 1, .7, .4, 1.2)
@@ -405,16 +456,18 @@ def fig_13(g):
     for a, b, U, l, w in ((539, 661, 12, 2, 0), (855, 977, 12, 0, 2), (660, 856, 26, 2, 2)):
         g.vlak((a, 1150, b, 1186), U, 26); g.kroon(a, b, 1185.4, A, U, links=l, rechts=w, **K); g.kroon(a, b, 1154.4, B, U, links=l, rechts=w, **K)
         a1, b1 = a-(3 if l else 0), b+(3 if w else 0); g.tanden(a1, b1, 1144.6, 1149.8, round((b1-a1)/3.9), U+3.2, 2)
-    for x, U in ((549, 12), (670, 26), (758, 26), (846, 26), (967, 12)): kring(g, x, 1162, 4.4, 'r1+1 k1.6+.8 r1-.6', U); g.knop(x, 1162, 4.6, 'r4.4', U-.4)
+    for x, U in ((549, 12), (670, 26), (758, 26), (846, 26), (967, 12)): kring(g, x, 1162, 4.4, 'r1.2+2.2 k2+1.4 r1.2-2', U); g.knop(x, 1162, 4.6, 'r4.4', U-.4)
     # de attiek met ruiten en een balustrade
     R_ = 'r1.4+.8 h2.6+2 r1+.6 r2.6+.8'
     for s in (1, -1):
         a, b = Z(s, 98, 200); g.vlak((a, 1092, b, 1131.4), 4, 20); g.kroon(a, b, 1094.6, R_, 4, links=0, rechts=0, diep=20); g.kroon(a, b, 1131.4, 'r7+1 r1.4-.4', 4, links=0, rechts=0, diep=1)
-        x = c+s*149; ru = Polygon([(x-15, 1109), (x, 1095.6), (x+15, 1109), (x, 1122.4)]); [rand_(g, k, 'r1.4+1.2 r1-.6', 4, 1) for k in delen(box(x-49, 1099.6, x+49, 1118.6).difference(ru))]; rand_(g, Polygon([(x-10, 1109), (x, 1099.6), (x+10, 1109), (x, 1118.4)]), 'r1.4+1.2 r1-.6', 4, 1)
+        x = c+s*149; ru = Polygon([(x-15, 1109), (x, 1095.6), (x+15, 1109), (x, 1122.4)]); [rand_(g, k, 'r1.6+2.8 r1.2-1.4 r.4-1.4', 4, 1) for k in delen(box(x-49, 1099.6, x+49, 1118.6).difference(ru))]; piramide(g, [(x-10, 1109), (x, 1099.6), (x+10, 1109), (x, 1118.4)], 4, 4.4)
         for x, U in ((c+s*209, 10), (c+s*88, 22)): g.vlak((x-8.6, 1092, x+8.6, 1131.4), U, 22); kap_(g, x-8.6, x+8.6, 1094.6, R_, U, 22); kap_(g, x-8.6, x+8.6, 1131.4, 'r7+1.2 r1.4-.4', U, 22); g.vlak((x-8.6, 1081.4, x+8.6, 1087.4), U, 22)
     g.kroon(c-80, c+80, 1094.6, R_, 14, links=0, rechts=0, diep=6); g.vlak((c-80, 1121.6, c+80, 1131.4), 14, 6); g.kroon(c-80, c+80, 1131.4, 'r7+1 r1.4-.4', 14, links=0, rechts=0, diep=1); g.balusters(c-78.6, c+78.6, 11, 1122, 1094.6, 3.2, None, 4)
     g.vlak((c-240, 1455.4, c+240, 1459), 42, 26)
 
 
 @blad('046L', 'Deur- en venstergroepen: dertien loggia\'s, poorten, drielichten en winkelpuien, met kapitelen en voeten in het groot', (16, 6), 1475)
-def _(b, H): g = Gevel(b, H); fig_1(g); fig_2(g); fig_3(g); fig_4(g); fig_5(g); fig_6(g); fig_7(g); fig_8(g); fig_9(g); fig_10(g); fig_11(g); fig_12(g); fig_13(g)
+def _(b, H):
+    g = Gevel(b, H)
+    for f, d in ((fig_1, 1.4), (fig_2, 1.2), (fig_3, 1.6), (fig_4, 1.7), (fig_5, 1.4), (fig_6, 1.3), (fig_7, 1.35), (fig_8, 1.6), (fig_9, 1.6), (fig_10, 1.6), (fig_11, 1.8), (fig_12, 1.25), (fig_13, 1.4)): dieper(g, d, lambda: f(g))

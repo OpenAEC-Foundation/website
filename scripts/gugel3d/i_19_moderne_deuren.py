@@ -30,12 +30,12 @@ def klemmen(g, punten, b, h, uit, mat=STAAL): [g.vlak((x-b/2, y-h/2, x+b/2, y+h/
 def fig_1(g):
     # 1: deur in een natuurstenen omlijsting voor een bakstenen muur, met een archivolt, een sluitsteen, een kroonlijst en een trap.
     c = 312.5; Y = 383; S = 15; W = 206; R = 129; k = dict(links=0, rechts=0)
-    g.baksteen((65, 93, c-W+8, 725), 70, 37.4, (), 0, .9, BAK, 14, rest=.05); g.baksteen((c+W-8, 93, 556, 725), 70, 37.4, (), 0, .9, BAK, 14, rest=.05); g.baksteen((c-W+8, 93, c+W-8, 138), 5, 37.4, [box(c-84, 90, c+84, 140)], 0, .9, BAK, 14, rest=.05)
+    g.baksteen((65, 93, c-W+8, 725), 70, 37.4, (), 0, .9, BAK, 14, rest=.05); g.baksteen((c+W-8, 93, 552.6, 725), 70, 37.4, (), 0, .9, BAK, 14, rest=.05); g.baksteen((c-W+8, 93, c+W-8, 138), 5, 37.4, [box(c-84, 90, c+84, 140)], 0, .9, BAK, 14, rest=.05)
     # gevelvlak in blokken met de boogstenen erin
     O = poort(c-R, c+R, 724, Y); A = [0, 16.6, 33.2, 49.9, 66.6, 83.6]; P = lambda r, a, s=1: (c+s*r*math.cos(math.radians(a)), Y-r*math.sin(math.radians(a)))
     L = [[(c-W, y), (c-R+9, y)] for y in (457, 493, 529, 565, 601, 637, 671.4, 706)]; L = L+[[(2*c-x, y) for x, y in l] for l in L]
     for s in (1, -1): L += [[(c+s*W, 248), (c+s*113, 248)], [(c+s*W, 287), (c+s*146, 287)], [(c+s*W, 333), (c+s*168, 333)], [(c+s*W, 402), (c+s*R, 402)], [(c+s*114, 200), (c+s*114, 248)], [(c+s*149.6, 248), (c+s*149.6, 287)], [(c+s*171, 287), (c+s*171, 333)]]
-    natuur(g, (c-W, 200, c+W, 724), L, unary_union([Polygon(O), Point(c, Y).buffer(171, quad_segs=24).intersection(box(0, 0, 999, Y))]), S, .8, 14)
+    voegwerk(g, (c-W, 200, c+W, 724), L, unary_union([Polygon(O), Point(c, Y).buffer(171, quad_segs=24).intersection(box(0, 0, 999, Y))]), S, 2.6, 14)
     # archivolt in elf boogstenen
     for a, b in zip(A, A[1:]):
         for s in (1, -1): p, q = (a, b) if s > 0 else (180-b, 180-a); g.vlak(ringsteen(c, Y, R, 174, q, p), S+.6, 18); g.lijst(cirkelboog(c, Y, R, q, p, stap=3), 'r1+2 r15 r.4+2 r14.4 r.4+1 k4.6+3.4 r1+.8 r4.2 h1.6+1.4 r2.4+.8', S, 0)
@@ -72,6 +72,35 @@ def bladruit(g, x, y, w, uit):
         bocht(g, [(x, y), (x+s*w*.2, y+w*.3), (x+s*w*.46, y+w*.56), (x+s*w*.76, y+w*.56), (x+s*w*.95, y+w*.3), (x+s*w*.8, y+w*.04), (x+s*w*.58, y+w*.12), (x+s*w*.62, y+w*.3), (x+s*w*.74, y+w*.26)], uit, .8, 3)
         bocht(g, [(x, y), (x+s*w*.18, y-w*.26), (x+s*w*.5, y-w*.56), (x+s*w*.98, y-w*.72)], uit, .8, 3); krulpaar(g, x, y-w*.62, w*.26, w*.17, uit, 1, kanten=(s,)); krulpaar(g, x, y+w*.76, w*.24, w*.16, uit, 0, kanten=(s,))
     ijzer(g, [(x, y-w*.7), (x, y+w)], .8, uit); bol(g, x, y, 2, 3, hoog=2.4, uit=uit+.4, mat=STAAL)
+    sectie_1(g)
+
+
+def sectie_1(g):
+    # de doorsnede over de as van fig. 1: natuursteen, metselwerk en hout in de snede, met de dagkant, de archivolt en de sluitsteen in aanzicht erachter.
+    Z = lambda *p: [(x+2.5, y) for x, y in p]; V = lambda a, b, c, d: (a+2.5, b, c+2.5, d); st = lambda p, u=12, mat=N, d=6: g.vlak(p, u, d, mat)
+    # de snede: dekstukken, kroonlijst, fries, sluitsteen, dorpel en trede van natuursteen
+    st(Z((594, 111), (613, 107), (613, 103), (632, 103), (632, 118.6), (594, 118.6))); st(Z((553.6, 136), (584, 131.6), (584, 125.6), (600, 119.4), (626.6, 119.4), (626.6, 156.6), (577, 156.6), (573.4, 153.4), (556.6, 158.6), (556.6, 153), (553.6, 153)))
+    st(Z((577, 157.4), (612, 157.4), (612, 202.6), (584, 202.6), (584, 168), (580, 164))); st(Z((584, 203.4), (621.6, 203.4), (621.6, 265), (604, 265), (604, 250), (584, 250))); st(Z((586.6, 726), (620, 720.6), (634, 720.6), (634, 738), (586.6, 738))); st(Z((573, 739), (597, 739), (597, 755), (573, 755)))
+    # het metselwerk erachter en eronder, laag voor laag
+    for a, b, c, d in ((632.8, 107, 645, 118.6), (627.4, 119.4, 645, 156.6), (612.8, 157.4, 645, 202.6), (622.4, 203.4, 645, 256), (634.8, 256, 645, 261), (634.8, 720.6, 645, 738), (597.8, 739, 645, 755), (575, 755.8, 645, 804)):
+        n = max(1, round((d-b)/8.1)); h = (d-b)/n
+        for i in range(n):
+            x = a-(9 if i % 2 else 0)
+            while x < c: q = (max(a, x)+.4, b+i*h+.4, min(c, x+18)-.4, b+(i+1)*h-.4); x += 18; q[2]-q[0] > 1.6 and st(V(*q), 11, BAK)
+        st(V(a+.3, b+.3, c-.3, d-.3), 9.6, MORTEL, 5)
+    # in aanzicht: de sluitsteen met zijn console, de archivolt, de imposten en de blokken van de dagkant
+    st(Z((564, 158.6), (577, 158.6), (584, 169), (584, 202.6), (572, 202.6), (567, 200), (567, 194), (571, 193.4), (571, 167)), 4); st(Z((569.4, 207), (584, 204), (584, 250), (579, 250), (573.6, 236), (570.4, 220)), 4); steel(g, Z((571.4, 210), (572.4, 222), (576, 238), (580, 248)), .8, .6, 4, 1.2)
+    for a, b, u in ((574, 577.4, 1), (577.4, 581, 2.4), (581, 584.6, 3.6)): st(V(a, 250, b, 384), u)
+    voegwerk(g, V(584.6, 250.6, 604, 384), [Z((580, y), (610, y)) for y in (260, 280, 309.4, 344.6)], None, -1, 1.2, 6, 1.6, .4); voegwerk(g, V(604, 265.6, 618.4, 384), [Z((600, y), (622, y)) for y in (320, 350)], None, -4, 1.2, 8, 1.6, .4)
+    for a, y0, y1, u in ((571.4, 384.6, 387, 5), (573, 387, 393, 4), (578, 393, 398, 2.6), (581, 398, 402.6, 1.4)): st(V(a, y0, 604, y1), u); st(V(604, y0, 618.4, y1), u-3)
+    voegwerk(g, V(586.4, 402.6, 604, 704), [Z((580, y), (610, y)) for y in (454.6, 489.6, 525.4, 561.4, 597.6, 633.4, 668.8)], None, -1, 1.2, 6, 1.6, .4); voegwerk(g, V(604, 402.6, 618.4, 704), [Z((600, y), (622, y)) for y in (454.6, 489.6, 525.4, 561.4, 597.6, 633.4, 668.8)], None, -4, 1.2, 8, 1.6, .4)
+    st(V(584.4, 704, 604, 720.4), 1); st(V(604, 704, 620, 720.4), -2, N, 8); st(Z((581, 724), (586, 720.6), (620, 720.6), (586.6, 726), (586.6, 738), (581, 738)), 3); st(V(634.4, 261.6, 645, 720.4), -7, WIT, 10)
+    # het kozijn, het kalf en de deur in de snede, met het glas ertussen
+    st(V(618.6, 265.6, 623, 720), 2, HOUT); st(V(630.6, 272, 634.2, 720), 0, HOUT); st(Z((622.4, 256.6), (634, 256.6), (634, 262), (631, 268), (627, 272), (622.4, 274)), 12, KOPS); st(V(624.4, 274.6, 629.6, 283), 11, KOPS); st(V(626, 283, 628, 359), 8, GLAS); st(V(624.4, 359, 629.6, 384.6), 11, KOPS); [st(V(624.6, y-1, 629.4, y+1), 10, KOPS) for y in (316,)]
+    st(Z((614.6, 388), (622, 386), (626, 383.6), (630, 386), (634, 388.6), (634, 394), (631, 398), (627, 404), (623, 401), (623, 396), (614.6, 396)), 12, KOPS); st(V(625, 404.6, 630, 414), 11, KOPS); st(V(626.4, 414, 628.4, 581), 8, GLAS); [st(V(624.8, y-1.2, 630.4, y+1.2), 10, KOPS) for y in (456, 498.6, 539)]
+    for a, b in ((582, 592), (599, 612.6), (618, 631), (701, 713)): st(V(624.4, a, 630.4, b), 11, KOPS)
+    for a, b in ((592, 599), (612.6, 618), (631, 701)): st(V(626, a, 629, b), 10, KOPS)
+    st(Z((620, 716.6), (623, 713.4), (629.4, 713.4), (629.4, 719.6), (622, 719.6)), 12, KOPS)
 
 
 def fig_2(g):
@@ -114,14 +143,16 @@ def fig_3(g):
     # 3: poortdeur met een beslagen boogomlijsting op stijltjes, een naambord, een kroonlijst en veel smeedwerk.
     c = 319.5; Y = 1112; W = 217.5; k = dict(links=0, rechts=0); O = poort(c-123.6, c+123.6, 1456, Y); M = unary_union([Polygon(O), Point(c, Y).buffer(163, quad_segs=24), box(c-163, Y, c+163, 1456)]); L = []
     for s in (1, -1): L += [[(c+s*x, y) for x, y in l] for l in ([(220, 965), (120, 965), (100, 988)], [(220, 1017), (147, 1017), (130, 1029)], [(220, 1069), (150, 1069)], [(220, 1120), (160, 1120)], [(220, 1171.4), (160, 1171.4)], [(220, 1223), (160, 1223)], [(125, 900), (125, 965)], [(163.6, 965), (163.6, 1017)], [(187, 1017), (187, 1069)], [(76.6, 900), (54, 966)])]
-    g.vlak((c-W, 828, c+W, 908), 0, 16); natuur(g, (c-W, 906, c+W, 1292), L, M, 0, .8, 16); kap_(g, c-W, c+W, 873.4, 'r.6+1 h4.6+3.4 r1+1.4 t2.6+1.8 r.4+8 r8.4 r1+.8 z6.4+3.8 r1.6+.6 p4-19', 0, 16)
+    g.vlak((c-W, 828, c+W, 908), 0, 16); voegwerk(g, (c-W, 906, c+W, 1292), L, M, 0, 2.6, 16); kap_(g, c-W, c+W, 873.4, 'r.6+1 h4.6+3.4 r1+1.4 t2.6+1.8 r.4+8 r8.4 r1+.8 z6.4+3.8 r1.6+.6 p4-19', 0, 16)
     B = box(c-215, 891, c+215, 901); g.vlak((c-W, 884, c+W, 907), 4.6, 14, N, [B]); g.vlak(B, 1, 1); rand_(g, (c-W-3, 884.4, c+W+3, 906.8), 'k1.4+1.2 r1.6 h1.4-1.2', 4.6, 1); rand_(g, B, 'r.8 h1.6-2.4 r.6', 4.6, 1)
-    # naambord
-    g.vlak((c-47, 910, c+47, 945), 2, 1); rand_(g, (c-47, 910, c+47, 945), 'k1.6+1.6 r1.6 r1-1 h2-1.6 r.6', 3, 1); g.vlak((c-41, 916, c+41, 939), 2.4, 1)
-    for s in (1, -1):
-        x = c+s*47; g.vlak([(x-s*2, 911), (x+s*6, 912), (x+s*13, 919), (x+s*21, 927.6), (x+s*13, 936), (x+s*6, 944), (x-s*2, 944)], 2, 1); ijz = lambda p: steel(g, vloei(p, 4), 1.2, .9, 2, 1.3)
-        for t in (1, -1): y = 927.6; krul(g, x+s*5, y-t*12.6, 4.4, s*t, 180 if s > 0 else 0, 1.5, .3, aan=[(x, y-t*5), (x+s*.4, y-t*10)], uit=2); ijz([(x+s*8, y-t*8.4), (x+s*13, y-t*8), (x+s*17, y-t*3), (x+s*21, y)]); ijz([(x+s*2, y-t*1), (x+s*7, y-t*5), (x+s*12, y-t*4), (x+s*9, y-t*1)])
-        bloem(g, x+s*5.6, 927.6, 3.4, 6, 2.4)
+    # naambord, stevig voor de muur uit
+    def bord():
+        g.vlak((c-47, 910, c+47, 945), 2, 1); rand_(g, (c-47, 910, c+47, 945), 'k1.6+1.6 r1.6 r1-1 h2-1.6 r.6', 3, 1); g.vlak((c-41, 916, c+41, 939), 2.4, 1)
+        for s in (1, -1):
+            x = c+s*47; g.vlak([(x-s*2, 911), (x+s*6, 912), (x+s*13, 919), (x+s*21, 927.6), (x+s*13, 936), (x+s*6, 944), (x-s*2, 944)], 2, 1); ijz = lambda p: steel(g, vloei(p, 4), 1.2, .9, 2, 1.3)
+            for t in (1, -1): y = 927.6; krul(g, x+s*5, y-t*12.6, 4.4, s*t, 180 if s > 0 else 0, 1.5, .3, aan=[(x, y-t*5), (x+s*.4, y-t*10)], uit=2); ijz([(x+s*8, y-t*8.4), (x+s*13, y-t*8), (x+s*17, y-t*3), (x+s*21, y)]); ijz([(x+s*2, y-t*1), (x+s*7, y-t*5), (x+s*12, y-t*4), (x+s*9, y-t*1)])
+            bloem(g, x+s*5.6, 927.6, 3.4, 6, 2.4)
+    dieper(g, 2.2, bord, 0, 1.2)
     # boogomlijsting: twee profielen met een beslagen band ertussen
     E = [(c-123.6, 1262), *cirkelboog(c, Y, 123.6, 180, 0, stap=4), (c+123.6, 1262)]; g.vlak(Polygon(poort(c-164, c+164, 1262, Y)).difference(Polygon(O)), .6, 16); g.lijst(E, 'r2+2 k5.4+3 r1+.8 r5.6 r1+.6 h5+3.4 r1-4.4 r9 r1+5 r4+1 h3.4+2.6 r1+.6 r1.4', .6, 0)
     for s in (1, -1): p, q = sorted((c+s*124, c+s*132)); g.lijst([(c+s*123.6, 1262), (c+s*123.6, 1316)] if s > 0 else [(c+s*123.6, 1316), (c+s*123.6, 1262)], 'r2+2 k5.4+3 r1-5', .6, 0); g.vlak((*sorted((c+s*123.6, c+s*164))[:1], 1260, sorted((c+s*123.6, c+s*164))[1], 1340), .6, 16)
@@ -186,7 +217,7 @@ def fig_4(g):
     c = 838.5; Y = 1094; W = 188.5; k = dict(links=0, rechts=0); O = poort(c-117, c+117, 1457, Y); M = unary_union([Polygon(O), Point(c, Y).buffer(134, quad_segs=24), box(c-134, Y, c+134, 1457)]); L = []
     for s in (1, -1): L += [[(c+s*x, y) for x, y in l] for l in ([(97.4, 910), (97.4, 933), (66, 985)], [(200, 1002.4), (140, 1002.4), (111, 1019.6)], [(200, 1067), (141, 1069), (128, 1077)], [(200, 1131), (130, 1131)], [(141.6, 930), (141.6, 1002.4)], [(181, 1002.4), (181, 1068)], [(179, 1131), (179, 1197)], [(200, 1366.6), (130, 1366.6)])]
     g.vlak((c-W, 806, c+W, 914), 0, 16); kap_(g, c-W, c+W, 867, 'r1+1 h4+3 r1+.8 r3.6 r1+.8 r8+.6 r.6+5 r7.4 r1+.8 h3+2.4 r2+.8 r10-3 r1+1 k3+2 r2.6+.8 r1-3 p6-13.6', 0, 16, **k)
-    natuur(g, (c-W, 912, c+W, 1457), L, unary_union([M, *[box(*sorted((c+s*98, c+s*W+s))[:1], 912, sorted((c+s*98, c+s*W+s))[1], 935.4) for s in (1, -1)]]), 0, .8, 16)
+    voegwerk(g, (c-W, 912, c+W, 1457), L, unary_union([M, *[box(*sorted((c+s*98, c+s*W+s))[:1], 912, sorted((c+s*98, c+s*W+s))[1], 935.4) for s in (1, -1)]]), 0, 2.6, 16)
     for s in (1, -1):
         # verdiepte band, borstwering met een spiegel en de plint
         p, q = sorted((c+s*98, c+s*W)); w = [(c+s*W, 935.3), (c+s*98, 935.3), (c+s*98, 914), (c+s*W, 914)]; g.vlak((p, 912, q, 935.6), -5, 16); g.lijst(w[::-1] if s > 0 else w, 'r2+5 k2+1 r1-.6 h2.4-2 r2.4-3', -5, 0)
@@ -235,4 +266,6 @@ def fig_4(g):
 
 
 @blad('051L', 'Moderne deuren en poortdeuren: een deur met trap en kroonlijst, een boogdeur met snijwerk en twee poorten met smeedijzer', (16, 6), 1470)
-def _(b, H): g = Gevel(b, H); fig_1(g); fig_2(g); fig_3(g); fig_4(g)
+def _(b, H):
+    g = Gevel(b, H)
+    for f, d in ((fig_1, 1.3), (fig_2, 1.5), (fig_3, 1.4), (fig_4, 1.4)): dieper(g, d, lambda: f(g))

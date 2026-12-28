@@ -218,6 +218,8 @@ function absolutise(html, pageUrl) {
 /** Interne links binnen dezelfde taal houden; assets en externe links niet. */
 function rewriteLinks(html, lang) {
   if (lang === 'nl') return html;
+  // OpenAEC Studio heeft naast de Nederlandse alleen een Engelse site.
+  html = html.replace(/href="https:\/\/open-aec-studio\.com(?!\/(?:en|fr)\b)(\/[^"]*)?"/g, (whole, pad = '') => `href="https://open-aec-studio.com/en${pad}"`);
   return html.replace(/href="(\/[^"]*)"/g, (whole, href) => {
     const [pathPart, tail = ''] = [href.split(/[#?]/)[0], href.slice(href.split(/[#?]/)[0].length)];
     if (!TRANSLATABLE.has(pathPart)) return whole;
@@ -368,6 +370,10 @@ for (const page of pages) {
     if (page.source.kind === 'inline') html = translateAlts(html, lang);
     // De wiki heeft een eigen Engelse voorkant; de andere talen gebruiken de Nederlandse.
     if (lang === 'en') html = html.replace(/href="\/wiki\/"/g, 'href="/en/wiki/"');
+    // De bibliotheek is er ook in het Duits (scripts/build-boeken.js); wat daar niet in het Duits is, zoals de formules, gaat naar het Engels.
+    if (lang === 'de') {
+      html = html.replace(/href="(\/academy\/bibliotheek\/[a-z0-9/-]*)/g, (m, u) => `href="/${fs.existsSync(path.join(ROOT, 'de', u, 'index.html')) ? 'de' : 'en'}${u}`);
+    }
     if (lang === 'en' && page.source.kind === 'inline') {
       html = html.replace(/href="(\/academy\/[a-z/-]*)"/g, (m, u) => (fs.existsSync(path.join(ROOT, 'en', u, 'index.html')) ? `href="/en${u}"` : m));
     }

@@ -17,8 +17,8 @@
 - Forks: **0**
 - Open issues: **0**
 - Releases: **30**
-- Total downloads: **5,590**
-- Downloads by platform: Windows (3452), Linux (AppImage) (575), macOS (475), Archive (429), Linux (deb) (257), Other (230), Linux (rpm) (169), Linux (snap) (3)
+- Total downloads: **5,896**
+- Downloads by platform: Windows (3618), Linux (AppImage) (616), Archive (499), macOS (483), Linux (deb) (265), Other (243), Linux (rpm) (169), Linux (snap) (3)
 
 ## Key features
 
@@ -64,10 +64,10 @@ Opening a model you were sent (SketchUp, Tekla, Revit, IFC) without the program 
 - [Windows · open-bim-validator_2026.49.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.49.1/open-bim-validator_2026.49.1_x64-setup.exe) (v2026.49.1 — 33.8 MB)
 - [Windows · open-3d-viewer_2026.47.5_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_x64-setup.exe) (v2026.47.5 — 28 MB)
 - [Linux (AppImage) · open-3d-viewer_2026.49.1_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.49.1/open-3d-viewer_2026.49.1_amd64.AppImage) (v2026.49.1 — 45.7 MB)
+- [Windows · open-3d-viewer_2026.52.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.52.1/open-3d-viewer_2026.52.1_x64-setup.exe) (v2026.52.1 — 62.7 MB)
 - [Windows · open-3d-viewer_2026.49.1_windows-x64.zip](https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.49.1/open-3d-viewer_2026.49.1_windows-x64.zip) (v2026.49.1 — 51.2 MB)
 - [Windows · open-3d-viewer_2026.48.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.48.1/open-3d-viewer_2026.48.1_x64-setup.exe) (v2026.48.1 — 33.3 MB)
 - [macOS · open-3d-viewer_2026.49.1_macos-universal.dmg](https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.49.1/open-3d-viewer_2026.49.1_macos-universal.dmg) (v2026.49.1 — 99.1 MB)
-- [macOS · open-3d-viewer_2026.47.5_macos-universal.dmg](https://github.com/OpenAEC-Foundation/open-bim-suite/releases/download/v2026.47.5/open-3d-viewer_2026.47.5_macos-universal.dmg) (v2026.47.5 — 85.2 MB)
 
 ---
 

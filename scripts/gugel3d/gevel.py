@@ -105,7 +105,9 @@ class Gevel:
         """Een lijst van onder naar boven die aan de uiteinden omkeert naar de muur. Geeft de bovenkant terug."""
         q = leden(leden_, w, onder-top if top is not None else None) if isinstance(leden_, str) else leden_; l = max(0, uit); diep = max(diep, 4-uit) if uit < 0 and diep <= -uit else diep
         a, e = x0-(l if links == 1 else 0), x1+(l if rechts == 1 else 0); p = [*([(e, diep)] if rechts else []), (e, -uit), (a, -uit), *([(a, diep)] if links else [])]
-        d = [(v, s.H-onder+u) for u, v in q]; bin_ = -min(diep-2+uit if diep+uit > 4 else 2, 14, (e-a)/2-1); d += [(bin_, d[-1][1]), (bin_, d[0][1])]; d = [e_ for i, e_ in enumerate(d) if e_ != d[i-1]]
+        d = [(v, s.H-onder+u) for u, v in q]; bin_ = -min(diep-2+uit if diep+uit > 4 else 2, max(14, -d[-1][0]), (e-a)/2-1)
+        if d[-1][0] < bin_ < d[-2][0]: (u, v), (u1, v1) = d[-2:]; d[-1] = (bin_, v+(v1-v)*(u-bin_)/(u-u1))      # het laatste lid loopt niet verder dan de achterkant
+        d += [(bin_, d[-1][1]), (bin_, d[0][1])]; d = [e_ for i, e_ in enumerate(d) if e_ != d[i-1]]
         s.zet(mat, 5, [round(v, 1) for c in p for v in c], 0, [round(v, 1) for c in d for v in c])
         if -bin_ < diep+uit: s.zet(mat, 0, round(-uit-bin_-.5, 1), diep, [round(v, 1) for v in (a-bin_-.5 if links else a, d[-1][1], e+bin_+.5 if rechts else e, d[-2][1])])
         return onder-q[-1][0]

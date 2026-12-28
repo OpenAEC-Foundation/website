@@ -2,6 +2,7 @@
 // side, with the lines that lie behind something left out. The model is the
 // base; a component that only has a cross-section gets a body from it first.
 import { aimed, flatten, lineworkOf, meshOf } from './geometry.js';
+import { plantLines } from './plants.js';
 
 /** The views; right and up are the directions on the sheet, and what has the larger depth lies in front. */
 export const VIEWS = {
@@ -25,12 +26,16 @@ export function lugPlaces({ length: lug, pitch }, length) {
   return Array.from({ length: count + 1 }, (_, i) => { const x = ((length - lug) * i) / count; return [x, x + lug]; });
 }
 
+/** Whether a component is only a sign on a drawing: an annotation in IFC, and nothing with a body. */
+export const flatOnly = (family, { solids }) => !solids.length && family.classification.some((c) => c.code === 'IfcAnnotation');
+
 /**
  * The solids of a component. One that is only a cross-section is drawn out over
  * `length`: a wall stands up, anything else lies along x.
  */
 export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGTH) {
   if (solids.length) return solids;
+  if (flatOnly(family, { solids })) return [];
   const up = stands(family);
   const balls = profiles.filter((p) => p.ball).map((p) => p.ball);
   if (balls.length) {
@@ -98,7 +103,7 @@ function centreLines(solids) {
   // Parts of a pipe fitting point every way: each has its own axis, and axes in line are one line.
   if (solids.some((s) => s.aim)) return axesOf(solids);
   // A moulded thing such as a toilet has no centre lines, nor has a part that was put beside the axis.
-  if (solids.some((s) => s.kind === 'loft' || s.quarter || s.move)) return lines;
+  if (solids.some((s) => s.kind === 'loft' || s.kind === 'mesh' || s.quarter || s.move)) return lines;
   const upright = solids.filter((s) => s.views && ['turn', 'sweep'].includes(s.kind));
   if (upright.length) {
     const zs = solids.flatMap((s) => meshOf(s).points.map((p) => p[2]));
@@ -157,7 +162,8 @@ const wires = new WeakMap();
 /** The faces of a solid with their normals, and its edges with the faces beside them: the same for every view. */
 function wiresOf(solid) {
   if (wires.has(solid)) return wires.get(solid);
-  const { points, faces } = meshOf(solid, 2, false);
+  // In a plate with hundreds of holes each hole is small, so it needs fewer sides.
+  const { points, faces } = meshOf(solid, (solid.holes?.length ?? 0) > 150 ? 1 : 2, false);
   const keys = new Map();
   const corner = points.map((p) => { const key = p.map((v) => Math.round(v * 1e3)).join(); if (!keys.has(key)) keys.set(key, keys.size); return keys.get(key); });
   const triangles = [];
@@ -181,10 +187,20 @@ function wiresOf(solid) {
   return made;
 }
 
+const isPlant = (s) => s.kind === 'limbs' || s.kind === 'leaves';
+
 /** The lines and the visible faces of the solids in one view. */
 export function viewOf(solids, name) {
   const { right, up, depth } = VIEWS[name];
   const flat = (p) => [right(p), up(p), depth(p)];
+  // Plants get lines of their own: the edges of every leaf would only be noise.
+  const plants = solids.filter(isPlant);
+  if (plants.length) {
+    // The dark core that fills a shrub is not a line in a drawing.
+    const rest = solids.filter((s) => !isPlant(s) && s.material !== 'beplanting');
+    const [green, other] = [plantLines(plants, flat, name === 'top'), rest.length ? viewOf(rest, name) : { faces: [], lines: [] }];
+    return { faces: [...other.faces, ...green.faces], lines: [...other.lines, ...green.lines] };
+  }
   const covers = [];
   const edges = [];
   const faces = [];
@@ -274,10 +290,10 @@ export function drawingOf(solids, profiles = []) {
   if (solids.some((s) => s.model)) return lineworkOf([], profiles);
   if (solids.some((s) => s.views)) {
     const points = solids.flatMap((s) => meshOf(s).points);
-    const [zs, ys] = [points.map((p) => p[2]), points.map((p) => p[1])];
+    const [low, high, back] = points.reduce(([lo, hi, y], p) => [Math.min(lo, p[2]), Math.max(hi, p[2]), Math.max(y, p[1])], [Infinity, -Infinity, -Infinity]);
     const [front, top] = ['front', 'top'].map((name) => viewOf(solids, name).lines);
     // The gap goes with the size of the part, so that a small one does not lie far from its plan.
-    const shift = Math.min(...zs) - Math.max(...ys) - Math.min(250, Math.max(20, 0.25 * (Math.max(...zs) - Math.min(...zs))));
+    const shift = low - back - Math.min(250, Math.max(20, 0.25 * (high - low)));
     // What a later phase takes away is an area of its own under the lines.
     const gone = solids.filter((s) => s.phase?.demolished).flatMap((s) => {
       const xs = flatten(s.outline).map((p) => p[0]);

@@ -66,7 +66,7 @@ def fig_2(g):
         a = math.radians(7+12.7*i); p = (m+K*math.cos(a), Y-K*math.sin(a)); lijnen.append([p, (c-d, y), (c+d, y), (2*c-p[0], p[1])])
     a = math.radians(70.5); p = (m+K*math.cos(a), Y-K*math.sin(a)); lijnen += [[p, (c-64.2, 188)], [(2*c-p[0], p[1]), (c+64.2, 188)]]
     for d, y0, y1 in ((37.5, 189, 207.5), (28.6, 207.5, 225.5), (18.8, 225.5, 243), (10.2, 243, 260.5), (0, 260.5, 277)): lijnen += [(c+s*d, y0, c+s*d, y1) for s in ((1, -1) if d else (1,))]
-    natuur(g, (X[0], 189, X[1], 296), lijnen, gat, 0, .9, 4); natuur(g, (c-w+4.3, 316, c+w-4.3, 468), [(330, y, 430, y) for y in (332.6, 350, 367.4, 384.5, 401.6, 418.6, 435.4, 452)], None, 0, .9, 4)
+    voegwerk(g, (X[0], 189, X[1], 296), lijnen, gat); voegwerk(g, (c-w+4.3, 316, c+w-4.3, 468), [(330, y, 430, y) for y in (332.6, 350, 367.4, 384.5, 401.6, 418.6, 435.4, 452)])
     kap_(g, c-w, c+w, 317.4, 'r.6+.8 t3.2+1.8 r3.6-.2 r1.4+1.4 k4.6+3 r1.2+.8 z4+2.6 r3+1.2', 0, T); kap_(g, c-w, c+w, 487, 'r16.6+4.4 k2.6-3 r1.4-1', 0, T)
     for x0, x1, s in ((284, 296.6, 1), (469.8, 481.9, -1)): g.consool(x0, x1, 189.6, 222.6, 11, 6, 0); [bloemblad(g, x0+(x1-x0)*t, 214, 17, 5, 0, 3, 7, .6) for t in (.24, .74)]; bloemblad(g, (x0+x1)/2, 216, 24, 5.4, 0, 3.4, 7.4, .6)
     # het hoofdgestel
@@ -78,43 +78,50 @@ def fig_2(g):
     bloemblad(g, 300, 160, 9, 4, 100, 2, 1.4, .8); bloemblad(g, 312, 160, 8, 3.6, 120, 2, 1.4, .8); grond(g, 284, 486, 487.4)
 
 
-def fig_3_4(g):
-    # 3 en 4: zware penanten met ronde banden; links een boog van bossage, rechts lagen die beurtelings vooruitsteken en om de hoek de boog in lopen.
-    p3, p4 = 586, 885.5; m = (p3+p4)/2; r = m-p3-41; Y, T, R = 283, 58, 148; X = (491, 978); k = dict(links=0, rechts=0); M0, M2 = m-(p4-p3), m+(p4-p3)
-    O = lambda q, e=0: poort(q-r-e, q+r+e, 290, Y); g.vlak((X[0], 100, m, 282), -1, T, N, [O(M0), O(m)]); g.vlak((m, 100, X[1], 282), 0, T, N, [O(m), O(M2)])
-    hoek = [9.3*i for i in range(10)]; vak = box(X[0], 120, m, 282)
+BOOG_34 = 586, 885.5, 735.75, 108.75, 283, 58, 148                          # hart van beide penanten, van de boog, straal, geboorte, dikte, buitenstraal
+KAP_34 = 'k5.4+3.4 r.6+.6 r6.8+3.6 r.8+.8 z4.6+3.6 r3.4+.8'
+
+
+def penant_34(g, c, x0, x1):
+    """Een zware penant met ronde banden, met de lijst erboven en de vloer eronder van x0 tot x1."""
+    T = BOOG_34[5]; g.vlak((c-41, 280, c+41, 489), 0, T); [kap_(g, c-41, c+41, y, 'k3+5.4 r11.4 k3-5.4', 0, T) for y in (343, 377.8, 412.2)]; kap_(g, c-41, c+41, 489, 'r37+7.4 r11.6-2 h7.4-3.2 r3-.8', 0, T); kap_(g, c-41, c+41, 308.8, 't4.6+3', 0, T); kap_(g, c-41, c+41, 297.4, 'r.8+2.4 k7.4+7 r8+.8', 0, T)
+    kap_(g, x0, x1, 120.5, KAP_34, 0, T, links=0, rechts=0); grond(g, x0-7 if c < 700 else x0, x1 if c < 700 else x1-2, 489.4, 16, 76)
+
+
+def fig_3(g):
+    # 3: een zware penant met ronde banden en een boog van bossage, tot aan de halve sluitsteen.
+    p3, p4, m, r, Y, T, R = BOOG_34; x0 = 491; M0 = m-(p4-p3); O = lambda q: poort(q-r, q+r, 290, Y); g.vlak((x0, 100, m, 282), -2.4, T, N, [O(M0), O(m)]); hoek = [9.3*i for i in range(10)]; vak = box(x0, 120, m, 282)
     for q, s in ((m, 1), (M0, -1)):
-        S = [ringsteen(q, Y, r, R, *((180-a, 180-e) if s > 0 else (e, a))).intersection(vak) for a, e in zip(hoek, hoek[1:])]; kussens(g, [d for v in S for d in delen(v) if d.area > 20], 2.6, 2.6, 1.1, diep=2)
+        S = [ringsteen(q, Y, r, R, *((180-a, 180-e) if s > 0 else (e, a))).intersection(vak) for a, e in zip(hoek, hoek[1:])]; kussens(g, [d for v in S for d in delen(v) if d.area > 20], 2.6, 3.2, 1.1, diep=3)
     J = [120.5, 136.5, 155.5, 174.5, 192.5, 211, 228.5, 247.5, 265.5, 281.4]; weg = unary_union([Point(q, Y).buffer(R, quad_segs=24) for q in (M0, m)])
-    kussens(g, [d for a, e in zip(J, J[1:]) for d in delen(box(X[0], a, m-13, e).difference(weg)) if d.area > 24], 2.6, 2.6, 1.1, diep=2)
-    # de lagen van fig. 4
-    kn = [(41, 281.5), (42.4, 265), (47, 246.5), (48, 227.5), (55.5, 209), (64, 190.5), (75.5, 172.5), (90.5, 154), (108.5, 135)]; rand = box(X[0], 0, X[1], 999)
+    kussens(g, [d for a, e in zip(J, J[1:]) for d in delen(box(x0, a, m-13, e).difference(weg)) if d.area > 24], 2.6, 3.2, 1.1, diep=3); wigsteen(g, (723.6, m), (726.8, m), [(9, 120.6), (7, 172.8)], T); penant_34(g, p3, x0, m)
+
+
+def fig_4(g):
+    # 4: dezelfde penant met lagen die beurtelings vooruitsteken en om de hoek de boog in lopen; de sluitsteen heeft een kop.
+    p3, p4, m, r, Y, T, _ = BOOG_34; x1 = 978; M2 = m+(p4-p3); O = lambda q: poort(q-r, q+r, 290, Y); g.vlak((m, 100, x1, 282), 0, T, N, [O(m), O(M2)])
+    kn = [(41, 281.5), (42.4, 265), (47, 246.5), (48, 227.5), (55.5, 209), (64, 190.5), (75.5, 172.5), (90.5, 154), (108.5, 135)]; rand = box(m, 0, x1, 999)
     for i in (1, 3, 5, 7):
         (d0, y0), (d1, y1) = kn[i], kn[i+1]; a, e = 9.3*i, 9.3*(i+1); C = lambda s, f, h: ((m if s < 0 else M2)-s*(r-h)*math.cos(math.radians(f)), Y-(r-h)*math.sin(math.radians(f))); b = lambda s: [C(s, a, 0), C(s, a+.7, 3.6), C(s, a+2.4, 5.6), C(s, e-2.4, 5.6), C(s, e-.7, 3.6), C(s, e, 0)]
         q = Polygon([(p4-d0, y0), *b(-1), (p4-d1, y1), (p4+d1, y1), *b(1)[::-1], (p4+d0, y0)]).buffer(0).intersection(rand); [g.vlak(d.buffer(-u, join_style=2), v, T-u) for d in delen(q) for u, v in ((.2, 4), (1, 5.2), (2.2, 6))]
-    # de sluitsteen: links glad, rechts met een halve kop
-    wigsteen(g, (723.6, m), (726.8, m), [(9, 120.6), (7, 172.8)], T); wigsteen(g, (m, 755), (m, 750), [(9, 120.6), (8, 165), (8, 173), (5.6, 178.6), (1, 181)], T); u = 8.4
+    wigsteen(g, (m, 755), (m, 750), [(9, 120.6), (8, 165), (8, 173), (5.6, 178.6), (1, 181)], T); u = 8.4
     for d, y, l, b, a in ((5, 143, 11, 5, -20), (9, 143, 10, 5, 8), (12, 146, 9, 4.6, 34)): bloemblad(g, m+d, y, l, b, a, 3, u, .4)
     bol(g, m+6, 151, 5.4, 6, 8, hoog=4.6, uit=u); bol(g, m+1.8, 150.6, 1.6, 5, 4, hoog=7.6, uit=u); steel(g, vloei([(m+3, 145), (m+7, 143.8), (m+11, 146.6)], 4), 1.1, .8, u+3.6, 1.2); bol(g, m+6.6, 147.6, 2, 1.2, hoog=2, uit=u+4)
-    steel(g, vloei([(m+1, 156), (m+6, 155.4), (m+11, 158), (m+14, 154)], 4), 1.6, .8, u+3, 1.2); [bloemblad(g, m+d, 157, l, 4.2, a, 3, u, .7) for d, l, a in ((1.6, 21, 176), (5, 17, 172), (8.6, 13, 164))]
-    kap_(g, *X, 120.5, 'k5.4+3.4 r.6+.6 r6.8+3.6 r.8+.8 z4.6+3.6 r3.4+.8', 0, T, **k)
-    for c in (p3, p4):
-        g.vlak((c-41, 280, c+41, 489), 0, T); [kap_(g, c-41, c+41, y, 'k3+5.4 r11.4 k3-5.4', 0, T) for y in (343, 377.8, 412.2)]; kap_(g, c-41, c+41, 489, 'r37+7.4 r11.6-2 h7.4-3.2 r3-.8', 0, T); kap_(g, c-41, c+41, 308.8, 't4.6+3', 0, T); kap_(g, c-41, c+41, 297.4, 'r.8+2.4 k7.4+7 r8+.8', 0, T)
-    grond(g, 484, 976, 489.4, 16, 76)
+    steel(g, vloei([(m+1, 156), (m+6, 155.4), (m+11, 158), (m+14, 154)], 4), 1.6, .8, u+3, 1.2); [bloemblad(g, m+d, 157, l, 4.2, a, 3, u, .7) for d, l, a in ((1.6, 21, 176), (5, 17, 172), (8.6, 13, 164))]; penant_34(g, p4, m, x1)
 
 
 def fig_5(g):
     # 5: penanten en bogen van blokken in verband, met een sluitsteen door de architraaf en een kroonlijst op blokjes.
-    p = (165.5, 394.5); r, Y, T = 82.5, 672, 50; X = (107.4, 468); A = [p[0]-114.5, p[0]+114.5, p[1]+114.5]; g.vlak((X[0], 528, X[1], 673.6), -1.4, T, N, [poort(q-r, q+r, 680, Y) for q in A]); L = []
+    p = (165.5, 394.5); r, Y, T = 82.5, 672, 50; X = (107.4, 468); A = [p[0]-114.5, p[0]+114.5, p[1]+114.5]; g.vlak((X[0], 528, X[1], 673.6), -3.2, T, N, [poort(q-r, q+r, 680, Y) for q in A]); L = []
     I = lambda q, a, s: (q+s*r*math.cos(math.radians(a)), Y-r*math.sin(math.radians(a))); kn = [(15, 655.5), (17.4, 639.5), (22, 624), (26.4, 607.4), (34.8, 591), (46.6, 573.6)]
     for c in p:
         for i, (d, y) in enumerate(kn): a = 9.4*(i+1); L.append([I(c-114.5, a, 1), (c-d, y), (c+d, y), I(c+114.5, a, -1)])
         for s in (1, -1): L += [[I(c+s*114.5, a, -s), (c+s*d, 557)] for a, d in ((65.8, 63.4), (75.2, 84), (84, 103.4))]
         for d, y0, y1 in ((23.2, 557, 573.6), (46.6, 557, 573.6), (34.8, 573.6, 591), (25.6, 591, 607.4), (21, 607.4, 624), (17.4, 624, 639.5), (15, 639.5, 655.5)): L += [(c+s*d, y0, c+s*d, y1) for s in (1, -1)]
         L += [(c, 557, c, 573.6), (c, 591, c, 607.4)]
-    stenen_(g, (X[0], 557.4, X[1], 672.8), L, unary_union([poort(q-r, q+r, 680, Y) for q in A]), .6, 2.2, 2.1); wigsteen(g, (266, 298), (270.4, 293.6), [(6, 545.6), (5, 590.6)], T)
+    stenen_(g, (X[0], 557.4, X[1], 672.8), L, unary_union([poort(q-r, q+r, 680, Y) for q in A]), .6, 3.4, 4.2); wigsteen(g, (266, 298), (270.4, 293.6), [(6, 545.6), (5, 590.6)], T)
     for c in p:
-        g.vlak((c-32, 672, c+32, 891), -1.4, T); stenen_(g, (c-30.8, 690.8, c+30.8, 870.2), [(c-40, 691+16.28*i, c+40, 691+16.28*i) for i in range(1, 11)]+[(c, 691+16.28*i, c, 691+16.28*(i+1)) for i in range(0, 11, 2)], None, .6, 2.4, 2.1)
+        g.vlak((c-32, 672, c+32, 891), -3.2, T); stenen_(g, (c-30.8, 690.8, c+30.8, 870.2), [(c-40, 691+16.28*i, c+40, 691+16.28*i) for i in range(1, 11)]+[(c, 691+16.28*i, c, 691+16.28*(i+1)) for i in range(0, 11, 2)], None, .6, 3.4, 4.2)
         g.vlak((c-34, 673.6, c+34, 691), 2, T+2); g.vlak((c-35, 870.8, c+34.6, 891), 2.6, T+2)
     kap_(g, *X, 557.5, 'r6.4+1.6 r5+1 r.8+.8 r9.6-.4 r.8+6 r1.6+1 r5.6+2 r.6+.6 z6.8+6 r1.8+.8', 0, T, links=2, rechts=0)
     for i in range(14): x = 127.4+25.1*i; g.vlak((x, 535.8, x+8.2, 544.6), 8, -2)
@@ -161,8 +168,8 @@ def fig_7(g):
     for q, v in zip(A, ((X[0], p[0]), p, (p[1], X[1]))): ringband(g, q, Y, [(127.7, 134.6, 1.6), *E], 180, 0, box(v[0], 0, v[1], 1200), voet=1176.6)
     kap_(g, *X, 1019.6, 'r5.6+1.4 r7.4+1 r6.6+1 r.4+.8 k3+2.2', 0, T, **k); kap_(g, *X, 949, 'h4.4+3 r4.8+.8 r1.6+1 k4.6+3.8 r1.8+.8 r8.4+7 r.6+.6 k3.4+1.6', 0, T, **k)
     for c in p:
-        w = 17.5; P = box(c-13, 1221, c+13, 1406.4); g.vlak((c-w, 1175, c+w, 1422), 0, T, N, [P]); inzet(g, P, 0, 'r.5-.5 h3-2 r.4', -2.5, N, T); kap_(g, c-w, c+w, 1194.4, 'h4.2+6.4 r6.8+2.6 r.8+1 z2+1.6 r4+1.4', 0, T); kap_(g, c-w, c+w, 1216.4, 't3.4+2.6', 0, T); kap_(g, c-w, c+w, 1420.4, 'r.4+6 h4.4-3 r4.4-.6', 0, T)
-        Q = box(c-21.6, 1434, c+21.6, 1454); g.vlak((c-24.5, 1428, c+24.5, 1483.4), 7, T+7, N, [Q]); inzet(g, Q, 7, 'r.5-.5 h3-2 r.4', 4.5, N, T+7); kap_(g, c-24.5, c+24.5, 1431.4, 'h4.4+3 r1.2+.8 k2.4+3 r.8 k2.2-1.6', 7, T+7); kap_(g, c-24.5, c+24.5, 1483.4, 'r15+9.6 h8-7 r3.2-.8', 7, T+7)
+        w = 17.5; P = box(c-13, 1221, c+13, 1406.4); g.vlak((c-w, 1175, c+w, 1422), 0, T, N, [P]); inzet(g, P, 0, 'k1.2+1.2 r.5-1.7 h3-3 r.4', -3.6, N, T); kap_(g, c-w, c+w, 1194.4, 'h4.2+6.4 r6.8+2.6 r.8+1 z2+1.6 r4+1.4', 0, T); kap_(g, c-w, c+w, 1216.4, 't3.4+2.6', 0, T); kap_(g, c-w, c+w, 1420.4, 'r.4+6 h4.4-3 r4.4-.6', 0, T)
+        Q = box(c-21.6, 1434, c+21.6, 1454); g.vlak((c-24.5, 1428, c+24.5, 1483.4), 7, T+7, N, [Q]); inzet(g, Q, 7, 'k1+1 r.5-1.6 h2.4-2.4 r.4', 3.9, N, T+7); kap_(g, c-24.5, c+24.5, 1431.4, 'h4.4+3 r1.2+.8 k2.4+3 r.8 k2.2-1.6', 7, T+7); kap_(g, c-24.5, c+24.5, 1483.4, 'r15+9.6 h8-7 r3.2-.8', 7, T+7)
     grond(g, 95, 457, 1483.8, 24, 60)
 
 
@@ -185,8 +192,8 @@ def fig_8(g):
     p = (579.5, 868.5); r, Y, T = 120.5, 1165, 42; X = (478, 968); A = [p[0]-144.5, p[0]+144.5, p[1]+144.5]; k = dict(links=0, rechts=0); g.vlak((X[0], 926, X[1], 1166), 0, T, N, [poort(q-r, q+r, 1190, Y) for q in A]); L = 'r4.6+1.2 r.4+.4 k1.6+1 r.6'
     a0 = math.degrees(math.acos((X[0]-A[0])/r)); a1 = math.degrees(math.acos((X[1]-A[2])/r)); g.lijst(cirkelboog(A[0], Y, r, a0, 0, stap=4), L, 0, 6); g.lijst(cirkelboog(A[1], Y, r, 180, 0, stap=4), L, 0, 0); g.lijst(cirkelboog(A[2], Y, r, 180, a1, stap=4), L, 0, 7)
     for q, v, t in zip(A, ((X[0], p[0]), p, (p[1], X[1])), ((90-a0+2, 88.6, 9), (-88.6, 88.6, 30), (-88.6, 90-a1-2, 9))):
-        ringband(g, q, Y, [(127, 143, .7), (142.4, 144.6, 2.4), (144.6, 149, 1.6), (149, 150.2, 2.4), (150.2, 151.6, 3)], 180, 0, box(v[0], 0, v[1], 1200)); rankboog(g, q, Y, 135, 6.4, *t, .7, 1.1)
-    [wapen_8(g, c) for c in p]
+        ringband(g, q, Y, [(127, 143, .7), (142.4, 144.6, 2.4), (144.6, 149, 1.6), (149, 150.2, 2.4), (150.2, 151.6, 3)], 180, 0, box(v[0], 0, v[1], 1200)); dieper(g, 1.2, lambda: rankboog(g, q, Y, 135, 6.4, *t, .7, 1.1), .7)
+    dieper(g, 1.2, lambda: [wapen_8(g, c) for c in p])
     # architraaf, fries en kroonlijst
     kap_(g, *X, 1020.8, 'r2.2+1.2 r9.6-.8 r3.6+3 r11-.8 r4.2+.8 r1.4+1 k3.4+2.4 r1.2+.8 r3+1', 0, T, **k); parels(g, [(X[0]+1, 992.2), (X[1]-1, 992.2)], 9, 1.7, 3.2)
     for i in range(13): x = 509.4+36.1*i; g.vlak((x-6.8, 1009, x+6.8, 1018.6), 2, -.2); [bloemblad(g, x+d, 1018, 8.6, 4, a, 1.8, 2, .5) for d, a in ((-3, -14), (0, 0), (3, 14))]
@@ -204,4 +211,4 @@ def fig_8(g):
 
 
 @blad('054L', 'Arcaden: acht bogenrijen op penanten, van gladde boog en bossage tot pilasters met kralen, ranken en wapenschilden', (18, 5), 1535)
-def _(b, H): g = Gevel(b, H); [f(g) for f in (fig_1, fig_2, fig_3_4, fig_5, fig_6, fig_7, fig_8)]
+def _(b, H): g = Gevel(b, H); [dieper(g, 1.6, lambda: f(g)) for f in (fig_1, fig_2, fig_3, fig_4, fig_5, fig_6, fig_7, fig_8)]

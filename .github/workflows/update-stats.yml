@@ -38,6 +38,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/generate-release-notes.js
 
+      # Vertalingen van release-regels per repo en taal, voor de widget in de browser.
+      - name: Release note translations per repo
+        run: node scripts/build-release-notes-i18n.js
+
       # Redactionele koppen per release, opgehaald bij het product zelf.
       # Voedt de releasetijdlijn op de productpagina. Faalt nooit hard: is de
       # bron onbereikbaar, dan blijft de vorige data staan.
@@ -127,6 +131,11 @@ jobs:
       # op GitHub is bewerkt. Een fout hier mag de cijfers niet tegenhouden.
       - name: Rebuild AI skills from the wiki
         run: node scripts/build-ai-skills.js
+        continue-on-error: true
+
+      # Als laatste: de datum per pagina in sitemap.xml, op basis van de inhoud.
+      - name: Set lastmod in sitemap.xml
+        run: node scripts/build-sitemap-lastmod.js
         continue-on-error: true
 
       - name: Cleanup old history (keep 90 days)

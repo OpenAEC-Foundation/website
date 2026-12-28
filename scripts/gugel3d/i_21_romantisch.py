@@ -386,4 +386,6 @@ def details_2(g):
 
 
 @blad('053L', 'Deuren en poortdeuren uit de romantische school: negen deuren met bovenlichten, bogen en smeedwerk, en de profielen van hun dagkanten', (16, 6), 1519)
-def _(b, H): g = Gevel(b, H); [f(g) for f in (fig_1, fig_2, fig_3, fig_4, fig_5, fig_6, fig_7, fig_8, fig_9, details_1, details_2)]
+def _(b, H):
+    g = Gevel(b, H)
+    for f, d in ((fig_1, 1.25), (fig_2, 1.25), (fig_3, 1.25), (fig_4, 1.25), (fig_5, 1.25), (fig_6, 1.25), (fig_7, 1.25), (fig_8, 1.25), (fig_9, 1.25), (details_1, 1), (details_2, 1)): dieper(g, d, lambda: f(g))

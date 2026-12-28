@@ -1,7 +1,8 @@
 """Een plaat klein opslaan: wat zich herhaalt staat er één keer in, met de plaatsen erbij.
 
 {l: [...], h: [dx, dz, ...]} zijn losse onderdelen op elke verplaatsing (dx, dz), het begin is 0, 0;
-{l: [...], e: [12 getallen]} zijn losse onderdelen die ook nog eens met die matrix geplaatst worden (de hoek om).
+{l: [...], e: [12 getallen, ...]} zijn losse onderdelen die ook nog eens met elk van die matrices geplaatst worden (de hoek om);
+met z: 1 staan ze er alleen met die matrices, zoals de gelijke zijden van een toren.
 """
 import json
 
@@ -26,7 +27,7 @@ def stand(c):
         zet(c[2], 1); zet(c[3], 0 if a == 6 else 2); paar(c[4], 0, 2 if a == 6 else 0); return (c[0], a, len(c[4]), *c[5:]), g, r
     if a == 9: zet(c[2], 1); zet(c[3], 2); [zet(v, 0) for v in c[4]]; return (c[0], a, len(c[4]), *c[5:]), g, r
     if a == 10: return (c[0], a, *c[4], c[5], *map(str, c[6:])), [c[2], c[3]], [1, 2]
-    if a == 11: paar(c[2], 1, 2); return (c[0], a, len(c[2]), c[3], *c[4]), g, r
+    if a == 11: paar(c[2], 1, 2); return (c[0], a, len(c[2]), c[3], *c[4], *(c[5] if len(c) > 5 else ())), g, r
     return (json.dumps(c),), [], []
 
 
@@ -98,23 +99,33 @@ def pak(l):
     return klaar
 
 
+def kaal(u):
+    """Een onderdeel met een matrix als (zelfde onderdeel zonder die matrix, matrix)."""
+    g = u['g']; return (g[0] if len(g) == 1 else {k: v for k, v in u.items() if k != 'm'}), tuple(u['m'])
+
+
 def inpakken(d):
-    """Eerst wat ook de hoek om staat, dan wat zich herhaalt."""
-    los, om, bekend = [], {}, {}
+    """Eerst wat ook de hoek om staat, dan wat vaker op een eigen vlak staat, dan wat zich herhaalt."""
+    tekst = lambda u: json.dumps(u['g'] if isinstance(u, dict) else [u], separators=(',', ':'))
+    los, matrix, bekend, eigen = [], {}, {}, {}
     for u in d:
-        if isinstance(u, dict) and 'm' in u:
-            t = json.dumps(u['g'], separators=(',', ':')); m = tuple(u['m'])
-            if bekend.get(t): om.setdefault(m, []).append(bekend[t].pop()); continue
-        else:
-            t = json.dumps(u['g'] if isinstance(u, dict) else [u], separators=(',', ':')); bekend.setdefault(t, []).append(len(los))
-        los.append(u)
-    weg = {i for l in om.values() for i in l}
-    return pak([u for i, u in enumerate(los) if i not in weg])+[{'l': pak([los[i] for i in l]), 'e': list(m)} for m, l in om.items()]
+        if isinstance(u, dict) and 'm' in u and 'w' not in u:
+            t = tekst(u); i = bekend.get(t)
+            if i: i.append(i.pop(0)); matrix.setdefault(i[-1], []).append(tuple(u['m']))   # om de beurt bij een van de gelijke stukken
+            else: w, m = kaal(u); eigen.setdefault((t, u.get('n')), [w, []])[1].append(m)
+            continue
+        bekend.setdefault(tekst(u), []).append(len(los)); los.append(u)
+    om, vlak = {}, {}
+    for i, m in matrix.items(): om.setdefault(tuple(m), []).append(los[i])
+    for w, m in eigen.values(): vlak.setdefault(tuple(m), []).append(w)
+    plat = lambda m: [v for r in m for v in r]; klaar = [{'l': pak(l), 'e': plat(m)} for m, l in om.items()]
+    for m, l in vlak.items(): klaar += [{'g': [l[0]], 'm': list(m[0])}] if len(m) == len(l) == 1 else [{'l': pak(l), 'e': plat(m), 'z': 1}]
+    return pak([u for i, u in enumerate(los) if i not in matrix])+klaar
 
 
 def uitpakken(d):
     """Alle onderdelen los, voor het tellen en nakijken."""
     n = 0
     for u in d:
-        n += uitpakken(u['l'])*(len(u.get('h', (0, 0)))//2)*(2 if 'e' in u else 1) if isinstance(u, dict) and 'l' in u else 1
+        n += uitpakken(u['l'])*((0 if u.get('z') else len(u.get('h', (0, 0)))//2)+len(u.get('e', ()))//12) if isinstance(u, dict) and 'l' in u else 1
     return n

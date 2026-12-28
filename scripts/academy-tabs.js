@@ -25,30 +25,34 @@ const CSS_RE = /<link rel="stylesheet" href="\/shared\/academy-tabs\.css[^"]*">/
 const BLOCK_RE = /<!-- academy-tabs:start -->[\s\S]*?<!-- academy-tabs:end -->/;
 
 const TABS = [
-  { id: 'leren', path: '/academy/leren/', nl: 'Leren', en: 'Learn' },
-  { id: 'wiki', path: '/wiki/', nl: 'Wiki', en: 'Wiki' },
-  { id: 'bibliotheek', path: '/academy/bibliotheek/', nl: 'Bibliotheek', en: 'Library' },
-  { id: 'details', path: '/academy/details/', nl: 'Details', en: 'Details' },
-  { id: 'ai-skills', path: '/academy/ai-skills/', nl: 'AI-skills', en: 'AI skills' },
+  { id: 'leren', path: '/academy/leren/', nl: 'Leren', en: 'Learn', de: 'Lernen' },
+  { id: 'wiki', path: '/wiki/', nl: 'Wiki', en: 'Wiki', de: 'Wiki' },
+  { id: 'bibliotheek', path: '/academy/bibliotheek/', nl: 'Bibliotheek', en: 'Library', de: 'Bibliothek' },
+  { id: 'details', path: '/academy/details/', nl: 'Details', en: 'Details', de: 'Details' },
+  { id: 'ai-skills', path: '/academy/ai-skills/', nl: 'AI-skills', en: 'AI skills', de: 'KI-Skills' },
 ];
-const LABEL = { nl: 'Delen van de OpenAEC Academy', en: 'Parts of the OpenAEC Academy' };
+const LABEL = { nl: 'Delen van de OpenAEC Academy', en: 'Parts of the OpenAEC Academy', de: 'Bereiche der OpenAEC Academy' };
+
+// Van de Academy is alleen de bibliotheek in het Duits; de andere tabs wijzen op een Duitse pagina naar het Engels.
+const langOf = lang => (lang === 'en' || lang === 'de' ? lang : 'nl');
+const prefixOf = (l, id) => (l === 'nl' ? '' : l === 'de' && id === 'bibliotheek' ? '/de' : '/en');
 
 /** De tabs als één regel HTML. active = 'overzicht' (de voorpagina), 'leren', 'wiki', 'bibliotheek' of 'details'. */
 function tabsHtml(lang, active) {
-  const l = lang === 'en' ? 'en' : 'nl';
-  const pre = l === 'en' ? '/en' : '';
-  const items = TABS.map(t => `<li><a href="${pre}${t.path}"${t.id === active ? ' aria-current="page"' : ''}>${t[l]}</a></li>`).join('');
-  return `<nav class="acad-tabs" aria-label="${LABEL[l]}"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="${pre}/academy/"${active === 'overzicht' ? ' aria-current="page"' : ''}>OpenAEC Academy</a><ul>${items}</ul></div></nav>`;
+  const l = langOf(lang);
+  const items = TABS.map(t => `<li><a href="${prefixOf(l, t.id)}${t.path}"${t.id === active ? ' aria-current="page"' : ''}>${t[l]}</a></li>`).join('');
+  return `<nav class="acad-tabs" aria-label="${LABEL[l]}"><div class="acad-tabs-inner"><a class="acad-tabs-brand" href="${prefixOf(l)}/academy/"${active === 'overzicht' ? ' aria-current="page"' : ''}>OpenAEC Academy</a><ul>${items}</ul></div></nav>`;
 }
 
 const SEARCH = {
   nl: { label: 'Zoek in de wiki', home: '/wiki/', index: '/data/wiki-index.json', crumbs: 'Kruimelpad' },
   en: { label: 'Search the wiki', home: '/en/wiki/', index: '/data/wiki-index.en.json', crumbs: 'Breadcrumb' },
+  de: { label: 'Im Wiki suchen (englisch)', home: '/en/wiki/', index: '/data/wiki-index.en.json', crumbs: 'Navigationspfad' },
 };
 
 /** Eén balk met de tabs links en het zoekveld van de wiki rechts (shared/wiki.js). */
 function barHtml(lang, active, indent = '  ') {
-  const l = lang === 'en' ? 'en' : 'nl';
+  const l = langOf(lang);
   const s = SEARCH[l];
   const tabs = tabsHtml(l, active).match(/<a class="acad-tabs-brand"[\s\S]*?<\/ul>/)[0];
   return `${indent}<div class="acad-tabs wiki-bar" data-wiki-lang="${l}" data-wiki-index="${s.index}"><div class="acad-tabs-inner">
@@ -62,7 +66,7 @@ ${indent}</div></div>`;
 
 /** Bovenste regel van de artikelkop: kruimelpad links, auteur en label rechts. items en by zijn HTML. */
 function topHtml(lang, items, { by = '', badge = '', indent = '  ' } = {}) {
-  const l = lang === 'en' ? 'en' : 'nl';
+  const l = langOf(lang);
   const meta = [by && `<span class="wiki-by">${by}</span>`, badge].filter(Boolean).join('');
   return `${indent}<div class="wiki-top"><div class="wiki-top-inner">
 ${indent}  <nav class="wiki-crumbs" aria-label="${SEARCH[l].crumbs}"><ol>${items}</ol></nav>${meta ? `
