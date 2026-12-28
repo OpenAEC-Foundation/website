@@ -6,19 +6,19 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux, Web
 **Category:** Project Planning
-**Current version:** v2026.52.0 (2026-12-21)
+**Current version:** v2026.53.0 (2026-12-28)
 **Tool ID:** `open-planner-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-planner-studio`
 
 ## Live stats
 
-- Stars: **127**
-- Commits: **13418**
+- Stars: **130**
+- Commits: **13469**
 - Forks: **46**
-- Open issues: **50**
-- Releases: **30**
-- Total downloads: **12,089**
-- Downloads by platform: Windows (7729), Linux (AppImage) (1338), Linux (deb) (906), macOS (870), Archive (425), Linux (rpm) (333), Other (306), Linux (snap) (182)
+- Open issues: **47**
+- Releases: **31**
+- Total downloads: **12,546**
+- Downloads by platform: Windows (7912), Linux (AppImage) (1381), Linux (deb) (947), macOS (911), Archive (484), Linux (rpm) (375), Other (332), Linux (snap) (204)
 
 ## Key features
 
@@ -76,7 +76,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-planner-studio/
 - Live demo: https://open-planner-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-planner-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-planner-studio/releases/tag/v2026.52.0
+- Latest release: https://github.com/OpenAEC-Foundation/open-planner-studio/releases/tag/v2026.53.0
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-planner-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)
@@ -87,8 +87,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Planner.Studio_2026.48.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.48.0/Open.Planner.Studio_2026.48.0_x64-setup.nsis.zip) (v2026.48.0 — 17.9 MB)
 - [Windows · Open.Planner.Studio_2026.50.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.50.0/Open.Planner.Studio_2026.50.0_x64-setup.nsis.zip) (v2026.50.0 — 18.5 MB)
 - [Windows · Open.Planner.Studio_2026.50.1_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.50.1/Open.Planner.Studio_2026.50.1_x64-setup.nsis.zip) (v2026.50.1 — 18.7 MB)
+- [Windows · Open.Planner.Studio_2026.52.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.52.0/Open.Planner.Studio_2026.52.0_x64-setup.exe) (v2026.52.0 — 19 MB)
 - [Windows · Open.Planner.Studio_2026.47.0_x64-setup.nsis.zip](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.47.0/Open.Planner.Studio_2026.47.0_x64-setup.nsis.zip) (v2026.47.0 — 17.5 MB)
-- [Windows · Open.Planner.Studio_2026.44.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-planner-studio/releases/download/v2026.44.0/Open.Planner.Studio_2026.44.0_x64-setup.exe) (v2026.44.0 — 16.8 MB)
 
 ---
 

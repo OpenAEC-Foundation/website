@@ -134,7 +134,7 @@
   },
   {
    "n": "open_file",
-   "o": "Open a model file in the viewer (as File > Open) and wait until it is loaded. Formats: IFC (.ifc .ifczip), IFC5 (.ifcx), STEP (.stp .step .stpz), Revit (.rvt .rfa), SketchUp (.skp), Blender (.blend), FreeCAD (.fcstd), Archicad (.pln .pla), Inventor (.ipt .iam), Allplan (.ndw .prj), Tekla (.db1, or the model folder), SolidWorks (.sldprt .sldasm), Solid Edge (.par .psm .asm), Vectorworks (.vwx .sta), Vertex BD (.vxz .vxm) and Hundegger BTL (.btl), coordination files of a model checker with their issues (.smc), project packages of several placed IFC models (.tbp), DWG/DXF/DGN (.dwg .dxf .dgn), CityJSON (.json .cityjson .jsonl .cityjsonl), CityGML (.gml .citygml), GeoJSON (.geojson), Shapefile (.shp), LandXML (.xml .landxml), glTF (.gltf .glb), 3D Tiles and terrain (.b3dm .i3dm .pnts .cmpt .terrain .zip), Voyager scenes (.svx .svx.json), Gaussian splats (.spz), USD (.usd .usda .usdc .usdz), Rhino (.3dm, Rhino 1 to 9), structural analysis models in sam-json (.samjson) in a text format (.e2k) and with their results in IFC (.ifcfemresults .ifcfem), VTK meshes and simulation results with their fields (.vtk .vtu .vtp .vts .vtr .vti .pvtu .pvtp .pvts .pvtr .pvti .vtm .pvd), FEM input decks (.inp), FEM bulk data (.bdf .nas .dat .blk .bulk), finite element meshes (.msh), structural analysis text models (.s2k .$2k), SAF structural analysis workbooks (.xlsx), COLLADA (.dae), VRML/X3D (.wrl .wrz .x3d .x3dv .x3dz .x3dvz), 3MF (.3mf), AMF (.amf), FBX (.fbx), 3DS (.3ds), .obj, .off, .stl, .ply, DICOM files with an embedded STL or OBJ model (.dcm .dicom), OpenDRIVE road networks (.xodr), URDF robots (.urdf), MagicaVoxel (.vox), point clouds LAS/LAZ (.las .laz), E57 (.e57), Leica PTS/PTX (.pts .ptx), PCD (.pcd), ASCII XYZ (.xyz .txt .csv .asc), also ESRI ASCII elevation grids (.asc), and OBJ/PLY/glTF point clouds. Returns the model summary.",
+   "o": "Open a model file in the viewer (as File > Open) and wait until it is loaded. Formats: IFC (.ifc .ifczip), IFC5 (.ifcx), STEP (.stp .step .stpz), Revit (.rvt .rfa), SketchUp (.skp), Blender (.blend), FreeCAD (.fcstd), Archicad (.pln .pla), Inventor (.ipt .iam), Allplan (.ndw .prj), Tekla (.db1, or the model folder), SolidWorks (.sldprt .sldasm), Solid Edge (.par .psm .asm), Vectorworks (.vwx .sta), Vertex BD (.vxz .vxm) and Hundegger BTL (.btl), BTLx (.btlx), coordination files of a model checker with their issues (.smc), project packages of several placed IFC models (.tbp), DWG/DXF/DGN (.dwg .dxf .dgn), CityJSON (.json .cityjson .jsonl .cityjsonl), CityGML (.gml .citygml), GeoJSON (.geojson), Shapefile (.shp), LandXML (.xml .landxml), glTF (.gltf .glb), 3D Tiles and terrain (.b3dm .i3dm .pnts .cmpt .terrain .zip), Voyager scenes (.svx .svx.json), Gaussian splats (.spz), USD (.usd .usda .usdc .usdz), Rhino (.3dm, Rhino 1 to 9), structural analysis models in sam-json (.samjson) in a text format (.e2k) and with their results in IFC (.ifcfemresults .ifcfem), VTK meshes and simulation results with their fields (.vtk .vtu .vtp .vts .vtr .vti .pvtu .pvtp .pvts .pvtr .pvti .vtm .pvd), FEM input decks (.inp), FEM bulk data (.bdf .nas .dat .blk .bulk), finite element meshes (.msh), structural analysis text models (.s2k .$2k), SAF structural analysis workbooks (.xlsx), COLLADA (.dae), VRML/X3D (.wrl .wrz .x3d .x3dv .x3dz .x3dvz), 3MF (.3mf), AMF (.amf), FBX (.fbx), 3DS (.3ds), .obj, .off, .stl, .ply, DICOM files with an embedded STL or OBJ model (.dcm .dicom), OpenDRIVE road networks (.xodr), URDF robots (.urdf), MagicaVoxel (.vox), point clouds LAS/LAZ (.las .laz), E57 (.e57), Leica PTS/PTX (.pts .ptx), PCD (.pcd), ASCII XYZ (.xyz .txt .csv .asc), also ESRI ASCII elevation grids (.asc), and OBJ/PLY/glTF point clouds. Returns the model summary.",
    "velden": [
     {
      "n": "path",
@@ -581,11 +581,11 @@
   },
   {
    "n": "set_display",
-   "o": "Display settings: render mode (solid, wireframe, edges, hidden: hidden lines), ground grid, the model's grid lines, the dimensions between them in 3D, the levels in 3D with their marks, hiding the grid heads behind the model, the gizmo of a selection and its parts (arrows, square, ring_x, ring_y, ring_z), flip up axis (for files with Y up), fill of cut faces.",
+   "o": "Display settings: render mode (solid, wireframe, edges, hidden: hidden lines, rendered: the textures of the materials with sky, sunlight and shadows), ground grid, the model's grid lines, the dimensions between them in 3D, the levels in 3D with their marks, hiding the grid heads behind the model, the gizmo of a selection and its parts (arrows, square, ring_x, ring_y, ring_z), flip up axis (for files with Y up), fill of cut faces.",
    "velden": [
     {
      "n": "mode",
-     "t": "solid | wireframe | edges | hidden",
+     "t": "solid | wireframe | edges | hidden | rendered",
      "v": false,
      "o": ""
     },
@@ -1438,6 +1438,12 @@
      "t": "loaded | internal | world | site | map",
      "v": false,
      "o": ""
+    },
+    {
+     "n": "all",
+     "t": "boolean",
+     "v": false,
+     "o": "base: place every model by it, and those added later"
     },
     {
      "n": "pattern",
@@ -2734,7 +2740,7 @@
   },
   {
    "n": "collab_share",
-   "o": "Share the project through a folder (a network drive or a synced folder): the issues, each as a BCF file of its own, and the decisions on clashes. set names the folder and syncs, sync brings both sides to the same (the last change of an issue stands, with the comments of both), off stops sharing.",
+   "o": "Share the project through a folder (a network drive or a synced folder): the issues, each as a BCF file of its own, and the decisions on clashes. set names the folder and syncs, sync brings both sides to the same (the last change of an issue stands, with the comments of both), off stops sharing. With daily on, each day that was checked gets a summary in the folder for everyone (what passed, failed and changed since the last earlier day); the answer gives the last one.",
    "velden": [
     {
      "n": "action",
@@ -2745,6 +2751,12 @@
     {
      "n": "folder",
      "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "daily",
+     "t": "boolean",
      "v": false,
      "o": ""
     }
@@ -2926,7 +2938,7 @@
   },
   {
    "n": "collab_clashes",
-   "o": "Clash tests: run those of the rule set (its list and its discipline matrix) on the open models and wait for them, list the clashes found (a clearance clash with its two nearest points, nearest: [[x,y,z],[x,y,z]], and its distance_mm), group them (by the element they share, by place or by a property of the first element), open a group, pick one (select both elements and frame where they clash), cut a section box around one (section), decide on one (accepted, rejected, open), make an issue of one or of all (one per group), each with a picture of its clashes. list with class (21, 5) gives only those with an element of such a class of the rule set's classifications, until class is an empty text.",
+   "o": "Clash tests: run those of the rule set (its list and its discipline matrix) on the open models and wait for them, list the clashes found (a clearance clash with its two nearest points, nearest: [[x,y,z],[x,y,z]], and its distance_mm), group them (by the element they share, by place or by a property of the first element), open a group, pick one (select both elements and frame where they clash), cut a section box around one (section), decide on one (accepted, rejected, open), comment on one or on a group (seen by everyone the project is shared with, and taken along by the issue made of it), make an issue of one or of all (one per group), each with a picture of its clashes. list with class (21, 5) gives only those with an element of such a class of the rule set's classifications, until class is an empty text.",
    "velden": [
     {
      "n": "class",
@@ -2936,7 +2948,7 @@
     },
     {
      "n": "action",
-     "t": "run | list | group | open_group | pick | section | decide | issue | issues",
+     "t": "run | list | group | open_group | pick | section | decide | comment | issue | issues",
      "v": false,
      "o": ""
     },
@@ -2962,7 +2974,13 @@
      "n": "group",
      "t": "integer",
      "v": false,
-     "o": "open_group: the group's number, as list gives it"
+     "o": "open_group, comment: the group's number, as list gives it"
+    },
+    {
+     "n": "text",
+     "t": "string",
+     "v": false,
+     "o": "comment: what is said, of the clash (index) or of all clashes of the group (group)"
     },
     {
      "n": "decision",
