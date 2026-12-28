@@ -1,6 +1,7 @@
 // Zes kleine gebouwen in 3D, opengesneden zodat te zien is waar elk detail zit.
 // Maten in millimeters; sommige lagen zijn dikker getekend dan ze zijn.
-import { viewer } from '/library/viewer.js';
+import { viewer } from '/library/viewer.js?v=20261228a';
+import { navigation } from '/academy/details/ruimte.js?v=20261228a';
 
 const COLOURS = {
   // Nieuw staal in de kleur van menie, zodat het opvalt.
@@ -1030,7 +1031,7 @@ export const BUILDINGS = { rijwoningen: rowHouses, villa, verbouw: renovation, r
 /** De plekken met een nummer in een gebouw. */
 export const placesIn = (which) => BUILDINGS[which]().marks.map(([id]) => id);
 
-export function building(stage, which, label, find, system, { gable = true, roof, facade } = {}) {
+export function building(stage, which, label, find, system, { gable = true, roof, facade, english = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', label);
@@ -1041,7 +1042,6 @@ export function building(stage, which, label, find, system, { gable = true, roof
   /** Wat er te zien is: zonder de kopgevel als de lezer die weglaat. */
   const visible = () => { const made = BUILDINGS[which](now.system, now); return { ...made, solids: made.solids.filter((s) => now.gable || !s.gable) }; };
   const { solids, marks } = visible();
-  const english = document.documentElement.lang === 'en';
   /** Vult een nummer. Een detail dat nog getekend moet worden heeft een nummer zonder link. */
   const name = (pin, own) => {
     const text = own.href ? own.name : `${own.name} (${english ? 'to be drawn' : 'volgt'})`;
@@ -1071,8 +1071,11 @@ export function building(stage, which, label, find, system, { gable = true, roof
   number();
   // Nummers die over elkaar vallen schuiven uit elkaar; een lijntje wijst naar de plek.
   const arrange = () => {
-    const placed = [];
-    for (const p of pins.filter((x) => !x.pin.style.display).map((x) => ({ ...x, spot: view.place(x.at) })).sort((a, b) => a.spot[1] - b.spot[1])) {
+    // De kubus rechtsboven houdt zijn plek; een nummer op een weggesneden plek gaat weg.
+    const corner = stage.querySelector('.dt-cube-place');
+    const placed = corner ? [[corner.offsetLeft + corner.offsetWidth / 2, corner.offsetTop + corner.offsetHeight / 2, corner.offsetWidth, corner.offsetHeight]] : [];
+    for (const { pin, dot, stem, at } of pins) for (const part of [pin, dot, stem]) part.style.visibility = view.inside(at) ? '' : 'hidden';
+    for (const p of pins.filter((x) => !x.pin.style.display && !x.pin.style.visibility).map((x) => ({ ...x, spot: view.place(x.at) })).sort((a, b) => a.spot[1] - b.spot[1])) {
       const [x, y] = p.spot;
       const [w, h] = [p.pin.offsetWidth + 6, p.pin.offsetHeight + 4];
       let best = null;
@@ -1092,6 +1095,7 @@ export function building(stage, which, label, find, system, { gable = true, roof
   view.show(solids, looks);
   const home = () => { view.reset(); if (canvas.clientWidth > 1.2 * canvas.clientHeight) view.zoomBy({ rijwoningen: 1.75, verbouw: 1.6, restauratie: 1.65, villa: 1.6, hal: 1.65 }[which] ?? 1.4); };
   home();
+  const room = navigation(stage, view, { english, home });
   // Met alleen het scrollwiel schuift de pagina; met Ctrl erbij zoomt het gebouw.
   stage.addEventListener('wheel', (event) => { if (!event.ctrlKey && !event.metaKey) event.stopPropagation(); }, { capture: true });
   /** Een ander bouwsysteem, of met of zonder kopgevel. De nummers blijven staan, hun link gaat mee. */
@@ -1100,5 +1104,5 @@ export function building(stage, which, label, find, system, { gable = true, roof
     number();
     view.show(visible().solids, looks);
   };
-  return { home, change };
+  return { home, change, section: room.section, sectioned: room.sectioned };
 }

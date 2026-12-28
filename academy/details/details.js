@@ -6,8 +6,9 @@ import { behindOf, buildUp, castPieces, compose, crossOf, defaultsOf, DEPTH, fir
 import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/thermal.js';
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
-import { viewer } from '/library/viewer.js';
-import { building, facadeAt, HALL_PLACES, MIXED, placesIn } from '/academy/details/gebouw.js?v=20261226b';
+import { viewer } from '/library/viewer.js?v=20261228a';
+import { building, facadeAt, HALL_PLACES, MIXED, placesIn } from '/academy/details/gebouw.js?v=20261228a';
+import { boxButtons, navigation } from '/academy/details/ruimte.js?v=20261228a';
 import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
 
@@ -603,11 +604,13 @@ async function overview(current) {
   };
   const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['villa', t('Villabouw', 'Detached houses')], ['verbouw', t('Verbouw', 'Renovation')], ['restauratie', t('Restauratie', 'Restoration')], ['appartementen', t('Appartementen', 'Apartments')], ['hal', t('Hallenbouw', 'Halls')]];
   let made = null;
+  const boxed = boxButtons(EN, () => made);
   const todo = el('details', { class: 'dt-todo' });
   const choose = () => {
     for (const b of kinds.children) b.setAttribute('aria-pressed', String(b.dataset.kind === settings.building));
     const name = KINDS.find(([id]) => id === settings.building)[1];
-    made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), find, system(), { gable: settings.gable, ...settings.hall });
+    made = building(stage, settings.building, t(`${name}, opengesneden. Draai met de pijltoetsen, zoom met + en −.`, `${name}, cut open. Turn with the arrow keys, zoom with + and −.`), find, system(), { gable: settings.gable, ...settings.hall, english: EN });
+    boxed.sync();
     systems.replaceChildren(...(housing() && FAMILIES[settings.building].systems.length > 1 ? [picker()] : []), ...parts());
     more.hidden = settings.building !== 'restauratie';
     gabled.hidden = !['rijwoningen', 'villa', 'hal'].includes(settings.building);
@@ -652,8 +655,8 @@ async function overview(current) {
   app.replaceChildren(
     el('section', { class: 'dt-building' }, el('h2', {}, t('Waar zit welk detail?', 'Where does each detail belong?')),
       kinds, systems,
-      el('div', { class: 'dt-bar' }, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view')), marked, gabled),
-      stage, todo, more, el('p', { class: 'dt-small' }, t('Sleep om te draaien, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The building is a diagram; its sizes are not real.')),
+      el('div', { class: 'dt-bar' }, el('button', { type: 'button', onclick: () => made?.home() }, t('Beginstand', 'Reset view')), ...boxed.nodes, marked, gabled),
+      stage, todo, more, el('p', { class: 'dt-small' }, t('Sleep om te draaien of klik een kant van de kubus aan, zoom met Ctrl en het scrollwiel, en klik op een nummer om het detail te openen. Met de sectionbox snijd je het gebouw door: sleep de oranje pijlen. Het gebouw is een schema; de maten kloppen niet.', 'Drag to turn or click a side of the cube, zoom with Ctrl and the scroll wheel, and click a number to open the detail. The section box cuts the building open: drag the orange arrows. The building is a diagram; its sizes are not real.')),
       el('p', {}, el('a', { href: '/library/generator/' }, t('Kies een baksteen met een verband, of een dakpan, en zie de maten en de speling', 'Choose a brick and a bond, or a roof tile, and see the sizes and the play')))),
     el('div', { class: 'dt-bar' }, tick('colour', t('Kleur', 'Colour'), picture)),
     count,
@@ -927,6 +930,8 @@ const DRAFT = () => el('span', { class: 'dt-draft' }, t('Concept, nog in bewerki
 const sketches = {};
 
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
+/** Hoe het 3D-model van een detail erbij stond: de kijkhoek en de sectionbox blijven bij een andere keuze. */
+let look = {};
 const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', appartementen: 'stapelbouw', hal: 'staal' }, hall: { roof: 'hellend', facade: MIXED } };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
@@ -1117,6 +1122,7 @@ async function page(item, viewId, wanted, current) {
   };
   const draw = () => {
     state.space = null;
+    state.room = null;
     const flat = flatOf();
     const paper = el('div', { class: 'dt-paper', hidden: choices.space ? '' : null }, flat);
     const kept = sheet.querySelector('.dt-paper');
@@ -1133,9 +1139,17 @@ async function page(item, viewId, wanted, current) {
     paper.scrollTo(left ?? (paper.scrollWidth - paper.clientWidth) / 2, top);
     if (choices.space) {
       const canvas = el('canvas', { class: 'dt-space', tabindex: '0', 'aria-label': t(`3D-model van ${label}. Draai met de pijltoetsen, zoom met + en −.`, `3D model of ${label}. Turn with the arrow keys, zoom with + and −.`) });
-      sheet.append(canvas, el('p', { class: 'dt-small dt-hint' }, t('Sleep om te draaien, scrol om te zoomen, klik een onderdeel aan. De diepte van 1 meter is gekozen voor de weergave.', 'Drag to turn, scroll to zoom, click a part. The depth of 1 metre was chosen for the display.')));
+      const room = el('div', { class: 'dt-room' }, canvas);
+      sheet.append(room, el('p', { class: 'dt-small dt-hint' }, t('Sleep om te draaien of klik een kant van de kubus aan, scrol om te zoomen, klik een onderdeel aan. Met de sectionbox snijd je het model door: sleep de oranje pijlen. De diepte van 1 meter is gekozen voor de weergave.', 'Drag to turn or click a side of the cube, scroll to zoom, click a part. The section box cuts the model open: drag the orange arrows. The depth of 1 metre was chosen for the display.')));
       state.space = viewer(canvas, [0, 0], [-1.05, -0.32]);
       if (!state.space) canvas.replaceWith(el('p', {}, t('Deze browser kan het 3D-model niet tonen.', 'This browser cannot show the 3D model.')));
+      else {
+        if (look.own !== own) look = { own, camera: null, box: null };
+        if (look.camera) state.space.aim(look.camera);
+        // De voorkant is de kant van de tekening; een horizontale doorsnede zie je van boven.
+        state.room = navigation(room, state.space, { english: EN, front: d.detail.plane === 'horizontal' ? 0 : Math.PI / 2, sizes: true, box: look.box, changed: (box) => { look.box = box; } });
+        state.space.follow(() => { look.camera = state.space?.camera() ?? look.camera; });
+      }
       let down = null;
       canvas.addEventListener('pointerdown', (e) => { down = [e.offsetX, e.offsetY]; });
       canvas.addEventListener('click', (e) => {
@@ -1155,6 +1169,7 @@ async function page(item, viewId, wanted, current) {
     const cards = { hatch: view.id === 'bouwkundig' ? [...buildUpCards(d, base), weightCard(d, base), ...windowCards(d, base)] : [weightCard(d, base)], air: [airCard(d, view, materials, pick), ...windowCards(d, base).slice(-1)], plain: [], temperature: [heatCard(d, state), junctionCard(d, base), ...buildUpCards(d, base), ...windowCards(d, base)], fire: fireCards(d, base) }[view.paint];
     side.replaceChildren(feedback.form, ...[el('p', { class: 'dt-about' }, named(view.text)), optionsCard(library, item, system, settings.values[own], change, start), card].filter(Boolean), ...cards.filter(Boolean), ...(['temperature', 'air'].includes(view.paint) ? [] : [list]));
     mark();
+    boxed.sync();
     feedback.attach();
   };
 
@@ -1171,11 +1186,12 @@ async function page(item, viewId, wanted, current) {
     const button = el('button', { type: 'button', 'aria-pressed': String(choices[key]), 'data-only': only, onclick: () => { choices[key] = !choices[key]; button.setAttribute('aria-pressed', String(choices[key])); draw(); } }, text);
     return button;
   };
+  const boxed = boxButtons(EN, () => state.room, { 'data-only': 'space' });
   const bench = el('div', { class: 'dt-bench' }, sheet, side);
   const mode = () => { bar.dataset.mode = choices.space ? 'space' : 'flat'; for (const b of bar.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String((b.dataset.mode === 'space') === choices.space)); };
   const bar = el('div', { class: 'dt-bar' },
     el('div', { class: 'dt-modes', role: 'group', 'aria-label': t('Weergave', 'Display') }, [['flat', t('Tekening', 'Drawing')], ['space', '3D']].map(([id, text]) => el('button', { type: 'button', 'data-mode': id, onclick: () => { choices.space = id === 'space'; mode(); draw(); } }, text))),
-    toggle('notes', t('Teksten', 'Notes'), 'flat'), toggle('measures', t('Maten en peilen', 'Dimensions and levels'), 'flat'), tick('colour', t('Kleur', 'Colour'), () => draw()), toggle('opened', t('Lagen opengewerkt', 'Layers stepped back'), 'space'),
+    toggle('notes', t('Teksten', 'Notes'), 'flat'), toggle('measures', t('Maten en peilen', 'Dimensions and levels'), 'flat'), tick('colour', t('Kleur', 'Colour'), () => draw()), toggle('opened', t('Lagen opengewerkt', 'Layers stepped back'), 'space'), ...boxed.nodes,
     el('div', { class: 'dt-modes', role: 'group', 'data-only': 'flat', 'aria-label': t('Grootte', 'Size') },
       el('button', { type: 'button', 'aria-label': t('Kleiner', 'Smaller'), onclick: () => zoom(-1) }, '−'),
       el('button', { type: 'button', onclick: () => zoom(0) }, t('Heel blad', 'Whole sheet')),

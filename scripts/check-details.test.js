@@ -30,7 +30,7 @@ test('de viewer laadt alleen bestanden die er zijn', () => {
   for (const page of ['academy/details/index.html', 'en/academy/details/index.html']) {
     for (const [, url] of read(page).matchAll(/(?:href|src)="(\/academy\/details\/[^"?]+\.(?:js|css))/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${page}: ${url}`);
   }
-  for (const file of ['details.js', 'heat-worker.js', 'gebouw.js', 'feedback.js']) {
+  for (const file of ['details.js', 'heat-worker.js', 'gebouw.js', 'ruimte.js', 'feedback.js']) {
     for (const [, url] of read(`academy/details/${file}`).matchAll(/from '(\/[^'?]+)(?:\?[^']*)?'/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${file}: ${url}`);
   }
 });
@@ -155,4 +155,36 @@ test('de pagina zelf meldt bovenaan dat alle details concept zijn', () => {
   for (const [page, word] of [['academy/details/index.html', 'Concept'], ['en/academy/details/index.html', 'Draft']]) {
     assert.match(fs.readFileSync(path.join(__dirname, '..', page), 'utf8'), new RegExp(`class="dt-notice"[^>]*><strong>${word}`), page);
   }
+});
+
+test('de kubus kijkt vanaf elke kant, rand en hoek recht naar het model, met de bovenkant boven', async () => {
+  const { SIDES, seen, towards } = await import(`data:text/javascript;base64,${Buffer.from(read('academy/details/ruimte.js')).toString('base64')}`);
+  const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
+  assert.equal(SIDES.length, 6);
+  for (const { id, out, right, up } of SIDES) {
+    const turn = towards(out);
+    assert.ok(near(seen(turn, out), [0, 0, 1]), `${id}: de kant kijkt niet naar de lezer`);
+    assert.ok(near(seen(turn, right), [1, 0, 0]) && near(seen(turn, up), [0, 1, 0]), `${id}: de kant staat scheef of in spiegelbeeld`);
+  }
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    if (!x && !y && !z) continue;
+    const size = Math.hypot(x, y, z);
+    assert.ok(near(seen(towards([x, y, z]), [x, y, z]), [0, 0, size]), `${[x, y, z]}: de kijkrichting klopt niet`);
+    if (x || y) assert.ok(seen(towards([x, y, z]), [0, 0, 1])[1] > 0, `${[x, y, z]}: het model staat op zijn kop`);
+  }
+});
+
+test('een kant van de sectionbox blijft binnen het model en gaat niet voorbij de overkant', async () => {
+  const { pushed } = await import(`data:text/javascript;base64,${Buffer.from(read('academy/details/ruimte.js')).toString('base64')}`);
+  const box = [[0, 1], [0.2, 0.6], [0, 1]];
+  assert.deepEqual(pushed(box, 1, 1, 5)[1], [0.2, 1]);
+  assert.deepEqual(pushed(box, 1, 0, -5)[1], [0, 0.6]);
+  assert.ok(pushed(box, 1, 1, 0)[1][1] > 0.2);
+  assert.ok(pushed(box, 1, 0, 1)[1][0] < 0.6);
+  assert.deepEqual(box, [[0, 1], [0.2, 0.6], [0, 1]], 'de oude box is veranderd');
+});
+
+test('de viewer kent alles wat de kubus en de sectionbox vragen', () => {
+  const viewer = read('library/viewer.js').match(/return \{ (show,[^}]*) \};/)[1].split(', ');
+  for (const [, name] of read('academy/details/ruimte.js').matchAll(/\bview\.(\w+)/g)) assert.ok(viewer.includes(name), `view.${name} bestaat niet in library/viewer.js`);
 });
