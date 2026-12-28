@@ -69,7 +69,25 @@
 .ac-body p { flex: 1; margin: 0; font-size: 0.97rem; }
 .ac-go { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); font-size: 0.92rem; font-weight: 600; color: #B45309; }
 .ac-go .ico { flex: none; }
-.ac-soon { margin: var(--sp-5) 0 0; font-size: 0.95rem; }
+.ac-wrap > h3 { margin: var(--sp-10) 0 var(--sp-2); font-size: 1.3rem; color: var(--deep-forge); scroll-margin-top: 96px; }
+.ac-wrap > h3 + p { max-width: 700px; margin: 0; }
+
+/* Per soort bedrijf, met wat iedereen moet kunnen */
+.ac-firms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-8); margin: var(--sp-6) 0 0; }
+.ac-firms > div { padding-top: var(--sp-4); border-top: 3px solid var(--amber); }
+.ac-firms h3 { margin: 0 0 var(--sp-2); font-size: 1.18rem; color: var(--deep-forge); }
+.ac-firms p { margin: 0 0 var(--sp-3); }
+.ac-firms ul { margin: 0; padding-left: 1.2em; }
+.ac-basics { columns: 2; column-gap: var(--sp-10); margin: var(--sp-4) 0 0; padding-left: 1.2em; }
+.ac-basics li { break-inside: avoid; margin: 0 0 var(--sp-3); scroll-margin-top: 96px; }
+
+/* Cursussen per programma (lijst uit scripts/build-toolcursussen.js) */
+.ac-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-8); margin: var(--sp-5) 0 0; }
+.ac-tools h4 { margin: 0 0 var(--sp-2); font-size: 1.05rem; }
+.ac-wrap .ac-tools h4 a:not(.btn) { color: var(--deep-forge); }
+.ac-tools ul { list-style: none; margin: 0; padding: 0; }
+.ac-tools li { margin: 0; padding: 3px 0; }
+.ac-tools .has-video::after { content: " ▶"; font-size: 0.75em; }
 
 .ac-goal { margin: var(--sp-16) 0 0; padding: var(--sp-10); background: var(--deep-forge); border-radius: var(--radius-lg); }
 .ac-goal h2 { margin: 0 0 var(--sp-3); color: #fff; }
@@ -98,7 +116,8 @@
   .ac-head.product-head { padding: var(--sp-8) var(--sp-4) var(--sp-16); }
   .ac-kies { margin-top: calc(-1 * var(--sp-12)); }
   .ac-plan { padding: var(--sp-6) var(--sp-5); }
-  .ac-grid, .ac-grid.is-two, .ac-grid.is-four, .ac-how { grid-template-columns: minmax(0, 1fr); }
+  .ac-grid, .ac-grid.is-two, .ac-grid.is-four, .ac-how, .ac-firms, .ac-tools { grid-template-columns: minmax(0, 1fr); }
+  .ac-basics { columns: 1; }
   .ac-art, .is-four .ac-art { height: 140px; }
   /* te klein om te lezen: alleen de naam per laag, en een trap zonder tekst */
   .ac-huis text { font-size: 23px; transform: translateY(8px); }
