@@ -174,7 +174,7 @@ async function knip({ url, vrij }) {
       png = await (await page.$('.gv-beeld canvas')).screenshot();
     } else if (BEELDEN[naam]) {
       await page.goto(`${HOST}/academy/details/`);
-      await page.addStyleTag({ content: '.dt-stage{width:1080px!important;height:960px!important;border:0!important;border-radius:0!important}' });
+      await page.addStyleTag({ content: '.dt-stage{width:1080px!important;height:960px!important;border:0!important;border-radius:0!important}.dt-cube-place{display:none!important}' });
       await page.waitForSelector('.dt-stage canvas');
       await page.evaluate((knop) => {
         [...document.querySelectorAll('label')].find((l) => l.textContent.includes('Nummers')).querySelector('input').click();

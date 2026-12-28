@@ -137,7 +137,7 @@
 @media (max-width: 768px) {
   .dt-tiles, .dt-bench { grid-template-columns: minmax(0, 1fr); }
   .dt-sheet { position: static; }
-  .dt-sheet svg { width: calc(1100px * var(--zoom, 1)); max-width: none; }
+  .dt-sheet svg.dt-drawing { width: calc(1100px * var(--zoom, 1)); max-width: none; }
   .dt-space { height: 60vh; }
 }
 /* Afdrukken: alleen het blad. Papier en maten zet details.js, per detail. */
@@ -292,3 +292,32 @@
 @media print { .dt-state, .dt-tools, .dt-stamp { display: none !important; } }
 
 .dt-notice { max-width: 44rem; margin: var(--sp-4) 0 0; padding: var(--sp-3) var(--sp-4); border: 2px solid var(--amber); border-radius: var(--radius-md); background: #FFF7E8; color: var(--deep-forge); }
+
+/* De kubus voor de kijkrichting en de sectionbox, over een 3D-model heen. */
+.dt-room { position: relative; overflow: hidden; }
+.dt-cube-place { position: absolute; top: 10px; right: 10px; z-index: 3; width: 116px; }
+.dt-cube { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.dt-cube-side { --face: #fff; }
+.dt-cube-links, .dt-cube-rechts { --face: #F3EADB; }
+.dt-cube-boven, .dt-cube-onder { --face: #FAF4EA; }
+.dt-cube-cell { fill: var(--face); stroke: var(--face); stroke-width: 0.7; outline: none; }
+.dt-cube-cell.dt-on, .dt-cube-cell:focus-visible { --face: #FFB547; }
+.dt-cube-edge { fill: none; stroke: #1C1917; stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; }
+.dt-cube-name { font-family: var(--font-body); font-weight: 600; fill: #1C1917; pointer-events: none; }
+.dt-cube-next { fill: #1C1917; outline: none; }
+.dt-cube-next:hover, .dt-cube-next:focus-visible { fill: #B45309; }
+.dt-cube-home { position: absolute; left: -26px; top: 0; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--deep-forge); background: #fff; border: 1px solid rgba(28,25,23,0.28); border-radius: var(--radius-sm); cursor: pointer; }
+.dt-cube-home:hover { border-color: var(--amber); }
+.dt-cube-home svg { width: 18px; height: 18px; }
+.dt-box, .dt-sheet .dt-box { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; touch-action: none; }
+.dt-box-line { stroke: #B45309; stroke-width: 1.4; }
+.dt-box-line.dt-far { stroke-dasharray: 4 4; opacity: 0.5; }
+.dt-box-grip { pointer-events: auto; touch-action: none; cursor: grab; outline: none; }
+.dt-box-grip:active { cursor: grabbing; }
+.dt-box-touch { fill: transparent; }
+.dt-box-dot { fill: #F08C0A; stroke: #fff; stroke-width: 2; }
+.dt-box-grip:hover .dt-box-dot, .dt-box-grip:focus-visible .dt-box-dot { fill: #FFB547; stroke: #1C1917; }
+.dt-box-arrow { fill: none; stroke: #1C1917; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dt-box-size { font: 600 14px var(--font-body); fill: #1C1917; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+@media (max-width: 768px) { .dt-cube-place { width: 96px; top: 6px; right: 6px; } }
+@media print { .dt-cube-place, .dt-box { display: none; } }

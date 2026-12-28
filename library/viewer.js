@@ -183,10 +183,13 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     gl.bindBuffer(gl.ARRAY_BUFFER, whole);
   }
 
-  /** Closes the cut faces: a point of a plane lies inside a part when more back than front faces are behind it. */
-  function caps() {
+  /**
+   * Closes the cut faces: a point of a plane lies inside a part when more back than front faces are behind it.
+   * With `mark` every solid is filled on its own, in the colour that tells which one it is.
+   */
+  function caps(mark) {
     const parts = new Map();
-    for (const group of groups) parts.set(group.key, [...(parts.get(group.key) ?? []), group]);
+    for (const group of groups) parts.set(mark ? group : group.key, [...(parts.get(mark ? group : group.key) ?? []), group]);
     const [ca, sa, cb, sb] = [Math.cos(turn[0]), Math.sin(turn[0]), Math.cos(turn[1]), Math.sin(turn[1])];
     gl.enable(gl.STENCIL_TEST);
     gl.disable(gl.CULL_FACE);
@@ -215,13 +218,14 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
         gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
         gl.colorMask(true, true, true, true);
         gl.enable(gl.DEPTH_TEST);
-        gl.depthMask(colour[3] >= 1);
-        gl.uniform4fv(colourAt, colour);
+        gl.depthMask(mark || colour[3] >= 1);
+        gl.uniform4fv(colourAt, mark ? mark(list[0]) : colour);
         gl.uniform4fv(lookAt, look);
-        gl.uniform1f(flatAt, 0);
+        gl.uniform1f(flatAt, mark ? 1 : 0);
         gl.uniform1f(liftAt, 0);
         gl.drawArrays(gl.TRIANGLES, face, 6);
       }
+      if (mark) continue;
       gl.stencilFunc(gl.ALWAYS, 0, 255);
       gl.uniform4f(colourAt, 0.1, 0.1, 0.13, 0.9);
       gl.uniform1f(flatAt, 1);
@@ -237,7 +241,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
   let groups = [];
   let radius = 1;
   let centre = [0, 0, 0];
-  let drawn = null;
+  const followers = [];
   let half = [1, 1];
   const turn = [...from];
   let zoom = 1;
@@ -277,7 +281,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     }
     gl.depthMask(true);
     if (planes.length) caps();
-    drawn?.();
+    for (const then of followers) then();
   }
 
   /** Where a point of the model lies on the canvas, in its pixels. */
@@ -290,10 +294,14 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     return [((x * scale) / width + shift[0] + 1) * width / 2, (1 - (y * scale) / height - shift[1]) * height / 2];
   };
   /** Calls `then` after every drawing, for texts that move along with the model. */
-  const follow = (then) => { drawn = then; };
+  const follow = (then) => { followers.push(then); };
 
   /** Cuts the model open: for x, y and z the part that stays, from 0 to 1; null shows the whole model. */
   const section = (next) => { box = next; cut(); draw(); };
+  /** Whether a point of the model is left by the section box. */
+  const inside = (point) => point.every((v, i) => v - centre[i] >= limits[0][i] && v - centre[i] <= limits[1][i]);
+  /** The middle of the model and its size to every side of it, along x, y and z. */
+  const extent = () => ({ middle: [...centre], reach: [...reach] });
 
   function show(solids, materials) {
     const meshes = shownMeshes(solids, FINE);
@@ -336,9 +344,39 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     draw();
   }
 
+  const UP = Math.PI / 2;
+  let moving = 0;
+  const halt = () => { cancelAnimationFrame(moving); moving = 0; };
   const rotate = (dx, dy) => {
+    halt();
     turn[0] += dx;
-    turn[1] = Math.max(-1.5, Math.min(1.5, turn[1] - dy));
+    turn[1] = Math.max(-UP, Math.min(UP, turn[1] - dy));
+    draw();
+  };
+  /** Turns to another side in a short movement, the shortest way round; at once for who wants no movement. */
+  const turnTo = (across, up) => {
+    halt();
+    const begin = [...turn];
+    const round = 2 * Math.PI;
+    const end = [begin[0] + ((((across - begin[0]) % round) + 1.5 * round) % round) - round / 2, up];
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let since = null;
+    const step = (now) => {
+      since ??= now;
+      const part = still ? 1 : Math.min(1, (now - since) / 280);
+      const eased = 1 - (1 - part) ** 3;
+      for (const i of [0, 1]) turn[i] = begin[i] + (end[i] - begin[i]) * eased;
+      moving = part < 1 ? requestAnimationFrame(step) : 0;
+      draw();
+    };
+    moving = requestAnimationFrame(step);
+  };
+  /** The way of looking: how far the model is turned, its zoom and its shift; `aim` takes it up again. */
+  const camera = () => ({ turn: [...turn], zoom, shift: [...shift] });
+  const aim = (next) => {
+    halt();
+    for (const i of [0, 1]) { turn[i] = next.turn[i]; shift[i] = next.shift[i]; }
+    zoom = next.zoom;
     draw();
   };
   /** Zoom by a factor; what is under (x, y), in canvas pixels, stays in place. */
@@ -354,19 +392,22 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     shift[1] -= (2 * dy) / canvas.clientHeight;
     draw();
   };
-  const reset = () => { zoom = 1; shift[0] = 0; shift[1] = 0; turn[0] = from[0]; turn[1] = from[1]; draw(); };
+  const reset = () => { halt(); zoom = 1; shift[0] = 0; shift[1] = 0; turn[0] = from[0]; turn[1] = from[1]; draw(); };
 
   /** The solid under (x, y), in canvas pixels: each is drawn in a colour of its own and one pixel is read back. */
   const at = (x, y) => {
     draw();
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.BLEND);
+    clip(limits);
     gl.uniform1f(flatAt, 1);
     gl.uniform1f(liftAt, 0);
-    groups.forEach(({ first, count }, i) => {
-      gl.uniform4f(colourAt, ((i + 1) & 255) / 255, ((i + 1) >> 8) / 255, 0, 1);
-      gl.drawArrays(gl.TRIANGLES, first, count);
-    });
+    const mark = (group) => { const i = groups.indexOf(group) + 1; return [(i & 255) / 255, (i >> 8) / 255, 0, 1]; };
+    for (const group of groups) {
+      gl.uniform4fv(colourAt, mark(group));
+      gl.drawArrays(gl.TRIANGLES, group.first, group.count);
+    }
+    if (planes.length) caps(mark);
     const ratio = canvas.width / canvas.clientWidth;
     const pixel = new Uint8Array(4);
     gl.readPixels(Math.round(x * ratio), canvas.height - 1 - Math.round(y * ratio), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
@@ -407,7 +448,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     else reset();
   });
   new ResizeObserver(draw).observe(canvas);
-  return { show, zoomBy, reset, section, at, place, follow };
+  return { show, zoomBy, reset, section, inside, extent, at, place, follow, rotate, turnTo, camera, aim };
 }
 
 /** Pictures of models: one hidden viewer draws them all, since a page can hold only a few. */
