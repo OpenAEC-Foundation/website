@@ -38,8 +38,9 @@ async function show() {
     uses.set(key, found.set(family.id, row));
   };
   const uris = new Map();
+  const chapters = new Map();
   for (const f of list.families) {
-    for (const c of f.classification) if (c.code) { note(c.system, c.code, f); if (c.uri) uris.set(`${c.system}|${c.code}`, c.uri); }
+    for (const c of f.classification) if (c.code) { note(c.system, c.code, f); if (c.uri) uris.set(`${c.system}|${c.code}`, c.uri); if (c.system === 'STABU2') chapters.set(c.code, c.reason); }
     for (const t of f.types) for (const c of t.classification ?? []) note(c.system, c.code, f, t);
   }
   // A section and the beam and column made of it stand here once.
@@ -49,7 +50,7 @@ async function show() {
   const systems = [
     ...(nlcs ? [{ id: 'nlcs', name: 'NLCS', about: 'Objecten van de Nederlandse CAD Standaard, met kleur, lijndikte en lijntype voor nieuw werk.', groups: nlcs.codes.groups,
       rows: nlcs.codes.codes.map((c) => ({ ...c, system: nlcs.codes.system })) }] : []),
-    ...[['sfb', 'NL-SfB', 'NL-SfB 2005', 'De elementcodes die onderdelen in deze bibliotheek gebruiken.'], ['stabu', 'STABU', 'STABU-Element', 'De elementcodes van STABU, met waar het kan twee cijfers extra voor het materiaal of de soort.', ['Lijst bij Bonsai (IfcOpenShell)', 'https://github.com/IfcOpenShell/IfcOpenShell/tree/v0.9.0/src/bonsai/bonsai/bim/data/classifications']],
+    ...[['sfb', 'NL-SfB', 'NL-SfB 2005', 'De elementcodes die onderdelen in deze bibliotheek gebruiken.'], ['stabu', 'STABU', 'STABU2', 'De hoofdstukken van een STABU-bestek. STABU deelt in naar soort werk en NL-SfB naar deel van het gebouw, dus de nummers van de twee hebben niets met elkaar te maken.', ['Over STABU, bij Ketenstandaard', 'https://ketenstandaard.nl/stabu-facts/wat-is-de-stabu2-besteksystematiek/']],
       ['etim', 'ETIM', 'ETIM 10.1', 'De productklassen van ETIM voor installatiedelen en bevestigingsmiddelen.', ['Bron: ETIM International, ODC-By', 'https://www.etim-international.com/']],
       ['ifc', 'IFC', 'IFC 4.3', 'De IFC-klassen die onderdelen in deze bibliotheek gebruiken.']].map(([id, name, system, about, source]) => ({ id, name, about, source,
       rows: [...uses.keys()].filter((k) => k.startsWith(`${system}|`)).map((k) => ({ system, code: k.slice(system.length + 1) })).sort((a, b) => a.code.localeCompare(b.code, 'nl', { numeric: true })) })),
@@ -72,7 +73,7 @@ async function show() {
     if (document.documentElement.lang !== 'nl') found.textContent = `${amount(matches.length)} codes${matches.length > LIMIT ? `, the first ${LIMIT} are below` : ''}`;
     table.replaceChildren(el('table', {},
       el('thead', {}, el('tr', {}, ...['Code', ...(wide ? ['Lijn'] : []), 'Onderdelen'].map((h) => el('th', { scope: 'col' }, h)))),
-      el('tbody', {}, ...matches.slice(0, LIMIT).map((r) => el('tr', {}, el('th', { scope: 'row', translate: 'no' }, link(wide ? undefined : uris.get(`${r.system}|${r.code}`), r.code)),
+      el('tbody', {}, ...matches.slice(0, LIMIT).map((r) => el('tr', {}, el('th', { scope: 'row', translate: 'no' }, link(wide ? undefined : uris.get(`${r.system}|${r.code}`), r.code), r.system === 'STABU2' ? el('small', { class: 'usual', translate: 'yes' }, chapters.get(r.code)) : null),
         ...(wide ? [el('td', { class: 'pen' }, sample(r), r.lineweight ? `${new Intl.NumberFormat(locale).format(r.lineweight)} mm` : '')] : []), el('td', {}, used(r.system, r.code)))))));
   }
   function choose(next) {

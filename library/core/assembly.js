@@ -1,9 +1,11 @@
 // A building system over a whole wall, floor, ceiling or roof: what the editor shows and hands out.
 // A component of the library shows a small piece of the system; here it fills the size that is asked
 // for. How a system fills a surface is said in RULES; what sticks out is sawn off.
-import { behind, bentAlong, inTriangles, pierced, rounded, sliceOf, welded, within } from './cutting.js';
+import { areaOf, boundsOf as edgesOf, cellsOf, openingOf, rectangle, rounded, tidied, without } from './contour.js';
+import { behind, bentAlong, inCells, inTriangles, pierced, sliceOf, welded } from './cutting.js';
 import { resolve } from './engine.js';
 import { meshOf, volumeOf } from './geometry.js';
+import { openingRules } from './openings.js';
 import { bodyOf } from './views.js';
 
 const up = (v) => Math.max(1, Math.ceil(v - 1e-6));
@@ -31,7 +33,7 @@ export const RULES = [
   [/^nl-(hsb-(buiten|binnen)wand|staalframewand|gevelbekleding|spouwmuur|metselverband)$/, wall(own('L', 'h'))],
   [/^nl-metalstudwand(-gyproc)?$/, wall(elements((v, wide) => wide))],
   [/^nl-clt-wand-klh$/, wall({ sizes: (L) => ({ b: L / up(L / 3500) }), again: (v, L) => L / up(L / 3500) })],
-  [/^nl-vliesgevel-/, wall({ sizes: (L, W) => ({ n: up(L / 1500), m: up(W / 1500), bx: L / up(L / 1500), hz: W / up(W / 1500) }), modules: () => [1500, 1500] })],
+  [/^nl-vliesgevel-(?!deur$|raam$)/, wall({ sizes: (L, W) => ({ n: up(L / 1500), m: up(W / 1500), bx: L / up(L / 1500), hz: W / up(W / 1500) }), modules: () => [1500, 1500] })],
   [/^nl-(zweeds-rabat|bevelsiding|rabatdeel|rhombusdeel)$/, wall(boards)],
   [/^nl-sandwichpaneel-gevel$/, wall({ ...boards, longest: 12000, turn: ([x, y, z]) => [x, -z, y] })],
   // Floors.
@@ -50,7 +52,8 @@ export const RULES = [
   [/^nl-verharding-(asfalt|betonstraatsteen|betontegel|grasbeton|halfverharding|straatbaksteen)$/, floor(own('L', 'b'))],
   // Roofs: the length along the gutter and the length of the slope. The metal ones are drawn flat, with
   // the slope along x: they are turned, so that the gutter runs along x, and lifted to their pitch.
-  [/^nl-(dakpannen|betondakpannen)$/, { lie: 'roof', ...tiles('lat', 'dekkend') }],
+  // Their slope runs along x; the eaves come in front, like those of the other roofs.
+  [/^nl-(dakpannen|betondakpannen)$/, { lie: 'roof', turn: ([x, y, z]) => [-y, x, z], ...tiles('lat', 'dekkend') }],
   [/^nl-felsplaat-zink$/, { lie: 'roof', turn: ([x, y, z]) => [-y, x, z], tilt: true, sizes: (L, W, v) => ({ n: up(L / v.bw), L: W }), modules: (v) => [v.bw, null] }],
   [/^nl-roevenbekleding-zink$/, { lie: 'roof', turn: ([x, y, z]) => [-y, x, z], tilt: true, sizes: (L, W, v) => ({ n: up(L / v.bd), L: W }), modules: (v) => [v.bd, null] }],
   [/^nl-leien-dakvlak$/, { lie: 'roof', sizes: (L, W) => ({ Bw: L, Lw: W }) }],
@@ -103,18 +106,28 @@ export const openersOf = (family) => family.parameters.filter((p) => OPENERS.inc
  * A system over a surface.
  *   length, width  of the surface; the width of a wall is its height, that of a roof the length of its slope
  *   values         other sizes of the component
+ *   contour        the outline of the surface, [[u, v], …], when it is no rectangle; it then says the length and width too
  *   corner         radius of the corners of a floor or ceiling
  *   radius         radius of a wall on a curve, 0 for a straight one; below 0 it bends the other way
  *   pitch          of a roof that is drawn flat, in degrees
- *   openings       of a wall: { at, sill, width, height }
+ *   openings       { at, sill, width, height }, or { at, sill, width, round: true } with the width as diameter; they may lie over the edge
  *   open           shows the layers of a build-up in steps
- * Gives the parts as meshes with their place in millimetres, and counts of the elements.
+ * Gives the parts as meshes with their place in millimetres, counts of the elements, and what the
+ * openings ask for: a trimmer, a lintel or extra studs are among the parts.
  */
-export function assemble(family, typePath, { length, width, values = {}, corner = 0, radius = 0, pitch: slope = PITCH.usual, openings = [], open = false }) {
+export function assemble(family, typePath, { length, width, contour, values = {}, corner = 0, radius = 0, pitch: slope = PITCH.usual, openings = [], open = false }) {
   const rule = ruleOf(family.identity.id);
   if (!rule) throw new Error(`${family.identity.id} is no system that fills a surface`);
+  let outline = null;
+  if (contour) {
+    const [u, v] = edgesOf(contour);
+    outline = tidied(contour.map((p) => [p[0] - u, p[1] - v]));
+    [, , length, width] = edgesOf(outline);
+  }
   const openers = openersOf(family);
   if (!open) values = { ...values, ...Object.fromEntries(openers.map((name) => [name, 0])) };
+  // An outline of its own is that of one slope.
+  if (outline && family.parameters.some((p) => p.name === 'vlakken')) values = { ...values, vlakken: 1 };
   const plain = resolve(family, typePath, values);
   const v = plain.values;
   const upright = rule.lie === 'wall';
@@ -127,20 +140,28 @@ export function assemble(family, typePath, { length, width, values = {}, corner 
   if (rule.turn) pieces = pieces.map(({ look, mesh }) => ({ look, mesh: { points: mesh.points.map(rule.turn), faces: mesh.faces } }));
   roomFor(pieces);
   if (!pieces.length) throw new Error('nothing to show');
+  // Roof tiles lie at their pitch already: they are laid flat for as long as they are sawn.
+  const tiled = rule.lie === 'roof' && !rule.tilt;
+  const steep = tiled && (outline || openings.length) ? ((result.values.helling ?? 0) * Math.PI) / 180 : 0;
+  if (steep) pieces = leant(pieces, -steep);
   const start = boundsOf(pieces.map((p) => p.mesh));
   // The surface begins at 0: along x, and across it along y, or up along z for a wall.
   const across = upright ? 2 : 1;
   const along = rule.repeat && upright ? start[1][0] - start[0][0] : 0;
   pieces = pieces.map(({ look, mesh }) => ({ look, mesh: shifted(mesh, start[0].map((c, k) => (upright && k === 1 ? 0 : -c))) }));
+  // The boxes of the parts before anything is sawn, for the rules about openings: along, across and through.
+  const flat = (b) => (upright ? [b[0], b[1], b[4], b[5], b[2], b[3]] : b);
+  let bars = !openings.length || rule.turn ? [] : bodyOf(result, family, upright ? width : length).filter((s) => s.model !== false && !s.phase?.demolished).flatMap((s) => (s.kind === 'blocks' ? s.boxes : [boundsOf([meshOf(s)])].map(([p, q]) => [p[0], q[0], p[1], q[1], p[2], q[2]])).map((b) => ({ material: s.material, unit: Boolean(s.single), box: flat(b.map((c, k) => (upright && k >> 1 === 1 ? c : c - start[0][k >> 1]))) })));
   const modules = [];
   // Element next to element: over the length of a wall, over the width of a floor.
   const pitch = rule.repeat ? rule.repeat(v, along) : rule.again?.(v, length, width);
   const next = (pitch, axis, reach) => {
     const count = up(reach / pitch);
     roomFor(pieces, count);
-    const one = pieces;
+    const [one, few] = [pieces, bars];
+    bars = Array.from({ length: count }, (_, i) => few.map((bar) => ({ ...bar, box: bar.box.map((c, k) => (k >> 1 === (axis ? 1 : 0) ? c + i * pitch : c)) }))).flat();
     pieces = Array.from({ length: count }, (_, i) => one.map(({ look, mesh }) => { const move = [0, 0, 0]; move[axis] = i * pitch; return { look: { ...look, id: `${look.id}-${i + 1}`, element: i + 1, ...(i % 2 ? { shade: 1 } : {}) }, mesh: shifted(mesh, move) }; })).flat();
-    modules.push({ count, size: Math.round(pitch * 10) / 10, last: Math.round((reach - (count - 1) * pitch) * 10) / 10 });
+    modules.push({ way: axis === 0 ? 'u' : 'v', count, size: Math.round(pitch * 10) / 10, last: Math.round((reach - (count - 1) * pitch) * 10) / 10 });
   };
   if (lengths > 1) next(length / lengths, 0, length);
   if (pitch) next(pitch, upright ? 0 : 1, upright ? length : width);
@@ -148,10 +169,16 @@ export function assemble(family, typePath, { length, width, values = {}, corner 
     if (!size) continue;
     const reach = i ? width : length;
     const count = up(reach / size);
-    modules.push({ count, size, last: Math.round((reach - (count - 1) * size) * 10) / 10 });
+    modules.push({ way: 'uv'[i], count, size, last: Math.round((reach - (count - 1) * size) * 10) / 10 });
   }
-  // Roof tiles stay whole; anything else is sawn to size.
-  if (rule.lie !== 'roof' || rule.tilt) pieces = trimmed(pieces, { length, width, upright, corner: rule.lie === 'floor' ? corner : 0, openings });
+  const shape = rounded(outline ?? rectangle(length, width), rule.lie === 'floor' ? corner : 0);
+  const cells = cellsOf(shape);
+  const areas = cells.map((cell) => cell.map(([p]) => p));
+  const holes = openings.map((o) => ({ ...o, outline: openingOf(o) }));
+  const { advice, added, cuts } = openingRules(holes, { id: family.identity.id, length, width, outline: shape, cells: areas, pitch: modules[0]?.size, last: modules[0]?.last, values: result.values, steel: result.type.shape?.build?.layers.find((l) => l.kind === 'frame')?.steel, bars });
+  // Roof tiles stay whole along the edges of a plain roof; anything else is sawn to size.
+  pieces = trimmed(pieces, { cells: tiled && !outline ? null : cells, holes: holes.map((o) => o.outline), cuts, added, upright });
+  if (steep) { pieces = leant(pieces, steep); }
   const ranked = pieces.some((p) => p.look.rank > 0);
   const layered = ranked || openers.length > 0;
   if (open && ranked) pieces = stepped(pieces, length);
@@ -168,16 +195,34 @@ export function assemble(family, typePath, { length, width, values = {}, corner 
     pieces = pieces.map(({ look, mesh }) => ({ look, mesh: { points: mesh.points.map(([x, y, z]) => [x, y * c - z * s, y * s + z * c]), faces: mesh.faces } }));
   }
   const solids = gathered(pieces);
-  return { ...(straight ? { straight } : {}), layered, length, width, type: result.type, values: result.values, solids, profiles: [], modules, lie: rule.lie, tilt: Boolean(rule.tilt) };
+  const area = without(areas, holes.map((o) => o.outline)).reduce((sum, p) => sum + areaOf(p), 0) / 1e6;
+  return { ...(straight ? { straight } : {}), layered, length, width, outline: shape, area, advice, type: result.type, values: result.values, solids, profiles: [], modules, lie: rule.lie, tilt: Boolean(rule.tilt) };
 }
 
-function trimmed(pieces, { length, width, upright, corner, openings }) {
-  const planes = upright ? [[[-1, 0, 0], 0], [[1, 0, 0], length], [[0, 0, -1], 0], [[0, 0, 1], width]] : rounded(length, width, Math.min(corner, length / 2, width / 2));
-  return pieces.flatMap(({ look, mesh }) => {
-    let parts = [within(mesh, planes)];
-    if (upright) for (const o of openings) parts = parts.flatMap((m) => (m.faces.length ? pierced(m, [o.at, o.at + o.width, o.sill, o.sill + o.height]) : []));
-    return parts.map((m) => ({ look, mesh: m }));
+/** Parts turned about the length, up by an angle in radians. */
+function leant(pieces, angle) {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return pieces.map(({ look, mesh }) => ({ look, mesh: { points: mesh.points.map(([x, y, z]) => [x, y * c - z * s, y * s + z * c]), faces: mesh.faces } }));
+}
+/** The parts within the outline, without the openings, and with what the openings ask for in the place that was cut for it. */
+function trimmed(pieces, { cells, holes, cuts, added, upright }) {
+  const [side, deep] = upright ? [2, 1] : [1, 2];
+  const within = (mesh, openings) => openings.reduce((m, o) => (m.faces.length ? pierced(m, o, upright) : m), cells ? inCells(mesh, cells, upright) : mesh);
+  const makes = cuts.map(([u0, u1, v0, v1, w0, w1]) => ({ outline: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], w0, w1 }));
+  const left = pieces.map(({ look, mesh }) => {
+    let now = within(mesh, holes);
+    if (makes.length && now.faces.length) {
+      const [low, high] = boundsOf([now]).map((p) => p[deep]);
+      for (const m of makes) if (now.faces.length && high > m.w0 + 1 && low < m.w1 - 1) now = pierced(now, m.outline, upright);
+    }
+    return { look, mesh: now };
   });
+  return left.concat(added.map(({ id, material, box: b, open }) => {
+    const at = [[b[0], b[1]], [], []];
+    at[side] = [b[2], b[3]];
+    at[deep] = [b[4], b[5]];
+    return { look: { id, material, added: true }, mesh: within(welded(meshOf({ kind: 'blocks', boxes: [at.flat()] })), open ? holes : []) };
+  }));
 }
 
 /** The build-up opened in steps, so that every layer shows: the first layer is the shortest, the last keeps its length. */
@@ -207,6 +252,3 @@ export function amounts(solids, materials) {
   for (const s of solids) found.set(s.material, (found.get(s.material) ?? 0) + Math.abs(volumeOf(s)) / 1e9);
   return [...found].map(([id, volume]) => ({ id, volume, mass: materials.get(id)?.density ? volume * materials.get(id).density : null })).sort((a, b) => b.volume - a.volume);
 }
-/** The surface in m²: without the openings, and with the corners rounded. */
-export const surfaceArea = ({ length, width, corner = 0, openings = [], lie }) => (length * width - (lie === 'floor' ? (4 - Math.PI) * Math.min(corner, length / 2, width / 2) ** 2 : 0) - (lie === 'wall' ? openings.reduce((sum, o) => sum + o.width * o.height, 0) : 0)) / 1e6;
-

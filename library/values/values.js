@@ -150,7 +150,7 @@ const start = async () => {
     URL.revokeObjectURL(a.href);
   }
 
-  document.title = `${t('Materiaaleigenschappen', 'Material properties')} | OpenAEC`;
+  document.title = `${t('Materiaaleigenschappen', 'Material properties')} | OpenAEC Library`;
   document.documentElement.lang = lang;
   main.replaceChildren(
     el('a', { class: 'back', href: '../materials/' }, t('Naar de materialen', 'To the materials')), el('h1', {}, t('Materiaaleigenschappen', 'Material properties')), tabs, about,

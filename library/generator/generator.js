@@ -228,7 +228,7 @@ function render() {
 const json = async (url) => { const answer = await fetch(API + url); if (!answer.ok) throw new Error(`${answer.status} ${url}`); return answer.json(); };
 try {
   document.documentElement.lang = lang;
-  if (lang !== 'nl') { document.title = 'Brick and roof tile generator | OpenAEC'; document.querySelector('h1').textContent = 'Brick and roof tile generator'; document.querySelector('.back').textContent = 'To the library'; }
+  if (lang !== 'nl') { document.title = 'Brick and roof tile generator | OpenAEC Library'; document.querySelector('h1').textContent = 'Brick and roof tile generator'; document.querySelector('.back').textContent = 'To the library'; }
   const list = await readPacked(`${API}nl/index.json`);
   const roof = list.families.find((f) => f.id === 'nl-dakpannen');
   const [family, ...products] = await Promise.all([json(roof.files.family.url), ...list.products.map((p) => json(p.url))]);

@@ -329,6 +329,217 @@
     }
    }
   },
+  "openaec::library::motion": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "joints": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "id": {
+            "dataType": "String"
+           },
+           "kind": {
+            "dataType": "String"
+           },
+           "parameter": {
+            "dataType": "String"
+           },
+           "pose": {
+            "dataType": "String",
+            "optional": true
+           },
+           "axis": {
+            "dataType": "String",
+            "optional": true
+           },
+           "needs": {
+            "dataType": "String",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      },
+      "links": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Object",
+         "objectRestrictions": {
+          "values": {
+           "id": {
+            "dataType": "String"
+           },
+           "kind": {
+            "dataType": "String"
+           },
+           "parts": {
+            "dataType": "Array",
+            "arrayRestrictions": {
+             "value": {
+              "dataType": "String"
+             }
+            }
+           },
+           "from": {
+            "dataType": "Object",
+            "objectRestrictions": {
+             "values": {
+              "pose": {
+               "dataType": "String",
+               "optional": true
+              },
+              "at": {
+               "dataType": "Array",
+               "arrayRestrictions": {
+                "value": {
+                 "dataType": "Real"
+                }
+               }
+              }
+             }
+            }
+           },
+           "to": {
+            "dataType": "Object",
+            "objectRestrictions": {
+             "values": {
+              "pose": {
+               "dataType": "String",
+               "optional": true
+              },
+              "at": {
+               "dataType": "Array",
+               "arrayRestrictions": {
+                "value": {
+                 "dataType": "Real"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "optional": true
+      }
+     }
+    }
+   }
+  },
+  "openaec::library::joint": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "id": {
+       "dataType": "String"
+      },
+      "type": {
+       "dataType": "String"
+      },
+      "axis": {
+       "dataType": "String"
+      },
+      "body0": {
+       "dataType": "String",
+       "optional": true
+      },
+      "body1": {
+       "dataType": "String"
+      },
+      "localPos0": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Real"
+        }
+       }
+      },
+      "localPos1": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Real"
+        }
+       }
+      },
+      "lowerLimit": {
+       "dataType": "Real"
+      },
+      "upperLimit": {
+       "dataType": "Real"
+      },
+      "position": {
+       "dataType": "Real"
+      },
+      "parameter": {
+       "dataType": "String"
+      },
+      "needs": {
+       "dataType": "String",
+       "optional": true
+      }
+     }
+    }
+   }
+  },
+  "openaec::library::link": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "id": {
+       "dataType": "String"
+      },
+      "kind": {
+       "dataType": "String"
+      },
+      "body0": {
+       "dataType": "String",
+       "optional": true
+      },
+      "body1": {
+       "dataType": "String",
+       "optional": true
+      },
+      "localPos0": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Real"
+        }
+       }
+      },
+      "localPos1": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "Real"
+        }
+       }
+      },
+      "parts": {
+       "dataType": "Array",
+       "arrayRestrictions": {
+        "value": {
+         "dataType": "String"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "openaec::library::period": {
    "value": {
     "dataType": "Object",
@@ -889,6 +1100,40 @@
          }
         }
        }
+      },
+      "profiles": {
+        "dataType": "Array",
+        "optional": true,
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "Object",
+            "objectRestrictions": {
+              "values": {
+                "name": {
+                  "dataType": "String"
+                },
+                "loops": {
+                  "dataType": "Array",
+                  "arrayRestrictions": {
+                    "value": {
+                      "dataType": "Array",
+                      "arrayRestrictions": {
+                        "value": {
+                          "dataType": "Array",
+                          "arrayRestrictions": {
+                            "value": {
+                              "dataType": "Real"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "regions": {
        "dataType": "Array",
@@ -2752,6 +2997,10 @@
         },
         "shine": {
          "dataType": "Real",
+         "optional": true
+        },
+        "render": {
+         "dataType": "String",
          "optional": true
         }
        }

@@ -589,6 +589,30 @@ export function meshOf(solid, fine = 1, close = fine > 1) {
   return solid.pose ? { ...mesh, ...solid.pose.reduce(posed, mesh) } : mesh;
 }
 
+/** The place of a pose as nine numbers for the turning, by columns, and three for the way. */
+export const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+const stepOf = ({ aim, move }) => { const turn = aim ? aimed(aim) : (p) => p; return [...turn([1, 0, 0]), ...turn([0, 1, 0]), ...turn([0, 0, 1]), ...move]; };
+/** First the place `a`, then the place `b`. */
+export function stacked(a, b) {
+  const by = (x, y, z, t) => [0, 1, 2].map((i) => b[i] * x + b[3 + i] * y + b[6 + i] * z + t * b[9 + i]);
+  return [...by(a[0], a[1], a[2], 0), ...by(a[3], a[4], a[5], 0), ...by(a[6], a[7], a[8], 0), ...by(a[9], a[10], a[11], 1)];
+}
+export const placed = (m, [x, y, z]) => [m[0] * x + m[3] * y + m[6] * z + m[9], m[1] * x + m[4] * y + m[7] * z + m[10], m[2] * x + m[5] * y + m[8] * z + m[11]];
+
+/**
+ * A solid as its shape and the places where that shape stands. Whoever moves a model then only has to
+ * change places. More than `most` places stay in the shape, up to the last pose that repeats.
+ */
+export function standsOf(solid, most = 24) {
+  const { pose = [], ...one } = solid;
+  if (pose.reduce((n, { copies }) => n * (copies?.length ?? 1), 1) <= most) {
+    const places = pose.reduce((all, step) => { const on = stepOf(step); return all.flatMap((m) => (step.copies ?? [[0, 0, 0]]).map((c) => stacked(stacked(m, [...STILL.slice(0, 9), ...c]), on))); }, [STILL]);
+    return { shape: one, places };
+  }
+  const last = pose.findLastIndex((step) => step.copies) + 1;
+  return { shape: { ...one, pose: pose.slice(0, last) }, places: [pose.slice(last).reduce((m, step) => stacked(m, stepOf(step)), STILL)] };
+}
+
 /** A mesh put in a pose: repeated, lifted and turned, and moved. */
 function posed({ points, faces }, { aim, move: [dx, dy, dz], copies }) {
   let [all, sides] = [points, faces];
@@ -710,10 +734,15 @@ function shapeOf(solid, fine, close) {
   return { points: points.map(([x, y, z]) => [x + x0, y, z]), faces };
 }
 
-/** The meshes as a picture shows them: a screw is turned round, so that its head and the recess in it face the viewer. */
-export function shownMeshes(all, fine) {
+/** The parts of a picture: some are split up, so that each piece can have its own tint. */
+export function shownSolids(all) {
   // Loose bricks come in seven tints, spread over the wall.
   const solids = all.flatMap((s) => (s.single && s.boxes ? Array.from({ length: 7 }, (_, k) => ({ ...s, tint: (k + 1) / 7, boxes: s.boxes.filter((_b, i) => (i * i + 3 * i + (i >> 3)) % 7 === k) })).filter((p) => p.boxes.length) : s.kind === 'leaves' && s.leaves.length > 60 ? Array.from({ length: 4 }, (_, k) => ({ ...s, tone: 0.84 + 0.1 * k, leaves: s.leaves.filter((_l, i) => (i * i + i) % 7 % 4 === k) })).filter((p) => p.leaves.length) : [s]));
+  return solids;
+}
+/** The meshes as a picture shows them: a screw is turned round, so that its head and the recess in it face the viewer. */
+export function shownMeshes(all, fine) {
+  const solids = shownSolids(all);
   const meshes = solids.map((solid) => ({ solid, mesh: meshOf(solid, fine) }));
   if (!solids.some((s) => s.screw)) return meshes;
   return meshes.map(({ solid, mesh }) => ({ solid, mesh: { ...mesh, points: mesh.points.map(([x, y, z]) => [-x, -y, z]) } }));

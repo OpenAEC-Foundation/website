@@ -49,7 +49,7 @@ const setOf = async (set) => {
 };
 
 function page(title, path, ...content) {
-  document.title = `${tr(title)} | OpenAEC`;
+  document.title = `${tr(title)} | OpenAEC Library`;
   trail.replaceChildren(el('a', { href: '../' }, 'Bibliotheek'), ...path.flatMap(([text, href]) => [' / ', el('a', { href }, text)]));
   place.replaceChildren(el('h1', {}, title), ...content.flat().filter(Boolean));
 }

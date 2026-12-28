@@ -202,6 +202,18 @@ export const NODE_TYPES = {
       };
     },
   },
+  // One of the sections that a type carries under a name, turned over `angle` degrees and then moved: a
+  // blade, its holder and its carrier are drawn out and repeated each in their own way.
+  'typeProfile@1': {
+    inputs: { name: 'text' },
+    optional: numbers('angle', 'dy', 'dz'),
+    run: ({ name, angle = 0, dy = 0, dz = 0 }, id, type) => {
+      const loops = type.shape?.profiles?.find((p) => p.name === name)?.loops;
+      if (!loops) throw new Error(`Node "${id}": this type has no section "${name}"`);
+      const [c, s] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)];
+      return { profile: loops.map((loop) => loop.map(([y, z]) => [y * c - z * s + dy, y * s + z * c + dz, 0])) };
+    },
+  },
   // The plates that a type carries, as a folded or punched article has them: each a thickness over an
   // outline with holes, lying (axis z, outline in x and y), upright (axis y, outline in -x and z) or
   // sideways (no axis, outline in y and z), and turned and moved where it slopes.
@@ -730,7 +742,7 @@ export const NODE_TYPES = {
       if (!pose || counts.includes(0)) return { pose: null };
       const grid = Array.from({ length: countX * countY * countZ }, (_, i) => [(i % countX) * stepX, (Math.floor(i / countX) % countY) * stepY, Math.floor(i / (countX * countY)) * stepZ]);
       const copies = at ? at[0].flatMap(([x, y]) => grid.map(([gx, gy, gz]) => [x + gx, y + gy, gz])) : grid;
-      return { pose: [{ ...(lean || swing ? { aim: [lean, swing] } : {}), move: [dx, dy, dz], ...(at || copies.length > 1 ? { copies } : {}) }, ...pose] };
+      return { pose: [{ id, ...(lean || swing ? { aim: [lean, swing] } : {}), move: [dx, dy, dz], ...(at || copies.length > 1 ? { copies } : {}) }, ...pose] };
     },
   },
   'divide@1': {
@@ -769,6 +781,7 @@ export function readFamily(document) {
     provenance: attribute('openaec::library::provenance'),
     period: attribute('openaec::library::period'),
     loadChart: attribute('openaec::library::loadChart'),
+    motion: attribute('openaec::library::motion'),
     composition: attribute('openaec::library::composition'),
     appearance: attribute('openaec::library::appearance') ?? [],
     parameters: attribute('openaec::parametric::parameters') ?? [],
@@ -846,6 +859,28 @@ function resolveValues(family, type, overrides) {
   };
   for (const name of parameters.keys()) valueOf(name);
   return values;
+}
+
+/**
+ * How far one parameter can go from where it stands, with the others left alone: the hook of a crane
+ * cannot run past a jib that is shorter than the longest. `values` are those of a resolved size.
+ */
+export function rangeOf(family, typePath, values, name) {
+  const type = family.types.find((t) => t.path === typePath);
+  const derived = new Set(family.formulas.map((f) => f.parameter));
+  const given = Object.fromEntries(family.parameters.filter((p) => p.role !== 'fixed' && !derived.has(p.name) && own(values, p.name)).map((p) => [p.name, values[p.name]]));
+  const { minimum, maximum, kind } = family.parameters.find((p) => p.name === name);
+  const holds = (value) => { try { resolveValues(family, type, { ...given, [name]: value }); return true; } catch { return false; } };
+  return [minimum, maximum].map((end) => {
+    if (holds(end)) return end;
+    let [good, bad] = [values[name], end];
+    while (Math.abs(bad - good) > (kind === 'integer' ? 1 : (maximum - minimum) / 4000)) {
+      const middle = kind === 'integer' ? Math.trunc((good + bad) / 2) : (good + bad) / 2;
+      if (kind === 'integer' && middle === good) break;
+      if (holds(middle)) good = middle; else bad = middle;
+    }
+    return good;
+  });
 }
 
 function applyConstraints(family, values) {

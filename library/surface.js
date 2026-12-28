@@ -2,7 +2,7 @@
 // a drawing, where steel is black; here each material gets its real look: a
 // colour, a structure, and how much it shines.
 
-export const KINDS = { plain: 0, metal: 1, concrete: 2, wood: 3, wool: 4, foam: 5, brick: 6, ground: 7, smooth: 8, clay: 9 };
+export const KINDS = { plain: 0, metal: 1, concrete: 2, wood: 3, wool: 4, foam: 5, brick: 6, ground: 7, smooth: 8, clay: 9, stripes: 10, rope: 11, tread: 12 };
 const LOOKS = [
   [/corten/, 'metal', [0.5, 0.29, 0.18], 0.15],
   [/rvs|stainless/, 'metal', [0.76, 0.77, 0.79], 0.9],
@@ -41,6 +41,22 @@ const LOOKS = [
   [/rubber/, 'smooth', null, 0.15],
   [/pvc|kunststof|keramiek/, 'smooth', null],
 ];
+/** How a part with a render material of its own looks; its colour comes from the part. */
+const RENDERED = [
+  [/^chroom|gepolijst/, 'metal', 0.95],
+  [/^glas-/, 'smooth', 1, 0.34],
+  [/^lampglas/, 'smooth', 1],
+  [/^rubber/, 'smooth', 0.12],
+  [/^tranenplaat/, 'tread', 0.45],
+  [/^staalkabel/, 'rope', 0.35],
+  [/^waarschuwing/, 'stripes', 0.35],
+  [/verzinkt|^aluminium|^rvs|^staal/, 'metal', 0.55],
+  [/^lak-/, 'smooth', 0.7],
+  [/^hout-/, 'wood', 0.3],
+  [/^(textiel|wolstof|linnen|vilt|tapijt)/, 'wool', 0.05],
+  [/^beton/, 'concrete', 0.15],
+  [/^beplanting/, 'ground', 0.1],
+];
 /** Whether brickwork is a loose brick: then no pattern of joints goes over it. */
 export function looseBrick(solid, points) {
   if (solid.single) return true;
@@ -50,7 +66,10 @@ export function looseBrick(solid, points) {
 /** Colour, structure, shine and opacity of a material in a picture. */
 export function surfaceOf(id, material, finish) {
   // A part with a colour of its own, such as a painted frame: smooth, with its own shine.
-  if (finish) return { kind: 'smooth', colour: finish.colour, shine: finish.shine ?? 0.4, opacity: 1 };
+  if (finish) {
+    const [, kind, shine, opacity = 1] = RENDERED.find(([test]) => test.test(finish.render ?? '')) ?? [null, 'smooth', 0.4];
+    return { kind, colour: finish.colour, shine: finish.shine ?? shine, opacity };
+  }
   const { colour, opacity } = material;
   if (/^(glas|glass|isolatieglas)/.test(id)) return { kind: 'smooth', colour: [0.58, 0.79, 0.84], shine: 1, opacity: Math.min(opacity, 0.42) };
   const [, kind, own, shine] = LOOKS.find(([test]) => test.test(id)) ?? [null, 'plain', null];
@@ -116,6 +135,25 @@ vec3 surface(float kind, vec3 base, vec3 p, vec3 n, float axis, float pixel, flo
     float tone = hash(vec3(cell, 3.0));
     vec3 clay = base * (0.78 + 0.42 * tone) * mix(vec3(1.0), vec3(1.05, 0.93, 0.86), hash(vec3(cell, 8.0))) * (0.9 + 0.2 * noise(p / max(4.0, 2.0 * pixel)));
     return mix(vec3(0.74, 0.71, 0.66), clay, brick);
+  }
+  if (kind > 11.5) {
+    // Tread plate: raised drops that lie across each other; from far away only a little texture.
+    vec2 at = (abs(n.z) > 0.6 ? p.xy : abs(n.x) > abs(n.y) ? p.yz : p.xz) / 34.0;
+    vec2 cell = floor(at), f = fract(at) - 0.5;
+    if (mod(cell.x + cell.y, 2.0) > 0.5) f = f.yx;
+    float drop = smoothstep(1.0, 0.55, length(vec2(f.x * 5.5, f.y * 2.4) + 0.0));
+    return base * (0.93 + 0.32 * drop * clamp(9.0 / max(pixel, 0.1) - 0.4, 0.0, 1.0));
+  }
+  if (kind > 10.5) {
+    // The strands of a wire rope run round it aslant.
+    float turn = atan(q.z, q.y) / 6.2832, lay = max(150.0, 24.0 * pixel);
+    float strand = abs(fract(q.x / lay * 6.0 + turn) - 0.5) * 2.0;
+    return base * (0.62 + 0.5 * strand);
+  }
+  if (kind > 9.5) {
+    vec2 at = abs(n.z) > 0.7 ? p.xy : vec2(abs(n.x) > abs(n.y) ? p.y : p.x, p.z);
+    vec3 other = base.g < 0.4 ? vec3(0.93) : vec3(0.06);
+    return mix(base, other, step(0.5, fract((at.x + at.y) / 260.0)));
   }
   if (kind > 8.5) return base * (0.74 + 0.5 * fract(seed * 7.3)) * mix(vec3(1.0), vec3(1.06, 0.92, 0.84), fract(seed * 3.7)) * (0.9 + 0.2 * noise(p / max(4.0, 2.0 * pixel)));
   if (kind < 7.5) return base * (0.55 + 0.55 * noise(p / max(9.0, 3.0 * pixel)) + 0.35 * noise(p / max(3.0, 1.5 * pixel)));

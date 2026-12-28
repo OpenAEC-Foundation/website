@@ -1,6 +1,6 @@
 // Zes kleine gebouwen in 3D, opengesneden zodat te zien is waar elk detail zit.
 // Maten in millimeters; sommige lagen zijn dikker getekend dan ze zijn.
-import { viewer } from '/library/viewer.js?v=20261228a';
+import { viewer } from '/library/viewer.js?v=20261228b';
 import { navigation } from '/academy/details/ruimte.js?v=20261228a';
 
 const COLOURS = {
