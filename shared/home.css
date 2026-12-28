@@ -203,11 +203,11 @@ body .featured.home-dark.panel{padding:64px 20px 0}}
 .pijlen{display:flex;gap:10px}
 .pijlen button{width:52px;height:52px;border-radius:50%;border:0;background:#1C1917;color:#fff;font-size:1.3rem;cursor:pointer}
 .pijlen button:disabled{background:#E9E2D8;color:#756E66;cursor:default}
-.baan{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px max(24px,calc((100vw - 1240px)/2)) 18px;scroll-padding-left:max(24px,calc((100vw - 1240px)/2))}
+.baan{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;max-width:1288px;box-sizing:border-box;margin:0 auto;padding:6px 24px 18px;scroll-padding-left:24px}
 .baan::-webkit-scrollbar{display:none}
-.week{flex:0 0 396px;scroll-snap-align:start;display:flex;flex-direction:column;text-align:left;padding:0;border:0;border-radius:24px;overflow:hidden;background:#FBF3E9;color:#1C1917;font:inherit;cursor:pointer;transition:background .2s}
+.week{flex:0 0 calc((100% - 52px)/3);scroll-snap-align:start;display:flex;flex-direction:column;text-align:left;padding:0;border:0;border-radius:24px;overflow:hidden;background:#FBF3E9;color:#1C1917;font:inherit;cursor:pointer;transition:background .2s}
 .week:hover{background:#FBE6C8}
-.week .beeld{display:block;aspect-ratio:16/9;overflow:hidden;background:#1C1917}
+.week .beeld{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#1C1917}
 .week .beeld img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .5s}
 .week:hover .beeld img{transform:scale(1.04)}
 .week .onder{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}
@@ -215,9 +215,9 @@ body .featured.home-dark.panel{padding:64px 20px 0}}
 .wn small{font:400 .92rem var(--font-body);color:#57534E}
 .week strong{font:600 1.32rem/1.28 var(--font-heading);margin:8px 0 20px}
 .ics{display:flex;align-items:center;gap:7px;margin-top:auto}
-.ics img{width:32px;height:32px;border-radius:8px;object-fit:contain}
-.ics img:nth-of-type(n+6){display:none}
-.ics em{white-space:nowrap;font-style:normal;font-size:.94rem;color:#57534E;margin-left:auto}
+.ics img{flex:none;width:32px;height:32px;border-radius:8px;object-fit:contain}
+.ics img:nth-of-type(n+5){display:none}
+.ics em{min-width:0;text-align:right;line-height:1.3;font-style:normal;font-size:.94rem;color:#57534E;margin-left:auto}
 .weken .alles{max-width:1240px;margin:16px auto 0}
 .week:focus-visible,.baan:focus-visible,.pijlen button:focus-visible,.ct-knop:focus-visible,dialog button:focus-visible,dialog a:focus-visible{outline:3px solid #B45309;outline-offset:3px}
 dialog.wk,dialog.ct{border:0;padding:0;color:#1C1917;background:#fff;overscroll-behavior:contain}
@@ -236,6 +236,7 @@ dialog.wk{width:min(880px,calc(100vw - 32px));max-height:calc(100dvh - 48px);mar
 .ber.eerst{grid-template-columns:1fr;border:0;padding-top:0;font-size:1.1rem}
 .ber.eerst img{border-radius:18px;width:100%;display:block}
 .ber.eerst img{aspect-ratio:16/9}
+.wk .film{border-radius:18px;margin-bottom:16px}
 .wk ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
 .wk li a{display:flex;align-items:center;gap:13px;padding:9px;border-radius:12px;color:inherit;text-decoration:none;font-weight:600}
 .wk li a:hover{background:#FBF3E9}
@@ -310,11 +311,11 @@ body .tool-links a:has(svg:only-child):hover{background:none;color:#A34A06}
 body dialog .ber,body dialog .ber:hover{color:#1C1917}
 .ber:hover u{text-decoration-thickness:2px}
 body .tool-card-cta{display:none}
+@media(max-width:1100px){.week{flex-basis:calc((100% - 26px)/2)}}
 @media(max-width:1290px){.weken .kopr,.weken .alles{padding:0 24px}}
 @media(max-width:768px){.aw{grid-template-columns:1fr}
 .rk img.sb,.rn summary img.sb{width:112px;height:70px}
 .wn{flex-direction:column;gap:2px}
-.ics img:nth-of-type(n+5){display:none}
 .weken{padding:64px 0 72px}
 .pijlen{display:none}
 .week{flex-basis:84vw}
@@ -502,3 +503,4 @@ body .hero-follow-icons a{background:rgba(28,25,23,.72)}body .hero-follow-label{
 
 /* het lange Duitse woord in de kop past anders niet op een telefoon */
 @media (max-width:480px){html[lang="de"] .hero h1{font-size:min(9.1vw,2.2rem) !important}}
+@media(min-width:769px){.baan{-webkit-mask:linear-gradient(90deg,transparent,#000 24px calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 24px calc(100% - 24px),transparent)}}
