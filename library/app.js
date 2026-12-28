@@ -107,20 +107,72 @@ const sectorBar = (changed) => el('fieldset', { class: 'sectors' }, el('legend',
   el('p', { class: 'small' }, 'Niets aangevinkt? Dan zie je alles.'));
 // The groups of building systems, as the API names them.
 const SYSTEMS = [['timber-frame', 'Houtbouw'], ['masonry', 'Metselwerk'], ['stud-wall', 'Metal stud & staalframe'], ['curtain-wall', 'Vliesgevels'], ['cladding', 'Gevelbekleding'], ['precast', 'Prefab beton'], ['floor', 'Vloeren'], ['ceiling', 'Plafonds'], ['track', 'Spoor'], ['paving', 'Verharding'], ['retaining', 'Grondkering'], ['roof', 'Hellende daken']];
-/** The systems at the top: all components, all systems, or one group of them. Only groups that the ticked fields hold are there. */
+/** Whether an item is of the chosen part of a field; without a part everything is. */
+const inPlace = (item, place) => !place?.group || (item.group === place.group && (item.sectors ?? []).includes(place.sector));
+const inSystem = (item, system) => !system || (system === 'all' ? Boolean(item.system) : item.system === system);
+const pressable = (text, count, pressed, onclick) => el('button', { type: 'button', 'aria-pressed': String(pressed), onclick }, el('span', {}, text), el('small', {}, ` ${number(count, 0)}`));
+const tickOnly = (code) => { sectors.clear(); if (code) sectors.add(code); remember('openaec-library-sectors', [...sectors].join(',')); };
+/**
+ * The way in at the top: a row for each field of work, to tick, with the parts it is about; the others
+ * come after a press on "Meer". A chosen part ticks its field, and only ticked fields show their parts.
+ * Choosing the same part again lets it go.
+ */
+function finder(list, chosen, pick) {
+  const all = componentsOf(list);
+  let place = chosen;
+  const rows = SECTORS.map(([code, name, about]) => {
+    const own = all.filter((f) => f.sectors?.includes(code));
+    const { groups = [], moreGroups = [] } = (list.sectors ?? []).find((s) => s.code === code) ?? {};
+    const button = (group) => {
+      const count = own.filter((f) => f.group === group).length;
+      return count ? [[group, pressable(named(list.groups.find((g) => g.code === group).names), count, false, () => {
+        const again = place?.sector === code && place.group === group;
+        if (!again) tickOnly(code);
+        choose(again ? null : { sector: code, group });
+      })]] : [];
+    };
+    const [parts, rest] = [groups.flatMap(button), moreGroups.flatMap(button)];
+    const more = el('button', { type: 'button', class: 'more', 'aria-expanded': 'false', onclick: () => open(true) }, 'Meer');
+    const open = (wide) => { for (const [, b] of rest) b.hidden = !wide; more.hidden = wide || !rest.length; };
+    open(false);
+    const tick = el('input', { type: 'checkbox', onchange: ({ target }) => {
+      // With a part chosen, another field takes its place; else fields can be ticked together.
+      if (target.checked && place) tickOnly(code);
+      else if (target.checked) sectors.add(code); else sectors.delete(code);
+      remember('openaec-library-sectors', [...sectors].join(','));
+      choose(null);
+    } });
+    return { code, tick, open, rest, parts: [...parts, ...rest], row: el('div', { class: 'field' }, el('label', {}, tick, el('span', {}, el('b', {}, name), el('small', {}, about))),
+      el('div', { class: 'parts', role: 'group', 'aria-label': name }, ...parts.map(([, b]) => b), ...rest.map(([, b]) => b), more)) };
+  });
+  const show = () => {
+    for (const { code, tick, open, rest, parts, row } of rows) {
+      tick.checked = sectors.has(code);
+      row.classList.toggle('off', sectors.size > 0 && !sectors.has(code));
+      for (const [group, button] of parts) button.setAttribute('aria-pressed', String(place?.sector === code && place.group === group));
+      if (place?.sector === code && rest.some(([group]) => group === place.group)) open(true);
+      // On a phone the parts are one row that slides: bring the chosen one into view.
+      const pressed = place?.sector === code && parts.find(([group]) => group === place.group)?.[1];
+      if (pressed) requestAnimationFrame(() => { const box = pressed.parentElement; box.scrollLeft += pressed.getBoundingClientRect().left - box.getBoundingClientRect().left - 24; });
+    }
+  };
+  const choose = (next) => { place = next; show(); pick(next); };
+  show();
+  return Object.assign(el('fieldset', { class: 'finder' }, el('legend', {}, 'Kies een vakgebied en een onderdeel'), ...rows.map((r) => r.row)), { set: (next) => { place = next; show(); } });
+}
+/** Whole systems, such as a timber frame wall with all its layers, apart from the loose components. */
 function systemBar(list, chosen, pick) {
   const bar = el('div', { class: 'systems', role: 'group', 'aria-label': 'Systemen' });
-  const fill = (now) => {
-    const held = list.families.filter((f) => f.system && inSector(f));
-    const button = (value, text, count) => el('button', { type: 'button', 'aria-pressed': String(now === value), onclick: () => { fill(value); pick(value); } }, el('span', {}, text), ...(count === undefined ? [] : [el('small', {}, ` ${count}`)]));
+  const fill = (now, place) => {
+    const held = componentsOf(list).filter((f) => f.system && inSector(f) && inPlace(f, place));
+    const kinds = SYSTEMS.map(([code, name]) => [code, name, held.filter((f) => f.system === code).length]).filter(([, , n]) => n);
+    const button = (value, text, count) => pressable(text, count, now === value, () => pick(now === value ? '' : value));
     bar.hidden = !held.length;
-    bar.replaceChildren(el('b', {}, 'Systemen'), button('', 'Geen filter'), button('all', 'Alle systemen', held.length),
-      ...SYSTEMS.map(([code, name]) => [code, name, held.filter((f) => f.system === code).length]).filter(([, , n]) => n).map(([code, name, n]) => button(code, name, n)));
+    bar.replaceChildren(el('b', {}, 'Alleen complete systemen'), button('all', kinds.length > 1 ? 'Alle systemen' : kinds[0]?.[1] ?? '', held.length), ...(kinds.length > 1 ? kinds.map(([code, name, n]) => button(code, name, n)) : []));
   };
   fill(chosen);
   return Object.assign(bar, { fill });
 }
-const inSystem = (item, system) => !system || (system === 'all' ? Boolean(item.system) : item.system === system);
 /** A row of buttons of which one is chosen. */
 function choice(label, options, chosen, pick) {
   const buttons = options.map(([value, text]) => el('button', { type: 'button', 'aria-pressed': String(value === chosen), onclick: () => {
@@ -177,55 +229,64 @@ async function home(list) {
     const own = componentsOf(list).filter((f) => inSector(f) && (counted === 'all' || (counted === 'systems' ? f.system : kindOf(f) === counted)));
     return own.length ? [`${own.length} ${own.length === 1 ? 'component' : 'componenten'}`, ...(counted === 'all' ? [`${number(own.reduce((n, f) => n + f.types.length, 0), 0)} maten`] : [])] : [];
   };
-  const systems = systemBar(list, '', (code) => { location.hash = code ? `#/systemen/${code}` : '#/'; });
   const recount = () => {
-    systems.fill('');
     for (const place of app.querySelectorAll('[data-counted]')) {
       const facts = holds(place.dataset.counted);
       place.hidden = !facts.length;
       place.querySelector('.facts').replaceChildren(...facts.map((fact) => el('span', {}, fact)));
     }
+    // A heading with nothing under it goes too.
+    for (const part of app.querySelectorAll('section.group')) part.hidden = [...part.querySelectorAll('.tiles > li')].every((tile) => tile.hidden);
   };
   const front = el('div', { class: 'hero-picture' });
   app.replaceChildren(
     el('h1', {}, 'OpenAEC Library'),
     el('p', { class: 'intro' }, 'De open bibliotheek voor de bouw, nu met onderdelen voor Nederland. Elk onderdeel is te downloaden als IFCX, IFC, DWG, DXF, PDF, SVG en voor SketchUp.'),
     SUBMIT(),
-    sectorBar(recount),
-    systems,
+    finder(list, null, (place) => { if (place) window.location.hash = `#/vakgebied/${place.sector}/${place.group}`; else recount(); }),
     front,
-    group('Bouwonderdelen', [
+    group('Alles bij elkaar', [
       { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', counted: 'all' },
       { href: '#/systemen/all', title: 'Systemen', text: 'HSB-wanden met stijlen en regels, metselverbanden, metal stud, vliesgevels, zinken daken, houten gevels, vloeren, plafonds en spoor.', mark: 'systems', counted: 'systems' },
+    ]),
+    group('Bouw', [
       kind('profiles', 'Profielen, liggers en kolommen', 'Staalprofielen, hoedliggers, kokers en buizen, als doorsnede, ligger of kolom, balken en kolommen van beton, en delen van bruggen.'),
       kind('worldprofiles', 'Staalprofielen buitenland', 'Reeksen uit de Verenigde Staten, het Verenigd Koninkrijk, Azië, Australië en Brazilië.'),
       kind('timber', 'Hout', 'Balken, regels, gelamineerde liggers, CLT, plaatmateriaal, vlonderhout, plinten en lijstwerk.'),
       kind('precast', 'Prefab beton', 'Lateien, raamdorpels, afdekbanden, vorstranden en putten, met massa per meter.'),
       kind('foundations', 'Fundering', 'Heipalen, poeren, keerwanden en prefab kelders.'),
-      kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
-      kind('track', 'Spoor', 'Spoorstaven van S7 tot 60E1, groefrails, een betonnen dwarsligger en ballastspoor.'),
-      kind('paving', 'Verharding', 'Asfalt, klinkers, tegels en grasbeton met hun opbouw, losse tegels, banden en wegprofielen, met NLCS-code.'),
-      kind('sewer', 'Riolering & putten', 'Inspectieputten, kolken, putranden, buizen van beton en PVC, duikers, drainage en infiltratie.'),
-      kind('landscape', 'Landschap & groen', 'Bomen op soort van jong tot volwassen, hagen, struiken, siergrassen, vaste planten en onderdelen voor tuin en park.'),
-      kind('traffic', 'Verkeer & verlichting', 'Verkeerslichten, verkeersborden, bebakening, geleiderails, geluidsschermen, lichtmasten, laadpalen en stations.'),
-      kind('street', 'Straatmeubilair', 'Banken, afvalbakken, fietsparkeren, abri’s, haltepalen, containers en speeltoestellen.'),
       kind('floors', 'Vloeren', 'Kanaalplaten, breedplaten, bollenplaten, staalplaatbeton, ribben- en combinatievloeren.'),
-      kind('roofs', 'Daken', 'Stalen dakplaten met hun echte doorsnede en massa per m².'),
       kind('walls', 'Wanden', 'Wanden van één laag, metalstudwanden met stijlen en platen, en een betonnen sandwichwand.'),
       kind('masonry', 'Metselwerk', 'Metselstenen, lijmblokken en stalen lateien.'),
+      kind('roofs', 'Daken', 'Stalen dakplaten met hun echte doorsnede en massa per m².'),
       kind('windows', 'Kozijnen & vliesgevels', 'Deuren, kozijnen en vliesgevels met hun profielen, ook van Schüco en Reynaers.'),
       kind('stairs', 'Trappen & balustrades', 'Betontrappen met bordes, en balustrades met spijlen, glas of plaat.'),
       kind('parts', 'Detailonderdelen', 'Platen, isolatie, houten delen, folies en ankers waar bouwdetails uit bestaan.'),
+    ]),
+    group('Wapening en verbindingen', [
       kind('reinforcement', 'Wapening', 'Wapeningsstaven per diameter.'),
-      kind('fasteners', 'Bevestigingsmiddelen', 'Bouten, moeren, ringen, schroeven, pluggen, ankers, nagels, balkschoenen en raveelijzers.'),
-      kind('castin', 'Instortvoorzieningen', 'Hijsankers, schroefhulzen, ankerrails, instortplaten, voegenbanden, deuvels, mantelbuizen en afstandhouders.'),
       kind('connections', 'Prefab-verbindingen', 'Stekankers, gaines, hijsankers en stekkenbakken, generiek en per leverancier, met gewicht.'),
+      kind('castin', 'Instortvoorzieningen', 'Hijsankers, schroefhulzen, ankerrails, instortplaten, voegenbanden, deuvels, mantelbuizen en afstandhouders.'),
+      kind('fasteners', 'Bevestigingsmiddelen', 'Bouten, moeren, ringen, schroeven, pluggen, ankers, nagels, balkschoenen en raveelijzers.'),
+    ]),
+    group('Infra', [
+      kind('paving', 'Verharding', 'Asfalt, klinkers, tegels en grasbeton met hun opbouw, losse tegels, banden en wegprofielen, met NLCS-code.'),
+      kind('sewer', 'Riolering & putten', 'Inspectieputten, kolken, putranden, buizen van beton en PVC, duikers, drainage en infiltratie.'),
+      kind('sheetpiles', 'Damwanden', 'Stalen damwandplanken met hun echte doorsnede en waarden per meter wand.'),
+      kind('track', 'Spoor', 'Spoorstaven van S7 tot 60E1, groefrails, een betonnen dwarsligger en ballastspoor.'),
+      kind('traffic', 'Verkeer & verlichting', 'Verkeerslichten, verkeersborden, bebakening, geleiderails, geluidsschermen, lichtmasten, laadpalen en stations.'),
+      kind('street', 'Straatmeubilair', 'Banken, afvalbakken, fietsparkeren, abri’s, haltepalen, containers en speeltoestellen.'),
+      kind('landscape', 'Landschap & groen', 'Bomen op soort van jong tot volwassen, hagen, struiken, siergrassen, vaste planten en onderdelen voor tuin en park.'),
+    ]),
+    group('Installaties (MEP)', [
       kind('ventilation', 'Klimaat & ventilatie', 'Luchtkanalen, bochten, kleppen, dempers, roosters, een drycooler, een cv-ketel en verdelers.'),
       kind('plumbing', 'Water & sanitair', 'Sanitair, Geberit-frames, kranen, leidingen, afvoer, brandslanghaspels en sprinklers.'),
       kind('electrical', 'Elektra & verlichting', 'Kabelgoten, contactdozen, lampen, lichtmasten, melders, camera’s en verdelers.'),
+      kind('services', 'Installaties & liften', 'Zonnepanelen, een radiator en liftkooien.'),
+    ]),
+    group('Inrichting en bouwplaats', [
       kind('furniture', 'Inrichting', 'Tafels, stoelen, bureaus, keukens, keukenapparaten, beeldschermen en stellingen.'),
       kind('site', 'Bouwplaats & materieel', 'Kranen tot 750 ton met lastentabel, een steigersysteem, hoogwerkers, bouwliften en voertuigen.'),
-      kind('services', 'Installaties & liften', 'Zonnepanelen, een radiator en liftkooien.'),
     ]),
     group('Materialen en tekenen', [
       { href: 'materials/', mark: 'materials', title: 'Materialen', text: 'Elk materiaal met arcering, warmte, sterkte en CO2, en rendermaterialen om te downloaden.', facts: [`${materials.size} materialen`, 'rendermaterialen'] },
@@ -273,7 +334,7 @@ async function home(list) {
 const FORMS = { profiles: 'Doorsnede', beams: 'Ligger', columns: 'Kolom' };
 const formNames = (forms) => { const names = forms.map((f) => tr(FORMS[f.category]).toLowerCase()); return `${names.slice(0, -1).join(', ')} ${tr('en')} ${names.at(-1)}`; };
 
-async function overview(list, chosen, system = '') {
+async function overview(list, chosen, system = '', place = null) {
   const search = el('input', { type: 'search', autocomplete: 'off' });
   const families = componentsOf(list).sort((a, b) => rank(a) - rank(b));
   const [materials, hatches] = await Promise.all([loadMaterials(list), loadHatches(list)]);
@@ -346,8 +407,9 @@ async function overview(list, chosen, system = '') {
     });
   }
   const filter = () => {
+    clear.hidden = !(sectors.size || place || system || search.value || kind.value || ifc.value);
     const wanted = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = rows.filter((r) => inSector(r.item) && inSystem(r.item, system) && (!kind.value || kindOf(r.item) === kind.value) && (!ifc.value || (r.ifcTypes ?? []).includes(ifc.value)) && wanted.every((w) => r.words.includes(w)));
+    const hits = rows.filter((r) => inSector(r.item) && inPlace(r.item, place) && inSystem(r.item, system) && (!kind.value || kindOf(r.item) === kind.value) && (!ifc.value || (r.ifcTypes ?? []).includes(ifc.value)) && wanted.every((w) => r.words.includes(w)));
     // A search for one exact size, such as "he200a", opens that size.
     const exact = squash(search.value);
     for (const r of hits) {
@@ -379,18 +441,27 @@ async function overview(list, chosen, system = '') {
     items.replaceChildren(...[...groups].map(([category, rows]) => el('section', { class: 'group' },
       el('h2', { class: 'with-icon' }, icon(category), CATEGORIES[category] ?? category, el('small', {}, ` ${rows.length}`)),
       ...inside(category, rows))));
-    found.textContent = tr(hits.length ? `${hits.length} van ${rows.length} onderdelen` : sectors.size ? 'Niets gevonden in dit vakgebied. Zet bovenaan een vinkje uit of zoek op iets anders.' : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.');
+    found.textContent = tr(hits.length ? `${hits.length} van ${rows.length} onderdelen` : sectors.size || place || system ? 'Niets gevonden met deze filters. Wis de filters of zoek op iets anders.' : 'Niets gevonden. Zoek op een andere naam, maat of NL-SfB-code.');
   };
   // Only what the ticked fields hold can be chosen.
   const narrow = () => {
-    const open = rows.filter((r) => inSector(r.item) && inSystem(r.item, system));
+    const open = rows.filter((r) => inSector(r.item) && inPlace(r.item, place) && inSystem(r.item, system));
     for (const option of kind.options) option.hidden = option.value !== '' && !open.some((r) => kindOf(r.item) === option.value);
     for (const option of ifc.options) option.hidden = option.value !== '' && !open.some((r) => (r.ifcTypes ?? []).includes(option.value));
   };
-  const systems = systemBar(list, system, (code) => { system = code; history.replaceState(null, '', code ? `#/systemen/${code}` : '#/onderdelen'); switched(); });
+  const fields = finder(list, place, (next) => { place = next; switched(); });
+  const systems = systemBar(list, system, (code) => { system = code; switched(); });
+  const clear = el('button', { type: 'button', class: 'clear', onclick: () => {
+    tickOnly();
+    [place, system] = [null, ''];
+    for (const field of [search, kind, ifc]) field.value = '';
+    fields.set(null);
+    switched();
+  } }, 'Filters wissen');
   const switched = () => {
-    if (system && !rows.some((r) => inSector(r.item) && inSystem(r.item, system))) system = '';
-    systems.fill(system);
+    if (system && !rows.some((r) => inSector(r.item) && inPlace(r.item, place) && inSystem(r.item, system))) system = '';
+    history.replaceState(null, '', place ? `#/vakgebied/${place.sector}/${place.group}${system ? `/${system}` : ''}` : system ? `#/systemen/${system}` : '#/onderdelen');
+    systems.fill(system, place);
     narrow();
     for (const select of [kind, ifc]) if (select.selectedOptions[0]?.hidden) select.value = '';
     filter();
@@ -400,17 +471,18 @@ async function overview(list, chosen, system = '') {
   ifc.addEventListener('change', filter);
   // An old address of beams or columns leads to the kind they are in now.
   if (kinds.includes(ONE_KIND[chosen] ?? chosen)) kind.value = ONE_KIND[chosen] ?? chosen;
+  systems.fill(system, place);
   narrow();
   filter();
   app.replaceChildren(
     el('a', { class: 'back', href: '#/' }, 'Naar het begin'),
     el('h1', {}, 'Bouwonderdelen voor Nederland'),
     el('p', { class: 'intro' }, 'Kies een onderdeel, bekijk maten, tekening en model, en download het als IFCX, DWG, PDF, SVG of voor SketchUp.'),
-    sectorBar(switched),
+    fields,
     systems,
     el('p', { class: 'to-editor' }, el('a', { href: 'system-editor/' }, 'Systeemeditor'), el('span', { class: 'small' }, 'Kies een systeem, geef de maten en zie meteen het resultaat.')),
     el('div', { class: 'search' }, el('label', {}, el('span', {}, 'Zoeken op naam, maat, code of IFC-type'), search), el('label', {}, el('span', {}, 'Soort'), kind), el('label', {}, el('span', {}, 'IFC-type'), ifc)),
-    el('div', { class: 'found-row' }, found, modes),
+    el('div', { class: 'found-row' }, found, clear, modes),
     items,
     el('p', { class: 'small intro' }, `Uitgave ${list.edition}. `, el('a', { href: `${API}index.json` }, 'API voor programma’s')),
   );
@@ -662,7 +734,7 @@ async function component(list, id, typeId, current) {
     computed.replaceChildren(...weights, ...family.parameters.filter((p) => ['computed', 'fixed'].includes(p.role) && p.ifc !== 'GrossWeight')
       .flatMap((p) => [el('dt', {}, ...labelOf(p)), el('dd', {}, p.kind === 'choice'
         ? choiceName(p, result.values[p.name], materials)
-        : `${number(result.values[p.name])} ${unitOf(p)}`)]), ...shape);
+        : p.kind === 'boolean' ? (result.values[p.name] ? 'ja' : 'nee') : `${number(result.values[p.name])} ${unitOf(p)}`)]), ...shape);
   }
 
   // Maker, article and EAN stand with the product already.
@@ -724,6 +796,7 @@ async function component(list, id, typeId, current) {
       el('dt', {}, 'Artikel'), el('dd', {}, type.product.article),
       ...(type.product.ean ? [el('dt', {}, 'EAN'), el('dd', {}, type.product.ean)] : []),
       ...(type.product.finish ? [el('dt', {}, 'Afwerking'), el('dd', {}, type.product.finish)] : []),
+      ...(type.product.url ? [el('dt', {}, 'Productinformatie'), el('dd', {}, link(type.product.url, 'Productpagina'), ...(type.product.brochure ? [' ', tr('en'), ' ', link(type.product.brochure, 'brochure (PDF)')] : []))] : []),
       ...(type.product.mark ? [el('dt', {}, 'Merk'), el('dd', {}, type.product.mark)] : []),
       ...(generic.length ? [el('dt', {}, 'Generiek'), el('dd', {}, ...generic)] : []))
       : products.length ? el('ul', { class: 'files' }, ...products.map((p) => el('li', {}, p))) : el('p', { class: 'small' }, 'Voor deze maat is nog geen product van een leverancier gekoppeld.'),
@@ -896,15 +969,24 @@ async function hatchPage(list, key) {
   app.focus();
 }
 
+/** The place that an address names; its field is ticked. */
+function placeOf(list, sector, group) {
+  const known = (list.sectors ?? []).find((s) => s.code === sector);
+  if (!known) return null;
+  tickOnly(sector);
+  return [...known.groups, ...known.moreGroups].includes(group) ? { sector, group } : null;
+}
+
 async function route() {
   visit += 1;
   const mine = visit;
-  const [, id, type] = window.location.hash.split('/');
+  const [, id, type, part, system] = window.location.hash.split('/');
   try {
     const list = await readPacked(`${API}${COUNTRY.toLowerCase()}/index.json`);
     if (id === 'arcering') await hatchPage(list, type);
     else if (id === 'leverancier') await supplierPage(list, type);
     else if (id === 'onderdelen') await overview(list, type);
+    else if (id === 'vakgebied') await overview(list, undefined, SYSTEMS.some(([code]) => code === system) || system === 'all' ? system : '', placeOf(list, type, part));
     else if (id === 'systemen') await overview(list, undefined, SYSTEMS.some(([code]) => code === type) ? type : 'all');
     else if (id) await component(list, id, type, () => mine === visit);
     else await home(list);
