@@ -1,7 +1,7 @@
 // Library page: overview and one page per component. Text from the library only
 // enters the page as text, never as HTML.
 import { readPacked } from './packed.js';
-import { readFamily, resolve } from './core/engine.js';
+import { rangeOf, readFamily, resolve } from './core/engine.js';
 import { drawing } from './drawing.js';
 import { cover, hasCover, inTurn, studio } from './covers.js';
 import { viewer } from './viewer.js';
@@ -12,6 +12,8 @@ import { BODY_LENGTH, bodyOf, flatOnly, stands } from './core/views.js';
 import { composerOf } from './composer.js';
 import { forModel, withoutShapes } from './core/load-chart.js';
 import { loadChart } from './load-chart.js';
+import { motionOf } from './core/motion.js';
+import { motionPanel } from './motion.js';
 import { hatchParts, sectionStyle } from './core/hatch.js';
 import { quantitiesOf } from './core/quantities.js';
 import { levelsOf, shownAt } from './core/level.js';
@@ -33,7 +35,7 @@ const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.i
 const FRAME_PARTS = /\/(kozijnhout|isolatieglas)$/;
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(kindOf(item)) ? ORDER.indexOf(kindOf(item)) : ORDER.length) * 2 + (item.historic ? 1 : 0);
-const UNITS = { mm2: 'mm²', m2: 'm²', m3: 'm³', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', cm2: 'cm²', 'm3/h': 'm³/h', 1: '' };
+const UNITS = { mm2: 'mm²', m2: 'm²', m3: 'm³', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', cm2: 'cm²', 'm3/h': 'm³/h', 'm2K/W': 'm²·K/W', 1: '' };
 const DENSITY = 7850;
 const app = document.getElementById('app');
 
@@ -186,8 +188,9 @@ async function home(list) {
   };
   const front = el('div', { class: 'hero-picture' });
   app.replaceChildren(
-    el('h1', {}, 'Bibliotheek voor de bouw'),
-    el('p', { class: 'intro' }, 'Kies waar je heen wilt. Alles is open. Elk onderdeel is te downloaden als IFCX, DWG, PDF, SVG en voor SketchUp.'),
+    el('h1', {}, 'OpenAEC Library'),
+    el('p', { class: 'intro' }, 'De open bibliotheek voor de bouw, nu met onderdelen voor Nederland. Elk onderdeel is te downloaden als IFCX, IFC, DWG, DXF, PDF, SVG en voor SketchUp.'),
+    SUBMIT(),
     sectorBar(recount),
     systems,
     front,
@@ -239,6 +242,7 @@ async function home(list) {
     ]),
     group('Fabrikanten / leveranciers', [
       { href: '#/leverancier', mark: 'suppliers', title: 'Fabrikanten / leveranciers', text: 'Per fabrikant of leverancier alle producten bij elkaar.', counted: 'suppliers' },
+      { href: 'submit/', mark: 'suppliers', title: 'Producten aanleveren', text: 'Voor fabrikanten en leveranciers: vraag om je producten en 3D-modellen op te nemen.', facts: ['gratis'] },
     ]),
     group('Gereedschap', [
       { href: 'system-editor/', mark: 'systems', picture: 'editor', title: 'Systeemeditor', text: 'Kies een vloer, wand, plafond of dak, geef de maten en zie meteen het resultaat. Ook met gebogen wanden en ronde hoeken.', facts: [`${list.families.filter((f) => ruleOf(f.id)).length} systemen`, 'IFCX, DWG en PDF'] },
@@ -254,7 +258,7 @@ async function home(list) {
     ]),
   );
   recount();
-  document.title = 'Library | OpenAEC';
+  document.title = 'OpenAEC Library';
   // A picture is made when its tile comes into sight.
   const solidsOf = async (id) => { const family = await loadFamily(list.families.find((f) => f.id === id)); return shortBody(family, previewOf(family)); };
   const about = { list, materials, hatches, solidsOf };
@@ -411,7 +415,7 @@ async function overview(list, chosen, system = '') {
     el('p', { class: 'small intro' }, `Uitgave ${list.edition}. `, el('a', { href: `${API}index.json` }, 'API voor programma’s')),
   );
   pictures();
-  document.title = 'Library | OpenAEC';
+  document.title = 'OpenAEC Library';
 }
 
 function explain(error, family) {
@@ -586,15 +590,17 @@ async function component(list, id, typeId, current) {
   let level = family.identity.lod;
   const detail = levels.length < 2 ? null : el('div', { class: 'phase' }, choice('Detailniveau', levels.map((l) => [l, `LOD ${l}`]), level, (value) => { level = value; show(shownNow.whole); }),
     el('p', { class: 'small' }, 'Dit niveau geldt ook voor de download.'));
-  function show(whole) {
+  function show(whole, moving = false) {
     // A part that is there for a later phase stays in the files; only the picture changes.
     const phased = after ? whole.solids.filter((s) => !s.phase?.demolished) : whole.solids;
     const result = { ...whole, solids: detail ? shownAt(phased, level) : phased };
     const body = bodyOf(result, family, reach);
     shownNow = { whole, result, solids: body };
-    draw();
-    space?.show(stepped ? opened(body) : body, materials);
+    // While something moves only the model follows; the drawing waits until it stands still.
+    if (!moving) draw();
+    space?.show(stepped ? opened(body) : body, materials, { moving: moving || parked });
   }
+  let parked = false;
   function draw() {
     const { result, solids } = shownNow;
     const label = `${tr('Tekening van')} ${name} ${type.name}`;
@@ -609,6 +615,17 @@ async function component(list, id, typeId, current) {
       for (const [key, value] of Object.entries(values)) { const input = inputs.get(key); if (input.type === 'checkbox') input.checked = Boolean(value); else input.value = String(value); }
       update();
     } });
+  const motion = flatOnly(family, first) ? null : motionPanel({ el, tr, number, family, range: (parameter, values) => rangeOf(family, type.path, values, parameter), labelOf: (p) => plainLabel(p),
+    move: (values) => {
+      for (const [key, value] of Object.entries(values)) { const input = inputs.get(key); if (input.type === 'checkbox') input.checked = Boolean(value); else input.value = String(value); }
+      let result;
+      try { result = resolve(family, type.path, read()); } catch { return; }
+      parked = true;
+      show(result, true);
+      chart?.show(result.values);
+      motion.show(result.values);
+    },
+    settle: () => { parked = true; update(); parked = false; } });
   function update() {
     for (const input of inputs.values()) input.removeAttribute('aria-invalid');
     let result;
@@ -629,6 +646,7 @@ async function component(list, id, typeId, current) {
     message.textContent = tr(changed ? 'Je bekijkt aangepaste maten.' : 'Je bekijkt de standaardmaten.');
     show(result);
     chart?.show(result.values);
+    motion?.show(result.values);
     // Profiles: area and mass per metre follow from the shape itself.
     const surface = area ? result.profiles.reduce((sum, p) => sum + p.area, 0) : 0;
     const shape = surface ? [
@@ -731,11 +749,12 @@ async function component(list, id, typeId, current) {
     ruleOf(item.id) && first.drawn !== false ? el('p', { class: 'to-editor' }, el('a', { href: `system-editor/#/${item.id}/${type.path}` }, 'Open in de systeemeditor'), el('span', { class: 'small' }, 'Vul er een eigen wand, vloer, plafond of dak mee.')) : '',
     el('div', { class: 'bench' }, el('div', {}, el('div', { class: model ? 'views' : 'views single' }, model, sheet),
       cutting,
+      motion?.form,
       layers,
       detail,
-      downloads({ el, tr, number, flat: flatOnly(family, first), solidsOf: () => shownNow.solids, materials, drawn: () => shownNow.result.drawn !== false,
+      downloads({ el, tr, number, flat: flatOnly(family, first), moving: () => motionOf(family, type.path, read()), solidsOf: () => shownNow.solids, materials, drawn: () => shownNow.result.drawn !== false,
         drawing: () => ({ result: hatchParts(shownNow.result, family, materials, hatches), style: sectionStyle(family, shownNow.whole.values, materials, hatches) }),
-        about: () => ({ id: item.id, path: type.path, name: type.name, version: family.identity.version, values: shownNow.whole.values, changed: editable.some((p) => shownNow.whole.values[p.name] !== standard[p.name]), level: detail && level < family.identity.lod ? level : null }) }),
+        about: () => ({ id: item.id, path: type.path, name: type.name, version: family.identity.version, values: shownNow.whole.values, classification: [...item.classification, ...type.classification], sizes: family.parameters.map((p) => ({ name: p.name, title: plainLabel(p), unit: p.unit })), changed: editable.some((p) => shownNow.whole.values[p.name] !== standard[p.name]), level: detail && level < family.identity.lod ? level : null }) }),
       el('div', { class: 'opens' },
         // Not connected yet: the programs cannot take over a component from a page so far.
         ...['Open BIM Suite Modeler', 'Open CAD Studio'].map((program) => el('button', { type: 'button', disabled: true }, `Open in ${program}`)),
@@ -760,7 +779,7 @@ async function component(list, id, typeId, current) {
         item.files['2d'].only && item.files['2d'].only !== type.id ? null : el('p', {}, el('a', { href: `cad/?file=${encodeURIComponent(`../${API}${item.files['2d'].url}`)}&drawing=${encodeURIComponent(`/types/${type.id}/`)}` }, 'Open de 2D-tekening in de IFCCAD-viewer'))),
       el('section', {}, el('h2', {}, 'Herkomst'),
         el('dl', { class: 'origin' },
-          el('dt', {}, 'Versie'), el('dd', {}, `${family.identity.version} (proef)`),
+          el('dt', {}, 'Versie'), el('dd', {}, family.identity.version),
           ...(family.identity.lod ? [el('dt', {}, 'Detailniveau'), el('dd', {}, `LOD ${family.identity.lod}`)] : []),
           ...(item.suppliers?.length ? [el('dt', {}, 'Fabrikant / leverancier'), el('dd', {}, ...item.suppliers.flatMap((n, i) => [i ? ', ' : null, supplierLink(list, n)]))] : []),
           el('dt', {}, 'Bron'), el('dd', {}, provenance.source),
@@ -809,6 +828,9 @@ async function supplierPage(list, id) {
 const siteOf = ({ url }) => link(url, new URL(url).hostname.replace(/^www\./, ''));
 const LOGOS = 'Logo’s en merknamen zijn van de fabrikanten zelf en vallen niet onder CC BY 4.0.';
 
+/** The way in for a maker that wants its products in the library. */
+const SUBMIT = () => el('p', { class: 'submit-line' }, el('span', {}, 'Fabrikant of leverancier?'), el('a', { class: 'button', href: 'submit/' }, 'Producten aanleveren'));
+
 /** How many sizes of a component come from this supplier. */
 const sizesOf = (item, name) => item.types.filter((t) => !t.supplier || t.supplier === name).length;
 /** The suppliers with something in the ticked fields. */
@@ -827,6 +849,7 @@ function suppliersPage(list) {
     el('a', { class: 'back', href: '#/' }, 'Naar het begin'),
     el('h1', {}, 'Fabrikanten / leveranciers'),
     el('p', { class: 'intro' }, 'Fabrikanten en leveranciers van wie producten in de bibliotheek staan.'),
+    SUBMIT(),
     sectorBar(fill),
     makers,
     el('p', { class: 'small intro' }, LOGOS),

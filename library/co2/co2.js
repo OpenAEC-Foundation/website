@@ -62,7 +62,7 @@ const start = async () => {
     }));
   }
 
-  document.title = `${t('CO2 per materiaal', 'CO2 per material')} | OpenAEC`;
+  document.title = `${t('CO2 per materiaal', 'CO2 per material')} | OpenAEC Library`;
   document.documentElement.lang = lang;
   main.replaceChildren(
     el('a', { class: 'back', href: '../materials/' }, t('Naar de materialen', 'To the materials')), el('h1', {}, t('CO2 per materiaal', 'CO2 per material')),
