@@ -1,18 +1,21 @@
 // Small WebGL viewer: drag or use the arrow keys to turn the model, scroll, pinch
 // or use + and - to zoom, and drag with Shift to move it.
-import { DEMOLISHED, shownMeshes } from './core/geometry.js';
+import { DEMOLISHED, STILL, stacked, meshOf, placed, shownSolids, standsOf } from './core/geometry.js';
 import { KINDS, SURFACE, grainOf, looseBrick, surfaceOf } from './surface.js';
 
-const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; varying vec3 facing; varying vec3 place; varying vec3 own;
+const VERTEX = `attribute vec3 position; attribute vec3 normal; uniform vec2 turn; uniform vec4 view; uniform vec2 shift; uniform float lift; uniform mat4 stand; varying vec3 facing; varying vec3 place; varying vec3 own; varying vec3 within;
 vec3 rotate(vec3 p) {
   float a = turn.x, b = turn.y;
   vec3 q = vec3(cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y, p.z);
   return vec3(q.x, cos(b) * q.z - sin(b) * q.y, -sin(b) * q.z - cos(b) * q.y);
 }
 void main() {
-  vec3 p = rotate(position);
-  place = position;
-  facing = rotate(normal);
+  // A part stands in a place of its own; its structure moves along with it.
+  vec3 at = (stand * vec4(position, 1.0)).xyz;
+  vec3 p = rotate(at);
+  place = at;
+  within = position;
+  facing = rotate(mat3(stand) * normal);
   own = normal;
   gl_Position = vec4(p.x * view.x + shift.x, p.y * view.y + shift.y, -p.z * view.z - lift, 1.0);
 }`;
@@ -22,7 +25,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec4 colour; uniform float flat_; uniform vec3 low; uniform vec3 high; varying vec3 facing; varying vec3 place; varying vec3 own;
+uniform vec4 colour; uniform float flat_; uniform vec3 low; uniform vec3 high; varying vec3 facing; varying vec3 place; varying vec3 own; varying vec3 within;
 uniform vec4 look; uniform float pixel;
 ${SURFACE}
 void main() {
@@ -33,24 +36,50 @@ void main() {
   vec3 key = normalize(vec3(-0.35, 0.65, 0.7));
   float light = 0.56 + 0.5 * max(0.0, dot(n, key)) + 0.12 * max(0.0, dot(n, normalize(vec3(0.8, -0.1, 0.5)))) + 0.1 * n.y;
   float shine = 0.16 * pow(max(0.0, dot(n, normalize(key + vec3(0.0, 0.0, 1.0)))), 32.0);
-  vec3 base = surface(look.x, colour.rgb, place, normalize(own), look.z, pixel, look.w);
+  vec3 base = surface(look.x, colour.rgb, within, normalize(own), look.z, pixel, look.w);
   // Metal mirrors the room a little; the reflection is worked out in the view, where y is up.
   vec3 mirror = reflect(vec3(0.0, 0.0, -1.0), n);
-  float metal = look.x > 0.5 && look.x < 1.5 ? 1.0 : 0.0;
-  vec3 result = base * light * (1.0 - 0.3 * metal * look.y) + base * room(vec3(mirror.x, -mirror.z, mirror.y)) * 0.32 * metal * look.y + shine * (0.5 + look.y);
-  gl_FragColor = vec4(min(vec3(1.0), result) * colour.a, colour.a);
+  vec3 seen = room(vec3(mirror.x, -mirror.z, mirror.y));
+  float metal = (look.x > 0.5 && look.x < 1.5) || look.x > 11.5 ? 1.0 : 0.0;
+  // Paint and glass mirror the room at their edges, polished metal everywhere.
+  float edge = pow(1.0 - max(0.0, n.z), 4.0);
+  vec3 result = base * light * (1.0 - 0.3 * metal * look.y) + base * seen * 0.32 * metal * look.y + shine * (0.5 + look.y);
+  if (look.y > 0.5) result += (1.0 - metal) * seen * look.y * (0.03 + 0.3 * edge);
+  if (metal * look.y > 0.85) result = mix(result, base * seen * 1.05, 0.6);
+  float a = colour.a < 1.0 ? min(1.0, colour.a + 0.45 * edge * look.y) : 1.0;
+  gl_FragColor = vec4(min(vec3(1.0), result) * a, a);
 }`;
 // Round parts are divided this much finer on screen than in the files.
 const FINE = 3;
 // Faces that meet at a smaller angle than this belong to one round surface.
 const CREASE = Math.cos((32 * Math.PI) / 180);
 
+/** The eight corners of the box round these points. */
+function cornersAround(points) {
+  const ends = [0, 1, 2].map((i) => points.reduce(([lo, hi], p) => [Math.min(lo, p[i]), Math.max(hi, p[i])], [Infinity, -Infinity]));
+  return Array.from({ length: 8 }, (_, k) => ends.map((pair, i) => pair[(k >> i) & 1]));
+}
+/** A number for every place: points that lie together get the same one. */
+function cornersOf(points) {
+  const found = new Map();
+  let count = 0;
+  return points.map((p) => {
+    const [x, y, z] = [Math.round(p[0] * 1e4), Math.round(p[1] * 1e4), Math.round(p[2] * 1e4)];
+    const key = (Math.imul(x | 0, 73856093) ^ Math.imul(y | 0, 19349663) ^ Math.imul(z | 0, 83492791)) >>> 0;
+    const near = found.get(key) ?? [];
+    for (const one of near) if (one[0] === x && one[1] === y && one[2] === z) return one[3];
+    near.push([x, y, z, count]);
+    found.set(key, near);
+    count += 1;
+    return count - 1;
+  });
+}
+
 /** Triangles with smooth normals over round surfaces, and the sharp edges between surfaces. */
 export function shaded({ points, faces }, middle) {
   const at = points.map((p) => p.map((v, k) => v - middle[k]));
   // Points in the same place are one corner, also where a part is built from several rings.
-  const keys = new Map();
-  const corner = points.map((p) => { const key = p.map((v) => Math.round(v * 1e4)).join(); if (!keys.has(key)) keys.set(key, keys.size); return keys.get(key); });
+  const corner = cornersOf(points);
   const flat = [];
   const round = new Map();
   for (const face of faces) {
@@ -61,7 +90,7 @@ export function shaded({ points, faces }, middle) {
     if (length < 1e-9) continue;
     const item = { face, cross, normal: cross.map((n) => n / length) };
     flat.push(item);
-    for (const i of face) round.set(corner[i], [...(round.get(corner[i]) ?? []), item]);
+    for (const i of face) { const all = round.get(corner[i]); if (all) all.push(item); else round.set(corner[i], [item]); }
   }
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
   const triangles = [];
@@ -73,7 +102,7 @@ export function shaded({ points, faces }, middle) {
       const length = Math.hypot(...sum) || 1;
       triangles.push(...at[i], ...sum.map((v) => v / length));
       const j = face[(k + 1) % 3];
-      const key = [corner[i], corner[j]].sort((p, q) => p - q).join();
+      const key = Math.min(corner[i], corner[j]) * points.length + Math.max(corner[i], corner[j]);
       const side = sides.get(key);
       if (side) side.normals.push(normal); else sides.set(key, { ends: [at[i], at[j]], normals: [normal] });
     });
@@ -128,7 +157,10 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
   attach(whole);
   const uniform = (name) => gl.getUniformLocation(program, name);
   const [turnAt, viewAt, colourAt, shiftAt, flatAt, liftAt, lowAt, highAt] = ['turn', 'view', 'colour', 'shift', 'flat_', 'lift', 'low', 'high'].map(uniform);
-  const [lookAt, pixelAt] = ['look', 'pixel'].map(uniform);
+  const [lookAt, pixelAt, standAt] = ['look', 'pixel', 'stand'].map(uniform);
+  /** Puts what is drawn next in its place. */
+  const stand = (m = STILL) => gl.uniformMatrix4fv(standAt, false, [m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, m[9], m[10], m[11], 1]);
+  stand();
 
   const FAR = 1e9;
   const open = () => [[-FAR, -FAR, -FAR], [FAR, FAR, FAR]];
@@ -163,15 +195,15 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       }
       // The outline of the cut: where the triangles of the model go through the plane.
       const start = data.length / 6;
-      for (const { first, count } of groups) {
+      for (const { first, count, place: m } of groups) {
         for (let i = first * 6; i < (first + count) * 6; i += 18) {
-          const over = [0, 6, 12].map((k) => model[i + k + axis] - at);
+          const over = [0, 6, 12].map((k) => m[axis] * model[i + k] + m[3 + axis] * model[i + k + 1] + m[6 + axis] * model[i + k + 2] + m[9 + axis] - at);
           if (over.every((d) => d >= 0) || over.every((d) => d < 0)) continue;
           for (let k = 0; k < 3; k += 1) {
             const n = (k + 1) % 3;
             if ((over[k] >= 0) === (over[n] >= 0)) continue;
             const t = over[k] / (over[k] - over[n]);
-            for (let c = 0; c < 3; c += 1) data.push(model[i + k * 6 + c] + t * (model[i + n * 6 + c] - model[i + k * 6 + c]));
+            data.push(...placed(m, [0, 1, 2].map((c) => model[i + k * 6 + c] + t * (model[i + n * 6 + c] - model[i + k * 6 + c]))));
             data.push(...normal);
           }
         }
@@ -183,10 +215,13 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     gl.bindBuffer(gl.ARRAY_BUFFER, whole);
   }
 
-  /** Closes the cut faces: a point of a plane lies inside a part when more back than front faces are behind it. */
-  function caps() {
+  /**
+   * Closes the cut faces: a point of a plane lies inside a part when more back than front faces are behind it.
+   * With `mark` every solid is filled on its own, in the colour that tells which one it is.
+   */
+  function caps(mark) {
     const parts = new Map();
-    for (const group of groups) parts.set(group.key, [...(parts.get(group.key) ?? []), group]);
+    for (const group of groups) parts.set(mark ? group : group.key, [...(parts.get(mark ? group : group.key) ?? []), group]);
     const [ca, sa, cb, sb] = [Math.cos(turn[0]), Math.sin(turn[0]), Math.cos(turn[1]), Math.sin(turn[1])];
     gl.enable(gl.STENCIL_TEST);
     gl.disable(gl.CULL_FACE);
@@ -208,20 +243,22 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
         gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.DECR_WRAP);
         gl.colorMask(false, false, false, false);
         gl.disable(gl.DEPTH_TEST);
-        for (const { first, count } of list) gl.drawArrays(gl.TRIANGLES, first, count);
+        for (const { first, count, place: m } of list) { stand(m); gl.drawArrays(gl.TRIANGLES, first, count); }
+        stand();
         attach(cutting);
         clip(others);
         gl.stencilFunc(gl.NOTEQUAL, 0, 255);
         gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
         gl.colorMask(true, true, true, true);
         gl.enable(gl.DEPTH_TEST);
-        gl.depthMask(colour[3] >= 1);
-        gl.uniform4fv(colourAt, colour);
+        gl.depthMask(mark || colour[3] >= 1);
+        gl.uniform4fv(colourAt, mark ? mark(list[0]) : colour);
         gl.uniform4fv(lookAt, look);
-        gl.uniform1f(flatAt, 0);
+        gl.uniform1f(flatAt, mark ? 1 : 0);
         gl.uniform1f(liftAt, 0);
         gl.drawArrays(gl.TRIANGLES, face, 6);
       }
+      if (mark) continue;
       gl.stencilFunc(gl.ALWAYS, 0, 255);
       gl.uniform4f(colourAt, 0.1, 0.1, 0.13, 0.9);
       gl.uniform1f(flatAt, 1);
@@ -237,7 +274,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
   let groups = [];
   let radius = 1;
   let centre = [0, 0, 0];
-  let drawn = null;
+  const followers = [];
   let half = [1, 1];
   const turn = [...from];
   let zoom = 1;
@@ -259,7 +296,8 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     gl.uniform4f(viewAt, (scale * short) / width, (scale * short) / height, 0.9 / radius, 1);
     clip(limits);
     gl.uniform1f(pixelAt, 2 / (scale * short));
-    for (const { colour, look, first, count, lines } of groups) {
+    for (const { colour, look, first, count, lines, place: m } of groups) {
+      stand(m);
       const clear = colour[3] < 1;
       (clear ? gl.enable : gl.disable).call(gl, gl.BLEND);
       gl.depthMask(!clear);
@@ -276,8 +314,9 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
       gl.drawArrays(gl.LINES, first + count, lines);
     }
     gl.depthMask(true);
+    stand();
     if (planes.length) caps();
-    drawn?.();
+    for (const then of followers) then();
   }
 
   /** Where a point of the model lies on the canvas, in its pixels. */
@@ -290,55 +329,126 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     return [((x * scale) / width + shift[0] + 1) * width / 2, (1 - (y * scale) / height - shift[1]) * height / 2];
   };
   /** Calls `then` after every drawing, for texts that move along with the model. */
-  const follow = (then) => { drawn = then; };
+  const follow = (then) => { followers.push(then); };
 
   /** Cuts the model open: for x, y and z the part that stays, from 0 to 1; null shows the whole model. */
   const section = (next) => { box = next; cut(); draw(); };
+  /** Whether a point of the model is left by the section box. */
+  const inside = (point) => point.every((v, i) => v - centre[i] >= limits[0][i] && v - centre[i] <= limits[1][i]);
+  /** The middle of the model and its size to every side of it, along x, y and z. */
+  const extent = () => ({ middle: [...centre], reach: [...reach] });
 
-  function show(solids, materials) {
-    const meshes = shownMeshes(solids, FINE);
-    const all = meshes.flatMap(({ mesh }) => mesh.points);
-    const middle = [0, 1, 2].map((i) => {
-      const values = all.map((p) => p[i]);
-      return (values.reduce((m, v) => Math.min(m, v), Infinity) + values.reduce((m, v) => Math.max(m, v), -Infinity)) / 2;
-    });
-    centre = middle;
-    radius = all.reduce((m, p) => Math.max(m, Math.hypot(...p.map((v, i) => v - middle[i]))), 0);
-    const [ca, sa, cb, sb] = [Math.cos(from[0]), Math.sin(from[0]), Math.cos(from[1]), Math.sin(from[1])];
-    half = [0, 0];
-    for (const p of all) {
-      const [x, y, z] = p.map((v, i) => v - middle[i]);
-      half[0] = Math.max(half[0], Math.abs(ca * x - sa * y));
-      half[1] = Math.max(half[1], Math.abs(cb * z - sb * (sa * x + ca * y)));
+  // What was made for a shape stays as long as the model holds that shape: moving a crane then
+  // only changes the places of its parts.
+  let made = new Map();
+
+  /** Shows a model; with `moving` the camera stays where it is. */
+  function show(solids, materials, { moving = false } = {}) {
+    const shown = shownSolids(solids);
+    const flip = shown.some((s) => s.screw) ? [-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0] : null;
+    const kept = new Map();
+    let fresh = false;
+    const parts = shown.map((solid) => {
+      const { shape, places } = standsOf(solid);
+      const { finish, tone, shade, tint, rank, phase, views, part, id, ...form } = shape;
+      const key = JSON.stringify(form);
+      let one = kept.get(key) ?? made.get(key);
+      if (!one) {
+        const mesh = meshOf(shape, FINE);
+        const { triangles, edges } = shaded(mesh, [0, 0, 0]);
+        const plant = shape.kind === 'leaves' || shape.kind === 'limbs';
+        if (shape.kind === 'leaves') softened(triangles, mesh.points, [0, 0, 0]);
+        one = { data: new Float32Array(triangles.concat(shape.seamless || plant ? [] : edges)), count: triangles.length / 6, lines: shape.seamless || plant ? 0 : edges.length / 6, points: mesh.points, corners: cornersAround(mesh.points), grain: grainOf(shape, mesh.points), loose: looseBrick(shape, mesh.points) };
+        fresh = true;
+      }
+      kept.set(key, one);
+      return { solid, one, places: flip ? places.map((m) => stacked(m, flip)) : places };
+    }).filter(({ one }) => one.count);
+    if (kept.size !== made.size) fresh = true;
+    made = kept;
+    if (!parts.length) { groups = []; cut(); draw(); return; }
+    last = parts;
+    if (!moving || !groups.length) fit();
+    else for (const { one, places } of parts) {
+      // The camera stays, but makes room for a boom that slides out.
+      for (const m of places) for (const corner of one.corners) radius = Math.max(radius, Math.hypot(...placed(m, corner).map((v, i) => v - centre[i])));
     }
-    reach = [0, 1, 2].map((i) => all.reduce((m, p) => Math.max(m, p[i] - middle[i]), 0));
-    if (!meshes.length) { groups = []; cut(); draw(); return; }
-    const data = [];
-    groups = [];
-    const clear = ({ solid }) => surfaceOf(solid.material, materials.get(solid.material), solid.finish).opacity;
-    const opaqueFirst = (a, b) => clear(b) - clear(a);
-    for (const [i, { solid, mesh }] of meshes.sort(opaqueFirst).entries()) {
-      const { kind, colour: own, shine, opacity } = surfaceOf(solid.material, materials.get(solid.material), solid.finish);
+    if (fresh) {
+      let size = 0;
+      for (const one of kept.values()) { one.first = size / 6; size += one.data.length; }
+      model = new Float32Array(size);
+      for (const one of kept.values()) model.set(one.data, one.first * 6);
+      gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);
+    }
+    const looks = parts.map((p) => ({ ...p, ...surfaceOf(p.solid.material, materials.get(p.solid.material), p.solid.finish) }));
+    groups = looks.sort((a, b) => b.opacity - a.opacity).flatMap(({ solid, one, places, kind, colour: own, shine, opacity }, i) => {
       const plain = solid.phase?.demolished ? DEMOLISHED : own;
       // Every other board is a little darker, so that boards side by side show.
       const colour = plain.map((v) => Math.min(1, v * (solid.shade ? 0.93 : 1) * (solid.tone ?? 1)));
-      const { triangles, edges } = shaded(mesh, middle);
-      const plant = solid.kind === 'leaves' || solid.kind === 'limbs';
-      if (solid.kind === 'leaves') softened(triangles, mesh.points, middle);
-      const first = data.length / 6;
-      for (const value of triangles) data.push(value);
-      if (!solid.seamless && !plant) for (const value of edges) data.push(value);
-      groups.push({ solid, key: `${solid.material} ${solid.shade ?? 0} ${solid.tone ?? ''} ${solid.phase?.demolished ?? ''} ${solid.finish?.colour ?? ''}`, colour: [...colour, opacity], look: [KINDS[kind === 'brick' && looseBrick(solid, mesh.points) ? 'clay' : kind], shine, grainOf(solid, mesh.points), solid.tint ?? (i * 0.618) % 1], first, count: triangles.length / 6, lines: solid.seamless || plant ? 0 : edges.length / 6 });
-    }
-    model = new Float32Array(data);
-    gl.bufferData(gl.ARRAY_BUFFER, model, gl.DYNAMIC_DRAW);
+      const look = [KINDS[kind === 'brick' && one.loose ? 'clay' : kind], shine, one.grain, solid.tint ?? (i * 0.618) % 1];
+      const key = `${solid.material} ${solid.shade ?? 0} ${solid.tone ?? ''} ${solid.phase?.demolished ?? ''} ${solid.finish?.colour ?? ''} ${solid.finish?.render ?? ''}`;
+      return places.map((m) => ({ solid, key, colour: [...colour, opacity], look, first: one.first, count: one.count, lines: one.lines, world: m }));
+    });
+    centred();
     cut();
     draw();
   }
+  let last = [];
+  /** Every part as seen from the middle of the model. */
+  function centred() {
+    const middle = [...STILL.slice(0, 9), ...centre.map((v) => -v)];
+    for (const group of groups) group.place = stacked(group.world, middle);
+  }
+  /** Points the camera at the whole model. */
+  function fit() {
+    const parts = last;
+    const all = parts.flatMap(({ one, places }) => places.flatMap((m) => one.points.map((p) => placed(m, p))));
+    const ends = [0, 1, 2].map((i) => all.reduce(([lo, hi], p) => [Math.min(lo, p[i]), Math.max(hi, p[i])], [Infinity, -Infinity]));
+    centre = ends.map(([lo, hi]) => (lo + hi) / 2);
+    reach = ends.map(([lo, hi]) => (hi - lo) / 2);
+    const [ca, sa, cb, sb] = [Math.cos(from[0]), Math.sin(from[0]), Math.cos(from[1]), Math.sin(from[1])];
+    [radius, half] = [0, [0, 0]];
+    for (const p of all) {
+      const [x, y, z] = [p[0] - centre[0], p[1] - centre[1], p[2] - centre[2]];
+      radius = Math.max(radius, Math.hypot(x, y, z));
+      half[0] = Math.max(half[0], Math.abs(ca * x - sa * y));
+      half[1] = Math.max(half[1], Math.abs(cb * z - sb * (sa * x + ca * y)));
+    }
+  }
 
+  const UP = Math.PI / 2;
+  let moving = 0;
+  const halt = () => { cancelAnimationFrame(moving); moving = 0; };
   const rotate = (dx, dy) => {
+    halt();
     turn[0] += dx;
-    turn[1] = Math.max(-1.5, Math.min(1.5, turn[1] - dy));
+    turn[1] = Math.max(-UP, Math.min(UP, turn[1] - dy));
+    draw();
+  };
+  /** Turns to another side in a short movement, the shortest way round; at once for who wants no movement. */
+  const turnTo = (across, up) => {
+    halt();
+    const begin = [...turn];
+    const round = 2 * Math.PI;
+    const end = [begin[0] + ((((across - begin[0]) % round) + 1.5 * round) % round) - round / 2, up];
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let since = null;
+    const step = (now) => {
+      since ??= now;
+      const part = still ? 1 : Math.min(1, (now - since) / 280);
+      const eased = 1 - (1 - part) ** 3;
+      for (const i of [0, 1]) turn[i] = begin[i] + (end[i] - begin[i]) * eased;
+      moving = part < 1 ? requestAnimationFrame(step) : 0;
+      draw();
+    };
+    moving = requestAnimationFrame(step);
+  };
+  /** The way of looking: how far the model is turned, its zoom and its shift; `aim` takes it up again. */
+  const camera = () => ({ turn: [...turn], zoom, shift: [...shift] });
+  const aim = (next) => {
+    halt();
+    for (const i of [0, 1]) { turn[i] = next.turn[i]; shift[i] = next.shift[i]; }
+    zoom = next.zoom;
     draw();
   };
   /** Zoom by a factor; what is under (x, y), in canvas pixels, stays in place. */
@@ -354,19 +464,24 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     shift[1] -= (2 * dy) / canvas.clientHeight;
     draw();
   };
-  const reset = () => { zoom = 1; shift[0] = 0; shift[1] = 0; turn[0] = from[0]; turn[1] = from[1]; draw(); };
+  const reset = () => { halt(); if (last.length) { fit(); centred(); cut(); } zoom = 1; shift[0] = 0; shift[1] = 0; turn[0] = from[0]; turn[1] = from[1]; draw(); };
 
   /** The solid under (x, y), in canvas pixels: each is drawn in a colour of its own and one pixel is read back. */
   const at = (x, y) => {
     draw();
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.BLEND);
+    clip(limits);
     gl.uniform1f(flatAt, 1);
     gl.uniform1f(liftAt, 0);
-    groups.forEach(({ first, count }, i) => {
-      gl.uniform4f(colourAt, ((i + 1) & 255) / 255, ((i + 1) >> 8) / 255, 0, 1);
-      gl.drawArrays(gl.TRIANGLES, first, count);
-    });
+    const mark = (group) => { const i = groups.indexOf(group) + 1; return [(i & 255) / 255, (i >> 8) / 255, 0, 1]; };
+    for (const group of groups) {
+      stand(group.place);
+      gl.uniform4fv(colourAt, mark(group));
+      gl.drawArrays(gl.TRIANGLES, group.first, group.count);
+    }
+    stand();
+    if (planes.length) caps(mark);
     const ratio = canvas.width / canvas.clientWidth;
     const pixel = new Uint8Array(4);
     gl.readPixels(Math.round(x * ratio), canvas.height - 1 - Math.round(y * ratio), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
@@ -407,7 +522,7 @@ export function viewer(canvas, size = [0, 0], from = start.turn) {
     else reset();
   });
   new ResizeObserver(draw).observe(canvas);
-  return { show, zoomBy, reset, section, at, place, follow };
+  return { show, zoomBy, reset, section, inside, extent, at, place, follow, rotate, turnTo, camera, aim };
 }
 
 /** Pictures of models: one hidden viewer draws them all, since a page can hold only a few. */

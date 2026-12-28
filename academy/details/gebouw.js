@@ -1,6 +1,7 @@
 // Zes kleine gebouwen in 3D, opengesneden zodat te zien is waar elk detail zit.
 // Maten in millimeters; sommige lagen zijn dikker getekend dan ze zijn.
-import { viewer } from '/library/viewer.js';
+import { viewer } from '/library/viewer.js?v=20261228b';
+import { navigation } from '/academy/details/ruimte.js?v=20261228a';
 
 const COLOURS = {
   // Nieuw staal in de kleur van menie, zodat het opvalt.
@@ -800,7 +801,7 @@ function villa(system = 'kalkzandsteen') {
   }) };
 }
 
-/** De plekken in de demonstratiehal, voor elk materiaal. `only` staat bij een plek die maar bij één dak of gevel bestaat. */
+/** De plekken in de demonstratiehal, voor elk materiaal. `only` staat bij een plek die maar bij één dak of gevel bestaat, of alleen met een kraanbaan. */
 export const HALL_PLACES = {
   kolomvoet: ['H-01', 'Fundering met kolomvoet', 'Foundation with column base'], plint: ['H-02', 'Gevel op de funderingsbalk', 'Facade on the foundation beam'],
   knie: ['H-03', 'Kolom met dakligger', 'Column with roof beam'], 'nok-spant': ['H-04', 'Nok van het spant', 'Ridge of the frame'], gording: ['H-05', 'Dak op het spant', 'Roof on the frame'],
@@ -809,7 +810,7 @@ export const HALL_PLACES = {
   'deur-onder': ['H-13', 'Overheaddeur, onderkant', 'Overhead door, foot'], 'deur-zij': ['H-14', 'Overheaddeur, zijkant', 'Overhead door, jamb'], laadkuil: ['H-15', 'Laadkuil met dockleveller', 'Loading dock with leveller'], loopdeur: ['H-16', 'Loopdeur, onderkant', 'Personnel door, foot'],
   'raam-onder': ['H-17', 'Raam in de gevel, onderkant', 'Window in the facade, sill'], 'raam-boven': ['H-18', 'Raam in de gevel, bovenkant', 'Window in the facade, head'], tussenvloer: ['H-19', 'Tussenvloer tegen de gevel', 'Intermediate floor at the facade'], vloerrand: ['H-20', 'Vloerrand met hekwerk', 'Floor edge with balustrade'],
   'hoge-plint': ['H-21', 'Hoge betonplint onder het paneel', 'High concrete plinth below the panel', { facade: 'sandwich' }], elementnaad: ['H-22', 'Naad tussen elementen', 'Joint between elements', { facade: 'beton' }], brandwand: ['H-23', 'Brandwand onder het dak', 'Fire wall below the roof'],
-  kraanbaan: ['H-24', 'Kraanbaan aan de kolom', 'Crane runway on the column'], dakafvoer: ['H-25', 'Afvoer in het platte dak', 'Outlet in the flat roof', { roof: 'plat' }],
+  kraanbaan: ['H-24', 'Kraanbaan aan de kolom', 'Crane runway on the column', { crane: 'met' }], dakafvoer: ['H-25', 'Afvoer in het platte dak', 'Outlet in the flat roof', { roof: 'plat' }],
 };
 /** De hal waarin elke gevel een andere opbouw heeft: per gevel de opbouw, en per plek de gevel waar het nummer staat. */
 export const MIXED = 'gemengd';
@@ -830,8 +831,9 @@ const CLAD = {
  * Een demonstratiehal van 30 bij 18 meter met spanten om de 6 meter, in staal, gelamineerd hout of
  * prefab beton. De hoek vooraan is open, zodat de draagconstructie te zien is. Het dak helt of is plat.
  * De gevel is overal gelijk, of elke gevel heeft een andere opbouw; een betonnen hal heeft altijd wanden van beton.
+ * Een kraanbaan met loopkraan is een keuze.
  */
-function hall(system = 'staal', { roof = 'hellend', facade = MIXED } = {}) {
+function hall(system = 'staal', { roof = 'hellend', facade = MIXED, crane = 'zonder' } = {}) {
   const [LONG, WIDE, STEP, H] = [30000, 18000, 6000, 6000];
   const [flat, concrete] = [roof === 'plat', system === 'beton'];
   const TAN = flat ? 0 : Math.tan((6 * Math.PI) / 180);
@@ -1001,13 +1003,13 @@ function hall(system = 'staal', { roof = 'hellend', facade = MIXED } = {}) {
   // Een kraanbaan aan consoles in de eerste twee vakken, met een loopkraan.
   const COLUMN = steel ? 290 : timber ? 560 : 440;
   const mirrored = (y, m) => (m ? WIDE - y : y);
-  for (const m of [false, true]) {
+  if (crane === 'met') for (const m of [false, true]) {
     const across = (a, b) => [mirrored(a, m), mirrored(b, m)].sort((p, q) => p - q);
     for (const x of [0, STEP, 2 * STEP]) out.push(shape('menie', x - 100, x + 100, [[COLUMN, 3850], [COLUMN + 520, 4000], [COLUMN + 520, 4200], [COLUMN, 4200]].map(([y, v]) => [mirrored(y, m), v])));
     const y = COLUMN + 320;
     out.push(...[[4220, 4234], [4496, 4510]].map(([a, b]) => box('menie', -100, 2 * STEP + 100, ...across(y - 150, y + 150), a, b)), box('menie', -100, 2 * STEP + 100, ...across(y - 5, y + 5), 4234, 4496), box('staal', -100, 2 * STEP + 100, ...across(y - 25, y + 25), 4510, 4540), box('kraan', 2300, 4300, ...across(y - 90, y + 90), 4540, 4760));
   }
-  out.push(...[2800, 3550].map((x) => box('kraan', x, x + 250, COLUMN + 230, WIDE - COLUMN - 230, 4590, 4880)), box('staal', 2850, 3750, 7600, 8300, 4300, 4590), box('staal', 3290, 3310, 7940, 7960, 3300, 4300), box('kraan', 3230, 3370, 7890, 8010, 3080, 3300));
+  if (crane === 'met') out.push(...[2800, 3550].map((x) => box('kraan', x, x + 250, COLUMN + 230, WIDE - COLUMN - 230, 4590, 4880)), box('staal', 2850, 3750, 7600, 8300, 4300, 4590), box('staal', 3290, 3310, 7940, 7960, 3300, 4300), box('kraan', 3230, 3370, 7890, 8010, 3080, 3300));
   // Het maaiveld, met het lagere laadterrein voor de tweede deur.
   const YARD = [d0 - 700, LONG + 460];
   out.push(box('grond', -2500, LONG + 2500, WIDE + 390, WIDE + 2500, -1200, -70), box('grond', LONG + 460, LONG + 2500, -3500, WIDE + 390, -1200, -70), box('tegel', OPEN[0] + 3200, YARD[0] - 200, -3500, -330, -200, -20));
@@ -1030,18 +1032,17 @@ export const BUILDINGS = { rijwoningen: rowHouses, villa, verbouw: renovation, r
 /** De plekken met een nummer in een gebouw. */
 export const placesIn = (which) => BUILDINGS[which]().marks.map(([id]) => id);
 
-export function building(stage, which, label, find, system, { gable = true, roof, facade } = {}) {
+export function building(stage, which, label, find, system, { gable = true, roof, facade, crane, english = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', label);
   stage.replaceChildren(canvas);
   const view = viewer(canvas, [0, 0], [0.62, -0.42]);
   if (!view) return null;
-  let now = { system, gable, roof, facade };
+  let now = { system, gable, roof, facade, crane };
   /** Wat er te zien is: zonder de kopgevel als de lezer die weglaat. */
   const visible = () => { const made = BUILDINGS[which](now.system, now); return { ...made, solids: made.solids.filter((s) => now.gable || !s.gable) }; };
   const { solids, marks } = visible();
-  const english = document.documentElement.lang === 'en';
   /** Vult een nummer. Een detail dat nog getekend moet worden heeft een nummer zonder link. */
   const name = (pin, own) => {
     const text = own.href ? own.name : `${own.name} (${english ? 'to be drawn' : 'volgt'})`;
@@ -1071,8 +1072,11 @@ export function building(stage, which, label, find, system, { gable = true, roof
   number();
   // Nummers die over elkaar vallen schuiven uit elkaar; een lijntje wijst naar de plek.
   const arrange = () => {
-    const placed = [];
-    for (const p of pins.filter((x) => !x.pin.style.display).map((x) => ({ ...x, spot: view.place(x.at) })).sort((a, b) => a.spot[1] - b.spot[1])) {
+    // De kubus rechtsboven houdt zijn plek; een nummer op een weggesneden plek gaat weg.
+    const corner = stage.querySelector('.dt-cube-place');
+    const placed = corner ? [[corner.offsetLeft + corner.offsetWidth / 2, corner.offsetTop + corner.offsetHeight / 2, corner.offsetWidth, corner.offsetHeight]] : [];
+    for (const { pin, dot, stem, at } of pins) for (const part of [pin, dot, stem]) part.style.visibility = view.inside(at) ? '' : 'hidden';
+    for (const p of pins.filter((x) => !x.pin.style.display && !x.pin.style.visibility).map((x) => ({ ...x, spot: view.place(x.at) })).sort((a, b) => a.spot[1] - b.spot[1])) {
       const [x, y] = p.spot;
       const [w, h] = [p.pin.offsetWidth + 6, p.pin.offsetHeight + 4];
       let best = null;
@@ -1092,6 +1096,7 @@ export function building(stage, which, label, find, system, { gable = true, roof
   view.show(solids, looks);
   const home = () => { view.reset(); if (canvas.clientWidth > 1.2 * canvas.clientHeight) view.zoomBy({ rijwoningen: 1.75, verbouw: 1.6, restauratie: 1.65, villa: 1.6, hal: 1.65 }[which] ?? 1.4); };
   home();
+  const room = navigation(stage, view, { english, home });
   // Met alleen het scrollwiel schuift de pagina; met Ctrl erbij zoomt het gebouw.
   stage.addEventListener('wheel', (event) => { if (!event.ctrlKey && !event.metaKey) event.stopPropagation(); }, { capture: true });
   /** Een ander bouwsysteem, of met of zonder kopgevel. De nummers blijven staan, hun link gaat mee. */
@@ -1100,5 +1105,5 @@ export function building(stage, which, label, find, system, { gable = true, roof
     number();
     view.show(visible().solids, looks);
   };
-  return { home, change };
+  return { home, change, section: room.section, sectioned: room.sectioned };
 }

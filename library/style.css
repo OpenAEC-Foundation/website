@@ -132,6 +132,13 @@ dd .usual { display: block; }
 .downloads p:empty { display: none; }
 .phase { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; }
 .phase p { margin: 0; }
+.motion { margin: 12px 0 0; padding: 10px 14px 12px; border: 1px solid var(--line); background: #FFF; }
+.motion legend { padding: 0 6px; font-weight: 600; }
+.handle { display: grid; grid-template-columns: minmax(110px, 190px) 1fr 84px 96px; align-items: center; gap: 4px 12px; font-size: 0.9rem; }
+.handle input { width: 100%; min-width: 0; min-height: 36px; padding: 0; accent-color: var(--forge); }
+.handle output { text-align: right; font-variant-numeric: tabular-nums; }
+.handle button { min-height: 36px; padding: 2px 10px; }
+@media (max-width: 560px) { .handle { grid-template-columns: 1fr auto auto; } .handle input { grid-column: 1 / -1; grid-row: 2; } }
 svg .demolished { fill: #F6C87A; stroke: var(--amber-text); }
 svg .insulation { fill: #F6E7C3; stroke: #8A6410; }
 svg .hatch { fill: none; stroke: var(--ink); stroke-width: 0.6; }
@@ -196,7 +203,7 @@ dl.origin dd { text-align: left; }
 
 /* Inside the website: the shared stylesheet sets its own type and spacing. */
 body.website { background: var(--ground); }
-body.website main { padding-top: clamp(28px, 5vw, 56px); }
+body.website main { width: 100%; min-width: 0; padding-top: clamp(28px, 5vw, 56px); }
 body.website h1, body.website h2 { color: var(--ink); }
 body.website p { max-width: none; }
 body.website .intro { max-width: 62ch; }
@@ -486,6 +493,8 @@ button.node:focus-visible, .linklike:focus-visible { outline: 2px solid #D97706;
 .maker:not(.tile) .result { position: sticky; top: 12px; }
 .maker:not(.tile) .plate .mark { height: min(400px, 52vh); }
 .values { display: grid; gap: 12px; margin-top: 16px; }
+/* A page of values is no wider than the screen; its tables scroll. */
+main.values { grid-template-columns: minmax(0, 1fr); }
 .values label { display: grid; gap: 4px; font-size: 0.88rem; font-weight: 500; }
 .values label small { color: #5C5C66; font-weight: 400; }
 .values input:not([type="checkbox"]), .values select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font: inherit; background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; }
@@ -546,3 +555,8 @@ button.node:focus-visible, .linklike:focus-visible { outline: 2px solid #D97706;
 .battens svg { display: block; width: 100%; height: auto; background: var(--sheet); }
 .to-editor { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 14px 0 18px; }
 .to-editor a { font-weight: 600; }
+
+.submit-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 22px; }
+.submit-line .button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; font-weight: 600; font-size: 0.95rem; color: #FFF; text-decoration: none; background: var(--forge); border: 2px solid var(--forge); border-radius: 4px; }
+.submit-line .button:hover { background: var(--amber-text); border-color: var(--amber-text); }
+@media (max-width: 640px) { .formula-card .reference, .sources a { white-space: normal; overflow-wrap: anywhere; } }

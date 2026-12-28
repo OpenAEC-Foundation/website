@@ -45,6 +45,10 @@
 .ov-plank img { display: block; width: 100%; height: auto; border-radius: 2px 2px 0 0; }
 .ov-plank a:hover img { outline: 3px solid var(--signal-orange); }
 
+.ov-film { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; padding: 0; background: #E4E4E4; border-color: transparent; }
+.ov-film .ov-tekst { padding: var(--sp-6) var(--sp-8); }
+.ov-film .ov-links a { color: #8A3F06; text-decoration-color: rgba(138,63,6,0.4); }
+
 .ov-wiki { grid-column: span 8; }
 .ov-fotos { position: relative; z-index: 1; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: var(--sp-5) calc(-1 * var(--sp-6)) calc(-1 * var(--sp-5)); padding: 0; }
 .ov-fotos li { margin: 0; }
@@ -76,6 +80,7 @@
 .ov-slot .ov-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
 .ov-slot h2 { margin: 0 0 var(--sp-3); font-size: 1.6rem; color: var(--deep-forge); }
 .ov-slot p { margin: 0; line-height: 1.6; color: var(--text-on-light); }
+.ov-slot .ac-goal p + p { margin-top: var(--sp-3); }
 .ov-slot .ac-goal p { font-size: 1.15rem; max-width: 62ch; }
 .ov-foto-bron { margin-top: var(--sp-3) !important; font-size: 0.92rem; }
 .ov-slot a { color: #B45309; font-weight: 600; }
@@ -86,11 +91,13 @@
   .ov-leren, .ov-wiki, .ov-boeken, .ov-regels { grid-column: 1 / -1; }
   .ov-details { grid-column: 1 / -1; }
   .ov-tut { grid-column: 1 / -1; }
+  .ov-film { grid-template-columns: minmax(0, 1fr); }
+  .ov-film .ov-tekst { padding: var(--sp-5) var(--sp-6) var(--sp-6); }
 }
 @media (max-width: 640px) {
   .ov-wrap { padding: 0 var(--sp-4); }
   .ov-head { padding: var(--sp-8) 0 var(--sp-6); }
-  .ov-vlak { grid-column: 1 / -1; min-height: 0; }
+  .ov-vlak, .ov-film { grid-column: 1 / -1; min-height: 0; }
   .ov-leren .ac-trap { height: auto; }
   .ov-leren .ac-trap text { display: block; }
   .ov-plank { display: flex; overflow-x: auto; }

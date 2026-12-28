@@ -30,7 +30,7 @@ test('de viewer laadt alleen bestanden die er zijn', () => {
   for (const page of ['academy/details/index.html', 'en/academy/details/index.html']) {
     for (const [, url] of read(page).matchAll(/(?:href|src)="(\/academy\/details\/[^"?]+\.(?:js|css))/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${page}: ${url}`);
   }
-  for (const file of ['details.js', 'heat-worker.js', 'gebouw.js', 'feedback.js']) {
+  for (const file of ['details.js', 'heat-worker.js', 'gebouw.js', 'ruimte.js', 'feedback.js']) {
     for (const [, url] of read(`academy/details/${file}`).matchAll(/from '(\/[^'?]+)(?:\?[^']*)?'/g)) assert.ok(fs.existsSync(path.join(ROOT, url)), `${file}: ${url}`);
   }
 });
@@ -86,11 +86,11 @@ test('elke plek in de stalen hal heeft één detail, met het nummer en de naam u
   const source = read('academy/details/gebouw.js');
   const from = source.indexOf('export const HALL_PLACES');
   const block = source.slice(from, source.indexOf('};', from));
-  const found = [...block.matchAll(/(?:'([a-z-]+)'|\b([a-z]+)): \['(H-\d+)', '([^']+)', '([^']+)'(?:, \{ (roof|facade): '([a-z]+)' \})?\]/g)];
+  const found = [...block.matchAll(/(?:'([a-z-]+)'|\b([a-z]+)): \['(H-\d+)', '([^']+)', '([^']+)'(?:, \{ (roof|facade|crane): '([a-z]+)' \})?\]/g)];
   const names = Object.fromEntries(found.map((m) => [m[1] ?? m[2], [m[3], m[4], m[5]]]));
-  // Een paar plekken bestaan maar bij één dak of gevel.
+  // Een paar plekken bestaan maar bij één dak of gevel, of alleen met een kraanbaan.
   const only = Object.fromEntries(found.filter((m) => m[6]).map((m) => [m[1] ?? m[2], { [m[6]]: m[7] }]));
-  assert.deepEqual(only, { 'hoge-plint': { facade: 'sandwich' }, elementnaad: { facade: 'beton' }, dakafvoer: { roof: 'plat' } });
+  assert.deepEqual(only, { 'hoge-plint': { facade: 'sandwich' }, elementnaad: { facade: 'beton' }, kraanbaan: { crane: 'met' }, dakafvoer: { roof: 'plat' } });
   const all = halls.filter((d) => d.systems.some((s) => s.system === 'staal'));
   // Bij elk dak en elke gevel heeft een plek precies één detail.
   for (const roof of ['hellend', 'plat']) for (const facade of ['sandwich', 'binnendoos', 'gevelplaat', 'beton']) {
@@ -106,10 +106,10 @@ test('in de voorbeeldhal heeft elke gevel een andere opbouw, en elk nummer hoort
   const source = read('academy/details/gebouw.js');
   const [, sides] = source.match(/const SIDES = \{ ([^}]+) \};/);
   assert.deepEqual([...sides.matchAll(/: '([a-z]+)'/g)].map((m) => m[1]).sort(), ['beton', 'binnendoos', 'gevelplaat', 'sandwich']);
-  assert.match(source, /function hall\(system = 'staal', \{ roof = 'hellend', facade = MIXED \} = \{\}\)/);
+  assert.match(source, /function hall\(system = 'staal', \{ roof = 'hellend', facade = MIXED, crane = 'zonder' \} = \{\}\)/);
   const [, on] = source.match(/const ON = \{ ([^}]+) \};/);
   for (const [, quoted, bare] of on.matchAll(/(?:'([a-z-]+)'|\b([a-z]+)): '/g)) assert.ok(halls.some((d) => d.place === (quoted ?? bare)), quoted ?? bare);
-  assert.match(read('academy/details/details.js'), /hall: \{ roof: 'hellend', facade: MIXED \}/);
+  assert.match(read('academy/details/details.js'), /hall: \{ roof: 'hellend', facade: MIXED, crane: 'zonder' \}/);
 });
 
 test('elke plek bij verbouw heeft voor elke bestaande vloer één detail', () => {
@@ -155,4 +155,36 @@ test('de pagina zelf meldt bovenaan dat alle details concept zijn', () => {
   for (const [page, word] of [['academy/details/index.html', 'Concept'], ['en/academy/details/index.html', 'Draft']]) {
     assert.match(fs.readFileSync(path.join(__dirname, '..', page), 'utf8'), new RegExp(`class="dt-notice"[^>]*><strong>${word}`), page);
   }
+});
+
+test('de kubus kijkt vanaf elke kant, rand en hoek recht naar het model, met de bovenkant boven', async () => {
+  const { SIDES, seen, towards } = await import(`data:text/javascript;base64,${Buffer.from(read('academy/details/ruimte.js')).toString('base64')}`);
+  const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
+  assert.equal(SIDES.length, 6);
+  for (const { id, out, right, up } of SIDES) {
+    const turn = towards(out);
+    assert.ok(near(seen(turn, out), [0, 0, 1]), `${id}: de kant kijkt niet naar de lezer`);
+    assert.ok(near(seen(turn, right), [1, 0, 0]) && near(seen(turn, up), [0, 1, 0]), `${id}: de kant staat scheef of in spiegelbeeld`);
+  }
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    if (!x && !y && !z) continue;
+    const size = Math.hypot(x, y, z);
+    assert.ok(near(seen(towards([x, y, z]), [x, y, z]), [0, 0, size]), `${[x, y, z]}: de kijkrichting klopt niet`);
+    if (x || y) assert.ok(seen(towards([x, y, z]), [0, 0, 1])[1] > 0, `${[x, y, z]}: het model staat op zijn kop`);
+  }
+});
+
+test('een kant van de sectionbox blijft binnen het model en gaat niet voorbij de overkant', async () => {
+  const { pushed } = await import(`data:text/javascript;base64,${Buffer.from(read('academy/details/ruimte.js')).toString('base64')}`);
+  const box = [[0, 1], [0.2, 0.6], [0, 1]];
+  assert.deepEqual(pushed(box, 1, 1, 5)[1], [0.2, 1]);
+  assert.deepEqual(pushed(box, 1, 0, -5)[1], [0, 0.6]);
+  assert.ok(pushed(box, 1, 1, 0)[1][1] > 0.2);
+  assert.ok(pushed(box, 1, 0, 1)[1][0] < 0.6);
+  assert.deepEqual(box, [[0, 1], [0.2, 0.6], [0, 1]], 'de oude box is veranderd');
+});
+
+test('de viewer kent alles wat de kubus en de sectionbox vragen', () => {
+  const viewer = read('library/viewer.js').match(/return \{ (show,[^}]*) \};/)[1].split(', ');
+  for (const [, name] of read('academy/details/ruimte.js').matchAll(/\bview\.(\w+)/g)) assert.ok(viewer.includes(name), `view.${name} bestaat niet in library/viewer.js`);
 });

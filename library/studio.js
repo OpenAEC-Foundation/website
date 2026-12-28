@@ -52,7 +52,7 @@ void main() {
   vec3 sun = sky > 0.5 ? vec3(1.02, 1.06, 1.12) * 3.0 : vec3(1.0, 0.95, 0.88) * 2.5;
   // Light that the table throws back.
   vec3 glow = base * (lit * sun + vec3(0.13, 0.125, 0.12) + 0.12 * max(0.0, -n.z));
-  float metal = kind > 0.5 && kind < 1.5 ? 1.0 : 0.0;
+  float metal = (kind > 0.5 && kind < 1.5) || kind > 11.5 ? 1.0 : 0.0;
   float edge = pow(1.0 - max(0.0, dot(n, view)), 5.0);
   vec3 mirror = room(reflect(-view, n));
   float bright = sky > 0.5 ? 0.0 : pow(max(0.0, dot(n, normalize(light + view))), mix(18.0, 70.0, shine)) * (lit > 0.0 ? 1.0 : 0.0);

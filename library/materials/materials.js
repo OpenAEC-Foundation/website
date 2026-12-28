@@ -231,11 +231,11 @@ function route() {
   for (const link of document.querySelectorAll('[data-tab]')) { if (link.dataset.tab === tab) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); }
   $('detail').hidden = !one; $('buildup-part').hidden = Boolean(one) || tab !== 'laagopbouw'; $('list-part').hidden = Boolean(one) || tab === 'laagopbouw';
   if (one) {
-    $('detail').replaceChildren(...(kind === 'r' ? lookView(one) : materialView(one)).filter(Boolean)); document.title = `${tr(one.name)} | OpenAEC`;
+    $('detail').replaceChildren(...(kind === 'r' ? lookView(one) : materialView(one)).filter(Boolean)); document.title = `${tr(one.name)} | OpenAEC Library`;
     $('detail').scrollIntoView({ block: 'start' }); $('detail').querySelector('.material-name').focus({ preventScroll: true });
     return;
   }
-  $('detail').replaceChildren(); document.title = `${tr('Materialen')} | OpenAEC`;
+  $('detail').replaceChildren(); document.title = `${tr('Materialen')} | OpenAEC Library`;
   if (tab !== 'laagopbouw') { if (tab !== last) $('search').value = ''; last = tab; drawList(tab); }
 }
 

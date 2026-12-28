@@ -71,6 +71,8 @@ export function systemFile(family, typePath, { made, plain, group, slope, code, 
           [NAME]: materialName(s.material),
           'bsi::ifc::material': { code: keyOf(s.material), uri: `https://open-aec.com/library/materials/#m/${s.material}` },
           'openaec::library::material': s.material,
+          // A trimmer, a lintel or a stud that is there because of an opening.
+          ...(s.added ? { 'openaec::system::for-opening': true } : {}),
           'bsi::ifc::presentation::diffuseColor': colourOf(s.material),
           'usd::usdgeom::mesh': { points: s.points.map((p) => p.map(metres)), faceVertexIndices: s.faces.flatMap((f) => f.slice(2).flatMap((c, k) => [f[0], f[k + 1], c])) },
         },
