@@ -52,10 +52,21 @@ export const defaultsOf = (detail) => Object.fromEntries((detail.parameters ?? [
 /** The choices of a parameter that go with the values of the others: a product comes in its own sizes. */
 export const offered = ({ choices }, scope) => choices.filter((c) => !c.when || evaluate(c.when, (name) => scope[name]) === true);
 
+/** The ranges in which a parameter takes any number, with the values of the others; empty for one that only has choices. */
+export const rangesOf = ({ range = [] }, scope) => range.filter((r) => !r.when || evaluate(r.when, (name) => scope[name]) === true);
+/** The nearest value a parameter with a range takes. */
+const nearest = (value, ranges) => ranges.map(({ min, max }) => Math.min(max, Math.max(min, value))).reduce((a, b) => (Math.abs(b - value) < Math.abs(a - value) ? b : a));
+
 /** The values a detail gets: a size that the chosen product does not come in gives way to the nearest one it does. */
 export function settled(detail, values = {}) {
   const scope = { ...defaultsOf(detail), ...values };
   for (const p of detail.parameters ?? []) {
+    if (p.range) {
+      if (!Number.isFinite(scope[p.name])) throw new Error(`${detail.path}: ${p.name} cannot be ${scope[p.name]}`);
+      const ranges = rangesOf(p, scope);
+      if (ranges.length) scope[p.name] = nearest(scope[p.name], ranges);
+      continue;
+    }
     if (!p.choices.some((c) => c.value === scope[p.name])) throw new Error(`${detail.path}: ${p.name} cannot be ${scope[p.name]}`);
     const open = offered(p, scope).map((c) => c.value);
     // A size that goes with another choice, such as the width of a beam that is not there, stays as it is.
@@ -523,7 +534,10 @@ export function checkDetail(detail, families, properties) {
   if (!detail.number) say('has no sheet number');
   for (const p of detail.parameters ?? []) {
     if (!/^[a-z]\w*$/.test(p.name) || !textOf(p.names, 'nl') || !textOf(p.names, 'en')) say(`${p.name}: name is missing`);
-    if (!p.choices.some((c) => c.value === p.default)) say(`${p.name}: ${p.default} is not one of its choices`);
+    const within = (value) => p.range.some((r) => r.min <= value && value <= r.max);
+    if (p.range ? !within(p.default) : !p.choices.some((c) => c.value === p.default)) say(`${p.name}: ${p.default} is not one of its choices`);
+    // Sizes that are listed for a parameter with a range have to lie in it.
+    if (p.range) for (const c of p.choices) if (!within(c.value)) say(`${p.name}: ${c.value} lies outside its range`);
   }
   for (const edge of detail.breaks ?? []) if (!isEdge(edge)) say(`${edge} is not an edge`);
   for (const c of (detail.source ?? detail).components) {
@@ -591,6 +605,10 @@ const EMPTY = /\/(kruipruimte\/|stootvoeg\/|kanaal\/types\/kop-)/;
 /** How wide steel is that a section shows lengthwise: its web and its flanges, or a plate. The middle lies where the bolts are. */
 const WIDE = {
   spantligger: { lijf: 9.4, flens: 190 }, dakligger: { lijf: 9.4, flens: 190 }, spantkolom: { lijf: 8.5, flens: 300, kopplaat: 300 }, vute: { lijf: 9.4, flens: 190 }, trekstang: 24, 'schetsplaat-gaffel': 12, 'schetsplaat-gaffel/gaffel-m24': 40, 'deurloopwerk/looprail': 30, 'deurloopwerk/looprol': 16, 'deurloopwerk/torsieveer': 900,
+  // A post on its base plate, with rails that run on; a bracket is a web between flanges.
+  hekwerk: { 'vorm-1': 50, 'vorm-2': 120, vorm: DEPTH }, kraanconsole: { 'vorm-1': 12, vorm: 200 }, 'dockleveller-doorsnede': { 'vorm-5': 70, vorm: DEPTH }, 'elementanker/klemplaat-m16': 70, 'elementanker/bout-m16': 24,
+  // Wires in a joint: two that run on with the wall, a zigzag wire between them, and a hook in one head joint.
+  'lintvoegwapening-doorsnede': { 'vorm-3': 4, vorm: DEPTH }, 'lateihaak-doorsnede': 4,
   // Old timber: a beam, a rafter or a jamb is as wide as it is, not as deep as the model.
   'balkhout/eiken-250': 220, 'balkhout/eiken-20': 210, 'balkhout/eiken-70': 120, epoxymortel: 220, 'houtlas/balk-250-bestaand': 220, 'houtlas/balk-250-nieuw': 220, 'houtlas/stijl-90-bestaand': 114, 'houtlas/stijl-90-nieuw': 114, 'spoorvoet/spoor-100-40': 100, 'spoorvoet/nok-100-40': 100, 'spoorvoet/klos-105x120': 100, 'houtengoot/klos-345x62': 90, toognagel: 124, lasbout: 50, 'leinagel/rvs-3x32': 10, 'leilood/trotseerlood-30': 30, glasvezelstaaf: 20,
   // A bracket is a thin plate between a base plate and its anchors; a cast-in channel runs on along the floor.
@@ -607,9 +625,10 @@ function widthOf({ component }, profile) {
   if (id === 'koper-3x32') return [DEPTH - 460, DEPTH - 450];
   const wide = WIDE[`${folder}/${id}`] ?? WIDE[folder];
   if (!wide) return null;
-  const node = profile.id.slice(component.id.length + 1).replace(/-\d+$/, '');
-  if (wide[node] === DEPTH) return [0, DEPTH];
-  const own = typeof wide === 'number' ? wide : wide[node] ?? (profile.id.endsWith('lijf') || profile.material === 'staal-aanzicht' ? wide.lijf : profile.id.endsWith('kopplaat') ? wide.kopplaat : wide.flens);
+  const shape = profile.id.slice(component.id.length + 1);
+  const node = shape.replace(/-\d+$/, '');
+  if (!wide[shape] && wide[node] === DEPTH) return [0, DEPTH];
+  const own = typeof wide === 'number' ? wide : wide[shape] ?? wide[node] ?? (profile.id.endsWith('lijf') || profile.material === 'staal-aanzicht' ? wide.lijf : profile.id.endsWith('kopplaat') ? wide.kopplaat : wide.flens);
   return [MIDDLE - own / 2, MIDDLE + own / 2];
 }
 /** How far apart counter battens lie, and how wide battens are. */
@@ -758,8 +777,37 @@ function tieOf({ component, values: { L, d, p: disc } }, profile, standing, outl
   const [[a, b]] = placed([[0, d / 2]], component);
   return [{ ...base, kind: 'turn', section: [[from, 0], [to, 0], [to, r], [from, r]], aim: standing ? [0, component.rotation] : [component.rotation, 90], move: standing ? [a, b, MIDDLE] : [MIDDLE, a, b] }];
 }
+/**
+ * A section through a roof outlet shows two halves. In the model each half goes
+ * round the pipe: a square sump in the roof, a round hole and a round pipe.
+ */
+function drainOf(part, profile, x) {
+  const loop = flatten(profile.loops[0], 6);
+  const base = { kind: 'extrusion', part: part.component.id, material: profile.material, holes: [] };
+  const [low, high] = [Math.min(...loop.map((q) => q[0])) - x, Math.max(...loop.map((q) => q[0])) - x];
+  if (low < 0 !== high < 0 || high - low < 4 && part.component.type.includes('/dakafvoer-doorsnede/')) {
+    // A bar of the leaf guard: as long as the round opening is wide there.
+    const half = Math.sqrt(Math.max(0, 62 ** 2 - ((low + high) / 2) ** 2));
+    return [{ ...base, id: profile.id, x0: DEPTH / 2 - half, length: 2 * half, outline: loop.map(([a, b]) => [a, b]) }];
+  }
+  const side = high > 0 ? 1 : -1;
+  const levels = [...new Set(loop.map((q) => q[1]))].sort((a, b) => a - b);
+  const path = (r, form) => (form === 'whole' ? [[0, 0], [0, r], [DEPTH, r], [DEPTH, 0]]
+    : form === 'square' ? [[-r, 0], [-r, r], [r, r], [r, 0]].map(([a, b]) => [DEPTH / 2 + a, b])
+      : Array.from({ length: 17 }, (_, i) => [DEPTH / 2 - r * Math.cos((i * Math.PI) / 16), r * Math.sin((i * Math.PI) / 16)]));
+  return levels.slice(1).map((top, i) => {
+    const middle = (top + levels[i]) / 2;
+    const at = loop.flatMap(([a, b], k) => { const [c, d] = loop[(k + 1) % loop.length]; return b < middle === d < middle ? [] : [Math.abs(a + ((c - a) * (middle - b)) / (d - b) - x)]; });
+    const [inner, outer] = [Math.min(...at), Math.max(...at)];
+    const ring = [...path(outer, outer > 800 ? 'whole' : outer > 250 ? 'square' : 'round'), ...path(inner, inner > 250 ? 'square' : 'round').reverse()].map(([a, b]) => [a, x + side * b]);
+    return { ...base, id: levels.length > 2 ? `${profile.id}-${i + 1}` : profile.id, x0: levels[i], length: top - levels[i], outline: areaOf(ring) > 0 ? ring : ring.reverse(), axis: 'z' };
+  });
+}
+
+const corners4 = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 export function solidsOf(detail, parts, { opened = true } = {}) {
   const standing = detail.plane === 'horizontal';
+  const drain = standing ? null : parts.find((p) => p.component.type.includes('/dakafvoer-doorsnede/'))?.component.position[0] ?? null;
   // A core that the break line cuts in two would stick out beside the end of its slab.
   const span = (loops) => { const xs = loops.flat().map(([x]) => x); return [Math.min(...xs), Math.max(...xs)]; };
   const slabs = parts.filter((p) => p.component.type.includes('/betonlaag/types/kanaalplaat-')).map((p) => span(p.profiles.flatMap((q) => q.loops)));
@@ -772,9 +820,10 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
   const corners = new Map(parts.filter((p) => p.component.type.includes('/lei/types/schuin-')).reverse().map((p) => [p.component.mirror ?? false, p.component.position]));
   return parts.filter((p) => !EMPTY.test(p.component.type)).flatMap((part) => part.profiles.filter((p) => !p.open && !beside(part, p)).flatMap((p) => {
     const { group } = part.component;
+    if (drain !== null && !part.component.type.includes('/schroef/')) return drainOf(part, p, drain);
     const anchor = group === 'connector';
     // A rail that runs along a plan is only as high as its section.
-    const [from, to] = (standing ? (/\/gordinglengte\//.test(part.component.type) ? [DEPTH - 320, DEPTH - 250] : null) : widthOf(part, p)) || (part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 260, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)]);
+    const [from, to] = (standing ? (/\/(gordinglengte|elementanker)\//.test(part.component.type) ? [DEPTH - 320, DEPTH - 250] : null) : widthOf(part, p)) || (part.component.type.includes('/schroef/') ? [DEPTH - 289, DEPTH - 281] : anchor ? [DEPTH - 330, DEPTH - 240] : part.component.type.includes('/heipaal/') ? [DEPTH - 20 - part.values.d, DEPTH - 20] : group === 'pile' ? [-2, DEPTH + 2] : group === 'nib' ? [DEPTH - 260, DEPTH - 60] : [0, DEPTH - (opened ? STEP[group] ?? 0 : 0)]);
     const loops = p.loops.map((l) => flatten(l, 6).filter(([x, y], i, all) => { const [u, v] = all.at(i - 1); return Math.hypot(x - u, y - v) > 1e-6; }));
     const big = loops.reduce((a, b) => (Math.abs(areaOf(b)) > Math.abs(areaOf(a)) ? b : a));
     const turned = (loop, sign) => (Math.sign(areaOf(loop)) === sign ? loop : [...loop].reverse()).map(([x, y]) => [x, y]);
@@ -795,6 +844,17 @@ export function solidsOf(detail, parts, { opened = true } = {}) {
       const [r, cy] = [(Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...xs) + Math.min(...xs)) / 2];
       const circle = Array.from({ length: 32 }, (_, i) => [DEPTH - 20 - r + r * Math.cos((i * Math.PI) / 16), cy + r * Math.sin((i * Math.PI) / 16)]);
       return [{ kind: 'extrusion', id: p.id, part: part.component.id, material: p.material, x0: Math.min(...ys), length: Math.max(...ys) - Math.min(...ys), outline: circle, holes: [], axis: 'z' }];
+    }
+    if (!standing && part.component.type.includes('/steenlaag/types/rollaag-')) {
+      // A soldier course: bricks on end beside each other, the mortar just behind their face. They count back from the section, which goes through a brick.
+      const { brick, joint } = COURSE.vertical;
+      const [xs, ys] = [0, 1].map((k) => big.map((q) => q[k]));
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      const row = (id, material, start, end, outline) => ({ kind: 'extrusion', id: `${p.id}-${id}`, part: part.component.id, material, x0: start, length: end - start, outline, holes: [] });
+      return [
+        row('voeg', 'mortel', from, to, corners4(x0 + 3, y0 + 3, x1 - 3, y1)),
+        ...Array.from({ length: Math.ceil((to - from) / (brick + joint)) }, (_, k) => to - k * (brick + joint)).filter((end) => end - from > 1).map((end, k) => row(`steen-${k + 1}`, p.material, Math.max(from, end - brick), end, corners4(x0, y0, x1, y1 - joint))),
+      ];
     }
     const roof = standing ? null : slated(part, p, [turned(big, 1)], from, to, beds, corners.get(part.component.mirror ?? false)) ?? roofed(part, p, [turned(big, 1)], from, to, ends);
     if (roof) return roof;
