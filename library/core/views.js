@@ -26,12 +26,16 @@ export function lugPlaces({ length: lug, pitch }, length) {
   return Array.from({ length: count + 1 }, (_, i) => { const x = ((length - lug) * i) / count; return [x, x + lug]; });
 }
 
+/** Whether a component is only a sign on a drawing: an annotation in IFC, and nothing with a body. */
+export const flatOnly = (family, { solids }) => !solids.length && family.classification.some((c) => c.code === 'IfcAnnotation');
+
 /**
  * The solids of a component. One that is only a cross-section is drawn out over
  * `length`: a wall stands up, anything else lies along x.
  */
 export function bodyOf({ solids, profiles, values }, family, length = BODY_LENGTH) {
   if (solids.length) return solids;
+  if (flatOnly(family, { solids })) return [];
   const up = stands(family);
   const balls = profiles.filter((p) => p.ball).map((p) => p.ball);
   if (balls.length) {

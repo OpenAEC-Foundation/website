@@ -1,20 +1,36 @@
 {
   "repo": "open-pointcloud-studio",
-  "generated": "2026-12-26T06:05:46.596Z",
-  "totalReleases": 21,
-  "totalChanges": 275,
+  "generated": "2026-12-28T06:08:00.432Z",
+  "totalReleases": 22,
+  "totalChanges": 282,
   "latestStable": {
-    "tag": "v2026.52.1",
-    "name": "Open Pointcloud Studio v2026.52.1",
-    "date": "2026-12-25",
-    "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/tag/v2026.52.1"
+    "tag": "v2026.52.2",
+    "name": "Open Pointcloud Studio v2026.52.2",
+    "date": "2026-12-26",
+    "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/tag/v2026.52.2"
   },
-  "latestChangelog": "- Save your work as one IFCX project, with File > Save project or Ctrl+S: the open scans with their place and visibility, saved views and notes, drawings, sheets, the section box and the measurement. The points stay in the scan files, which the project finds from its own folder and checks before it opens. Open a project like a scan: with Import point cloud, by dropping it on the window or on the command line.\n- What other software keeps in the same IFCX file stays as it was. When a colleague changed the file in the meantime, both changes are kept; when both changed the same place, nothing is written and the message names that place.\n- The Workspace page of the File view shows the release of the OpenAEC schema that the open project uses. The commands `save_project` and `open` do the same through the API and MCP.\n- An IFCX project also keeps hidden classes, a switched-off section box and unfinished measurements. Saving is refused, with the reason, when it would drop edits to a scan that are not in its file yet.\n- Double-click an `.ifcx` project in the file manager to open it in Studio.\n- Drawing sheets and their PDF export use the company style that is active on your computer. Choose the style in the status bar.\n- Choose in Settings whether AI assistants may connect through MCP and whether they may start a Studio window. Several windows started by assistants can now run side by side.\n- An MCP command with a misspelled argument answers with the argument names it accepts.\n- A section entered as coordinates keeps exactly those limits, so points on its faces stay visible.\n- Merging LAS files with different point formats keeps the pulse return numbers.\n- Classic opens and saves point clouds in OpenAEC SuperCloud Docs, including thinned PLY and PCD scans with their original records, and the assistant of the workspace can operate its view.\n- Classic reads E57, PTX, PCD, PLY and LAS files more faithfully: scan registration, colours, classes and missing returns. Its exports are in the coordinates of the file.",
+  "latestChangelog": "- A project keeps the points you deleted from a scan: saving writes which points are gone in a small file beside the project, and opening the project hides them again. The scan file itself is not changed.\n- A new Pointcloud to Drawing project is saved as an IFCX file, `project.ifcx`, with the levels, the survey and the scans as separate objects that other OpenAEC software can read. What other software keeps in that file stays there. Projects made earlier stay in their own file and open as before.\n- The cloud API takes the most points of a section drawing from `OPENAEC_API_MAX_TEKENPUNTEN` and reserves memory for that number instead of for the largest drawing, so that two calls at once fit a service of 1 GiB.\n- Drawing sheets show the logo of the active company style in their title block, on the paper and in the PDF.",
   "nightly": null,
   "groups": [
     {
       "minorVersion": "2026.52",
       "releases": [
+        {
+          "tag": "v2026.52.2",
+          "name": "Open Pointcloud Studio v2026.52.2",
+          "date": "2026-12-26",
+          "url": "https://github.com/OpenAEC-Foundation/open-pointcloud-studio/releases/tag/v2026.52.2",
+          "changes": [
+            "A project keeps the points you deleted from a scan: saving writes which points are gone in a small file beside the project, and opening the project hides them again. The scan file itself is not changed.",
+            "A new Pointcloud to Drawing project is saved as an IFCX file, `project.ifcx`, with the levels, the survey and the scans as separate objects that other OpenAEC software can read. What other software keeps in that file stays there. Projects made earlier stay in their own file and open as before.",
+            "The cloud API takes the most points of a section drawing from `OPENAEC_API_MAX_TEKENPUNTEN` and reserves memory for that number instead of for the largest drawing, so that two calls at once fit a service of 1 GiB.",
+            "Drawing sheets show the logo of the active company style in their title block, on the paper and in the PDF.",
+            "**Library** for programs of your own: the point-cloud core as a C library (ABI 1.0), with its header, an example and the notices of the crates it is built from. `open-pointcloud-studio-sdk_2026.52.2_windows-x64-dll.zip` for Windows x64, `open-pointcloud-studio-sdk_2026.52.2_macos-universal-dylib.tar.gz` for macOS 11 and later on both processor types, `open-pointcloud-studio-sdk_2026.52.2_linux-amd64-so.tar.gz` and `open-pointcloud-studio-sdk_2026.52.2_linux-arm64-so.tar.gz` for Linux with a C library of version 2.35 or newer. It is licensed LGPL-3.0-or-later; `docs/library.md` in the repository describes it.",
+            "**Cloud API**, the service of the point-cloud core over HTTP and MCP for programs and servers, as a container image for Linux x86-64 and 64-bit ARM: `ghcr.io/openaec-foundation/open-pointcloud-studio-api:2026.52.2`. Its digest is `sha256:19621071e9d8990fab01e185f7cf6990adfdae9d7a1a973ec0c5505270db4de7`, and `gh attestation verify oci://ghcr.io/openaec-foundation/open-pointcloud-studio-api@sha256:19621071e9d8990fab01e185f7cf6990adfdae9d7a1a973ec0c5505270db4de7 --repo OpenAEC-Foundation/open-pointcloud-studio` checks its build attestation. `docs/cloud-api.md` in the repository describes it.",
+            "**Source of Open CAD Studio**: `open-cad-studio-source_fc19afa7.tar.gz` holds the source that the Open CAD Studio in every package was built from, and `open-cad-studio-vendor_fc19afa7.tar.gz` the crates it was built with from git repositories; see Licence below."
+          ],
+          "patchNum": 2
+        },
         {
           "tag": "v2026.52.1",
           "name": "Open Pointcloud Studio v2026.52.1",
@@ -72,6 +88,13 @@
         }
       ],
       "allChanges": [
+        "A project keeps the points you deleted from a scan: saving writes which points are gone in a small file beside the project, and opening the project hides them again. The scan file itself is not changed.",
+        "A new Pointcloud to Drawing project is saved as an IFCX file, `project.ifcx`, with the levels, the survey and the scans as separate objects that other OpenAEC software can read. What other software keeps in that file stays there. Projects made earlier stay in their own file and open as before.",
+        "The cloud API takes the most points of a section drawing from `OPENAEC_API_MAX_TEKENPUNTEN` and reserves memory for that number instead of for the largest drawing, so that two calls at once fit a service of 1 GiB.",
+        "Drawing sheets show the logo of the active company style in their title block, on the paper and in the PDF.",
+        "**Library** for programs of your own: the point-cloud core as a C library (ABI 1.0), with its header, an example and the notices of the crates it is built from. `open-pointcloud-studio-sdk_2026.52.2_windows-x64-dll.zip` for Windows x64, `open-pointcloud-studio-sdk_2026.52.2_macos-universal-dylib.tar.gz` for macOS 11 and later on both processor types, `open-pointcloud-studio-sdk_2026.52.2_linux-amd64-so.tar.gz` and `open-pointcloud-studio-sdk_2026.52.2_linux-arm64-so.tar.gz` for Linux with a C library of version 2.35 or newer. It is licensed LGPL-3.0-or-later; `docs/library.md` in the repository describes it.",
+        "**Cloud API**, the service of the point-cloud core over HTTP and MCP for programs and servers, as a container image for Linux x86-64 and 64-bit ARM: `ghcr.io/openaec-foundation/open-pointcloud-studio-api:2026.52.2`. Its digest is `sha256:19621071e9d8990fab01e185f7cf6990adfdae9d7a1a973ec0c5505270db4de7`, and `gh attestation verify oci://ghcr.io/openaec-foundation/open-pointcloud-studio-api@sha256:19621071e9d8990fab01e185f7cf6990adfdae9d7a1a973ec0c5505270db4de7 --repo OpenAEC-Foundation/open-pointcloud-studio` checks its build attestation. `docs/cloud-api.md` in the repository describes it.",
+        "**Source of Open CAD Studio**: `open-cad-studio-source_fc19afa7.tar.gz` holds the source that the Open CAD Studio in every package was built from, and `open-cad-studio-vendor_fc19afa7.tar.gz` the crates it was built with from git repositories; see Licence below.",
         "Save your work as one IFCX project, with File > Save project or Ctrl+S: the open scans with their place and visibility, saved views and notes, drawings, sheets, the section box and the measurement. The points stay in the scan files, which the project finds from its own folder and checks before it opens. Open a project like a scan: with Import point cloud, by dropping it on the window or on the command line.",
         "What other software keeps in the same IFCX file stays as it was. When a colleague changed the file in the meantime, both changes are kept; when both changed the same place, nothing is written and the message names that place.",
         "The Workspace page of the File view shows the release of the OpenAEC schema that the open project uses. The commands `save_project` and `open` do the same through the API and MCP.",
@@ -111,9 +134,9 @@
         "**Source of Open CAD Studio**: `open-cad-studio-source_fc19afa7.tar.gz` holds the source that the Open CAD Studio in every package was built from, and `open-cad-studio-vendor_fc19afa7.tar.gz` the crates it was built with from git repositories; see Licence below."
       ],
       "firstDate": "2026-12-21",
-      "lastDate": "2026-12-25",
-      "releaseCount": 2,
-      "changeCount": 37
+      "lastDate": "2026-12-26",
+      "releaseCount": 3,
+      "changeCount": 44
     },
     {
       "minorVersion": "2026.48",
