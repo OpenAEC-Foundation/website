@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **42**
+- Stars: **43**
 - Commits: **1644**
 - Forks: **7**
 - Open issues: **51**
 - Releases: **4**
-- Total downloads: **1,064**
-- Downloads by platform: Archive (520), Other (442), Windows (102)
+- Total downloads: **1,087**
+- Downloads by platform: Archive (525), Other (451), Windows (111)
 
 ## Key features
 
@@ -64,8 +64,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open-BIM-Studio-2026.51.0-windows-x64-Setup.exe](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.51.0/Open-BIM-Studio-2026.51.0-windows-x64-Setup.exe) (v2026.51.0 — 16.1 MB)
 - [Other · SHA256SUMS](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.47.0/SHA256SUMS) (v2026.47.0)
 - [Archive · Open-BIM-Studio-0.1.1-source.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v0.1.1/Open-BIM-Studio-0.1.1-source.tar.gz) (v0.1.1 — 4.4 MB)
-- [Windows · Open-BIM-Studio-2026.51.0-windows-x64-portable.zip](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.51.0/Open-BIM-Studio-2026.51.0-windows-x64-portable.zip) (v2026.51.0 — 16.1 MB)
 - [Archive · Open-BIM-Studio-2026.51.0-linux-x64.tar.gz](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.51.0/Open-BIM-Studio-2026.51.0-linux-x64.tar.gz) (v2026.51.0 — 11.8 MB)
+- [Windows · Open-BIM-Studio-2026.51.0-windows-x64-portable.zip](https://github.com/OpenAEC-Foundation/open-bim-studio/releases/download/v2026.51.0/Open-BIM-Studio-2026.51.0-windows-x64-portable.zip) (v2026.51.0 — 16.1 MB)
 
 ---
 

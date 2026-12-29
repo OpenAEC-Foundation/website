@@ -51,13 +51,13 @@
   },
   {
    "n": "save_file",
-   "o": "Use a .project.ifcx path to save a linked federation, keeping source files separate. Other .ifcx paths merge the open models. Save the open model as IFCX (IFC5, the viewer's project file with the model, its levels and drawings) or, with a .ifc path, as IFC 4 (IFC 4x3 with schema IFC4X3, as File > Export IFC 4x3 does), as File > Save as does, and wait until it is written. Without a path it goes next to the open file, with the same name and .ifcx; an open .ifcx is not replaced but saved beside it as <name>-viewer.ifcx, as the viewer's file is a re-export (triangles and the properties it shows). A file that exists is only replaced with overwrite: true. Returns the path written.",
+   "o": "Use a .project.ifcx path to save a linked federation, keeping source files separate. Other .ifcx paths merge the open models. Save the open model as IFCX (IFC5, the viewer's project file with the model, its levels and drawings) or, with a .ifc path, as IFC 4 (IFC 4x3 with schema IFC4X3, as File > Export IFC 4x3 does), as File > Save as does, and wait until it is written. Without a path the changes go into the open .ifcx: what other software or someone else wrote in it stays, also since it was opened, and a clash is refused and named. Of another open file the .ifcx goes next to it, with the same name. Another file that exists is only replaced with overwrite: true. Returns the path written.",
    "velden": [
     {
      "n": "path",
      "t": "string",
      "v": false,
-     "o": "Where to save: absolute, or relative to the work folder (OPENAEC_MAP) when there is one; the extension picks the format (.ifcx or .ifc). Default: next to the open file, as .ifcx (<name>-viewer.ifcx when the open file is an IFCX)"
+     "o": "Where to save: absolute, or relative to the work folder (OPENAEC_MAP) when there is one; the extension picks the format (.ifcx or .ifc). Default: the open .ifcx itself, or an .ifcx next to the open file of another format (<name>-viewer.ifcx for an .ifcx that can only be written anew, such as several models as one)"
     },
     {
      "n": "overwrite",
@@ -129,7 +129,7 @@
   },
   {
    "n": "get_state",
-   "o": "What the viewer shows now: the open model (file, counts, bounds), camera, render mode, section box and plane, selection, active saved view, viewport size and measurements.",
+   "o": "What the viewer shows now: the open model (file, counts, bounds, and for a file too heavy to show in full its coverage), whether only a preview of a file being read shows, camera, render mode, section box and plane, selection, active saved view, viewport size and measurements.",
    "velden": []
   },
   {
@@ -316,6 +316,18 @@
   {
    "n": "get_element",
    "o": "All properties of an element plus its measurements: bounding box (min, max, size, centre), surface area, and volume when its mesh is closed. Structural nodes, members and the other analysis objects are elements too (properties built from the analysis model, bounds from their nodes).",
+   "velden": [
+    {
+     "n": "id",
+     "t": "integer | string",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
+   "n": "element_mesh",
+   "o": "The shape of an element as triangles, a page at a time: points ([x, y, z] in metres, in the place get_element gives its bounds in) and triangles (three indices into the points of the same page). total is the number of triangles of the element; while truncated is true, ask again with offset. The analysis objects have no triangles.",
    "velden": [
     {
      "n": "id",
@@ -1413,11 +1425,11 @@
   },
   {
    "n": "place_model",
-   "o": "Where the open models lie, each moved, turned about Z and with its zero point as the project keeps them (the files are not changed). list gives each model's place; set gives a model (index or file name) a move [x, y, z] (metres), a turn (degrees, anticlockwise from above, about its zero point) or a zero point; align turns and moves it so two of its points land on two others (pairs: [{from: [x,y,z], to: [x,y,z]}, {from, to}], in the coordinates the viewport and measure_distance use); base chooses an origin (loaded, internal, world, site or map). remove detaches one external model from a federation, keeping its source file. Set pattern to match revisions by file name. replace puts a new revision of its file (path) in its place, moved and turned as before.",
+   "o": "Where the open models lie, each moved, turned about Z and with its zero point as the project keeps them (the files are not changed). list gives each model's place; set gives a model (index or file name) a move [x, y, z] (metres), a turn (degrees, anticlockwise from above, about its zero point) or a zero point; align turns and moves it so two of its points land on two others (pairs: [{from: [x,y,z], to: [x,y,z]}, {from, to}], in the coordinates the viewport and measure_distance use); base chooses an origin (loaded, internal, world, site or map). remove detaches one external model from a federation, keeping its source file. Set pattern to match revisions by file name. replace puts a new revision of its file (path) in its place, moved and turned as before. report says why a model lies off: the unit, origin, site, map conversion and north of each file side by side, what is not as in the others, and how near each base brings it.",
    "velden": [
     {
      "n": "action",
-     "t": "list | set | base | align | replace | remove | next",
+     "t": "list | report | set | base | align | replace | remove | next",
      "v": false,
      "o": ""
     },
@@ -1883,7 +1895,7 @@
   },
   {
    "n": "hatch_standard",
-   "o": "The Modeller: the hatch standard the project's drawings hatch what is cut by: NEN 47 in colour (key openaec: the signs of NEN 47 on a colour, and more kinds of material; the one a project starts with) or NEN 47 (key nen47: the signs in black on the paper). Without a standard it lists them and says which is chosen; with one (its key or its name) it chooses that, as the list of the house style does, and the drawings follow.",
+   "o": "The Modeller: the hatch standard the project's drawings hatch what is cut by: NEN 47 in colour (key openaec: the signs of NEN 47 on a colour, and more kinds of material; the one a project starts with) or NEN 47 (key nen47: the signs in black on the paper), or the pattern by the kind of material of ISO 128 (iso128), DIN 1356 (din1356) or ANSI (ansi), drawn schematically. Without a standard it lists them and says which is chosen; with one (its key or its name) it chooses that, as the list of the house style does, and the drawings follow.",
    "velden": [
     {
      "n": "standard",

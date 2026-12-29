@@ -13,12 +13,12 @@
 ## Live stats
 
 - Stars: **26**
-- Commits: **355**
+- Commits: **357**
 - Forks: **9**
 - Open issues: **14**
 - Releases: **56**
-- Total downloads: **3,741**
-- Downloads by platform: Windows (2459), Linux (AppImage) (381), Linux (deb) (292), Linux (rpm) (203), macOS (179), Archive (137), Windows (MSI) (70), Other (20)
+- Total downloads: **3,764**
+- Downloads by platform: Windows (2479), Linux (AppImage) (382), Linux (deb) (292), Linux (rpm) (203), macOS (181), Archive (137), Windows (MSI) (70), Other (20)
 
 ## Key features
 
@@ -66,7 +66,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Frame.Studio_2026.48.4_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.48.4/Open.Frame.Studio_2026.48.4_x64_user-setup.exe) (v2026.48.4 — 6.4 MB)
 - [Windows · Open.Frame.Studio_2026.46.2_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.46.2/Open.Frame.Studio_2026.46.2_x64_user-setup.exe) (v2026.46.2 — 4.7 MB)
 - [Windows (MSI) · Open.Frame.Studio_0.6.0_x64_en-US.msi](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_x64_en-US.msi) (v0.6.0 — 6.6 MB)
-- [Windows · windows-user.json](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.52.3/windows-user.json) (v2026.52.3)
+- [Windows · Open.Frame.Studio_2026.52.10_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.52.10/Open.Frame.Studio_2026.52.10_x64-setup.exe) (v2026.52.10 — 23.3 MB)
 
 ---
 

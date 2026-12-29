@@ -6,19 +6,19 @@
 **License:** LGPL-3.0
 **Platforms:** Windows, macOS, Linux, Android
 **Category:** PDF / Document
-**Current version:** nightly (2026-12-27)
+**Current version:** v2026.52.8 (2026-12-28)
 **Tool ID:** `open-pdf-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-pdf-studio`
 
 ## Live stats
 
-- Stars: **1610**
-- Commits: **3022**
-- Forks: **183**
-- Open issues: **89**
-- Releases: **114**
-- Total downloads: **79,332**
-- Downloads by platform: Windows (44473), Android (9917), Linux (deb) (5676), Archive (5656), Linux (AppImage) (5382), macOS (5361), Other (2151), Linux (snap) (585), Linux (rpm) (75), Windows (MSI) (56)
+- Stars: **1612**
+- Commits: **3040**
+- Forks: **184**
+- Open issues: **86**
+- Releases: **115**
+- Total downloads: **80,799**
+- Downloads by platform: Windows (45338), Android (10086), Archive (5800), Linux (deb) (5760), Linux (AppImage) (5452), macOS (5413), Other (2219), Linux (snap) (600), Linux (rpm) (75), Windows (MSI) (56)
 
 ## Key features
 
@@ -62,7 +62,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-pdf-studio/
 - Live demo: https://open-pdf-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-pdf-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/tag/v2026.52.7
+- Latest release: https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/tag/v2026.52.8
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)
