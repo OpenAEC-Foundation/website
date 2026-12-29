@@ -3,7 +3,7 @@
   if (!document.getElementById('openaec-analytics-loader')) {
     var analytics = document.createElement('script');
     analytics.id = 'openaec-analytics-loader';
-    analytics.src = '/shared/analytics.js?v=20261229';
+    analytics.src = '/shared/analytics.js?v=20261230';
     analytics.defer = true;
     document.head.appendChild(analytics);
   }

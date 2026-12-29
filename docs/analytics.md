@@ -8,7 +8,7 @@ gelijk blijven. De OpenAEC-hoofdsite gebruikt **G-F0SL23KPYG**.
 webapps laden in hun HTML-head:
 
 ```html
-<script id="openaec-analytics-loader" src="https://open-aec.com/shared/analytics.js?v=20261026" defer></script>
+<script id="openaec-analytics-loader" src="https://open-aec.com/shared/analytics.js?v=20261230" defer></script>
 ```
 
 De loader kiest de meet-ID op de exacte HTTPS-productiehost. Lokale previews,

@@ -22,12 +22,12 @@
     var settingsButton;
     // [titel, uitleg, toestaan, weigeren, knop om de keuze te wijzigen, dezelfde knop in de footer]
     var texts = {
-        nl: ['Mogen we je bezoek tellen?', 'Met jouw toestemming tellen we bezoeken met Google Analytics. Dat plaatst cookies en stuurt technische bezoekgegevens naar Google, geen zoektermen, formulieren of documentnamen. Wijzigen kan altijd via Statistieken.', 'Toestaan', 'Weigeren', 'Statistieken', 'Cookie-instellingen'],
-        en: ['May we count your visit?', 'With your permission, we count visits with Google Analytics. This sets cookies and sends technical visit data to Google, but no search terms, form content or document names. You can change your choice at any time using Statistics.', 'Allow', 'Decline', 'Statistics', 'Cookie settings'],
-        fr: ['Pouvons-nous compter votre visite ?', 'Avec votre accord, nous comptons les visites avec Google Analytics. Cela dépose des cookies et envoie des données techniques de visite à Google, mais aucun terme de recherche, contenu de formulaire ni nom de document. Vous pouvez modifier votre choix à tout moment via Statistiques.', 'Autoriser', 'Refuser', 'Statistiques', 'Paramètres des cookies'],
-        tr: ['Ziyaretinizi sayabilir miyiz?', 'İzninizle ziyaretleri Google Analytics ile sayıyoruz. Bu işlem çerez yerleştirir ve Google\'a teknik ziyaret verileri gönderir; arama terimleri, form içerikleri veya belge adları gönderilmez. Seçiminizi istediğiniz zaman İstatistikler üzerinden değiştirebilirsiniz.', 'İzin ver', 'Reddet', 'İstatistikler', 'Çerez ayarları'],
-        es: ['¿Podemos contar tu visita?', 'Con tu permiso, contamos las visitas con Google Analytics. Esto instala cookies y envía datos técnicos de la visita a Google, pero no términos de búsqueda, formularios ni nombres de documentos. Puedes cambiar tu elección en cualquier momento en Estadísticas.', 'Permitir', 'Rechazar', 'Estadísticas', 'Configuración de cookies'],
-        de: ['Dürfen wir Ihren Besuch zählen?', 'Mit Ihrer Zustimmung zählen wir Besuche mit Google Analytics. Dabei werden Cookies gesetzt und technische Besuchsdaten an Google gesendet, aber keine Suchbegriffe, Formularinhalte oder Dokumentnamen. Sie können Ihre Wahl jederzeit über Statistik ändern.', 'Erlauben', 'Ablehnen', 'Statistik', 'Cookie-Einstellungen']
+        nl: ['Mogen we je bezoek tellen?', 'Met jouw toestemming tellen we bezoeken met Google Analytics. Dat plaatst cookies en stuurt technische bezoekgegevens naar Google, geen zoektermen, formulieren of documentnamen. Wijzigen kan altijd via {knop}.', 'Toestaan', 'Weigeren', 'Statistieken', 'Cookie-instellingen'],
+        en: ['May we count your visit?', 'With your permission, we count visits with Google Analytics. This sets cookies and sends technical visit data to Google, but no search terms, form content or document names. You can change your choice at any time using {knop}.', 'Allow', 'Decline', 'Statistics', 'Cookie settings'],
+        fr: ['Pouvons-nous compter votre visite ?', 'Avec votre accord, nous comptons les visites avec Google Analytics. Cela dépose des cookies et envoie des données techniques de visite à Google, mais aucun terme de recherche, contenu de formulaire ni nom de document. Vous pouvez modifier votre choix à tout moment via {knop}.', 'Autoriser', 'Refuser', 'Statistiques', 'Paramètres des cookies'],
+        tr: ['Ziyaretinizi sayabilir miyiz?', 'İzninizle ziyaretleri Google Analytics ile sayıyoruz. Bu işlem çerez yerleştirir ve Google\'a teknik ziyaret verileri gönderir; arama terimleri, form içerikleri veya belge adları gönderilmez. Seçiminizi istediğiniz zaman {knop} üzerinden değiştirebilirsiniz.', 'İzin ver', 'Reddet', 'İstatistikler', 'Çerez ayarları'],
+        es: ['¿Podemos contar tu visita?', 'Con tu permiso, contamos las visitas con Google Analytics. Esto instala cookies y envía datos técnicos de la visita a Google, pero no términos de búsqueda, formularios ni nombres de documentos. Puedes cambiar tu elección en cualquier momento en {knop}.', 'Permitir', 'Rechazar', 'Estadísticas', 'Configuración de cookies'],
+        de: ['Dürfen wir Ihren Besuch zählen?', 'Mit Ihrer Zustimmung zählen wir Besuche mit Google Analytics. Dabei werden Cookies gesetzt und technische Besuchsdaten an Google gesendet, aber keine Suchbegriffe, Formularinhalte oder Dokumentnamen. Sie können Ihre Wahl jederzeit über {knop} ändern.', 'Erlauben', 'Ablehnen', 'Statistik', 'Cookie-Einstellungen']
     };
     var disableKey = 'ga-disable-' + config.measurementId;
     global[disableKey] = choice !== 'granted';
@@ -126,8 +126,11 @@
     function translate() {
         var lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
         var text = texts[lang] || texts.en;
-        ['analytics-title', 'analytics-text', 'analytics-accept', 'analytics-deny', 'analytics-settings'].forEach(function (id, i) {
-            document.getElementById(id).textContent = text[id === 'analytics-settings' && settingsButton.className ? 5 : i];
+        // De uitleg noemt de knop zoals die op deze pagina heet.
+        var label = text[settingsButton.className ? 5 : 4];
+        settingsButton.textContent = label;
+        ['analytics-title', 'analytics-text', 'analytics-accept', 'analytics-deny'].forEach(function (id, i) {
+            document.getElementById(id).textContent = text[i].replace('{knop}', label);
         });
         panel.lang = settingsButton.lang = texts[lang] ? lang : 'en';
     }

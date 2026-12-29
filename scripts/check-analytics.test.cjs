@@ -225,4 +225,11 @@ test('the settings button sits in the site footer and reopens the notice', async
     assert.equal(await button.evaluate(el => getComputedStyle(el).position), 'static');
     await button.click();
     assert.equal(await page.locator('#analytics-consent').isVisible(), true);
+    assert.match(await page.locator('#analytics-text').textContent(), /using Cookie settings\.$/);
+});
+
+test('without a site footer the notice names the floating button', async t => {
+    const { page } = await fixture(t);
+    assert.match(await page.locator('#analytics-text').textContent(), /using Statistics\.$/);
+    assert.equal(await page.locator('#analytics-settings').textContent(), 'Statistics');
 });
