@@ -18,7 +18,7 @@
     "begroting": "Die Kalkulation eines Demoprojekts mit Kapiteln, Positionen und Zeilen",
     "rapport": "Der Kalkulationsbericht in der Druckvorschau",
     "samenvatting": "Stunden und Zuschläge: Arbeitsstunden je Gruppe, Kosten je Kostenart und die Zuschläge",
-    "assistent": "Prompt und Kalkulation: der Kalkulationsassistent neben der Kalkulation"
+    "uitvoering": "Ausführung: je Position die Leistung dieses Abschlags, der Gesamtstand und der Rest"
   },
   "notice": {
     "text": "<strong>Öffentliche Testphase:</strong> Open Calc Studio ist einsatzfähig, aber noch nicht für den Produktiveinsatz freigegeben. Prüfen Sie Ihre Kalkulationen und melden Sie auf GitHub, was nicht stimmt."
@@ -62,10 +62,10 @@
       "title": "Stunden, Kosten und Zuschläge in einer Übersicht",
       "desc": "Arbeitsstunden je Gruppe, die direkten Kosten je Kostenart und die Zuschläge bis zur Auftragssumme, immer auf dem Stand der Kalkulation."
     },
-    "assistant": {
-      "kicker": "KI-Assistent",
-      "title": "Fragen Sie den Kalkulationsassistenten",
-      "desc": "Beschreiben Sie die Leistung oder die Änderung; der Assistent schlägt vor, was sich in der Kalkulation ändert, und Sie entscheiden, ob es übernommen wird."
+    "execution": {
+      "kicker": "Ausführung",
+      "title": "Sehen Sie, wie weit die Arbeiten sind",
+      "desc": "Tragen Sie je Position ein, wie viel fertig ist. Sie sehen sofort, was in diesem Abschlag geleistet wurde, den Gesamtstand und was noch zu tun ist."
     }
   },
   "f": {
@@ -128,7 +128,7 @@
   },
   "download": {
     "label": "Download",
-    "title": "v2026.52.0 herunterladen",
+    "title": "v2026.53.0 herunterladen",
     "lead": "Kostenlos und ohne Konto. Signierte Installer für Windows, macOS und Linux oder direkt im Browser.",
     "primary": "Für Ihren Computer herunterladen",
     "browserBtn": "Im Browser öffnen",
@@ -147,27 +147,27 @@
     "releases": "Alle Releases auf GitHub"
   },
   "whatsnew": {
-    "label": "Neu in v2026.52.0",
-    "title": "Tutorials, Kostenrezepte und <span>Speichern als IFCX</span>",
-    "desc": "Veröffentlicht am 23. Dezember 2026. Die vollständige Liste steht in den Release Notes.",
+    "label": "Neu in v2026.53.0",
+    "title": "Ausführung, Zeichnungen und <span>gemeinsam in einer Datei</span>",
+    "desc": "Die vollständige Liste steht in den Release Notes.",
     "ctaChangelog": "Vollständiges Änderungsprotokoll",
     "ctaDemo": "Im Browser ausprobieren",
     "items": {
       "n1": {
-        "title": "Tutorials in der Hilfe",
-        "desc": "Fünf Tutorials in einer eigenen Übungskalkulation."
+        "title": "Ausführung",
+        "desc": "Der Stand der Arbeiten je Abschlag, Mehr- und Minderleistungen als +50 oder −50 unter der Position und eine Abschlagsrechnung."
       },
       "n2": {
-        "title": "Kostenrezept",
-        "desc": "Berechnen Sie ein Bauteil aus seinen Abmessungen. Die mitgelieferten Preise sind Richtwerte."
+        "title": "Zeichnungen",
+        "desc": "Messen Sie in DXF-Zeichnungen, zählen Sie Objekte auf einem PDF und verschieben Sie gemessene Punkte."
       },
       "n3": {
-        "title": "Ganze Kalkulation als IFCX",
-        "desc": "Speichern Sie die komplette Kalkulation als .ifcx. Ihre normale Arbeitsdatei bleibt .ifcCalc."
+        "title": "Excel und Preise",
+        "desc": "Tragen Sie Preise in die Arbeitsmappe Ihres Auftraggebers ein und bewahren Sie eigene Preise in der Bibliothek auf."
       },
       "n4": {
-        "title": "Spanien, Mexiko und GAEB",
-        "desc": "Acht Projektdokumente für Spanien und Mexiko und ein bepreistes Angebot als GAEB X84."
+        "title": "Gemeinsam in einer .ifcx",
+        "desc": "Arbeiten Sie zu zweit in derselben Datei: Änderungen in verschiedenen Zeilen werden beim Speichern zusammengeführt."
       }
     }
   },
@@ -179,11 +179,11 @@
     },
     "ready": {
       "q": "Kann ich damit schon echte Kalkulationen erstellen?",
-      "a": "Open Calc Studio befindet sich in der öffentlichen Testphase. Sie können vollwertig damit arbeiten, sollten aber die Ergebnisse prüfen und Fehler auf GitHub melden. Projekte werden im offenen Format .ifcCalc gespeichert."
+      "a": "Open Calc Studio befindet sich in der öffentlichen Testphase. Sie können vollwertig damit arbeiten, sollten aber die Ergebnisse prüfen und Fehler auf GitHub melden. Projekte werden im offenen Format .ifcx gespeichert."
     },
     "files": {
       "q": "Welche Dateien kann ich importieren?",
-      "a": "Neben dem eigenen Format .ifcCalc liest die App FIEBDC-3 (.bc3), ÖNORM A 2063 (.onlv), Excel-Kalkulationen mit Spaltenzuordnung und IFC-Modelle für Mengen."
+      "a": "Neben .ifcx und .ifcCalc liest die App FIEBDC-3 (.bc3), ÖNORM A 2063 (.onlv), Excel-Kalkulationen mit Spaltenzuordnung, DXF-Zeichnungen und IFC-Modelle für Mengen."
     },
     "browser": {
       "q": "Muss ich etwas installieren?",
@@ -195,7 +195,7 @@
     },
     "ai": {
       "q": "Was kann ein KI-Assistent damit tun?",
-      "a": "Über MCP erstellt ein Assistent Kalkulationen, fügt Zeilen hinzu, rechnet neu und exportiert nach PDF oder IFC. In der App selbst schlägt der Kalkulationsassistent Änderungen vor, die Sie zuerst prüfen."
+      "a": "Über MCP erstellt ein Assistent Kalkulationen, fügt Zeilen hinzu, rechnet neu und exportiert nach PDF oder IFC. In der App selbst können Sie den Kalkulationsassistenten unter den Erweiterungen einschalten; er schlägt Änderungen vor, die Sie zuerst prüfen."
     }
   },
   "tech": {
@@ -214,7 +214,7 @@
       "desc": "Ein React-Paket, um die App in Ihre eigene Website einzubinden, dazu eine Headless-API und eine native Windows-Bibliothek."
     },
     "format": {
-      "title": "Offenes Format .ifcCalc",
+      "title": "Offenes Format .ifcx",
       "desc": "Projekte in einem offenen, auf IFC basierenden Format, mit Mengen, die sich bis zu ihrer Quelle zurückverfolgen lassen."
     }
   },
