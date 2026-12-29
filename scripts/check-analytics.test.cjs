@@ -25,7 +25,7 @@ async function fixture(t, options = {}) {
     const requests = [];
     const html = '<!doctype html><html><head><title>Private account 123</title>' +
         '<script src="/shared/analytics.js"></script></head><body>' +
-        '<input name="email" value="private@example.test"></body></html>';
+        '<input name="email" value="private@example.test">' + (options.body || '') + '</body></html>';
     await context.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());
@@ -216,4 +216,13 @@ test('the notice follows the page language and falls back to English', async t =
     assert.equal(await page.locator('#analytics-settings').isVisible(), false);
     await page.click('#analytics-deny');
     assert.equal(await page.locator('#analytics-settings').isVisible(), true);
+});
+
+test('the settings button sits in the site footer and reopens the notice', async t => {
+    const { page } = await fixture(t, { choice: 'denied', body: '<footer class="site-footer"><div><p>x</p><div class="footer-socials"></div></div></footer>' });
+    const button = page.locator('.site-footer #analytics-settings');
+    assert.equal(await button.textContent(), 'Cookie settings');
+    assert.equal(await button.evaluate(el => getComputedStyle(el).position), 'static');
+    await button.click();
+    assert.equal(await page.locator('#analytics-consent').isVisible(), true);
 });

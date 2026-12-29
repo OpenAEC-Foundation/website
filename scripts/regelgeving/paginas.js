@@ -45,7 +45,7 @@ function loadChrome(root, lang) {
     nav: cut('<div id="shared-nav">', '<main', 'navigatie').trimEnd(),
     footer: cut('<div id="shared-footer">', '</body>', 'footer').trimEnd(),
     bar: cut('<!-- wiki-chrome:start -->', '<!-- wiki-chrome:end -->', 'wikibalk'),
-    style: version('/shared/style.css?v=20261225'),
+    style: version('/shared/style.css?v=20261229'),
     wikiCss: version('/shared/wiki.css?v=20261225'),
     wikiJs: version('/shared/wiki.js'),
     self,
@@ -119,9 +119,9 @@ function page(o) {
   <!-- AI / LLM discoverability -->
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   <link rel="alternate" type="application/json" href="/api/tools.json" title="Machine-readable tools catalog">
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.ico?v=20261229" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo/openaec-symbol-v2-transparent.svg?v=20261225">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261229">
   <link rel="stylesheet" href="/shared/style.css?v=${chrome.style}">
   <link rel="stylesheet" href="/shared/wiki.css?v=${chrome.wikiCss}">
   ${TABS.CSS_LINK}

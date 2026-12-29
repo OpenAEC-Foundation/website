@@ -20,14 +20,14 @@
     var scheduled = false;
     var panel;
     var settingsButton;
-    // [titel, uitleg, toestaan, weigeren, knop om de keuze te wijzigen]
+    // [titel, uitleg, toestaan, weigeren, knop om de keuze te wijzigen, dezelfde knop in de footer]
     var texts = {
-        nl: ['Mogen we je bezoek tellen?', 'Met jouw toestemming tellen we bezoeken met Google Analytics. Dat plaatst cookies en stuurt technische bezoekgegevens naar Google, geen zoektermen, formulieren of documentnamen. Wijzigen kan altijd via Statistieken.', 'Toestaan', 'Weigeren', 'Statistieken'],
-        en: ['May we count your visit?', 'With your permission, we count visits with Google Analytics. This sets cookies and sends technical visit data to Google, but no search terms, form content or document names. You can change your choice at any time using Statistics.', 'Allow', 'Decline', 'Statistics'],
-        fr: ['Pouvons-nous compter votre visite ?', 'Avec votre accord, nous comptons les visites avec Google Analytics. Cela dépose des cookies et envoie des données techniques de visite à Google, mais aucun terme de recherche, contenu de formulaire ni nom de document. Vous pouvez modifier votre choix à tout moment via Statistiques.', 'Autoriser', 'Refuser', 'Statistiques'],
-        tr: ['Ziyaretinizi sayabilir miyiz?', 'İzninizle ziyaretleri Google Analytics ile sayıyoruz. Bu işlem çerez yerleştirir ve Google\'a teknik ziyaret verileri gönderir; arama terimleri, form içerikleri veya belge adları gönderilmez. Seçiminizi istediğiniz zaman İstatistikler üzerinden değiştirebilirsiniz.', 'İzin ver', 'Reddet', 'İstatistikler'],
-        es: ['¿Podemos contar tu visita?', 'Con tu permiso, contamos las visitas con Google Analytics. Esto instala cookies y envía datos técnicos de la visita a Google, pero no términos de búsqueda, formularios ni nombres de documentos. Puedes cambiar tu elección en cualquier momento en Estadísticas.', 'Permitir', 'Rechazar', 'Estadísticas'],
-        de: ['Dürfen wir Ihren Besuch zählen?', 'Mit Ihrer Zustimmung zählen wir Besuche mit Google Analytics. Dabei werden Cookies gesetzt und technische Besuchsdaten an Google gesendet, aber keine Suchbegriffe, Formularinhalte oder Dokumentnamen. Sie können Ihre Wahl jederzeit über Statistik ändern.', 'Erlauben', 'Ablehnen', 'Statistik']
+        nl: ['Mogen we je bezoek tellen?', 'Met jouw toestemming tellen we bezoeken met Google Analytics. Dat plaatst cookies en stuurt technische bezoekgegevens naar Google, geen zoektermen, formulieren of documentnamen. Wijzigen kan altijd via Statistieken.', 'Toestaan', 'Weigeren', 'Statistieken', 'Cookie-instellingen'],
+        en: ['May we count your visit?', 'With your permission, we count visits with Google Analytics. This sets cookies and sends technical visit data to Google, but no search terms, form content or document names. You can change your choice at any time using Statistics.', 'Allow', 'Decline', 'Statistics', 'Cookie settings'],
+        fr: ['Pouvons-nous compter votre visite ?', 'Avec votre accord, nous comptons les visites avec Google Analytics. Cela dépose des cookies et envoie des données techniques de visite à Google, mais aucun terme de recherche, contenu de formulaire ni nom de document. Vous pouvez modifier votre choix à tout moment via Statistiques.', 'Autoriser', 'Refuser', 'Statistiques', 'Paramètres des cookies'],
+        tr: ['Ziyaretinizi sayabilir miyiz?', 'İzninizle ziyaretleri Google Analytics ile sayıyoruz. Bu işlem çerez yerleştirir ve Google\'a teknik ziyaret verileri gönderir; arama terimleri, form içerikleri veya belge adları gönderilmez. Seçiminizi istediğiniz zaman İstatistikler üzerinden değiştirebilirsiniz.', 'İzin ver', 'Reddet', 'İstatistikler', 'Çerez ayarları'],
+        es: ['¿Podemos contar tu visita?', 'Con tu permiso, contamos las visitas con Google Analytics. Esto instala cookies y envía datos técnicos de la visita a Google, pero no términos de búsqueda, formularios ni nombres de documentos. Puedes cambiar tu elección en cualquier momento en Estadísticas.', 'Permitir', 'Rechazar', 'Estadísticas', 'Configuración de cookies'],
+        de: ['Dürfen wir Ihren Besuch zählen?', 'Mit Ihrer Zustimmung zählen wir Besuche mit Google Analytics. Dabei werden Cookies gesetzt und technische Besuchsdaten an Google gesendet, aber keine Suchbegriffe, Formularinhalte oder Dokumentnamen. Sie können Ihre Wahl jederzeit über Statistik ändern.', 'Erlauben', 'Ablehnen', 'Statistik', 'Cookie-Einstellungen']
     };
     var disableKey = 'ga-disable-' + config.measurementId;
     global[disableKey] = choice !== 'granted';
@@ -127,7 +127,7 @@
         var lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
         var text = texts[lang] || texts.en;
         ['analytics-title', 'analytics-text', 'analytics-accept', 'analytics-deny', 'analytics-settings'].forEach(function (id, i) {
-            document.getElementById(id).textContent = text[i];
+            document.getElementById(id).textContent = text[id === 'analytics-settings' && settingsButton.className ? 5 : i];
         });
         panel.lang = settingsButton.lang = texts[lang] ? lang : 'en';
     }
@@ -167,6 +167,8 @@
             '#analytics-consent button{font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;min-height:40px;padding:8px 12px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit}' +
             '#analytics-settings{z-index:10019;cursor:pointer;font-size:12px;padding:6px 12px;border-radius:999px}' +
             '#analytics-consent button:hover,#analytics-settings:hover{background:#faf4ea}' +
+            '#analytics-settings.in-footer{position:static;margin-right:auto;padding:6px 0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px}' +
+            '#analytics-settings.in-footer:hover{background:none;color:#ffb547}' +
             '#analytics-consent button:focus-visible,#analytics-settings:focus-visible{outline:3px solid #f08c0a;outline-offset:2px}' +
             '@media print{#analytics-consent,#analytics-settings{display:none}}';
         document.head.appendChild(style);
@@ -185,7 +187,13 @@
             document.getElementById('analytics-accept').focus();
         };
         document.body.appendChild(panel);
-        document.body.appendChild(settingsButton);
+        // Op de website staat de knop als link in de footer: zwevend dekte hij op een telefoon de tekst af.
+        // Webapps hebben die footer niet en houden de zwevende knop.
+        var footerSocials = document.querySelector('.site-footer .footer-socials, .homepage-footer .footer-socials');
+        if (footerSocials) {
+            settingsButton.className = 'in-footer';
+            footerSocials.parentNode.insertBefore(settingsButton, footerSocials);
+        } else document.body.appendChild(settingsButton);
         showPanel(choice !== 'granted' && choice !== 'denied');
         translate();
         // De taalwissel van de site past alleen het lang-attribuut aan.

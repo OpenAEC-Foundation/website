@@ -222,6 +222,25 @@ pre code {
   background: #FFA62B;
   color: var(--night-build);
 }
+/* Inloggen: rustige omlijnde knop naast Feedback (nav.js zet hem in het menu) */
+.navbar .nav-inloggen {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: var(--radius-full);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.2s, background 0.2s;
+}
+.navbar .nav-inloggen:hover { color: white; border-color: white; background: rgba(255,255,255,0.08); }
 /* Taalschakelaar: één balk, de actieve taal wit (overal gelijk, ook op de homepage) */
 .lang-switcher {
   display: flex;
@@ -589,6 +608,24 @@ pre code {
 }
 
 @media (max-width: 768px) {
+  /* Het menu hangt aan de balk zelf in plaats van aan .nav-container: zo loopt het van rand tot rand. */
+  .navbar .nav-container { position: static; }
+  .navbar .nav-menu.active {
+    flex-flow: row wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--sp-3);
+    padding-bottom: var(--sp-6);
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
+  }
+  .navbar .nav-menu.active .nav-links { width: 100%; align-items: center; }
+  .navbar .nav-menu.active .nav-feedback-btn { align-self: center; margin-top: 0; }
+  .navbar .nav-menu.active .nav-feedback-btn,
+  .navbar .nav-menu.active .nav-inloggen { height: 42px; padding: 0 20px; font-size: 0.9rem; }
+  .navbar .nav-menu.active .lang-switcher { width: 100%; margin-top: var(--sp-2); justify-content: center; }
+
   .hero h1 { font-size: 1.6rem; word-break: break-word; overflow-wrap: anywhere; }
   .hero .tagline { font-size: 0.95rem; }
   .hero { padding: var(--sp-8) var(--sp-4) !important; }
@@ -944,6 +981,9 @@ a.card-glass:hover { border-color: rgba(217,119,6,0.6); }
 @media (max-width: 1288px) { .panel { margin-left: var(--sp-6); margin-right: var(--sp-6); } }
 @media (max-width: 768px) { .panel { margin: var(--sp-6) var(--sp-3); } .panel-top { margin-bottom: 0; } .panel-bottom { margin-top: 0; } }
 
+/* Onder de footer (doorveren op een telefoon, of een korte pagina) loopt de donkere kleur door. */
+html:has(.site-footer), html:has(.homepage-footer) { background: #1C1917; }
+
 /* Gedeelde footer (shared/footer.html), op elke pagina dezelfde */
 .site-footer { background: var(--night-build); color: var(--text-on-dark); padding: var(--sp-16) var(--sp-6) var(--sp-8); font-size: 0.875rem; }
 .site-footer-inner { max-width: 1200px; margin: 0 auto; }
@@ -966,6 +1006,11 @@ a.card-glass:hover { border-color: rgba(217,119,6,0.6); }
 .site-footer .footer-socials a:hover svg { fill: var(--ink); }
 @media (max-width: 860px) { .site-footer-grid { grid-template-columns: 1fr 1fr; } .site-footer-about { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .site-footer-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+  /* Alle iconen op één regel; bij een vaste maat bleef het laatste alleen over. */
+  .site-footer .footer-socials, footer.homepage-footer .footer-socials { display: grid; grid-template-columns: repeat(9, minmax(0, 34px)); gap: 6px; width: 100%; }
+  .site-footer .footer-socials a, footer.homepage-footer .footer-socials a { width: auto; height: auto; aspect-ratio: 1; }
+}
 
 /* Productpagina's (A+). Alleen op omgezette pagina's: <body class="page-panels">. */
 .product-head { padding: var(--sp-20) var(--sp-6) 0; }
