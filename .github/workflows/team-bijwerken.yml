@@ -1,0 +1,56 @@
+name: Team bijwerken uit de ERP
+
+# Kijkt op werkdagen één keer of het team in de ERP is veranderd. Alleen dan
+# volgt een commit op main, en die start de uitrol (deploy.yml) vanzelf.
+# Meteen bijwerken: Actions > Team bijwerken uit de ERP > Run workflow.
+on:
+  schedule:
+    - cron: '37 4 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      toch:
+        description: Ook doorgaan als de veiligheidsstop ingrijpt
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: team-bijwerken
+
+jobs:
+  team:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout website repo
+        uses: actions/checkout@v5
+        with:
+          # Net als in update-stats.yml: main is beschermd, alleen een push met
+          # WORKFLOW_PAT komt erdoor. Die push start ook de uitrol; een push met
+          # GITHUB_TOKEN doet dat niet.
+          token: ${{ secrets.WORKFLOW_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Team ophalen
+        run: node scripts/sync-team-from-erp.js ${{ inputs.toch && '--toch' || '' }}
+
+      - name: Alleen bij een wijziging taalversies bouwen en vastleggen
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "Niets veranderd."; exit 0; fi
+          node scripts/build-i18n-pages.js
+          node scripts/build-schema.js
+          node --test scripts/check-seo-basics.test.js
+          # De bouwscripts lopen de hele site langs; alleen de teampagina's gaan mee.
+          git add -A over-ons.html structuur/index.html data/team-erp.json shared/assets/team \
+            shared/translations/over-ons*.json shared/translations/structuur*.json \
+            {en,fr,tr,es,de}/over-ons.html {en,fr,tr,es,de}/structuur/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(team): bring the team in line with the ERP"
+          git push origin HEAD:main
