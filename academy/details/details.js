@@ -158,20 +158,68 @@ function open(item) {
 }
 
 let worker = null;
-const waiting = new Map();
+/** De som die nu loopt; er loopt er steeds maar een. */
+let job = null;
 const heats = new Map();
-/** Warmteverlies van een detail; één keer gerekend per bezoek. */
+/** Zo lang mag een som duren voordat de pagina hem als mislukt meldt. */
+const PATIENCE = 60_000;
+
+/** Ruim de worker en zijn som op. Een som zonder antwoord wordt niet onthouden, zodat hij later opnieuw kan. */
+function halt(error) {
+  worker?.terminate();
+  worker = null;
+  if (!job) return;
+  const { key, reject, timer } = job;
+  clearTimeout(timer);
+  job = null;
+  heats.delete(key);
+  reject(error);
+}
+
+/**
+ * Haal de rekenbestanden een keer per bezoek vers op. Anders kan een browser na een update van de
+ * site een nieuwe pagina met een oude rekenkern uit zijn cache gebruiken.
+ */
+const HEAT_WORKER = '/academy/details/heat-worker.js';
+let fresh = null;
+const renew = () => {
+  const seen = new Set();
+  const visit = async (url) => {
+    if (seen.has(url)) return;
+    seen.add(url);
+    const text = await (await fetch(url, { cache: 'no-cache' })).text();
+    await Promise.all([...text.matchAll(/^import [^;']*? from '([^']+)'/gm)].map(([, path]) => visit(new URL(path, new URL(url, location.href)).pathname)));
+  };
+  fresh ??= visit(HEAT_WORKER).catch(() => { fresh = null; });
+  return fresh;
+};
+
+/**
+ * Warmteverlies van een detail; één keer gerekend per bezoek. Een nieuwe keuze breekt de som van
+ * de vorige af, zodat het antwoord niet achter een rij oude sommen hoeft te wachten.
+ */
 function heat(item, made1, properties) {
   const key = `${item.id} ${JSON.stringify(made1.values ?? {})}`;
   if (!heats.has(key)) {
+    halt(new Error('superseded'));
     heats.set(key, new Promise((resolve, reject) => {
-      if (!worker) {
-        worker = new Worker('/academy/details/heat-worker.js', { type: 'module' });
-        worker.onmessage = ({ data }) => { const w = waiting.get(data.key); waiting.delete(data.key); if (data.error) w.reject(new Error(data.error)); else w.resolve(data.result); };
-        worker.onerror = () => { for (const w of waiting.values()) w.reject(new Error('worker')); waiting.clear(); };
-      }
-      waiting.set(key, { resolve, reject });
-      worker.postMessage({ key, values: made1.values ?? {}, detail: made1.source, families: made1.documents, properties: [...properties].map(([id, { conductivity }]) => [id, { conductivity }]) });
+      const mine = { key, resolve, reject, timer: setTimeout(() => { if (job === mine) halt(new Error('timeout')); }, PATIENCE) };
+      job = mine;
+      renew().then(() => {
+        if (job !== mine) return;
+        if (!worker) {
+          worker = new Worker(HEAT_WORKER, { type: 'module' });
+          worker.onmessage = ({ data }) => {
+            if (data.key !== job?.key) return;
+            if (data.error) { halt(new Error(data.error)); return; }
+            clearTimeout(job.timer);
+            job.resolve(data.result);
+            job = null;
+          };
+          worker.onerror = (event) => halt(new Error(event.message || 'worker'));
+        }
+        worker.postMessage({ key, values: made1.values ?? {}, detail: made1.source, families: made1.documents, properties: [...properties].map(([id, { conductivity }]) => [id, { conductivity }]) });
+      });
     }));
   }
   return heats.get(key);
@@ -856,8 +904,14 @@ function junctionCard({ detail }, { junctions }) {
 
 function heatCard(d, state) {
   const { detail } = d;
-  if (!detail.heat) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, detail.source?.heat ? t('Voor deze vloer is geen psi-waarde uitgerekend: ribben en liggers vragen een berekening in drie dimensies. Kies de geïsoleerde kanaalplaatvloer om de psi-waarde te zien.', 'No psi value was worked out for this floor: ribs and beams need a calculation in three dimensions. Choose the insulated hollow-core slab to see the psi value.') : detail.notes.map(named).join(' ')));
-  if (state.error) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', {}, t('De berekening is niet gelukt. Laad de pagina opnieuw.', 'The calculation failed. Reload the page.')));
+  if (!detail.heat) {
+    // Sommige details horen geen psi-waarde te hebben; de toelichting zegt dan waarom.
+    const why = detail.notes.find((n) => n.some(({ language, text }) => language === 'nl' && /geen psi-waarde/i.test(text)));
+    return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')),
+      detail.source?.heat ? el('p', {}, t('Voor deze vloer is geen psi-waarde uitgerekend: ribben en liggers vragen een berekening in drie dimensies. Kies de geïsoleerde kanaalplaatvloer om de psi-waarde te zien.', 'No psi value was worked out for this floor: ribs and beams need a calculation in three dimensions. Choose the insulated hollow-core slab to see the psi value.')) : [
+        el('p', {}, why ? named(why) : el('strong', {}, t('Dit detail heeft nog geen psi-berekening.', 'This detail has no psi calculation yet.')), detail.junctions?.length ? t(' Hieronder staat wel de vaste waarde uit NTA 8800.', ' The default value of NTA 8800 is given below.') : null)]);
+  }
+  if (state.error) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', { role: 'status' }, t('De berekening is niet gelukt.', 'The calculation failed.')), el('button', { type: 'button', class: 'dt-reset', onclick: state.again }, t('Opnieuw rekenen', 'Calculate again')));
   if (!state.result) return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')), el('p', { role: 'status' }, t('Bezig met rekenen…', 'Calculating…')));
   const { psi, nta, f, lowest, flanks, L2D, alone } = state.result;
   const W = 'W/(m·K)';
@@ -1019,6 +1073,7 @@ async function page(item, viewId, wanted, current) {
     warm();
   };
   let asked = 0;
+  state.again = () => { state.error = null; draw(); warm(); };
   const warm = async () => {
     if (view.paint !== 'temperature' || !d.detail.heat) return;
     asked += 1;
