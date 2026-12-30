@@ -6,19 +6,19 @@
 **License:** MIT
 **Platforms:** Windows, macOS, Linux
 **Category:** Image Editing
-**Current version:** v2026.52.0 (2026-12-21)
+**Current version:** v2026.53.0 (2026-12-29)
 **Tool ID:** `open-paint-studio`
 **GitHub repo:** `OpenAEC-Foundation/open-paint-studio`
 
 ## Live stats
 
 - Stars: **3**
-- Commits: **48**
+- Commits: **55**
 - Forks: **0**
-- Open issues: **9**
-- Releases: **5**
-- Total downloads: **885**
-- Downloads by platform: Windows (476), Linux (deb) (218), Linux (AppImage) (112), macOS (46), Other (27), Linux (snap) (6)
+- Open issues: **8**
+- Releases: **6**
+- Total downloads: **943**
+- Downloads by platform: Windows (509), Linux (deb) (233), Linux (AppImage) (118), macOS (48), Other (29), Linux (snap) (6)
 
 ## Key features
 
@@ -53,7 +53,7 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - Product page: https://open-aec.com/open-paint-studio/
 - Live demo: https://open-paint-studio.open-aec.com/
 - GitHub repo: https://github.com/OpenAEC-Foundation/open-paint-studio
-- Latest release: https://github.com/OpenAEC-Foundation/open-paint-studio/releases/tag/v2026.52.0
+- Latest release: https://github.com/OpenAEC-Foundation/open-paint-studio/releases/tag/v2026.53.0
 - Nightly builds: https://github.com/OpenAEC-Foundation/open-paint-studio/releases/tag/nightly
 
 ## Direct downloads (most popular)

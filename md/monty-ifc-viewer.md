@@ -17,8 +17,8 @@
 - Forks: **2**
 - Open issues: **25**
 - Releases: **4**
-- Total downloads: **1,475**
-- Downloads by platform: Windows (977), Linux (AppImage) (243), Windows (MSI) (89), Linux (deb) (63), macOS (60), Linux (rpm) (16), Archive (15), Linux (snap) (11), Other (1)
+- Total downloads: **1,492**
+- Downloads by platform: Windows (990), Linux (AppImage) (243), Windows (MSI) (89), macOS (64), Linux (deb) (63), Linux (rpm) (16), Archive (15), Linux (snap) (11), Other (1)
 
 ## Key features
 
@@ -65,8 +65,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Monty.IFC.Viewer_1.0.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_x64-setup.exe) (v1.0.1 — 2.5 MB)
 - [Linux (AppImage) · Monty.IFC.Viewer_1.0.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_amd64.AppImage) (v1.0.1 — 77.5 MB)
 - [Linux (AppImage) · Monty.IFC.Viewer_1.0.2_amd64.AppImage](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.2/Monty.IFC.Viewer_1.0.2_amd64.AppImage) (v1.0.2 — 78.1 MB)
-- [Windows (MSI) · Monty.IFC.Viewer_1.0.0_x64_en-US.msi](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_x64_en-US.msi) (v1.0.1 — 3.5 MB)
 - [Windows · Monty.IFC.Viewer_1.0.3_x64-setup.exe](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.3/Monty.IFC.Viewer_1.0.3_x64-setup.exe) (v1.0.3 — 2.6 MB)
+- [Windows (MSI) · Monty.IFC.Viewer_1.0.0_x64_en-US.msi](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_x64_en-US.msi) (v1.0.1 — 3.5 MB)
 - [macOS · Monty.IFC.Viewer_1.0.2_aarch64.dmg](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.2/Monty.IFC.Viewer_1.0.2_aarch64.dmg) (v1.0.2 — 5.2 MB)
 - [Linux (deb) · Monty.IFC.Viewer_1.0.0_amd64.deb](https://github.com/OpenAEC-Foundation/monty-ifc-viewer/releases/download/v1.0.1/Monty.IFC.Viewer_1.0.0_amd64.deb) (v1.0.1 — 3.6 MB)
 

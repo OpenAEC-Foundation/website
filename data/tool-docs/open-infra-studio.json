@@ -427,6 +427,60 @@
    ]
   },
   {
+   "n": "infra_by_property",
+   "o": "Ask the objects of the drawing by a property they carry (3D BAG buildings, BGT, placed objects, other imported data): which are higher than 15 m, how many homes, how much flat roof. Then select, colour or label them, or draw a table. Without property: every property there is, with unit and for how many objects it is known. Unknown is counted apart, never as 0. Colour also puts a legend in the drawing; uncolour takes both back.",
+   "velden": [
+    {
+     "n": "property",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "group",
+     "t": "string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "min",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "max",
+     "t": "number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "is",
+     "t": "array van string",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "do",
+     "t": "tell | select | colour | uncolour | label | unlabel | table",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "at",
+     "t": "array van number",
+     "v": false,
+     "o": ""
+    },
+    {
+     "n": "selection",
+     "t": "boolean",
+     "v": false,
+     "o": ""
+    }
+   ]
+  },
+  {
    "n": "infra_quantities",
    "o": "Quantities per NLCS layer (count, length, area) as CSV beside the drawing.",
    "velden": []
@@ -715,7 +769,7 @@
   },
   {
    "n": "infra_civ_alignment",
-   "o": "Create an axis (alignment) with stationing, tangent points and radii: through points of intersection with curve radii (by layout), or from a line by handle.",
+   "o": "Create an axis (alignment) with stationing, tangent points and radii: through points of intersection (pis) with curve radii, or from a drawn line by its handle. With the handle of an existing axis it changes that axis: pis, radii, name and start_station replace what is given, the rest stays.",
    "velden": [
     {
      "n": "pis",
@@ -817,7 +871,7 @@
   },
   {
    "n": "infra_civ_design_profile",
-   "o": "Design (vertical) profile of an axis from PVIs [station, height] with parabolic vertical curves; drawn in its length profile.",
+   "o": "Give exactly one of pvis (station and height pairs) or line (a drawing handle). The line must lie in the specified alignment’s long section.",
    "velden": [
     {
      "n": "axis",
@@ -826,9 +880,15 @@
      "o": "Handle of the axis (hex, from civ_alignment or oi_status); empty = the selection"
     },
     {
+     "n": "line",
+     "t": "string",
+     "v": false,
+     "o": "Hex handle of a straight line or a lightweight 2D polyline with straight segments in the long section. Omit when giving pvis."
+    },
+    {
      "n": "pvis",
      "t": "array van array van number",
-     "v": true,
+     "v": false,
      "o": ""
     },
     {
@@ -991,7 +1051,7 @@
   },
   {
    "n": "infra_civ_feature_line",
-   "o": "3D feature line (OG-BREUKLIJN, object data) from a line or points: heights from the ground (with grade breaks), from a start level and grades per segment (%), or fixed levels at corners ('2.5;;3' or '1:2.5;4:3').",
+   "o": "3D feature line (OG-BREUKLIJN, object data) from a line or points: heights from the ground (with grade breaks), from a start level and grades per segment (%), or fixed levels at corners ('2.5;;3' or '1:2.5;4:3'). Using the same line revises the feature line and keeps omitted settings.",
    "velden": [
     {
      "n": "line",
@@ -1111,7 +1171,7 @@
   },
   {
    "n": "infra_civ_plateau",
-   "o": "Building plot plateau from a closed line or points at a level, optionally with a fall (% towards N/NE/E/…/NW or degrees), sloping to the existing ground with separate cut and fill slopes (1:n); joins the combined design surface (N).",
+   "o": "Building plot plateau from a closed line or points at a level, optionally with a fall (% towards N/NE/E/…/NW or degrees), sloping to the existing ground with separate cut and fill slopes (1:n); joins the combined design surface (N). Using the same line revises the plateau and keeps omitted settings.",
    "velden": [
     {
      "n": "line",
@@ -1183,7 +1243,7 @@
   },
   {
    "n": "infra_civ_slope",
-   "o": "Slope from a (feature) line on one side: to the ground (cut/fill slopes), over a width, or to a level; joins the design surface.",
+   "o": "Slope from a (feature) line on one side: to the ground (cut/fill slopes), over a width, or to a level; joins the design surface. Using the same line and side revises the slope and keeps omitted settings.",
    "velden": [
     {
      "n": "line",

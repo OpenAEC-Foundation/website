@@ -15,10 +15,10 @@
 - Stars: **19**
 - Commits: **1388**
 - Forks: **5**
-- Open issues: **32**
+- Open issues: **33**
 - Releases: **19**
-- Total downloads: **5,664**
-- Downloads by platform: Windows (2965), Linux (deb) (993), Linux (AppImage) (958), macOS (636), Other (101), Linux (snap) (11)
+- Total downloads: **5,717**
+- Downloads by platform: Windows (2992), Linux (deb) (1006), Linux (AppImage) (970), macOS (636), Other (102), Linux (snap) (11)
 
 ## Key features
 
@@ -57,9 +57,9 @@ Local office work on your own computer, without an account or cloud service. Tes
 - [Windows · Open.Office.Studio_2026.46.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_x64-setup.exe) (v2026.46.2 — 70.2 MB)
 - [Windows · Open.Office.Studio_2026.51.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.51.1/Open.Office.Studio_2026.51.1_x64-setup.exe) (v2026.51.1 — 70.8 MB)
 - [Windows · Open.Office.Studio_2026.51.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.51.2/Open.Office.Studio_2026.51.2_x64-setup.exe) (v2026.51.2 — 70.8 MB)
+- [Windows · Open.Office.Studio_2026.52.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.52.2/Open.Office.Studio_2026.52.2_x64-setup.exe) (v2026.52.2 — 71 MB)
 - [Windows · Open.Office.Studio_2026.52.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.52.1/Open.Office.Studio_2026.52.1_x64-setup.exe) (v2026.52.1 — 71.1 MB)
 - [Windows · Open.Office.Studio_2026.49.6_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.49.6/Open.Office.Studio_2026.49.6_x64-setup.exe) (v2026.49.6 — 70.6 MB)
-- [Windows · Open.Office.Studio_2026.52.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.52.2/Open.Office.Studio_2026.52.2_x64-setup.exe) (v2026.52.2 — 71 MB)
 
 ---
 
