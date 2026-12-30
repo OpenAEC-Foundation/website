@@ -362,7 +362,7 @@ function partsLayer({ detail, parts, behind }, view, { materials, properties, ha
       const style = concrete ? {} : sectionStyle(part.family, { material: p.material, grain: p.grain }, materials, hatches);
       // Gewapend beton uit het werk is in NEN 47 zelf een grijze toon.
       let fill = colour ? tint(material?.colour ?? [0.8, 0.8, 0.8], 0.6) : /^NEN47_5_/.test(material?.pattern ?? '') ? '#D4D4D4' : '#FFFFFF';
-      if (view.paint === 'temperature') fill = warm && (full || group === 'nib') ? 'transparent' : '#F4F3F0';
+      if (view.paint === 'temperature') fill = warm && (full || group === 'nib' || (group === 'cladding' && insulating([part]).length)) ? 'transparent' : '#F4F3F0';
       else if (view.paint === 'fire') fill = fireColour(p.material, properties);
       else if (view.paint === 'plain') fill = full ? '#FFFFFF' : '#D9D6D0';
       else if (concrete) fill = /prefab/.test(p.material) ? '#A6A6A6' : /kanaalplaat|appartementenvloer|leidingplaatvloer/.test(p.material) ? '#BABABA' : '#CFCFCF';
@@ -921,7 +921,7 @@ function heatCard(d, state) {
   return el('section', { class: 'dt-card' }, el('h3', {}, t('Psi-waarde', 'Psi value')),
     el('table', {}, el('tbody', {},
       row(t('Psi volgens NTA 8800', 'Psi by NTA 8800'), el('strong', {}, `${number(nta.psi, 3, 3)} ${W}`)),
-      same ? row(t('Psi, maten van het kozijn', 'Psi, sizes of the frame'), `${number(psi.outer, 3, 3)} ${W}`) : [
+      same ? psi.outer === null ? null : row(t('Psi, maten van het kozijn', 'Psi, sizes of the frame'), `${number(psi.outer, 3, 3)} ${W}`) : [
         psi.outer === null ? null : row(t('Psi, buitenmaten', 'Psi, outer sizes'), `${number(psi.outer, 3, 3)} ${W}`),
         row(t('Psi, binnenmaten', 'Psi, inner sizes'), `${number(psi.inner, 3, 3)} ${W}`)],
       row(t('Temperatuurfactor f', 'Temperature factor f'), number(f, 2, 2)),

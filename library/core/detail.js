@@ -5,7 +5,7 @@ import { framesIn } from './thermal.js';
 import { resolve } from './engine.js';
 import { evaluate } from './formula.js';
 import { flatten } from './geometry.js';
-import { inside, solve } from './heat.js';
+import { inside, solve, stillAir } from './heat.js';
 import { isEdge } from './sheet.js';
 import { HEAD, cutAt, partsOf, riseOf } from './tiles.js';
 
@@ -329,21 +329,38 @@ export function behindOf(detail, families, parts) {
 
 const EDGES = { left: [0, -1], right: [0, 1], bottom: [1, -1], top: [1, 1] };
 
+/** What the heat calculation leaves out: a whole group, or a family with or without its type. Cladding that is the insulation itself stays. */
+const leftOut = ({ leaveOut = [] }) => {
+  const groups = new Set(leaveOut);
+  const kinds = leaveOut.filter((x) => x.includes('/')).map((x) => `/${x}`);
+  return ({ component: { group, type } }) => (groups.has(group) && !(group === 'cladding' && INSULATING.test(type))) || kinds.some((k) => type.replace('/types/', '/').includes(k));
+};
+const INSULATING = /\/(sandwichpaneel|betonplint)\//;
+
+/** A profiled sheet seen along its ribs is drawn as one block, but it is thin steel with air between: the share of steel in its depth. */
+const SHEETS = [['dakplaat/types/langs-35', 0.027], ['dakplaat/types/langs-106', 0.015]];
+const conductionOf = (part, material, properties) => {
+  const conductivity = properties.get(material)?.conductivity;
+  if (!conductivity) throw new Error(`No conductivity for ${material}`);
+  return conductivity * (SHEETS.find(([type]) => part.component.type.endsWith(type))?.[1] ?? 1);
+};
+
 /** The model for the heat flow: parts that count, with the cut edges running on. */
 function heatModel(detail, parts, properties) {
   const { heat } = detail;
-  const skip = new Set(heat.leaveOut ?? []);
+  const skip = leftOut(heat);
   const run = ([x, y]) => {
     const p = [x, y];
-    for (const { edge, at, extend } of heat.cuts) {
+    for (const { edge, at, from, along, extend } of heat.cuts) {
+      // A sloping roof is cut square to itself and runs on along its slope.
+      if (from) { if ((x - from[0]) * along[0] + (y - from[1]) * along[1] > -0.5) { p[0] += along[0] * extend; p[1] += along[1] * extend; } continue; }
       const [k, sign] = EDGES[edge];
       if (Math.abs(p[k] - at) < 0.01) p[k] += sign * extend;
     }
     return p;
   };
-  const regions = parts.filter((p) => inBuildUp(p) && !skip.has(p.component.group)).flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => {
-    const conductivity = properties.get(q.material)?.conductivity;
-    if (!conductivity) throw new Error(`No conductivity for ${q.material}`);
+  const regions = parts.filter((p) => inBuildUp(p) && !skip(p)).flatMap((p) => p.profiles.filter((q) => !q.open).map((q) => {
+    const conductivity = conductionOf(p, q.material, properties);
     return { component: p.component.id, name: p.type.name, material: q.material, conductivity, loops: q.loops.map((loop) => flatten(loop, 24).map(run)) };
   }));
   // An enclosed air layer conducts like the resistance ISO 6946 gives it; joists drawn in it come on top.
@@ -432,7 +449,7 @@ export function weightOf(layers, properties, studs = new Map(), spacing = 600) {
 }
 
 /** What counts for the Rc: cladding and fixings stand outside the insulation, unless the cladding is the insulation. */
-export const insulating = (parts) => parts.filter((p) => !['cladding', 'connector'].includes(p.component.group) || /\/(sandwichpaneel|betonplint)\//.test(p.component.type));
+export const insulating = (parts) => parts.filter((p) => !['cladding', 'connector'].includes(p.component.group) || INSULATING.test(p.component.type));
 
 export function buildUp(detail, parts, id) {
   const line = detail.buildUps.find((b) => b.id === id);
@@ -458,7 +475,7 @@ export function groundFloorU({ B, w, conductivity, resistance, rsi = 0.17, rse =
 function psiOfNta(detail, parts, properties, { L2D, taken, flanks, resistanceOf }) {
   const { nta } = detail.heat;
   if (!nta) return null;
-  const surfaces = flanks.map((f) => ({ id: f.id, U: f.U, length: nta.middle ? f.outer : f.inner }));
+  const surfaces = flanks.map((f) => ({ id: f.id, U: f.U, length: f.nta ?? (nta.middle ? f.outer : f.inner) }));
   if (nta.strip) surfaces.push({ id: nta.strip.buildUp, U: 1 / (0.26 + resistanceOf(nta.strip.buildUp)), length: Math.abs(nta.strip.to - nta.strip.from) / 1000 });
   const frames = nta.reveals ? framesIn(detail, parts, properties) : [];
   const hidden = (nta.reveals ?? []).map(({ pane, at }) => {
@@ -471,7 +488,7 @@ function psiOfNta(detail, parts, properties, { L2D, taken, flanks, resistanceOf 
 }
 
 /** Heat loss of a detail: L2D, U per flank, psi by inner and outer sizes, and the f factor. */
-export function heatOf(detail, parts, properties, { fine = 2, coarse = 40 } = {}) {
+export function heatOf(detail, parts, properties, { fine = detail.heat?.fill ? 3 : 2, coarse = 40 } = {}) {
   const { heat } = detail;
   if (!heat) return null;
   const { regions, zones, run } = heatModel(detail, parts, properties);
@@ -479,20 +496,28 @@ export function heatOf(detail, parts, properties, { fine = 2, coarse = 40 } = {}
   const far = Math.max(...heat.cuts.map((c) => c.extend));
   const grid = { fine, coarse: Math.max(coarse, far / 25) };
   const intoModel = (result, list) => list.reduce((sum, z, i) => sum + (z.side === 'inside' ? result.flow[i] : 0), 0) / difference;
+  // Where the air fills what is open, the sloping cuts are the ends of the model.
+  if (heat.fill) Object.assign(grid, { fill: true, ends: heat.cuts.filter((c) => c.from) });
   const result = solve({ parts: regions, zones, ...grid });
   const L2D = intoModel(result, zones);
   const loss = -zones.reduce((sum, z, i) => sum + (z.side === 'inside' ? 0 : result.flow[i]), 0) / difference;
 
   const edgeAt = (edge) => { const c = heat.cuts.find((x) => x.edge === edge); return c.at + EDGES[edge][1] * c.extend; };
-  const counted = parts.filter((p) => !(heat.leaveOut ?? []).includes(p.component.group));
+  const skip = leftOut(heat);
+  const counted = parts.filter((p) => !skip(p));
   const resistanceOf = (id) => buildUp(detail, counted, id).reduce((sum, l) => {
     if (!l.material && heat.voids) return sum + heat.voids[0].resistance;
+    if (!l.material && heat.fill) return sum + l.thickness / 1000 / stillAir(l.thickness);
     if (!l.material) throw new Error(`${detail.path}: an open layer in ${id}`);
-    return sum + l.thickness / 1000 / properties.get(l.material).conductivity;
+    return sum + l.thickness / 1000 / conductionOf(l.part, l.material, properties);
   }, 0);
   const flanks = heat.flanks.map((flank) => {
     const resistance = resistanceOf(flank.buildUp);
-    const lengths = { inner: Math.abs(edgeAt(flank.edge) - flank.inner) / 1000, outer: flank.outer === undefined ? null : Math.abs(edgeAt(flank.edge) - flank.outer) / 1000 };
+    const sloping = heat.cuts.find((c) => c.edge === flank.edge && c.from);
+    // Along a slope a flank runs from a point to the end of the roof, and a flank between two junctions up to `to`.
+    const reach = (v) => (flank.to !== undefined ? Math.abs(flank.to - v) : sloping ? sloping.extend + (sloping.from[0] - v[0]) * sloping.along[0] + (sloping.from[1] - v[1]) * sloping.along[1] : Math.abs(edgeAt(flank.edge) - v)) / 1000;
+    const [inner, outer] = [flank.innerAt ?? flank.inner, flank.outerAt ?? flank.outer];
+    const lengths = { inner: reach(inner), outer: outer === undefined ? null : reach(outer), ...(flank.nta === undefined ? {} : { nta: reach(flank.nta) }) };
     const U = flank.ground
       ? groundFloorU({ B: 2 * lengths.inner, w: flank.ground.wall / 1000, conductivity: flank.ground.conductivity, resistance, rsi: flank.rsi, rse: flank.rse })
       : 1 / (flank.rsi + resistance + flank.rse);
@@ -501,7 +526,8 @@ export function heatOf(detail, parts, properties, { fine = 2, coarse = 40 } = {}
   let taken = 0;
   if (heat.alone) {
     const only = new Set(heat.alone.components);
-    const alone = regions.filter((r) => only.has(r.component));
+    // The rest of the detail keeps its room, so that the air does not run round the frame.
+    const alone = heat.fill ? regions.map((r) => (only.has(r.component) ? r : { ...r, conductivity: 0 })) : regions.filter((r) => only.has(r.component));
     taken = intoModel(solve({ parts: alone, zones, ...grid }), zones);
   }
   const psi = (side) => (flanks.some((f) => f[side] === null) ? null : L2D - taken - flanks.reduce((sum, f) => sum + f.U * f[side], 0));
