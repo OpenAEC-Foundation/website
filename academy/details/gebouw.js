@@ -1,4 +1,4 @@
-// Zes kleine gebouwen in 3D, opengesneden zodat te zien is waar elk detail zit.
+// Zeven kleine gebouwen in 3D, opengesneden zodat te zien is waar elk detail zit.
 // Maten in millimeters; sommige lagen zijn dikker getekend dan ze zijn.
 import { viewer } from '/library/viewer.js?v=20261228b';
 import { navigation } from '/academy/details/ruimte.js?v=20261228a';
@@ -6,6 +6,8 @@ import { navigation } from '/academy/details/ruimte.js?v=20261228a';
 const COLOURS = {
   // Nieuw staal in de kleur van menie, zodat het opvalt.
   menie: [0.74, 0.24, 0.14],
+  // Ziekenhuis: lichte wanden, kozijnen en de afwerking van een verpleegafdeling.
+  gips: [0.93, 0.92, 0.89], wandtegel: [0.55, 0.75, 0.8], linoleum: [0.74, 0.69, 0.6], gietvloer: [0.45, 0.63, 0.57], kozijnstaal: [0.4, 0.46, 0.52], hardhout: [0.55, 0.33, 0.2], deurblad: [0.82, 0.66, 0.45], laken: [0.72, 0.84, 0.9], balie: [0.75, 0.55, 0.34], hpl: [0.3, 0.48, 0.58], lamp: [1, 0.93, 0.6], doek: [0.85, 0.5, 0.2], aluminium: [0.68, 0.71, 0.74], gevelpaneel: [0.42, 0.47, 0.52],
   // Verbouw: wat er al staat is lichtgrijs, met een zweem van het materiaal.
   bestaand: [0.88, 0.87, 0.85], bestaandsteen: [0.83, 0.77, 0.74], oudhout: [0.83, 0.78, 0.7], oudprefab: [0.74, 0.74, 0.74], oudbeton: [0.83, 0.83, 0.82],
   // Restauratie: oude pannen en oude steen zijn flets, nieuw werk heeft zijn volle kleur.
@@ -1023,7 +1025,138 @@ function hall(system = 'staal', { roof = 'hellend', facade = MIXED, crane = 'zon
   }) };
 }
 
-export const BUILDINGS = { rijwoningen: rowHouses, villa, verbouw: renovation, restauratie: restoration, appartementen: apartments, hal: hall };
+/**
+ * Een verpleegafdeling op de eerste verdieping van een ziekenhuis, zonder dak, zodat je in de kamers kijkt.
+ * Drie patiëntenkamers met een badkamer liggen aan de voorgevel; aan de overkant van de gang liggen een balie,
+ * een spreekkamer, een behandelkamer en een trappenhuis van beton. De indeling is bedacht voor de details.
+ */
+function hospital() {
+  const [BAY, LONG, FRONT, HALL, DEEP] = [6600, 19800, 5600, 2800, 13800];
+  const [F, TOP] = [3600, 6300];
+  const [C1, C2] = [FRONT, FRONT + 150 + HALL];
+  const out = [];
+  /** Een wand langs x of langs y: twee huiden met isolatie ertussen, met deuropeningen [van, tot, hoogte]. */
+  const wall = (along, from, to, at, holes = [], { deep = 150, tiled = 0, top = TOP } = {}) => {
+    const put = (material, a, b, c, d, z0, z1) => (along === 'x' ? box(material, a, b, c, d, z0, z1) : box(material, c, d, a, b, z0, z1));
+    const piece = (a, b, z0) => out.push(put('gips', a, b, at, at + 25, z0, top), ...(deep > 150 ? [put('isolatie', a, b, at + 25, at + 85, z0, top - 1), put('isolatie', a, b, at + 105, at + 165, z0, top - 1)] : [put('isolatie', a, b, at + 25, at + deep - 25, z0, top - 1)]), put('gips', a, b, at + deep - 25, at + deep, z0, top), ...(tiled ? [put('wandtegel', a, b, ...(tiled > 0 ? [at + deep, at + deep + 14] : [at - 14, at]), z0, top)] : []));
+    let start = from;
+    for (const [a, b, h = 2300] of holes) { if (a > start) piece(start, a, F); if (F + h < top) piece(a, b, F + h); start = b; }
+    if (start < to) piece(start, to, F);
+  };
+  /** Een kozijn in zo'n wand, met een deurblad en desgewenst glas naast de deur. */
+  const frame = (along, a, b, at, { steel = false, glass, h = 2300, deep = 150, ajar } = {}) => {
+    const colour = steel ? 'kozijnstaal' : 'hardhout';
+    const put = (material, p, q, c, d, z0, z1) => (along === 'x' ? box(material, p, q, c, d, z0, z1) : box(material, c, d, p, q, z0, z1));
+    const [c, d] = [at - 12, at + deep + 12];
+    out.push(put(colour, a, a + 60, c, d, F, F + h), put(colour, b - 60, b, c, d, F, F + h), put(colour, a + 60, b - 60, c, d, F + h - 60, F + h));
+    const last = glass ?? b;
+    if (glass) out.push(put(colour, glass - 45, glass + 45, c, d, F, F + h - 60), put(colour, glass + 45, b - 60, c, d, F, F + 70), put('ruit', glass + 45, b - 60, at + 60, at + 76, F + 70, F + h - 60));
+    if (ajar) return;
+    out.push(put('deurblad', a + 60, last - (glass ? 45 : 60), at, at + 45, F + 8, F + h - 60));
+  };
+  const bed = (x, y) => out.push(box('kozijn', x, x + 950, y, y + 2050, F + 350, F + 430), box('laken', x + 30, x + 920, y + 30, y + 2020, F + 430, F + 590), box('kozijn', x + 150, x + 800, y + 1620, y + 1960, F + 590, F + 690), box('kozijnstaal', x, x + 950, y + 2050, y + 2090, F + 150, F + 1000), box('kozijnstaal', x, x + 950, y - 40, y, F + 150, F + 850), ...[[60, 80], [830, 80], [60, 1900], [830, 1900]].map(([a, b]) => box('staal', x + a, x + a + 60, y + b, y + b + 60, F, F + 350)));
+
+  // Het skelet: begane grond, kolommen, verdiepingsvloer en de fundering eronder.
+  const COLUMNS = [150, BAY, 2 * BAY, LONG - 150];
+  out.push(box('grond', -1500, LONG + 1500, -1500, DEEP + 1500, -900, -250), box('gietwerk', -250, LONG + 250, -100, DEEP + 100, -250, 0), box('gietwerk', -100, LONG + 100, -60, DEEP + 60, F - 330, F - 50));
+  for (const x of COLUMNS) for (const y of [350, C1 + 75, C2 + 75, DEEP - 350]) out.push(box('beton', x - 175, x + 175, y - 175, y + 175, 0, F - 330), box('beton', x - 700, x + 700, y - 700, y + 700, -800, -250));
+  // De vloerafwerking: linoleum, en een gietvloer in de badkamers.
+  out.push(box('linoleum', 0, LONG, 0, DEEP, F - 50, F));
+  // De vliesgevel, met glas, dichte vakken voor de wanden en stijlen; op de begane grond loopt hij door.
+  const mullions = (y, side, closed) => {
+    const [a, b] = side < 0 ? [y - 150, y] : [y, y + 150];
+    const pane = side < 0 ? [y - 130, y - 100] : [y + 100, y + 130];
+    const xs = Array.from({ length: 13 }, (_, i) => (i * LONG) / 12);
+    for (const [z0, z1] of [[0, F - 330], [F - 50, TOP]]) {
+      for (const x of xs) out.push(box('aluminium', x - 35, x + 35, a, b, z0, z1));
+      for (const [i, x] of xs.slice(0, -1).entries()) out.push(...[z0, z1 - 60].map((z) => box('aluminium', x + 35, xs[i + 1] - 35, a, b, z, z + 60)), box('ruit', x + 35, xs[i + 1] - 35, ...pane, z0 + 60, z1 - 60));
+    }
+    out.push(box('gevelpaneel', -35, LONG + 35, ...pane, F - 330, F - 50));
+    for (const [p, q] of closed) out.push(box('gevelpaneel', p, q, a + 20, b - 10, F - 50, TOP));
+  };
+  // De dubbele wand staat voor een smal dicht vak, de enkele wanden op een stijl of een paneel.
+  mullions(-60, -1, [[2 * BAY - 350, 2 * BAY + 350]]);
+  mullions(DEEP + 60, 1, [[2 * BAY + 1300, 2 * BAY + 2000]]);
+  for (const [x0, x1] of [[-160, -10], [LONG + 10, LONG + 160]]) out.push(box('beton', x0, x1, -60, DEEP + 60, 0, F - 330), box('beton', x0, x1, -60, DEEP + 60, F - 50, x0 < 0 ? F + 900 : TOP));
+
+  // De gangwand aan de kamerkant: per kamer een deur, en bij de eerste kamer een houten pui met glas.
+  const DOORS = [0, 1, 2].map((k) => [k * BAY + 600, k * BAY + 1700]);
+  wall('x', 0, LONG, C1, [[600, 3000], DOORS[1], DOORS[2]]);
+  frame('x', 600, 3000, C1, { glass: 1750 });
+  for (const [a, b] of DOORS.slice(1)) frame('x', a, b, C1, { steel: true });
+  // De wanden tussen de kamers: één op een gevelstijl, één dubbele voor een dicht vak.
+  out.push(box('gips', BAY - 45, BAY + 45, -60, 260, F, TOP));
+  wall('y', 260, C1, BAY - 75);
+  wall('y', -60, C1, 2 * BAY - 95, [], { deep: 190 });
+  // In elke kamer een badkamer tegen de gang, met tegels, een gietvloer en een schuifdeur.
+  for (const k of [0, 1, 2]) {
+    const [x0, x1, y0] = [k * BAY + 3900, (k + 1) * BAY - (k === 1 ? 95 : 75), 3300];
+    const twice = k === 2;
+    const deep = twice ? 190 : 150;
+    out.push(box('gietvloer', x0 + 150, x1, y0 + deep, C1, F, F + 6));
+    wall('y', y0 + deep, C1, x0, [], { tiled: 1 });
+    wall('x', x0, x1, y0, [[x0 + 600, x0 + 1600]], { deep, tiled: 1 });
+    frame('x', x0 + 600, x0 + 1600, y0, { steel: true, deep, ajar: true });
+    // De deur hangt voor de wand en staat half open; de rail loopt over twee deurbreedten.
+    out.push(box('deurblad', x0 + 100, x0 + 1150, y0 - 70, y0 - 28, F + 8, F + 2260), box('aluminium', x0 + 60, x0 + 1700, y0 - 85, y0 - 2, F + 2260, F + 2350));
+    out.push(box('kozijn', x1 - 620, x1 - 20, C1 - 700, C1 - 350, F + 380, F + 460), box('kozijn', x1 - 200, x1 - 20, C1 - 720, C1 - 330, F + 460, F + 850), box('kozijn', x0 + 700, x0 + 1250, C1 - 480, C1 - 20, F + 780, F + 880));
+    bed(k * BAY + 1500, 900);
+  }
+
+  // De gang: een dubbele brandwerende deur dwars op de looproute. Een blad staat open tegen een kleefmagneet.
+  const FIRE = 2 * BAY + 300;
+  out.push(...[[C1 + 150, C1 + 230], [C2 - 80, C2]].map(([a, b]) => box('hardhout', FIRE, FIRE + 150, a, b, F, F + 2400)), box('hardhout', FIRE, FIRE + 150, C1 + 230, C2 - 80, F + 2320, F + 2400));
+  out.push(box('deurblad', FIRE + 50, FIRE + 95, C1 + 235, C1 + 1540, F + 8, F + 2320), box('deurblad', FIRE - 1300, FIRE, C2 - 100, C2 - 55, F + 8, F + 2320), box('staal', FIRE - 1120, FIRE - 1050, C2 - 55, C2, F + 1900, F + 1970));
+  // Stootvaste wandbekleding langs de kern van beton, met licht erachter.
+  const CORE = 2 * BAY + 3300;
+  out.push(box('gietwerk', CORE, LONG, C2, C2 + 250, F, TOP), box('gietwerk', CORE, CORE + 250, C2 + 250, DEEP, F, TOP), box('hpl', CORE - 10, LONG, C2 - 95, C2 - 60, F + 100, F + 2050), box('isolatie', CORE, LONG, C2 - 60, C2 - 10, F, F + 1980), box('lamp', CORE, LONG, C2 - 55, C2 - 15, F + 1980, F + 2000));
+  // De trap in de kern.
+  out.push(...Array.from({ length: 10 }, (_, i) => box('beton', CORE + 1200 + i * 270, CORE + 1470 + i * 270, C2 + 900, C2 + 2100, F + i * 170, F + (i + 1) * 170)));
+
+  // De wand aan de overkant van de gang: de balie, een spreekkamer met een stalen pui en een behandelkamer met een pendeldeur.
+  const DESK = [700, 3900];
+  const SCREEN = [BAY + 700, BAY + 3300];
+  const SWING = [2 * BAY + 1000, 2 * BAY + 2100];
+  wall('x', 0, DESK[0], C2);
+  wall('x', DESK[1] + 350, CORE, C2, [[BAY - 1500, BAY - 500], [...SCREEN], [...SWING]]);
+  frame('x', BAY - 1500, BAY - 500, C2, { ajar: true, steel: true });
+  // De schuifdeur in de wand staat half open en verdwijnt in de kast.
+  out.push(box('deurblad', BAY - 1050, BAY - 60, C2 + 52, C2 + 98, F + 8, F + 2240));
+  frame('x', ...SCREEN, C2, { glass: BAY + 1850, steel: true });
+  frame('x', ...SWING, C2, { ajar: true });
+  out.push(box('deurblad', SWING[0] + 65, SWING[1] - 65, C2 + 52, C2 + 98, F + 8, F + 2240));
+  // De kolom naast de balie, het lage wandje met het blad en het rolscherm onder een betonbalk.
+  out.push(box('beton', DESK[1], DESK[1] + 350, C2 - 100, C2 + 250, F, TOP), box('gips', DESK[0], DESK[1], C2, C2 + 150, F, F + 1000), box('balie', DESK[0] - 20, DESK[1], C2 - 330, C2 + 160, F + 1000, F + 1045), box('beton', 0, DESK[1], C2, C2 + 250, TOP - 200, TOP + 100), box('gips', DESK[0], DESK[1], C2, C2 + 150, F + 2250, TOP - 200), box('kozijnstaal', DESK[0], DESK[1], C2 + 150, C2 + 340, F + 2260, F + 2450), box('doek', DESK[0] + 40, DESK[1] - 40, C2 + 172, C2 + 178, F + 1700, F + 2260), box('hardhout', DESK[1] - 70, DESK[1], C2, C2 + 150, F + 1045, F + 2250), box('balie', DESK[0] + 300, DESK[1] - 500, C2 + 900, C2 + 1600, F + 700, F + 740));
+  // Achter de balie een glazen pui tot onder de vloer, met een koppeling.
+  const REAR = C2 + 2400;
+  out.push(...[300, 2100, 2170, 3960].map((x) => box('hardhout', x, x + 60, REAR, REAR + 150, F, F + 2500)), ...[[360, 2100], [2230, 3960]].flatMap(([a, b]) => [box('hardhout', a, b, REAR, REAR + 150, F, F + 70), box('hardhout', a, b, REAR, REAR + 150, F + 2440, F + 2500), box('ruit', a, b, REAR + 60, REAR + 76, F + 70, F + 2440)]), box('beton', 0, 4250, REAR - 50, REAR + 200, F + 2520, TOP + 100));
+  // De wanden tussen de ruimten; de spreekkamer heeft een dubbele wand tegen de kern en een kast met twee schuifdeuren.
+  wall('y', C2 + 150, DEEP + 60, 4250);
+  wall('y', C2 + 150, DEEP + 60, BAY - 60);
+  wall('y', C2 + 150, DEEP + 60, 2 * BAY + 550);
+  wall('x', 2 * BAY + 700, CORE, C2 + 2900, [], { deep: 190 });
+  wall('x', BAY + 90, 2 * BAY + 550, DEEP - 900, [[BAY + 800, BAY + 4200]]);
+  frame('x', BAY + 800, BAY + 4200, DEEP - 900, { steel: true, ajar: true });
+  out.push(box('deurblad', BAY + 860, BAY + 2550, DEEP - 880, DEEP - 840, F + 8, F + 2240), box('deurblad', BAY + 2450, BAY + 4140, DEEP - 820, DEEP - 780, F + 8, F + 2240));
+  // Een sprong in de wand met een houten kozijn.
+  wall('x', 4400, 5400, C2 + 1900);
+  wall('y', C2 + 2050, C2 + 2600, 5250);
+  frame('y', C2 + 2600, C2 + 3600, 5250, {});
+  out.push(box('balie', BAY + 1500, BAY + 3100, C2 + 1300, C2 + 2050, F + 700, F + 740), box('kozijn', 2 * BAY + 1500, 2 * BAY + 2300, C2 + 900, C2 + 2500, F + 550, F + 700));
+
+  const at = (id, x, y, z) => [`ziekenhuis-${id}`, [x, y, F + z]];
+  return { solids: out, marks: [
+    at('wand-vloer', BAY + 75, 1500, 60), at('wand-vloer-nat', 3900, 4700, 60), at('wand-hoek', 3900, 3300, 1400), at('wand-t', BAY - 75, C1, 2700), at('wand-beton', CORE, C2 + 75, 2700), at('wand-dubbel-beton', CORE, C2 + 3000, 2700),
+    at('wand-gevelstijl', BAY, 0, 2700), at('wand-gevelpaneel', 2 * BAY + 625, DEEP + 60, 2700), at('wand-dubbel-gevel', 2 * BAY, -60, 2700), at('kolom-deur', DESK[1] + 350, C2 - 100, 1900), at('wandbekleding-onder', CORE + 1300, C2 - 95, 120), at('wandbekleding-licht', CORE + 2600, C2 - 80, 2040),
+    at('deur-staal-stijl', DOORS[1][1], C1, 1300), at('deur-staal-boven', DOORS[1][0] + 500, C1, 2300), at('deur-onder', DOORS[2][0] + 500, C1, 20), at('deur-staal-hoek', DOORS[2][0], C1 + 75, 2300), at('deur-magneet', FIRE - 1080, C2 - 90, 1950), at('deur-dubbel', FIRE + 75, C1 + 1540, 1500), at('deur-hout-sprong', 5325, C2 + 2600, 2300),
+    at('pui-hout-stijl', 1750, C1, 1200), at('pui-hout-boven', 2350, C1, 2300), at('pui-hout-onder', 2350, C1, 50), at('pui-hout-koppel', 2130, REAR, 1500), at('pui-hout-beton', 3200, REAR, 2510), at('pendeldeur', SWING[0], C2, 1300),
+    at('pui-staal-stijl', BAY + 1850, C2, 1200), at('pui-staal-boven', BAY + 2600, C2, 2300), at('pui-staal-onder', BAY + 2600, C2, 50), at('schuifdeur-in-wand', BAY - 500, C2, 1200), at('schuifdeur-in-wand-boven', BAY - 1000, C2, 2300),
+    at('schuifdeur-voor-wand', 4500, 3230, 1100), at('schuifdeur-voor-wand-boven', 5000, 3230, 2310), at('schuifdeur-dorpel', 5300, 3350, 20), at('schuifdeur-dubbele-wand', 2 * BAY + 4500, 3230, 1100), at('schuifdeur-dubbele-wand-boven', 2 * BAY + 5000, 3230, 2310),
+    at('schuifdeur-dubbel', BAY + 2500, DEEP - 880, 1200), at('schuifdeur-dubbel-boven', BAY + 3300, DEEP - 880, 2300), at('balie-stijl', DESK[1] - 40, C2, 1700), at('balie-blad', 1500, C2 - 330, 1045), at('balie-rolscherm', 2500, C2 + 100, 2300),
+  ] };
+}
+
+export const BUILDINGS = { rijwoningen: rowHouses, villa, verbouw: renovation, restauratie: restoration, appartementen: apartments, hal: hall, ziekenhuis: hospital };
 
 /**
  * Toont een gebouw met een nummer bij elke plek. `find` geeft bij een plek het nummer, de naam en het adres van het detail.
@@ -1037,7 +1170,7 @@ export function building(stage, which, label, find, system, { gable = true, roof
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', label);
   stage.replaceChildren(canvas);
-  const view = viewer(canvas, [0, 0], [0.62, -0.42]);
+  const view = viewer(canvas, [0, 0], which === 'ziekenhuis' ? [0.62, -0.85] : [0.62, -0.42]);
   if (!view) return null;
   let now = { system, gable, roof, facade, crane };
   /** Wat er te zien is: zonder de kopgevel als de lezer die weglaat. */
@@ -1094,7 +1227,7 @@ export function building(stage, which, label, find, system, { gable = true, roof
   };
   view.follow(arrange);
   view.show(solids, looks);
-  const home = () => { view.reset(); if (canvas.clientWidth > 1.2 * canvas.clientHeight) view.zoomBy({ rijwoningen: 1.75, verbouw: 1.6, restauratie: 1.65, villa: 1.6, hal: 1.65 }[which] ?? 1.4); };
+  const home = () => { view.reset(); if (canvas.clientWidth > 1.2 * canvas.clientHeight) view.zoomBy({ rijwoningen: 1.75, verbouw: 1.6, restauratie: 1.65, villa: 1.6, hal: 1.65, ziekenhuis: 1.45 }[which] ?? 1.4); };
   home();
   const room = navigation(stage, view, { english, home });
   // Met alleen het scrollwiel schuift de pagina; met Ctrl erbij zoomt het gebouw.

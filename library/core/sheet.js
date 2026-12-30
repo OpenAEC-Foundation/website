@@ -974,7 +974,7 @@ export const systemNameOf = (system, language) => SYSTEM_NAMES[language][system]
 /** What an apartment building is made of. */
 export const APARTMENT_NAMES = { nl: { stapelbouw: 'kalkzandsteen en beton', houtbouw: 'CLT en HSB' }, en: { stapelbouw: 'masonry and concrete', houtbouw: 'CLT and timber frame' } };
 /** What the frame of a hall is made of. */
-export const HALL_NAMES = { nl: { staal: 'staal', hout: 'hout', beton: 'prefab beton', monument: 'monument' }, en: { staal: 'steel', hout: 'timber', beton: 'precast concrete', monument: 'historic building' } };
+export const HALL_NAMES = { nl: { staal: 'staal', hout: 'hout', beton: 'prefab beton', monument: 'monument', ziekenhuis: 'ziekenhuis' }, en: { staal: 'steel', hout: 'timber', beton: 'precast concrete', monument: 'historic building', ziekenhuis: 'hospital' } };
 /** The roof and the facade a detail of a hall is drawn for; without one it holds for both. */
 export const HALL_PARTS = {
   nl: { hellend: 'hellend dak', plat: 'plat dak', sandwich: 'sandwichpaneel', binnendoos: 'binnendoos', gevelplaat: 'gevelplaten', beton: 'betonsandwich' },

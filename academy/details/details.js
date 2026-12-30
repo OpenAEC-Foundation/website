@@ -7,7 +7,7 @@ import { framesOf, heatOfBuildUp, leakOf, studsOf, uwOf } from '/library/core/th
 import { flatten } from '/library/core/geometry.js';
 import { bareName, breakLines, cutLine, frameOf, HALL_PARTS, labelOf, levelsOf, measuresOf, SYSTEM_NAMES, FLOOR_NAMES, systemNameOf, textsOf, textWords, wordsOf } from '/library/core/sheet.js';
 import { viewer } from '/library/viewer.js?v=20261228b';
-import { building, facadeAt, HALL_PLACES, MIXED, placesIn } from '/academy/details/gebouw.js?v=20261228c';
+import { building, facadeAt, HALL_PLACES, MIXED, placesIn } from '/academy/details/gebouw.js?v=20261231a';
 import { boxButtons, navigation } from '/academy/details/ruimte.js?v=20261228a';
 import { feedbackOn } from '/academy/details/feedback.js?v=20261224zg';
 import { familiesFor, hatchOf, linesOver, marksOver, sectionStyle } from '/library/core/hatch.js';
@@ -20,7 +20,7 @@ const app = document.getElementById('details-app');
 const named = (list) => list?.find((n) => n.language === lang)?.text ?? list?.[0]?.text ?? '';
 const number = (v, digits = 2, least = 0) => new Intl.NumberFormat(EN ? 'en-GB' : 'nl-NL', { maximumFractionDigits: digits, minimumFractionDigits: least }).format(v);
 
-const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijnen & vliesgevels', 'Windows, doors & curtain walls'), corner: t('Gevelhoek', 'Facade corner'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof'), facade: t('Gevel', 'Facade'), frame: t('Draagconstructie', 'Main structure') };
+const SUBJECTS = { foundation: t('Fundering', 'Foundation'), floor: t('Vloer', 'Floor'), opening: t('Kozijnen & vliesgevels', 'Windows, doors & curtain walls'), corner: t('Gevelhoek', 'Facade corner'), separation: t('Woningscheiding', 'Separation'), roof: t('Dak', 'Roof'), facade: t('Gevel', 'Facade'), frame: t('Draagconstructie', 'Main structure'), 'inner-wall': t('Binnenwand', 'Inner wall') };
 const GROUPS = {
   structure: t('Constructie', 'Structure'), timber: t('Houtskelet', 'Timber frame'), board: t('Beplating', 'Boards'), insulation: t('Isolatie', 'Insulation'), finish: t('Afwerking', 'Finishes'), frame: t('Kozijn', 'Frame'), glass: t('Glas', 'Glass'),
   core: t('Kanalen van de vloer', 'Cores of the floor'), nib: t('Oplegnokken', 'Bearing nibs'), pile: t('Paal of strook', 'Pile or strip'), rebar: t('Wapening', 'Reinforcement'), foil: t('Folies', 'Foils'), seal: t('Luchtdichte tape', 'Airtight tape'),
@@ -83,6 +83,7 @@ const FAMILIES = {
   restauratie: { systems: ['monument'], label: t('Gebouw', 'Building') },
   appartementen: { systems: ['stapelbouw', 'houtbouw'], label: t('Bouwsysteem', 'Building system') },
   hal: { systems: ['staal', 'hout', 'beton'], label: t('Draagconstructie', 'Main structure') },
+  ziekenhuis: { systems: ['ziekenhuis'], label: t('Gebouw', 'Building') },
 };
 /** Plekken waar een appartementengebouw hetzelfde detail heeft als de seriematige woningbouw. */
 const LENT = { stapelbouw: { system: 'kalkzandsteen', places: ['fundering-langsgevel', 'kozijn-onderdorpel', 'kozijn-bovendorpel', 'kozijn-stijl', 'gevelhoek'] } };
@@ -630,7 +631,7 @@ async function overview(current) {
       el('span', { class: 'dt-subject' }, el('b', { class: 'dt-number' }, item.number), ` ${SUBJECTS[item.subject]}`),
       el('strong', {}, item.names[lang]),
       el('span', {}, item.descriptions[lang])))));
-    const where = housing() ? (settings.building === 'verbouw' ? t(` bij een ${systemNameOf(system(), 'nl')}`, ` for ${systemNameOf(system(), 'en')}`) : settings.building === 'restauratie' ? t(' voor oude gebouwen', ' for old buildings') : ` in ${nameOfSystem(system())}`) : '';
+    const where = housing() ? (settings.building === 'verbouw' ? t(` bij een ${systemNameOf(system(), 'nl')}`, ` for ${systemNameOf(system(), 'en')}`) : settings.building === 'restauratie' ? t(' voor oude gebouwen', ' for old buildings') : settings.building === 'ziekenhuis' ? t(' voor binnenwanden, deuren en puien in ziekenhuizen', ' for inner walls, doors and screens in hospitals') : ` in ${nameOfSystem(system())}`) : '';
     if (!list.length) { count.replaceChildren(t('Voor deze hal zijn nog geen details getekend. De nummers wijzen aan welke er komen.', 'No details have been drawn for this hall yet. The numbers show which ones are to come.')); return; }
     count.replaceChildren(t(`${list.length} details${where}. Elk detail is opgebouwd uit onderdelen van de `, `${list.length} details${where}. Every detail is put together from components of the `), el('a', { href: '/library/' }, t('bibliotheek met bouwonderdelen', 'library of building components')), '.');
     // Een tekening die niet laadt laat alleen haar eigen vak leeg.
@@ -653,7 +654,7 @@ async function overview(current) {
     const hall = HALL_PLACES[key];
     return hall ? { number: hall[0], name: t(hall[1], hall[2]) } : null;
   };
-  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['villa', t('Villabouw', 'Detached houses')], ['verbouw', t('Verbouw', 'Renovation')], ['restauratie', t('Restauratie', 'Restoration')], ['appartementen', t('Appartementen', 'Apartments')], ['hal', t('Hallenbouw', 'Halls')]];
+  const KINDS = [['rijwoningen', t('Seriematige woningbouw', 'Serial housing')], ['villa', t('Villabouw', 'Detached houses')], ['verbouw', t('Verbouw', 'Renovation')], ['restauratie', t('Restauratie', 'Restoration')], ['appartementen', t('Appartementen', 'Apartments')], ['hal', t('Hallenbouw', 'Halls')], ['ziekenhuis', t('Utiliteitsbouw: ziekenhuizen', 'Non-residential: hospitals')]];
   let made = null;
   const boxed = boxButtons(EN, () => made);
   const todo = el('details', { class: 'dt-todo' });
@@ -756,7 +757,7 @@ function buildUpCards(d, { properties, materials }) {
           heat ? el('tr', { class: 'dt-rc' }, el('th', { scope: 'row', colspan: '2' }, inner ? t('Warmteweerstand Rc', 'Thermal resistance Rc') : heat.share ? t('Rc met stijlen', 'Rc with studs') : 'Rc'), el('td', {}, el('strong', {}, number(heat.rc, 2, 2)))) : null)),
       own ? el('p', { class: 'dt-small' }, t('In m²K/W, voor de vloer zonder afwerkvloer. De isolatie ligt hier tussen ribben of liggers, dus de lagen op één lijn zijn niet bij elkaar op te tellen.', 'In m²K/W, for the floor without its screed. The insulation lies between ribs or beams here, so the layers on one line cannot be added up.')) : null,
       heat ? el('p', { class: 'dt-small' }, rcText(heat, inner, layers.length > heat.rows.length)) : null,
-      el('p', { class: 'dt-small' }, { verdiepingsvloer: t('Van boven naar onder.', 'From top to bottom.'), 'woningscheidende-wand': t('Van woning naar woning.', 'From dwelling to dwelling.'), galerijvloer: t('Van boven naar onder.', 'From top to bottom.'), trappenhuiswand: t('Van woning naar trappenhuis.', 'From dwelling to stairwell.'), voorzetwand: t('Van woning naar betonwand.', 'From dwelling to concrete wall.') }[b.id] ?? t('Van binnen naar buiten.', 'From inside to outside.')));
+      el('p', { class: 'dt-small' }, { verdiepingsvloer: t('Van boven naar onder.', 'From top to bottom.'), 'woningscheidende-wand': t('Van woning naar woning.', 'From dwelling to dwelling.'), galerijvloer: t('Van boven naar onder.', 'From top to bottom.'), trappenhuiswand: t('Van woning naar trappenhuis.', 'From dwelling to stairwell.'), voorzetwand: d.detail.number.startsWith('Z-') ? t('Van de gang naar de betonwand.', 'From the corridor to the concrete wall.') : t('Van woning naar betonwand.', 'From dwelling to concrete wall.'), binnenwand: t('Van de ene ruimte naar de andere.', 'From one room to the other.'), 'dubbele-wand': t('Van de ene ruimte naar de andere.', 'From one room to the other.') }[b.id] ?? t('Van binnen naar buiten.', 'From inside to outside.')));
   });
 }
 /** Wat bij de Rc hoort: de eenheid, de eis en waar mee gerekend is. */
@@ -989,7 +990,7 @@ const sketches = {};
 /** Keuzes die blijven staan als je naar een ander aanzicht of detail gaat. */
 /** Hoe het 3D-model van een detail erbij stond: de kijkhoek en de sectionbox blijven bij een andere keuze. */
 let look = {};
-const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', appartementen: 'stapelbouw', hal: 'staal' }, hall: { roof: 'hellend', facade: MIXED, crane: 'zonder' } };
+const settings = { space: false, notes: true, measures: true, opened: true, zoom: 1, colour: true, pins: true, gable: true, values: {}, datum: {}, building: 'rijwoningen', systems: { rijwoningen: 'kalkzandsteen', villa: 'kalkzandsteen', verbouw: 'balklaag', restauratie: 'monument', appartementen: 'stapelbouw', hal: 'staal', ziekenhuis: 'ziekenhuis' }, hall: { roof: 'hellend', facade: MIXED, crane: 'zonder' } };
 const ZOOM = [1, 1.5, 2, 3, 4];
 let turn = 0;
 let before = null;
@@ -1015,10 +1016,10 @@ async function page(item, viewId, wanted, current) {
   settings.values[own] ??= {};
   const { materials, properties } = base;
   // Het HSB-aanzicht hoort alleen bij details met hout in de constructie.
-  const wooden = buildingOf(item) !== 'hal' && library.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
+  const wooden = !['hal', 'ziekenhuis'].includes(buildingOf(item)) && library.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
   // Bij restauratie staat het constructieve aanzicht er alleen als er een nieuw dragend deel in zit.
-  const bears = (v) => forView(library.detail, library.parts, v).parts.some((p) => p.component.state !== 'existing' && ['structure', 'timber'].includes(p.component.group));
-  const views = base.views.filter((v) => (v.id !== 'hsb' || wooden) && (v.style !== 'structural' || buildingOf(item) !== 'restauratie' || bears(v)));
+  const bears = (v) => forView(library.detail, library.parts, v).parts.some((p) => p.component.state !== 'existing' && (p.component.group === 'structure' || (p.component.group === 'timber' && buildingOf(item) !== 'ziekenhuis')));
+  const views = base.views.filter((v) => (v.id !== 'hsb' || wooden) && (v.style !== 'structural' || !['restauratie', 'ziekenhuis'].includes(buildingOf(item)) || bears(v)));
   const view = views.find((v) => v.id === viewId) ?? views[0];
   // Het constructieve aanzicht heeft een eigen schaal en laat alleen zien wat draagt of belast.
   const scaled = (now) => { const drawn = forView(now.detail, now.parts, view); return { ...now, drawn, ...(view.style === 'structural' ? { behind: behindOf(drawn.detail, library.families, drawn.parts) } : {}), detail: { ...now.detail, scale: drawn.detail.scale } }; };
@@ -1282,7 +1283,7 @@ async function page(item, viewId, wanted, current) {
       el('ul', {},
         el('li', {}, el('a', { href: `${API}${item.files['2d'].url}`, download: `${item.id}-2d.ifcx` }, t('Tekening met kader en teksten (IFCCAD)', 'Drawing with frame and notes, in Dutch (IFCCAD)'))),
         el('li', {}, el('a', { href: `${API}${item.files.detail.url}`, download: `${item.id}.ifcx` }, t('Detail met verwijzingen naar de bibliotheek (IFCX)', 'Detail with its references to the library (IFCX)')))),
-      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, concept, nog in bewerking: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${{ verbouw: 'renovation', restauratie: 'restoration', hal: 'halls', appartementen: 'apartments' }[buildingOf(item)] ?? 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, draft, still in progress: always check a detail for your own project.`))),
+      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, concept, nog in bewerking: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${{ verbouw: 'renovation', restauratie: 'restoration', hal: 'halls', appartementen: 'apartments', ziekenhuis: 'hospitals' }[buildingOf(item)] ?? 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, draft, still in progress: always check a detail for your own project.`))),
   );
   document.title = `${housing ? `${item.number} ` : ''}${item.names[lang]}${housing ? `, ${systemNameOf(system, lang)}` : ''} | OpenAEC Academy`;
   draw();

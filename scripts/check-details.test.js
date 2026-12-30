@@ -41,7 +41,7 @@ const placed = index.details.filter((d) => d.place);
 const housing = placed.filter((d) => SYSTEMS.includes(d.systems[0].system));
 const halls = placed.filter((d) => d.number.startsWith('H-'));
 const flats = placed.filter((d) => ['stapelbouw', 'houtbouw'].includes(d.systems[0].system));
-const renovation = placed.filter((d) => ![housing, halls, flats].some((list) => list.includes(d)) && !d.number.startsWith('R-'));
+const renovation = placed.filter((d) => ![housing, halls, flats].some((list) => list.includes(d)) && !/^[RZ]-/.test(d.number));
 const others = index.details.filter((d) => !d.place);
 
 test('elk detail heeft precies één plek in de 3D-gebouwen', () => {
@@ -127,6 +127,22 @@ test('elke plek in het restauratiegebouw heeft een detail, met de bron erbij', (
   assert.equal(own.length, 20);
   assert.deepEqual([...marks].sort(), own.map((d) => d.place).sort());
   for (const item of own) assert.match(read(`library/api/v1/${item.files.detail.url}`), /Stichting ERM/, item.id);
+});
+
+test('elke plek in het ziekenhuis heeft een detail, en niets verwijst naar een bestaand project', () => {
+  const source = read('academy/details/gebouw.js');
+  const from = source.indexOf('function hospital()');
+  const block = source.slice(from, source.indexOf('export const BUILDINGS', from));
+  const marks = [...block.matchAll(/\bat\('([a-z-]+)'/g)].map((m) => `ziekenhuis-${m[1]}`);
+  const own = index.details.filter((d) => d.number.startsWith('Z-'));
+  assert.equal(own.length, 40);
+  assert.equal(new Set(marks).size, marks.length);
+  assert.deepEqual([...marks].sort(), own.map((d) => d.place).sort());
+  for (const item of own) {
+    const detail = JSON.parse(read(`library/api/v1/${item.files.detail.url}`)).data[0].attributes;
+    assert.deepEqual(detail['openaec::library::provenance'], { source: 'Eigen principedetails voor ziekenhuizen', rights: 'own', note: 'Opgezet uit onderdelen van de bibliotheek, met gangbare maten.' }, item.id);
+  }
+  assert.match(read('academy/details/details.js'), /ziekenhuis: \{ systems: \['ziekenhuis'\]/);
 });
 
 test('het titelblok toont het logo van de stichting in de kleuren van de huisstijl', () => {
