@@ -35,7 +35,7 @@ const divisionOf = (item) => DIVISIONS[item.category]?.find(([, code]) => item.i
 const FRAME_PARTS = /\/(kozijnhout|isolatieglas)$/;
 const ORDER = Object.keys(CATEGORIES);
 const rank = (item) => (ORDER.includes(kindOf(item)) ? ORDER.indexOf(kindOf(item)) : ORDER.length) * 2 + (item.historic ? 1 : 0);
-const UNITS = { mm2: 'mm²', m2: 'm²', m3: 'm³', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', cm2: 'cm²', 'm3/h': 'm³/h', 'm2K/W': 'm²·K/W', 1: '' };
+const UNITS = { mm2: 'mm²', m2: 'm²', m3: 'm³', 'kg/m2': 'kg/m²', 'kg/m3': 'kg/m³', 'cm2/m': 'cm²/m', 'cm3/m': 'cm³/m', 'cm4/m': 'cm⁴/m', cm2: 'cm²', cm3: 'cm³', cm4: 'cm⁴', 'm3/h': 'm³/h', 'm2K/W': 'm²·K/W', 1: '' };
 const DENSITY = 7850;
 const app = document.getElementById('app');
 
@@ -213,6 +213,9 @@ const choiceName = (parameter, value, materials) => { const own = parameter.choi
 /** The page of a supplier, by the name it has in the library. */
 const supplierLink = (list, name) => { const s = (list.suppliers ?? []).find((x) => x.name === name); return s ? el('a', { href: `#/leverancier/${s.id}` }, name) : name; };
 
+/** What was typed in the search field of the start page, for the overview to search on. */
+let searchFromHome = '';
+
 /** Where the library begins: one tile per direction to go in. */
 async function home(list) {
   const hatches = await loadHatches(list);
@@ -239,11 +242,20 @@ async function home(list) {
     for (const part of app.querySelectorAll('section.group')) part.hidden = [...part.querySelectorAll('.tiles > li')].every((tile) => tile.hidden);
   };
   const front = el('div', { class: 'hero-picture' });
+  // Bovenaan alleen de titel, een regel uitleg en het zoekveld; het filter op vakgebied klapt open.
+  const query = el('input', { type: 'search', name: 'q', autocomplete: 'off', placeholder: 'Zoek op naam, maat, code of IFC-type', 'aria-label': 'Zoek in de bibliotheek' });
+  const ticked = el('small', {});
+  const showTicked = () => { const names = SECTORS.filter(([code]) => sectors.has(code)).map(([, name]) => tr(name)); ticked.textContent = names.length ? ` · ${names.join(', ')}` : ''; };
+  showTicked();
+  const fold = el('details', { class: 'finder-fold' }, el('summary', {}, el('span', {}, 'Filter op vakgebied en onderdeel'), ticked),
+    finder(list, null, (place) => { if (place) window.location.hash = `#/vakgebied/${place.sector}/${place.group}`; else { recount(); showTicked(); } }));
   app.replaceChildren(
-    el('h1', {}, 'OpenAEC Library'),
-    el('p', { class: 'intro' }, 'De open bibliotheek voor de bouw, nu met onderdelen voor Nederland. Elk onderdeel is te downloaden als IFCX, IFC, DWG, DXF, PDF, SVG en voor SketchUp.'),
-    SUBMIT(),
-    finder(list, null, (place) => { if (place) window.location.hash = `#/vakgebied/${place.sector}/${place.group}`; else recount(); }),
+    el('header', { class: 'home-head' },
+      el('div', {}, el('h1', {}, 'OpenAEC Library'), el('p', { class: 'intro' }, 'Open bouwonderdelen met maten, tekening en 3D-model. Download ze als IFCX, IFC, DWG, PDF of voor SketchUp.')),
+      el('a', { class: 'home-submit', href: 'submit/' }, 'Producten aanleveren')),
+    el('form', { class: 'home-search', role: 'search', onsubmit: (event) => { event.preventDefault(); searchFromHome = query.value.trim(); window.location.hash = '#/onderdelen'; } },
+      query, el('button', { type: 'submit' }, 'Zoeken')),
+    fold,
     front,
     group('Alles bij elkaar', [
       { href: '#/onderdelen', title: 'Alle onderdelen', text: 'Zoek door alles, op naam, maat, code of IFC-type.', counted: 'all' },
@@ -467,6 +479,7 @@ async function overview(list, chosen, system = '', place = null) {
     filter();
   };
   search.addEventListener('input', filter);
+  if (searchFromHome) { search.value = searchFromHome; searchFromHome = ''; }
   kind.addEventListener('change', filter);
   ifc.addEventListener('change', filter);
   // An old address of beams or columns leads to the kind they are in now.

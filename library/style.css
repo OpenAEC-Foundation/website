@@ -44,6 +44,26 @@ main { max-width: 1280px; margin: 0 auto; padding: clamp(24px, 4vw, 44px) clamp(
 .sectors b { display: block; font-weight: 600; }
 .sectors label small { font-weight: 400; color: #5C534B; }
 .sectors .small { margin: 0 0 0 6px; }
+/* De kop van de startpagina: titel en uitleg, rechts het aanleveren, daaronder het zoekveld. */
+.home-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.home-head .intro { margin-top: 6px; }
+.home-submit { font-size: 0.92rem; font-weight: 600; color: var(--amber-text, #B45309); text-decoration: none; white-space: nowrap; }
+.home-submit::after { content: " \2192"; }
+.home-submit:hover { text-decoration: underline; }
+.home-search { display: flex; gap: 8px; max-width: 720px; margin: 20px 0 0; }
+.home-search input { flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 10px 16px 10px 44px; font: inherit; font-size: 1.02rem; background: #FFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2378716C' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center / 20px; border: 1px solid #D9C9B2; border-radius: 6px; }
+.home-search input:focus { outline: none; border-color: var(--forge); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18); }
+.home-search button { flex: none; min-height: 52px; padding: 8px 22px; font: inherit; font-weight: 600; color: #FFF; background: var(--forge); border: 2px solid var(--forge); border-radius: 6px; cursor: pointer; }
+.home-search button:hover { background: var(--amber-text, #B45309); border-color: var(--amber-text, #B45309); }
+.finder-fold { margin: 14px 0 0; }
+.finder-fold > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; font-size: 0.92rem; font-weight: 600; background: var(--sheet); border: 1px solid #D9C9B2; border-radius: 999px; cursor: pointer; list-style: none; }
+.finder-fold > summary::-webkit-details-marker { display: none; }
+.finder-fold > summary::after { content: ""; width: 7px; height: 7px; margin-left: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.15s ease; }
+.finder-fold[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.finder-fold > summary small { font-weight: 400; color: #5C534B; }
+.finder-fold .finder { margin-top: 12px; }
+.finder-fold .finder legend { display: none; }
+@media (max-width: 639px) { .home-search button { padding: 8px 14px; } }
 /* The way in: a row for each field of work, its parts behind it. */
 .finder { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
 .finder legend { padding: 0; margin-bottom: 8px; font-size: 0.88rem; font-weight: 500; }
