@@ -37,6 +37,18 @@ test('every page has one title, a description and a canonical on open-aec.com', 
   assert.deepEqual(problems, []);
 });
 
+test('every page links the favicon in all three forms, never an empty one', () => {
+  const problems = [];
+  for (const { file, html } of pages) {
+    const head = html.slice(0, html.indexOf('</head>'));
+    if (/rel="icon" href="data:/.test(head)) problems.push(`${file}: empty favicon`);
+    for (const icon of ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png']) {
+      if (!head.includes(`href="${icon}?v=`)) problems.push(`${file}: no ${icon}`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
 test('every page has exactly one H1 and one <main>', () => {
   const problems = [];
   for (const { file, html } of pages) {
