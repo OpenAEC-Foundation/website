@@ -17,8 +17,8 @@
 - Forks: **0**
 - Open issues: **8**
 - Releases: **6**
-- Total downloads: **943**
-- Downloads by platform: Windows (509), Linux (deb) (233), Linux (AppImage) (118), macOS (48), Other (29), Linux (snap) (6)
+- Total downloads: **978**
+- Downloads by platform: Windows (528), Linux (deb) (246), Linux (AppImage) (120), macOS (49), Other (29), Linux (snap) (6)
 
 ## Key features
 
@@ -64,8 +64,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · OpenAEC-Paint-Studio_2026.45.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-paint-studio/releases/download/v2026.45.1/OpenAEC-Paint-Studio_2026.45.1_x64-setup.exe) (v2026.45.1 — 9.2 MB)
 - [Windows · OpenAEC-Paint-Studio_2026.43.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-paint-studio/releases/download/v2026.43.2/OpenAEC-Paint-Studio_2026.43.2_x64-setup.exe) (v2026.43.2 — 8.9 MB)
 - [Linux (deb) · OpenAEC-Paint-Studio_2026.52.0_amd64.deb](https://github.com/OpenAEC-Foundation/open-paint-studio/releases/download/v2026.52.0/OpenAEC-Paint-Studio_2026.52.0_amd64.deb) (v2026.52.0 — 11.2 MB)
+- [Windows · OpenAEC-Paint-Studio_2026.53.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-paint-studio/releases/download/v2026.53.0/OpenAEC-Paint-Studio_2026.53.0_x64-setup.exe) (v2026.53.0 — 12.2 MB)
 - [Linux (AppImage) · OpenAEC-Paint-Studio_2026.48.1_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-paint-studio/releases/download/v2026.48.1/OpenAEC-Paint-Studio_2026.48.1_amd64.AppImage) (v2026.48.1 — 83.2 MB)
-- [Linux (AppImage) · OpenAEC-Paint-Studio_2026.45.1_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-paint-studio/releases/download/v2026.45.1/OpenAEC-Paint-Studio_2026.45.1_amd64.AppImage) (v2026.45.1 — 83.2 MB)
 
 ---
 

@@ -17,8 +17,8 @@
 - Forks: **2**
 - Open issues: **9**
 - Releases: **32**
-- Total downloads: **641**
-- Downloads by platform: Windows (641)
+- Total downloads: **657**
+- Downloads by platform: Windows (657)
 
 ## Key features
 
@@ -61,8 +61,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 
 - [Windows · Open.Stair.Studio_2026.50.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v2026.50.1/Open.Stair.Studio_2026.50.1_x64-setup.exe) (v2026.50.1 — 9 MB)
 - [Windows · Open.Stair.Studio_2026.49.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v2026.49.1/Open.Stair.Studio_2026.49.1_x64-setup.exe) (v2026.49.1 — 8.5 MB)
-- [Windows · Open.Stair.Studio_2026.51.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v2026.51.1/Open.Stair.Studio_2026.51.1_x64-setup.exe) (v2026.51.1 — 9.1 MB)
 - [Windows · Open.Stair.Studio_2026.52.3_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v2026.52.3/Open.Stair.Studio_2026.52.3_x64-setup.exe) (v2026.52.3 — 9.2 MB)
+- [Windows · Open.Stair.Studio_2026.51.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v2026.51.1/Open.Stair.Studio_2026.51.1_x64-setup.exe) (v2026.51.1 — 9.1 MB)
 - [Windows · Open.Stair.Studio_0.13.38_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.38/Open.Stair.Studio_0.13.38_x64-setup.exe) (v0.13.38 — 6.7 MB)
 - [Windows · Open.Stair.Studio_0.13.26_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v0.13.26/Open.Stair.Studio_0.13.26_x64-setup.exe) (v0.13.26 — 6.5 MB)
 - [Windows · Open.Stair.Studio_2026.50.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-stair-studio/releases/download/v2026.50.0/Open.Stair.Studio_2026.50.0_x64-setup.exe) (v2026.50.0 — 8.5 MB)

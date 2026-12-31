@@ -1018,6 +1018,8 @@ async function page(item, viewId, wanted, current) {
   // Het HSB-aanzicht hoort alleen bij details met hout in de constructie.
   const wooden = !['hal', 'ziekenhuis'].includes(buildingOf(item)) && library.parts.some((p) => ['structure', 'timber'].includes(p.component.group) && /\/(clt-paneel|houten-deel)\//.test(p.component.type));
   // Bij restauratie staat het constructieve aanzicht er alleen als er een nieuw dragend deel in zit.
+  // Bij de ziekenhuisdetails staat geen bron.
+  const sourced = buildingOf(item) !== 'ziekenhuis';
   const bears = (v) => forView(library.detail, library.parts, v).parts.some((p) => p.component.state !== 'existing' && (p.component.group === 'structure' || (p.component.group === 'timber' && buildingOf(item) !== 'ziekenhuis')));
   const views = base.views.filter((v) => (v.id !== 'hsb' || wooden) && (v.style !== 'structural' || !['restauratie', 'ziekenhuis'].includes(buildingOf(item)) || bears(v)));
   const view = views.find((v) => v.id === viewId) ?? views[0];
@@ -1283,7 +1285,7 @@ async function page(item, viewId, wanted, current) {
       el('ul', {},
         el('li', {}, el('a', { href: `${API}${item.files['2d'].url}`, download: `${item.id}-2d.ifcx` }, t('Tekening met kader en teksten (IFCCAD)', 'Drawing with frame and notes, in Dutch (IFCCAD)'))),
         el('li', {}, el('a', { href: `${API}${item.files.detail.url}`, download: `${item.id}.ifcx` }, t('Detail met verwijzingen naar de bibliotheek (IFCX)', 'Detail with its references to the library (IFCX)')))),
-      el('p', { class: 'dt-small' }, t(`Bron: ${d.detail.provenance.source}. Licentie CC BY 4.0. Versie ${item.version}, concept, nog in bewerking: controleer een detail altijd voor je eigen project.`, `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${{ verbouw: 'renovation', restauratie: 'restoration', hal: 'halls', appartementen: 'apartments', ziekenhuis: 'hospitals' }[buildingOf(item)] ?? 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. Licence CC BY 4.0. Version ${item.version}, draft, still in progress: always check a detail for your own project.`))),
+      el('p', { class: 'dt-small' }, t(`${sourced ? `Bron: ${d.detail.provenance.source}. ` : ''}Licentie CC BY 4.0. Versie ${item.version}, concept, nog in bewerking: controleer een detail altijd voor je eigen project.`, `${sourced ? `Source: ${/^Eigen/.test(d.detail.provenance.source) ? `own principle details for ${{ verbouw: 'renovation', restauratie: 'restoration', hal: 'halls', appartementen: 'apartments', ziekenhuis: 'hospitals' }[buildingOf(item)] ?? 'serial housing'}` : 'principle details of 3BM for apartments in CLT and timber frame'}. ` : ''}Licence CC BY 4.0. Version ${item.version}, draft, still in progress: always check a detail for your own project.`))),
   );
   document.title = `${housing ? `${item.number} ` : ''}${item.names[lang]}${housing ? `, ${systemNameOf(system, lang)}` : ''} | OpenAEC Academy`;
   draw();
