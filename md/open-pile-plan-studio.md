@@ -12,13 +12,13 @@
 
 ## Live stats
 
-- Stars: **10**
+- Stars: **11**
 - Commits: **541**
 - Forks: **1**
 - Open issues: **18**
 - Releases: **4**
-- Total downloads: **651**
-- Downloads by platform: Windows (455), Linux (AppImage) (99), macOS (35), Other (32), Linux (deb) (28), Archive (2)
+- Total downloads: **664**
+- Downloads by platform: Windows (467), Linux (AppImage) (100), macOS (35), Other (32), Linux (deb) (28), Archive (2)
 
 ## Key features
 
@@ -58,8 +58,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 ## Direct downloads (most popular)
 
 - [Windows · Open.Pile.Plan.Studio_2026.49.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.49.0/Open.Pile.Plan.Studio_2026.49.0_x64-setup.exe) (v2026.49.0 — 21.8 MB)
-- [Windows · Open.Pile.Plan.Studio_2026.48.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.48.0/Open.Pile.Plan.Studio_2026.48.0_x64-setup.exe) (v2026.48.0 — 12 MB)
 - [Windows · Open.Pile.Plan.Studio_2026.53.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.53.0/Open.Pile.Plan.Studio_2026.53.0_x64-setup.exe) (v2026.53.0 — 48.9 MB)
+- [Windows · Open.Pile.Plan.Studio_2026.48.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.48.0/Open.Pile.Plan.Studio_2026.48.0_x64-setup.exe) (v2026.48.0 — 12 MB)
 - [Windows · Open.Pile.Plan.Studio_2026.46.4_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.46.4/Open.Pile.Plan.Studio_2026.46.4_x64-setup.exe) (v2026.46.4 — 11.4 MB)
 - [Linux (AppImage) · Open.Pile.Plan.Studio_2026.49.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v2026.49.0/Open.Pile.Plan.Studio_2026.49.0_amd64.AppImage) (v2026.49.0 — 102.8 MB)
 - [Windows · Open.Pile.Plan.Studio_0.4.3_x64-setup.exe](https://github.com/OpenAEC-Foundation/pile-plan-studio/releases/download/v0.4.3-alpha/Open.Pile.Plan.Studio_0.4.3_x64-setup.exe) (v0.4.3-alpha — 7.2 MB)

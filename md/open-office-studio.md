@@ -15,10 +15,10 @@
 - Stars: **19**
 - Commits: **1388**
 - Forks: **5**
-- Open issues: **33**
+- Open issues: **34**
 - Releases: **19**
-- Total downloads: **5,749**
-- Downloads by platform: Windows (3013), Linux (deb) (1016), Linux (AppImage) (971), macOS (636), Other (102), Linux (snap) (11)
+- Total downloads: **5,900**
+- Downloads by platform: Windows (3140), Linux (deb) (1028), Linux (AppImage) (983), macOS (636), Other (102), Linux (snap) (11)
 
 ## Key features
 
@@ -52,9 +52,9 @@ Local office work on your own computer, without an account or cloud service. Tes
 
 ## Direct downloads (most popular)
 
+- [Windows · Open.Office.Studio_2026.52.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.52.2/Open.Office.Studio_2026.52.2_x64-setup.exe) (v2026.52.2 — 71 MB)
 - [Windows · Open.Office.Studio_2026.48.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.48.2/Open.Office.Studio_2026.48.2_x64-setup.exe) (v2026.48.2 — 367.3 MB)
 - [Windows · Open.Office.Studio_2026.50.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.50.1/Open.Office.Studio_2026.50.1_x64-setup.exe) (v2026.50.1 — 70.7 MB)
-- [Windows · Open.Office.Studio_2026.52.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.52.2/Open.Office.Studio_2026.52.2_x64-setup.exe) (v2026.52.2 — 71 MB)
 - [Windows · Open.Office.Studio_2026.46.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.46.2/Open.Office.Studio_2026.46.2_x64-setup.exe) (v2026.46.2 — 70.2 MB)
 - [Windows · Open.Office.Studio_2026.51.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.51.1/Open.Office.Studio_2026.51.1_x64-setup.exe) (v2026.51.1 — 70.8 MB)
 - [Windows · Open.Office.Studio_2026.51.2_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-office-studio/releases/download/v2026.51.2/Open.Office.Studio_2026.51.2_x64-setup.exe) (v2026.51.2 — 70.8 MB)
