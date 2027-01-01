@@ -311,6 +311,7 @@ async function home(list) {
         { href: 'symbols/#/tekencomponenten', mark: 'components', title: 'Tekencomponenten', text: 'Parametrische tekeningen: deur, wapening, stramien, sanitair en meer. Vul maten in en download.', facts: [`${list.symbols.components} componenten`] },
       ] : []),
       { href: 'codes/', mark: 'codes', title: 'Coderingen', text: 'NLCS, NL-SfB en IFC: zoek een code en zie de onderdelen die erbij horen.', facts: [`${number(list.codeLists?.[0]?.count ?? 0, 0)} NLCS-codes`] },
+      ...(list.cadStandards?.length ? [{ href: 'nlcs/', mark: 'standards', title: 'NLCS', text: 'De Nederlandse CAD Standaard: lagen, lijntypen, arceringen, kleuren en symbolen, met downloads.', facts: [`${number(list.cadStandards[0].counts.layers, 0)} lagen`, `versie ${list.cadStandards[0].version}`] }] : []),
       { href: 'standards/', mark: 'standards', title: 'Tekenstandaarden', text: 'Lijnpatronen, pendiktes, lijnstijlen, teksthoogten, schalen en soorten tekeningen.', facts: ['Nederland'] },
     ]),
     group('Fabrikanten / leveranciers', [
