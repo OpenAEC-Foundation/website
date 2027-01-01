@@ -1,4 +1,4 @@
-// The codes in the library: the objects of NLCS, and the classes of NL-SfB, STABU, ETIM and IFC that the
+// The codes in the library: the objects of NLCS, and the classes of RAW, IMBOR, Rijkswaterstaat, NL-SfB, STABU, ETIM and IFC that the
 // components use, each with those components. Text from the files only reaches the page as text.
 import { readPacked } from '../packed.js';
 import { API, el, link } from '../texts.js';
@@ -40,7 +40,7 @@ async function show() {
   const uris = new Map();
   const chapters = new Map();
   for (const f of list.families) {
-    for (const c of f.classification) if (c.code) { note(c.system, c.code, f); if (c.uri) uris.set(`${c.system}|${c.code}`, c.uri); if (c.system === 'STABU2') chapters.set(c.code, c.reason); }
+    for (const c of f.classification) if (c.code) { note(c.system, c.code, f); if (c.uri) uris.set(`${c.system}|${c.code}`, c.uri); if (['STABU2', 'RAW 2020'].includes(c.system)) chapters.set(`${c.system}|${c.code}`, c.reason); }
     for (const t of f.types) for (const c of t.classification ?? []) note(c.system, c.code, f, t);
   }
   // A section and the beam and column made of it stand here once.
@@ -50,7 +50,10 @@ async function show() {
   const systems = [
     ...(nlcs ? [{ id: 'nlcs', name: 'NLCS', about: 'Objecten van de Nederlandse CAD Standaard, met kleur, lijndikte en lijntype voor nieuw werk.', groups: nlcs.codes.groups,
       rows: nlcs.codes.codes.map((c) => ({ ...c, system: nlcs.codes.system })) }] : []),
-    ...[['sfb', 'NL-SfB', 'NL-SfB 2005', 'De elementcodes die onderdelen in deze bibliotheek gebruiken.'], ['stabu', 'STABU', 'STABU2', 'De hoofdstukken van een STABU-bestek. STABU deelt in naar soort werk en NL-SfB naar deel van het gebouw, dus de nummers van de twee hebben niets met elkaar te maken.', ['Over STABU, bij Ketenstandaard', 'https://ketenstandaard.nl/stabu-facts/wat-is-de-stabu2-besteksystematiek/']],
+    ...[['raw', 'RAW', 'RAW 2020', 'De hoofdstukken van een RAW-bestek voor grond-, weg- en waterbouw, in eigen woorden. De volledige tekst is van CROW.', ['Over RAW, bij CROW', 'https://www.crow.nl/raw']],
+      ['imbor', 'IMBOR', 'IMBOR 2025', 'De objecten van IMBOR, de standaard voor beheer van de openbare ruimte. Een code opent de definitie bij CROW.', ['Bron: IMBOR 2025 van CROW, CC BY-ND 4.0', 'https://github.com/Stichting-CROW/imbor']],
+      ['rws', 'Rijkswaterstaat', 'RWS OTL', 'De objecten van de objecttypenbibliotheek (OTL) van Rijkswaterstaat. Een code opent de definitie.', ['Bron: OTL van Rijkswaterstaat, CC BY 4.0', 'https://github.com/rws-nl/rws-otl']],
+      ['sfb', 'NL-SfB', 'NL-SfB 2005', 'De elementcodes die onderdelen in deze bibliotheek gebruiken.'], ['stabu', 'STABU', 'STABU2', 'De hoofdstukken van een STABU-bestek. STABU deelt in naar soort werk en NL-SfB naar deel van het gebouw, dus de nummers van de twee hebben niets met elkaar te maken.', ['Over STABU, bij Ketenstandaard', 'https://ketenstandaard.nl/stabu-facts/wat-is-de-stabu2-besteksystematiek/']],
       ['etim', 'ETIM', 'ETIM 10.1', 'De productklassen van ETIM voor installatiedelen en bevestigingsmiddelen.', ['Bron: ETIM International, ODC-By', 'https://www.etim-international.com/']],
       ['ifc', 'IFC', 'IFC 4.3', 'De IFC-klassen die onderdelen in deze bibliotheek gebruiken.']].map(([id, name, system, about, source]) => ({ id, name, about, source,
       rows: [...uses.keys()].filter((k) => k.startsWith(`${system}|`)).map((k) => ({ system, code: k.slice(system.length + 1) })).sort((a, b) => a.code.localeCompare(b.code, 'nl', { numeric: true })) })),
@@ -73,7 +76,7 @@ async function show() {
     if (document.documentElement.lang !== 'nl') found.textContent = `${amount(matches.length)} codes${matches.length > LIMIT ? `, the first ${LIMIT} are below` : ''}`;
     table.replaceChildren(el('table', {},
       el('thead', {}, el('tr', {}, ...['Code', ...(wide ? ['Lijn'] : []), 'Onderdelen'].map((h) => el('th', { scope: 'col' }, h)))),
-      el('tbody', {}, ...matches.slice(0, LIMIT).map((r) => el('tr', {}, el('th', { scope: 'row', translate: 'no' }, link(wide ? undefined : uris.get(`${r.system}|${r.code}`), r.code), r.system === 'STABU2' ? el('small', { class: 'usual', translate: 'yes' }, chapters.get(r.code)) : null),
+      el('tbody', {}, ...matches.slice(0, LIMIT).map((r) => el('tr', {}, el('th', { scope: 'row', translate: 'no' }, link(wide ? undefined : uris.get(`${r.system}|${r.code}`), r.code), chapters.has(`${r.system}|${r.code}`) ? el('small', { class: 'usual', translate: 'yes' }, chapters.get(`${r.system}|${r.code}`)) : null),
         ...(wide ? [el('td', { class: 'pen' }, sample(r), r.lineweight ? `${new Intl.NumberFormat(locale).format(r.lineweight)} mm` : '')] : []), el('td', {}, used(r.system, r.code)))))));
   }
   function choose(next) {

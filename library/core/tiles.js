@@ -259,6 +259,27 @@ export function ridgeOf(width, angular = false, t = 14) {
 }
 
 /**
+ * What makes the outer tiles of a roof verge tiles: on each side a `strip` that carries the tile on to
+ * its edge where the lock or the cover would be, and the `flange` that hangs down from it. `left` and
+ * `right` are the places of the flange in the tile. A roll at the right turns down in a round.
+ */
+function vergeParts(tile, { left, right }, drop = 95, board = 12) {
+  const { width, cover, thickness: t, form } = tile;
+  const over = width - cover;
+  const top = topOf(tile);
+  const under = (y) => Math.max(0, top(y) - t);
+  const strip = (from, to) => { if (to - from < 0.5) return null; const ys = steps(from, to, 8); return looped([ys.map((y) => [y, under(y)]), ys.map((y) => [y, top(y)])]); };
+  const hang = (x0, x1, z) => block(x0, x1, -drop, z);
+  const out = {};
+  if (left !== undefined) out.left = { strip: strip(left, over), flange: hang(left - board, left, top(left) + 6) };
+  if (right !== undefined) {
+    const round_ = !FLAT.has(form) && over >= 1 && right + board >= cover + 2 * t;
+    out.right = round_ ? { flange: looped(flangeOf({ ...tile, width: right + board }, drop)) } : { strip: strip(cover, right), flange: hang(right, right + board, top(right) + 6) };
+  }
+  return out;
+}
+
+/**
  * A tiled roof in space. `tile` is a model, `lath` and `cover` the chosen steps, `rows` and `columns`
  * how many tiles there are. With `pitch` the roof stands: its ridge lies along y above x = 0 and
  * `both` adds the other slope. Without a pitch it lies flat with its foot at x = 0. `verge` gives
@@ -290,7 +311,6 @@ export function tiledRoof({ tile: model, lath, cover, rows, columns, pitch = 0, 
   };
   const extrusion = (id, outline, from, to, ifc, m = material, more = {}) => ({ kind: 'extrusion', id, material: m, outline: outline.map(([y, z]) => [y, z, 0]), x0: from, length: to - from, part: { ifc }, ...more });
   const highest = Math.max(...pieces.body.map((p) => p[1]));
-  const FLANGE = 95;
   for (const side of sides) {
     const name = side ? 'achter' : 'voor';
     for (let r = 0; r < rows; r += 1) {
@@ -300,18 +320,32 @@ export function tiledRoof({ tile: model, lath, cover, rows, columns, pitch = 0, 
       const lift = rise * (length - HEAD);
       const shift = tile.bond && r % 2 ? cover / 2 : 0;
       const count = columns + (shift ? 1 : 0);
-      for (let k = 0; k < count; k += 1) {
+      // Up to the next row; the upper row goes on below the ridge.
+      const seen = r < rows - 1 ? lath : length - 2;
+      const places = Array.from({ length: count }, (_, k) => (verge ? tile.verge[0] - cover + k * cover - shift - lock * 0.5 : k * cover - shift));
+      // The tiles at both edges: the first and the last of which a part of the body is left.
+      const [low, high] = verge ? [-6, wide + 6] : [0, wide + lock];
+      const first = places.findIndex((at) => low - at < cover - 1);
+      const last = places.findLastIndex((at) => high - at > lock + 1);
+      for (const [k, at] of places.entries()) {
+        if (verge && (k < first || k > last)) continue;
         const id = `pan-${name}-${r + 1}-${k + 1}`;
         const tint = { tint: (((r * 7 + k * 3 + r * k) % 7) + 1) / 7 };
-        const at = verge ? tile.verge[0] - cover + k * cover - shift - lock * 0.5 : k * cover - shift;
-        const [low, high] = verge ? [-6, wide + 6] : [0, wide + lock];
+        const lay = (part, loop, from, to, more) => { if (loop?.length > 2) solids.push(put(side, extrusion(part, loop, from, to, 'IfcCovering', material, { ...tint, seamless: true, ...more }), [foot, at, lift], lean)); };
+        const edges = verge ? vergeParts(tile, { left: k === first ? low - at : undefined, right: k === last ? high - at : undefined }) : {};
         const clip = (loop) => { const xs = loop.map((p) => p[0] + at); return Math.min(...xs) >= low - 0.01 && Math.max(...xs) <= high + 0.01 ? loop : cutAt(loop, low - at, high - at); };
         for (const [part, loop, from, to] of parts) {
-          const shape = clip(loop);
-          if (shape?.length > 2) solids.push(put(side, extrusion(`${id}${part}`, shape, from, to, 'IfcCovering', material, { ...tint, seamless: part !== '' }), [foot, at, lift], lean));
+          if ((part === '-wel' && edges.right) || (part === '-sluiting' && edges.left)) continue;
+          // No row lies over the upper one, so there the cover runs on to the head of the tile.
+          lay(`${id}${part}`, clip(loop), from, part === '-wel' && r === rows - 1 ? length : to, { seamless: part !== '' });
+        }
+        for (const [edge, { strip, flange }] of Object.entries(edges).filter(([, e]) => e)) {
+          const word = edge === 'left' ? 'links' : 'rechts';
+          lay(`${id}-rand-${word}`, strip, 0, length);
+          // A round edge reaches a little below the next row, or a slit would show under its foot.
+          lay(`gevelpan-${name}-${word}-${r + 1}`, flange, 0, strip === undefined ? Math.min(seen + 14, length - 2) : seen);
         }
       }
-      if (verge) for (const [edge, y0, y1] of [['links', -18, -6], ['rechts', wide + 6, wide + 18]]) solids.push(put(side, extrusion(`gevelpan-${name}-${edge}-${r + 1}`, [[y0, -FLANGE], [y1, -FLANGE], [y1, highest], [y0, highest]], 0, r ? length - (length - lath) : Math.min(length, lath + 20), 'IfcCovering'), [foot, 0, lift], lean));
       if (battens) solids.push(put(side, { kind: 'box', id: `panlat-${name}-${r + 1}`, material: wood, x0: 0, x1: 50, y0: 0, y1: wide, z0: -22, z1: 0, part: { ifc: 'IfcMember' } }, [hook - 50, 0, 0]));
     }
     if (battens) for (const [i, y] of studs(wide, 50, 600).entries()) solids.push(put(side, { kind: 'box', id: `tengel-${name}-${i + 1}`, material: wood, x0: 0, x1: slope, y0: 0, y1: 50, z0: 0, z1: 25, part: { ifc: 'IfcMember' } }, [0, y, -47]));
