@@ -54,6 +54,12 @@
     .as-num { font-family: var(--font-heading); font-weight: 700; font-size: 1.8rem; color: var(--amber); }
     .as-steps h3 { margin: var(--sp-2) 0; font-size: 1.15rem; color: var(--deep-forge); }
     .as-steps p { margin: 0; color: var(--text-on-light); line-height: 1.55; }
+    .as-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
+    .as-goals-title { margin: var(--sp-10) 0 var(--sp-4); font-size: 1.4rem; }
+    .as-goals { list-style: none; counter-reset: g; margin: 0 0 var(--sp-8); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-6); }
+    .as-goals li { counter-increment: g; display: flex; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--line-warm, #EFE4D3); font-weight: 600; color: var(--deep-forge); }
+    .as-goals li::before { content: counter(g); font-family: var(--font-heading); font-weight: 700; color: #B45309; min-width: 1.2em; }
+    @media (max-width: 768px) { .as-two, .as-goals { grid-template-columns: 1fr; } }
     .as-story { max-width: 46rem; margin: 0 auto; }
     .as-story h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 var(--sp-6); color: var(--deep-forge); }
     .as-story p { font-size: 1.15rem; line-height: 1.65; margin: 0 0 var(--sp-5); color: var(--text-on-light); }
@@ -193,10 +199,11 @@
 
   <section class="section section-alt" id="voordelen"><div class="container">
     <div class="section-head"><h2 data-i18n="why.title">You don’t have to carry a good project alone</h2><p data-i18n="why.sub">Many people have built something great that is too small to keep alive on their own. Together with other open projects it stands a better chance.</p></div>
-    <div class="features features-3">
+    <div class="as-two">
       <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-link"/></svg></div><h3 data-i18n="why.eco.title">Part of the ecosystem</h3><p data-i18n="why.eco.desc">Your project connects to other open source programs for construction, with open file formats in between.</p></div>
       <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg></div><h3 data-i18n="why.name.title">Better known</h3><p data-i18n="why.name.desc">Your project gets a place on open-aec.com, with your name and a link to your own repository.</p></div>
       <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg></div><h3 data-i18n="why.help.title">Help from the community</h3><p data-i18n="why.help.desc">On the forum you will find construction people and developers who think along, test and help build.</p></div>
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-shield"/></svg></div><h3 data-i18n="why.legal.title">Legal support</h3><p data-i18n="why.legal.desc">Help with legal questions about your project. This becomes available in the course of 2027.</p></div>
     </div>
   </div></section>
 
@@ -229,14 +236,25 @@
   </section>
 
   <section class="section" id="voorwaarde"><div class="container">
-    <div class="section-head"><h2 data-i18n="mission.title">One condition: you support our mission</h2><p data-i18n="mission.sub">Your project stays yours, but we do work towards the same goal. Projects that join stand behind the mission and goals of the OpenAEC Foundation.</p></div>
-    <div class="features features-3">
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-infinity"/></svg></div><h3 data-i18n="mission.a.title">Open source for everyone</h3><p data-i18n="mission.a.desc">Software and knowledge for construction should be open and available to everyone, now and in the future.</p></div>
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-lock"/></svg></div><h3 data-i18n="mission.b.title">Your data is yours</h3><p data-i18n="mission.b.desc">Building data belongs to the user. Open file formats keep it readable, without being tied to one supplier.</p></div>
-      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg></div><h3 data-i18n="mission.c.title">Building together</h3><p data-i18n="mission.c.desc">We connect the sector and work with other open source projects instead of competing with each other.</p></div>
+    <div class="section-head"><h2 data-i18n="mission.title">Two conditions</h2><p data-i18n="mission.sub">Your project stays yours. We ask two things.</p></div>
+    <div class="as-two">
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg></div><h3 data-i18n="mission.a.title">1. Your project is open source</h3><p data-i18n="mission.a.desc">The code is public, with an open source licence. Anyone may use and improve it.</p></div>
+      <div class="feature"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-users"/></svg></div><h3 data-i18n="mission.b.title">2. You support our mission</h3><p data-i18n="mission.b.desc">All software and knowledge for construction open and free for everyone. You stand behind our 9 goals.</p></div>
     </div>
+    <h3 class="as-goals-title" data-i18n="mission.goalsTitle">Our 9 goals</h3>
+    <ol class="as-goals">
+      <li><span data-i18n="mission.g1">All construction software open source</span></li>
+      <li><span data-i18n="mission.g2">All construction knowledge open</span></li>
+      <li><span data-i18n="mission.g3">One digital language for construction: IFCX</span></li>
+      <li><span data-i18n="mission.g4">Training young people to become master builders</span></li>
+      <li><span data-i18n="mission.g5">Beautiful and sustainable architecture</span></li>
+      <li><span data-i18n="mission.g6">Open source AI for the entire sector</span></li>
+      <li><span data-i18n="mission.g7">Opening up closed file formats</span></li>
+      <li><span data-i18n="mission.g8">Support and hosting by companies</span></li>
+      <li><span data-i18n="mission.g9">Connecting the sector</span></li>
+    </ol>
     <div class="btn-group as-links">
-      <a href="/en/#doelstellingen" class="btn btn-primary"><span data-i18n="mission.goals">Read our goals</span></a>
+      <a href="/en/#doelstellingen" class="btn btn-primary"><span data-i18n="mission.goals">Read more about the 9 goals</span></a>
       <a href="/en/beleid/" class="btn btn-secondary"><span data-i18n="mission.policy">Policy and positions</span></a>
     </div>
   </div></section>
