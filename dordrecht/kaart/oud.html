@@ -9,15 +9,21 @@
   <link rel="stylesheet" href="../gedeeld/style.css">
   <style>
     body { margin: 0; } header { background: var(--ink); color: #fff; padding: 32px 24px; } header > div, main { max-width: 1200px; margin: 0 auto; } header h1 { color: #fff; font: 700 clamp(1.75rem, 4vw, 2.75rem)/1.1 var(--font-heading); margin: 8px 0; } header p { margin: 0; max-width: 44em; } header a { color: var(--orange-light); }
-    main { padding: 32px 24px 64px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 24px; } figure { margin: 0; } figure a.beeld { display: block; } figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; background: var(--sand); } figcaption { margin-top: 8px; } figcaption b { display: block; } figcaption small { color: var(--scaffold-gray); } figcaption small a { color: var(--orange-text); }
+    main { padding: 32px 24px 64px; } main h2 { font: 700 1.75rem/1.2 var(--font-heading); margin: 0 0 8px; } main section + section { margin-top: 64px; } main section > p { max-width: 44em; margin: 0 0 24px; } .rij { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 24px; } figure { margin: 0; } figure a.beeld { display: block; } figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; background: var(--sand); } figcaption { margin-top: 8px; } figcaption b { display: block; } figcaption small { color: var(--scaffold-gray); } figcaption small a { color: var(--orange-text); }
   </style>
 </head>
 <body>
-<header><div><a href="../">Dordrecht</a> / <a href="./">Kaart door de tijd</a><h1>Oude kaarten van dichtbij</h1><p>Deze kaarten liggen nog niet op hun plek in de kaart door de tijd. Kun je helpen met inpassen? <a href="../#meedoen">Doe mee</a>.</p></div></header>
-<main id="rij"></main>
+<header><div><a href="../">Dordrecht</a> / <a href="./">Kaart door de tijd</a><h1>Oude kaarten van dichtbij</h1><p>De kadasterbladen van rond 1832 en losse oude kaarten, zo scherp als de scan is.</p></div></header>
+<main>
+  <section id="kadaster"><h2>Het kadaster van rond 1832, blad voor blad</h2><p id="ktekst">De eerste kadasterkaarten van Dordrecht, Dubbeldam, De Mijl en Wieldrecht. Tik op een blad om het van dichtbij te bekijken. Scans: Nationaal Archief, Den Haag, 4.KADOR-R, publiek domein.</p><div class="rij" id="bladen"></div></section>
+  <section id="los"><h2>Losse kaarten, nog zonder vaste plek</h2><p>Deze kaarten liggen nog niet op hun plek in de kaart door de tijd. Kun je helpen met inpassen? <a href="../#meedoen">Doe mee</a>.</p><div class="rij" id="rij"></div></section>
+</main>
 <script type="module">
 const mk = (t, k) => Object.assign(document.createElement(t), k || {}), L = await fetch('los/los.json').then(r => r.json());
 document.getElementById('rij').append(...L.map(q => { const f = mk('figure'), a = mk('a', { href: `los/${q.id}.webp`, className: 'beeld' }), c = mk('figcaption'), s = mk('small'); a.append(mk('img', { src: `los/${q.id}_k.webp`, alt: `${q.naam}, ${q.jaar}`, loading: 'lazy' })); s.append([q.maker, q.licentie === 'Public domain' ? 'publiek domein' : q.licentie, q.door].filter(Boolean).join(', ') + '. ', mk('a', { href: q.bron, textContent: 'Bron', target: '_blank', rel: 'noopener' })); c.append(mk('b', { textContent: `${q.naam} (${q.jaar})` }), s); f.append(a, c); return f; }));
+const B = await fetch('blad/bladen.json').then(r => r.json()), link = (t, u, buiten) => mk('a', { href: u, textContent: t, ...(buiten ? { target: '_blank', rel: 'noopener' } : {}) });
+document.getElementById('bladen').append(...B.map(q => { const f = mk('figure'), a = mk('a', { href: `blad/${q.id}.webp`, className: 'beeld' }), c = mk('figcaption'), s = mk('small'), v = q.vak; a.append(mk('img', { src: `blad/${q.id}_k.webp`, alt: q.naam, loading: 'lazy' })); if (v) s.append(link('Op de kaart', `./#plek=${Math.round(105300 + v[0] + v[2] / 2)},${Math.round(424575 + v[1] + v[3] / 2)},${(Math.max(v[2], v[3]) / 800).toFixed(1)}&a=blad_${q.id}`), ' · '); else s.append('Nog niet op de kaart gelegd · '); s.append(link(`Archief, nummer ${q.id}`, q.bron.replace('http:', 'https:'), true)); c.append(mk('b', { textContent: `${q.naam} (${q.jaar || 'rond 1832'})` }), s); f.append(a, c); return f; }));
+if (location.hash) document.querySelector(location.hash === '#kadaster' ? '#kadaster' : '#los').scrollIntoView();
 </script>
 </body>
 </html>

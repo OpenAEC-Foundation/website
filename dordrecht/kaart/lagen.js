@@ -1,6 +1,6 @@
 // Alle kaartlagen van Dordrecht op een rij. Eigen kaarten komen uit de lijst van de 3D-viewer (viewer/stad/oud/historie.json), de rest rechtstreeks van de bron.
 // Coordinaten: Rijksdriehoek (EPSG:28992). De viewer rekent vanaf het nulpunt OORSPRONG.
-export const OORSPRONG = [105300, 424575], GROEPEN = { nu: 'Nu', lucht: 'Luchtfoto’s', topo: 'Topografische kaarten', stad: 'Stadsplattegronden', kadaster: 'Kadaster en HisGIS', polder: 'Polders en eiland', water: 'Rivieren en waterstaat', thema: 'Thema’s' };
+export const OORSPRONG = [105300, 424575], GROEPEN = { nu: 'Nu', lucht: 'Luchtfoto’s', topo: 'Topografische kaarten', stad: 'Stadsplattegronden', kadaster: 'Kadaster en HisGIS', blad: 'Kadaster rond 1832, blad voor blad', polder: 'Polders en eiland', water: 'Rivieren en waterstaat', thema: 'Thema’s' };
 const PDOK = 'https://service.pdok.nl/', ESRI = 'https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_';
 // tegelrasters: linksboven en meters per beeldpunt op niveau 0
 export const RASTER = { pdok: { x: -285401.92, y: 903401.92, r: 3440.64 }, esri: { x: -30515500, y: 31112400, r: 1.5875031750063502 * 2048 } };
@@ -10,7 +10,8 @@ const FOTO = [[2016, 'ortho25'], [2017, 'ortho25'], [2018, 'ortho25'], [2019, 'o
 
 // H: historie.json, K: kaarten.json, T: topotijdreis.json (jaren waarvan de bron tegels heeft)
 // E: extra/extra.json, oude kaarten die alleen op deze kaart staan
-export const maakLagen = (H, K, T, E = []) => {
+// B: blad/bladen.json, losse kadasterbladen. Zonder jaar als getal, zodat je er niet een voor een langs hoeft bij het stappen door de tijd
+export const maakLagen = (H, K, T, E = [], B = []) => {
   const L = [
     { id: 'brt', groep: 'nu', naam: 'Kaart van nu', bron: 'BRT-achtergrondkaart, Kadaster (PDOK), CC BY 4.0', ...wmts('brt/achtergrondkaart/wmts/v2_0', 'standaard', 14) },
     { id: 'grijs', groep: 'nu', naam: 'Kaart van nu, grijs', bron: 'BRT-achtergrondkaart, Kadaster (PDOK), CC BY 4.0', ...wmts('brt/achtergrondkaart/wmts/v2_0', 'grijs', 14) },
@@ -21,6 +22,7 @@ export const maakLagen = (H, K, T, E = []) => {
   for (const l of H.lagen) { if (l.groep === 'topo' && live.has(l.jaar) || l.groep === 'lucht' && foto.has(l.jaar)) continue; // van de bron is hij scherper
     L.push({ id: l.id, groep: l.groep, jaar: l.jaar, naam: l.naam, bron: l.bron + (l.ra ? '. CC BY-SA 4.0' : ''), afwijking: l.afwijking, soort: 'beeld', vak: rd(l.vak), url: `../viewer/stad/oud/${l.id}.webp` }); }
   for (const l of E) L.push({ ...l, soort: 'beeld', vak: rd(l.vak), url: l.bestand });
+  for (const l of B) if (l.ligging) L.push({ id: `blad_${l.id}`, groep: 'blad', naam: `${l.naam} (${l.jaar || 'rond 1832'})`, bron: `Nationaal Archief, Den Haag, 4.KADOR-R, nummer ${l.id}, publiek domein`, afwijking: l.afwijking, soort: 'beeld', vak: rd(l.vak), ligging: l.ligging, maat: [l.w, l.h], url: `blad/${l.id}.webp` });
   const vak = rd([-3300, -10575, 18500, 12500]); for (const [id, k] of Object.entries(K.kaart)) L.push({ id: `thema_${id}`, groep: 'thema', naam: k.naam, bron: k.bron, noot: k.noot, kleuren: k.kleuren, soort: 'beeld', vak, url: `../viewer/stad/kaart/${id}.webp` });
   L.push({ id: 'ahn', groep: 'thema', naam: 'Hoogte van de grond, elke halve meter', bron: 'AHN, maaiveld (PDOK), CC0', ...wms('rws/ahn/wms/v1_0', 'dtm_05m', 8) }, { id: 'ahn_dsm', groep: 'thema', naam: 'Hoogte met gebouwen en bomen', bron: 'AHN, oppervlak (PDOK), CC0', ...wms('rws/ahn/wms/v1_0', 'dsm_05m', 8) },
     { id: 'bodem', groep: 'thema', naam: 'Bodemkaart', bron: 'BRO Bodemkaart (PDOK)', noot: 'In de stad zelf is de bodem niet in kaart gebracht.', ...wms('bzk/bro-bodemkaart/wms/v1_0', 'soilarea', 6) }, { id: 'geomorfologie', groep: 'thema', naam: 'Vormen van het landschap', bron: 'BRO Geomorfologische kaart (PDOK)', noot: 'In de stad zelf is dit niet in kaart gebracht.', ...wms('bzk/bro-geomorfologischekaart/wms/v2_0', 'geomorphological_area', 6) });
