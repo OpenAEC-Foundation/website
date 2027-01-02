@@ -54,8 +54,8 @@ vec3 straat(vec2 u, vec3 foto_, float pix, float g0, vec2 dx, vec2 dy){
   float ver=smoothstep(.08,.3,pix); return mix(c,mix(c,foto_,hard?.35:1.),ver*(1.-wagen)); }
 `;
 export const grondVerf = (KOP, LICHT) => {
-  const GROND_V = KOP + `layout(location=0) in vec2 q; layout(location=1) in float h; layout(location=2) in vec2 n; uniform mat4 PV; uniform vec4 los; out vec3 vP; flat out vec3 vN; out vec3 nN;
-void main(){ vP=vec3(q*los.z+los.xy,h*.01-30.); vN=vec3(0,0,1); nN=vec3(n,sqrt(max(1.-dot(n,n),0.))); gl_Position=PV*vec4(vP,1.); }`;
+  const GROND_V = KOP + `layout(location=0) in vec2 q; layout(location=1) in float h; layout(location=2) in vec2 n; uniform mat4 PV; uniform vec4 los; uniform float tij; out vec3 vP; flat out vec3 vN; out vec3 nN;
+void main(){ float z=h*.01-30.; if(abs(z-.93)<.006) z+=tij; /* het water gaat mee met het getij, zie getij.js */ vP=vec3(q*los.z+los.xy,z); vN=vec3(0,0,1); nN=vec3(n,sqrt(max(1.-dot(n,n),0.))); gl_Position=PV*vec4(vP,1.); }`;
   const GROND_F = KOP + 'in vec3 nN; uniform sampler2D beeld, waterT; uniform vec4 fv, oudV, oudW; uniform sampler2D oudA, oudB; uniform vec3 oudM; uniform float grof; uniform sampler2D zomT; uniform vec4 zomV;' + LICHT + STRAAT + `
 vec4 blad(sampler2D s, vec4 v, float pix){ vec2 k=(vP.xy-v.xy)/v.zw; k.y=1.-k.y; return any(lessThan(k,vec2(0.)))||any(greaterThan(k,vec2(1.)))?vec4(0.):textureLod(s,k,log2(max(pix*float(textureSize(s,0).x)/v.z,1.))); } // oude kaart op zijn eigen plek
 void main(){ vec2 dx=dFdx(vP.xy), dy=dFdy(vP.xy); if(kern()) discard; vec2 u=(vP.xy-fv.xy)/fv.zw; float ver=length(oog-vP), pix=ver*beeldpunt, g0=log2(pix*8.), w=smoothstep(.35,.65,texture(waterT,u).r); vec3 N=normalize(nN), c=warm(texture(beeld,vec2(u.x,1.-u.y)).rgb);

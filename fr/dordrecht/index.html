@@ -50,6 +50,23 @@
     @media (max-width: 600px) { .stuur .twee { grid-template-columns: 1fr; } }
     .stad-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-8); }
     .stad-fotos img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); display: block; }
+    .stadkop { position: relative; min-height: min(92vh, 900px); display: flex; align-items: flex-end; overflow: hidden; background: #1C1917; color: #fff; }
+    .stadkop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .stadkop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(28,25,23,.86), rgba(28,25,23,.35) 45%, rgba(28,25,23,.35)); }
+    .stadkop-tekst { position: relative; z-index: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 140px 24px 72px; }
+    .stadkop h1 { font-size: clamp(2.6rem, 9vw, 7rem); line-height: .95; letter-spacing: -.035em; color: #fff; margin: 12px 0 20px; } .stadkop h1 .accent { color: var(--orange-head); }
+    .stadkop .lead { max-width: 38em; color: #fff; font-size: 1.1875rem; margin: 0 0 28px; } .stadkop .pill-label { color: var(--orange-light); }
+    .staddoel { padding-bottom: 0; } .staddoel h2 { font-size: .9375rem; margin: 0 0 12px; } .staddoel p { font: 700 clamp(1.75rem, 4vw, 3.25rem)/1.15 var(--font-heading); letter-spacing: -.02em; color: var(--ink); max-width: 20em; margin: 0; text-wrap: balance; }
+    .tegels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .tegel { position: relative; display: block; overflow: hidden; border-radius: var(--radius-lg); min-height: 380px; color: #fff; text-decoration: none; background: #1C1917; } .tegel.groot { grid-column: 1 / -1; min-height: 520px; }
+    .tegel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; } .tegel:hover img, .tegel:focus-visible img { transform: scale(1.04); } .tegel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(28,25,23,.92), rgba(28,25,23,.5) 40%, transparent 75%); }
+    .tegel-tekst { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 22px; display: grid; gap: 6px; } .tegel-tekst strong { font: 700 1.5rem/1.15 var(--font-heading); } .groot .tegel-tekst { max-width: 36em; } .groot .tegel-tekst strong { font-size: clamp(2rem, 4vw, 3rem); }
+    .stadcijfers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: var(--sp-12) 0 0; } .stadcijfers div { display: flex; flex-direction: column-reverse; } .stadcijfers dd { margin: 0; font: 700 clamp(2rem, 4.5vw, 3.5rem)/1 var(--font-heading); letter-spacing: -.02em; color: var(--ink); } .stadcijfers dt { margin-top: 6px; }
+    .toennu { position: relative; border-radius: var(--radius-lg); overflow: hidden; --s: 50%; aspect-ratio: 16 / 9; } .toennu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .toennu .toen { clip-path: inset(0 calc(100% - var(--s)) 0 0); } .toennu::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--s); width: 3px; margin-left: -1.5px; background: #fff; pointer-events: none; }
+    .toennu input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: ew-resize; } .toennu input::-webkit-slider-thumb { appearance: none; width: 48px; height: 48px; border-radius: 50%; background: var(--orange); border: 4px solid #fff; box-shadow: 0 2px 12px rgba(0,0,0,.4); } .toennu input::-moz-range-thumb { width: 42px; height: 42px; border-radius: 50%; background: var(--orange); border: 4px solid #fff; } .toennu input:focus-visible { outline: 4px solid var(--orange); outline-offset: -4px; }
+    .toennu .jaar { position: absolute; z-index: 1; top: 16px; background: rgba(28,25,23,.85); color: #fff; padding: 6px 14px; border-radius: 8px; font-weight: 700; } .toennu .l { left: 16px; } .toennu .r { right: 16px; }
+    @media (max-width: 900px) { .tegels { grid-template-columns: 1fr; } .tegel, .tegel.groot { min-height: 400px; } .stadcijfers { grid-template-columns: 1fr 1fr; } .stadkop-tekst { padding-bottom: 48px; } .toennu { aspect-ratio: 4 / 3; } }
+    @media (prefers-reduced-motion: reduce) { .stadkop video { display: none; } .stadkop { background: #1C1917 url(/dordrecht/kop/poster.jpg) center / cover; } .tegel img { transition: none; } }
     .stad-tabel { width: 100%; border-collapse: collapse; }
     .stad-tabel th, .stad-tabel td { text-align: left; padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--concrete); vertical-align: top; }
     .stad-tabel code { font-family: var(--font-code); white-space: nowrap; }
@@ -159,54 +176,47 @@
 
   <main id="main">
 
-  <header class="product-head surface-spot">
-    <div class="product-head-inner">
+  <header class="stadkop">
+    <video autoplay muted loop playsinline poster="/dordrecht/kop/poster.jpg" aria-hidden="true">
+      <source src="/dordrecht/kop/dordrecht-kop-1280.mp4" type="video/mp4" media="(max-width: 768px)">
+      <source src="/dordrecht/kop/dordrecht-kop-2560.mp4" type="video/mp4">
+    </video>
+    <div class="stadkop-tekst">
       <p class="pill-label" data-i18n="header.label">Exemple de jumeau numérique</p>
       <h1>Dordrecht in <span class="accent">3D</span></h1>
       <p class="lead" data-i18n="header.desc">Voici à quoi peut ressembler le jumeau numérique d’une ville. Tout Dordrecht en 3D, avec les cartes et photos aériennes de 1550 à aujourd’hui au même endroit, construit avec des données ouvertes.</p>
       <div class="btn-group"><a href="/dordrecht/viewer/" class="btn btn-primary" data-i18n="header.b3">Ouvrir la ville en 3D</a> <a href="/dordrecht/kaart/" class="btn btn-secondary" data-i18n="header.bk">Ouvrir la carte à travers le temps</a></div>
     </div>
-    <figure class="shot-float shot-overlap">
-      <img src="/shared/assets/screenshots/dordrecht-3d.jpg" alt="La Grote Kerk et la Merwekade le soir, dans le modèle 3D" data-i18n="alt.a" data-i18n-attr="alt" width="1600" height="900" fetchpriority="high">
-    </figure>
   </header>
 
-  <section class="section after-overlap"><div class="container">
-    <div class="section-head">
-      <h2 data-i18n="model.title">Que contient-il ?</h2>
+  <section class="section staddoel"><div class="container">
+    <h2 class="pill-label on-light" data-i18n="land.doel">Notre objectif</h2>
+    <p data-i18n="land.doelt">Montrer toute l’histoire de Dordrecht en 3D, aussi fidèlement que possible.</p>
+  </div></section>
+
+  <section class="section"><div class="container">
+    <div class="section-head"><h2 data-i18n="land.o">Explorez la ville</h2></div>
+    <div class="tegels">
+      <a class="tegel groot" href="/dordrecht/viewer/"><img src="/shared/assets/screenshots/dordrecht-dordthuis.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="land.gt">La ville en 3D</strong><span data-i18n="land.g">Marchez, roulez ou naviguez dans tout Dordrecht. L’eau suit le niveau réel et les ponts s’ouvrent.</span></span></a>
+      <a class="tegel" href="/dordrecht/kaart/"><img src="/shared/assets/screenshots/dordrecht-kaart.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="model.k.title">La carte à travers le temps</strong><span data-i18n="model.k.desc">Plus de 220 cartes et photos aériennes à leur place : ville et polders depuis 1550, HisGIS 1832, les photos de la RAF de 1944 et chaque année jusqu’à aujourd’hui. Faites glisser une année sur une autre.</span></span></a>
+      <a class="tegel" href="/dordrecht/kaart/#plek=105300,425250,3&amp;a=grijs&amp;over=fotos"><img src="/shared/assets/screenshots/dordrecht-fotos.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="model.f.title">Photos anciennes sur la carte</strong><span data-i18n="model.f.desc">4 827 photos de la banque d’images des Archives régionales, à l’endroit où se tenait le photographe et dans la même direction. Chacune renvoie à l’original.</span></span></a>
+      <a class="tegel" href="/dordrecht/kaart/#plek=105900,424900,2.5&amp;a=tijdreis1930&amp;over=tekeningen"><img src="/shared/assets/screenshots/dordrecht-tek.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="model.a.title">Plans de construction</strong><span data-i18n="model.a.desc">223 bâtiments sont reconstitués d’après le plan conservé aux archives, même disparus ou jamais construits. Chaque bâtiment renvoie à sa feuille.</span></span></a>
     </div>
-    <div class="features features-center stad-vier">
-      <div class="feature">
-        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-grid"/></svg></div>
-        <h3 data-i18n="model.b.title">Bâtiments</h3>
-        <p data-i18n="model.b.desc">Tous les bâtiments de la commune, avec année de construction et usage. Les monuments connus et des rues entières du centre sont modélisés en détail.</p>
-      </div>
-      <div class="feature">
-        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-globe"/></svg></div>
-        <h3 data-i18n="model.o.title">Espace public</h3>
-        <p data-i18n="model.o.desc">Routes, eau, ponts, quais, lampadaires et 228 000 arbres, à leur emplacement mesuré.</p>
-      </div>
-      <div class="feature">
-        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div>
-        <h3 data-i18n="model.k.title">La carte à travers le temps</h3>
-        <p data-i18n="model.k.desc">Plus de 220 cartes et photos aériennes à leur place : ville et polders depuis 1550, HisGIS 1832, les photos de la RAF de 1944 et chaque année jusqu’à aujourd’hui. Faites glisser une année sur une autre.</p>
-      </div>
-      <div class="feature">
-        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-document"/></svg></div>
-        <h3 data-i18n="model.a.title">Plans de construction</h3>
-        <p data-i18n="model.a.desc">223 bâtiments sont reconstitués d’après le plan conservé aux archives, même disparus ou jamais construits. Chaque bâtiment renvoie à sa feuille.</p>
-      </div>
-      <div class="feature">
-        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-history"/></svg></div>
-        <h3 data-i18n="model.f.title">Photos anciennes sur la carte</h3>
-        <p data-i18n="model.f.desc">4 827 photos de la banque d’images des Archives régionales, à l’endroit où se tenait le photographe et dans la même direction. Chacune renvoie à l’original.</p>
-      </div>
-    </div>
-    <p class="stad-noot"><a href="/dordrecht/kaart/#plek=105300,425250,3&amp;a=grijs&amp;over=fotos" class="btn btn-secondary" data-i18n="model.bf">Ouvrir les photos sur la carte</a></p>
-    <div class="stad-fotos">
-      <img src="/shared/assets/screenshots/dordrecht-3d-binnenstad.jpg" alt="Le centre de Dordrecht en automne, dans le modèle 3D" data-i18n="alt.b" data-i18n-attr="alt" width="1600" height="900" loading="lazy">
-      <img src="/shared/assets/screenshots/dordrecht-3d-poort.jpg" alt="La Groothoofdspoort et le Wijnhaven, dans le modèle 3D" data-i18n="alt.c" data-i18n-attr="alt" width="1600" height="900" loading="lazy">
-      <img src="/shared/assets/screenshots/dordrecht-3d-biesbosch.jpg" alt="La Nieuwe Merwede et le Biesbosch en été, dans le modèle 3D" data-i18n="alt.d" data-i18n-attr="alt" width="1600" height="900" loading="lazy">
+    <dl class="stadcijfers">
+      <div><dt data-i18n="land.n1">arbres à leur place</dt><dd>228.000</dd></div>
+      <div><dt data-i18n="land.n2">cartes et photos aériennes</dt><dd>230+</dd></div>
+      <div><dt data-i18n="land.n3">photos anciennes sur la carte</dt><dd>4.800</dd></div>
+      <div><dt data-i18n="land.n4">bâtiments d’après les plans</dt><dd>223</dd></div>
+    </dl>
+  </div></section>
+
+  <section class="section"><div class="container">
+    <div class="section-head"><h2 data-i18n="land.tt">Hier et aujourd’hui</h2><p data-i18n="land.td">Faites glisser entre septembre 1944 et aujourd’hui.</p></div>
+    <div class="toennu" id="toennu">
+      <img src="/shared/assets/screenshots/dordrecht-nu.jpg" alt="Photo aérienne du centre de Dordrecht en 2026" data-i18n="land.nu" data-i18n-attr="alt" width="1600" height="900" loading="lazy">
+      <img class="toen" src="/shared/assets/screenshots/dordrecht-toen.jpg" alt="Photo aérienne de la RAF du centre de Dordrecht en septembre 1944" data-i18n="land.toen" data-i18n-attr="alt" width="1600" height="900" loading="lazy">
+      <span class="jaar l">1944</span><span class="jaar r">2026</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Faire glisser entre 1944 et aujourd’hui" data-i18n="land.ta" data-i18n-attr="aria-label">
     </div>
     <p class="stad-noot" data-i18n="model.note">La position et la hauteur sont mesurées. Les fenêtres et devantures sont en partie relevées sur photo et en partie estimées.</p>
     <p class="stad-bron" data-i18n="model.src">Sources : 3D BAG (tudelft3d, 3DGI), BAG et BGT (Kadaster), AHN, © OpenStreetMap contributors.</p>
@@ -331,6 +341,7 @@
 </footer>
 <!-- footer:end --></div>
   <script src="/dordrecht/insturen.js" defer></script>
+  <script>(function(){var t=document.getElementById("toennu"),i=t&&t.querySelector("input");if(i)i.addEventListener("input",function(){t.style.setProperty("--s",i.value+"%")})})()</script>
   <script src="/shared/i18n.js?v=20261105"></script>
 </body>
 </html>

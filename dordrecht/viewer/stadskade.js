@@ -34,7 +34,7 @@ export const maakLoop = L => {
     for (let i = o; i < o + n; i++) { const x = L.x[i], y = L.y[i], nx = L.nx[i], ny = L.ny[i], ln = hypot(nx, ny) || 1; if (i > o) u += hypot(x - L.x[i - 1], y - L.y[i - 1]); const land = kl(L.land[i]), nat = kl(L.nat[i]), top = L.r[0][i], a = p + L.lift[i], b = max(a, top);
       if (s === 6) { const r = [-.5, .5, 1.7, 3].map((d, k) => { const e = d * .7, z = p - .1 + max(0, e) * .06; return [R.punt(x + nx * e, y + ny * e, z, u + k * 3.7, 0, a, b, 0, 0, 1, 3, land, s), R.punt(x + nx * e, y + ny * e, z + 2.1, u + k * 3.7, 2.1, a, b, 0, 0, 1, 3, land, s)]; }); if (r0) r.forEach(([c, d], k) => R.vier(r0[k][0], c, d, r0[k][1])); r0 = r; continue; }
       const w = [0, .5, 1].map(f => W.punt(x - nx * L.ww[i] * f, y - ny * L.ww[i] * f, p + .02, u, -L.ww[i] * f, a, b, 0, 0, 1, 0, nat, s)); if (w0) for (let k = 0; k < 2; k++) W.vier(w0[k], w[k], w[k + 1], w0[k + 1]); w0 = w;
-      if (s !== 5) { const m = M.punt(x, y, p - .4, u, p, a, b, -nx / ln, -ny / ln, 0, 1, land, s); M.punt(x, y, top, u, p, a, b, -nx / ln, -ny / ln, 0, 1, land, s); if (m0 >= 0) M.vier(m0, m, m + 1, m0 + 1); m0 = m; }
+      if (s !== 5) { const m = M.punt(x, y, p - 1.5 /* ook bij laag water staat de muur nog in het water */, u, p, a, b, -nx / ln, -ny / ln, 0, 1, land, s); M.punt(x, y, top, u, p, a, b, -nx / ln, -ny / ln, 0, 1, land, s); if (m0 >= 0) M.vier(m0, m, m + 1, m0 + 1); m0 = m; }
       const l = AF.map((d, k) => { const e = L.lw[i] * d / 7.5; return M.punt(x + nx * e, y + ny * e, L.r[k][i], u, e, a, p, 0, 0, 1, 2, land, s); }); if (l0) for (let k = 0; k < 4; k++) M.vier(l0[k], l[k], l[k + 1], l0[k + 1]); l0 = l; }
     o += n; });
   return { W, M, R };
@@ -58,12 +58,12 @@ float kran(vec2 p){ return h13(vec3(p,7.31)); }
 float kvoeg(float v, float w, float pix){ float f=abs(fract(v)-.5)*2.; return mix(smoothstep(1.-w*2.,1.-w,f),w*1.5,clamp(pix,0.,1.)); }
 vec3 ksteen(vec3 c, vec2 p, float pix){ float r=floor(p.y/.075), x=p.x/.22+.5*mod(r,2.), v=max(kvoeg(x,.06,pix/.05),kvoeg(p.y/.075,.16,pix/.03)); return mix(c*mix(.78+.44*kran(vec2(floor(x),r)),1.,clamp(pix/.1,0.,1.)),vec3(.36,.34,.31),v*.5); }
 vec2 kkei(vec2 p){ vec2 i=floor(p), f=p-i; float a=9., b=9., w=0.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=vec2(x,y), k=i+g, d=g+vec2(kran(k),kran(k+31.7))*.8+.1-f; float e=dot(d,d); if(e<a){ b=a; a=e; w=kran(k+5.3); } else if(e<b) b=e; } return vec2(sqrt(b)-sqrt(a),w); }`;
-const KADE_V = `layout(location=0) in vec3 q; layout(location=1) in vec4 l; layout(location=2) in vec4 n; layout(location=3) in vec4 k; uniform mat4 PV; out vec3 vP; flat out vec3 vN; out vec4 vL; flat out int vD, vS; out vec3 vC;
-void main(){ vP=q; vec3 m=n.xyz; m=mix(m,m-256.,step(128.,m)); vN=m/127.; vD=int(n.w+.5); vL=l; vC=k.rgb/255.; vS=int(k.w+.5); gl_Position=PV*vec4(q,1.); }`;
+const KADE_V = `layout(location=0) in vec3 q; layout(location=1) in vec4 l; layout(location=2) in vec4 n; layout(location=3) in vec4 k; uniform mat4 PV; uniform float tij; out vec3 vP; flat out vec3 vN; out vec4 vL; flat out int vD, vS; out vec3 vC;
+void main(){ vP=q; vec3 m=n.xyz; m=mix(m,m-256.,step(128.,m)); vN=m/127.; vD=int(n.w+.5); vL=l; if(vD==0&&abs(q.z-.95)<.006) vP.z+=tij; if(vD==1&&abs(l.y-.93)<.006) vL.y+=tij; vC=k.rgb/255.; vS=int(k.w+.5); gl_Position=PV*vec4(vP,1.); }`;
 const KADE_F = `
 in vec4 vL; flat in int vD, vS; in vec3 vC; uniform mat4 PV; uniform vec4 pv; uniform float voor;
 // VOOR: schuif de diepte langs de kijklijn naar de hoogte van het scheve maaiveld ervoor; alleen de ruimte tussen het water en die hoogte telt mee
-void main(){ vec3 r=oog-vP; float ver=length(r), hor=length(r.xy), pix=ver*beeldpunt, g0=log2(pix*8.), k=.003; if(vD==1&&dot(r,vN)<0.) discard;
+void main(){ vec3 r=oog-vP; float ver=length(r), hor=length(r.xy), pix=ver*beeldpunt, g0=log2(pix*8.), k=voor<-.5?0.:.003; /* de echte diepte zonder verschuiving: anders ligt het water voor het kielzog en de schaduw van boten */ if(vD==1&&dot(r,vN)<0.) discard;
   if(voor>.5&&voor<1.5&&vD<2){ float top=ver>430.?vL.w:vL.z; if(top>vP.z) k=max(k,min(oog.z>top?(top-vP.z)/(oog.z-vP.z):1.,(ver>430.?16.:10.)/max(hor,.1))); }
   vec4 d=PV*vec4(vP+r*min(k,.85),1.); gl_FragDepth=voor>1.5?1.:clamp(d.z/d.w*.5+.5,0.,1.); if(voor<-.5||voor>1.5) return; // alleen diepte
   vec2 uv=(vP.xy-pv.xy)/pv.z; vec3 f=pv.w>.5?texture(beeld,vec2(uv.x,1.-uv.y)).rgb:vC, c=pow(f,vec3(2.2))*vec3(1.42,1.3,1.12), N=vN; float vis=.85, sp=0.; vec2 p=vec2(vL.x,vP.z);

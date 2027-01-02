@@ -1,6 +1,7 @@
 // Bewegend water: golfjes, stroming en glinstering over het stilstaande water heen, elk beeld opnieuw. Vlakken en stroming uit bouw/stadswater.py.
 // De laag tekent alleen het verschil tussen het geschilderde water en hetzelfde water met bewegende golven. Kleur, schaduw en oevers komen
 // dus uit het bewaarde beeld en er is nergens een naad. Boomkronen (dekking 0,75 in dat beeld) blijven zo ook staan.
+import { meld as meldTij, zet as zetTij, waterstand, haal as haalStand } from './getij.js?v=304240';
 const { sin, cos, PI, min, max, hypot, floor, round, exp } = Math, graad = PI / 180;
 const klem = (v, a, b) => max(a, min(b, v)), rest = (a, b) => ((a % b) + b) % b;
 const GOLF = [5.3, 17.9, 67]; // m per herhaling: rimpels, golfjes, deining
@@ -20,8 +21,8 @@ export const golven = (n = 256, zaad = 5) => { let z = zaad; const toeval = () =
 
 // het licht, de lucht en de ruis precies zoals in stad.js: hetzelfde stuk shader
 export const gemeen = LF => { const a = LF.indexOf('float h13('), b = LF.indexOf('#ifdef KAMER', a); if (a < 0 || b < 0) throw new Error('lichtformules niet gevonden'); return LF.slice(a, b); };
-const VLAK_V = (KOP, peil) => KOP + `layout(location=0) in vec3 q; layout(location=1) in float r; uniform mat4 PV; uniform vec4 los; uniform float naar; ${peil ? 'uniform sampler2D peilT; uniform vec4 pvak;' : ''} out vec3 vP; out float vR;
-void main(){ ${peil ? 'vec2 p=q.xy*10.+los.xy; vP=vec3(p,textureLod(peilT,(p-pvak.xy)/pvak.zw,0.).r); vR=1.;' : 'vP=q*los.w+los.xyz; vR=r;'} gl_Position=PV*vec4(vP,1.); gl_Position.z+=naar; }`; // iets naar het oog toe in de diepte: ver weg is de grond grover dan dit vlak
+const VLAK_V = (KOP, peil) => KOP + `layout(location=0) in vec3 q; layout(location=1) in float r; uniform mat4 PV; uniform vec4 los; uniform float naar, tij; ${peil ? 'uniform sampler2D peilT; uniform vec4 pvak;' : ''} out vec3 vP; out float vR;
+void main(){ ${peil ? 'vec2 p=q.xy*10.+los.xy; vP=vec3(p,textureLod(peilT,(p-pvak.xy)/pvak.zw,0.).r); vR=1.;' : 'vP=q*los.w+los.xyz; if(abs(vP.z-.93)<.006) vP.z+=tij; vR=r;'} gl_Position=PV*vec4(vP,1.); gl_Position.z+=naar; }`; // iets naar het oog toe in de diepte: ver weg is de grond grover dan dit vlak
 const VLAK_F = (KOP, LF, soort, klein) => KOP + `in vec3 vP; in float vR; out vec4 uit; uniform sampler3D ruisT; uniform sampler2D golfT, stroomT, beeldT, peilT; uniform sampler2DShadow zonk, zonn; uniform mat4 ZM, ZN;
 uniform vec3 oog, zon, fase; uniform float beeldpunt, tijd, regen, kracht, wind; uniform vec4 svak, pvak, g0, g1, g2, g3; uniform vec2 wr, vlaag;
 ${gemeen(LF)}
@@ -60,8 +61,8 @@ void main(){
   float mist=exp(-max(afst-weer.w,0.)*weer.z); vec3 nevel=lucht(normalize(vec3(-V.xy,max(-V.z,0.)+.02))); vec3 A=agx(mix(nevel,nw,mist)*bel), B=agx(mix(nevel,oud,mist)*bel), v=(A-B)*ver*kracht*vrij${soort === 'vloed' ? '*.84' : ''};
   vec3 bij=max(v,vec3(0)); float af=dot(max(-v,vec3(0)),vec3(.34)), onder=max(dot(st.rgb/max(st.a,.01),vec3(.34)),.02); uit=vec4(bij,min(af/onder,.7)); }`;
 // weerschijn van een lantaarn: een streep op het water naar de kijker toe, gebroken door dezelfde golven
-const LAMP_V = KOP => KOP + `layout(location=0) in vec4 l; uniform mat4 PV; uniform vec3 oog; uniform float naar, ruwte; out vec3 vP; out vec2 vE; flat out vec3 vL; flat out float vK;
-void main(){ vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1); vE=e; float h=l.z-l.w, H=max(oog.z-l.w,.5); vec2 n=oog.xy-l.xy; float D=max(length(n),.1), m=D*h/(h+H); n/=D; vec2 z=vec2(-n.y,n.x); float R=length(vec3(D,0,H)), a=max(m-h*1.1-m*.55,0.), b=min(m+(D-m)*.62+h,D), w=(h*.12+.35+m*.05)*(1.+ruwte*5.);
+const LAMP_V = KOP => KOP + `layout(location=0) in vec4 l0; uniform mat4 PV; uniform vec3 oog; uniform float naar, ruwte, tij; out vec3 vP; out vec2 vE; flat out vec3 vL; flat out float vK;
+void main(){ vec4 l=l0; if(abs(l.w-.93)<.006) l.w+=tij; vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1); vE=e; float h=l.z-l.w, H=max(oog.z-l.w,.5); vec2 n=oog.xy-l.xy; float D=max(length(n),.1), m=D*h/(h+H); n/=D; vec2 z=vec2(-n.y,n.x); float R=length(vec3(D,0,H)), a=max(m-h*1.1-m*.55,0.), b=min(m+(D-m)*.62+h,D), w=(h*.12+.35+m*.05)*(1.+ruwte*5.);
   vP=vec3(l.xy+n*mix(a,b,e.y)+z*(e.x*2.-1.)*w*mix(.7,1.5,e.y),l.w+.02); vL=l.xyz; vK=(1.-smoothstep(1100.,1700.,R))*.8/(1.+R/420.); gl_Position=vK>0.&&h>.5?PV*vec4(vP,1.):vec4(0,0,2,1); gl_Position.z+=naar; }`;
 const LAMP_F = KOP => KOP + `in vec3 vP; in vec2 vE; flat in vec3 vL; flat in float vK; uniform vec3 oog; uniform sampler2D golfT, beeldT; uniform vec4 g0, g1; uniform float ruwte, sterk, beeldpunt; out vec4 uit;
 vec2 h_(vec2 p, vec2 r, float maat, vec2 s){ vec2 a=(texture(golfT,vec2(r.x*p.x+r.y*p.y,r.x*p.y-r.y*p.x)/maat-s).xy-.498)*7.08; return vec2(r.x*a.x-r.y*a.y,r.y*a.x+r.x*a.y); }
@@ -69,7 +70,7 @@ void main(){ vec3 V=normalize(oog-vP), L=normalize(vL-vP), H=normalize(V+L); vec
 
 export const maakLaag = async (G, { M, $ } = {}) => {
   const { gl, KOP, LF, klein, lees16, lees32 } = G, [W, F] = await Promise.all(['water', 'stroom'].map(n => G.haal(`${G.map}stad/water/${n}.bin?v=304240`)));
-  const P = Object.fromEntries(['stad', 'kern', 'vloed'].map(n => [n, G.maak(VLAK_V(KOP, n === 'vloed'), VLAK_F(KOP, LF, n, klein))])); P.lamp = G.maak(LAMP_V(KOP), LAMP_F(KOP)); await G.gereed(...Object.values(P));
+  const P = Object.fromEntries(['stad', 'kern', 'vloed'].map(n => [n, G.maak(VLAK_V(KOP, n === 'vloed'), VLAK_F(KOP, LF, n, klein))])); P.lamp = G.maak(LAMP_V(KOP), LAMP_F(KOP)); await G.gereed(...Object.values(P)); meldTij(G, P.stad, P.lamp, G.P.maaiveld);
   for (const [n, p] of Object.entries(P)) { gl.useProgram(p.p); for (const [u, e] of [['zonk', 1], ['zonn', 5], ['ruisT', 3], ['lampT', 11], ['golfT', TEX.golf], ['stroomT', TEX.stroom], ['peilT', TEX.peil], ['beeldT', TEX.beeld]]) if (p.u[u]) gl.uniform1i(p.u[u], e); if (p.u.ZN) { gl.uniformMatrix4fv(p.u.ZN, false, gl.getUniform(G.P.maaiveld.p, G.P.maaiveld.u.ZN)); G.P['bewegend' + n] = p; } } // in G.P: dan volgt de schaduw bij het oog vanzelf
 
   // ---- texturen ----
@@ -95,12 +96,14 @@ export const maakLaag = async (G, { M, $ } = {}) => {
   if (M && M.stadKlaar) M.stadKlaar.then(() => { const O = M.omgeving(); if (!O || O.water.bewegend) return; const eerst = O.water; O.water = (k, kl) => { overstroming(k).catch(e => console.warn('bewegend overstromingswater', e)); return eerst(k, kl); }; O.water.bewegend = true; const s = $ && $('overstroming'); if (s && s.value) overstroming(+s.value).catch(console.warn); }).catch(() => {});
 
   // ---- elk beeld ----
+  // de werkelijke waterstand; zonder verbinding het berekende getij
+  let WS = null; const nuStand = () => waterstand(WS, M.naarUtc(M.nu()), t => reeks(K, 'peil', t) / 100), ververs = async () => { if (typeof document !== 'undefined' && document.hidden) return; WS = await haalStand() || WS; }; if (M) { ververs(); setInterval(ververs, 6e5); } G.waterstand = () => M ? nuStand() : null;
   let LS = null, klok = 0, kracht = 1, beeld = null, gemeten = {}; const schuif = [[0, 0], [0, 0], [0, 0], [0, 0]], vlaag = [0, 0];
   const licht = L => { LS = L; const ZM = gl.getUniform(G.P.maaiveld.p, G.P.maaiveld.u.ZM); for (const p of [P.stad, P.kern, P.vloed]) { gl.useProgram(p.p); const u = p.u; gl.uniformMatrix4fv(u.ZM, false, ZM); for (const [n, v] of [['zon', L.richting], ['zonE', L.zonR], ['zonK', L.zonK], ['hemK', L.hemK], ['grK', L.grK], ['lZ', L.zenit], ['lH', L.horizon], ['lG', L.gloed]]) if (u[n]) gl.uniform3fv(u[n], v); if (u.bel) gl.uniform1f(u.bel, L.bel); } };
-  return { laag: 'water', stroom: utc => { const v = snelheden(K, utc); return { peil: reeks(K, 'peil', utc) / 100, takken: K.tak.slice(1).map(([n], i) => ({ naam: n, snelheid: v[i + 1] })) }; }, overstroming, staat: () => gemeten,
+  return { laag: 'water', stroom: utc => { const v = snelheden(K, utc); return { ...(w => ({ peil: w.nap, soort: w.soort }))(waterstand(WS, utc, t => reeks(K, 'peil', t) / 100)), takken: K.tak.slice(1).map(([n], i) => ({ naam: n, snelheid: v[i + 1] })) }; }, overstroming, staat: () => gemeten,
     los: () => { gl.activeTexture(gl.TEXTURE4); beeld = gl.getParameter(gl.TEXTURE_BINDING_2D); return {}; }, // het bewaarde beeld, net gebruikt door samenvoegen in stad.js
     levend: (PV, S, t, dt) => { const L = G.licht(); if (!L || !beeld) return; if (L !== LS) licht(L);
-      const oudeKaart = $ && $('main') && $('main').classList.contains('is-vroeger'); kracht = klem(kracht + (oudeKaart ? -dt : dt) * 3, 0, 1); if (!kracht) return; // geen golven op een oude kaart
+      if (M) zetTij(G, M, nuStand().nap); const oudeKaart = $ && $('main') && $('main').classList.contains('is-vroeger'); kracht = klem(kracht + (oudeKaart ? -dt : dt) * 3, 0, 1); if (!kracht) return; // geen golven op een oude kaart
       if (M) zetStroom(M.naarUtc(M.nu())); const st = G.beweegt() ? min(dt, .1) : 0, wind = L.wind, hw = Math.atan2(L.windR[1], L.windR[0]); klok += st;
       // elke laag schuift met zijn eigen loopsnelheid; bewaard per laag, zodat er niets verspringt als de wind draait
       const v = [.45 + wind * .03, .8 + wind * .07, .95 + wind * .06, 1.7 + wind * .14], maat = [GOLF[0], GOLF[1], GOLF[1] * 1.37, GOLF[2]], g = [.1, -.45, .5, -.12].map((d, i) => { const s = schuif[i]; s[0] = rest(s[0] + v[i] * st / maat[i], 1); s[1] = rest(s[1] + [.02, -.015, .017, .01][i] * st, 1); return [cos(hw + d), sin(hw + d), s[0], s[1]]; }); vlaag[0] = rest(vlaag[0] + L.windR[0] * (1 + wind * .5) * st, 1e6); vlaag[1] = rest(vlaag[1] + L.windR[1] * (1 + wind * .5) * st, 1e6);
