@@ -2,8 +2,8 @@
 // Elke vlucht is een vloeiende kromme die begint met de snelheid die de camera al had, dus zonder knik, ook na 'volgende' of 'vorige'.
 // Wie zelf de camera pakt, stopt de rondvlucht; 'Verder' gaat door bij dezelfde plek. Wil iemand weinig beweging zien, dan springt de camera per plek.
 // Alle feiten komen uit de eigen gegevens: stad/iconen/iconen.json, brugwerk.js, stadsevenement.js, rivieren.json en de pagina over de Dordtse gevel.
-import { BAAN, baanStaat } from './stadsevenement.js?v=304800';
-import { fase } from './brugwerk.js?v=304800';
+import { BAAN, baanStaat } from './stadsevenement.js?v=304900';
+import { fase } from './brugwerk.js?v=304900';
 const { min, max, abs, hypot, sin, cos, atan2, sqrt, exp, log, PI } = Math, graad = PI / 180, klem = (v, a, b) => min(max(v, a), b);
 
 // ---- de plekken: cam = [x, y, z, afstand, hoogtehoek, richting van waaruit je kijkt], draai = graden per seconde zolang je er bent, smal = camera op een staand scherm ----

@@ -1,6 +1,6 @@
 // Alle kaartlagen van Dordrecht op een rij. Eigen kaarten komen uit de lijst van de 3D-viewer (viewer/stad/oud/historie.json), de rest rechtstreeks van de bron.
 // Coordinaten: Rijksdriehoek (EPSG:28992). De viewer rekent vanaf het nulpunt OORSPRONG.
-import { LEGENDA } from './vector.js?v=304800';
+import { LEGENDA } from './vector.js?v=304900';
 export const OORSPRONG = [105300, 424575], GROEPEN = { nu: 'Nu', lucht: 'Luchtfoto’s', topo: 'Topografische kaarten', stad: 'Stadsplattegronden', kadaster: 'Kadaster en HisGIS', blad: 'Kadaster rond 1832, blad voor blad', polder: 'Polders en eiland', water: 'Rivieren en waterstaat', thema: 'Thema’s' };
 const PDOK = 'https://service.pdok.nl/', ESRI = 'https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_';
 // tegelrasters: linksboven en meters per beeldpunt op niveau 0
@@ -45,6 +45,7 @@ export const OVER = [
   { id: 'percelen', naam: 'Perceelgrenzen van nu', bron: 'Kadastrale kaart (PDOK), CC BY 4.0', ...wms('kadaster/kadastralekaart/wms/v5_0', 'Kadastralekaart', 11) },
   { id: 'panden', naam: 'Gebouwen van nu', bron: 'BAG, Kadaster (PDOK)', ...wms('lv/bag/wms/v2_0', 'pand', 11) },
   { id: 'beschermd', naam: 'Beschermde stads- en dorpsgezichten, monumenten', bron: 'Rijksdienst voor het Cultureel Erfgoed (PDOK)', ...wms('rce/beschermde-gebieden-cultuurhistorie/wms/v1_0', 'PS.ProtectedSite', 8) },
+  { id: 'riool', naam: 'Riool, gemalen, stuwen en waterkering', bron: 'Waterschappen (Het Waterschapshuis), GWSW en BGT, via PDOK, CC0. Buizen van het straatriool staan niet in de open data', soort: 'riool' },
   { id: 'rivieren', naam: 'Oude rivierlopen', bron: 'Archeologische kaart van de gemeente Dordrecht, ligging bij benadering', soort: 'rivieren' },
   { id: 'tekeningen', naam: 'Bouwtekeningen in het archief', bron: 'Regionaal Archief Dordrecht', soort: 'punten' },
   { id: 'ov', naam: 'Bus en trein: lijnen, haltes en stations', bron: 'Dienstregeling van Qbuzz (NDOV), geldig tot en met 17 april 2027', soort: 'ov' },
@@ -61,7 +62,7 @@ export const groepen = (F, m) => { const K = new Map(); for (const f of F) { con
 export const jaarVan = f => f.van === null ? 'Jaar onbekend' : f.van === f.tot ? `${f.van}` : `${f.van} tot ${f.tot}`;
 export const wind = h => ['noorden', 'noordoosten', 'oosten', 'zuidoosten', 'zuiden', 'zuidwesten', 'westen', 'noordwesten'][Math.round(h / 45) % 8];
 // de knoppen bovenaan: een kaart eronder en wat erop ligt. wissel: kaarten waar je dan tussen kiest
-export const POPULAIR = [['Openbaar vervoer', 'grijs', ['ov']], ['Bouwvergunningen', 'grijs', ['vergunning']], ['Meldingen', 'grijs', ['melding']], ['Leeftijd', 'leeftijd_senior', [], ['leeftijd_jong', 'leeftijd_jongeren', 'leeftijd_volwassen', 'leeftijd_midden', 'leeftijd_senior']], ['Woningwaarde', 'thema_waarde', []], ['Hoogte', 'thema_hoogte', []], ['Geluid', 'thema_geluid', []], ['Warmte', 'thema_hitte', []], ['Oude foto’s', 'grijs', ['fotos']], ['Oorlog, 1944', 'raf_1944_12_stad', [], ['raf_1944_09', 'raf_1944_12_stad', 'raf_1945_03_stad']], ['Stad in 1832', 'kadaster_1832', []], ['Stad in 1550', 'arch_1550_van_deventer', []]];
+export const POPULAIR = [['Openbaar vervoer', 'grijs', ['ov']], ['Bouwvergunningen', 'grijs', ['vergunning']], ['Meldingen', 'grijs', ['melding']], ['Leeftijd', 'leeftijd_senior', [], ['leeftijd_jong', 'leeftijd_jongeren', 'leeftijd_volwassen', 'leeftijd_midden', 'leeftijd_senior']], ['Riool en gemalen', 'grijs', ['riool']], ['Woningwaarde', 'thema_waarde', []], ['Hoogte', 'thema_hoogte', []], ['Geluid', 'thema_geluid', []], ['Warmte', 'thema_hitte', []], ['Oude foto’s', 'grijs', ['fotos']], ['Oorlog, 1944', 'raf_1944_12_stad', [], ['raf_1944_09', 'raf_1944_12_stad', 'raf_1945_03_stad']], ['Stad in 1832', 'kadaster_1832', []], ['Stad in 1550', 'arch_1550_van_deventer', []]];
 // welke tegels een vak bedekken op het niveau dat past bij r meter per beeldpunt
 export const tegels = (l, [x0, y0, x1, y1], r) => { const R = RASTER[l.raster], z = Math.min(l.max, Math.max(0, Math.round(Math.log2(R.r / r)))); if (z < l.min) return { z, T: [] }; const m = R.r / 2 ** z * 256, T = []; for (let y = Math.floor((R.y - y1) / m); y <= Math.floor((R.y - y0) / m); y++) for (let x = Math.floor((x0 - R.x) / m); x <= Math.floor((x1 - R.x) / m); x++) T.push({ x, y, vak: [R.x + x * m, R.y - (y + 1) * m, R.x + (x + 1) * m, R.y - y * m] }); return { z, T }; };
 // dichtstbijzijnde kaart in de tijd, vooruit (1) of terug (-1)

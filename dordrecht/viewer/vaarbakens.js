@@ -1,7 +1,7 @@
 // Boeien, kribbakens en oeverlichten op de rivieren, met in het donker hun eigen knipperritme.
 // Plek, soort, kleur, topteken en ritme: Rijkswaterstaat (stad/vaarbakens.json, gemaakt door bouw/vaarbakens.py). Geschat: de maten per soort, het dobberen en de fase van het ritme.
-import { maakEenvoud, inpakken, bindEenvoud } from './eenvoud.js?v=304800';
-import { meld } from './getij.js?v=304800';
+import { maakEenvoud, inpakken, bindEenvoud } from './eenvoud.js?v=304900';
+import { meld } from './getij.js?v=304900';
 const { sin, cos, PI, hypot, min, max, abs, floor } = Math, RGB = { r: [186, 32, 36], g: [18, 118, 66], y: [238, 190, 28], w: [236, 237, 234], a: [142, 148, 152], z: [34, 35, 38] }, GRIJS = [150, 155, 158];
 const LICHT = { r: [1, .05, .03], g: [.05, 1, .35], w: [1, .93, .78], y: [1, .72, .1] };
 
@@ -39,7 +39,7 @@ void main(){ float f=dein.y*6.2832, a=dein.x*sin(tijd*1.25+f), b=dein.x*.8*sin(t
   vP=vec3(R*p.xy,p.z)+plek.xyz; if(dein.x>0.&&abs(plek.z-.93)<.03) vP.z+=tij; vN=vec3(R*m.xy,m.z); vT=k.rgb; gl_Position=PV*vec4(vP,1.); }`;
 
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, D = await fetch(`${G.map}stad/vaarbakens.json?v=304800`).then(r => { if (!r.ok) throw new Error('vaarbakens.json'); return r.json(); }), E = await maakEenvoud(G, VS), P = E.P; meld(G, P);
+  const { gl, klein } = G, D = await fetch(`${G.map}stad/vaarbakens.json?v=304900`).then(r => { if (!r.ok) throw new Error('vaarbakens.json'); return r.json(); }), E = await maakEenvoud(G, VS), P = E.P; meld(G, P);
   const maak = (v, L, drijft) => L.map(r => ({ ...Object.fromEntries(v.map((k, i) => [k, r[i]])), drijft })), M = [...maak(D.drijft, D.boei, true), ...maak(D.staat, D.baken, false)], NET = new Map(), STAP = 24;
   M.forEach((m, i) => { const s = [m.vorm, m.soort, m.functie, m.kleur, m.top, m.topkleur, m.licht ? 1 : 0, m.hoogte].join(); let n = NET.get(s); if (!n) { const v = vorm(m), q = inpakken(v.P, v.K, null, v.I), b = G.buffer(q.d), ib = G.buffer(q.i, gl.ELEMENT_ARRAY_BUFFER); NET.set(s, n = { v, L: [], n: q.i.length, b, ib, a: 0 }); }
     const h = (i * .61803) % 1; Object.assign(m, { net: n, h: n.v.hoogte, dik: m.drijft ? 1 : .5, fase: h, draai: h * 6.2832, z: G.hoogte(m.x, m.y) || 0, dein: m.drijft ? (m.vorm === 'spar' ? .09 : /^LK/.test(m.soort) ? .035 : .06) : 0 }); if (m.functie === 'Lichtenlijn') m.draai = 0; n.L.push(m); });

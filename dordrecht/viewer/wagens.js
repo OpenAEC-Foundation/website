@@ -1,6 +1,6 @@
 // De wagens waar je zelf in kunt rijden, en de hulpdiensten in het gewone verkeer. Modellen: bouw/wagens.py (elektrische auto, politie, brandweer) en bouw/auto.py (de rest).
 // Alles is verzonnen verkeer: de politie- en brandweerwagens rijden zomaar rond en staan los van echte meldingen of uitrukken.
-import { inEen, tekenFietser } from './fietser.js?v=304800';
+import { inEen, tekenFietser } from './fietser.js?v=304900';
 const { min, max, abs, cos, sin, round, hypot, PI } = Math, TAU = 2 * PI;
 const kl = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // L, B, H in meters; max en snel in m/s; trek en rem in m/s²; gewicht telt mee bij een botsing; net is de naam van het model; d, el en z: hoe de camera erachter hangt

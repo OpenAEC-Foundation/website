@@ -1,6 +1,6 @@
 // Een lopend mens: heup, knie en enkel bewegen, en de voet die neerstaat blijft op zijn plek op de grond terwijl het lichaam eroverheen gaat.
 // Benen en schoenen zijn dezelfde netten als bij de fietser (dij, scheen, schoen uit bouw/fiets.py); romp en armen worden hier gemaakt.
-import { doos, loft, vormNet } from './stadsrijden.js?v=304800';
+import { doos, loft, vormNet } from './stadsrijden.js?v=304900';
 const { min, max, abs, hypot, cos, sin, atan2, acos, PI } = Math, klem = (v, a, b) => min(max(v, a), b), TAU = 2 * PI;
 export const DIJ = .455, SCHEEN = .47, NEER = .6, PAS = 1.32; // lengtes in m; zo'n deel van een pas staat een voet op de grond; een pas is links plus rechts
 const TEEN = [.13, -.1], HIEL = [-.06, -.1], draai = ([x, z], a) => [x * cos(a) - z * sin(a), x * sin(a) + z * cos(a)], glad = q => q * q * (3 - 2 * q);

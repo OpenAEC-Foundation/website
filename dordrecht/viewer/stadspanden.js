@@ -1,6 +1,6 @@
 // Twee lagen op het gebouw zelf: rijksmonumenten, en vergunningen voor funderingsherstel uit de bekendmakingen. Gegevens: bouw/stadspanden.py.
 // Over de fundering staat er alleen wat er is gepubliceerd. Of het werk is gedaan weten we niet, en over andere panden zegt het niets.
-import { datum } from './gemeente.js?v=304800';
+import { datum } from './gemeente.js?v=304900';
 
 export const FUNDERING = { verleend: ['Vergunning voor funderingsherstel gepubliceerd', '#2F9E8F'], aangevraagd: ['Vergunning voor funderingsherstel aangevraagd', '#E0A030'], genoemd: ['Funderingsherstel genoemd in een bekendmaking', '#8A8F98'], geen: ['Vergunning voor funderingsherstel aangevraagd, geen toestemming gepubliceerd', '#8A8F98'] };
 export const STAP = { verleend: 'vergunning gepubliceerd', aangevraagd: 'aanvraag of verlenging', genoemd: 'bekendmaking', geen: 'geen toestemming' };
@@ -29,7 +29,7 @@ const GLOED_F = '#version 300 es\nprecision highp float; uniform vec3 kleur, oog
 const HEK_V = '#version 300 es\nlayout(location=0) in vec4 a; uniform mat4 PV; uniform float h; out float k; void main(){ k=a.w; gl_Position=PV*vec4(a.xy,a.z+a.w*h,1.); }', HEK_F = '#version 300 es\nprecision highp float; uniform vec3 kleur; in float k; out vec4 uit; void main(){ float a=mix(.8,.05,k); uit=vec4(kleur*a,a); }';
 
 export const maakLaag = async (G, U) => {
-  const { gl } = G, { $, mk, uit, M } = U, map = new URL('stad/panden/', import.meta.url).href, V = '?v=304800', rgb = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16) / 255), INFO = await fetch(map + 'kaarten.json' + V).then(r => { if (!r.ok) throw new Error('kaarten.json'); return r.json(); });
+  const { gl } = G, { $, mk, uit, M } = U, map = new URL('stad/panden/', import.meta.url).href, V = '?v=304900', rgb = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16) / 255), INFO = await fetch(map + 'kaarten.json' + V).then(r => { if (!r.ok) throw new Error('kaarten.json'); return r.json(); });
   const L = { rijksmonumenten: { bestand: 'monument', aan: false, ver: 480 }, fundering: { bestand: 'fundering', aan: false, ver: 5000 } }; let gekozen = null, titelNu = '', laatst = 0, laatsteBeeld = 0, pg = null, ph = null;
   const kleurVan = i => i.soort === 'fundering' ? FUNDERING[i.stand][1] : MONUMENT, plaats = i => i.naam || i.adres || i.wat || `Rijksmonument ${i.nr}`, kort = i => { const s = plaats(i).replace(/ en \d+ andere$/, ''); return s.length > 32 ? s.slice(0, 30).trim() + '…' : s; };
 

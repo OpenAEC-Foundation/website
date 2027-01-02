@@ -1,6 +1,6 @@
 // Historische lagen: de knop Vroeger. De lagen staan in stad/oud/historie.json (bouw/historie.py), het tekenen gebeurt in stad.js en omgeving.js.
-import { osmLagen } from './osmkaart.js?v=304800';
-import { VUL } from './omgeving.js?v=304800';
+import { osmLagen } from './osmkaart.js?v=304900';
+import { VUL } from './omgeving.js?v=304900';
 const TEKST = { 1850: 'Een kleine stad aan de rivier. Dubbeldam ligt los in de polder en de Nieuwe Merwede is er nog niet.', 1880: 'Alleen de binnenstad is dicht bebouwd. Van het zuiden heeft de bron voor dit jaar geen volledige kaart.', 1900: 'De Nieuwe Merwede ligt er nu, dwars door de Biesbosch.', 1925: 'De stad is nog klein; eromheen liggen polders en grienden.', 1940: 'De eerste wijken ten zuiden van het spoor staan op de kaart.', 1957: 'De stad groeit verder naar het zuiden.', 1965: 'In een paar jaar zijn er grote wijken bij gekomen in het zuiden.', 1975: 'De bebouwing loopt verder door naar het zuiden en Dubbeldam groeit mee.', 1995: 'De wijken in het zuiden en oosten zijn gebouwd. In de Biesbosch liggen de spaarbekkens.' };
 // gebouwen die bij een laag passen, zolang je zelf niets hebt gekozen
 export const passend = (laag, zelf) => zelf || (laag.g1832 ? '1832' : 'toen');
@@ -23,7 +23,7 @@ export const toelichting = (l, gebouwen, aantal, weg = 0, vul = 0) => [l.osm ? '
 export const maakHistorie = ({ M, $, mk, druk, opent, gericht }) => {
   const paneel = $('oud'), knop = $('vroeger'), G = $('oudgroep'), J = $('jaren'), geb = $('oudgebouwen'), sterk = $('oudsterk'), tekst = $('oudtekst'); let H = null, groep = 'topo', laag = null, zelf = null, rij = [], plek = [], wacht = 0, vooraf = null;
   new ResizeObserver(() => { if (paneel.offsetHeight) $('main').style.setProperty('--oud', paneel.offsetHeight + 'px'); }).observe(paneel); // zo hoog is het paneel, voor het kaartje erboven
-  const haal = () => H ||= fetch(new URL('stad/oud/historie.json?v=304800', import.meta.url)).then(r => { if (!r.ok) throw new Error('historie.json'); return r.json(); }).then(h => ({ ...h, groepen: { topo: h.groepen.topo, osm: 'OpenStreetMap', ...h.groepen }, lagen: [...h.lagen, ...osmLagen()] })).catch(e => { H = null; throw e; });
+  const haal = () => H ||= fetch(new URL('stad/oud/historie.json?v=304900', import.meta.url)).then(r => { if (!r.ok) throw new Error('historie.json'); return r.json(); }).then(h => ({ ...h, groepen: { topo: h.groepen.topo, osm: 'OpenStreetMap', ...h.groepen }, lagen: [...h.lagen, ...osmLagen()] })).catch(e => { H = null; throw e; });
   const keuze = () => ({ gebouwen: passend(laag, zelf), sterk: sterk.value / 100 });
   const toon = async () => { clearTimeout(wacht); const l = laag, H_ = await haal(); if (laag !== l) return; const k = keuze(); geb.value = k.gebouwen; const R = M.haken && M.haken().find(q => q.naam === 'stadsrecon'); tekst.textContent = toelichting(l, k.gebouwen, H_.gebouwen1832, R && R.telt ? R.telt(l.jaar) : 0, aangevuld(H_.weg1832, l.jaar)); try { await M.vroeger(l, k); } catch (e) { console.warn('oude kaart', e); if (laag === l) tekst.textContent = 'Deze kaart kon niet worden geladen. Kies hem opnieuw.'; } };
   const wijs = l => { laag = l; const i = rij.indexOf(l); J.style.setProperty('--p', plek[i]); greep.textContent = l.jaar; J.setAttribute('aria-valuenow', l.jaar); J.setAttribute('aria-valuetext', l.naam); [...streep.children].forEach((s, k) => s.classList.toggle('is-nu', k === i)); };

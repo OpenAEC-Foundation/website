@@ -31,7 +31,7 @@ export const maakIndex = (zoek, namen, lees16) => {
 };
 
 export const maakRegister = ({ haal, map, lees16 }) => {
-  const een = f => { let p; return () => p ||= f().catch(e => { p = null; throw e; }); }, pak = n => haal(`${map}stad/${n}.bin?v=304800`), T = new Map();
+  const een = f => { let p; return () => p ||= f().catch(e => { p = null; throw e; }); }, pak = n => haal(`${map}stad/${n}.bin?v=304900`), T = new Map();
   const namen = een(async () => (await pak('namen')).kop.n.map(([naam, x, y, soort, zicht, van]) => ({ naam, x, y, soort, zicht, van, plat: plat(naam) })) /* van: beginjaar, null: alleen op de kaart van nu */);
   const index = een(async () => { const [z, n] = await Promise.all([pak('zoek'), namen()]); return maakIndex(z, n, lees16); });
   const panden = een(() => pak('pand'));

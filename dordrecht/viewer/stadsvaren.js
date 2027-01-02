@@ -1,6 +1,6 @@
 // Op het water: watertaxi, rondvaart en verhuur, met steiger, boot, bord en een kaart met links. Aanbod en opstapplaatsen komen van de sites
 // van de aanbieders (gelezen op 31-12-2026); de precieze plek langs de kade en de vorm van de boten zijn geschat. Geen logo's.
-import { vormNet, loft, doos, sloep, WATERPEIL as Z0 } from './stadsrijden.js?v=304800';
+import { vormNet, loft, doos, sloep, WATERPEIL as Z0 } from './stadsrijden.js?v=304900';
 const { min, abs, hypot, sin, cos, atan2, PI } = Math;
 // h = richting van de boot; kade: 1 = links van de boot, -1 = rechts; kz = hoogte van de kade
 export const PLEK = [

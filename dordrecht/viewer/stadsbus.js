@@ -77,7 +77,7 @@ export function maakStadsdienst(D, stationsdienst) {
   function vertrek(H, lok, n) { const [d, t] = knip(lok), set = new Set(H.map(h => h.i)), uit = []; for (const [dd, bij] of [[d - 1, -86400], [d, 0], [d + 1, 86400]]) for (const o of dag(dd)) { const L = o.p.H; for (let i = 0; i < L.length - (o.p.eindigt ? 1 : 0); i++) if (set.has(L[i])) { if (o.uitval) continue; const v = o.b0 + o.f.v[i] + bij + (o.d || 0); if (v > t && v < t + 86400) uit.push({ o, i, min: o.m + o.f.vm[i], over: v - t, lok: lok + (v - t) * 1000 }); } } return uit.sort((a, b) => a.over - b.over).slice(0, n); }
   return { D, dag, nu, plaats, plek, punt, vertrek, knip, grens };
 }
-let gedeeld = null; export const laadBus = G => gedeeld ||= G.haal(G.map + 'stad/ov/bus.bin?v=304800').then(b => leesBus(b, G.lees16, G.lees32)).catch(e => { gedeeld = null; throw e; });
+let gedeeld = null; export const laadBus = G => gedeeld ||= G.haal(G.map + 'stad/ov/bus.bin?v=304900').then(b => leesBus(b, G.lees16, G.lees32)).catch(e => { gedeeld = null; throw e; });
 
 // ---- de laag ----
 export const maakLaag = async (G, U) => {
@@ -142,5 +142,5 @@ export const maakLaag = async (G, U) => {
   const kies = (oog, d, tot) => { let best = null, bs = 1; for (const e of bussen) { const [t, r] = langs(oog, d, e.p.x, e.p.y, e.p.z + 1.6), s = r / max(3.6, t * .012); if (t > 1 && t < tot + 4 && s < bs) { bs = s; best = () => ({ ...buskaart(e.r.o), t }); } } if (best) return best(); for (const g of groepen) for (const h of g.H) { const [t, r] = langs(oog, d, h.x, h.y, h.z + 1.5), s = r / max(1.8, t * .009); if (t > 1 && t < min(tot + 2, 800) && s < bs) { bs = s; best = () => ({ ...haltekaart(g), t: min(t, tot - .01) }); } } return best && best(); };
   const naam = g => /halte|station/i.test(g.kort) ? g.kort : 'Halte ' + g.kort;
   const zoek = v => { const q = v.toLowerCase().replace(/^(bus)?halte\s+/, '').trim(), m = v.match(/^(?:bus|lijn)\s*(\w+)$/i); if (m) { const e = bussen.find(e => e.r.o.lijn === m[1].toUpperCase()); return e ? [{ naam: `Bus ${m[1]} naar ${e.r.o.naar}`, bij: 'rijdt nu, plek op dit moment', x: e.p.x, y: e.p.y, d: 90, soort: 'bus' }] : []; } if (q.length < 2) return []; return groepen.map(g => { const n = g.kort.toLowerCase(), i = n.indexOf(q); return [i === 0 ? 0 : i > 0 && /[\s/('-]/.test(n[i - 1]) ? 1 : 9, g]; }).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0] || a[1].kort.length - b[1].kort.length).slice(0, 3).map(([, g]) => ({ naam: naam(g), bij: 'bushalte, lijn ' + g.lijnen.join(', '), x: g.x, y: g.y, d: 110, soort: 'halte' })); };
-  return { laag: 'verkeer', los, levend, vast, kies, zoek, namen: groepen.map(g => ({ naam: naam(g), x: g.x, y: g.y, z: g.z + 4, soort: 'straat', zicht: 330 })), dienst: di, bussen: () => bussen, naarBus, haltekaart };
+  return { laag: 'bussen', los, levend, vast, kies, zoek, namen: groepen.map(g => ({ naam: naam(g), x: g.x, y: g.y, z: g.z + 4, soort: 'straat', zicht: 330 })), dienst: di, bussen: () => bussen, naarBus, haltekaart };
 };

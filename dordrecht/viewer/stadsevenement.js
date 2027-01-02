@@ -6,7 +6,7 @@ const { sin, cos, PI, min, max, hypot, abs, floor, round, atan2, sqrt } = Math, 
 const dag = (j, m, d) => Date.UTC(j, m - 1, d), dagVan = lok => floor(lok / DAG) * DAG, uurVan = lok => (lok - dagVan(lok)) / UUR; // plaatselijke tijd alsof het UTC is
 
 // ---- wanneer ----
-import { loper, mensNetten } from './lopend.js?v=304800';
+import { loper, mensNetten } from './lopend.js?v=304900';
 export const BAAN = { van: dag(2026, 12, 4), tot: dag(2027, 1, 4) };
 // openingstijden per dag: ijsbaandordrecht.nl/agenda, gelezen op 30-12-2026
 export const baanTijd = lok => { if (lok < BAAN.van || lok >= BAAN.tot) return null; const n = round((dagVan(lok) - BAAN.van) / DAG), w = new Date(lok).getUTCDay();
@@ -144,7 +144,7 @@ export const drukte = (k, lok) => { const m = MARKT[k], u = uurVan(lok); if (u <
 const ZEIL = R3('#2f7a3f', '#b8322a', '#2b5a9c', '#d8921c', '#8f9a94', '#e8e4d8', '#7a2f4a', '#c8b23a'), LAK_ = R3('#eeece4', '#e8e6de', '#dfe6ea', '#f0e6cc');
 
 export const maakLaag = async (G, U) => {
-  const { gl, KOP, UIT_V, DIEP_F, klein } = G, M = U.M, { kop } = await G.haal(G.map + 'stad/evenement/evenement.bin?v=304800'), O = kop.ijs, m = ijsMaten(O), LAAG = 'evenement', EENHEID = 25; let aan = true, sleutel = '', staat = {}, nu = NaN;
+  const { gl, KOP, UIT_V, DIEP_F, klein } = G, M = U.M, { kop } = await G.haal(G.map + 'stad/evenement/evenement.bin?v=304900'), O = kop.ijs, m = ijsMaten(O), LAAG = 'evenement', EENHEID = 25; let aan = true, sleutel = '', staat = {}, nu = NaN;
   const patch = f => f.replace(/else if\(soort==15\)\{ c=pow\(vT,vec3\(2\.2\)\);[^{}]*\}/, 'else if(soort==15){ c=pow(vT,vec3(2.2)); if(vL.x>0.) c=pow(textureGrad(evT,vL.xy,bx,by).rgb,vec3(2.2)); gloei=c*vL.z; }').replace('void main(){\n', 'void main(){ vec2 bx=dFdx(vL.xy), by=dFdy(vL.xy);\n').replace('in vec3 vP, vN, vL;', 'in vec3 vP, vN, vL; uniform sampler2D evT;'), LF = patch(G.LF), LFV = patch(G.LFV); if (!LF.includes('evT,vL')) console.warn('evenement: stad.js is veranderd, licht en tekst werken niet');
   const NET_V = KOP + `layout(location=0) in vec3 q; layout(location=1) in vec3 n; layout(location=2) in uint vlag; layout(location=3) in vec4 c; layout(location=4) in vec2 uv; layout(location=5) in vec4 p; layout(location=6) in vec4 t; layout(location=7) in vec4 k1; layout(location=8) in vec4 k2; uniform mat4 PV; uniform int mat_; uniform float schijn_; ${UIT_V}
 void main(){ int f=int(vlag), k=f&3; vec3 a=q, N=n; if(t.w>0.){ int b=f>>2; if(b!=0){ float z=(b==1||b==8)?0.:3.1416, w=t.z+z; vec3 h=b<4?vec3(-.03,0.,.9):vec3(.2,0.,1.36); float g=b<4?t.w*(.42*sin(w)-.1):t.w*.7*sin(w), e=b<4?t.w*.3*max(0.,-sin(w))*sign(q.y):0.; a-=h; a=vec3(a.x*cos(g)+a.z*sin(g),a.y,a.z*cos(g)-a.x*sin(g)); a.y-=a.z*e; a+=h; N=vec3(N.x*cos(g)+N.z*sin(g),N.y,N.z*cos(g)-N.x*sin(g)); } a*=t.x; } else a.x*=t.x;
