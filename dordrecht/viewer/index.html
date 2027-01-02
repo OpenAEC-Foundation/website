@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C1917">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="app-180.png">
+<meta name="apple-mobile-web-app-title" content="Dordrecht">
+<title>Dordrecht in 3D | OpenAEC</title>
+<meta name="description" content="Heel Dordrecht in 3D, op schaal, met het station en de Burgemeester de Raadtsingel in detail en treinen en bussen die volgens de dienstregeling rijden.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../gedeeld/style.css">
+<link rel="stylesheet" href="dordrecht.css?v=304240">
+</head>
+<body>
+<main id="main" class="dd">
+  <canvas id="beeld" tabindex="0" aria-label="3D-model van Dordrecht, met het station en de Burgemeester de Raadtsingel in detail. Sleep om te draaien, beweeg met W, A, S en D, gebruik de pijltjestoetsen of kies een standpunt. Dubbelklik op straat om daar op ooghoogte te lopen. Klik op een gebouw voor het bouwjaar."></canvas>
+  <div class="dd-namen" id="namen"></div>
+  <p class="dd-laden" id="laden" role="status">Dordrecht wordt opgebouwd…</p>
+
+  <header class="dd-kop">
+    <h1>Dordrecht</h1>
+    <p>De hele stad op schaal, het stationsgebied in detail</p>
+  </header>
+
+  <section class="dd-bord" id="bord" aria-label="Vertrektijden">
+    <div class="dd-bord-kop"><div class="dd-soort" id="soort" role="group" aria-label="Vertrektijden van"><button type="button" data-s="trein" aria-pressed="true">Treinen</button><button type="button" data-s="bus" aria-pressed="false">Bussen</button></div><time id="klok">--:--:--</time><button type="button" id="vouw" aria-expanded="true" aria-controls="lijst">Inklappen</button></div>
+    <ol id="lijst"></ol>
+    <p id="bordnoot" hidden></p>
+  </section>
+
+  <section class="dd-kaart" id="kaart" aria-live="polite" hidden><button type="button" id="kaartweg" aria-label="Sluiten">×</button><h2></h2><p></p><div id="inhoud" hidden></div><button type="button" class="dd-knop" id="volg">Meerijden</button></section>
+
+  <section class="dd-oud" id="oud" aria-label="Oude kaarten" hidden>
+    <div class="dd-oud-jaren dd-oud-groepen" role="group" aria-label="Soort kaart" id="oudgroep"></div>
+    <div class="dd-tijd" id="jaren" role="slider" tabindex="0" aria-label="Jaar van de kaart: sleep, scroll of gebruik de pijltjestoetsen"></div>
+    <div class="dd-oud-voet"><label>Gebouwen <select id="oudgebouwen"><option value="toen">Wat er toen al stond</option><option value="1832">Van 1832</option><option value="nu">De stad van nu</option><option value="geen">Geen</option></select></label><button type="button" class="dd-knop" id="oudmeer" aria-expanded="false" aria-controls="oudtekst">Meer</button><label class="dd-oud-dek">Dekking <input type="range" id="oudsterk" min="20" max="100" step="5" value="100"></label><p id="oudtekst" role="status"></p></div>
+  </section>
+
+  <div class="dd-grepen" id="grepen"></div>
+  <span class="dd-mik" aria-hidden="true"></span>
+  <p class="dd-tip" id="looptip" role="status" hidden></p>
+
+  
+
+  <section class="dd-legenda" id="legenda" aria-label="Legenda ondergrond" hidden>
+    <h2>Ondergrond</h2>
+    <ul><li style="--k:#dcb76b">zand</li><li style="--k:#9e945c">kleiig zand, leem</li><li style="--k:#5c8561">klei</li><li style="--k:#5c331c">veen</li><li style="--k:#8a8478">ophoging, overig</li><li class="l-putten" style="--k:#1a8ce6" hidden>filter van een grondwaterput</li><li class="l-energie" style="--k:#cc2980" hidden>bodemlus voor verwarming</li><li class="l-warmte" style="--k:#db3314" hidden>warmtenet</li><li class="l-warmte" style="--k:#f29e80" hidden>warmtenet, gepland</li></ul>
+    <p id="legendatekst"></p>
+  </section>
+
+  
+
+  <ul class="dd-zoekuit" id="zoekuit" role="listbox" aria-label="Gevonden plekken" hidden></ul>
+  <section class="dd-legenda" id="themalegenda" aria-label="Legenda kaartkleuren" hidden><div data-l="water" hidden></div><div data-l="grond" hidden></div><div data-l="kleur" hidden></div></section>
+
+  
+
+  
+
+  
+
+  <nav class="dw-rail" id="rail" aria-label="Werelden">
+    <button type="button" data-w="kijken" aria-expanded="false" aria-controls="lagen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg>Kijken</button>
+    <button type="button" data-w="onderweg" aria-expanded="false" aria-controls="lagen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l2-7h12l2 7v3H4zM7 19v2M17 19v2M4 16h16"/></svg>Onderweg</button>
+    <button type="button" data-w="tijd" aria-expanded="false" aria-controls="lagen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2"/></svg>Tijd</button>
+    <button type="button" data-w="gemeente" aria-expanded="false" aria-controls="lagen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M3 10l9-6 9 6z"/></svg>Gemeente</button>
+    <button type="button" data-w="ondergrond" aria-expanded="false" aria-controls="lagen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Ondergrond</button>
+  </nav>
+  <section class="dd-lagen dw-blad" id="lagen" aria-labelledby="wereldnaam" hidden>
+    <div class="dd-paneelkop"><h2 id="wereldnaam">Kijken</h2><button type="button" class="dd-sluit" id="bladweg" aria-label="Sluiten">×</button></div>
+    <p class="dw-uitleg" id="wereldtekst"></p>
+    <input type="search" class="dw-filter" id="wereldzoek" aria-label="Zoek in alle functies" placeholder="Zoek in alle functies" autocomplete="off" spellcheck="false">
+    <p class="dw-leeg" id="wereldleeg" role="status" hidden>Geen functie gevonden. Zoek je een adres of bedrijf, gebruik dan de balk bovenaan.</p>
+    <div id="modellagen">
+      <div class="dw-wereld" data-wereld="kijken" data-naam="Kijken" data-tekst="Waar je bent en wat je ziet." hidden>
+    <div id="gaan"><h3>Ga naar</h3>
+    <div class="dd-plekken" role="group" aria-label="Standpunt" id="standpunt">
+      <button type="button" data-v="stad">Hele stad</button><button type="button" data-v="overzicht">Overzicht</button><button type="button" data-v="station" aria-pressed="true">Station</button><button type="button" data-v="perrons">Perrons</button><button type="button" data-v="singel">Singel</button><button type="button" data-v="nr31">Nr. 31</button><button type="button" data-v="tunnel">Tunnel</button><button type="button" data-v="boven">Kaart</button>
+    </div>
+    <div id="wijkgroep" hidden><select id="wijk" aria-label="Ga naar een wijk"><option value="">Naar een wijk</option></select></div>
+  
+    <button class="dd-knop" type="button" id="stil" hidden>Beweging aan</button>
+    </div>
+    <details data-g="stad" open><summary>Stad<span class="dd-tel"></span></summary><div data-groep="stad">
+      <label><input type="checkbox" data-laag="omgeving" checked> Heel Dordrecht buiten het station</label>
+      <label><input type="checkbox" data-laag="gebouwen" checked> Gebouwen</label>
+      <label><input type="checkbox" data-laag="bomen" checked> Bomen</label>
+      <label><input type="checkbox" data-laag="straat" checked> Straatmeubilair en schuttingen</label>
+      <label><input type="checkbox" data-laag="foto" checked> Luchtfoto</label>
+      <label><input type="checkbox" id="straatnamen" checked> Namen van wijken, straten en water</label>
+    </div></details>
+    <details data-g="kleur"><summary>Kaartkleuren en overstroming<span class="dd-tel"></span></summary><div data-groep="kleur">
+      <label class="dd-thema">Kleur <select id="thema"><option value="">Zoals in het echt</option><option value="bouwjaar">Bouwjaar</option><option value="gebruik">Gebruik</option><option value="monument">Monumenten</option></select></label>
+      <label class="dd-thema">Grond <select id="grondkaart"><option value="">Zoals in het echt</option><option value="hoogte">Hoogte</option><option value="geluid">Geluid</option><option value="hitte">Warmte in de stad</option><option value="dichtheid">Inwoners per km²</option><option value="ouderen">65 jaar en ouder</option><option value="waarde">Woningwaarde</option><option value="zonnestroom">Zonnepanelen</option></select></label>
+      <label class="dd-thema">Overstroming <select id="overstroming"><option value="">Geen</option><option value="1">1 op 10 per jaar</option><option value="2">1 op 100 per jaar</option><option value="3">1 op 1.000 per jaar</option><option value="4">1 op 10.000 per jaar</option><option value="5">1 op 100.000 per jaar</option></select></label>
+      <p id="themanoot" role="status"></p>
+    </div></details>
+    <details data-g="overig" hidden><summary>Overig<span class="dd-tel"></span></summary><div data-groep="overig" id="stadslagen"></div></details>
+      </div>
+      <div class="dw-wereld" data-wereld="onderweg" data-naam="Onderweg" data-tekst="Zelf op pad, en wat er rijdt en vaart." hidden>
+    <h3>Zelf op pad</h3>
+    <div class="dd-plekken" role="group" aria-label="Zelf op pad" id="rijden">
+      <button type="button" id="lopen" aria-pressed="false">Lopen</button><button type="button" data-v="fiets" hidden>Fiets</button><button type="button" data-v="auto" hidden>Auto</button><button type="button" data-v="boot" hidden>Boot</button><button type="button" data-v="vliegtuig" hidden>Vliegtuig</button>
+    </div>
+    <p id="rijdennoot" role="status">Je begint bij de plek waar je nu kijkt.</p>
+    <details open data-g="verkeer"><summary>Verkeer en water<span class="dd-tel"></span></summary><div data-groep="verkeer">
+      <label><input type="checkbox" id="bordaan" checked> Vertrektijden in beeld</label>
+      <label><input type="checkbox" data-laag="verkeer" checked> Auto's, fietsen en mensen</label>
+      <label><input type="checkbox" data-laag="treinen" checked> Treinen</label>
+      <label><input type="checkbox" data-laag="spoor" checked> Rails en bovenleiding</label>
+    </div></details>
+      </div>
+      <div class="dw-wereld" data-wereld="tijd" data-naam="Tijd" data-tekst="Vroeger, nu en later. En het weer." hidden>
+    <button type="button" class="dd-knop dw-groot" id="vroeger" aria-expanded="false" aria-controls="oud">Oude kaarten, 1545 tot nu</button>
+    <details open data-g="vroeger"><summary>Vroeger in beeld<span class="dd-tel"></span></summary><div data-groep="vroeger">
+    </div></details>
+    <button type="button" class="dd-knop dw-groot" id="ontwerpknop" hidden>Ontwerp zelf een wijk</button>
+    <details open data-g="straks"><summary>Straks in beeld<span class="dd-tel"></span></summary><div data-groep="straks"></div></details>
+    <div class="dd-weer" id="weer">
+    <h3>Tijd en weer</h3>
+    <div class="dd-snelheid" role="group" aria-label="Snelheid van de tijd" id="tijd"><button type="button" data-t="1" aria-pressed="true">Nu</button><button type="button" data-t="5">5×</button><button type="button" data-t="20">20×</button><button type="button" id="volgende">Volgende trein</button></div>
+    <div class="dd-weertijd"><label for="weertijd">Tijd</label><output id="weeruur" for="weertijd">12:00</output></div>
+    <input type="range" id="weertijd" min="0" max="1439" step="5" value="720">
+    <div class="dd-weerdag"><input type="date" id="weerdag" aria-label="Datum"><button type="button" class="dd-knop" id="weernu">Nu</button></div>
+    <p id="weerzon"></p>
+    <div class="dd-weerkeuze" role="group" aria-label="Weer"><button type="button" data-w="nu" aria-pressed="true">Weer van nu</button><button type="button" data-w="helder" aria-pressed="false">Helder</button><button type="button" data-w="bewolkt" aria-pressed="false">Bewolkt</button><button type="button" data-w="regen" aria-pressed="false">Regen</button><button type="button" data-w="mist" aria-pressed="false">Mist</button><button type="button" data-w="sneeuw" aria-pressed="false">Sneeuw</button><button type="button" data-w="storm" aria-pressed="false">Storm</button></div>
+    <p id="weertekst" role="status"></p>
+    <p><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a></p>
+  
+    </div>
+      </div>
+      <div class="dw-wereld" data-wereld="gemeente" data-naam="Gemeente" data-tekst="Wat er is, wat er speelt en wat geregeld is." hidden>
+    <button type="button" class="dd-knop dw-groot" id="gidsknop" hidden>Bedrijven en plekken zoeken</button>
+    <details open data-g="plekken"><summary>Bedrijven, plekken en meldingen<span class="dd-tel"></span></summary><div data-groep="plekken">
+      <label><input type="checkbox" data-laag="namen"> Naambordjes rond het station</label>
+      <label hidden><input type="checkbox" id="p2000" disabled> 112-meldingen</label>
+      <p id="p2000noot" role="status" hidden></p>
+    </div></details>
+    <details data-g="regelen" hidden><summary>Regelen en melden<span class="dd-tel"></span></summary><div data-groep="regelen" id="regelen"></div></details>
+    <fieldset id="gemlagen" hidden><legend class="dd-weg">Lagen van de gemeente</legend><div></div><ul id="gemkleur" class="dd-gemkleur" aria-label="Kleuren van het bestemmingsplan" hidden></ul><p id="gemnoot" role="status"></p></fieldset>
+      </div>
+      <div class="dw-wereld" data-wereld="ondergrond" data-naam="Ondergrond" data-tekst="Wat er onder de straat ligt." hidden>
+    <details open data-g="bodem" data-tijdelijk><summary>Ondergrond<span class="dd-tel"></span></summary><div data-groep="bodem">
+      <label><input type="checkbox" data-laag="ondergrond"> Ondergrond tot 50 m</label>
+      <label><input type="checkbox" data-laag="diep"> Diepe ondergrond tot 415 m</label>
+      <label><input type="checkbox" data-laag="sonderingen"> Sonderingen</label>
+      <label><input type="checkbox" data-laag="boringen"> Boringen tot 124 m</label>
+      <label><input type="checkbox" data-laag="putten"> Grondwaterputten</label>
+      <label><input type="checkbox" data-laag="energie"> Bodemwarmte</label>
+      <label><input type="checkbox" data-laag="warmte"> Warmtenet</label>
+      <label id="laag-kabels" hidden><input type="checkbox" data-laag="kabels"> KLIC-gebied en glasvezelontwerp</label>
+      <button type="button" class="dd-knop" id="diep3">Doorsnede tot 3 km diep</button>
+    </div></details>
+    <details open data-g="opslaan" data-tijdelijk><summary>Doorsnede en opslaan<span class="dd-tel"></span></summary><div data-groep="opslaan">
+      <button type="button" class="dd-knop" id="doos" aria-pressed="false">Doorsnede maken</button>
+      <button type="button" class="dd-knop" id="ifcx">Opslaan als IFCX</button>
+      <p id="ifcxnoot" role="status"></p>
+    </div></details>
+      </div>
+      <div class="dw-wereld" data-wereld="ontwerp" data-bij="tijd" data-naam="Ontwerp een wijk" data-tekst="" id="ontwerp" hidden>
+    <button type="button" class="dd-stil" id="ontwerpterug">Terug naar Tijd</button>
+      </div>
+      <div class="dw-wereld dd-gids" data-wereld="gids" data-bij="gemeente" data-naam="Bedrijven en plekken" data-tekst="" id="gids" hidden>
+    <button type="button" class="dd-stil" id="gidsterug">Terug naar Gemeente</button>
+    <input type="search" id="gidszoek" aria-label="Zoek op naam, soort, straat, wijk, telefoonnummer of website" placeholder="Naam, soort, straat, wijk of telefoon" autocomplete="off" spellcheck="false">
+    <div class="dd-gidskeus"><select id="gidssoort" aria-label="Soort"></select><select id="gidswat" aria-label="Precies soort zaak"></select><select id="gidsvolgorde" aria-label="Volgorde"><option value="beste">Beste eerst</option><option value="dichtbij">Dichtbij eerst</option><option value="naam">Op naam</option></select></div>
+    <label><input type="checkbox" id="gidsopen"> Nu open</label>
+    <p id="gidstel" role="status"></p>
+    <ul id="gidslijst"></ul>
+    <p id="gidsleeg" hidden>Niets gevonden. Probeer een ander woord, of kies "Alles" bij soort.</p>
+    <button type="button" class="dd-knop" id="gidsmeer" hidden></button>
+    <p>Uit <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> en <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a>. Niet elk bedrijf staat erin, en wie thuis werkt staat er bewust niet in.</p>
+  
+      </div>
+    <button type="button" class="dd-stil" id="herstel">Standaard terugzetten</button>
+    </div>
+  </section>
+  <div class="dw-zoek"><div class="dd-groep dd-zoekgroep" id="zoekgroep" hidden><input type="search" id="zoek" role="combobox" aria-label="Zoek een adres, straat, postcode, bedrijf of plek" aria-expanded="false" aria-controls="zoekuit" aria-autocomplete="list" placeholder="Zoek adres, bedrijf of plek" autocomplete="off" spellcheck="false"></div></div>
+  <div class="dw-zoom"><div class="dd-groep dd-zoom" role="group" aria-label="Zoomen"><button type="button" id="min" aria-label="Uitzoomen">−</button><button type="button" id="plus" aria-label="Inzoomen">+</button></div></div>
+  <details class="dd-bron"><summary>Bronnen</summary><p>Gebouwen: <a href="https://3dbag.nl">3D BAG</a>, 3D geoinformation en 3DGI (CC BY 4.0), bewerkt; buiten het stationsgebied uitgave 2026.12.15. Straten, sporen, perrons, water en bruggen: BGT. Wijken en kerncijfers per buurt: CBS. Overstromingen: LIWO, Rijkswaterstaat. Geluid en warmte: RIVM. Straatmeubilair buiten het stationsgebied: BGT. Bruggen en bomen: AHN en BGT. Voorzieningen, waterbus en veren: © OpenStreetMap-bijdragers en OVapi. Vaarwegen en stroming: Rijkswaterstaat. Verkeersdrukte: NDW. Parkeertarieven: RDW. Funderingen per buurt: RVO (CC BY 4.0), bewerkt. Rijrichting: NWB. Hoogte, bomen en hagen: AHN. Grond, tuinen en de kleur van bomen en land in de zomer: luchtfoto’s Beeldmateriaal via PDOK (CC BY 4.0), bewerkt. Adressen, bedrijven en kerken: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-bijdragers</a> (ODbL). Ondergrond: GeoTOP, REGIS II en sonderingen, boringen, grondwaterputten en bodemlus, TNO en BRO (CC0). Warmtenet: provincie Zuid-Holland. Diepe lagen: NLOG. Bovenleiding en seinen: ProRail (CC BY 4.0), bewerkt. Lantaarnpalen: overzicht van de gemeente Dordrecht, BGT en Rijkswaterstaat (CC0); twee derde buiten het stationsgebied is geschat. Boomsoorten, gemeentelijke monumenten, speeltoestellen en kunstwerken: lijsten van de gemeente Dordrecht; makers van beelden ook van © OpenStreetMap-bijdragers. Bustijden: dienstregeling Drechtsteden via het NDOV Loket. Adressen, gebruik en bouwjaar per gebouw: BAG. Straatnamen: BGT. Namen van wijken, water en gebieden, en hoogspanningsmasten: TOP10NL, Kadaster (CC BY 4.0), bewerkt. Rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed. Vergunningen en meldingen: officiële bekendmakingen van de overheid. Bestemmingen: Kadaster. Kadaster van 1832, percelen en gebouwen: <a href="https://hisgis.nl">HisGIS</a> en provincie Zuid-Holland. Plattegronden en kadaster 1881: Uit de Collectie van het Regionaal Archief Dordrecht. Minuutplans, landmeterskaarten en polderkaarten: Nationaal Archief. Waterstaats- en rivierkaarten: Rijkswaterstaat. Luchtfoto’s 1944 en 1945: Wageningen University &amp; Research. Luchtfoto’s 2006 en 2008: Kadaster; 2011: Cyclomedia/Aerodata. Topografische kaarten: Kadaster, <a href="https://www.topotijdreis.nl/">Topotijdreis</a>, via Esri Nederland. Rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed. Parkeren: RDW. Bouwtekeningen: Regionaal Archief Dordrecht. Weer: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Stand van zon en maan: berekend. Nummer 31: eigen model. Dienstregeling: open NS-dienstregeling via NDOV. Ramen en gevels van de andere panden, treinkeuze per rit en verkeer zijn een schatting.</p></details>
+</main>
+<script type="module" src="dordrecht.js?v=304240"></script>
+</body>
+</html>

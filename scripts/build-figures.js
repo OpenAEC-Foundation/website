@@ -47,7 +47,7 @@ function readJson(rel) {
 
 function htmlFiles(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue;
+    if (e.name.startsWith('.') || SKIP_DIRS.has(e.name) || (e.isDirectory() && path.basename(dir) === 'dordrecht')) continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) htmlFiles(p, out);
     else if (e.name.endsWith('.html')) out.push(p);

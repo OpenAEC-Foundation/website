@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oude kaarten van Dordrecht</title>
+  <meta name="description" content="Oude kaarten van Dordrecht, het eiland en de rivieren om van dichtbij te bekijken, met bron en licentie.">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../gedeeld/style.css">
+  <style>
+    body { margin: 0; } header { background: var(--ink); color: #fff; padding: 32px 24px; } header > div, main { max-width: 1200px; margin: 0 auto; } header h1 { color: #fff; font: 700 clamp(1.75rem, 4vw, 2.75rem)/1.1 var(--font-heading); margin: 8px 0; } header p { margin: 0; max-width: 44em; } header a { color: var(--orange-light); }
+    main { padding: 32px 24px 64px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 24px; } figure { margin: 0; } figure a.beeld { display: block; } figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; background: var(--sand); } figcaption { margin-top: 8px; } figcaption b { display: block; } figcaption small { color: var(--scaffold-gray); } figcaption small a { color: var(--orange-text); }
+  </style>
+</head>
+<body>
+<header><div><a href="../">Dordrecht</a> / <a href="./">Kaart door de tijd</a><h1>Oude kaarten van dichtbij</h1><p>Deze kaarten liggen nog niet op hun plek in de kaart door de tijd. Kun je helpen met inpassen? <a href="../#meedoen">Doe mee</a>.</p></div></header>
+<main id="rij"></main>
+<script type="module">
+const mk = (t, k) => Object.assign(document.createElement(t), k || {}), L = await fetch('los/los.json').then(r => r.json());
+document.getElementById('rij').append(...L.map(q => { const f = mk('figure'), a = mk('a', { href: `los/${q.id}.webp`, className: 'beeld' }), c = mk('figcaption'), s = mk('small'); a.append(mk('img', { src: `los/${q.id}_k.webp`, alt: `${q.naam}, ${q.jaar}`, loading: 'lazy' })); s.append([q.maker, q.licentie === 'Public domain' ? 'publiek domein' : q.licentie, q.door].filter(Boolean).join(', ') + '. ', mk('a', { href: q.bron, textContent: 'Bron', target: '_blank', rel: 'noopener' })); c.append(mk('b', { textContent: `${q.naam} (${q.jaar})` }), s); f.append(a, c); return f; }));
+</script>
+</body>
+</html>

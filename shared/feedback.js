@@ -37,6 +37,7 @@
     ['open-calculations-studio', 'Open CalcSheet Studio', 'OpenAEC-Foundation/Open-CalcSheet-Studio', 'team'],
     ['open-safety-studio', 'Open Safety Studio', 'OpenAEC-Foundation/open-safety-studio', 'team'],
     ['open-3d-viewer', 'Open 3D Viewer', 'OpenAEC-Foundation/open-3d-viewer', 'team'],
+    ['dordrecht', 'Dordrecht digital twin', 'OpenAEC-Foundation/Dordrecht-Twin', 'public'],
     ['ifccad', 'IFCCAD', 'OpenAEC-Foundation/ifccad', 'public']
   ];
 

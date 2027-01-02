@@ -1,0 +1,49 @@
+// Alle kaartlagen van Dordrecht op een rij. Eigen kaarten komen uit de lijst van de 3D-viewer (viewer/stad/oud/historie.json), de rest rechtstreeks van de bron.
+// Coordinaten: Rijksdriehoek (EPSG:28992). De viewer rekent vanaf het nulpunt OORSPRONG.
+export const OORSPRONG = [105300, 424575], GROEPEN = { nu: 'Nu', lucht: 'Luchtfoto’s', topo: 'Topografische kaarten', stad: 'Stadsplattegronden', kadaster: 'Kadaster en HisGIS', polder: 'Polders en eiland', water: 'Rivieren en waterstaat', thema: 'Thema’s' };
+const PDOK = 'https://service.pdok.nl/', ESRI = 'https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_';
+// tegelrasters: linksboven en meters per beeldpunt op niveau 0
+export const RASTER = { pdok: { x: -285401.92, y: 903401.92, r: 3440.64 }, esri: { x: -30515500, y: 31112400, r: 1.5875031750063502 * 2048 } };
+const wmts = (dienst, laag, max, vorm = 'png') => ({ soort: 'tegel', raster: 'pdok', min: 6, max, url: (z, x, y) => `${PDOK}${dienst}?service=WMTS&request=GetTile&version=1.0.0&layer=${laag}&style=default&tilematrixset=EPSG:28992&tilematrix=${String(z).padStart(2, '0')}&tilecol=${x}&tilerow=${y}&format=image/${vorm}` });
+const wms = (dienst, laag, min = 9) => ({ soort: 'tegel', raster: 'pdok', min, max: 18, url: (z, x, y) => { const m = RASTER.pdok.r / 2 ** z * 256, a = RASTER.pdok.x + x * m, b = RASTER.pdok.y - y * m; return `${PDOK}${dienst}?service=WMS&request=GetMap&version=1.3.0&layers=${laag}&styles=&crs=EPSG:28992&bbox=${a},${b - m},${a + m},${b}&width=256&height=256&format=image/png&transparent=true`; } });
+const FOTO = [[2016, 'ortho25'], [2017, 'ortho25'], [2018, 'ortho25'], [2019, 'ortho25'], [2020, 'ortho25'], [2021, 'orthoHR'], [2022, 'orthoHR'], [2023, 'orthoHR'], [2024, 'orthoHR'], [2025, 'orthoHR'], [2026, 'orthoHR']];
+
+// H: historie.json, K: kaarten.json, T: topotijdreis.json (jaren waarvan de bron tegels heeft)
+export const maakLagen = (H, K, T) => {
+  const L = [
+    { id: 'brt', groep: 'nu', naam: 'Kaart van nu', bron: 'BRT-achtergrondkaart, Kadaster (PDOK), CC BY 4.0', ...wmts('brt/achtergrondkaart/wmts/v2_0', 'standaard', 14) },
+    { id: 'grijs', groep: 'nu', naam: 'Kaart van nu, grijs', bron: 'BRT-achtergrondkaart, Kadaster (PDOK), CC BY 4.0', ...wmts('brt/achtergrondkaart/wmts/v2_0', 'grijs', 14) },
+    { id: 'bgt', groep: 'nu', naam: 'Kaart van elk stukje straat (BGT)', bron: 'BGT, Kadaster (PDOK), CC0', ...wmts('lv/bgt/wmts/v1_0', 'standaardvisualisatie', 16), min: 11 }];
+  for (const [jaar, maat] of FOTO) L.push({ id: `foto${jaar}`, groep: 'lucht', jaar, naam: `Luchtfoto ${jaar}`, bron: `Beeldmateriaal Nederland (PDOK), CC BY 4.0. ${maat === 'orthoHR' ? '8 of 10' : '25'} cm per beeldpunt`, ...wmts('hwh/luchtfotorgb/wmts/v1_0', `${jaar}_${maat}`, maat === 'orthoHR' ? 16 : 14, 'jpeg') });
+  const live = new Set(T.map(t => parseInt(t))), foto = new Set(FOTO.map(f => f[0]));
+  for (const t of T) L.push({ id: `tijdreis${t}`, groep: 'topo', jaar: parseInt(t), naam: `Topografische kaart ${t.replace('_', ' tot ')}`, bron: 'Topotijdreis, Kadaster, via Esri Nederland', soort: 'tegel', raster: 'esri', min: 3, max: 11, url: (z, x, y) => `${ESRI}${t}/MapServer/tile/${z}/${y}/${x}` });
+  for (const l of H.lagen) { if (l.groep === 'topo' && live.has(l.jaar) || l.groep === 'lucht' && foto.has(l.jaar)) continue; // van de bron is hij scherper
+    L.push({ id: l.id, groep: l.groep, jaar: l.jaar, naam: l.naam, bron: l.bron + (l.ra ? '. CC BY-SA 4.0' : ''), afwijking: l.afwijking, soort: 'beeld', vak: rd(l.vak), url: `../viewer/stad/oud/${l.id}.webp` }); }
+  const vak = rd([-3300, -10575, 18500, 12500]); for (const [id, k] of Object.entries(K.kaart)) L.push({ id: `thema_${id}`, groep: 'thema', naam: k.naam, bron: k.bron, noot: k.noot, kleuren: k.kleuren, soort: 'beeld', vak, url: `../viewer/stad/kaart/${id}.webp` });
+  L.push({ id: 'ahn', groep: 'thema', naam: 'Hoogte van de grond, elke halve meter', bron: 'AHN, maaiveld (PDOK), CC0', ...wms('rws/ahn/wms/v1_0', 'dtm_05m', 8) }, { id: 'ahn_dsm', groep: 'thema', naam: 'Hoogte met gebouwen en bomen', bron: 'AHN, oppervlak (PDOK), CC0', ...wms('rws/ahn/wms/v1_0', 'dsm_05m', 8) },
+    { id: 'bodem', groep: 'thema', naam: 'Bodemkaart', bron: 'BRO Bodemkaart (PDOK)', noot: 'In de stad zelf is de bodem niet in kaart gebracht.', ...wms('bzk/bro-bodemkaart/wms/v1_0', 'soilarea', 6) }, { id: 'geomorfologie', groep: 'thema', naam: 'Vormen van het landschap', bron: 'BRO Geomorfologische kaart (PDOK)', noot: 'In de stad zelf is dit niet in kaart gebracht.', ...wms('bzk/bro-geomorfologischekaart/wms/v2_0', 'geomorphological_area', 6) });
+  const volg = Object.keys(GROEPEN); return L.sort((a, b) => volg.indexOf(a.groep) - volg.indexOf(b.groep) || (a.jaar || 0) - (b.jaar || 0));
+};
+// vak in de viewer: linksonder, breedte en hoogte. Hier: linksonder en rechtsboven
+export const rd = ([x, y, b, h]) => [x + OORSPRONG[0], y + OORSPRONG[1], x + b + OORSPRONG[0], y + h + OORSPRONG[1]];
+// wat bovenop elke kaart kan
+export const OVER = [
+  { id: 'percelen', naam: 'Perceelgrenzen van nu', bron: 'Kadastrale kaart (PDOK), CC BY 4.0', ...wms('kadaster/kadastralekaart/wms/v5_0', 'Kadastralekaart', 11) },
+  { id: 'panden', naam: 'Gebouwen van nu', bron: 'BAG, Kadaster (PDOK)', ...wms('lv/bag/wms/v2_0', 'pand', 11) },
+  { id: 'beschermd', naam: 'Beschermde stads- en dorpsgezichten, monumenten', bron: 'Rijksdienst voor het Cultureel Erfgoed (PDOK)', ...wms('rce/beschermde-gebieden-cultuurhistorie/wms/v1_0', 'PS.ProtectedSite', 8) },
+  { id: 'rivieren', naam: 'Oude rivierlopen', bron: 'Archeologische kaart van de gemeente Dordrecht, ligging bij benadering', soort: 'rivieren' },
+  { id: 'tekeningen', naam: 'Bouwtekeningen in het archief', bron: 'Regionaal Archief Dordrecht', soort: 'punten' },
+  { id: 'fotos', naam: 'Oude foto’s, waar de fotograaf stond', bron: 'Beeldbank van het Regionaal Archief Dordrecht, CC BY-SA 4.0. Plek en kijkrichting berekend', soort: 'fotos' }];
+// ---- oude foto's: [x, y, richting, klasse, van, tot, inventarisnummer, id] ----
+const BANK = 'https://beeldbank.regionaalarchiefdordrecht.nl/search/detail/id/', BEELD_ = 'https://rad-objects.legendo.nl/images/webpics/';
+export const leesFotos = d => d.f.map(([x, y, h, klasse, van, tot, nr, id]) => { const n = nr.split('_')[1] || ''; return { x, y, h, klasse, van, tot, nr, link: BANK + id, beeld: /^\d{2}/.test(n) ? `${BEELD_}${n[0]}/${n[1]}/${nr}.jpg` : null }; });
+// foto's zonder jaar doen alleen mee als het hele bereik aanstaat
+export const inJaren = (F, a, b, heel) => F.filter(f => f.van === null ? heel : f.tot >= a && f.van <= b);
+// wie dicht op elkaar staat wordt een groep: m = breedte van een vakje in meters
+export const groepen = (F, m) => { const K = new Map(); for (const f of F) { const k = `${Math.floor(f.x / m)},${Math.floor(f.y / m)}`, g = K.get(k); if (g) { g.L.push(f); g.x += f.x; g.y += f.y; } else K.set(k, { L: [f], x: f.x, y: f.y }); } return [...K.values()].map(g => ({ L: g.L, x: g.x / g.L.length, y: g.y / g.L.length })); };
+export const jaarVan = f => f.van === null ? 'Jaar onbekend' : f.van === f.tot ? `${f.van}` : `${f.van} tot ${f.tot}`;
+export const wind = h => ['noorden', 'noordoosten', 'oosten', 'zuidoosten', 'zuiden', 'zuidwesten', 'westen', 'noordwesten'][Math.round(h / 45) % 8];
+// welke tegels een vak bedekken op het niveau dat past bij r meter per beeldpunt
+export const tegels = (l, [x0, y0, x1, y1], r) => { const R = RASTER[l.raster], z = Math.min(l.max, Math.max(0, Math.round(Math.log2(R.r / r)))); if (z < l.min) return { z, T: [] }; const m = R.r / 2 ** z * 256, T = []; for (let y = Math.floor((R.y - y1) / m); y <= Math.floor((R.y - y0) / m); y++) for (let x = Math.floor((x0 - R.x) / m); x <= Math.floor((x1 - R.x) / m); x++) T.push({ x, y, vak: [R.x + x * m, R.y - (y + 1) * m, R.x + (x + 1) * m, R.y - y * m] }); return { z, T }; };
+// dichtstbijzijnde kaart in de tijd, vooruit (1) of terug (-1)
+export const buur = (L, l, kant) => { const D = L.filter(q => q.jaar).sort((a, b) => a.jaar - b.jaar || a.id.localeCompare(b.id)), i = D.indexOf(l); return i < 0 ? kant > 0 ? D[0] : D[D.length - 1] : D[i + kant] || null; };

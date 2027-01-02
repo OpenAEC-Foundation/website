@@ -1,0 +1,65 @@
+// Lagen van de gemeente: vergunningen en andere bekendmakingen, bestemmingsplan, monumenten, parkeren en projecten.
+// De lagen worden als één bovenaanzicht getekend; stad.js projecteert dat op de grond, de gevels en de daken.
+export const LAGEN = {
+  lopend: { naam: 'Lopende aanvragen', kleur: '#F59E0B' }, besluit: { naam: 'Besluiten, laatste jaar', kleur: '#16A34A' }, werk: { naam: 'Werk aan straat en bodem', kleur: '#D6452B' },
+  verkeer: { naam: 'Verkeersbesluiten', kleur: '#2F7BE8' }, evenement: { naam: 'Evenementen', kleur: '#B04BD8' }, project: { naam: 'Projecten', kleur: '#0E9F9A' },
+  bestemming: { naam: 'Bestemmingsplan', kleur: '#E8C840' }, archeologie: { naam: 'Archeologie', kleur: '#A0703C' }, monument: { naam: 'Rijksmonumenten', kleur: '#C2255C' }, parkeren: { naam: 'Betaald parkeren', kleur: '#4F6BD8' } };
+export const STAND = { aangevraagd: 'Aangevraagd', verlengd: 'Aangevraagd, beslistermijn verlengd', verleend: 'Verleend', geweigerd: 'Geweigerd', gestopt: 'Ingetrokken of gestopt', gemeld: 'Gemeld', besloten: 'Besloten', voornemen: 'Voornemen' };
+// kleuren van de bestemmingen, zoals op Nederlandse plankaarten gebruikelijk is
+export const BESTEMMING = { wonen: '#F5E04B', woongebied: '#F2E68A', tuin: '#C5DB8C', groen: '#4FAE4A', verkeer: '#B9BCC2', water: '#6FB7E9', gemengd: '#F0A868', centrum: '#F28C7D', maatschappelijk: '#D9A36A', bedrijf: '#B58BD0', kantoor: '#D9A5C7', detailhandel: '#F2A0A8', horeca: '#EE7F2D' };
+const MND = 'januari februari maart april mei juni juli augustus september oktober november december'.split(' '), DAG = 864e5;
+export const datum = d => { const [j, m, g] = d.split('-').map(Number); return `${g} ${MND[m - 1]} ${j}`; };
+const hoofd = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+// één bericht: waar gaat het over, waar is het, en wat is de stand
+export function lees(titel, type) {
+  let t = titel.replace(/^Rectificatie (op|van|publicatie)?[^,:]*[,:]\s*/i, ''); const z = titel.match(/zaaknummer:?\s*([\w-]*\d)/i), v = type.startsWith('verkeersbesluit');
+  const soort = v ? 'verkeer' : /samenkomst|evenement|festival|festiviteit|buurtfeest|straatfeest|demonstratie|betoging|kermis|optocht/i.test(t) || type === 'evenementmelding' ? 'evenement' : /^andere (melding|vergunning)/.test(type) && !/^Aanvraag vergunning voor/i.test(t) || /graafwerk|graven|saner|sloopwerk|openbare ruimte voor het plaatsen|geluidshinder|kabels|leiding/i.test(t) ? 'werk' : 'vergunning';
+  const stand = /geen toestemming|geweigerd|weigering/i.test(t) ? 'geweigerd' : /^ingetrokken|intrekking|buiten behandeling|^intrekken van (een |de )?aanvraag/i.test(t) ? 'gestopt' : /verlenging (van de )?beslistermijn/i.test(t) ? 'verlengd' : /^voornemen|publicatie voornemen/i.test(t) ? 'voornemen' : /^(toestemming|vergunning)|verleen/i.test(t) ? 'verleend' : /aanvraag/i.test(t) ? 'aangevraagd' : /melding/i.test(t) ? 'gemeld' : v ? 'besloten' : 'gemeld';
+  t = t.replace(/\s*\bte Dordrecht\b,?\s*/g, ' ').replace(/[,\s]*(te\s+)?zaaknummer:?.*$/i, '').trim(); let waar = ''; const w = !v && (t.match(/^(.*?)\s+op (?:de )?locatie\s+(.+)$/i) || t.match(/^(.*\bplaatsen van .*?)\s+op (?:de|het) (.+)$/i)); if (w) { t = w[1]; waar = w[2].replace(/^t\.?h\.?v\.?\s*/i, 'bij ').replace(/\s*e\.o\.?\s*$/, ' en omgeving').replace(/\s*\bong\.?$/, '').trim(); if (/onbekend/i.test(waar)) waar = ''; }
+  t = t.replace(/^(geen toestemming|toestemming|verlenging beslistermijn op een aanvraag vergunning|kennisgeving aanvraag \w+|aanvraag (omgevings)?vergunning|aanvraag|vergunning|melding)\s*,?\s*(voor|van|op)?\s*(melding\s+)?/i, '').replace(/^(het|een)\s+/i, '').trim();
+  return { soort, stand, zaak: z ? z[1] : '', wat: hoofd(t), waar: hoofd(waar) };
+}
+const oppervlak = R => { let a = 0; for (const r of R) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += (r[j] * r[i + 1] - r[i] * r[j + 1]) / 200; return Math.abs(a); };
+export const erin = (R, x, y) => { x *= 10; y *= 10; let u = false; for (const r of R) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) u = !u; return u; };
+// een punt dat echt in het vlak ligt, binnen het model
+export const punt = R => { let b = null, m = 0; for (const r of R) { let a = 0, x = 0, y = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const k = r[j] * r[i + 1] - r[i] * r[j + 1]; a += k; x += (r[j] + r[i]) * k; y += (r[j + 1] + r[i + 1]) * k; } if (Math.abs(a) > m) { m = Math.abs(a); b = [x / (30 * a), y / (30 * a), r]; } } if (!b) return null; let [x, y] = b; x = Math.max(-590, Math.min(590, x)); y = Math.max(-265, Math.min(265, y)); if (!erin(R, x, y)) { const s = []; for (const r of R) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y * 10) !== (r[j + 1] > y * 10)) s.push(((r[j] - r[i]) * (y * 10 - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) / 10); s.sort((p, q) => p - q); let d = 0; for (let i = 0; i + 1 < s.length; i += 2) if (s[i + 1] - s[i] > d) { d = s[i + 1] - s[i]; x = (s[i] + s[i + 1]) / 2; } } return [x, y]; };
+// berichten over dezelfde zaak horen bij elkaar; het laatste bericht bepaalt de stand
+export function zaken(berichten, nu = Date.now()) {
+  const Z = new Map(); for (const [id, titel, type, dag, vorm] of [...berichten].sort((a, b) => a[3] < b[3] ? -1 : a[3] > b[3] ? 1 : a[0] < b[0] ? -1 : 1)) {
+    if (/gehandicaptenparkeer/i.test(titel)) continue; const l = lees(titel, type), k = l.zaak || id; let z = Z.get(k); if (!z) Z.set(k, z = { k, wat: l.wat, waar: l.waar, soort: l.soort, stappen: [], vorm }); if (vorm.length) z.vorm = vorm; if (l.wat.length > 8 && !/^Rectificatie/i.test(titel)) z.wat = l.wat; z.waar = l.waar || z.waar; z.stand = l.stand; z.dag = dag; z.stappen.push({ id, stand: l.stand, dag, titel }); }
+  const u = []; for (const z of Z.values()) { if (!z.vorm.length) continue; const oud = (nu - Date.parse(z.dag)) / DAG, d = [...z.stappen.at(-1).titel.matchAll(new RegExp(`(\\d{1,2}) (${MND.join('|')}) (20\\d\\d)`, 'gi'))].at(-1), eind = d && Date.UTC(+d[3], MND.indexOf(d[2].toLowerCase()), +d[1]); z.m2 = oppervlak(z.vorm); z.plek = punt(z.vorm); if (!z.plek) continue;
+    z.laag = z.soort === 'vergunning' ? z.stand === 'aangevraagd' || z.stand === 'verlengd' ? oud < 365 ? 'lopend' : '' : oud < 365 ? 'besluit' : '' : z.soort === 'werk' ? oud < 183 ? 'werk' : '' : z.soort === 'verkeer' ? oud < 365 ? 'verkeer' : '' : (eind ? eind > nu - 60 * DAG : oud < 60) ? 'evenement' : ''; z.oud = oud; u.push(z); }
+  return u.sort((a, b) => a.dag < b.dag ? 1 : -1);
+}
+// WKT in Rijksdriehoek naar ringen in decimeters vanaf het midden van het model
+export const ringen = wkt => (wkt.match(/\([^()]+\)/g) || []).map(r => { const p = r.slice(1, -1).split(',').flatMap(q => { const [x, y] = q.trim().split(/\s+/).map(Number); return [Math.round((x - 105300) * 10), Math.round((y - 424575) * 10)]; }); return p.length > 6 && p[0] === p.at(-2) && p[1] === p.at(-1) ? p.slice(0, -2) : p; }).filter(r => r.length > 5 && r.every(Number.isFinite));
+const raakt = R => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const r of R) for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); c = Math.max(c, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]); } return a < 6000 && c > -6000 && b < 2750 && d > -2750; };
+
+export function maakGemeente(D, zetBeeld, pandVorm = () => null) {
+  // een stip van het adres wordt het hele gebouw
+  const breed = Z => { for (const z of Z) if (z.m2 < 60 && z.soort === 'vergunning') { const v = pandVorm(...z.plek); if (v) { z.vorm = [v]; z.m2 = oppervlak(z.vorm); } } return Z; };
+  let Z = breed(zaken(D.berichten)); const aan = new Set(), doek = document.createElement('canvas'), S = 2; doek.width = 1200 * S; doek.height = 550 * S; const c = doek.getContext('2d'); let gekozen = null;
+  const items = { bestemming: D.bestemming.map(([groep, naam, plan, jaar, url, vorm]) => ({ laag: 'bestemming', groep, naam, plan, jaar, url, vorm })), archeologie: D.dubbel.filter(d => /archeo/i.test(d[1])).map(([, naam, plan, jaar, url, vorm]) => ({ laag: 'archeologie', naam: naam.replace(/^Waarde - /, ''), plan, jaar, url, vorm })),
+    monument: [...D.gezicht.map(([naam, jaar, url, vorm]) => ({ laag: 'monument', gezicht: true, naam, jaar, url, vorm })), ...D.monument.map(([nr, naam, url, vorm]) => ({ laag: 'monument', nr, naam, url, vorm, plek: punt(vorm) }))], parkeren: D.parkeren.map(([s, n, vorm]) => ({ laag: 'parkeren', tarief: s === 'tarief', n, vorm })), project: D.project.map(([naam, stand, tekst, url, x, y]) => ({ laag: 'project', naam, stand, tekst, url, plek: [x, y], vorm: [] })) };
+  const lijst = n => items[n] || Z.filter(z => z.laag === n), SEC = ['#5B7BE0', '#8E6BD6', '#3FA7C9', '#C77BB8', '#6BAA75', '#D0925A'];
+  const pad = R => { c.beginPath(); for (const r of R) { for (let i = 0; i < r.length; i += 2) c[i ? 'lineTo' : 'moveTo']((r[i] / 10 + 600) * S, (r[i + 1] / 10 + 275) * S); c.closePath(); } }, vul = (R, kleur, a, lijn = 1, dik = 1) => { pad(R); c.fillStyle = kleur; c.strokeStyle = kleur; c.globalAlpha = a; if (a) c.fill('evenodd'); if (lijn) { c.globalAlpha = lijn; c.lineWidth = dik * S; c.stroke(); } c.globalAlpha = 1; };
+  const kleurVan = i => i.laag === 'bestemming' ? BESTEMMING[i.groep] || '#CCCCCC' : i.stand === 'geweigerd' || i.stand === 'gestopt' ? '#D33A3A' : i.laag === 'project' && i.stand === 'klaar' ? '#6B8F8D' : LAGEN[i.laag] ? LAGEN[i.laag].kleur : '#8A8F98';
+  function teken() { c.clearRect(0, 0, doek.width, doek.height);
+    if (aan.has('parkeren')) { let k = 0; for (const p of items.parkeren.filter(p => !p.tarief)) vul(p.vorm, SEC[k++ % SEC.length], .38, .9, .6); for (const p of items.parkeren.filter(p => p.tarief)) vul(p.vorm, '#1E3FAE', 0, 1, 1.2); }
+    if (aan.has('bestemming')) for (const p of items.bestemming) vul(p.vorm, kleurVan(p), .62, 0); if (aan.has('bestemming')) for (const p of items.bestemming) vul(p.vorm, '#3A3A3A', 0, .55, .35);
+    if (aan.has('archeologie')) for (const p of items.archeologie) vul(p.vorm, LAGEN.archeologie.kleur, /3/.test(p.naam) ? .25 : .42, .9, .6);
+    if (aan.has('monument')) for (const p of items.monument) vul(p.vorm, LAGEN.monument.kleur, p.gezicht ? .12 : .75, 1, p.gezicht ? 1.4 : .5);
+    for (const z of Z.filter(z => z.laag && aan.has(z.laag)).sort((a, b) => b.m2 - a.m2)) vul(z.vorm, kleurVan(z), z.m2 > 2e4 ? .1 : z.m2 > 4e3 ? .35 : .62, .95, z.m2 > 2e4 ? .8 : .5);
+    if (gekozen && gekozen.vorm.length) { vul(gekozen.vorm, '#FFFFFF', 0, 1, 1.6); vul(gekozen.vorm, kleurVan(gekozen), gekozen.m2 > 2e4 || gekozen.gezicht ? .2 : .5, 1, .8); }
+    zetBeeld(aan.size || gekozen ? doek : null); }
+  const klein = (a, b) => (a.m2 ?? 1e9) - (b.m2 ?? 1e9);
+  const G = { aan, kleurVan, lijst, teken, stand: D.stand, live: '', zaken: () => Z, zet(n, a) { a ? aan.add(n) : aan.delete(n); gekozen = null; teken(); }, kies(i) { gekozen = i; teken(); }, gekozen: () => gekozen,
+    // alles uit de lagen die aan staan op deze plek, het kleinste vlak eerst
+    bij(x, y) { const u = []; for (const n of aan) for (const i of lijst(n)) if (i.vorm.length ? erin(i.vorm, x, y) : Math.hypot(i.plek[0] - x, i.plek[1] - y) < 6) u.push(i); return u.sort(klein); },
+    // bij een gebouw: zaken op dit perceel, monument en bestemming, ook als de laag uit staat
+    pand(x, y, binnen) { const z = Z.filter(z => z.m2 < 5000 && (erin(z.vorm, x, y) || binnen(...z.plek))), m = items.monument.filter(i => i.plek ? binnen(...i.plek) || erin(i.vorm, x, y) : false), b = items.bestemming.find(i => erin(i.vorm, x, y)); return { zaken: z, monument: m, bestemming: b, gezicht: items.monument.find(i => i.gezicht && erin(i.vorm, x, y)) }; },
+    // nieuwe berichten sinds het bestand, rechtstreeks bij de landelijke bekendmakingen; er gaat niets over de bezoeker mee
+    async ververs() { if (G.bezig) return G.bezig; G.bezig = (async () => { const B = new Map(D.berichten.map(b => [b[0], b])), n0 = B.size, q = `c.product-area=="officielepublicaties" AND w.ligtInGemeente=="Dordrecht" AND dt.modified>="${D.stand}"`; let n = 1; for (let s = 1; s <= n && s < 1500; s += 100) { const r = await fetch('https://repository.overheid.nl/sru?operation=searchRetrieve&version=2.0&maximumRecords=100&startRecord=' + s + '&query=' + encodeURIComponent(q), { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw Error(r.status); const x = new DOMParser().parseFromString(await r.text(), 'application/xml'), alle = (e, t) => [...e.getElementsByTagNameNS('*', t)], t = (e, k) => alle(e, k)[0]?.textContent.trim() || ''; n = +t(x, 'numberOfRecords') || 0; for (const e of alle(x, 'record')) { const vorm = alle(e, 'geometrie').flatMap(g => ringen(g.textContent)), id = t(e, 'identifier'); if (id && vorm.length && raakt(vorm) && oppervlak(vorm) < 4e5) B.set(id, [id, t(e, 'title').replace(/\s+/g, ' '), t(e, 'type'), t(e, 'available'), vorm]); } } Z = breed(zaken([...B.values()])); G.live = new Date().toLocaleDateString('sv'); if (B.size !== n0) teken(); return B.size - n0; })(); return G.bezig; } };
+  return G;
+}

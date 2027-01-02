@@ -7,8 +7,8 @@
   <!-- lang-boot:end -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dordrecht in 3D — OpenAEC Foundation</title>
-  <meta name="description" content="Dordrecht als digitale tweeling in 3D, met een open bestandsstructuur voor 3D-steden waarin BIM en GIS naar hetzelfde object wijzen.">
+  <title>Dordrecht als digital twin — OpenAEC Foundation</title>
+  <meta name="description" content="Een voorbeeld van een digital twin van een stad: heel Dordrecht in 3D, met ruim 220 kaarten en luchtfoto’s van 1550 tot nu, opgebouwd uit open data.">
   <link rel="canonical" href="https://open-aec.com/dordrecht/">
   <!-- hreflang:start -->
   <link rel="alternate" hreflang="nl" href="https://open-aec.com/dordrecht/">
@@ -27,7 +27,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenAEC Foundation">
   <meta property="og:title" content="Dordrecht in 3D">
-  <meta property="og:description" content="Dordrecht als digitale tweeling in 3D, met een open bestandsstructuur voor 3D-steden waarin BIM en GIS naar hetzelfde object wijzen.">
+  <meta property="og:description" content="Een voorbeeld van een digital twin van een stad: heel Dordrecht in 3D, met ruim 220 kaarten en luchtfoto’s van 1550 tot nu, opgebouwd uit open data.">
   <meta property="og:url" content="https://open-aec.com/dordrecht/">
   <meta property="og:image" content="https://open-aec.com/shared/assets/screenshots/dordrecht-3d.jpg">
   <meta property="og:locale" content="nl_NL">
@@ -36,7 +36,7 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Dordrecht in 3D">
-  <meta name="twitter:description" content="Dordrecht als digitale tweeling in 3D, met een open bestandsstructuur voor 3D-steden waarin BIM en GIS naar hetzelfde object wijzen.">
+  <meta name="twitter:description" content="Een voorbeeld van een digital twin van een stad: heel Dordrecht in 3D, met ruim 220 kaarten en luchtfoto’s van 1550 tot nu, opgebouwd uit open data.">
 
   <meta name="twitter:image" content="https://open-aec.com/shared/assets/screenshots/dordrecht-3d.jpg">
 
@@ -49,6 +49,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261231">
   <link rel="stylesheet" href="/shared/style.css?v=20261229">
   <style>
+    .features.stad-vier { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .stuur { display: grid; gap: var(--sp-4); max-width: 640px; margin: 0 auto; } .stuur label { display: grid; gap: 6px; font-weight: 600; } .stuur input:not([type=checkbox]), .stuur textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--line-warm); border-radius: var(--radius-md); background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; } .stuur .twee { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); } .stuur .vink { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; } .stuur .vink input { margin-top: 5px; flex: none; width: 18px; height: 18px; accent-color: var(--orange); } .stuur small { display: block; } .stuur-weg { position: absolute; left: -9999px; } .stuur-zien { display: flex; gap: 8px; flex-wrap: wrap; } .stuur-zien img { height: 90px; border-radius: 8px; } .stuur-zien:empty { display: none; } #stuur-uit { min-height: 1.5em; margin: 0; font-weight: 600; }
+    @media (max-width: 600px) { .stuur .twee { grid-template-columns: 1fr; } }
     .stad-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-8); }
     .stad-fotos img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); display: block; }
     .stad-tabel { width: 100%; border-collapse: collapse; }
@@ -94,7 +97,7 @@
           "@id": "https://open-aec.com/#website"
         },
         "inLanguage": "nl",
-        "dateModified": "2027-01-01",
+        "dateModified": "2027-01-02",
         "breadcrumb": {
           "@id": "https://open-aec.com/dordrecht/#breadcrumb"
         }
@@ -161,9 +164,10 @@
 
   <header class="product-head surface-spot">
     <div class="product-head-inner">
-      <p class="pill-label" data-i18n="header.label">Digitale tweeling</p>
+      <p class="pill-label" data-i18n="header.label">Voorbeeld van een digital twin</p>
       <h1>Dordrecht in <span class="accent">3D</span></h1>
-      <p class="lead" data-i18n="header.desc">Heel Dordrecht in 3D, opgebouwd uit open data. Van de kaart van de stad tot de gevel van één huis, in één model.</p>
+      <p class="lead" data-i18n="header.desc">Zo kan een digital twin van een stad eruitzien. Heel Dordrecht in 3D, met alle kaarten en luchtfoto’s van 1550 tot nu op dezelfde plek, opgebouwd uit open data.</p>
+      <div class="btn-group"><a href="/dordrecht/viewer/" class="btn btn-primary" data-i18n="header.b3">Open de stad in 3D</a> <a href="/dordrecht/kaart/" class="btn btn-secondary" data-i18n="header.bk">Open de kaart door de tijd</a></div>
     </div>
     <figure class="shot-float shot-overlap">
       <img src="/shared/assets/screenshots/dordrecht-3d.jpg" alt="De Grote Kerk en de Merwekade in de avond, in het 3D-model" data-i18n="alt.a" data-i18n-attr="alt" width="1600" height="900" fetchpriority="high">
@@ -174,7 +178,7 @@
     <div class="section-head">
       <h2 data-i18n="model.title">Wat zit erin?</h2>
     </div>
-    <div class="features features-center">
+    <div class="features features-center stad-vier">
       <div class="feature">
         <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-grid"/></svg></div>
         <h3 data-i18n="model.b.title">Gebouwen</h3>
@@ -187,10 +191,21 @@
       </div>
       <div class="feature">
         <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div>
-        <h3 data-i18n="model.t.title">Geschiedenis</h3>
-        <p data-i18n="model.t.desc">Oude kaarten op hun plek en de gebouwen van 1832 in 3D, naast de stad van nu.</p>
+        <h3 data-i18n="model.k.title">Kaart door de tijd</h3>
+        <p data-i18n="model.k.desc">Ruim 220 kaarten en luchtfoto’s op hun plek: stad en polders vanaf 1550, HisGIS 1832, de RAF-foto’s van 1944 en elk jaar tot nu. Schuif twee jaren over elkaar.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-document"/></svg></div>
+        <h3 data-i18n="model.a.title">Bouwtekeningen</h3>
+        <p data-i18n="model.a.desc">223 gebouwen zijn nagebouwd naar de tekening uit het archief, ook als ze verdwenen zijn of nooit gebouwd. Bij elk gebouw staat de link naar het blad.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-history"/></svg></div>
+        <h3 data-i18n="model.f.title">Oude foto’s op de kaart</h3>
+        <p data-i18n="model.f.desc">4.827 foto’s uit de beeldbank van het Regionaal Archief, op de plek waar de fotograaf stond en in de kijkrichting. Met de link naar elke foto.</p>
       </div>
     </div>
+    <p class="stad-noot"><a href="/dordrecht/kaart/#plek=105300,425250,3&amp;a=grijs&amp;over=fotos" class="btn btn-secondary" data-i18n="model.bf">Open de foto’s op de kaart</a></p>
     <div class="stad-fotos">
       <img src="/shared/assets/screenshots/dordrecht-3d-binnenstad.jpg" alt="De binnenstad van Dordrecht in de herfst, in het 3D-model" data-i18n="alt.b" data-i18n-attr="alt" width="1600" height="900" loading="lazy">
       <img src="/shared/assets/screenshots/dordrecht-3d-poort.jpg" alt="De Groothoofdspoort en de Wijnhaven, in het 3D-model" data-i18n="alt.c" data-i18n-attr="alt" width="1600" height="900" loading="lazy">
@@ -225,6 +240,53 @@
     <div class="btn-group"><a href="/forum/" class="btn btn-primary" data-i18n="std.btn">Naar het forum</a></div>
   </div></section>
 
+  <section class="section" id="meedoen"><div class="container">
+    <div class="section-head">
+      <p class="pill-label on-light" data-i18n="join.label">Doe mee</p>
+      <h2 data-i18n="join.title">We zoeken vrijwilligers</h2>
+      <p data-i18n="join.desc">Deze digital twin is nooit af. Ken je Dordrecht, of werk je graag aan open data en 3D? Dan kun je helpen.</p>
+    </div>
+    <div class="features features-center">
+      <div class="feature">
+        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-pin"/></svg></div>
+        <h3 data-i18n="join.a.title">Ken je de stad?</h3>
+        <p data-i18n="join.a.desc">Loop door je eigen straat en meld wat niet klopt. Foto’s van gevels, recht van voren, helpen ook.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-layers"/></svg></div>
+        <h3 data-i18n="join.b.title">Hou je van geschiedenis?</h3>
+        <p data-i18n="join.b.desc">Help oude kaarten, foto’s en bouwtekeningen op hun plek te leggen en te controleren.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-cube"/></svg></div>
+        <h3 data-i18n="join.c.title">Bouw je mee?</h3>
+        <p data-i18n="join.c.desc">Teken gebouwen en bruggen uit, of werk mee aan de software en de data.</p>
+      </div>
+    </div>
+    <div class="btn-group" id="feedback"><a href="/feedback/" class="btn btn-primary" data-feedback-open data-i18n="join.fb">Geef feedback</a> <a href="https://github.com/OpenAEC-Foundation/Dordrecht-Twin" class="btn btn-secondary" target="_blank" rel="noopener" data-i18n="join.gh">Bekijk de repo op GitHub</a></div>
+    <p class="stad-noot" data-i18n="join.mail">Liever mailen? Dat kan naar <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>
+  </div></section>
+
+  <section class="section" id="insturen"><div class="container">
+    <div class="section-head">
+      <h2 data-i18n="up.t">Stuur je eigen beelden in</h2>
+      <p data-i18n="up.d">Heb je oude foto’s, kaarten, prenten of tekeningen van Dordrecht, of nieuwe foto’s van gevels? Stuur ze hier in.</p>
+    </div>
+    <form class="stuur" id="stuur" novalidate>
+      <label><span data-i18n="up.file">Kies 1 tot 3 afbeeldingen</span><input name="beeld" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <div class="stuur-zien" id="stuur-zien"></div>
+      <label><span data-i18n="up.what">Wat is erop te zien?</span><textarea name="wat" rows="3" maxlength="2000"></textarea></label>
+      <div class="twee"><label><span data-i18n="up.where">Waar is het?</span><input name="waar" maxlength="200"></label><label><span data-i18n="up.when">Van wanneer is het?</span><input name="jaar" maxlength="60"></label></div>
+      <div class="twee"><label><span data-i18n="up.who">Maker of bron</span><input name="maker" maxlength="200"></label><label><span data-i18n="up.mail">E-mailadres (optioneel, voor een vraag of reactie)</span><input name="mail" type="email" maxlength="250" autocomplete="email"></label></div>
+      <label class="stuur-weg" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="vink"><input name="mag" type="checkbox"><span data-i18n="up.ok">Ik heb dit zelf gemaakt of mag het delen, en OpenAEC mag het gebruiken met naamsvermelding (CC BY-SA 4.0).</span></label>
+      <small data-i18n="up.note">We bekijken elke inzending voordat er iets online komt. Stuur geen foto’s waarop mensen herkenbaar zijn zonder hun toestemming. Grote foto’s worden verkleind en locatiegegevens in de foto worden verwijderd.</small>
+      <div><button type="submit" class="btn btn-primary" data-i18n="up.send">Insturen</button></div>
+      <p id="stuur-uit" role="status"></p>
+      <div hidden id="stuur-tekst"><span data-k="busy" data-i18n="up.busy">Bezig met insturen…</span><span data-k="done" data-i18n="up.done">Bedankt! We hebben je beelden ontvangen en kijken ernaar.</span><span data-k="need" data-i18n="up.need">Kies een afbeelding, vul in wat erop staat en zet het vinkje voor toestemming.</span><span data-k="bad" data-i18n="up.bad">Dit bestand kunnen we niet lezen. Kies een JPG, PNG of WebP.</span><span data-k="fail" data-i18n="up.fail">Insturen is niet gelukt. Probeer het later opnieuw of mail naar info@open-aec.com.</span><span data-k="rate" data-i18n="up.rate">Je hebt al veel ingestuurd. Probeer het over een uur opnieuw.</span></div>
+    </form>
+  </div></section>
+
   </main>
 
   <div id="shared-footer"><!-- footer:start -->
@@ -243,6 +305,7 @@
         <a href="/wiki/" data-i18n-en="Wiki" data-i18n-fr="Wiki" data-i18n-tr="Wiki" data-i18n-es="Wiki" data-i18n-de="Wiki">Wiki</a>
         <a href="/academy/" data-i18n-en="Academy" data-i18n-fr="Academy" data-i18n-tr="Academy" data-i18n-es="Academy" data-i18n-de="Academy">Academy</a>
         <a href="/disclaimer/" data-i18n-en="Disclaimer" data-i18n-fr="Avertissement" data-i18n-tr="Sorumluluk reddi" data-i18n-es="Aviso legal" data-i18n-de="Haftungsausschluss">Disclaimer</a>
+        <a href="/privacy/" data-i18n-en="App privacy policies" data-i18n-fr="Confidentialité des applications" data-i18n-tr="Uygulama gizlilik politikaları" data-i18n-es="Privacidad de las aplicaciones" data-i18n-de="Datenschutzerklärungen der Apps">Privacyverklaringen apps</a>
         <a href="/statuten/" data-i18n-en="Draft statutes" data-i18n-fr="Projet de statuts" data-i18n-tr="Taslak tüzük" data-i18n-es="Borrador de estatutos" data-i18n-de="Satzungsentwurf">Concept statuten</a>
         <a href="/credits/" data-i18n-en="Credits" data-i18n-fr="Crédits" data-i18n-tr="Teşekkürler" data-i18n-es="Créditos" data-i18n-de="Credits">Credits</a>
         <a href="/beleid/" data-i18n-en="Policy &amp; positions" data-i18n-fr="Politique &amp; positions" data-i18n-tr="Politika &amp; duruşlar" data-i18n-es="Política y posiciones" data-i18n-de="Grundsätze &amp; Positionen">Beleid & standpunten</a>
@@ -270,6 +333,7 @@
   </div>
 </footer>
 <!-- footer:end --></div>
+  <script src="/dordrecht/insturen.js" defer></script>
   <script src="/shared/i18n.js?v=20261105"></script>
 </body>
 </html>
