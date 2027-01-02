@@ -1,5 +1,5 @@
 // Zoeken in bedrijven en voorzieningen, en de gids: een lijst met zoekveld, soort, 'nu open' en volgorde. Gegevens: voorzieningen.js.
-import { plat } from './register.js?v=304700';
+import { plat } from './register.js?v=304800';
 
 // ---- zoeken ----
 const STOP = new Set('in aan de het een en of bij van op te naar met voor rond omgeving buurt dichtbij dichtstbijzijnde waar is zijn'.split(' '));

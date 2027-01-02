@@ -1,8 +1,8 @@
 // Bekende gebouwen in de rest van Dordrecht, met de hand nagetekend (bouw/stadsiconen.py). Elk gebouw heeft een eigen net met eigen materialen en
 // wordt getekend met het programma van de gebouwen bij het station (P.net), dus met hetzelfde licht. Balken (roeden, balusters, lijsten) staan klein in
 // het bestand en worden hier uitgeklapt. Ver weg vallen de kleinste driehoeken en balken weg. De BAG-panden op die plek staan in vervangt.json.
-import { ZUINIG } from './zuinig.js?v=304700';
-import { drijf } from './getij.js?v=304700';
+import { ZUINIG } from './zuinig.js?v=304800';
+import { drijf } from './getij.js?v=304800';
 const { min, max, hypot, floor, round, abs, sin, cos, PI } = Math;
 export const DICHT = [[0, 4, 4], [140, 4, 3], [260, 3, 2], [520, 2, 1], [1000, 1, 1], [1900, 0, 0]]; // vanaf deze afstand: trap van het net, trap van de balken (0 = geen)
 export const trap = v => { let k = DICHT[0]; for (const d of DICHT) if (v >= d[0]) k = d; return k; };
@@ -42,7 +42,7 @@ export const wiekSnelheid = w => w < 3 ? 0 : min(14, 4 + (w - 3) * 1.4) / 60;
 
 export const maakLaag = async (G, U) => {
   const { gl, P } = G, map = `${G.map}stad/iconen/`, SOORT = { steen: 1, korrel: 2, ribbel: 7, glas: 8, pan: 9, lood: 31, lei: 32 };
-  const { gebouwen: L } = await fetch(map + 'iconen.json?v=304700').then(r => { if (!r.ok) throw new Error('iconen.json'); return r.json(); });
+  const { gebouwen: L } = await fetch(map + 'iconen.json?v=304800').then(r => { if (!r.ok) throw new Error('iconen.json'); return r.json(); });
   const GR = 1e5, LO = [-GR, -GR, -1e3], HI = [GR, GR, 1e3], ver = v => doosAfstand(v, G.oog() || [0, 0, 0]);
   const mijn = g => !(G.eigen && G.eigen.has(g.id)) && G.icoonOpen !== g.id; // een andere laag (gemeentehuis) kan een gebouw overnemen; de volgorde van laden staat niet vast, dus steeds opnieuw kijken
   // bij een oude kaart staan alleen de gebouwen die er toen al waren, ook het stadhuis, want gemeentehuis.js tekent dan niet. null = de stad van nu, -1 = kaart zonder gebouwen
@@ -55,7 +55,7 @@ export const maakLaag = async (G, U) => {
   const vorm = q => { const g = { vb: G.buffer(q.d), ib: G.buffer(q.ix, gl.ELEMENT_ARRAY_BUFFER), los: q.los, trap: q.trap }; g.vao = gl.createVertexArray(); gl.bindVertexArray(g.vao); G.bindNet(g); gl.bindVertexArray(null); return g; };
   // op een telefoon blijven alleen de gebouwen in de buurt staan, anders groeit het geheugen met elke vlucht door de stad
   const VER = ZUINIG ? 600 : G.klein ? 1000 : 4500, ruim = () => { if (!G.klein) return; for (const g of L) if (g.a && !g.beweeg && ver(g.vak) > VER * 1.4) { for (const q of [g.a, g.b]) if (q) { gl.deleteVertexArray(q.vao); gl.deleteBuffer(q.vb); gl.deleteBuffer(q.ib); } gl.deleteTexture(g.mat); g.a = g.b = g.mat = g.net = null; g.laadt = false; } };
-  let bezig = 0; const laad = async g => { g.laadt = true; bezig++; try { const b = await G.haal(`${map}${g.id}.bin?v=304700`), q = uitpakken(b, G.lees16, G.lees32); g.net = q.net; g.delen = b.kop.delen || {}; g.mat = verfT(b.kop.mat); g.a = vorm(q.net); g.b = q.blok && vorm(q.blok); q.net.d = null; U.M.opnieuw(); } catch (e) { console.warn('gebouw', g.id, e); g.mis = (g.mis || 0) + 1; g.laadt = g.mis > 2; } bezig--; beheer(); };
+  let bezig = 0; const laad = async g => { g.laadt = true; bezig++; try { const b = await G.haal(`${map}${g.id}.bin?v=304800`), q = uitpakken(b, G.lees16, G.lees32); g.net = q.net; g.delen = b.kop.delen || {}; g.mat = verfT(b.kop.mat); g.a = vorm(q.net); g.b = q.blok && vorm(q.blok); q.net.d = null; U.M.opnieuw(); } catch (e) { console.warn('gebouw', g.id, e); g.mis = (g.mis || 0) + 1; g.laadt = g.mis > 2; } bezig--; beheer(); };
   const beheer = () => { const j = jaar(); for (const g of [...L].sort((a, b) => ver(a.vak) - ver(b.vak))) if (er(g, j) && !g.a && !g.laadt && bezig < 6 && ver(g.vak) < VER) laad(g); ruim(); };
   const teken = (PV, u, g, t, blok) => { gl.uniform4fv(u.los, g.a.los); gl.bindVertexArray(g.a.vao); const n = g.a.trap[min(t[1], g.a.trap.length - 1)]; gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0); let s = n; const m = blok && g.b ? g.b.trap[t[2]] : 0; if (m) { gl.uniform4fv(u.los, g.b.los); gl.bindVertexArray(g.b.vao); gl.drawElements(gl.TRIANGLES, m, gl.UNSIGNED_INT, 0); s += m; } return s / 3; };
   // een model dat beweegt (draaibrug): in rust hoort het bij het stilstaande beeld, onderweg wordt het elk beeld opnieuw getekend. De stand komt uit brugopen.js
@@ -86,7 +86,7 @@ export const maakLaag = async (G, U) => {
   // ---- aanklikken, zoeken en namen ----
   const kaart = g => { if (g.eigen) return { titel: g.naam, tekst: `Gebouwd: ${g.bouw}\n${g.tekst}`, delen: [], huis: { x: g.x, y: g.y, z: g.vak[5], nr: g.nr } }; const p = U.mk('p', ''), q = U.mk('p', ''); if (g.monument) p.append(U.uit(`Rijksmonument ${g.monument}`, `https://monumentenregister.cultureelerfgoed.nl/monumenten/${g.monument}`)); if (g.foto) q.append(U.uit('Foto’s op Wikimedia Commons', g.foto)); const open = G.brugtekst && G.brugtekst(g.id, G.nu()); return { titel: g.naam, tekst: `Gebouwd: ${g.bouw}\n${g.tekst}${open ? '\n' + open : ''}`, delen: [...(g.monument ? [p] : []), ...(g.foto ? [q] : []), U.mk('p', 'Nagetekend: maten gemeten, versiering van foto’s en deels geschat.', 'dd-noot')] }; };
   // woonblokken: de klik gaat naar het BAG-pand onder het model, met zijn adressen en appartementen
-  const OM = await fetch(map + 'omtrek.json?v=304700').then(a => a.json()).catch(() => ({})), woon = g => g.vervangt.some(id => OM[id]);
+  const OM = await fetch(map + 'omtrek.json?v=304800').then(a => a.json()).catch(() => ({})), woon = g => g.vervangt.some(id => OM[id]);
   const pandBij = (g, x, y) => { let b = null, bw = 4; for (const id of g.vervangt) if (OM[id]) { const w = totPand(OM[id], x, y); if (w < bw) { bw = w; b = id; } } return b; };
   const kies = (oog, r, tot) => { let b = null; const j = jaar(); for (const g of L) { if (!g.a || !er(g, j) || !inDoos(g.vak, oog, r, tot)) continue; const t = raakt(g.net, oog, r, b ? b.t : tot + 1.5); if (t !== null && t < (b ? b.t : tot + 1.5)) b = { t: min(t, tot - .001), g }; } if (b && woon(b.g)) { const id = pandBij(b.g, oog[0] + r[0] * (b.t + .4), oog[1] + r[1] * (b.t + .4)), q = id && S.pand && S.pand(id); if (q) return { t: b.t, stadspand: { ...q, icoon: b.g } }; if (id) return { t: b.t, plek: [b.g.x, b.g.y], ...kaart(b.g), bag: [id] }; } return b && { t: b.t, bag: [...b.g.vervangt, ...(b.g.bag || [])], plek: [b.g.x, b.g.y], ...kaart(b.g) }; };
   const zoek = s => { const w = plat(s); return w.length < 2 ? [] : L.filter(g => mijn(g) && !g.wijk && (plat(`${g.naam} ${g.ook}`).split(' ').some(d => d.startsWith(w)) || plat(`${g.naam} ${g.ook}`).includes(w))).map(g => ({ naam: g.naam, bij: `gebouw, ${g.bouw}`, x: g.x, y: g.y, d: g.d, soort: 'gebouw' })); };

@@ -1,8 +1,8 @@
 // Kaart van Dordrecht door de tijd: een of twee kaartlagen naast elkaar, met lagen erbovenop. Alles in het Rijksdriehoekstelsel, zonder kaartbibliotheek.
-import { maakLagen, GROEPEN, OVER, POPULAIR, OORSPRONG, HERNOEMD, naarTekst, uitTekst, tegels, buur, leesFotos, inJaren, groepen, jaarVan, wind } from './lagen.js?v=304700';
-import { ontleed, maakTekenaar, perceel, SOORT } from './vector.js?v=304700';
+import { maakLagen, GROEPEN, OVER, POPULAIR, OORSPRONG, HERNOEMD, naarTekst, uitTekst, tegels, buur, leesFotos, inJaren, groepen, jaarVan, wind } from './lagen.js?v=304800';
+import { ontleed, maakTekenaar, perceel, SOORT } from './vector.js?v=304800';
 const $ = n => document.getElementById(n), mk = (t, tekst, k) => { const e = document.createElement(t); if (tekst) e.textContent = tekst; if (k) e.className = k; return e; }, { min, max, round, hypot } = Math, klem = (v, a, b) => max(a, min(b, v));
-const json = u => fetch(/^https:/.test(u) ? u : `${u}?v=304700`).then(r => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }), link = (tekst, u) => { const a = mk('a', tekst); a.href = u; if (/^https:/.test(u)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
+const json = u => fetch(/^https:/.test(u) ? u : `${u}?v=304800`).then(r => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }), link = (tekst, u) => { const a = mk('a', tekst); a.href = u; if (/^https:/.test(u)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
 const doek = $('kaart'), HOOFD = doek.getContext('2d'), los_ = document.createElement('canvas'), LOS = los_.getContext('2d'), HEEL = [103000, 417500, 113500, 427000]; let C = HOOFD;
 const [H, K, T, E, B] = await Promise.all([json('../viewer/stad/oud/historie.json'), json('../viewer/stad/kaart/kaarten.json'), json('topotijdreis.json'), json('extra/extra.json'), json('blad/bladen.json')]), L = maakLagen(H, K, T, E, B), LID = new Map(L.map(l => [l.id, l]));
 // beeld: midden (RD) en meters per css-beeldpunt

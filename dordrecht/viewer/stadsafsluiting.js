@@ -1,8 +1,8 @@
 // Wegen die dicht zijn of gaan: hekken en borden op straat, een lijst, en het verkeer in de stad rijdt om.
 // Bron: de landelijke planning van wegwerk en evenementen (NDW), waar ook de gemeente haar afsluitingen in zet. server.py haalt hem op (/files.json).
 // Het verkeer vraagt de dichte wegen via G.afsluiting(weg, lok). Bij het station slaat stad.js routes over een dichte straat over.
-import { geldt, meldingen } from './stadsfiles.js?v=304700';
-import { doos, loft, vormNet } from './stadsrijden.js?v=304700';
+import { geldt, meldingen } from './stadsfiles.js?v=304800';
+import { doos, loft, vormNet } from './stadsrijden.js?v=304800';
 const { min, max, hypot, abs, atan2, cos, sin, round, floor, PI } = Math;
 // afstand van een punt tot een lijn
 export const totLijn = (l, x, y) => { let b = 1e9; for (let i = 1; i < l.length; i++) { const [a, c] = l[i - 1], [d, e] = l[i], dx = d - a, dy = e - c, t = max(0, min(1, ((x - a) * dx + (y - c) * dy) / (dx * dx + dy * dy || 1))); b = min(b, hypot(x - a - dx * t, y - c - dy * t)); } return b; };

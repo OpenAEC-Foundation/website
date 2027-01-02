@@ -1,7 +1,7 @@
 // Zelf door Dordrecht: autorijden, fietsen, varen en vliegen. De wagen, fiets en boot blijven op hun eigen soort grond (stadslopen.js weet
 // waar gebouwen, water en bruggen zijn); het vliegtuig gebruikt de hoogte van de gebouwen. De voertuigen zijn verzonnen, zonder merk.
 const { min, max, abs, hypot, sin, cos, atan2, exp, sign, round, PI } = Math, klem = (v, a, b) => min(max(v, a), b), hoek = a => atan2(sin(a), cos(a));
-import { maakGarage } from './wagens.js?v=304700';
+import { maakGarage } from './wagens.js?v=304800';
 export const WATERPEIL = .93; // m NAP, zie stadsschepen.js
 // max: topsnelheid in m/s, snel: met Shift; trek, rem: m/s²; stuur: grootste stuuruitslag; as: afstand tussen de wielen
 export const SOORT = {

@@ -1,7 +1,7 @@
 // Gemeentelagen voor heel Dordrecht: bekendmakingen en projecten als spelden, en grondkaarten met bestemming, archeologie, stadsgezicht en parkeren.
 // Gegevens: bouw/stadsgemeente.py. Het indelen van een bericht (soort, stand, lopend) gaat met dezelfde functies als bij het station.
-import { bezwaarBlok } from './diensten.js?v=304700';
-import { zaken, lees, erin, LAGEN, STAND, datum } from './gemeente.js?v=304700';
+import { bezwaarBlok } from './diensten.js?v=304800';
+import { zaken, lees, erin, LAGEN, STAND, datum } from './gemeente.js?v=304800';
 
 export const SOORT = ['lopend', 'besluit', 'werk', 'verkeer', 'evenement', 'oud'];
 export const NAAM = { ...Object.fromEntries(Object.entries(LAGEN).map(([k, l]) => [k, l.naam])), oud: 'Eerder' }, KLEUR = { ...Object.fromEntries(Object.entries(LAGEN).map(([k, l]) => [k, l.kleur])), oud: '#8A8F98' };
@@ -51,7 +51,7 @@ const HEK_F = '#version 300 es\nprecision highp float; uniform vec3 kleur; in fl
 const KAARTEN = 'gemeentekaart';
 
 export const maakLaag = async (G, U) => {
-  const { gl } = G, { $, mk, uit, M } = U, map = new URL('stad/gemeente/', import.meta.url).href, V = '?v=304700', rgb = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16) / 255);
+  const { gl } = G, { $, mk, uit, M } = U, map = new URL('stad/gemeente/', import.meta.url).href, V = '?v=304800', rgb = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16) / 255);
   const json = u => fetch(map + u + V).then(r => { if (!r.ok) throw new Error(u); return r.json(); }), INFO = await json('kaarten.json');
   const aanB = { zaak: false, project: false }, soort = new Set(['lopend', 'besluit', 'werk', 'verkeer', 'evenement']); let ruw = null, Z = [], groot = [], wortel = null, sleutel = '', live = '', stuk = false, gekozen = null, titelNu = '', hek = null, laatst = 0, laatsteBeeld = 0;
   const kleurVan = z => z.stand === 'geweigerd' || z.stand === 'gestopt' ? '#D33A3A' : z.laag === 'project' ? z.stand === 'klaar' ? '#6B8F8D' : KLEUR.project : KLEUR[z.laag] || KLEUR[z.soort] || KLEUR.oud;

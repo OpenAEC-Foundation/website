@@ -1,6 +1,6 @@
 // Bediening voor heel Dordrecht: zoeken, namen in beeld, kaartkleuren en de informatie op de kaart van een gebouw. Gegevens: register.js.
-import { haal } from './stad.js?v=304700';
-import { maakRegister, plat, THEMA } from './register.js?v=304700';
+import { haal } from './stad.js?v=304800';
+import { maakRegister, plat, THEMA } from './register.js?v=304800';
 const getal = v => v.toLocaleString('nl-NL');
 
 // 'Singel 377 en 377A' -> '377 en 377A'
@@ -47,7 +47,7 @@ export const maakEiland = ({ M, $, mk, uit, kaart, vlieg, huisnr = () => {} }) =
   // ---- kaartkleuren ----
   const vak = $('themalegenda'), leg = (soort, h) => { const d = vak.querySelector(`[data-l=${soort}]`); d.hidden = !h; if (h) { const ul = mk('ul', ''); ul.append(...h.kleuren.map(([n, c]) => { const li = mk('li', n, c ? '' : 'is-leeg'); if (c) li.style.setProperty('--k', c); return li; })); d.replaceChildren(mk('h2', h.naam), ul, mk('p', `${h.noot ? h.noot + ' ' : ''}Bron: ${h.bron}.`)); } vak.hidden = [...vak.children].every(e => e.hidden); };
   const kies = (id, soort, wat, doe) => { const keus = $(id); keus.addEventListener('change', async () => { const v = keus.value; $('themanoot').textContent = ''; if (!v) leg(soort, null); try { const h = await doe(v); if (keus.value !== v) return; leg(soort, h || null); if (v) aan(); M.opnieuw(); } catch (e) { console.warn(wat, e); if (keus.value !== v) return; $('themanoot').textContent = `${wat} kon niet worden geladen. Kies opnieuw.`; keus.value = ''; leg(soort, null); } }); };
-  let KA = null; const kaarten = () => KA ||= fetch(new URL('stad/kaart/kaarten.json?v=304700', import.meta.url)).then(r => { if (!r.ok) throw new Error('kaarten.json'); return r.json(); }).catch(e => { KA = null; throw e; });
+  let KA = null; const kaarten = () => KA ||= fetch(new URL('stad/kaart/kaarten.json?v=304800', import.meta.url)).then(r => { if (!r.ok) throw new Error('kaarten.json'); return r.json(); }).catch(e => { KA = null; throw e; });
   kies('thema', 'kleur', 'De kleurenkaart', async t => { const k = await R.kleur(t); if ($('thema').value !== t) return null; await M.omgeving().thema(k); return t ? THEMA[t] : null; });
   kies('grondkaart', 'grond', 'De grondkaart', async t => { const L = t && await kaarten(), d = await M.omgeving().grondkaart(t); if (d !== false) M.zetGrond(d); return t ? L.kaart[t] : null; });
   kies('overstroming', 'water', 'Het water', async t => { const w = t && (await kaarten()).water; await M.omgeving().water(+t, w && w.kleuren.map(k => k[1])); if (!t) return null; const f = w.feit[t - 1]; return { naam: 'Waterdiepte bij overstroming', kleuren: w.kleuren, bron: w.bron, noot: `Kans van ${w.kans[t - 1]} of groter. Er staan dan ${getal(f.nat)} van de ${getal(f.adressen)} adressen in het water, ${getal(f.diep)} dieper dan 2 m. Dit zijn alle berekende overstromingen samen; ze gebeuren niet tegelijk.` }; });

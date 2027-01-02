@@ -1,6 +1,6 @@
 // Slaat het 3D-model op als IFCX (IFC 5, alpha): gebouwen met BAG-gegevens, bomen, spoor, bovenleiding, voertuigen,
 // straat, sonderingen en grondlagen. Alles gaat mee, ook lagen die uit staan. Meters, x = oost, y = noord, z = NAP.
-import { uitEen } from './fietser.js?v=304700';
+import { uitEen } from './fietser.js?v=304800';
 export const URI = 'https://identifier.buildingsmart.org/uri/buildingsmart/ifc/5/class/', EIGEN = 'openaec::dordrecht::';
 export const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, klasse = c => ({ code: c, uri: URI + c });
 export async function maakIfcx(M) {
