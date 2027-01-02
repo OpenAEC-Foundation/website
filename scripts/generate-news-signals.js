@@ -48,6 +48,8 @@ for (const t of Array.isArray(tools) ? tools : tools.tools || []) {
   if (t.repo) naamVan[t.repo.toLowerCase()] = t.name;
 }
 naamVan.opencadstudio = 'Open CAD Studio';
+// De releases van deze repo zijn die van de hele suite, niet alleen van de viewer.
+naamVan['open-3d-viewer'] = 'Open BIM Suite';
 const naam = (repo) => naamVan[String(repo).toLowerCase()] || repo;
 
 // Momentopnamen uit een map, oud → nieuw.

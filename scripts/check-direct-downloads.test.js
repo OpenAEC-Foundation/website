@@ -52,6 +52,51 @@ test('a prefix picks one app out of a release that holds several', () => {
   assert.equal(downloads.downloadsForRelease(release, repo, 'open-3d-viewer_').windows.name, 'open-3d-viewer_2026.48.1_x64-setup.exe');
 });
 
+// Open BIM Suite and Open 3D Viewer come in one release. Up to 2026.53.4 the
+// suite's files were called open-3d-viewer_ and the viewer's open-bim-viewer_;
+// since then open-bim-suite_ and open-3d-viewer-app_.
+const suiteRepo = 'OpenAEC-Foundation/open-bim-suite';
+const suiteRelease = (tag, suite, viewer) => {
+  const v = tag.slice(1);
+  const packages = ['windows-x64.zip', 'amd64.deb', 'arm64.deb', 'x86_64.rpm', 'amd64.AppImage', 'arm64.AppImage', 'linux-x64.tar.gz', 'macos-universal.dmg'];
+  const names = [
+    `${suite}_${v}_x64-setup.exe`, ...packages.map(end => `${suite}_${v}_${end}`),
+    ...[viewer, 'open-bim-collaborator', 'open-bim-modeller', 'open-bim-platform', 'open-bim-validator'].map(app => `${app}_${v}_x64-setup.exe`),
+    `open-bim-headless_${v}_windows-x64.zip`, `open-bim-headless_${v}_linux-x64.tar.gz`, `open-bim-platform_${v}_windows-x64.zip`, 'SHA256SUMS',
+  ].sort();
+  return { tag_name: tag, published_at: '2027-01-02T12:00:00Z', assets: names.map(name => ({
+    name, browser_download_url: `https://github.com/${suiteRepo}/releases/download/${tag}/${name}`, size: 1000 })) };
+};
+const suiteReleases = [
+  ['the old names', suiteRelease('v2026.53.4', 'open-3d-viewer', 'open-bim-viewer'), 'open-3d-viewer_', 'open-bim-viewer_'],
+  ['the new names', suiteRelease('v2026.53.5', 'open-bim-suite', 'open-3d-viewer-app'), 'open-bim-suite_', 'open-3d-viewer-app_'],
+];
+const prefixOn = (page, attribute) => ['', 'en/', 'fr/', 'tr/', 'es/', 'de/'].map(language =>
+  fs.readFileSync(path.join(root, language, page, 'index.html'), 'utf8').match(new RegExp(`${attribute}="([^"]*)"`))?.[1]);
+
+test('the pages of Open BIM Suite and Open 3D Viewer get their own files, under the old and the new names', () => {
+  for (const [label, release, suite, viewer] of suiteReleases) {
+    for (const prefix of [...prefixOn('open-bim-suite', 'data-gh-prefix'), ...prefixOn('open-bim-suite', 'data-pp-prefix')]) {
+      const found = downloads.downloadsForRelease(release, suiteRepo, prefix);
+      for (const key of ['windows', 'windows-zip', 'macos', 'linux-appimage', 'linux-deb', 'linux-rpm']) {
+        assert.ok(found[key]?.name.startsWith(suite), `${label}: suite, ${key}: ${found[key]?.name}`);
+      }
+    }
+    for (const prefix of prefixOn('open-3d-viewer', 'data-pp-prefix')) {
+      const found = downloads.downloadsForRelease(release, suiteRepo, prefix);
+      assert.ok(found.windows?.name.startsWith(viewer), `${label}: viewer: ${found.windows?.name}`);
+      // Only Windows has an installer per product; elsewhere it is the suite's package.
+      for (const key of ['windows-zip', 'macos', 'linux-appimage', 'linux-deb', 'linux-rpm']) {
+        assert.ok(found[key]?.name.startsWith(suite), `${label}: viewer, ${key}: ${found[key]?.name}`);
+      }
+    }
+    for (const prefix of prefixOn('open-bim-validator', 'data-gh-prefix')) {
+      assert.deepEqual(Object.values(downloads.downloadsForRelease(release, suiteRepo, prefix)).map(file => file.name),
+        [`open-bim-validator_${release.tag_name.slice(1)}_x64-setup.exe`], label);
+    }
+  }
+});
+
 test('picks the file for the visitor OS, with Windows as fallback', () => {
   const available = { windows: { url: 'w' }, macos: { url: 'm' }, 'linux-deb': { url: 'd' } };
   assert.equal(downloads.detectOS({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel' }), 'macos');
@@ -424,6 +469,20 @@ test('with download data from before the release, that mirror offers no file of 
   assert.equal(before.heading, '## Direct downloads (current release)');
   assert.equal(before.links.length, 3);
   for (const line of before.links) assert.match(line, /\/releases\/download\/v0\.7\.0\/open-pointcloud-studio-v0\.7\.0-/);
+});
+
+test('the mirror of Open 3D Viewer says which file is the viewer and which the suite', () => {
+  const tool = mirrors.TOOLS.find(t => t.id === 'open-3d-viewer');
+  for (const [label, { tag_name: tag, assets }, suite, viewer] of suiteReleases) {
+    const summary = summarise('open-3d-viewer', [{ tag_name: tag, assets: assets.map(a => ({ ...a, download_count: 1 })) }]);
+    const { links } = directDownloads(mirrorOf(tool, summary, stable(tag)));
+    assert.equal(links.length, 10, label);
+    for (const line of links) {
+      const [, product, name] = line.match(/^- \[.*, (Open [^·]+) · ([^\]]+)\]/);
+      assert.ok(name.startsWith(product === 'Open BIM Suite' ? suite : viewer), `${label}: ${line}`);
+    }
+    assert.equal(links.filter(line => line.includes(', Open 3D Viewer · ')).length, 1, label);
+  }
 });
 
 test('the mirror of any other tool keeps its list of most downloaded files', () => {

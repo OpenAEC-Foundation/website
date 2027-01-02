@@ -64,7 +64,7 @@ Roadmap: https://open-aec.com/roadmap/ · Machine-readable catalog: https://open
 - [Open Infra Studio](https://open-aec.com/open-infra-studio/) — v2026.44.5. GIS and civil design in Open CAD Studio: alignments, profiles, Dutch base maps (BGT, KLIC) to NLCS and IFC 4.3 export.
 - [Open Geotechniek Studio](https://open-aec.com/open-geotechniek-studio/) — v2026.44.4. View and analyse cone penetration tests (CPT, GEF and BRO-xml) for foundations and earthworks.
 - [Open Pile Plan Studio](https://open-aec.com/open-pile-plan-studio/) — v2026.44.3. Compare and optimise pile configurations per load location into a practical pile plan.
-- [Open 3D Viewer Studio](https://open-aec.com/open-3d-viewer/) — v2026.44.17. View, measure and section building models (SketchUp, Tekla, Revit, IFC and more), on the desktop and in the browser.
+- [Open 3D Viewer](https://open-aec.com/open-3d-viewer/) — v2026.44.17. View, measure and section building models (SketchUp, Tekla, Revit, IFC and more), on the desktop and in the browser.
 - [Open Energy Studio](https://open-aec.com/open-energy-studio/) — v2026.44.0. Energy performance to NTA 8800: BENG, energy label and summer overheating, with report.
 - [Open Calc Studio](https://open-aec.com/open-calc-studio/) — v0.13.0. Cost estimates and budgets for buildings, infrastructure and civil works (STABU/RAW). Alternative to Dutch cost estimation software.
 - [Open CalcSheet Studio](https://open-aec.com/open-calcsheet-studio/) — Structural calculations you can read back: every result shows its formula, numbers and units, and all sheets become one report. IFCX and IFC4x3.

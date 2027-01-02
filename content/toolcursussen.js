@@ -34,7 +34,7 @@ const tools = {
   openStair: { slug: 'open-stair-studio', group: 'tekenen', videos: [v('atEtJZdQaVw', 'Open Stair Studio')] },
   openPaint: { slug: 'open-paint-studio', group: 'tekenen' },
   openBimSuite: { slug: 'open-bim-suite', group: 'bim', videos: [v('KsgCNw1XFow', 'Open BIM Suite')] },
-  open3dViewer: { slug: 'open-3d-viewer-studio', group: 'bim', videos: [v('EMRJEpYeKBk', 'Open 3D Viewer Studio')] },
+  open3dViewer: { slug: 'open-3d-viewer-studio', group: 'bim', videos: [v('EMRJEpYeKBk', 'Open 3D Viewer')] },
   openBim: { slug: 'open-bim-studio', group: 'bim' },
   openBimModeller: { slug: 'open-bim-modeller', group: 'bim' },
   openBimValidator: { slug: 'open-bim-validator', group: 'bim', videos: [v('gyOZBgcq3MI', 'Open BIM Validator')] },
