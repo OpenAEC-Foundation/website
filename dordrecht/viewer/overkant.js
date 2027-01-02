@@ -3,7 +3,7 @@
 // shader van omgeving.js, zodat kleur, water, sneeuw en mist gelijk zijn aan de stad. Er wordt pas iets geladen als de rand te zien kan zijn.
 // Gebouwen: huizen en rijen als een rechthoek met zadel-, schild- of plat dak (24 bytes per stuk), grotere gebouwen als blok op hun eigen omtrek, en kerken
 // en torens met hun eigen dakvlakken. Maten en hoogten komen uit de 3D BAG, de dakkleur uit de luchtfoto; de ramen zijn verzonnen.
-import { omgevingShaders } from './omgeving.js?v=304300';
+import { omgevingShaders } from './omgeving.js?v=304400';
 const { min, max, hypot, abs, floor, round, sqrt } = Math;
 export const ROK = 400; // cm
 
@@ -117,7 +117,7 @@ export const stapVan = (m, v) => m === 1000 ? v < 700 ? 1 : v < 2000 ? 2 : v < 5
 export const fotoVan = (m, v, klein) => (v < (m === 1000 ? 1600 : 3200) ? 1024 : v < 9000 ? 512 : 256) / (klein ? 2 : 1);
 
 export const maakLaag = async (G, { M } = {}) => {
-  const { gl, klein, lees16 } = G, V = '?v=304300', MAP = G.map + 'stad/overkant/', ANI = gl.getExtension('EXT_texture_filter_anisotropic');
+  const { gl, klein, lees16 } = G, V = '?v=304400', MAP = G.map + 'stad/overkant/', ANI = gl.getExtension('EXT_texture_filter_anisotropic');
   const L = await fetch(MAP + 'lijst.json' + V).then(a => { if (!a.ok) throw new Error('overkant/lijst.json'); return a.json(); });
   const T = L.tegels.map(leesTegel).map(t => ({ ...t, mx: t.x + t.m / 2, my: t.y + t.m / 2, d: null, f: null, px: 0, v: 1e9 }));
   const beeld = t => ({ x: t.mx, y: t.my, h: t.h }), inBeeld = (t, PV) => G.inbeeld(beeld(t), PV, t.m * .71);

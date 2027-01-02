@@ -1,8 +1,8 @@
 // Voorzieningen in heel Dordrecht: scholen, zorg, winkels, horeca, kerken, sport, laadpalen en bedrijven, met naam boven het gebouw.
 // De gegevens komen uit OpenStreetMap (ODbL), aangevuld met Overture Maps, via bouw/voorzieningen.py. Er gaat niets naar een andere server.
-import { plat } from './register.js?v=304300';
-import { van as dienstenVan } from './diensten.js?v=304300';
-import { afstand, maakGids, ontleed, zoekPlekken } from './bedrijven.js?v=304300';
+import { plat } from './register.js?v=304400';
+import { van as dienstenVan } from './diensten.js?v=304400';
+import { afstand, maakGids, ontleed, zoekPlekken } from './bedrijven.js?v=304400';
 const ZICHT = [420, 650, 1100, 2300, 5500, 13000]; // van hoe ver je iets ziet, naar belang
 const DAG = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'], D2 = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], ETM = 1440;
 // symbolen op een vlak van 16 bij 16
@@ -62,7 +62,7 @@ const STIJL = `.dd-vz { position: absolute; left: 0; top: 0; display: flex; alig
 
 export const telTekst = t => /^0[89]00/.test(t) ? t.replace(/^(\d{4})/, '$1 ') : /^0(1[035]|2[0346]|3[03568]|4[03568]|5[0358]|7\d|8[58])/.test(t) ? t.replace(/^(\d{3})(\d{3})(\d\d)/, '$1 $2 $3 ') : t.replace(/^(\d{4})(\d\d)(\d\d)/, '$1 $2 $3 ');
 export const maakLaag = async (G, U) => {
-  const { $, mk, uit, toon, M } = U, { kop } = await G.haal(`${G.map}stad/voorzieningen.bin?v=304300`), L = maakLijst(kop), S = kop.soort, vak = $('namen'), doek = $('beeld');
+  const { $, mk, uit, toon, M } = U, { kop } = await G.haal(`${G.map}stad/voorzieningen.bin?v=304400`), L = maakLijst(kop), S = kop.soort, vak = $('namen'), doek = $('beeld');
   const st = mk('style', STIJL); document.head.append(st);
   const teken = s => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('viewBox', '0 0 16 16'); e.setAttribute('aria-hidden', 'true'); p.setAttribute('d', TEKEN[S[s][0]]); e.append(p); return e; };
 

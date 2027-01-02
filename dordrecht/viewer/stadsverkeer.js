@@ -1,8 +1,8 @@
 // Verkeer in heel Dordrecht: geparkeerde auto's van de luchtfoto, en rijdende auto's, fietsers en voetgangers rond de plek waar je kijkt.
 // Wegen, rijrichting en straatnamen: NWB. Ligging van de rijbaan: BGT. Hoeveel er rijdt is een schatting per wegsoort en uur. Gemaakt door bouw/stadsverkeer.py.
 // Binnen het stationsgebied rijdt het verkeer uit stad.js; hier houden de wegen op de rand daarvan op.
-import { loper, mensNetten } from './lopend.js?v=304300';
-import { stopplekken, voetlichten, kleurVoet, kleurAuto, regeling, voetpaal, busstops, busDoorgangen, busWacht } from './stadslichten.js?v=304300';
+import { loper, mensNetten } from './lopend.js?v=304400';
+import { stopplekken, voetlichten, kleurVoet, kleurAuto, regeling, voetpaal, busstops, busDoorgangen, busWacht } from './stadslichten.js?v=304400';
 const { min, max, abs, hypot, floor, round, cos, sin, atan2, sqrt, PI } = Math, klem = (v, a, b) => min(max(v, a), b);
 
 // ---- wegennet ----

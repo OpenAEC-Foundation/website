@@ -1,5 +1,6 @@
 // Alle kaartlagen van Dordrecht op een rij. Eigen kaarten komen uit de lijst van de 3D-viewer (viewer/stad/oud/historie.json), de rest rechtstreeks van de bron.
 // Coordinaten: Rijksdriehoek (EPSG:28992). De viewer rekent vanaf het nulpunt OORSPRONG.
+import { LEGENDA } from './vector.js?v=304400';
 export const OORSPRONG = [105300, 424575], GROEPEN = { nu: 'Nu', lucht: 'Luchtfoto’s', topo: 'Topografische kaarten', stad: 'Stadsplattegronden', kadaster: 'Kadaster en HisGIS', blad: 'Kadaster rond 1832, blad voor blad', polder: 'Polders en eiland', water: 'Rivieren en waterstaat', thema: 'Thema’s' };
 const PDOK = 'https://service.pdok.nl/', ESRI = 'https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_';
 // tegelrasters: linksboven en meters per beeldpunt op niveau 0
@@ -20,7 +21,10 @@ export const maakLagen = (H, K, T, E = [], B = []) => {
   const live = new Set(T.map(t => parseInt(t))), foto = new Set(FOTO.map(f => f[0]));
   for (const t of T) L.push({ id: `tijdreis${t}`, groep: 'topo', jaar: parseInt(t), naam: `Topografische kaart ${t.replace('_', ' tot ')}`, bron: 'Topotijdreis, Kadaster, via Esri Nederland', soort: 'tegel', raster: 'esri', min: 3, max: 11, url: (z, x, y) => `${ESRI}${t}/MapServer/tile/${z}/${y}/${x}` });
   for (const l of H.lagen) { if (l.groep === 'topo' && live.has(l.jaar) || l.groep === 'lucht' && foto.has(l.jaar)) continue; // van de bron is hij scherper
+    if (/^kadaster_1832/.test(l.id)) continue; // staat eronder als getekende kaart
     L.push({ id: l.id, groep: l.groep, jaar: l.jaar, naam: l.naam, bron: l.bron + (l.ra ? '. CC BY-SA 4.0' : ''), afwijking: l.afwijking, soort: 'beeld', vak: rd(l.vak), url: `../viewer/stad/oud/${l.id}.webp` }); }
+  L.push({ id: 'hisgis_1832_stad', groep: 'kadaster', jaar: 1832, naam: 'Straatnamen van 1832, de binnenstad', bron: 'HisGIS, https://hisgis.nl', soort: 'beeld', vak: rd([-1000, -275, 2200, 2200]), url: 'extra/hisgis_1832_stad.webp' });
+  L.push({ id: 'kadaster_1832', groep: 'kadaster', jaar: 1832, naam: 'Kadaster van 1832, elk perceel', bron: 'HisGIS, https://hisgis.nl, via de provincie Zuid-Holland', noot: 'Opnieuw getekend uit de percelen zelf. Klik op een perceel voor het nummer', kleuren: LEGENDA, soort: 'vector', url: '../viewer/stad/oud/kadaster_1832.json' });
   for (const l of E) L.push({ ...l, soort: 'beeld', vak: rd(l.vak), url: l.bestand });
   for (const l of B) if (l.ligging) L.push({ id: `blad_${l.id}`, groep: 'blad', naam: `${l.naam} (${l.jaar || 'rond 1832'})`, bron: `Nationaal Archief, Den Haag, 4.KADOR-R, nummer ${l.id}, publiek domein`, afwijking: l.afwijking, soort: 'beeld', vak: rd(l.vak), ligging: l.ligging, maat: [l.w, l.h], url: `blad/${l.id}.webp` });
   const vak = rd([-3300, -10575, 18500, 12500]); for (const [id, k] of Object.entries(K.kaart)) L.push({ id: `thema_${id}`, groep: 'thema', naam: k.naam, bron: k.bron, noot: k.noot, kleuren: k.kleuren, soort: 'beeld', vak, url: `../viewer/stad/kaart/${id}.webp` });
@@ -31,6 +35,11 @@ export const maakLagen = (H, K, T, E = [], B = []) => {
 };
 // vak in de viewer: linksonder, breedte en hoogte. Hier: linksonder en rechtsboven
 export const rd = ([x, y, b, h]) => [x + OORSPRONG[0], y + OORSPRONG[1], x + b + OORSPRONG[0], y + h + OORSPRONG[1]];
+// oude namen van lagen, zodat een bewaarde link blijft werken
+export const HERNOEMD = { hisgis_1832: 'kadaster_1832' };
+// hoe een laag erbij ligt, als tekst in de link: id:zichtbaarheid, met een streepje ervoor als hij uit staat
+export const naarTekst = (id, { dek, aan }) => `${aan ? '' : '-'}${id}:${Math.round(dek * 100)}`;
+export const uitTekst = t => { const m = /^(-?)([\w-]+):(\d{1,3})$/.exec(t); return m ? { id: HERNOEMD[m[2]] || m[2], aan: !m[1], dek: Math.min(100, +m[3]) / 100 } : null; };
 // wat bovenop elke kaart kan
 export const OVER = [
   { id: 'percelen', naam: 'Perceelgrenzen van nu', bron: 'Kadastrale kaart (PDOK), CC BY 4.0', ...wms('kadaster/kadastralekaart/wms/v5_0', 'Kadastralekaart', 11) },
@@ -52,7 +61,7 @@ export const groepen = (F, m) => { const K = new Map(); for (const f of F) { con
 export const jaarVan = f => f.van === null ? 'Jaar onbekend' : f.van === f.tot ? `${f.van}` : `${f.van} tot ${f.tot}`;
 export const wind = h => ['noorden', 'noordoosten', 'oosten', 'zuidoosten', 'zuiden', 'zuidwesten', 'westen', 'noordwesten'][Math.round(h / 45) % 8];
 // de knoppen bovenaan: een kaart eronder en wat erop ligt. wissel: kaarten waar je dan tussen kiest
-export const POPULAIR = [['Openbaar vervoer', 'grijs', ['ov']], ['Bouwvergunningen', 'grijs', ['vergunning']], ['Meldingen', 'grijs', ['melding']], ['Leeftijd', 'leeftijd_senior', [], ['leeftijd_jong', 'leeftijd_jongeren', 'leeftijd_volwassen', 'leeftijd_midden', 'leeftijd_senior']], ['Woningwaarde', 'thema_waarde', []], ['Hoogte', 'thema_hoogte', []], ['Geluid', 'thema_geluid', []], ['Warmte', 'thema_hitte', []], ['Oude foto’s', 'grijs', ['fotos']], ['Oorlog, 1944', 'raf_1944_09', []], ['Stad in 1832', 'hisgis_1832', []], ['Stad in 1550', 'arch_1550_van_deventer', []]];
+export const POPULAIR = [['Openbaar vervoer', 'grijs', ['ov']], ['Bouwvergunningen', 'grijs', ['vergunning']], ['Meldingen', 'grijs', ['melding']], ['Leeftijd', 'leeftijd_senior', [], ['leeftijd_jong', 'leeftijd_jongeren', 'leeftijd_volwassen', 'leeftijd_midden', 'leeftijd_senior']], ['Woningwaarde', 'thema_waarde', []], ['Hoogte', 'thema_hoogte', []], ['Geluid', 'thema_geluid', []], ['Warmte', 'thema_hitte', []], ['Oude foto’s', 'grijs', ['fotos']], ['Oorlog, 1944', 'raf_1944_12_stad', [], ['raf_1944_09', 'raf_1944_12_stad', 'raf_1945_03_stad']], ['Stad in 1832', 'kadaster_1832', []], ['Stad in 1550', 'arch_1550_van_deventer', []]];
 // welke tegels een vak bedekken op het niveau dat past bij r meter per beeldpunt
 export const tegels = (l, [x0, y0, x1, y1], r) => { const R = RASTER[l.raster], z = Math.min(l.max, Math.max(0, Math.round(Math.log2(R.r / r)))); if (z < l.min) return { z, T: [] }; const m = R.r / 2 ** z * 256, T = []; for (let y = Math.floor((R.y - y1) / m); y <= Math.floor((R.y - y0) / m); y++) for (let x = Math.floor((x0 - R.x) / m); x <= Math.floor((x1 - R.x) / m); x++) T.push({ x, y, vak: [R.x + x * m, R.y - (y + 1) * m, R.x + (x + 1) * m, R.y - y * m] }); return { z, T }; };
 // dichtstbijzijnde kaart in de tijd, vooruit (1) of terug (-1)

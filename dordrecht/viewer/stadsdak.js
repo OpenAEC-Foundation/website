@@ -1,7 +1,7 @@
 // Vormen op de daken buiten het stationsgebied: dakkapellen, schoorstenen, opbouwen, dakranden en zonnepanelen (gemaakt door bouw/stadsdak.py).
 // Alles is een doos op een dakvlak; plek, maat en kleur komen uit de hoogtemeting en de luchtfoto, de afwerking (kozijn, zijwang, lamellen) is geschat.
 // Nok, goot, windveer, daktrim en zink (soort 7 tot en met 11) komen uit de vorm van het dak zelf: huisverf.js maakt ze als de tegel er is.
-import { randenVan } from './huisverf.js?v=304300';
+import { randenVan } from './huisverf.js?v=304400';
 const { min, max, hypot, abs } = Math;
 export const SOORT = ['dakkapel', 'schoorsteen', 'installatie', 'dakrand', 'zonnepanelen', 'raam', 'lichtkoepel', 'nok', 'goot', 'windveer', 'daktrim', 'zink'];
 const VER = [640, 420, 600, 600, 640, 450, 640, 330, 260, 240, 300, 200], VERRAND = 330, R20 = 20;
@@ -49,7 +49,7 @@ void main(){ if(kern()) discard; vec3 N=normalize(vN), c=pow(vK,vec3(2.2)), gloe
   uit=belicht(c,N,vis,gloei,sp); }`;
 
 export const maakLaag = async (G, U) => {
-  const { gl } = G, L = await (await fetch(G.map + 'stad/dak/lijst.json?v=304300')).json();
+  const { gl } = G, L = await (await fetch(G.map + 'stad/dak/lijst.json?v=304400')).json();
   // licht, mist en schaduw precies zoals bij het maaiveld: neem het gedeelde stuk uit die shader over
   const M = G.P.maaiveld, bron = gl.getShaderSource(gl.getAttachedShaders(M.p).find(s => gl.getShaderParameter(s, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER)), a0 = bron.indexOf('in vec3 vP;'), a1 = bron.indexOf('}', bron.indexOf('bool kern()')) + 1;
   if (a0 < 0 || a1 < 1 || !bron.includes('vec4 belicht(')) throw new Error('licht van het maaiveld niet gevonden');
@@ -62,9 +62,9 @@ export const maakLaag = async (G, U) => {
   const rij = (b, a) => { const o = gl.createVertexArray(); gl.bindVertexArray(o); gl.bindBuffer(gl.ARRAY_BUFFER, kubus); for (const k of [0, 1]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 3, gl.FLOAT, false, 24, k * 12); } gl.bindBuffer(gl.ARRAY_BUFFER, b); for (const [k, m, q] of [[2, 4, 0], [3, 4, 16], [4, 4, 32], [5, 2, 48]]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, m, gl.FLOAT, false, 56, a * 56 + q); gl.vertexAttribDivisor(k, 1); } gl.bindVertexArray(null); return o; };
   const T = L.vak.map(([x, y, h]) => ({ x: x + 250, y: y + 250, h: h + 4, naam: `${x + 105300}_${y + 424575}`, d: null, bezig: false, mis: 0 }));
   // binnen een tegel op vakken van 125 m, en daarin op soort
-  const IC = await fetch(G.map + 'stad/iconen/iconen.json?v=304300').then(a => a.json()).then(d => d.gebouwen.filter(g => g.vervangt.length).map(g => g.vak)).catch(() => []); IC.push([-438, 448, 0, -346, 494, 0], [-347, 425, 0, -313, 494, 0]); // en het oude stadskantoor (stadskantoor.js)
-  const RO = await fetch(G.map + 'stad/recon/recon.json?v=304300').then(a => a.json()).then(d => d.gebouwen.filter(g => g.vervangt.length)).catch(() => []); // waar een model naar de bouwtekening staat (stadsrecon.js)
-  const laad = async t => { t.bezig = true; try { const q = await G.haal(`${G.map}stad/dak/${t.naam}.bin?v=304300`), b = G.buffer(zonderVlak(zonder(leesDak(q, G.lees16), IC), G.LAAG.recon === 0 ? [] : RO)), r = []; let o = 0;
+  const IC = await fetch(G.map + 'stad/iconen/iconen.json?v=304400').then(a => a.json()).then(d => d.gebouwen.filter(g => g.vervangt.length).map(g => g.vak)).catch(() => []); IC.push([-438, 448, 0, -346, 494, 0], [-347, 425, 0, -313, 494, 0]); // en het oude stadskantoor (stadskantoor.js)
+  const RO = await fetch(G.map + 'stad/recon/recon.json?v=304400').then(a => a.json()).then(d => d.gebouwen.filter(g => g.vervangt.length)).catch(() => []); // waar een model naar de bouwtekening staat (stadsrecon.js)
+  const laad = async t => { t.bezig = true; try { const q = await G.haal(`${G.map}stad/dak/${t.naam}.bin?v=304400`), b = G.buffer(zonderVlak(zonder(leesDak(q, G.lees16), IC), G.LAAG.recon === 0 ? [] : RO)), r = []; let o = 0;
       for (const [i, j, n] of q.kop.vak) { const c = { x: q.kop.x + i * 125 + 62.5, y: q.kop.y + j * 125 + 62.5, h: t.h, s: [] }; n.forEach((m, s) => { if (m) c.s.push([s, rij(b, o), m]); o += m; }); r.push(c); }
       t.d = { b, r }; G.vuil(); } catch (e) { t.mis++; console.warn('stadsdak', t.naam, e); } t.bezig = false; };
   const weg = t => { gl.deleteBuffer(t.d.b); for (const c of t.d.r) for (const [, o] of c.s) gl.deleteVertexArray(o); t.d = null; };
