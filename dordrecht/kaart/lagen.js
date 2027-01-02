@@ -38,7 +38,7 @@ export const OVER = [
 const BANK = 'https://beeldbank.regionaalarchiefdordrecht.nl/search/detail/id/', BEELD_ = 'https://rad-objects.legendo.nl/images/webpics/';
 export const leesFotos = d => d.f.map(([x, y, h, klasse, van, tot, nr, id]) => { const n = nr.split('_')[1] || ''; return { x, y, h, klasse, van, tot, nr, link: BANK + id, beeld: /^\d{2}/.test(n) ? `${BEELD_}${n[0]}/${n[1]}/${nr}.jpg` : null }; });
 // foto's zonder jaar doen alleen mee als het hele bereik aanstaat
-export const inJaren = (F, a, b, heel) => F.filter(f => f.van === null ? heel : f.tot >= a && f.van <= b);
+export const inJaren = (F, a, b, heel) => heel ? F : F.filter(f => f.van !== null && f.tot >= a && f.van <= b);
 // wie dicht op elkaar staat wordt een groep: m = breedte van een vakje in meters
 export const groepen = (F, m) => { const K = new Map(); for (const f of F) { const k = `${Math.floor(f.x / m)},${Math.floor(f.y / m)}`, g = K.get(k); if (g) { g.L.push(f); g.x += f.x; g.y += f.y; } else K.set(k, { L: [f], x: f.x, y: f.y }); } return [...K.values()].map(g => ({ L: g.L, x: g.x / g.L.length, y: g.y / g.L.length })); };
 export const jaarVan = f => f.van === null ? 'Jaar onbekend' : f.van === f.tot ? `${f.van}` : `${f.van} tot ${f.tot}`;
