@@ -1,5 +1,5 @@
 // Paneel 'Zon en weer': tijd van de dag, datum en het weer (van nu, of zelf gekozen).
-import { WEER, WEERBRON, weerOp, omschrijf, opOnder } from './licht.js?v=304500';
+import { WEER, WEERBRON, weerOp, omschrijf, opOnder } from './licht.js?v=304600';
 const DAG = 864e5, twee = n => String(n).padStart(2, '0'), uur = ms => { const d = new Date(ms); return twee(d.getUTCHours()) + ':' + twee(d.getUTCMinutes()); };
 
 export const maakWeer = (M, $, bij) => {

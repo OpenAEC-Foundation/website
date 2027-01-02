@@ -2,7 +2,7 @@
 // op het pand, dan vervangt het van dichtbij het gewone blok. Wat verdwenen, verbouwd of nooit gebouwd is, staat alleen onder Vroeger, in de jaren dat het er was;
 // zolang het er staat gaan de panden van nu die er onder liggen (dekt) uit de stad. Een ontwerp dat zo nooit gebouwd is, is blauw.
 // Per tegel van 500 m een bestand; de vormen staan daarin in de assen van het gebouw en worden bij het laden op hun plek gedraaid.
-import { doosAfstand, raakt, totPand } from './stadsiconen.js?v=304500';
+import { doosAfstand, raakt, totPand } from './stadsiconen.js?v=304600';
 const { min, max, hypot, round, cos, sin, abs } = Math;
 export const STATUS = { bestaat: 'staat er nog', verbouwd: 'staat er nog, maar verbouwd', verdwenen: 'verdwenen', 'nooit gebouwd': 'nooit zo gebouwd', onzeker: 'niet bekend of het er nog staat' };
 // tot welke trede van klein naar groot getekend wordt, op afstand in meters
@@ -43,7 +43,7 @@ export const zekerheid = g => g.plek ? `Plek: ${g.plek}${g.af ? `, op ongeveer $
 
 export const maakLaag = async (G, U) => {
   const { gl, P } = G, { M, mk, uit, $ } = U, map = `${G.map}stad/recon/`, S = M.omgeving(); if (!S) return null;
-  const L = (await fetch(map + 'recon.json?v=304500').then(r => { if (!r.ok) throw new Error('recon.json'); return r.json(); })).gebouwen; if (!L.length) return null; // het websitepakket heeft deze gebouwen niet (bouw/website.py)
+  const L = (await fetch(map + 'recon.json?v=304600').then(r => { if (!r.ok) throw new Error('recon.json'); return r.json(); })).gebouwen; if (!L.length) return null; // het websitepakket heeft deze gebouwen niet (bouw/website.py)
   const OP = new Map(L.map(g => [g.id, g])), SOORT = { steen: 1, korrel: 2, glas: 8, pan: 9 };
   for (const g of L) { const v = g.vak; g.c = { x: g.x, y: g.y, h: v[5] + 4 }; g.r = hypot(v[3] - v[0], v[4] - v[1]) / 2 + 2; } // 'kern': in het stationsgebied staat al een eigen model
   const T = new Map(); for (const g of L) { if (!T.has(g.tegel)) T.set(g.tegel, { naam: g.tegel, L: [], mis: 0 }); T.get(g.tegel).L.push(g); }
@@ -53,7 +53,7 @@ export const maakLaag = async (G, U) => {
   const verfT = mats => { const n = mats.length, d = new Float32Array(n * 12); mats.forEach((m, i) => d.set([...m.k.map(k => k * .95), m.r, SOORT[m.s] || 0, m.h, m.m, m.a, m.l, 0, 0, 0], i * 12)); const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE19); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 3, n, 0, gl.RGBA, gl.FLOAT, d); for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.NEAREST); gl.activeTexture(gl.TEXTURE4); return t; };
   // leeg plaatje op 20, zodat de gemeentelagen (die alleen het stationsgebied kennen) hier niets projecteren
   const leeg = gl.createTexture(); gl.activeTexture(gl.TEXTURE20); gl.bindTexture(gl.TEXTURE_2D, leeg); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.activeTexture(gl.TEXTURE4);
-  let bezig = 0; const laad = async t => { t.laadt = true; bezig++; try { const { kop, B } = await G.haal(`${map}${t.naam}.bin?v=304500`); t.mat = verfT(kop.mat); for (const q of kop.geb) { const g = OP.get(q.id); if (!g) continue; const n = leesGebouw(q, B, G.lees16, G.lees32, kop.mat), a = { vb: G.buffer(n.d), ib: G.buffer(n.ix, gl.ELEMENT_ARRAY_BUFFER), los: n.los, trap: n.trap, net: n }; n.d = null; a.vao = gl.createVertexArray(); gl.bindVertexArray(a.vao); G.bindNet(a); gl.bindVertexArray(null); g.a = a; } t.klaar = true; G.vuil(); } catch (e) { t.mis++; console.warn('reconstructies', t.naam, e); } t.laadt = false; bezig--; };
+  let bezig = 0; const laad = async t => { t.laadt = true; bezig++; try { const { kop, B } = await G.haal(`${map}${t.naam}.bin?v=304600`); t.mat = verfT(kop.mat); for (const q of kop.geb) { const g = OP.get(q.id); if (!g) continue; const n = leesGebouw(q, B, G.lees16, G.lees32, kop.mat), a = { vb: G.buffer(n.d), ib: G.buffer(n.ix, gl.ELEMENT_ARRAY_BUFFER), los: n.los, trap: n.trap, net: n }; n.d = null; a.vao = gl.createVertexArray(); gl.bindVertexArray(a.vao); G.bindNet(a); gl.bindVertexArray(null); g.a = a; } t.klaar = true; G.vuil(); } catch (e) { t.mis++; console.warn('reconstructies', t.naam, e); } t.laadt = false; bezig--; };
   const los = t => { for (const g of t.L) if (g.a) { gl.deleteBuffer(g.a.vb); gl.deleteBuffer(g.a.ib); gl.deleteVertexArray(g.a.vao); g.a = null; } gl.deleteTexture(t.mat); t.klaar = false; };
 
   // ---- welke gebouwen er staan ----

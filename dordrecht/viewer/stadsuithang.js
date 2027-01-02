@@ -1,7 +1,7 @@
 // Uithangborden bij de bedrijven van Dordrecht: een arm met een bord aan de gevel, een bord plat op de gevel, een zuil of een bord op palen. Klik erop voor de gegevens.
 // De plek komt uit bouw/stadsuithang.py (gemeten gevel en straatkant), naam, soort en tijden uit voorzieningen.js. Dat er een bord hangt en hoe het eruitziet is verzonnen:
 // de naam in een gewone letter en het teken van de soort, geen merkbeelden. 's Avonds brandt het bord zolang het bedrijf open is.
-import { TEKEN, leesTijden, maakLijst, openNu, tijdenTekst } from './voorzieningen.js?v=304500';
+import { TEKEN, leesTijden, maakLijst, openNu, tijdenTekst } from './voorzieningen.js?v=304600';
 const { min, max, abs, hypot, floor, cos, sin, PI, sqrt } = Math, klem = (v, a, b) => v < a ? a : v > b ? b : v;
 export const VORM = ['schild', 'rond', 'recht', 'staal', 'bak', 'plat', 'zuil', 'paal'];
 export const MAAT = [[.86, .88], [.86, .86], [.98, .66], [.98, .66], [.94, .7], [1, .25], [.8, 1], [1.3, .62]]; // breedte en hoogte van het bord; plat keer de breedte uit het bestand
@@ -56,7 +56,7 @@ export const raakt = (b, o, r, tot, m = .06) => { const c = cos(b.r), s = sin(b.
   for (let k = 0; k < 3; k++) { const q = abs(d[k]) < 1e-9 ? 1e-9 : d[k], t = (-half[k] - p[k]) / q, u = (half[k] - p[k]) / q; a = max(a, min(t, u)); e = min(e, max(t, u)); } return a <= e && a < tot ? a : null; };
 
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, { M, mk, uit } = U, [bron, vz] = await Promise.all([G.haal(`${G.map}stad/uithang.bin?v=304500`), G.haal(`${G.map}stad/voorzieningen.bin?v=304500`)]), S = vz.kop.soort, L = koppel(leesBorden(bron, G.lees16, G.lees32), maakLijst(vz.kop));
+  const { gl, klein } = G, { M, mk, uit } = U, [bron, vz] = await Promise.all([G.haal(`${G.map}stad/uithang.bin?v=304600`), G.haal(`${G.map}stad/voorzieningen.bin?v=304600`)]), S = vz.kop.soort, L = koppel(leesBorden(bron, G.lees16, G.lees32), maakLijst(vz.kop));
   const VER = klein ? 120 : 250, FIJN = klein ? 14 : 34;
   for (const b of L) { const s = S[b.q.s][0], c = cos(b.r), n = sin(b.r), u = b.v < 5 ? MID : 0; b.soort = s; b.kl = kleuren(s, b.v, b.q.naam).map(rgb); b.kl[4] = b.v === 4 || b.v === 6 ? 1.25 : 1; b.mx = b.x + c * u; b.my = b.y + n * u; b.w = b.v === 5 ? b.b : MAAT[b.v][0]; b.nx = b.v < 5 || b.v === 6 ? -n : c; b.ny = b.v < 5 || b.v === 6 ? c : n; b.cel = null; }
   const RUIT = new Map(); for (const b of L) { const k = `${floor(b.x / 60)}_${floor(b.y / 60)}`; let v = RUIT.get(k); if (!v) RUIT.set(k, v = { x: (floor(b.x / 60) + .5) * 60, y: (floor(b.y / 60) + .5) * 60, L: [] }); v.L.push(b); }

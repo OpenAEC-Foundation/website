@@ -1,16 +1,23 @@
 // Lagen voor heel Dordrecht die elk in een eigen module staan. De afspraken staan in STADSLAGEN.md.
 // Een laag die niet laadt houdt de rest niet tegen.
-import { GROEP } from './instellingen.js?v=304500';
-import { LICHT, ZUINIG, ALLES, kiesLagen } from './zuinig.js?v=304500';
+import { GROEP } from './instellingen.js?v=304600';
+import { kiesNu } from './wanneer.js?v=304600';
+import { LICHT, ZUINIG, ALLES, kiesLagen } from './zuinig.js?v=304600';
 export const LAGEN = ['stadswater', 'overkant', 'stadsgroen', 'stadsbrug', 'brugwerk', 'stadskade', 'stadsbelijning', 'stadslicht', 'stadsiconen', 'brugopen', 'stadsrecon', 'gemeentehuis', 'stadskantoor', 'dordthuis', 'stadsdak', 'stadsverblijf', 'stadsbag', 'stadsspoor', 'stadstrein', 'stadsbus', 'stadsverkeer', 'stadsrijden', 'stadsvaren', 'stadsschepen', 'straatnamen', 'voorzieningen', 'stadsuithang', 'buslijnen', 'stadsgemeente', 'stadspanden', 'stadsbodem', 'stadsexport', 'stadsbgt', 'speeltuin', 'kunst', 'stadsboten', 'stadsfiles', 'stadsafsluiting', 'stadsevenement', 'bouwsels', 'windmolens', 'hoogspanning', 'vaarbakens', 'stadsfotos', 'fotogevels', 'fotopunten', 'stadsdeuren', 'regelen', 'sensoren', 'stadsplannen', 'actueel', 'app', 'instappen', 'evenementen', 'diensten', 'ontwerp', 'rivieren', 'regenboog'];
 export async function laadStadslagen(M, U) {
   const wil = new URLSearchParams(location.search).get('laag'), namen = wil ? wil.split(',') : kiesLagen(LAGEN, LICHT, ZUINIG, ALLES), rij = namen.filter(n => /^[a-z0-9]+$/.test(n)); // ?laag=stadsbus laadt alleen die, om te testen
   if (LICHT && !ALLES && !wil) { const vak = U.mk('div', ''), p = U.mk('p', ZUINIG ? 'De vorige keer viel de pagina weg. Daarom is nu alleen het belangrijkste geladen.' : 'Op dit toestel is een lichte versie geladen, zonder verkeer in de stad, belijning en straatnaambordjes.'), a = U.mk('a', 'Laad alles (kan vastlopen op een ouder toestel)'); a.href = '?alles=1' + location.hash; vak.style.order = 99; vak.append(p, a); (document.querySelector('#lagen [data-groep=overig]') || U.$('stadslagen')).append(vak); }
   const laad = async n => { try {
-    const l = await (await import(`./${n}.js?v=304500`)).maakLaag(M.gereedschap, { ...U, M }); if (!l) return; l.naam ||= n; M.hang(l);
+    const l = await (await import(`./${n}.js?v=304600`)).maakLaag(M.gereedschap, { ...U, M }); if (!l) return; l.naam ||= n; M.hang(l);
     if (l.knop) { const vak = U.mk('div', ''), groep = document.querySelector(`#lagen [data-groep=${l.groep || GROEP[n] || 'overig'}]`) || U.$('stadslagen'); vak.style.order = LAGEN.indexOf(n) + 1; groep.append(vak); const e = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.stadslaag = l.laag; i.checked = l.aan !== false; e.append(i, ' ' + l.knop); vak.append(e); const zet = () => { if (l.paneel) l.paneel.hidden = !i.checked; M.zetLaag(l.laag, i.checked); if (l.schakel) l.schakel(i.checked); if (l.legenda) U.eiland.extraLegenda(l.naam, i.checked ? l.legenda : null); M.opnieuw(); }; i.addEventListener('change', zet); if (i.checked && l.legenda) U.eiland.extraLegenda(l.naam, l.legenda); if (l.paneel) { l.paneel.hidden = !i.checked; vak.append(l.paneel); } }
     if (l.namen) U.eiland.extraNamen(l.naam, l.namen);
   } catch (e) { console.warn('stadslaag', n, e); } };
   // op een telefoon twee tegelijk: uitpakken vraagt even dubbel geheugen
-  let i = 0; await Promise.all(Array.from({ length: LICHT ? 2 : rij.length }, async () => { while (i < rij.length) await laad(rij[i++]); }));
+  const G = M.gereedschap, klaar = new Set(), blad = U.$('lagen'), stand = { hoog: 1e9, menu: false, zoek: false, alles: !!wil || ALLES };
+  const reeks = async N => { let i = 0; for (const n of N) klaar.add(n); await Promise.all(Array.from({ length: LICHT ? 2 : 6 }, async () => { while (i < N.length) await laad(N[i++]); })); };
+  // een link naar iets anders dan een plek, of een laag die iemand zelf heeft aangezet: dan alles wat in een menu zit meteen
+  try { if (/(?:^#|&)(?!plek=|a=|b=)\w+=/.test(location.hash) || Object.keys(JSON.parse(localStorage.getItem('dordrecht-instellingen')) || {}).some(k => k.startsWith('stad:'))) stand.menu = stand.zoek = true; } catch { /* geen opslag */ }
+  let bezig = false; const kijk = async eerst => { if (bezig) return; const o = G.oog(); if (o) stand.hoog = o[2]; if (!blad.hidden) stand.menu = true; const N = kiesNu(rij, klaar, stand); if (!N.length) return; bezig = true; const zoekt = stand.zoek && N.length; try { await reeks(N); } finally { bezig = false; } if (!eerst && U.klaar) U.klaar(); if (zoekt) { const a = document.activeElement; if (a && a.type === 'search' && a.value) a.dispatchEvent(new Event('input', { bubbles: true })); } };
+  document.addEventListener('focusin', e => { if (e.target.type === 'search') { stand.zoek = true; kijk(); } }); document.getElementById('main').addEventListener('wereld', () => setTimeout(kijk, 0)); setInterval(kijk, 400);
+  M.laadAlles = () => { stand.alles = true; return kijk(); }; M.geladen = () => [...klaar]; await kijk(true);
 }

@@ -2,7 +2,7 @@
 // Gemaakt door bouw/stadsbag.py. De kaart zelf komt uit dordrecht.js, eiland.js of stadsverblijf.js; deze laag kijkt welk gebouw erop staat en zet er een blok bij.
 const { abs, floor, round } = Math;
 const OX = 105300, OY = 424575, MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-import { huisLinks } from './tekoop.js?v=304500';
+import { huisLinks } from './tekoop.js?v=304600';
 export const datum = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${+m[3]} ${MAAND[m[2] - 1]} ${m[1]}` : ''; };
 // [soort, volgnummer] naar het hele nummer: 01 verblijfsobject, 20 nummeraanduiding
 export const heel = (soort, n) => typeof n === 'number' ? '0505' + soort + String(n).padStart(10, '0') : n || '';
@@ -17,7 +17,7 @@ export const vboRegels = u => [['Verblijfsobject', u.id], ['Adres', u.adres], ['
 export const plaatsRegels = q => [[groot(q[0]), q[1]], ['Postcode', [q[4].replace(/^(\d{4})/, '$1 '), q[11]].filter(Boolean).join(' ')], ['Status', q[5]], ['Nummeraanduiding', q[9]], ...q[10].map(n => ['Nevenadres', `${n[0]} ${n[1]} (${n[2]})`]), ['Vastgelegd op', datum(q[6])], ['Document', q[7]]].filter(r => r[1]);
 
 export const maakLaag = async (G, U) => {
-  const { M, $, mk, uit } = U, S = M.omgeving(), kaart = $('kaart'), inh = $('inhoud'), v = '?v=304500', T = new Map(); if (!S) return null;
+  const { M, $, mk, uit } = U, S = M.omgeving(), kaart = $('kaart'), inh = $('inhoud'), v = '?v=304600', T = new Map(); if (!S) return null;
   const haal = t => { if (!T.has(t)) { if (T.size > 12) T.delete(T.keys().next().value); T.set(t, G.haal(`${G.map}stad/bag/${t}.bin${v}`).then(q => q.kop).catch(() => { T.delete(t); return null; })); } return T.get(t); };
   const rij = R => { const d = mk('dl', ''); d.style.cssText = 'display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;margin:6px -24px 0 0;font-size:.75rem'; for (const [a, b] of R) { const k = mk('dt', a), w = mk('dd', String(b)); k.style.cssText = 'opacity:.72'; w.style.cssText = 'margin:0;overflow-wrap:anywhere'; d.append(k, w); } return d; };
   const viewer = id => uit('Bekijk in de BAG-viewer', `https://bagviewer.kadaster.nl/lvbag/bag-viewer/?objectId=${encodeURIComponent(id)}`);

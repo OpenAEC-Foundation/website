@@ -193,8 +193,8 @@ export const zogbreed = R => { const B = R.map(q => [q[4], q[4]]); for (let i = 
   for (const s of [1, -1]) for (let i = s > 0 ? 1 : R.length - 2; i >= 0 && i < R.length; i += s) { const l = hypot(R[i][0] - R[i - s][0], R[i][1] - R[i - s][1]); for (const j of [0, 1]) B[i][j] = min(B[i][j], B[i - s][j] + l * .5); } return B; }; // en geen sprongen in de breedte
 
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, data = leesBanen(await G.haal(G.map + 'stad/schepen/vaarweg.bin?v=304500'), G.lees16), ZB = data.peil, live = new Live(data.banen, data.oever), M = U.M;
-  const [veer, werk] = await Promise.all([fetch(G.map + 'stad/schepen/veer.json?v=304500').then(a => a.ok ? a.json() : null).catch(() => null), Promise.all([import('./brugwerk.js?v=304500'), G.haal(G.map + 'stad/brugwerk/brugwerk.bin?v=304500')]).then(([W, { kop }]) => ({ pontons: lok => W.pontons(kop, lok), hangsteiger: lok => W.hangsteiger(kop, lok) })).catch(() => WERK)]), vaart = new Vaart(data.banen, veer, werk);
+  const { gl, klein } = G, data = leesBanen(await G.haal(G.map + 'stad/schepen/vaarweg.bin?v=304600'), G.lees16), ZB = data.peil, live = new Live(data.banen, data.oever), M = U.M;
+  const [veer, werk] = await Promise.all([fetch(G.map + 'stad/schepen/veer.json?v=304600').then(a => a.ok ? a.json() : null).catch(() => null), Promise.all([import('./brugwerk.js?v=304600'), G.haal(G.map + 'stad/brugwerk/brugwerk.bin?v=304600')]).then(([W, { kop }]) => ({ pontons: lok => W.pontons(kop, lok), hangsteiger: lok => W.hangsteiger(kop, lok) })).catch(() => WERK)]), vaart = new Vaart(data.banen, veer, werk);
   let Z = ZB; // waterlijn: gaat mee met het getij (getij.js)
   // ---- tekenen: eigen vormen met het gewone licht ----
   const P = G.maak(G.KOP + `layout(location=0) in vec3 q; layout(location=1) in vec3 n; layout(location=2) in vec4 c; layout(location=3) in vec4 p; layout(location=4) in vec4 t; uniform mat4 PV; uniform vec3 maat; uniform float hel; uniform ivec2 stof; ${G.UIT_V}

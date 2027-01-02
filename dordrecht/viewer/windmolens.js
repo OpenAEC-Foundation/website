@@ -1,7 +1,7 @@
 // Windmolens met draaiende wieken: de vier langs de Dordtse Kil en alle andere die je vanuit Dordrecht aan de horizon kunt zien.
 // Plek, ashoogte, middellijn van de wieken en vermogen: RIVM (stad/windmolens.json, gemaakt door bouw/windmolens.py). De stand komt uit de windrichting en het
 // toerental uit de windsnelheid van dat moment. Geschat: de vorm van toren, gondel en wiek, de kleuren, het verband tussen wind en toerental en de rode lichten.
-import { maakEenvoud, inpakken, bindEenvoud } from './eenvoud.js?v=304500';
+import { maakEenvoud, inpakken, bindEenvoud } from './eenvoud.js?v=304600';
 const { sin, cos, PI, hypot, min, max, abs, sqrt, atan2, round } = Math, klem = (v, a, b) => max(a, min(b, v));
 
 // ---- gedrag ----
@@ -42,7 +42,7 @@ export function vormen({ as, diam, soort }) {
 const VS = `layout(location=0) in vec3 q; layout(location=1) in vec4 n; layout(location=2) in vec4 k; uniform mat4 PV; uniform vec4 plek; uniform vec4 draai; out vec3 vP, vN; flat out vec3 vT;
 void main(){ vec3 a=q, m=n.xyz; if(n.w>.5){ mat2 W=mat2(draai.z,draai.w,-draai.w,draai.z); a.yz=W*a.yz; m.yz=W*m.yz; a.z+=plek.w; } mat2 R=mat2(draai.x,draai.y,-draai.y,draai.x); vP=vec3(R*a.xy,a.z)+plek.xyz; vN=vec3(R*m.xy,m.z); vT=k.rgb; gl_Position=PV*vec4(vP,1.); }`;
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, K = await fetch(`${G.map}stad/windmolens.json?v=304500`).then(r => { if (!r.ok) throw new Error('windmolens.json'); return r.json(); });
+  const { gl, klein } = G, K = await fetch(`${G.map}stad/windmolens.json?v=304600`).then(r => { if (!r.ok) throw new Error('windmolens.json'); return r.json(); });
   const E = await maakEenvoud(G, VS), P = E.P;
   const NET = new Map(), net = m => { const s = [m.as, m.diam, m.soort].join(); if (!NET.has(s)) { const v = vormen(m), q = inpakken(v.P, v.K, v.D, v.I), b = G.buffer(q.d), ib = G.buffer(q.i, gl.ELEMENT_ARRAY_BUFFER), a = gl.createVertexArray(); gl.bindVertexArray(a); bindEenvoud(gl, b, ib); gl.bindVertexArray(null); NET.set(s, { a, n: q.i.length }); } return NET.get(s); };
   const M = K.molens.map((q, i) => { const m = Object.fromEntries(K.velden.map((k, j) => [k, q[j]])); return { ...m, i, z: m.dordt ? G.hoogte(m.x, m.y) - .3 : m.z, r: 0, hoek: i * 1.7 % 2.1, top: m.as + m.diam / 2 }; }); let draait = null, drie = 0, ms = 0;

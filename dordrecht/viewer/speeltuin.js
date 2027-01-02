@@ -1,6 +1,6 @@
 // Speeltoestellen van heel Dordrecht, elk naar zijn soort: schommels, draaimolens, klimtorens, doelen en zelfs de grazende koeien. Gegevens: bouw/speeltuin.py.
 // De plek komt uit de BGT, de soort van de speellijst van de gemeente (stand 2016). De vorm hoort bij de soort, niet bij het merk; de richting is geschat.
-import { maakVorm, langsPaal } from './stadsbgt.js?v=304500';
+import { maakVorm, langsPaal } from './stadsbgt.js?v=304600';
 const { min, max, hypot, abs, round, cos, sin, sqrt, PI } = Math, TAU = 2 * PI;
 
 // ---- vormen; x is de voorkant, y opzij, z omhoog. Behalve de delen van stadsbgt.js: 'b' een staaf tussen twee punten, 'v' een plaat op vier punten ----
@@ -74,7 +74,7 @@ const LAK = [[.6, .07, .05], [.84, .5, .04], [.05, .2, .48], [.08, .34, .12]], W
 export const kleurVan = (i, oms) => { const k = oms ? WOORD.findIndex(w => w.test(oms)) : -1; return LAK[k >= 0 ? k : (i * 7 + 3) % 4]; };
 
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, { mk } = U, D = await fetch(G.map + 'stad/speeltuin.json?v=304500').then(r => { if (!r.ok) throw new Error('speeltuin.json'); return r.json(); }), F = klein ? .5 : 1, VAK = 250;
+  const { gl, klein } = G, { mk } = U, D = await fetch(G.map + 'stad/speeltuin.json?v=304600').then(r => { if (!r.ok) throw new Error('speeltuin.json'); return r.json(); }), F = klein ? .5 : 1, VAK = 250;
   const MI = (...n) => { for (const k of n) { const i = G.MI(k); if (i >= 0) return i; } return G.LAKM; }, vormen = VORMEN({ L: G.LAKM, PA: MI('mast'), ZW: MI('mast_zwart'), BE: MI('beton'), WI: MI('mast_wit'), RO: MI('bord_rood'), GE: MI('stootgeel'), BL: MI('pijlbord'), HO: MI('hout', 'schutting1'), GN: MI('mast_groen'), ZA: MI('zand') });
   const zetNet = (naam, { pt, id }) => { let s = .1; for (const [q] of pt) for (const e of q) s = max(s, abs(e)); s *= 1.001; const f = 65535 / (2 * s), d = new DataView(new ArrayBuffer(pt.length * 12)); pt.forEach(([q, n, m], i) => { for (let k = 0; k < 3; k++) { d.setUint16(i * 12 + k * 2, round((q[k] + s) * f), true); d.setInt8(i * 12 + 8 + k, n[k] * 127); } d.setUint16(i * 12 + 6, m, true); }); G.V[naam] = { vb: G.buffer(d.buffer), ib: G.buffer(new Uint32Array(id), gl.ELEMENT_ARRAY_BUFFER), t: id.length, los: [-s, -s, -s, 1 / f] }; };
   for (const n of D.soort) zetNet('speel_' + n, bouw(vormen[n]));

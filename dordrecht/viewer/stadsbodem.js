@@ -31,7 +31,7 @@ export function leesPunten({ kop, B }, lees16, lees32) {
 export const stukken = p => { const L = [], bij = (a, b, k) => { const v = L[L.length - 1]; b = min(b, ONDER); if (b <= a) return; if (v && v[2] === k && a - v[1] < .3) v[1] = b; else L.push([a, b, k]); }; if (p.s === 'cpt') p.g.forEach((k, i) => bij(i / 2, i / 2 + .5, k)); else if (p.s === 'boor') for (const [a, b, k] of p.l) bij(a, b, k); else if (p.s === 'put') { bij(0, p.z - p.a, 7); bij(max(p.z - p.a, 0), max(p.z - p.b, p.z - p.a + .5), 8); } else bij(0, max(p.d, 6), 9); return L; };
 
 export const maakLaag = async (G, U) => {
-  const { gl, KOP, maak, haal, lees16, lees32, inbeeld, klein } = G, { M, mk, uit, $ } = U, map = new URL('stad/bodem/', import.meta.url).href, V_ = '?v=304500';
+  const { gl, KOP, maak, haal, lees16, lees32, inbeeld, klein } = G, { M, mk, uit, $ } = U, map = new URL('stad/bodem/', import.meta.url).href, V_ = '?v=304600';
   const vec = h => `vec3(${rgb(h).map(v => v.toFixed(3))})`, KLT = `const vec3 KL[11]=vec3[11](${[...KLEUR, BUIS, PUT, LUS, STEEL].map(vec)});`;
   let D = null, bezigD = null, P = null, bezigP = null;
   const laadD = () => D ? Promise.resolve(D) : bezigD ||= haal(map + 'lagen.bin' + V_).then(b => { D = leesModel(b, lees16); return D; }).catch(e => { bezigD = null; throw e; });
