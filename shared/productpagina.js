@@ -147,8 +147,10 @@
     var section = document.getElementById('download');
     var REPO = section && section.getAttribute('data-pp-repo');
     if (!REPO) return;
-    // Meerdere apps in één release: data-pp-prefix kiest de bestanden van deze app.
-    var PREFIX = section.getAttribute('data-pp-prefix') || '';
+    // Meerdere apps in één release: data-pp-prefix kiest de bestanden van deze app. Heetten die in
+    // eerdere releases anders, dan staan er meer namen, met een spatie ertussen: de eerste naam met
+    // een bestand voor het systeem telt.
+    var PREFIX = names(section.getAttribute('data-pp-prefix'));
     var PRE = section.hasAttribute('data-pp-prereleases');
     var state = { tag: null };
     // Bestandsnamen van Tauri-builds (Naam_1.2.3_universal.dmg, Naam-1.2.3-1.x86_64.rpm) en van
@@ -179,6 +181,15 @@
       sha256sums: /^SHA256SUMS(\.txt)?$/,
       'sha256sums-asc': /^SHA256SUMS\.asc$/
     };
+
+    function names(value) { return (value || '').trim().split(/\s+/); }
+
+    // Het bestand van een app in een release, op de eerste naam die er een heeft.
+    function find(assets, prefixes, re) {
+      return prefixes.map(function (prefix) {
+        return assets.filter(function (x) { return x.name.indexOf(prefix) === 0 && re.test(x.name); })[0];
+      }).filter(Boolean)[0];
+    }
 
     // Zelfde herkenning als shared/downloads.js.
     function detectOS(nav) {
@@ -267,7 +278,7 @@
       var assets = rel.assets || [];
       Object.keys(match).forEach(function (key) {
         var re = match[key];
-        var hit = assets.filter(function (x) { return x.name.indexOf(PREFIX) === 0 && re.test(x.name); })[0] ||
+        var hit = find(assets, PREFIX, re) ||
           assets.filter(function (x) { return re.test(x.name) && /^SHA256SUMS/.test(x.name); })[0];
         document.querySelectorAll('[data-pp-dl="' + key + '"]').forEach(function (a) {
           if (hit) a.href = hit.browser_download_url;
@@ -281,8 +292,7 @@
       // Losse apps uit dezelfde release: <a data-pp-app="Naam_" data-pp-app-os="windows">.
       document.querySelectorAll('[data-pp-app]').forEach(function (a) {
         var re = match[a.getAttribute('data-pp-app-os')];
-        var prefix = a.getAttribute('data-pp-app');
-        var hit = re && assets.filter(function (x) { return x.name.indexOf(prefix) === 0 && re.test(x.name); })[0];
+        var hit = re && find(assets, names(a.getAttribute('data-pp-app')), re);
         if (hit) a.href = hit.browser_download_url;
       });
       setPrimary(current);
@@ -303,9 +313,7 @@
         .then(function (rel) {
           if (PRE && Array.isArray(rel)) {
             rel = rel.find(function (release) {
-              return !release.draft && (!PREFIX || (release.assets || []).some(function (asset) {
-                return asset.name.indexOf(PREFIX) === 0;
-              }));
+              return !release.draft && (!PREFIX[0] || find(release.assets || [], PREFIX, /./));
             });
           }
           if (rel && rel.tag_name) apply(rel);

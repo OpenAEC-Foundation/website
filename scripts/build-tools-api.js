@@ -417,7 +417,7 @@ const TOOLS = [
   {
     id: 'open-3d-viewer',
     repo: 'open-3d-viewer',
-    name: 'Open 3D Viewer Studio',
+    name: 'Open 3D Viewer',
     category: 'BIM Viewer',
     status: 'beta',
     description: 'Viewer for the 3D models that architects, engineers and builders exchange: SketchUp, Tekla Structures, Revit, IFC, glTF, OBJ, STL, PLY, CityJSON, LandXML and DWG/DXF. Measure, section, explode and save as IFC 4. Desktop and browser.',

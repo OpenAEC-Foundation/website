@@ -5,6 +5,8 @@
 //   <a href="<direct installer URL>" data-gh-download="owner/repo" data-platform="windows">  -> always that format
 //   <a ... data-gh-download="owner/repo" data-gh-prefix="app_">  -> only the files whose name starts so,
 //                                                                    for a release that holds several apps
+//   <a ... data-gh-prefix="new_ old_">  -> an app whose files had another name in earlier releases; the
+//                                          first name with a file for the platform gives it
 //
 // The href in the HTML is a working direct link (the Windows installer of a
 // known release), so the button works without JavaScript or when the GitHub
@@ -71,16 +73,18 @@
   function downloadsForRelease(release, repo, prefix = '') {
     const assetPath = '/' + repo + '/releases/download/';
     const result = {};
-    for (const asset of release?.assets || []) {
-      if (typeof asset.name !== 'string' || typeof asset.browser_download_url !== 'string') continue;
-      if (prefix && !asset.name.startsWith(prefix)) continue;
-      let url;
-      try { url = new URL(asset.browser_download_url); } catch (_) { continue; }
-      if (url.protocol !== 'https:' || url.hostname !== 'github.com' ||
-          !url.pathname.toLowerCase().startsWith(assetPath.toLowerCase())) continue;
-      const platform = platformFor(asset.name);
-      if (platform && !result[platform]) {
-        result[platform] = { url: url.href, name: asset.name, size: asset.size };
+    for (const start of prefix.trim().split(/\s+/)) {
+      for (const asset of release?.assets || []) {
+        if (typeof asset.name !== 'string' || typeof asset.browser_download_url !== 'string') continue;
+        if (!asset.name.startsWith(start)) continue;
+        let url;
+        try { url = new URL(asset.browser_download_url); } catch (_) { continue; }
+        if (url.protocol !== 'https:' || url.hostname !== 'github.com' ||
+            !url.pathname.toLowerCase().startsWith(assetPath.toLowerCase())) continue;
+        const platform = platformFor(asset.name);
+        if (platform && !result[platform]) {
+          result[platform] = { url: url.href, name: asset.name, size: asset.size };
+        }
       }
     }
     return result;

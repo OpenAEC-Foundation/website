@@ -749,7 +749,7 @@ const TOOLS = [
   },
   {
     id: 'open-3d-viewer',
-    name: 'Open 3D Viewer Studio',
+    name: 'Open 3D Viewer',
     repo: 'open-3d-viewer',
     category: 'BIM Viewer',
     status: 'beta',
@@ -772,6 +772,12 @@ const TOOLS = [
       'Signed installers for Windows, macOS and Linux',
     ],
     whenToUse: 'Opening a model you were sent (SketchUp, Tekla, Revit, IFC) without the program it was made in, measuring or sectioning it, or saving it as IFC 4.',
+    // One release holds all products of Open BIM Suite. The viewer has an
+    // installer of its own for Windows; elsewhere the suite's package opens it
+    // too. The list says which file is which.
+    assetFilter: (asset) => suiteProduct(asset.name) !== null,
+    currentReleaseOnly: true,
+    assetLabel: (asset) => `${asset.platform}, ${suiteProduct(asset.name)}`,
     standards: ['IFC 4 (export)', 'IFC (import, desktop app)', 'glTF', 'CityJSON', 'LandXML', 'MCP'],
     // Reads and writes IFC, not IFCX; no nightly builds.
     ifcx: false,
@@ -800,6 +806,15 @@ const TOOLS = [
     standards: ['Arbobesluit', 'Bouwbesluit', 'IFC'],
   },
 ];
+
+// The product a release file of Open BIM Suite belongs to, by the start of its
+// name; null for the other products and the checksums. Up to 2026.53.4 the
+// suite's files were called open-3d-viewer_ and the viewer's open-bim-viewer_.
+function suiteProduct(name) {
+  if (/^open-(bim-suite|3d-viewer)_/.test(name)) return 'Open BIM Suite';
+  if (/^open-(3d-viewer-app|bim-viewer)_/.test(name)) return 'Open 3D Viewer';
+  return null;
+}
 
 // ---------- markdown builders ----------
 
