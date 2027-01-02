@@ -17,8 +17,8 @@
 - Forks: **17**
 - Open issues: **39**
 - Releases: **32**
-- Total downloads: **4,910**
-- Downloads by platform: Windows (2925), Linux (AppImage) (518), Linux (deb) (420), Other (240), Windows (MSI) (226), macOS (221), Archive (186), Linux (snap) (89), Linux (rpm) (85)
+- Total downloads: **4,972**
+- Downloads by platform: Windows (2960), Linux (AppImage) (527), Linux (deb) (429), Other (240), Windows (MSI) (229), macOS (225), Archive (188), Linux (snap) (89), Linux (rpm) (85)
 
 ## Key features
 
@@ -68,8 +68,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Calc.Studio_2026.51.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v2026.51.0/Open.Calc.Studio_2026.51.0_x64-setup.exe) (v2026.51.0 — 55.7 MB)
 - [Linux (AppImage) · Open.Calc.Studio_0.13.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v0.13.0/Open.Calc.Studio_0.13.0_amd64.AppImage) (v0.13.0 — 122.7 MB)
 - [Windows · Open.Calc.Studio_2026.45.1_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v2026.45.1/Open.Calc.Studio_2026.45.1_x64-setup.exe) (v2026.45.1 — 51.8 MB)
+- [Windows · Open.Calc.Studio_2026.53.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v2026.53.0/Open.Calc.Studio_2026.53.0_x64-setup.exe) (v2026.53.0 — 56.3 MB)
 - [Windows · Open.Calc.Studio_0.10.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v0.10.0/Open.Calc.Studio_0.10.0_x64-setup.exe) (v0.10.0 — 22.7 MB)
-- [Windows · Open.Calc.Studio_2026.45.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-calc-studio/releases/download/v2026.45.0/Open.Calc.Studio_2026.45.0_x64-setup.exe) (v2026.45.0 — 50.9 MB)
 
 ---
 

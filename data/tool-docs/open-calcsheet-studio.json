@@ -799,7 +799,7 @@
   {
    "m": "POST",
    "p": "/sheets/{id}/evaluate",
-   "o": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out.",
+   "o": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out. femPending: true means checks by Open FEM Studio have no answer yet, so uc can be null; open the sheet with sheet_select and evaluate again after a few seconds.",
    "naam": "sheet_evaluate",
    "velden": [
     {
@@ -1604,7 +1604,7 @@
   },
   {
    "n": "calcsheet_sheet_evaluate",
-   "o": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out.",
+   "o": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out. femPending: true means checks by Open FEM Studio have no answer yet, so uc can be null; open the sheet with sheet_select and evaluate again after a few seconds.",
    "velden": [
     {
      "n": "id",
@@ -1623,6 +1623,36 @@
      "t": "array van string",
      "v": false,
      "o": "Only these numbers (variable names)."
+    }
+   ]
+  },
+  {
+   "n": "calcsheet_sheet_choose_sizes",
+   "o": "Choose the sizes of a group of sheets (e.g. a dormer or an extension with its joists, beams and foundation): for each part the lightest size that passes all checks, calculated with Open FEM Studio. Pass the top sheet of the group; a part takes part when its text has a //@maten line. The sizes are put in the sheets as one undo step (apply=false only reports them). keep: ids of parts that keep their size. limit: the highest UC allowed (default 1). A large group takes longer than one call: then running is true, and calling again with the same id waits for the rest. failing lists the checks that still do not pass; those need other dimensions or a choice by the engineer.",
+   "velden": [
+    {
+     "n": "id",
+     "t": "string",
+     "v": false,
+     "o": "Sheet id. Default: the sheet that is open in the app."
+    },
+    {
+     "n": "limit",
+     "t": "number",
+     "v": false,
+     "o": "Highest UC allowed. Default 1."
+    },
+    {
+     "n": "keep",
+     "t": "array van string",
+     "v": false,
+     "o": "Ids of parts that keep their size."
+    },
+    {
+     "n": "apply",
+     "t": "boolean",
+     "v": false,
+     "o": "Put the sizes in the sheets. Default true."
     }
    ]
   },

@@ -17,8 +17,8 @@
 - Forks: **10**
 - Open issues: **15**
 - Releases: **56**
-- Total downloads: **3,814**
-- Downloads by platform: Windows (2518), Linux (AppImage) (386), Linux (deb) (293), Linux (rpm) (204), macOS (184), Archive (139), Windows (MSI) (70), Other (20)
+- Total downloads: **3,841**
+- Downloads by platform: Windows (2537), Linux (AppImage) (391), Linux (deb) (294), Linux (rpm) (204), macOS (186), Archive (139), Windows (MSI) (70), Other (20)
 
 ## Key features
 
@@ -63,8 +63,8 @@ All OpenAEC tools exchange data via the open **IFCX** format (based on IFC 4.3).
 - [Windows · Open.Frame.Studio_0.6.0_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_x64-setup.exe) (v0.6.0 — 4.6 MB)
 - [Windows · Open.Frame.Studio_0.6.0_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_x64_user-setup.exe) (v0.6.0 — 4.6 MB)
 - [Linux (AppImage) · Open.Frame.Studio_0.6.0_amd64.AppImage](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v0.6.0/Open.Frame.Studio_0.6.0_amd64.AppImage) (v0.6.0 — 80.6 MB)
-- [Windows · Open.Frame.Studio_2026.48.4_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.48.4/Open.Frame.Studio_2026.48.4_x64_user-setup.exe) (v2026.48.4 — 6.4 MB)
 - [Windows · Open.Frame.Studio_2026.52.10_x64-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.52.10/Open.Frame.Studio_2026.52.10_x64-setup.exe) (v2026.52.10 — 23.3 MB)
+- [Windows · Open.Frame.Studio_2026.48.4_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.48.4/Open.Frame.Studio_2026.48.4_x64_user-setup.exe) (v2026.48.4 — 6.4 MB)
 - [Windows · Open.Frame.Studio_2026.46.2_x64_user-setup.exe](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.46.2/Open.Frame.Studio_2026.46.2_x64_user-setup.exe) (v2026.46.2 — 4.7 MB)
 - [Windows · windows-system.json](https://github.com/OpenAEC-Foundation/open-frame-studio/releases/download/v2026.52.10/windows-system.json) (v2026.52.10)
 
