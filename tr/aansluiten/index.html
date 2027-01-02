@@ -31,12 +31,16 @@
   <meta property="og:site_name" content="OpenAEC Foundation">
   <meta property="og:title" content="Projenizi bağlayın — OpenAEC Foundation">
   <meta property="og:description" content="İnşaat için açık kaynak bir projeniz mi var? OpenAEC ekosistemine katılın. Deponuz ve kontrol sizde kalır.">
+  <meta property="og:image" content="https://open-aec.com/shared/assets/home/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://open-aec.com/tr/aansluiten/">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:locale:alternate" content="en_US">
 
   <!-- Twitter -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://open-aec.com/shared/assets/home/share.jpg">
   <meta name="twitter:title" content="Sluit je project aan">
   <meta name="twitter:description" content="İnşaat için açık kaynak bir projeniz mi var? OpenAEC ekosistemine katılın. Deponuz ve kontrol sizde kalır.">
 
@@ -60,7 +64,17 @@
     .as-goals li { counter-increment: g; display: flex; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--line-warm, #EFE4D3); font-weight: 600; color: var(--deep-forge); }
     .as-goals li::before { content: counter(g); font-family: var(--font-heading); font-weight: 700; color: #B45309; min-width: 1.2em; }
     @media (max-width: 768px) { .as-two, .as-goals { grid-template-columns: 1fr; } }
-    .as-story { max-width: 46rem; margin: 0 auto; }
+    .as-story { max-width: 46rem; }
+    .as-hero { margin-bottom: calc(-1 * var(--sp-16)); }
+    .product-head + .section { padding-top: calc(var(--sp-16) + var(--sp-16)); }
+    .as-duo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--sp-12); align-items: center; }
+    .as-duo > img, .as-shot { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
+    .as-duo > img { min-height: 420px; }
+    .as-shot { height: auto; border: 1px solid var(--line-warm, #EFE4D3); }
+    .as-maker { display: flex; align-items: center; gap: var(--sp-5); margin-bottom: var(--sp-5); }
+    .as-maker img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; flex: none; }
+    .as-maker h2 { margin: 0; }
+    @media (max-width: 900px) { .as-duo { grid-template-columns: 1fr; gap: var(--sp-8); } .as-duo > img { min-height: 0; aspect-ratio: 3 / 2; } }
     .as-story h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 var(--sp-6); color: var(--deep-forge); }
     .as-story p { font-size: 1.15rem; line-height: 1.65; margin: 0 0 var(--sp-5); color: var(--text-on-light); }
     .as-story .as-turn { font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; line-height: 1.3; color: var(--deep-forge); padding-left: var(--sp-5); border-left: 4px solid var(--amber); margin: var(--sp-8) 0; }
@@ -185,15 +199,19 @@
         <a href="#voordelen" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-star"/></svg><span data-i18n="cta.more">Size ne kazandırır?</span></a>
       </div>
     </div>
+    <div class="shot-float as-hero"><img src="/shared/assets/home/doorsnede-1300.webp" width="1700" height="985" alt="Su kenarındaki bir şehrin 3B kesiti: evler, kilise, şantiye ve zemindeki kazıklar" data-i18n="img.hero" data-i18n-attr="alt"></div>
   </header>
 
   <section class="section" id="verhaal"><div class="container">
+    <div class="as-duo">
     <div class="as-story">
       <h2 data-i18n="story.title">Büyük bir heyecanla başladınız. Ve daha ileri gitmek istiyorsunuz.</h2>
       <p data-i18n="story.p1">İnşaatta daha iyi olabilecek bir şey gördünüz ve onu yapmaya başladınız. Akşamları, hafta sonları, çünkü buna inanıyorsunuz. Ve çalışıyor.</p>
       <p data-i18n="story.p2">Ama hedefiniz tek başınıza yapabileceğinizden daha büyük. Sorular geliyor, test yapmak gerekiyor ve her boş saatiniz için on fikriniz var. Bırakmak istemiyorsunuz. Satmak da istemiyorsunuz.</p>
       <p class="as-turn" data-i18n="story.turn">Ne bir patron ne de bir yatırımcı arıyorsunuz. Sizinle aynı şeyi isteyen insanları arıyorsunuz.</p>
       <p data-i18n="story.p3">O insanlar burada. OpenAEC ile daha büyük bir şeyin parçası olursunuz: inşaat için tüm yazılımları birlikte açık ve ücretsiz hale getiren geliştiriciler. Kâr amacı gütmez; kimse bundan zengin olmaz, herkes yararlanır. Projeniz sizin kalır. Sadece artık onu tek başınıza taşımazsınız.</p>
+    </div>
+    <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=80" alt="Üç kişi bir masada birlikte görüşüyor" data-i18n="img.people" data-i18n-attr="alt" loading="lazy">
     </div>
   </div></section>
 
@@ -260,10 +278,15 @@
   </div></section>
 
   <section class="section section-alt"><div class="container">
-    <div class="section-head"><h2 data-i18n="ex.title">Open CAD Studio’da zaten böyle işliyor</h2><p data-i18n="ex.desc">Open CAD Studio’yu Hakan Seven geliştiriyor. Program ekosistemin parçası ve web sitemizde yer alıyor, ama deposu Hakan’ın kendi GitHub hesabında.</p></div>
+    <div class="as-duo">
+    <div>
+    <div class="section-head"><div class="as-maker"><img src="/shared/assets/team/hakan-seven.jpg" alt="Hakan Seven, Open CAD Studio’nun geliştiricisi" data-i18n="img.hakan" data-i18n-attr="alt" loading="lazy"><h2 data-i18n="ex.title">Open CAD Studio’da zaten böyle işliyor</h2></div><p data-i18n="ex.desc">Open CAD Studio’yu Hakan Seven geliştiriyor. Program ekosistemin parçası ve web sitemizde yer alıyor, ama deposu Hakan’ın kendi GitHub hesabında.</p></div>
     <div class="btn-group">
       <a href="https://github.com/HakanSeven12/OpenCADStudio" target="_blank" rel="noopener" class="btn btn-primary"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="ex.cta">Depoyu görüntüle</span></a>
       <a href="/tr/open-cad-studio/" class="btn btn-secondary"><span data-i18n="ex.page">Open CAD Studio’yu görüntüle</span></a>
+    </div>
+    </div>
+    <img class="as-shot" src="/shared/assets/screenshots/open-cad-studio-3d.jpg" width="1600" height="783" alt="Open CAD Studio’da 3B bir bina" data-i18n="img.cad" data-i18n-attr="alt" loading="lazy" style="min-height:0">
     </div>
   </div></section>
 

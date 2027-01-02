@@ -31,12 +31,16 @@
   <meta property="og:site_name" content="OpenAEC Foundation">
   <meta property="og:title" content="Schließen Sie Ihr Projekt an — OpenAEC Foundation">
   <meta property="og:description" content="Sie haben ein Open-Source-Projekt für das Bauwesen? Schließen Sie sich dem OpenAEC-Ökosystem an. Repository und Kontrolle bleiben bei Ihnen.">
+  <meta property="og:image" content="https://open-aec.com/shared/assets/home/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://open-aec.com/de/aansluiten/">
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
 
   <!-- Twitter -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://open-aec.com/shared/assets/home/share.jpg">
   <meta name="twitter:title" content="Sluit je project aan">
   <meta name="twitter:description" content="Sie haben ein Open-Source-Projekt für das Bauwesen? Schließen Sie sich dem OpenAEC-Ökosystem an. Repository und Kontrolle bleiben bei Ihnen.">
 
@@ -60,7 +64,17 @@
     .as-goals li { counter-increment: g; display: flex; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--line-warm, #EFE4D3); font-weight: 600; color: var(--deep-forge); }
     .as-goals li::before { content: counter(g); font-family: var(--font-heading); font-weight: 700; color: #B45309; min-width: 1.2em; }
     @media (max-width: 768px) { .as-two, .as-goals { grid-template-columns: 1fr; } }
-    .as-story { max-width: 46rem; margin: 0 auto; }
+    .as-story { max-width: 46rem; }
+    .as-hero { margin-bottom: calc(-1 * var(--sp-16)); }
+    .product-head + .section { padding-top: calc(var(--sp-16) + var(--sp-16)); }
+    .as-duo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--sp-12); align-items: center; }
+    .as-duo > img, .as-shot { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
+    .as-duo > img { min-height: 420px; }
+    .as-shot { height: auto; border: 1px solid var(--line-warm, #EFE4D3); }
+    .as-maker { display: flex; align-items: center; gap: var(--sp-5); margin-bottom: var(--sp-5); }
+    .as-maker img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; flex: none; }
+    .as-maker h2 { margin: 0; }
+    @media (max-width: 900px) { .as-duo { grid-template-columns: 1fr; gap: var(--sp-8); } .as-duo > img { min-height: 0; aspect-ratio: 3 / 2; } }
     .as-story h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 var(--sp-6); color: var(--deep-forge); }
     .as-story p { font-size: 1.15rem; line-height: 1.65; margin: 0 0 var(--sp-5); color: var(--text-on-light); }
     .as-story .as-turn { font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; line-height: 1.3; color: var(--deep-forge); padding-left: var(--sp-5); border-left: 4px solid var(--amber); margin: var(--sp-8) 0; }
@@ -185,15 +199,19 @@
         <a href="#voordelen" class="btn btn-glass btn-lg"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-star"/></svg><span data-i18n="cta.more">Was bringt es Ihnen?</span></a>
       </div>
     </div>
+    <div class="shot-float as-hero"><img src="/shared/assets/home/doorsnede-1300.webp" width="1700" height="985" alt="3D-Schnitt durch eine Stadt am Wasser: Häuser, eine Kirche, eine Baustelle und die Pfähle im Boden" data-i18n="img.hero" data-i18n-attr="alt"></div>
   </header>
 
   <section class="section" id="verhaal"><div class="container">
+    <div class="as-duo">
     <div class="as-story">
       <h2 data-i18n="story.title">Sie sind voller Begeisterung gestartet. Und Sie wollen weiter.</h2>
       <p data-i18n="story.p1">Sie haben am Bau etwas gesehen, das besser geht, und einfach angefangen, es zu entwickeln. Abends, am Wochenende, weil Sie daran glauben. Und es funktioniert.</p>
       <p data-i18n="story.p2">Aber Ihr Ziel ist größer als das, was Sie allein schaffen. Es kommen Fragen, es muss getestet werden, und Sie haben zehn Ideen für jede freie Stunde. Aufhören wollen Sie nicht. Verkaufen auch nicht.</p>
       <p class="as-turn" data-i18n="story.turn">Sie suchen keinen Chef und keinen Investor. Sie suchen Menschen, die dasselbe wollen wie Sie.</p>
       <p data-i18n="story.p3">Diese Menschen sind hier. Bei OpenAEC werden Sie Teil von etwas Größerem: Entwickler, die gemeinsam alle Software für das Bauen offen und kostenlos machen. Ohne Gewinnabsicht: Niemand wird damit reich, und alle haben etwas davon. Ihr Projekt bleibt Ihres. Nur tragen Sie es nicht mehr allein.</p>
+    </div>
+    <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=80" alt="Drei Menschen besprechen sich an einem Schreibtisch" data-i18n="img.people" data-i18n-attr="alt" loading="lazy">
     </div>
   </div></section>
 
@@ -260,10 +278,15 @@
   </div></section>
 
   <section class="section section-alt"><div class="container">
-    <div class="section-head"><h2 data-i18n="ex.title">So läuft es bereits bei Open CAD Studio</h2><p data-i18n="ex.desc">Hakan Seven entwickelt Open CAD Studio. Es gehört zum Ökosystem und steht auf unserer Website, das Repository liegt aber auf Hakans eigenem GitHub-Konto.</p></div>
+    <div class="as-duo">
+    <div>
+    <div class="section-head"><div class="as-maker"><img src="/shared/assets/team/hakan-seven.jpg" alt="Hakan Seven, Entwickler von Open CAD Studio" data-i18n="img.hakan" data-i18n-attr="alt" loading="lazy"><h2 data-i18n="ex.title">So läuft es bereits bei Open CAD Studio</h2></div><p data-i18n="ex.desc">Hakan Seven entwickelt Open CAD Studio. Es gehört zum Ökosystem und steht auf unserer Website, das Repository liegt aber auf Hakans eigenem GitHub-Konto.</p></div>
     <div class="btn-group">
       <a href="https://github.com/HakanSeven12/OpenCADStudio" target="_blank" rel="noopener" class="btn btn-primary"><svg class="ico" aria-hidden="true"><use href="/shared/icons.svg?v=20261016#i-external"/></svg><span data-i18n="ex.cta">Repository ansehen</span></a>
       <a href="/de/open-cad-studio/" class="btn btn-secondary"><span data-i18n="ex.page">Open CAD Studio ansehen</span></a>
+    </div>
+    </div>
+    <img class="as-shot" src="/shared/assets/screenshots/open-cad-studio-3d.jpg" width="1600" height="783" alt="Ein Gebäude in 3D in Open CAD Studio" data-i18n="img.cad" data-i18n-attr="alt" loading="lazy" style="min-height:0">
     </div>
   </div></section>
 
