@@ -1,7 +1,7 @@
 // Lopen en doorsneden buiten het stationsgebied. Waar je kunt lopen staat per tegel van 500 m in stad/lopen/*.bin (bouw/stadslopen.py).
 // stad.js vraagt hier alles buiten x -600..600 en y -275..275; daarbinnen geldt het eigen loopvlak van het gedetailleerde model.
-import { leesVak, maakStrook } from './stadskade.js?v=304240';
-const { min, max, abs, hypot, floor, round, ceil, sin, cos, PI, SQRT1_2 } = Math, klem = (v, a, b) => min(max(v, a), b), V_ = '?v=304240';
+import { leesVak, maakStrook } from './stadskade.js?v=304300';
+const { min, max, abs, hypot, floor, round, ceil, sin, cos, PI, SQRT1_2 } = Math, klem = (v, a, b) => min(max(v, a), b), V_ = '?v=304300';
 export const SOORT = { STOEP: 1, RIJBAAN: 2, FIETS: 3, GROEN: 4, WATER: 5, PAND: 6, SPOOR: 7, ERF: 8, LAAG: 9, OVERIG: 10 };
 const KOST = [6, 2, 13, 9, 11, 0, 0, 90, 45, 0, 6], KOSTK = [6, 2, 13, 9, 11, 90]; // per meter; 0 = daar loop je niet. KOSTK: de nummers van het stationsgebied
 const dicht = s => s === 5 || s === 6 || s === 9, VAN = [-300, -75]; // hoek van een tegel, zie stad.py

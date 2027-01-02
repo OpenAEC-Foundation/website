@@ -1,7 +1,7 @@
 // Stilliggende boten in de jachthavens en langs steigers, en de woonboten en woonwagens op hun plek uit de BAG. Plek, richting, maat en kleur van de
 // boten komen van de luchtfoto (bouw/stadsboten.py); de vorm is er een van acht soorten, geschaald naar lengte, breedte en hoogte, dus geschat.
 // De boten staan in een net per soort (instanced) en worden elk beeld getekend, omdat ze op het water deinen.
-import { meld } from './getij.js?v=304240';
+import { meld } from './getij.js?v=304300';
 const { sin, cos, PI, min, max, hypot, abs, round, sqrt, floor } = Math;
 export const SOORTEN = ['Motorjacht', 'Motorkruiser', 'Kajuitboot', 'Zeiljacht', 'Sloep', 'Open boot met dekzeil', 'Platbodem', 'Schip'];
 const WIT = [.88, .88, .86], DEK = [.74, .73, .69], TEAK = [.5, .36, .22], DONKER = [.09, .09, .1], STAAL = [.62, .64, .66], HOUT = [.33, .19, .1], TOUW = [.75, .73, .68];
@@ -83,7 +83,7 @@ const komma = v => v.toFixed(1).replace('.', ',');
 export const kaart = q => ({ titel: SOORTEN[q.soort], tekst: `Lengte ongeveer ${komma(q.l)} m, breedte ${komma(q.b)} m\nPlek van de luchtfoto, vorm geschat.` });
 
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, data = await G.haal(G.map + 'stad/boten/boten.bin?v=304240'), L = leesBoten(data, G.lees16, G.lees32), HS = data.kop.huis || [];
+  const { gl, klein } = G, data = await G.haal(G.map + 'stad/boten/boten.bin?v=304300'), L = leesBoten(data, G.lees16, G.lees32), HS = data.kop.huis || [];
   const P = G.maak(G.KOP + `layout(location=0) in vec3 q; layout(location=1) in vec3 n; layout(location=2) in vec4 c; layout(location=3) in vec4 p; layout(location=4) in vec4 t; layout(location=5) in vec4 k1; layout(location=6) in vec4 k2; uniform mat4 PV; uniform vec3 maat; uniform vec2 dein; uniform float tij; uniform ivec2 stof; ${G.UIT_V}
 void main(){ int k=int(c.a*255.+.5); vec3 S=t.xyz/maat, a=q*S; if(q.z>maat.z) a.z=t.z+(q.z-maat.z)*S.x; vec3 N=normalize(n/S); float f=t.w*6.2832, r=dein.y*sin(dein.x*1.15+f*3.)*min(1.6,3.5/t.y), g=dein.y*.35*sin(dein.x*.83+f*5.); a=vec3(a.x+a.z*g,a.y-a.z*r,a.z+a.y*r-a.x*g); N=normalize(vec3(N.x+N.z*g,N.y-N.z*r,N.z+N.y*r-N.x*g)); a.z+=dein.y*1.6*sin(dein.x*.95+f);
   mat2 R=mat2(cos(p.w),sin(p.w),-sin(p.w),cos(p.w)); vP=vec3(R*a.xy,a.z)+p.xyz; if(p.z>.7&&p.z<1.) vP.z+=tij; /* wat drijft gaat mee met het getij */ vN=vec3(R*N.xy,N.z); vL=a; vD=vec4(p.w,0.,0.,10.); vM=k==1?stof.y:stof.x; vT=k==2?k1.rgb:k==3?k2.rgb:c.rgb; gl_Position=PV*vec4(vP,1.); }`, G.LFV); await G.gereed(P); meld(G, P);

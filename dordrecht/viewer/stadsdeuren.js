@@ -62,7 +62,7 @@ void main(){ float a=kl.a; vec3 c=kl.rgb; if(uv.x>=0.){ vec2 m=min(uv,1.-uv)*vec
  c*=licht; uit=vec4(c*a,a); }`;
 
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, { M, mk, uit } = U, r = await fetch(new URL('stad/deuren.json?v=304240', import.meta.url)); if (!r.ok) return null; const J = await r.json(), D = J.deuren, VER = klein ? 260 : 600; let aan = false, P = null, vao = null, vb = null, keek = 0;
+  const { gl, klein } = G, { M, mk, uit } = U, r = await fetch(new URL('stad/deuren.json?v=304300', import.meta.url)); if (!r.ok) return null; const J = await r.json(), D = J.deuren, VER = klein ? 260 : 600; let aan = false, P = null, vao = null, vb = null, keek = 0;
   const midden = D.reduce((s, d) => [s[0] + d.x / D.length, s[1] + d.y / D.length], [0, 0]), grond = (x, y) => M.grondH(x, y);
   // de hoogte van de grond komt pas later binnen: elke twee tellen kijken of hij veranderd is, en dan de vormen opnieuw maken
   const voet = d => grond(d.x + sin(d.r * G2R) * .5, d.y + cos(d.r * G2R) * .5), klopt = () => { const nu = performance.now(); if (nu - keek < 2000) return true; keek = nu; return D.every(d => abs(voet(d) - d.h) < .03); };

@@ -1,7 +1,7 @@
 // Regelen bij de gemeente: wat je moet aanvragen of doorgeven, met een link naar de goede pagina, en iets op straat aanwijzen om te melden.
 // De adressen zijn op 1-1-2027 nagelopen op de site van de gemeente. Er gaat vanuit het model niets naar de gemeente: dat doet de bezoeker daar zelf.
-import { plat } from './register.js?v=304240';
-import { funda, pararius } from './tekoop.js?v=304240';
+import { plat } from './register.js?v=304300';
+import { funda, pararius } from './tekoop.js?v=304300';
 const SITE = 'https://cms.dordrecht.nl/Inwoners/Overzicht_Inwoners/', BALIE = 'Dordthuis, Spuiboulevard 200';
 export const FIXI = 'https://www.fixi.nl/#/issue/new+map';
 // [naam, pagina, andere woorden, aan de balie?, hoort bij een adres?]

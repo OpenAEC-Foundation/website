@@ -1,7 +1,7 @@
 // De hele BGT van Dordrecht (bouw/stadsbgt.py): elk object is aan te klikken met zijn officiele gegevens, en wat nog niet in 3D stond wordt hier getekend:
 // putten en kolken, schakelkasten, containers, borden, palen, meerpalen, luifels en meer. Afspraken: STADSLAGEN.md.
 // Voorwerpen zijn van dichtbij altijd aan te klikken. Weg, groen en water alleen met het vakje BGT aan, en niet in de loopstand: daar betekent een klik op de grond lopen.
-const { min, max, hypot, abs, floor, ceil, round, cos, sin, sqrt, PI } = Math, TAU = 2 * PI, V = '?v=304240', MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+const { min, max, hypot, abs, floor, ceil, round, cos, sin, sqrt, PI } = Math, TAU = 2 * PI, V = '?v=304300', MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 export const PUNT = ['paal', 'bord', 'straatmeubilair', 'bak', 'kast', 'put', 'mast', 'installatie', 'sensor_punt', 'waterinrichtingselement_punt', 'weginrichtingselement_punt', 'kunstwerkdeel_punt', 'vegetatieobject_punt'];
 
 // ---- bestanden lezen ----

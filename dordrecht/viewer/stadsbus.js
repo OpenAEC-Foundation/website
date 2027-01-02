@@ -77,7 +77,7 @@ export function maakStadsdienst(D, stationsdienst) {
   function vertrek(H, lok, n) { const [d, t] = knip(lok), set = new Set(H.map(h => h.i)), uit = []; for (const [dd, bij] of [[d - 1, -86400], [d, 0], [d + 1, 86400]]) for (const o of dag(dd)) { const L = o.p.H; for (let i = 0; i < L.length - (o.p.eindigt ? 1 : 0); i++) if (set.has(L[i])) { if (o.uitval) continue; const v = o.b0 + o.f.v[i] + bij + (o.d || 0); if (v > t && v < t + 86400) uit.push({ o, i, min: o.m + o.f.vm[i], over: v - t, lok: lok + (v - t) * 1000 }); } } return uit.sort((a, b) => a.over - b.over).slice(0, n); }
   return { D, dag, nu, plaats, plek, punt, vertrek, knip, grens };
 }
-let gedeeld = null; export const laadBus = G => gedeeld ||= G.haal(G.map + 'stad/ov/bus.bin?v=304240').then(b => leesBus(b, G.lees16, G.lees32)).catch(e => { gedeeld = null; throw e; });
+let gedeeld = null; export const laadBus = G => gedeeld ||= G.haal(G.map + 'stad/ov/bus.bin?v=304300').then(b => leesBus(b, G.lees16, G.lees32)).catch(e => { gedeeld = null; throw e; });
 
 // ---- de laag ----
 export const maakLaag = async (G, U) => {

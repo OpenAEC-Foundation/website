@@ -1,9 +1,9 @@
 // Laag 'Gebied opslaan': de gebouwen, grond, bruggen, bomen en het straatmeubilair rond de plek waar je kijkt als IFCX of GLB.
 // Zelfde opbouw, klassen en eigenschappen als ifcx.js, maar dan uit de tegels van viewer/stad/, dus voor heel Dordrecht.
 // verzamel() maakt een lijst met dingen; naarIfcx() en naarGlb() schrijven die weg. Meters, x = oost, y = noord, z = NAP.
-import { EIGEN, klasse, r2, r3 } from './ifcx.js?v=304240';
-import { maakRegister } from './register.js?v=304240';
-const { floor, hypot, max, min, round } = Math, V = '?v=304240', OX = 105300, OY = 424575, TEGEL = 500, SOORT = ['Lantaarn', 'Bank', 'Fietsenrek', 'Bushokje', 'Speelplek', 'Afvalbak', 'Brievenbus', 'Paaltje'];
+import { EIGEN, klasse, r2, r3 } from './ifcx.js?v=304300';
+import { maakRegister } from './register.js?v=304300';
+const { floor, hypot, max, min, round } = Math, V = '?v=304300', OX = 105300, OY = 424575, TEGEL = 500, SOORT = ['Lantaarn', 'Bank', 'Fietsenrek', 'Bushokje', 'Speelplek', 'Afvalbak', 'Brievenbus', 'Paaltje'];
 export const MATEN = [250, 500, 1000], VEEL = 2500, ZWAAR = 100e6;
 const STOF = { mast: ['Mast', [.55, .56, .57]], zwart: ['Donker metaal', [.13, .13, .14]], lamp: ['Lamp', [.95, .92, .8]], glas: ['Glas', [.6, .7, .72]], hout: ['Hout', [.42, .29, .17]], groen: ['Lak groen', [.13, .2, .15]], rood: ['Lak rood', [.75, .12, .08]], oranje: ['Lak oranje', [.9, .35, .06]], grijs: ['Lak grijs', [.5, .5, .48]], kroon: ['Kroon', [.32, .43, .14]], stam: ['Stam', [.33, .27, .21]] };
 // vormen van het straatmeubilair als blokken [laag, hoog, stof]: dezelfde maten als DING in stad.js

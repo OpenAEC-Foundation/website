@@ -57,10 +57,12 @@
     .stadkop h1 { font-size: clamp(2.6rem, 9vw, 7rem); line-height: .95; letter-spacing: -.035em; color: #fff; margin: 12px 0 20px; } .stadkop h1 .accent { color: var(--orange-head); }
     .stadkop .lead { max-width: 38em; color: #fff; font-size: 1.1875rem; margin: 0 0 28px; } .stadkop .pill-label { color: var(--orange-light); }
     .staddoel { padding-bottom: 0; } .staddoel h2 { font-size: .9375rem; margin: 0 0 12px; } .staddoel p { font: 700 clamp(1.75rem, 4vw, 3.25rem)/1.15 var(--font-heading); letter-spacing: -.02em; color: var(--ink); max-width: 20em; margin: 0; text-wrap: balance; }
-    .tegels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .tegels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
     .tegel { position: relative; display: block; overflow: hidden; border-radius: var(--radius-lg); min-height: 380px; color: #fff; text-decoration: none; background: #1C1917; } .tegel.groot { grid-column: 1 / -1; min-height: 520px; }
     .tegel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; } .tegel:hover img, .tegel:focus-visible img { transform: scale(1.04); } .tegel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(28,25,23,.92), rgba(28,25,23,.5) 40%, transparent 75%); }
     .tegel-tekst { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 22px; display: grid; gap: 6px; } .tegel-tekst strong { font: 700 1.5rem/1.15 var(--font-heading); } .groot .tegel-tekst { max-width: 36em; } .groot .tegel-tekst strong { font-size: clamp(2rem, 4vw, 3rem); }
+    .snel-kop { font-size: 1.5rem; margin: var(--sp-10) 0 var(--sp-4); } .snellen { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; } .snel { color: var(--ink); text-decoration: none; display: grid; gap: 10px; align-content: start; } .snel img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; } .snel:hover strong, .snel:focus-visible strong { text-decoration: underline; }
+    @media (max-width: 900px) { .snellen { grid-template-columns: 1fr 1fr; } }
     .stadcijfers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: var(--sp-12) 0 0; } .stadcijfers div { display: flex; flex-direction: column-reverse; } .stadcijfers dd { margin: 0; font: 700 clamp(2rem, 4.5vw, 3.5rem)/1 var(--font-heading); letter-spacing: -.02em; color: var(--ink); } .stadcijfers dt { margin-top: 6px; }
     .toennu { position: relative; border-radius: var(--radius-lg); overflow: hidden; --s: 50%; aspect-ratio: 16 / 9; } .toennu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .toennu .toen { clip-path: inset(0 calc(100% - var(--s)) 0 0); } .toennu::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--s); width: 3px; margin-left: -1.5px; background: #fff; pointer-events: none; }
     .toennu input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: ew-resize; } .toennu input::-webkit-slider-thumb { appearance: none; width: 48px; height: 48px; border-radius: 50%; background: var(--orange); border: 4px solid #fff; box-shadow: 0 2px 12px rgba(0,0,0,.4); } .toennu input::-moz-range-thumb { width: 42px; height: 42px; border-radius: 50%; background: var(--orange); border: 4px solid #fff; } .toennu input:focus-visible { outline: 4px solid var(--orange); outline-offset: -4px; }
@@ -198,9 +200,17 @@
     <div class="section-head"><h2 data-i18n="land.o">Explorez la ville</h2></div>
     <div class="tegels">
       <a class="tegel groot" href="/dordrecht/viewer/"><img src="/shared/assets/screenshots/dordrecht-dordthuis.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="land.gt">La ville en 3D</strong><span data-i18n="land.g">Marchez, roulez ou naviguez dans tout Dordrecht. L’eau suit le niveau réel et les ponts s’ouvrent.</span></span></a>
-      <a class="tegel" href="/dordrecht/kaart/"><img src="/shared/assets/screenshots/dordrecht-kaart.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="model.k.title">La carte à travers le temps</strong><span data-i18n="model.k.desc">Plus de 220 cartes et photos aériennes à leur place : ville et polders depuis 1550, HisGIS 1832, les photos de la RAF de 1944 et chaque année jusqu’à aujourd’hui. Faites glisser une année sur une autre.</span></span></a>
-      <a class="tegel" href="/dordrecht/kaart/#plek=105300,425250,3&amp;a=grijs&amp;over=fotos"><img src="/shared/assets/screenshots/dordrecht-fotos.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="model.f.title">Photos anciennes sur la carte</strong><span data-i18n="model.f.desc">4 827 photos de la banque d’images des Archives régionales, à l’endroit où se tenait le photographe et dans la même direction. Chacune renvoie à l’original.</span></span></a>
-      <a class="tegel" href="/dordrecht/kaart/#plek=105900,424900,2.5&amp;a=tijdreis1930&amp;over=tekeningen"><img src="/shared/assets/screenshots/dordrecht-tek.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="model.a.title">Plans de construction</strong><span data-i18n="model.a.desc">223 bâtiments sont reconstitués d’après le plan conservé aux archives, même disparus ou jamais construits. Chaque bâtiment renvoie à sa feuille.</span></span></a>
+      <a class="tegel" href="/dordrecht/kaart/"><img src="/shared/assets/screenshots/dordrecht-gis.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="land.gis">SIG</strong><span data-i18n="land.gisd">Plus de 220 cartes et photos aériennes à leur place, de 1550 à aujourd’hui, avec transports publics, permis et plus.</span></span></a>
+      <a class="tegel" href="#bestandsstructuur"><img src="/shared/assets/screenshots/dordrecht-3d-binnenstad.jpg" alt="" loading="lazy"><span class="tegel-tekst"><strong data-i18n="land.dt">Jumeau numérique</strong><span data-i18n="land.dtd">Comment le SIG et le BIM forment une seule ville, en fichiers ouverts.</span></span></a>
+    </div>
+    <h3 class="snel-kop" data-i18n="land.sn">À voir tout de suite</h3>
+    <div class="snellen">
+      <a class="snel" href="/dordrecht/viewer/#plek=271,1334,110,20"><img src="/shared/assets/screenshots/dordrecht-3d-poort.jpg" alt="" loading="lazy"><strong data-i18n="land.q1">La porte Groothoofdspoort en 3D</strong></a>
+      <a class="snel" href="/dordrecht/kaart/#a=raf_1944_09&amp;plek=105250,425350,1.5"><img src="/shared/assets/screenshots/dordrecht-toen.jpg" alt="" loading="lazy"><strong data-i18n="land.q2">Dordrecht en 1944</strong></a>
+      <a class="snel" href="/dordrecht/kaart/#a=arch_1550_van_deventer&amp;plek=105500,425650,2"><img src="/shared/assets/screenshots/dordrecht-kaart.jpg" alt="" loading="lazy"><strong data-i18n="land.q3">La ville en 1550</strong></a>
+      <a class="snel" href="/dordrecht/kaart/#plek=105300,425250,3&amp;a=grijs&amp;over=fotos"><img src="/shared/assets/screenshots/dordrecht-fotos.jpg" alt="" loading="lazy"><strong data-i18n="land.q4">4 827 photos anciennes</strong></a>
+      <a class="snel" href="/dordrecht/kaart/#plek=105900,424900,2.5&amp;a=tijdreis1930&amp;over=tekeningen"><img src="/shared/assets/screenshots/dordrecht-tek.jpg" alt="" loading="lazy"><strong data-i18n="land.q5">Bâtiments d’après les plans</strong></a>
+      <a class="snel" href="/dordrecht/kaart/#plek=105600,424900,4&amp;a=grijs&amp;over=ov"><img src="/shared/assets/screenshots/dordrecht-ov.jpg" alt="" loading="lazy"><strong data-i18n="land.q6">Bus, train et navette fluviale</strong></a>
     </div>
     <dl class="stadcijfers">
       <div><dt data-i18n="land.n1">arbres à leur place</dt><dd>228.000</dd></div>
@@ -271,7 +281,7 @@
       </div>
     </div>
     <div class="btn-group" id="feedback"><a href="/feedback/" class="btn btn-primary" data-feedback-open data-i18n="join.fb">Donner un avis</a> <a href="https://github.com/OpenAEC-Foundation/Dordrecht-Twin" class="btn btn-secondary" target="_blank" rel="noopener" data-i18n="join.gh">Voir le dépôt sur GitHub</a></div>
-    <p class="stad-noot" data-i18n="join.mail">Vous préférez l’e-mail ? Écrivez à <a href="mailto:info@open-aec.com">info@open-aec.com</a>.</p>
+    <p class="stad-noot" data-i18n="land.con">Contact : Maarten Vroegindeweij, <a href="mailto:info@open-aec.com">info@open-aec.com</a></p>
   </div></section>
 
   <section class="section" id="insturen"><div class="container">

@@ -1,5 +1,5 @@
 // Het oude stadskantoor aan de Spuiboulevard (bouw/kantoren.py), in losse onderdelen. Het paneel om alles aan te passen komt uit gemeentehuis.js.
-import { maakGebouw } from './gemeentehuis.js?v=304240';
+import { maakGebouw } from './gemeentehuis.js?v=304300';
 export const DEF = { id: 'stadskantoor', naam: 'Oud stadskantoor', het: 'het oude stadskantoor', bord: 'Oud stadskantoor', bordZ: 45, sinds: 1967, sleutel: 'dordrecht-stadskantoor-1', tabs: ['Gebouw', 'Mensen', 'Toevoegen'], gelijk: ['Ramen toren', 'Ramen vleugels'], info: { bronnen: {}, partijen: [], mensen: [
   { id: 'bezoeker1', soort: 'persoon', naam: 'Bezoeker', tekst: 'Verzonnen figuur.', x: 12, y: -8, r: 160 }, { id: 'bezoeker2', soort: 'persoon', naam: 'Medewerker', tekst: 'Verzonnen figuur.', x: 13.2, y: -8.4, r: -150 }] },
   voor: [22, 0, 13, 20, 105], mid: [26, 20], vak: [26, 20, 43], straal: 95, zoek: [['Oud stadskantoor', 'oude kantoor van de gemeente, Spuiboulevard 300']],
