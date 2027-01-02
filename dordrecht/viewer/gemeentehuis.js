@@ -1,8 +1,8 @@
 // Het stadhuis in losse onderdelen (bouw/gemeentehuis.py), met het college op het bordes, de raadzaal met de partijen, en een paneel om alles aan te
 // passen: kleur, plek, maat, draaiing, tekst, tonen of verbergen. De wijzigingen blijven in deze browser staan en zijn als bestand te bewaren.
 // Eigen assen: x langs de voorgevel, y naar achteren (de straat ligt aan de kant van min y), z NAP. De figuren zijn algemeen, geen portretten.
-import { richt } from './stadsrecon.js?v=304600';
-const { min, max, hypot, round, abs, sin, cos, PI, floor } = Math, graad = PI / 180, V = '304600', SLEUTEL = 'dordrecht-gemeentehuis-1';
+import { richt } from './stadsrecon.js?v=304700';
+const { min, max, hypot, round, abs, sin, cos, PI, floor } = Math, graad = PI / 180, V = '304700', SLEUTEL = 'dordrecht-gemeentehuis-1';
 let anderDicht = null; // sluit het paneel van een ander gebouw als er een opengaat
 export const C0 = 14.2, ZAAL = { x: 17, y: 10.2, z: 10, x0: 8.2, x1: 25.8, y0: .6, y1: 11.4 }, MAXZETELS = 45;
 

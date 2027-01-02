@@ -1,7 +1,7 @@
 // Treinen buiten het stationsgebied: elke trein uit de dienstregeling (dienst.js) rijdt door naar Zwijndrecht, Dordrecht Zuid of Stadspolders.
 // Bouwscript: bouw/stadsspoor.py (stad/ov/spoortrein.bin): de weg per uitgang, met haltes en maximumsnelheid, en per rit de haltes voor en na Dordrecht.
 // Het deel zonder beeld (maakLoop) is apart te testen. Haltes en minuten zijn echt; de seconden, het optrekken en remmen en het gekozen spoor zijn geschat.
-import { plek, STEL, LANG } from './dienst.js?v=304600';
+import { plek, STEL, LANG } from './dienst.js?v=304700';
 const { hypot, min, max, abs, sqrt, atan2, cos, sin, PI } = Math, V0 = 22, REM = .6, TREK = .5, DOOR = 33, A = .5; // de eerste vier zijn die van dienst.js
 // tijd en snelheid na d meter optrekken (of andersom: remmen) zoals dienst.js dat doet
 const inhaal = (d, a) => d < V0 * V0 / (2 * a) ? [sqrt(2 * d / a), sqrt(2 * d * a)] : [d / V0 + V0 / (2 * a), V0];
@@ -54,7 +54,7 @@ export function maakLoop(D, dienst, S) {
 export const bakken = q => { const n = STEL[q.b.stel]; let s = q.s + q.b.L / 2; return n.map((k, i) => { const L = LANG[k], m = s - L / 2; s -= L; const om = i === n.length - 1 && k !== 'rijtuig' && n.length > 1, a = plek(q.l, m + L * .36), b = plek(q.l, m - L * .36), h = atan2(a[1] - b[1], a[0] - b[0]), he = atan2(a[2] - b[2], L * .72); return { k, i, n: n.length, L, m, om, h, he, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2 }; }); };
 
 export const maakLaag = async (G, U) => {
-  const [S, D] = await Promise.all([G.haal(G.map + 'stad/ov/spoortrein.bin?v=304600'), fetch(G.map + 'treinen.json?v=1').then(a => a.json())]), M = U.M, [KX, KY] = G.KERN, loop = maakLoop(D, G.dienst, S.kop);
+  const [S, D] = await Promise.all([G.haal(G.map + 'stad/ov/spoortrein.bin?v=304700'), fetch(G.map + 'treinen.json?v=1').then(a => a.json())]), M = U.M, [KX, KY] = G.KERN, loop = maakLoop(D, G.dienst, S.kop);
   G.dienst.treinen = loop.binnen; // zo tekent stad.js zijn deel van een trein op de rand op precies dezelfde plek als wij het onze
   const klok = lok => M.beweeg() ? lok : Math.floor(lok / 30000) * 30000, uur = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; let nu = [];
   const midden = id => () => { const q = loop.alle(klok(M.nu())).find(q => q.b.id === id); return q ? plek(q.l, q.s) : null; };

@@ -1,7 +1,7 @@
 // Hoogspanningsmasten met hun draden, in de gemeente en in de verte eromheen. Gegevens: bouw/hoogspanning.py.
 // In de gemeente zijn de hoogte van elke mast en de plek van de armen en draden gemeten in AHN5; daarbuiten volgen ze de lijn. Het vakwerk zelf is schematisch.
-import { bouw } from './speeltuin.js?v=304600';
-import { langsPaal } from './stadsbgt.js?v=304600';
+import { bouw } from './speeltuin.js?v=304700';
+import { langsPaal } from './stadsbgt.js?v=304700';
 const { min, max, hypot, abs, cos, sin, round, PI } = Math;
 
 // Per soort de maten bij een hoogte: van elke arm hoe ver hij uitsteekt en hoe ver de draad onder de top hangt. [hoogte, boven opzij, boven onder de top, midden opzij, midden, onder binnen, onder buiten, onder]
@@ -35,7 +35,7 @@ void main(){ vec4 A=PV*vec4(a.xyz,1.), B=PV*vec4(b.xyz,1.); const float n=.4; gl
 precision highp float; in float vA, vR; flat in float vH; uniform vec3 kleur; out vec4 uit; void main(){ float a=vA*clamp(vH+.5-abs(vR),0.,1.); if(a<.004) discard; uit=vec4(kleur*a,a); }`;
 
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, D = await fetch(G.map + 'stad/hoogspanning.json?v=304600').then(r => { if (!r.ok) throw new Error('hoogspanning.json'); return r.json(); }), P = G.maak(DRAAD_V, DRAAD_F); await G.gereed(P);
+  const { gl, klein } = G, D = await fetch(G.map + 'stad/hoogspanning.json?v=304700').then(r => { if (!r.ok) throw new Error('hoogspanning.json'); return r.json(); }), P = G.maak(DRAAD_V, DRAAD_F); await G.gereed(P);
   const MI = (...n) => { for (const k of n) { const i = G.MI(k); if (i >= 0) return i; } return G.LAKM; }, stof = { PA: MI('mast'), IS: MI('isolator', 'mast_zwart') };
   const zetNet = (naam, { pt, id }) => { let s = .1; for (const [q] of pt) for (const e of q) s = max(s, abs(e)); s *= 1.001; const f = 65535 / (2 * s), d = new DataView(new ArrayBuffer(pt.length * 12)); pt.forEach(([q, n, m], i) => { for (let k = 0; k < 3; k++) { d.setUint16(i * 12 + k * 2, round((q[k] + s) * f), true); d.setInt8(i * 12 + 8 + k, n[k] * 127); } d.setUint16(i * 12 + 6, m, true); }); return G.V[naam] = { vb: G.buffer(d.buffer), ib: G.buffer(new Uint32Array(id), gl.ELEMENT_ARRAY_BUFFER), t: id.length, los: [-s, -s, -s, 1 / f] }; };
   // masten van dezelfde soort en hoogte delen een vorm; elke mast een eigen rij, want er staan er maar een paar in beeld

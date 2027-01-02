@@ -1,7 +1,7 @@
 // De grond buiten het stationsgebied van dichtbij: laadt per tegel de klassekaart en de kleur van de bestrating (bouw/stadsgrond.py) en
 // geeft ze aan de grondshader in grondverf.js. omgeving.js gebruikt maakGrond.
-import { maakFijn } from './fotofijn.js?v=304600';
-import { ZUINIG } from './zuinig.js?v=304600';
+import { maakFijn } from './fotofijn.js?v=304700';
+import { ZUINIG } from './zuinig.js?v=304700';
 const { abs, max, min, hypot, floor, ceil, cos, sin, PI } = Math;
 // hoogte (cm boven -30 m) op het maaiveld van een tegel, met dezelfde driehoeken als raster() in omgeving.js
 export const opGrond = (h, n, cel, x, y) => { const u = min(max(x / cel, 0), n - 1.0001), v = min(max(y / cel, 0), n - 1.0001), i = floor(u), j = floor(v), p = u - i, q = v - j, a = h[j * n + i], b = h[j * n + i + 1], c = h[(j + 1) * n + i], d = h[(j + 1) * n + i + 1]; return p >= q ? a + (b - a) * p + (d - b) * q : a + (d - c) * p + (c - a) * q; };
@@ -16,8 +16,8 @@ export const maakGrond = ({ gl, map, klein, vuil, haal, lees16 }) => {
   const maak = (b, glad) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, t); if (b) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([118, 114, 106, 255]));
     for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, glad], [gl.TEXTURE_MAG_FILTER, glad], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v); return t; };
   const leeg = maak(null, gl.LINEAR), fijn = maakFijn({ gl, klein, uit: ZUINIG, vuil });
-  const pak = async (naam, moet) => { const a = await fetch(`${map}stad/grond/${naam}.webp?v=304600`); if (!a.ok) { if (moet) throw new Error('geen grondkaart ' + naam); return null; } return createImageBitmap(await a.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }; // getallen, dus geen kleuromzetting
-  const ST = new Map(); haal(map + 'stad/grond/strepen.bin?v=304600').then(({ kop, B }) => { const k = kop.p.map(p => lees16(B, p, kop.n)); let o = 0; for (const [x, y, n] of kop.tegels) { const L = []; for (let i = o; i < o + n; i++) L.push([k[0][i] / 100, k[1][i] / 100, k[2][i] / 100, k[3][i] / 65535 * 2 * PI, B[kop.b + i] / 100, B[kop.s + i]]); o += n; ST.set(x + '_' + y, L); } vuil(); }).catch(e => console.warn('strepen op de weg', e.message));
+  const pak = async (naam, moet) => { const a = await fetch(`${map}stad/grond/${naam}.webp?v=304700`); if (!a.ok) { if (moet) throw new Error('geen grondkaart ' + naam); return null; } return createImageBitmap(await a.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }; // getallen, dus geen kleuromzetting
+  const ST = new Map(); haal(map + 'stad/grond/strepen.bin?v=304700').then(({ kop, B }) => { const k = kop.p.map(p => lees16(B, p, kop.n)); let o = 0; for (const [x, y, n] of kop.tegels) { const L = []; for (let i = o; i < o + n; i++) L.push([k[0][i] / 100, k[1][i] / 100, k[2][i] / 100, k[3][i] / 65535 * 2 * PI, B[kop.b + i] / 100, B[kop.s + i]]); o += n; ST.set(x + '_' + y, L); } vuil(); }).catch(e => console.warn('strepen op de weg', e.message));
   const streep = t => { if (t.gr.v !== undefined) return t.gr.v; const L = ST.get(`${t.x - H}_${t.y - H}`); if (!L) return null; const d = streepVorm(L, t.d.hz, t.d.n, t.d.cel), b = gl.createBuffer(), a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 12, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 12, 8); return t.gr.v = { a, b, n: d.length / 3 }; };
   const los = t => { if (!t.gr) return; if (t.gr.v) { gl.deleteBuffer(t.gr.v.b); gl.deleteVertexArray(t.gr.v.a); } gl.deleteTexture(t.gr.g); if (t.gr.k !== leeg) gl.deleteTexture(t.gr.k); t.gr = null; };
   return {

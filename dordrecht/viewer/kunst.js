@@ -1,7 +1,7 @@
 // Kunst op straat in heel Dordrecht: beelden en gedenktekens, met naam, maker en jaar bij een klik. Gegevens: bouw/kunst.py.
 // Een dertigtal bekende werken is vereenvoudigd nagetekend van foto's; van de rest kennen we alleen de plek, en soms het materiaal en de hoogte. Die krijgen een algemene vorm.
-import { langsPaal } from './stadsbgt.js?v=304600';
-import { bouw } from './speeltuin.js?v=304600';
+import { langsPaal } from './stadsbgt.js?v=304700';
+import { bouw } from './speeltuin.js?v=304700';
 const { min, max, hypot, abs, round, cos, sin, PI } = Math, TAU = 2 * PI;
 
 // behalve de delen van speeltuin.js: 's' een bol met drie stralen, 'l' ringen boven elkaar [x, y, z, rx, ry, draai]
@@ -87,7 +87,7 @@ export const uitleg = (q, s) => { const [, , , , , , naam, maker, jaar, hoog, w]
   return { titel, tekst: zin.join(' '), noot: echt ? 'Vereenvoudigd nagetekend van foto\u2019s. Plaats: BGT, OpenStreetMap of de kunstlijst van de gemeente.' : 'We weten waar dit staat, maar niet hoe het eruitziet; de vorm is algemeen. Bron: BGT, OpenStreetMap en de kunstlijst van de gemeente.' }; };
 
 export const maakLaag = async (G, U) => {
-  const { gl, klein } = G, { mk } = U, D = await fetch(G.map + 'stad/kunst.json?v=304600').then(r => { if (!r.ok) throw new Error('kunst.json'); return r.json(); }), F = klein ? .5 : 1, VAK = 250;
+  const { gl, klein } = G, { mk } = U, D = await fetch(G.map + 'stad/kunst.json?v=304700').then(r => { if (!r.ok) throw new Error('kunst.json'); return r.json(); }), F = klein ? .5 : 1, VAK = 250;
   const MI = (...n) => { for (const k of n) { const i = G.MI(k); if (i >= 0) return i; } return G.LAKM; }, vormen = VORMEN({ L: MI('stof') /* dof, met de kleur van het beeld zelf */, PA: MI('mast'), ZW: MI('mast_zwart'), BE: MI('beton'), WI: MI('mast_wit'), RO: MI('bord_rood'), GE: MI('stootgeel'), BL: MI('pijlbord'), HO: MI('hout', 'schutting1'), GN: MI('mast_groen'), ZA: MI('zand') });
   // elke vorm in elke gebruikte maat een eigen net; pas maken als hij in beeld komt
   const zetNet = (naam, { pt, id }, k) => { let s = .1; for (const [q] of pt) for (const e of q) s = max(s, abs(e * k)); s *= 1.001; const f = 65535 / (2 * s), d = new DataView(new ArrayBuffer(pt.length * 12)); pt.forEach(([q, n, m], i) => { for (let j = 0; j < 3; j++) { d.setUint16(i * 12 + j * 2, round((q[j] * k + s) * f), true); d.setInt8(i * 12 + 8 + j, n[j] * 127); } d.setUint16(i * 12 + 6, m, true); }); G.V[naam] = { vb: G.buffer(d.buffer), ib: G.buffer(new Uint32Array(id), gl.ELEMENT_ARRAY_BUFFER), t: id.length, los: [-s, -s, -s, 1 / f] }; };

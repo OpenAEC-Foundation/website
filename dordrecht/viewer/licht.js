@@ -64,5 +64,9 @@ export const weerOp = (d, utc) => { // tussen twee uren in; null buiten de perio
   const a = h.wind_direction_10m[i] ?? 230, b = h.wind_direction_10m[i + 1] ?? a, dr = ((b - a) % 360 + 540) % 360 - 180;
   return { wolk: klem(g('cloud_cover') / 100), regen, val: klem(val / 1.2), dek, nat: max(nat, val ? .3 : 0), zicht: max(60, g('visibility', 20000)), wind: g('wind_speed_10m'), uit: ((a + dr * f) % 360 + 360) % 360, temp: g('temperature_2m') }; };
 export const bft = v => [.3, 1.6, 3.4, 5.5, 8, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7].filter(g => v >= g).length;
+// zelf gekozen wind: richting in graden waar hij vandaan komt en kracht in Beaufort; null = de wind van het weer laten staan. m/s is het midden van de klasse
+export const BFT_MS = [0, 1, 2.5, 4.4, 6.7, 9.4, 12.3, 15.5, 19, 22.6, 26.4, 30.5, 35];
+export const metWind = (w, zelf) => !w || !zelf ? w : { ...w, ...(zelf.uit == null ? {} : { uit: (zelf.uit % 360 + 360) % 360 }), ...(zelf.bft == null ? {} : { wind: BFT_MS[Math.min(12, Math.max(0, Math.round(zelf.bft)))] }) };
+export const streek = uit => ['noord', 'noordoost', 'oost', 'zuidoost', 'zuid', 'zuidwest', 'west', 'noordwest'][round(((uit % 360) + 360) % 360 / 45) % 8];
 export const omschrijf = w => { const lucht = w.val > .02 ? 'sneeuw' : w.regen > 2.5 ? 'veel regen' : w.regen > .1 ? 'regen' : w.zicht < 1000 ? 'mist' : w.wolk > .85 ? 'bewolkt' : w.wolk > .4 ? 'half bewolkt' : 'helder', uit = ['noord', 'noordoost', 'oost', 'zuidoost', 'zuid', 'zuidwest', 'west', 'noordwest'][round(w.uit / 45) % 8];
   return `${w.temp === undefined ? '' : `${round(w.temp) || 0} °C, `}${lucht}${w.dek > .3 && w.val <= .02 ? ', er ligt sneeuw' : ''}, wind ${uit} ${bft(w.wind)}`; };

@@ -1,6 +1,6 @@
 // Hoe de grond en het water buiten het stationsgebied eruitzien. LICHT (licht, mist, schaduw, kern()) komt uit omgeving.js.
 // Van dichtbij komt de structuur uit de klassekaart van bouw/stadsgrond.py (grondT) en de kleur van de bestrating uit kleurT; verder weg is het de luchtfoto.
-import { FIJN } from './fotofijn.js?v=304600';
+import { FIJN } from './fotofijn.js?v=304700';
 export const DICHT = [240, 420]; // m: tot de eerste afstand helemaal de getekende grond, vanaf de tweede alleen de foto
 const STRAAT = `
 uniform sampler2D grondT, kleurT; uniform float grondA;

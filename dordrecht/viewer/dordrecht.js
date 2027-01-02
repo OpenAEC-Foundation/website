@@ -1,14 +1,14 @@
 // Koppelt de knoppen, het vertrekbord en de muis aan het 3D-model.
-import { start } from './stad.js?v=304600';
-import { zoekArchief, inzage, KLEUR } from './verblijf.js?v=304600';
-import { maakGemeente, LAGEN, STAND, BESTEMMING, datum } from './gemeente.js?v=304600';
-import { bezwaarBlok } from './diensten.js?v=304600';
-import { maakWerelden } from './werelden.js?v=304600';
-import { maakWeer } from './weer.js?v=304600';
-import { laadStadslagen } from './stadslagen.js?v=304600';
-import { maakEiland, nummerUit } from './eiland.js?v=304600';
-import { maakHistorie } from './historie.js?v=304600';
-import { maakInstellingen } from './instellingen.js?v=304600';
+import { start } from './stad.js?v=304700';
+import { zoekArchief, inzage, KLEUR } from './verblijf.js?v=304700';
+import { maakGemeente, LAGEN, STAND, BESTEMMING, datum } from './gemeente.js?v=304700';
+import { bezwaarBlok } from './diensten.js?v=304700';
+import { maakWerelden } from './werelden.js?v=304700';
+import { maakWeer } from './weer.js?v=304700';
+import { laadStadslagen } from './stadslagen.js?v=304700';
+import { maakEiland, nummerUit } from './eiland.js?v=304700';
+import { maakHistorie } from './historie.js?v=304700';
+import { maakInstellingen } from './instellingen.js?v=304700';
 const $ = id => document.getElementById(id), doek = $('beeld'), laden = $('laden'), kaart = $('kaart'), twee = n => String(n).padStart(2, '0');
 const uur = (ms, sec) => { const d = new Date(ms); return twee(d.getUTCHours()) + ':' + twee(d.getUTCMinutes()) + (sec ? ':' + twee(d.getUTCSeconds()) : ''); }, min = m => uur(m * 60000), schoon = s => s && s.replace(/</g, '');
 try {
@@ -97,7 +97,7 @@ try {
     for (; n < speld.length; n++) speld[n].hidden = true; };
   for (const [n, l] of Object.entries(LAGEN)) { const e = document.createElement('label'), v = document.createElement('input'), s = mk('i', '', 'dd-vlek'); v.type = 'checkbox'; v.dataset.gem = n; s.style.background = l.kleur; e.append(v, s, l.naam, mk('small', '')); gem.querySelector('div').append(e); v.addEventListener('change', () => { if (!G) return; G.zet(n, v.checked); $('gemkleur').hidden = !G.aan.has('bestemming'); if (v.checked) { gemLijst(n); if (!G.live && !G.fout) { $('gemnoot').textContent = 'Nieuwe bekendmakingen ophalen…'; G.ververs().catch(() => { G.fout = true; }).then(() => { gemNoot(); if (G.aan.has(n) && !G.gekozen() && kaart.querySelector('h2').textContent === l.naam) gemLijst(n); }); } } else if (kaart.querySelector('h2').textContent === l.naam) kaart.hidden = true; }); }
   { const N = { wonen: 'wonen', tuin: 'tuin', groen: 'groen', verkeer: 'verkeer', water: 'water', gemengd: 'gemengd', centrum: 'centrum', maatschappelijk: 'maatschappelijk', bedrijf: 'bedrijf', kantoor: 'kantoor', detailhandel: 'winkels', horeca: 'horeca' }; for (const [k, t] of Object.entries(N)) { const li = mk('li', t); li.style.setProperty('--k', BESTEMMING[k]); $('gemkleur').append(li); } }
-  fetch(new URL('gemeente.json?v=304600', import.meta.url)).then(r => r.ok ? r.json() : Promise.reject()).then(d => { G = maakGemeente(d, M.zetGemeente, M.pandVorm); M.gemeente = () => G; gem.hidden = false; gemNoot(); }).catch(() => {});
+  fetch(new URL('gemeente.json?v=304700', import.meta.url)).then(r => r.ok ? r.json() : Promise.reject()).then(d => { G = maakGemeente(d, M.zetGemeente, M.pandVorm); M.gemeente = () => G; gem.hidden = false; gemNoot(); }).catch(() => {});
   let plaatsen = []; const plaatsenIn = i => plaatsen.filter(p => p.i === i);
   $('kaartweg').addEventListener('click', () => { kaart.hidden = true; if (G && G.gekozen()) G.kies(null); M.volg(null); M.kiesPand(-1); }); $('volg').addEventListener('click', () => { if (M.volgt()) M.volg(null); else if (gekozen) M.volg(gekozen.s === 'stadslaag' ? { p: gekozen.o.volg } : gekozen.s === 'trein' ? { b: gekozen.o.b.id } : { a: gekozen.o }); knopVolg(); }); M.op('volg', knopVolg);
   // oude kaarten
@@ -168,6 +168,6 @@ try {
     for (const u of gek ? [gek, ...L.filter(q => q !== gek)] : L) { if (n > 70 || !u.vorm.length) break; const m = V.midden(u.k), q = m && M.scherm(...m); if (!q || q[0] < 0 || q[1] < 0 || q[0] > bb || q[1] > hh) continue; if (bezet.some(b => Math.abs(b[0] - q[0]) < 36 && Math.abs(b[1] - q[1]) < 22)) continue; const d = [m[0] - oog[0], m[1] - oog[1], m[2] - oog[2]], l = Math.hypot(...d), r = V.raak(oog, d.map(v => v / l)); if (u !== gek && (!r || r.k !== u.k)) continue; bezet.push(q); let b = nummers[n]; if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'dd-nr'; b.addEventListener('click', () => { M.kiesVerblijf(b.u.k); toon({ s: 'verblijf', o: b.u }); }); $('namen').append(b); nummers.push(b); } b.u = u; if (b.textContent !== u.nr) { b.textContent = u.nr; b.setAttribute('aria-label', `${u.straat} ${u.nr}, ${u.functie}`); } b.classList.toggle('is-gekozen', u === gek); b.hidden = false; b.style.transform = `translate(${q[0]}px,${q[1]}px) translate(-50%,-50%)`; n++; }
     for (; n < nummers.length; n++) nummers[n].hidden = true; };
   M.op('beeld', () => { zetNummers(); zetHuisbord(); zetSpelden(); zetKabelnamen(); zetGrepen(); zetNamen(); zetBusnamen(); zetLaagnamen(); if (eiland) eiland.zetNamen(); });
-  $('ifcx').addEventListener('click', async () => { const k = $('ifcx'), t = $('ifcxnoot'); k.disabled = true; t.textContent = 'IFCX wordt gemaakt…'; await new Promise(r => setTimeout(r, 60)); try { const { maakIfcx } = await import('./ifcx.js?v=304600'), b = await maakIfcx(M); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'dordrecht-station.ifcx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); t.textContent = `Opgeslagen: dordrecht-station.ifcx (${Math.round(b.size / 1e6)} MB)`; } catch (e) { console.error(e); t.textContent = 'Opslaan is niet gelukt.'; } k.disabled = false; });
+  $('ifcx').addEventListener('click', async () => { const k = $('ifcx'), t = $('ifcxnoot'); k.disabled = true; t.textContent = 'IFCX wordt gemaakt…'; await new Promise(r => setTimeout(r, 60)); try { const { maakIfcx } = await import('./ifcx.js?v=304700'), b = await maakIfcx(M); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'dordrecht-station.ifcx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); t.textContent = `Opgeslagen: dordrecht-station.ifcx (${Math.round(b.size / 1e6)} MB)`; } catch (e) { console.error(e); t.textContent = 'Opslaan is niet gelukt.'; } k.disabled = false; });
   if (M.rustig) { const b = $('stil'); b.hidden = false; b.addEventListener('click', () => { const v = M.beweeg(!M.beweeg()); b.textContent = v ? 'Beweging uit' : 'Beweging aan'; }); }
 } catch (f) { console.error(f); laden.hidden = false; laden.textContent = 'Het 3D-model kon hier niet worden getoond. Probeer een andere browser of zet grafische versnelling aan.'; }
