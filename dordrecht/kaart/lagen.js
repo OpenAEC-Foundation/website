@@ -1,6 +1,6 @@
 // Alle kaartlagen van Dordrecht op een rij. Eigen kaarten komen uit de lijst van de 3D-viewer (viewer/stad/oud/historie.json), de rest rechtstreeks van de bron.
 // Coordinaten: Rijksdriehoek (EPSG:28992). De viewer rekent vanaf het nulpunt OORSPRONG.
-import { LEGENDA } from './vector.js?v=304400';
+import { LEGENDA } from './vector.js?v=304500';
 export const OORSPRONG = [105300, 424575], GROEPEN = { nu: 'Nu', lucht: 'Luchtfoto’s', topo: 'Topografische kaarten', stad: 'Stadsplattegronden', kadaster: 'Kadaster en HisGIS', blad: 'Kadaster rond 1832, blad voor blad', polder: 'Polders en eiland', water: 'Rivieren en waterstaat', thema: 'Thema’s' };
 const PDOK = 'https://service.pdok.nl/', ESRI = 'https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_';
 // tegelrasters: linksboven en meters per beeldpunt op niveau 0

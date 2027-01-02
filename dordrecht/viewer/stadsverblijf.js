@@ -1,6 +1,6 @@
 // Een gebouw buiten het stationsgebied van binnen: klik je het aan, dan gaat de buitenkant weg en zie je de woningen, winkels en kantoren per verdieping.
 // De vormen komen uit bouw/stadsverblijf.py, adres en functie uit adres/ (zie register.js), het tekenen uit verblijf.js. De verdeling is een schatting.
-import { KLEUR, maakVerblijf, zoekArchief } from './verblijf.js?v=304400';
+import { KLEUR, maakVerblijf, zoekArchief } from './verblijf.js?v=304500';
 const { abs, hypot, min, max } = Math;
 // gebruik uit register.js (nummer in adres/) naar de namen en kleuren van verblijf.js
 export const FUNCTIE = ['overig', 'woning', 'winkel', 'kantoor', 'bedrijf', 'bijeenkomst', 'zorg', 'onderwijs', 'sport', 'logies', 'overig'];
@@ -22,7 +22,7 @@ export const totRand = (p, x, y) => { let b = 1e9; for (let e = 0, f = p.length 
 export const maakLaag = async (G, U) => {
   const { gl } = G, { M, $, mk, uit } = U, S = M.omgeving(), kaart = $('kaart'), inh = $('inhoud'); if (!S) return null;
   const data = { pand: {}, straat: [], functie: [], dossier: [], scan: [] }, PD = { bag: [''], z1: [0] }, T = new Map(); let V = null, P = null, beurt = 0, gezien = 0;
-  const tegel = naam => { if (!T.has(naam)) { if (T.size > 12) T.delete(T.keys().next().value); T.set(naam, Promise.all([G.haal(`${G.map}stad/adres/${naam}.bin?v=304400`), G.haal(`${G.map}stad/verblijf/${naam}.bin?v=304400`)]).then(([a, b]) => ({ adres: a.kop, vormen: leesVormen(b, G.lees16) })).catch(e => { T.delete(naam); throw e; })); } return T.get(naam); };
+  const tegel = naam => { if (!T.has(naam)) { if (T.size > 12) T.delete(T.keys().next().value); T.set(naam, Promise.all([G.haal(`${G.map}stad/adres/${naam}.bin?v=304500`), G.haal(`${G.map}stad/verblijf/${naam}.bin?v=304500`)]).then(([a, b]) => ({ adres: a.kop, vormen: leesVormen(b, G.lees16) })).catch(e => { T.delete(naam); throw e; })); } return T.get(naam); };
 
   // ---- de buitenkant verbergen: de driehoeken van dit gebouw leeg in de indexbuffer van de tegel; d.ix houdt de echte ----
   const zetIx = (d, leeg) => { if (!d || d.weg || !d.ib) return; const [, , , s, n] = d.pand[P.i]; gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.ib); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, s * 4, leeg ? new Uint32Array(n) : d.ix.subarray(s, s + n)); };

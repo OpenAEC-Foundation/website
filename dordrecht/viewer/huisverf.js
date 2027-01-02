@@ -2,7 +2,7 @@
 // Een dak heeft per vlak een kleur uit de luchtfoto en een materiaal (MATERIAAL hieronder); de pannen, leien, banen en ribben tekent de shader zelf, langs de goot van dat vlak.
 // De gevels zijn een schatting uit gebruik, bouwjaar en maat, want gevelfoto's zijn er niet.
 // Zie bouw/huisverf.py. Zonder die gegevens (het stationsgebied, of een tegel die opnieuw gebouwd is) blijft het simpele raamraster over.
-import { perPand } from './stadsdeuren.js?v=304400';
+import { perPand } from './stadsdeuren.js?v=304500';
 export const SOORT = ['onbekend', 'binnenstad', 'arbeiderswoning', 'jaren 30', 'naoorlogs rijtje', 'nieuwer rijtje', 'flat', 'kantoor', 'hal', 'schuur', 'kerk', 'school of zorg'];
 // kleuren van de gevels: 0-13 baksteen, 16-19 pleister of verf, 22-24 beton en panelen, 26-31 plaat; bouw/huisverf.py kiest per rijtje
 export const STEEN = [[162, 104, 78], [148, 92, 72], [132, 89, 72], [108, 77, 66], [124, 96, 78], [97, 78, 66], [152, 123, 93], [182, 155, 118], [195, 177, 147], [166, 122, 99], [131, 118, 104], [146, 140, 131], [80, 78, 78], [201, 196, 184], [152, 108, 84], [170, 136, 106],
@@ -231,9 +231,9 @@ export const dakranden = (d, { kop: k, B }, lees16) => {
 // ---- laden en tekenen, voor omgeving.js ----
 export const maakHuis = ({ gl, map, haal, klein, lees16, buffer, foto, beeldVan, vuil }) => {
   const EENHEID = 19, met = new Set(), VER = klein ? 450 : 1500; let bezig = 0, leeg = null, DR = null;
-  const deuren = () => DR ||= fetch(map + 'stad/deuren.json?v=304400').then(r => r.ok ? r.json() : null).then(j => j && perPand(j)).catch(() => null); // voordeuren uit bouwtekeningen; zonder dat bestand blijven het gissingen
+  const deuren = () => DR ||= fetch(map + 'stad/deuren.json?v=304500').then(r => r.ok ? r.json() : null).then(j => j && perPand(j)).catch(() => null); // voordeuren uit bouwtekeningen; zonder dat bestand blijven het gissingen
   // na het inlezen van een tegel: de extra gegevens erbij halen; lukt dat niet, dan blijft de tegel zoals hij is
-  const vul = (d, naam, r) => { if (!d.vao || !d.pand.length || naam.startsWith('kern_')) return; Promise.all([haal(`${map}stad/huis/${naam}.bin?v=304400`), deuren()]).then(([h, D]) => { if (d.weg) return; const wand = i => r.kl[i] > 32767, q = gegevens({ ...d, ix: d.ixv || d.ix, ...r, wand }, h, lees16, D); if (!q) { console.warn('huis', naam, 'past niet bij de tegel; draai bouw/huisverf.py opnieuw'); return; }
+  const vul = (d, naam, r) => { if (!d.vao || !d.pand.length || naam.startsWith('kern_')) return; Promise.all([haal(`${map}stad/huis/${naam}.bin?v=304500`), deuren()]).then(([h, D]) => { if (d.weg) return; const wand = i => r.kl[i] > 32767, q = gegevens({ ...d, ix: d.ixv || d.ix, ...r, wand }, h, lees16, D); if (!q) { console.warn('huis', naam, 'past niet bij de tegel; draai bouw/huisverf.py opnieuw'); return; }
     d.hb = buffer(q.buffer); d.dak = h.kop.foto; gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ARRAY_BUFFER, d.hb); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 2, gl.UNSIGNED_SHORT, true, 12, 0); for (const [l, o] of [[6, 4], [7, 8]]) { gl.enableVertexAttribArray(l); gl.vertexAttribIPointer(l, 1, gl.UNSIGNED_INT, 12, o); } gl.bindVertexArray(null); d.naam = naam; TEGEL.set(naam, { d, maak: () => dakranden({ ...d, wand }, h, lees16) }); vuil(); }).catch(e => console.warn('huis', naam, e)); };
   const los = d => { if (d.dakT) { gl.deleteTexture(d.dakT); d.dakT = null; met.delete(d); } };
   const weg = d => { d.weg = true; los(d); if (d.hb) gl.deleteBuffer(d.hb); const t = TEGEL.get(d.naam); if (t && t.d === d) TEGEL.delete(d.naam); };

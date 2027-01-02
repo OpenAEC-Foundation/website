@@ -1,6 +1,6 @@
 // Bewaart wat al geladen is, zodat het model de volgende keer snel opent en ook bij slecht bereik werkt. Wordt aangemeld door app.js.
 // Een bestand met een nummer erachter (?v=) verandert niet: dat komt uit de bewaarplaats. De pagina zelf komt van het net als dat lukt. Actuele gegevens worden nooit bewaard.
-const V = 'dordrecht-304400', MEEST = 1500;
+const V = 'dordrecht-304500', MEEST = 1500;
 const soort = (u, scope) => { if (u.origin !== scope.origin) return 'door'; if (/\/(schepen|files|sensoren|ov)\.json$/.test(u.pathname)) return 'door'; if (u.pathname.endsWith('/sw.js')) return 'door'; if (u.searchParams.has('v')) return 'vast'; if (u.pathname.endsWith('/') || u.pathname.endsWith('.html')) return 'pagina'; return u.pathname.startsWith(new URL(scope.pathname, scope).pathname) || u.pathname.includes('/gedeeld/') ? 'vers' : 'door'; };
 if (typeof self !== 'undefined' && self.registration) {
   const scope = new URL(self.registration.scope), erin = async (q, r) => { if (!r || r.status !== 200 || r.type === 'opaque') return; const c = await caches.open(V); try { await c.put(q, r); } catch { const k = await c.keys(); await Promise.all(k.slice(0, k.length >> 1).map(e => c.delete(e))); } };

@@ -1,10 +1,10 @@
 // Deuren die opengaan en reizigers die in- en uitstappen, bij de treinen en de bussen in het stationsgebied. Ook de borden boven het perron en de
 // richtingaanwijzers van de bus. Alles volgt uit de tijd: wie er loopt en waar hangt niet af van eerdere beelden, dus vooruit- en terugspoelen kan.
 // De reizigers zijn verzonnen. Plek van de perrons, de loopbrug en de trappen: bouw/perrons.py.
-import { bakken } from './stadstrein.js?v=304400';
-import { doos, vormNet } from './stadsrijden.js?v=304400';
-import { loper, mensNetten } from './lopend.js?v=304400';
-import { plek } from './dienst.js?v=304400';
+import { bakken } from './stadstrein.js?v=304500';
+import { doos, vormNet } from './stadsrijden.js?v=304500';
+import { loper, mensNetten } from './lopend.js?v=304500';
+import { plek } from './dienst.js?v=304500';
 const { min, max, hypot, abs, sin, cos, floor, round, atan2, PI } = Math, klem = (v, a, b) => min(max(v, a), b), LOOP = 1.3;
 // deuren per bak: [plekken langs de bak], breed, onderkant, bovenkant, halve breedte van de bak, kleur
 export const DEUR = { ic_kop: [[-9.4, 9.6], 1.5, .82, 2.62, 1.4, [.03, .1, .38]], ic_mid: [[-9.15, 9.15], 1.5, .82, 2.62, 1.4, [.03, .1, .38]], spr_kop: [[-6.11, 2.03], 1.45, .62, 2.72, 1.44, [1, .77, .02]], spr_mid: [[-3.86, 3.86], 1.45, .62, 2.72, 1.44, [1, .77, .02]], gtw_kop: [[-2.85], 1.4, .6, 2.72, 1.44, [.55, .56, .57]], rijtuig: [[-11.9, 11.9], .95, 1.2, 3.05, 1.42, [.02, .035, .1]], bus: [[4.69, .32], 1.33, .36, 2.58, 1.275, [.03, .03, .035]] };
@@ -19,7 +19,7 @@ export const reiziger = (r, t) => { const w = r.w; if (!r.in) { const d = (t - r
 const binnen = (R, x, y) => { let u = false; for (let i = 0, j = R.length - 2; i < R.length; j = i, i += 2) if (R[i + 1] > y !== R[j + 1] > y && x < (R[j] - R[i]) * (y - R[i + 1]) / (R[j + 1] - R[i + 1]) + R[i]) u = !u; return u; };
 
 export const maakLaag = async (G, U) => {
-  const { M, mk, $ } = U, K = await fetch(G.map + 'stad/ov/perrons.json?v=304400').then(r => { if (!r.ok) throw new Error('perrons.json'); return r.json(); }), ZW = G.MI('mast_zwart'), RU = G.MI('t_ruit'), LI = G.MI('perron'), L = G.LAKM, KLEED = [[.07, .09, .14], [.3, .08, .07], [.12, .2, .3], [.35, .33, .28], [.05, .05, .055], [.2, .26, .18], [.42, .36, .27], [.16, .1, .2], [.5, .5, .48]];
+  const { M, mk, $ } = U, K = await fetch(G.map + 'stad/ov/perrons.json?v=304500').then(r => { if (!r.ok) throw new Error('perrons.json'); return r.json(); }), ZW = G.MI('mast_zwart'), RU = G.MI('t_ruit'), LI = G.MI('perron'), L = G.LAKM, KLEED = [[.07, .09, .14], [.3, .08, .07], [.12, .2, .3], [.35, .33, .28], [.05, .05, .055], [.2, .26, .18], [.42, .36, .27], [.16, .1, .2], [.5, .5, .48]];
   mensNetten(G);
   for (const [n, [, b, z0, z1]] of Object.entries(DEUR)) { const w = b / 2; vormNet(G, 'inst_g_' + n, [...doos([-w, -.02, z0], [w, .045, z1], ZW), ...doos([-w + .03, .03, z0], [w - .03, .05, z0 + .05], LI)], 3.2); vormNet(G, 'inst_p_' + n, [...doos([-w / 2 + .01, .055, z0], [w / 2 - .01, .09, z1], L), ...doos([-w / 2 + .11, .085, z0 + .8], [w / 2 - .11, .1, z1 - .14], RU)], 3.2); }
   // ---- treinen: waar staan de deuren, aan welke kant is het perron, en hoe loop je weg ----

@@ -1,6 +1,6 @@
 // Wat kun je hier doen of halen: per soort zaak een paar diensten, en zoeken op dienst ('band plakken', 'pakket versturen'). De diensten horen bij het soort
 // zaak, niet bij deze ene zaak; of iets er echt kan staat op de eigen site. Ook hier: de bezwaartermijn bij een besluit, met een herinnering voor de agenda.
-import { plat } from './register.js?v=304400';
+import { plat } from './register.js?v=304500';
 // [welk soort zaak (zoals in voorzieningen.bin), tekst op de knop naar de eigen site, diensten: [naam, andere woorden]]
 export const DIENST = [
   [/restaurant|pannenkoek/, 'Reserveren of bestellen', [['uit eten', 'dineren tafel reserveren'], ['eten bestellen', 'bezorgen bezorging afhalen maaltijd']]], [/snackbar|afhaal|kebab/, 'Bestellen', [['eten bestellen', 'bezorgen bezorging afhalen']]], [/café|kroeg|koffie|bar$/, 'Naar de site', [['iets drinken', 'borrel terras koffie drinken']]], [/hotel|bed and breakfast|hostel|overnachten/, 'Kamer boeken', [['overnachten', 'slapen kamer boeken logeren']]], [/camping|camperplaats|vakantiepark/, 'Plek boeken', [['kamperen', 'camper tent caravan']]],

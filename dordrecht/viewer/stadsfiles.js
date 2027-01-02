@@ -9,7 +9,7 @@
 //   snelheid  km per uur die er nu gereden wordt; neem het laagste van dit en de gewone snelheid van de weg
 //   perkm     auto's per km in deze richting, alle rijstroken samen; dicht = true: niemand rijdt hier; geschat = true: niet gemeten
 //   null      hier weten we niets: doe wat je altijd deed. Een aanroep kost ongeveer een microseconde.
-import { feestdag } from './voorzieningen.js?v=304400';
+import { feestdag } from './voorzieningen.js?v=304500';
 const { min, max, abs, hypot, floor, round, cos, sin, atan2, PI } = Math, klem = (v, a, b) => min(max(v, a), b);
 export const KLEUR = { groen: '#2fa84f', geel: '#f5cf3a', oranje: '#f07a1f', rood: '#d3202f', zwart: '#17171c', grijs: '#8d93a3' };
 export const NAAM = { groen: 'Rijdt door', geel: 'Iets langzamer', oranje: 'Druk en langzaam', rood: 'File', zwart: 'Dicht', grijs: 'Geen meting' };
@@ -74,7 +74,7 @@ const VERF = `in float rand, langs, dik, maat; in vec4 kl; out vec4 uit; void ma
 const STIJL = `.dd-files { margin: 0 0 10px 28px; font-size: .875rem; } .dd-files[hidden] { display: none; } .dd-files p { margin: 0 0 6px; } .dd-files ul { margin: 0; padding: 0; list-style: none; } .dd-files li button { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .dd-files li button:hover span { text-decoration: underline; } .dd-files li i { width: 12px; height: 12px; border-radius: 3px; background: var(--k); box-shadow: 0 0 0 1px rgb(255 255 255 / .35); } .dd-files li b { font-weight: 600; font-variant-numeric: tabular-nums; }`;
 
 export const maakLaag = async (G, U) => {
-  const { gl } = G, { $, mk, uit, M } = U, D = leesVakken(await G.haal(`${G.map}stad/files/vakken.bin?v=304400`), G.lees16, G.lees32), zoek = maakZoeker(D), bewaar = new Map(); const vast = D.meldingen = meldingen(D.meldingen);
+  const { gl } = G, { $, mk, uit, M } = U, D = leesVakken(await G.haal(`${G.map}stad/files/vakken.bin?v=304500`), G.lees16, G.lees32), zoek = maakZoeker(D), bewaar = new Map(); const vast = D.meldingen = meldingen(D.meldingen);
   let live = null, fout = '', aan = false, bezig = false, vroeg = -1e9, wacht = 0, stand = null, sleutel = '', T = null, P = null, lus = 0; const spelden = [], doek = $('beeld'), vak = $('namen');
   document.head.append(mk('style', STIJL));
   const isNu = lok => abs(lok - M.echt()) < 9e5, versLive = lok => live && isNu(lok) && Date.now() - live.haal < 3e5 ? live : null, tijd = t => { const d = new Date(t); return `${d.getUTCHours()}.${String(d.getUTCMinutes()).padStart(2, '0')}`; }, plaatselijk = sec => sec * 1000 - M.naarUtc(M.echt()) + M.echt(), dag = sec => { const d = new Date(plaatselijk(sec)); return `${d.getUTCDate()}-${d.getUTCMonth() + 1}-${d.getUTCFullYear()}`; };

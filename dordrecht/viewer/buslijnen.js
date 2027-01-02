@@ -1,6 +1,6 @@
 // De routes van de buslijnen als gekleurde lijnen over de weg. Rijden er meer lijnen door een straat, dan liggen ze naast elkaar.
 // Gegevens en kleuren: stadsbus.js en bouw/stadsbus.py. Afspraken: STADSLAGEN.md.
-import { laadBus, kleurVan, LIJNKLEUR } from './stadsbus.js?v=304400';
+import { laadBus, kleurVan, LIJNKLEUR } from './stadsbus.js?v=304500';
 const LIJN_V = `layout(location=0) in vec4 q; layout(location=1) in vec4 r; layout(location=2) in vec4 k; uniform mat4 PV; uniform vec3 oog; uniform float pix; out float rand; flat out vec3 kl; out float dik;
 void main(){ float v=distance(oog,q.xyz), b=max(.55,v*pix*1.9), zij=r.w*2.-1.; vec3 P=q.xyz+vec3(r.xy,0.)*(q.w*b*2.1+zij*b*1.45); P+=normalize(oog-P)*min(.5+v*.012,v*.3); rand=zij*1.45; dik=b/(v*pix); kl=k.rgb; gl_Position=PV*vec4(P,1.); }`;
 const LIJN_F = `in float rand, dik; flat in vec3 kl; out vec4 uit; void main(){ float a=abs(rand), s=.5/dik; float vul=1.-smoothstep(1.-s,1.+s,a), al=(1.-smoothstep(1.45-s*1.6,1.45,a))*mix(.55,1.,vul); uit=vec4(mix(vec3(.04,.05,.08),kl,vul)*al,al); }`;

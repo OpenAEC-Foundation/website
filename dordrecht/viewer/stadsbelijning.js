@@ -1,6 +1,6 @@
 // Stoepranden, wegmarkering, verkeerslichten en verkeersborden buiten het stationsgebied, gemaakt door bouw/stadsbelijning.py: strepen gemeten op de
 // luchtfoto van 10 cm en uit de BGT, stoepranden uit de grenzen tussen de wegvlakken in de BGT, borden uit het bestand van NDW. Alles in vakken van 250 m.
-import { EXTRA } from './stadsgrond.js?v=304400'; // zelfde adres als in omgeving.js, anders is het een andere module
+import { EXTRA } from './stadsgrond.js?v=304500'; // zelfde adres als in omgeving.js, anders is het een andere module
 const { min, max, hypot, abs, floor, cos, sin, PI } = Math, V = 250, TAU = 2 * PI;
 
 // de vier lijsten uit het bestand, per vak een eigen stukje
@@ -74,7 +74,7 @@ export const bordNet = (c, soorten) => {
 export const stand = (lok, groep, begin) => { const t = (lok / 1000 + begin + (groep ? 30 : 0)) % 60; return t < 22 ? 2 : t < 25.5 ? 1 : 0; };
 
 export const maakLaag = async (G, U) => {
-  const { gl, KOP, UIT_V, klein } = G, D = await G.haal(G.map + 'stad/belijning/belijning.bin?v=304400'), VK = ontleed(D, G.lees16), soorten = D.kop.bord, VER = klein ? { r: 90, s: 350, b: 110, v: 200 } : { r: 260, s: 900, b: 240, v: 420 };
+  const { gl, KOP, UIT_V, klein } = G, D = await G.haal(G.map + 'stad/belijning/belijning.bin?v=304500'), VK = ontleed(D, G.lees16), soorten = D.kop.bord, VER = klein ? { r: 90, s: 350, b: 110, v: 200 } : { r: 260, s: 900, b: 240, v: 420 };
   // zelfde licht als de rest. vD.x = hoeveel van het beeldpunt bedekt is, vD.y = 1 stoeprand, 2 verf op de weg
   const LF = G.LF.replace(/else if\(soort==15\)\{ c=pow\(vT,vec3\(2\.2\)\);[^{}]*\}/, `else if(soort==15){ c=pow(vT,vec3(2.2)); if(vD.y>.5&&vD.x<.99&&h13(vec3(gl_FragCoord.xy,zaad+5.))>vD.x) discard;
     if(vD.y>1.5){ float s=fbm(vP*3.,g0+1.6), k=fbm(vP*24.,g0+4.6); c*=mix(.84,1.08,s); c=mix(vec3(.17,.17,.165),c,mix(1.,smoothstep(.14,.36,k*.6+s*.4),clamp(1.4-pix/.02,0.,1.))); }

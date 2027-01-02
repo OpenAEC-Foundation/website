@@ -1,7 +1,7 @@
 // Bewegend water: golfjes, stroming en glinstering over het stilstaande water heen, elk beeld opnieuw. Vlakken en stroming uit bouw/stadswater.py.
 // De laag tekent alleen het verschil tussen het geschilderde water en hetzelfde water met bewegende golven. Kleur, schaduw en oevers komen
 // dus uit het bewaarde beeld en er is nergens een naad. Boomkronen (dekking 0,75 in dat beeld) blijven zo ook staan.
-import { meld as meldTij, zet as zetTij, waterstand, haal as haalStand } from './getij.js?v=304400';
+import { meld as meldTij, zet as zetTij, waterstand, haal as haalStand } from './getij.js?v=304500';
 const { sin, cos, PI, min, max, hypot, floor, round, exp } = Math, graad = PI / 180;
 const klem = (v, a, b) => max(a, min(b, v)), rest = (a, b) => ((a % b) + b) % b;
 const GOLF = [5.3, 17.9, 67]; // m per herhaling: rimpels, golfjes, deining
@@ -69,7 +69,7 @@ vec2 h_(vec2 p, vec2 r, float maat, vec2 s){ vec2 a=(texture(golfT,vec2(r.x*p.x+
 void main(){ vec3 V=normalize(oog-vP), L=normalize(vL-vP), H=normalize(V+L); vec2 h=(h_(vP.xy,g0.xy,${GOLF[0].toFixed(1)},g0.zw)*.7+h_(vP.xy,g1.xy,${GOLF[1].toFixed(1)},g1.zw)*.75)*ruwte, d=h+H.xy/max(H.z,.05); float pix=length(oog-vP)*beeldpunt, br=.0009+ruwte*ruwte*mix(.12,.9,smoothstep(.02,.5,pix)), fr=.03+.97*pow(1.-max(dot(V,H),0.),5.), k=exp(-dot(d,d)/(2.*br))*min(fr*3.2+.1,1.)*vK*sterk*smoothstep(1.,.5,vE.y)*smoothstep(0.,.1,vE.y)*(1.-smoothstep(.6,1.,abs(vE.x*2.-1.))); if(k<.004) discard; float a=texelFetch(beeldT,ivec2(gl_FragCoord.xy),0).a; uit=vec4(vec3(1.,.72,.4)*k*clamp((a-.75)*4.,0.,1.),0.); }`;
 
 export const maakLaag = async (G, { M, $ } = {}) => {
-  const { gl, KOP, LF, klein, lees16, lees32 } = G, [W, F] = await Promise.all(['water', 'stroom'].map(n => G.haal(`${G.map}stad/water/${n}.bin?v=304400`)));
+  const { gl, KOP, LF, klein, lees16, lees32 } = G, [W, F] = await Promise.all(['water', 'stroom'].map(n => G.haal(`${G.map}stad/water/${n}.bin?v=304500`)));
   const P = Object.fromEntries(['stad', 'kern', 'vloed'].map(n => [n, G.maak(VLAK_V(KOP, n === 'vloed'), VLAK_F(KOP, LF, n, klein))])); P.lamp = G.maak(LAMP_V(KOP), LAMP_F(KOP)); await G.gereed(...Object.values(P)); meldTij(G, P.stad, P.lamp, G.P.maaiveld);
   for (const [n, p] of Object.entries(P)) { gl.useProgram(p.p); for (const [u, e] of [['zonk', 1], ['zonn', 5], ['ruisT', 3], ['lampT', 11], ['golfT', TEX.golf], ['stroomT', TEX.stroom], ['peilT', TEX.peil], ['beeldT', TEX.beeld]]) if (p.u[u]) gl.uniform1i(p.u[u], e); if (p.u.ZN) { gl.uniformMatrix4fv(p.u.ZN, false, gl.getUniform(G.P.maaiveld.p, G.P.maaiveld.u.ZN)); G.P['bewegend' + n] = p; } } // in G.P: dan volgt de schaduw bij het oog vanzelf
 
@@ -90,7 +90,7 @@ export const maakLaag = async (G, { M, $ } = {}) => {
 
   // ---- water bij een overstroming: dezelfde kaart als omgeving.js, meegelezen als die gekozen wordt ----
   let VL = null, vraag = 0; const rooster = (() => { const v = new Float32Array(2601 * 3), d = []; for (let i = 0; i < 2601; i++) { v[i * 3] = i % 51; v[i * 3 + 1] = floor(i / 51); if (i % 51 < 50 && i < 2550) d.push(i, i + 1, i + 52, i, i + 52, i + 51); } const b = G.buffer(v), e = G.buffer(new Uint16Array(d), gl.ELEMENT_ARRAY_BUFFER), a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bindVertexArray(null); return a; })();
-  const overstroming = async k => { const n = ++vraag; if (VL) { gl.deleteTexture(VL.t); VL = null; } if (!k) return; const { kop, B: D } = await G.haal(`${G.map}stad/kaart/water${k}.bin?v=304400`); if (n !== vraag) return; const [a, b] = kop.n, p = lees16(D, kop.peil, a * b), f = new Float32Array(a * b * 4), T_ = []; for (let i = 0; i < a * b; i++) { f[i * 4] = p[i] / 20 - 30; f[i * 4 + 2] = D[kop.deel + i] / 255; }
+  const overstroming = async k => { const n = ++vraag; if (VL) { gl.deleteTexture(VL.t); VL = null; } if (!k) return; const { kop, B: D } = await G.haal(`${G.map}stad/kaart/water${k}.bin?v=304500`); if (n !== vraag) return; const [a, b] = kop.n, p = lees16(D, kop.peil, a * b), f = new Float32Array(a * b * 4), T_ = []; for (let i = 0; i < a * b; i++) { f[i * 4] = p[i] / 20 - 30; f[i * 4 + 2] = D[kop.deel + i] / 255; }
     for (let y = 0; y < b; y += 50) for (let x = 0; x < a; x += 50) { let nat = false; for (let j = y; j < min(y + 50, b) && !nat; j++) for (let i = x; i < min(x + 50, a); i++) if (f[(j * a + i) * 4 + 2] > .3) { nat = true; break; } if (nat) T_.push({ x: kop.x + x * 10 + 250, y: kop.y + y * 10 + 250, h: 14 }); }
     VL = { vak: [kop.x, kop.y, a * 10, b * 10], T: T_, t: tex(TEX.peil, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, a, b, 0, gl.RGBA, gl.FLOAT, f), gl.CLAMP_TO_EDGE) }; };
   if (M && M.stadKlaar) M.stadKlaar.then(() => { const O = M.omgeving(); if (!O || O.water.bewegend) return; const eerst = O.water; O.water = (k, kl) => { overstroming(k).catch(e => console.warn('bewegend overstromingswater', e)); return eerst(k, kl); }; O.water.bewegend = true; const s = $ && $('overstroming'); if (s && s.value) overstroming(+s.value).catch(console.warn); }).catch(() => {});

@@ -94,7 +94,7 @@ export const deelBos = v => { const f = v < 450 ? 1 : max(.1, 450 / v); return [
 // Binnen het stationsgebied tekent deze laag alleen in de winter iets: kale takken (kern_*.bin). LAAG.kernkaal zegt tegen stad.js dat zijn eigen stammen dan weg kunnen.
 export const maakLaag = async (G, U) => {
   const { gl, klein } = G, map = `${G.map}stad/groen/`, S = U.M.omgeving(); if (!S) return null;
-  const L = await fetch(map + 'lijst.json?v=304400').then(r => { if (!r.ok) throw new Error('groen/lijst.json'); return r.json(); });
+  const L = await fetch(map + 'lijst.json?v=304500').then(r => { if (!r.ok) throw new Error('groen/lijst.json'); return r.json(); });
   let F = G.LF; for (const [a, b] of WISSEL) { const g = F; F = F.replace(a, () => b); if (g === F) console.warn('stadsgroen: niet gevonden in LF:', String(a).slice(0, 40)); }
   const vs = G.KOP + VERT(G.UIT_V), P = G.maak(vs, F), Q = G.maak(vs, G.KOP + VERF(G.LF.slice(G.LF.indexOf('float h13'), G.LF.indexOf('#ifdef KAMER')))), PD = G.maak(vs, G.DIEP_F.replace('in vec3 vP;', 'in vec3 vP; flat in vec4 vD;').replace('main(){', 'main(){ if(vD.w<7.5&&sin(vP.x*2.9+sin(vP.y*2.3)*2.)*sin(vP.y*3.1+sin(vP.z*2.7)*2.)+.5*sin(vP.z*4.1+vP.x*3.3)>.32) discard;'));
   await G.gereed(P, Q, PD);
@@ -110,8 +110,8 @@ export const maakLaag = async (G, U) => {
   // ---- tegels van 1 km inlezen ----
   const T = [...L.tegels.map(([x, y, n]) => ({ x, y, n, vak: null })), ...(L.kern || []).map(([x, y, n]) => ({ x, y, n, vak: null, kern: true }))], KERN_ = kaal => t => !t.kern || kaal > .34, R = klein ? .5 : 1; let bezig = 0, versie = 0;
   // planten die er niet meer staan: gerooid voor nieuwbouw, of midden in een nagetekend gebouw
-  const GEROOID = new Set((await fetch(map + 'weg.json?v=304400').then(a => a.json()).catch(() => [])).flatMap(([x, y]) => [-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => `${Math.round(x * 10) + a},${Math.round(y * 10) + b}`)))), weg_ = (x, y) => GEROOID.has(`${Math.round(x * 10)},${Math.round(y * 10)}`);
-  const lees = async t => { const { kop, B } = await G.haal(`${map}${t.kern ? 'kern_' : ''}${t.x + 105300}_${t.y + 424575}.bin?v=304400`), n = kop.n, q = kop.p.map(p => G.lees16(B, p, n)), f = new Float32Array(n * STAP), u = new Uint8Array(f.buffer); let o = 0, nb = 0; t.vak = [];
+  const GEROOID = new Set((await fetch(map + 'weg.json?v=304500').then(a => a.json()).catch(() => [])).flatMap(([x, y]) => [-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => `${Math.round(x * 10) + a},${Math.round(y * 10) + b}`)))), weg_ = (x, y) => GEROOID.has(`${Math.round(x * 10)},${Math.round(y * 10)}`);
+  const lees = async t => { const { kop, B } = await G.haal(`${map}${t.kern ? 'kern_' : ''}${t.x + 105300}_${t.y + 424575}.bin?v=304500`), n = kop.n, q = kop.p.map(p => G.lees16(B, p, n)), f = new Float32Array(n * STAP), u = new Uint8Array(f.buffer); let o = 0, nb = 0; t.vak = [];
     for (let c = 0; c < 64; c++) { const X = kop.x + c % 8 * 125, Y = kop.y + (c >> 3) * 125, g = [0, 1, 2].map(k => kop.vak[c * 3 + k]), n0 = o; let lo = 1e9, hi = -1e9; for (let i = o; i < o + g[0] + g[1] + g[2]; i++) { const k = i * STAP, z = q[2][i] / 50 - 30, h = q[3][i] / 25; f[k] = X + q[0][i] / 25; f[k + 1] = Y + q[1][i] / 25; f[k + 2] = weg_(f[k], f[k + 1]) ? -90 : z; f[k + 3] = h; const boom = i - o < g[0] + g[1]; for (let j = 0; j < 4; j++) { u[k * 4 + 16 + j] = B[kop.b[j] + i]; u[k * 4 + 20 + j] = boom ? B[kop.s[j] + nb] : 255; } u[k * 4 + 24] = boom ? B[kop.t[0] + nb] : 102; u[k * 4 + 25] = boom ? B[kop.t[1] + nb++] : 8; if (t.kern) u[k * 4 + 26] = i - o < g[0] ? 1 : 2; lo = min(lo, z); hi = max(hi, z + h); }
       o += g[0] + g[1] + g[2]; let ri = 0; for (let i = o - g[2]; i < o; i++) if (u[(i * STAP) * 4 + 19] === 18) ri++;
       if (o > n0) t.vak.push({ x: X + 62.5, y: Y + 62.5, h: hi + 4, top: hi, lo, o: n0, g, f, v: 0, riet: ri > 25 && ri > g[2] * .6 }); }
